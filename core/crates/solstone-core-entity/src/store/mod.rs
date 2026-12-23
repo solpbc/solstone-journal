@@ -142,7 +142,7 @@ pub use voiceprints::{
     remove_voiceprints_by_key, remove_voiceprints_by_key_in_dir, rewrite_voiceprint_metadata,
     save_voiceprints_batch, save_voiceprints_batch_checked, saved_stream_layout,
     take_recording_voiceprints, try_load_entity_voiceprints_file,
-    try_load_entity_voiceprints_in_dir, voiceprint_key_from_metadata,
+    try_load_entity_voiceprints_in_dir, unresolved_encoder, voiceprint_key_from_metadata,
 };
 pub use write::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityObservation, EntityOperationContext,

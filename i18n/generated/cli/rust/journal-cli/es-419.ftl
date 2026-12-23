@@ -12440,11 +12440,33 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }La reparación puede seguir en ejecución en el diario. No inicies otra.{ "\u000a" }Para revisar el estado:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = Cuando eso esté resuelto, vuelve a ejecutar la reparación.
+
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Iniciando la reparación de atribuciones de voz incorrectas...
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e636c65616e = Sin problemas detectados:{ "     " }{ $clean }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Último fallo: { $stage } ({ $code })
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
+    [one] Quedó como estaba: { $count } segmento donde tus respuestas sobre quién habló son de una transcripción anterior
+    [many] Quedaron como estaban: { $count } segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
+   *[other] Quedaron como estaban: { $count } segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
+    [one] Quedó como estaba: { $count } segmento con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+    [many] Quedaron como estaban: { $count } segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+   *[other] Quedaron como estaban: { $count } segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = Volver a ejecutar la reparación no los cambiará. Los registros de tu diario nombran cada uno y dicen por qué.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
+    [one] Quedó como estaba: { $count } archivo de huellas de voz que la reparación no puede editar
+    [many] Quedaron como estaban: { $count } archivos de huellas de voz que la reparación no puede editar
+   *[other] Quedaron como estaban: { $count } archivos de huellas de voz que la reparación no puede editar
+}
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segmentos reparados: { $count }
 

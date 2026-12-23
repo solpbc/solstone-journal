@@ -11881,11 +11881,30 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }The repair may still be running in the journal. Don't start another one.{ "\u000a" }To check status:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = Once that's fixed, run the repair again.
+
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Starting speaker contamination repair...
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e636c65616e = Clean:{ "     " }{ $clean }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Last failure: { $stage } ({ $code })
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
+    [one] Left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
+   *[other] Left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
+    [one] Left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
+   *[other] Left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = Running the repair again won't change these. Your journal's logs name each one and say why.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
+    [one] Left as it was: { $count } voiceprint file the repair can't edit
+   *[other] Left as they were: { $count } voiceprint files the repair can't edit
+}
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segments repaired: { $count }
 

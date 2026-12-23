@@ -62,7 +62,7 @@ pub fn saved_choice_excluded_by_admission(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -124,7 +124,7 @@ mod tests {
         }
     }
 
-    fn write_resolved_choice(root: &Path, query: &str, entity_id: &str) {
+    pub(crate) fn write_resolved_choice(root: &Path, query: &str, entity_id: &str) {
         let normalized = solstone_core_entity_matching::normalize_resolution_query(query);
         let row = json!({
             "schema_version": 1,

@@ -14,8 +14,10 @@ use std::path::Path;
 #[cfg(unix)]
 use nix::errno::Errno;
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 
 use crate::errors::{MalformedDataError, ReadError};
+use crate::jsonl_integrity::{classify_line, jsonl_lines};
 use crate::operational_log::{
     OplogNameClassification, classify_oplog_name, validate_oplog_admission,
 };
@@ -304,6 +306,35 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
         records,
         malformed_line_count,
     })
+}
+
+/// Read an append-only log's rows without changing the file.
+///
+/// The reading half of [`crate::append_jsonl`]'s rule: a last line with no
+/// newline that isn't valid JSON is a stopped write's remains and isn't a row,
+/// and any other line that isn't valid JSON fails the read. A missing file has
+/// no rows.
+pub fn read_jsonl_log(path: impl AsRef<Path>) -> Result<Vec<JsonlRecord<Value>>, ReadError> {
+    let path = path.as_ref();
+    let contents = read_missing_as_empty(path)?;
+    let mut rows = Vec::new();
+    for line in jsonl_lines(&contents).filter(|line| !line.is_blank()) {
+        match serde_json::from_slice(line.content()) {
+            Ok(value) => rows.push(JsonlRecord {
+                value,
+                line_number: line.number,
+            }),
+            Err(_) if !line.terminated && classify_line(&line).is_some() => {}
+            Err(source) => {
+                return Err(ReadError::Malformed(MalformedDataError {
+                    path: path.to_path_buf(),
+                    line: Some(line.number),
+                    source,
+                }));
+            }
+        }
+    }
+    Ok(rows)
 }
 
 /// Read health events for work discovery, tolerating an interrupted final
@@ -819,6 +850,53 @@ mod tests {
 
     use super::*;
     use crate::test_support::TempDir;
+
+    /// The reader and [`crate::append_jsonl`] agree on what a last line is, and
+    /// the reader never writes.
+    #[test]
+    fn a_log_read_ignores_only_a_last_line_cut_short() {
+        let directory = TempDir::new();
+        let path = directory.path().join("log.jsonl");
+        assert!(read_jsonl_log(&path).unwrap().is_empty());
+        let e_acute = "é".as_bytes();
+        let cases: [(&str, Vec<u8>, Result<usize, usize>); 6] = [
+            ("complete", b"{\"a\":1}\n\n{\"a\":2}\n".to_vec(), Ok(2)),
+            ("no newline", b"{\"a\":1}\n{\"a\":2}".to_vec(), Ok(2)),
+            ("cut", b"{\"a\":1}\n{\"a\":".to_vec(), Ok(1)),
+            (
+                "cut inside a character",
+                [b"{\"a\":1}\n{\"a\":\"", &e_acute[..1]].concat(),
+                Ok(1),
+            ),
+            (
+                "damaged last line",
+                b"{\"a\":1}\n{\"a\":\n".to_vec(),
+                Err(2),
+            ),
+            (
+                "damaged middle line",
+                [b"{\"a\":\"", &e_acute[..1], b"\"}\n{\"a\":2}\n"].concat(),
+                Err(1),
+            ),
+        ];
+        for (what, bytes, expected) in cases {
+            fs::write(&path, &bytes).unwrap();
+            let read = read_jsonl_log(&path)
+                .map(|rows| rows.len())
+                .map_err(|error| {
+                    let ReadError::Malformed(error) = error else {
+                        panic!("{what}: {error}");
+                    };
+                    error.line.unwrap()
+                });
+            assert_eq!(read, expected, "{what}");
+            assert_eq!(fs::read(&path).unwrap(), bytes, "{what}");
+            if let Ok(rows) = expected {
+                crate::append_jsonl(&path, &3).unwrap();
+                assert_eq!(read_jsonl_log(&path).unwrap().len(), rows + 1, "{what}");
+            }
+        }
+    }
 
     struct TestLogger;
 

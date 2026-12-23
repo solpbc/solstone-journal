@@ -1,0 +1,30 @@
+{
+  "description": "Counts the segments a speaker repair left alone because the owner's answers were given to an earlier transcript.",
+  "context": "Shown under the result of a speaker repair, which removes voice samples and names that point at something that isn't a person. The owner said who spoke in these segments, and the segment was transcribed again since.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8e2cb8b56c92f9271fe020bf8bed1df99821ddd62912791f5675c7e213f3f24f",
+  "max_length": 495,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

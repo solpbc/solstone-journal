@@ -3,32 +3,44 @@
 
 //! Coordinator for executing and resuming non-Person speaker repair operations.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex, PoisonError, mpsc};
+use std::path::Path;
+use std::sync::mpsc;
 
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_entity::{
-    EncoderIdentity, VoiceprintRemoval, entity_memory_path, hold_entity_trust_lock,
-    remove_voiceprints_by_key_in_dir, try_load_entity_voiceprints_in_dir,
+    EntityResolutionError, EntityTrustLock, VoiceprintOperationError, VoiceprintRemoval,
+    hold_entity_trust_lock, recover_interrupted_entity_merge, remove_voiceprints_by_key_in_dir,
+    try_load_entity_voiceprints_in_dir, unresolved_encoder,
 };
-use solstone_core_journal_io::{LockOptions, hold_lock};
+use solstone_core_journal_io::{JournalRoot, LockOptions, ObjectIdentity, hold_lock};
+use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 use solstone_core_speaker_id::corrections::read_corrections;
+use solstone_core_speaker_id::embeddings::load_embeddings_file;
 use solstone_core_speaker_id::json::write_python_compatible_json;
 use solstone_core_speaker_id::labels::{
-    build_repaired_label_payload, compute_bytes_sha256, compute_file_sha256, corrections_path,
-    labels_path, replace_labels_if_current_hash_matches_locked,
+    LabelsError, build_repaired_label_payload, compute_bytes_sha256, compute_file_sha256,
+    corrections_path, is_user_label, labels_path, replace_labels_if_current_hash_matches_locked,
 };
 
-use crate::repair_inventory::{RepairInventory, survey_repair_inventory};
+use crate::backfill::{labels_json, metadata_json, owner_voice_absent};
+use crate::long_job::{RunningJobs, let_others_in};
+use crate::owner_admission::{OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_id};
+use crate::owner_centroid::load_centroid_of_admitted_owner;
+use crate::repair_inventory::{
+    EntityClassification, EntityInventoryItem, EntityVoiceprintRemovalPlan, RepairInventory,
+    SegmentRepairPlan, classify_entity_now, contaminated_speakers, scan_entity_dir,
+    survey_repair_inventory,
+};
 use crate::repair_operations::{
     PreparedSegmentSnapshot, REPAIR_OPERATION_SCHEMA_VERSION, RepairEvent, SegmentTupleKey,
-    acquire_repair_lock, append_repair_event, fold_repair_operation, load_repair_ledger,
+    acquire_repair_lock, append_repair_event, fold_repair_operation,
 };
-use crate::resolve::{ResolveOutcome, resolve};
+use crate::resolve::{ResolveError, ResolveOutcome, resolve};
+use crate::segment_catalog::resolve_exact;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StartRepairRequest {
@@ -47,50 +59,28 @@ pub enum RepairLaunch {
     Finished(Value),
 }
 
-/// Operations with an attempt running in this process, keyed by journal root and operation id.
-static ACTIVE_REPAIRS: LazyLock<Mutex<HashSet<(PathBuf, String)>>> =
-    LazyLock::new(|| Mutex::new(HashSet::new()));
+static RUNNING: RunningJobs = RunningJobs::new();
 
-struct ActiveRepair((PathBuf, String));
+/// The owner has a saved voice, and it can't be read.
+pub const OWNER_VOICE_UNREADABLE_REASON: &str = "speaker_owner_voice_unreadable";
 
-impl ActiveRepair {
-    fn register(journal_root: &Path, operation_id: &str) -> Self {
-        let key = (journal_root.to_path_buf(), operation_id.to_owned());
-        ACTIVE_REPAIRS
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(key.clone());
-        Self(key)
-    }
-}
+// Why something was left as it was. Another repair would leave it too.
+const OLDER_TRANSCRIPT: &str = "older_transcript";
+const RECORDING_UNUSABLE: &str = "recording_unusable";
+const SAMPLES_UNUSABLE: &str = "samples_unusable";
 
-impl Drop for ActiveRepair {
-    fn drop(&mut self) {
-        ACTIVE_REPAIRS
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .remove(&self.0);
-    }
+/// How a turn ended: `Some` names why it left something as it was, and an error stops
+/// the attempt.
+type Turn = Result<Option<&'static str>, String>;
+
+fn journal_identity(journal_root: &Path) -> Result<ObjectIdentity, String> {
+    JournalRoot::open(journal_root)
+        .map(|root| root.identity())
+        .map_err(|e| e.to_string())
 }
 
 fn mint_repair_operation_id() -> String {
     format!("repair_{}", Timestamp::now().as_millisecond())
-}
-
-fn resolved_values(outcome: ResolveOutcome) -> (Vec<Value>, Map<String, Value>) {
-    match outcome {
-        ResolveOutcome::Resolved(output) => (
-            crate::backfill::labels_json(&output),
-            crate::backfill::metadata_json(&output),
-        ),
-        _ => (Vec::new(), Map::new()),
-    }
-}
-
-fn payload_bytes_newline(bytes: &mut Vec<u8>) {
-    if !bytes.ends_with(b"\n") {
-        bytes.push(b'\n');
-    }
 }
 
 /// Execute repair or survey based on request.
@@ -184,17 +174,13 @@ fn launch_attempt(
 
 /// Query repair status for an operation ID.
 pub fn query_repair_status(journal_root: &Path, operation_id: &str) -> Result<Value, String> {
-    // Read the ledger under the registry lock. An attempt registers before it writes
-    // its start and writes its outcome before it unregisters, so under the lock an
-    // unregistered operation has nothing in flight and its ledger is final.
-    let registry = ACTIVE_REPAIRS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
-    let is_active = registry.contains(&(journal_root.to_path_buf(), operation_id.to_owned()));
-    let state = fold_repair_operation(journal_root, operation_id)
+    let journal = journal_identity(journal_root)?;
+    let (is_active, state) = RUNNING.read(journal, operation_id, |is_active| {
+        (is_active, fold_repair_operation(journal_root, operation_id))
+    });
+    let state = state
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("operation '{operation_id}' not found in ledger"))?;
-    drop(registry);
 
     let status = if state.is_completed {
         "completed"
@@ -220,8 +206,50 @@ pub fn query_repair_status(journal_root: &Path, operation_id: &str) -> Result<Va
     }))
 }
 
+fn now() -> String {
+    solstone_core_time::utc_rfc3339(Timestamp::now())
+}
+
+/// Hold the entity trust lock with no merge left half done: one that stopped part way
+/// captured the files a repair rewrites, and could no longer be settled after.
+fn hold_people(journal_root: &Path) -> Result<EntityTrustLock, String> {
+    let trust = hold_entity_trust_lock(journal_root)
+        .map_err(|e| format!("failed to acquire entity trust lock: {e}"))?;
+    recover_interrupted_entity_merge(journal_root)?;
+    Ok(trust)
+}
+
+/// Names can be told: the journal knows its owner and, if they ever saved a voice, it can
+/// be read. A repair without them would clear every name it came to.
+fn check_owner(journal_root: &Path) -> Result<(), String> {
+    let OwnerAdmission::Admitted(owner) = admitted_owner_id(journal_root) else {
+        return Err(OWNER_IDENTITY_INVALID_REASON.to_owned());
+    };
+    match load_centroid_of_admitted_owner(journal_root, &owner) {
+        Ok(Some(_)) => Ok(()),
+        _ if owner_voice_absent(journal_root) => Ok(()),
+        _ => Err(OWNER_VOICE_UNREADABLE_REASON.to_owned()),
+    }
+}
+
+/// Survey while nobody can add, rename, merge or delete a person, or delete a
+/// recording: a gap found here is in the journal, not a sign of it changing.
+fn survey_held(journal_root: &Path) -> Result<RepairInventory, String> {
+    let _trust = hold_people(journal_root)?;
+    let inventory = survey_repair_inventory(journal_root);
+    #[cfg(test)]
+    crate::long_job::test_control::look();
+    inventory
+}
+
 /// Run one repair attempt. `on_accepted` is told once an attempt has started, before the
 /// first write; a request that ends earlier (refused, nothing to do) never calls it.
+///
+/// The execution lock is held throughout. The entity trust lock is held only for each
+/// survey and for one person's or one recording's turn, so anyone can write in between
+/// and every turn looks again at what it is about to change. A person or recording that
+/// can't be repaired is left as it is and counted with the reason. A lock, log or write that
+/// fails stops the attempt, as does an owner who can't be told; it can be resumed.
 fn execute_repair_commit(
     journal_root: &Path,
     operation_id: &str,
@@ -229,47 +257,46 @@ fn execute_repair_commit(
     now_ms: i64,
     on_accepted: &mut dyn FnMut(Value),
 ) -> Result<Value, String> {
-    // 1. Acquire execution lock (timeout ZERO)
+    // Outlives the execution lock, so once an operation reads as stopped it can be resumed.
+    let _running = RUNNING
+        .claim(journal_identity(journal_root)?, operation_id)
+        .ok_or_else(|| format!("speaker repair {operation_id} is already running"))?;
     let _exec_lock = acquire_repair_lock(journal_root)
         .map_err(|e| format!("failed to acquire speaker repair execution lock: {e}"))?;
 
-    // 2. Hold entity trust lock
-    let _trust_lock = hold_entity_trust_lock(journal_root)
-        .map_err(|e| format!("failed to acquire entity trust lock: {e}"))?;
-    let _active = ActiveRepair::register(journal_root, operation_id);
-
-    // Load existing state if any
-    let prior_state =
-        fold_repair_operation(journal_root, operation_id).map_err(|e| e.to_string())?;
-
-    if let Some(state) = &prior_state
+    let prior = fold_repair_operation(journal_root, operation_id).map_err(|e| e.to_string())?;
+    if let Some(state) = &prior
         && state.is_completed
     {
-        return Ok(serde_json::json!({
+        return Ok(json!({
             "operation_id": operation_id,
             "status": "completed",
             "summary": state.summary,
         }));
     }
+    let is_new = prior.is_none();
+    let prior = prior.unwrap_or_default();
 
-    // 3. Re-inventory under trust
-    let inventory = survey_repair_inventory(journal_root)?;
+    let inventory = survey_held(journal_root)?;
+    let attempt_id = format!("attempt_{}", Timestamp::now().as_millisecond());
+    let failed = |stage: &str, detail: &str| {
+        let row = RepairEvent::AttemptFailed {
+            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
+            operation_id: operation_id.to_owned(),
+            attempt_id: attempt_id.clone(),
+            stage: stage.to_owned(),
+            detail: detail.to_owned(),
+            retryable: true,
+            timestamp: now(),
+        };
+        if let Err(error) = append_repair_event(journal_root, &row) {
+            log::error!("speaker repair {operation_id} could not record its failure: {error}");
+        }
+    };
 
     if !inventory.complete {
-        if is_resume || prior_state.as_ref().map(|s| s.is_accepted).unwrap_or(false) {
-            let attempt_id = format!("attempt_{}", Timestamp::now().as_millisecond());
-            let _ = append_repair_event(
-                journal_root,
-                &RepairEvent::AttemptFailed {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: operation_id.to_owned(),
-                    attempt_id,
-                    stage: "re_inventory".to_owned(),
-                    detail: "re-inventory incomplete with gaps".to_owned(),
-                    retryable: true,
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            );
+        if is_resume || prior.is_accepted {
+            failed("re_inventory", "re-inventory incomplete with gaps");
         }
         return Err(format!(
             "refusing repair: journal inventory is incomplete ({} gaps found)",
@@ -277,13 +304,11 @@ fn execute_repair_commit(
         ));
     }
 
-    // If complete and nothing to repair on a new commit -> no-op
-    if !is_resume
-        && prior_state.is_none()
-        && inventory.planned_removals.is_empty()
-        && inventory.planned_segments.is_empty()
-    {
-        return Ok(serde_json::json!({
+    // Nothing to repair on a new commit: a no-op that leaves no trace.
+    let nothing_planned =
+        inventory.planned_removals.is_empty() && inventory.planned_segments.is_empty();
+    if !is_resume && is_new && nothing_planned {
+        return Ok(json!({
             "operation_id": operation_id,
             "status": "completed",
             "summary": {
@@ -294,28 +319,32 @@ fn execute_repair_commit(
         }));
     }
 
-    let attempt_id = format!("attempt_{}", Timestamp::now().as_millisecond());
+    // Before anything is removed: a repair that can't finish doesn't start.
+    if !nothing_planned && let Err(reason) = check_owner(journal_root) {
+        if is_resume || prior.is_accepted {
+            failed("owner", &reason);
+        }
+        return Err(format!("refusing repair: {reason}"));
+    }
 
-    // Append accepted if not already accepted
-    if prior_state.as_ref().map(|s| !s.is_accepted).unwrap_or(true) {
+    if !prior.is_accepted {
         append_repair_event(
             journal_root,
             &RepairEvent::Accepted {
                 schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
                 operation_id: operation_id.to_owned(),
-                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                timestamp: now(),
             },
         )
         .map_err(|e| e.to_string())?;
     }
-
     append_repair_event(
         journal_root,
         &RepairEvent::AttemptStarted {
             schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
             operation_id: operation_id.to_owned(),
             attempt_id: attempt_id.clone(),
-            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
+            timestamp: now(),
         },
     )
     .map_err(|e| e.to_string())?;
@@ -328,551 +357,324 @@ fn execute_repair_commit(
         "planned_segments_count": inventory.planned_segments.len(),
     }));
 
-    let result = run_attempt(
+    let attempt = Attempt {
         journal_root,
         operation_id,
-        attempt_id.clone(),
-        &inventory,
+        attempt_id: &attempt_id,
+        surveyed: inventory
+            .entities
+            .iter()
+            .map(|entity| (entity.entity_id.as_str(), entity))
+            .collect(),
+        earlier_intents: &prior.latest_intents,
         now_ms,
-    );
-    if let Err(detail) = &result {
-        record_unrecorded_failure(journal_root, operation_id, &attempt_id, detail);
-    }
-    result
+    };
+    // The one place a stopped attempt is written down, so the ledger never shows it as
+    // one that is still going.
+    attempt
+        .run(&inventory)
+        .inspect_err(|detail| failed("execution", detail))
 }
 
-/// An attempt that stops on an error it did not write down gets a retryable failure, so the
-/// ledger never shows a stopped attempt as one that is still going.
-fn record_unrecorded_failure(
-    journal_root: &Path,
-    operation_id: &str,
-    attempt_id: &str,
-    detail: &str,
-) {
-    let recorded = load_repair_ledger(journal_root).is_ok_and(|events| {
-        events.iter().any(|event| {
-            matches!(
-                event,
-                RepairEvent::AttemptFailed { operation_id: op, attempt_id: attempt, .. }
-                    if op == operation_id && attempt == attempt_id
-            )
-        })
-    });
-    if recorded {
-        return;
-    }
-    if let Err(error) = append_repair_event(
-        journal_root,
-        &RepairEvent::AttemptFailed {
-            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-            operation_id: operation_id.to_owned(),
-            attempt_id: attempt_id.to_owned(),
-            stage: "execution".to_owned(),
-            detail: detail.to_owned(),
-            retryable: true,
-            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-        },
-    ) {
-        log::error!("speaker repair {operation_id} could not record its failure: {error}");
-    }
-}
-
-fn run_attempt(
-    journal_root: &Path,
-    operation_id: &str,
-    attempt_id: String,
-    inventory: &RepairInventory,
+/// One attempt's fixed facts, for its turns.
+struct Attempt<'a> {
+    journal_root: &'a Path,
+    operation_id: &'a str,
+    attempt_id: &'a str,
+    /// The entities the survey found, by id.
+    surveyed: HashMap<&'a str, &'a EntityInventoryItem>,
+    /// What earlier attempts of this operation last meant to write, by recording.
+    earlier_intents: &'a BTreeMap<SegmentTupleKey, String>,
     now_ms: i64,
-) -> Result<Value, String> {
-    // 5. Cleanup first: remove voiceprint rows from repairable non-persons
-    for removal in &inventory.planned_removals {
-        let memory_dir = match entity_memory_path(journal_root, &removal.entity_id, false) {
-            Ok(d) => d,
-            Err(err) => {
-                let _ = append_repair_event(
-                    journal_root,
-                    &RepairEvent::AttemptFailed {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        stage: "directory_proof".to_owned(),
-                        detail: format!(
-                            "entity_memory_path failed for {}: {}",
-                            removal.entity_id, err
-                        ),
-                        retryable: false,
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                );
-                return Err(format!(
-                    "directory proof failed for {}: {}",
-                    removal.entity_id, err
-                ));
-            }
-        };
+}
 
-        // The entity store returns a canonical path (including the Windows
-        // verbatim prefix); keep the inventory comparison in that spelling.
-        let expected_dir = journal_root
-            .canonicalize()
-            .map_err(|error| error.to_string())?
-            .join("entities")
-            .join(&removal.entity_dir);
-        if memory_dir != expected_dir {
-            let _ = append_repair_event(
-                journal_root,
-                &RepairEvent::AttemptFailed {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: operation_id.to_owned(),
-                    attempt_id: attempt_id.clone(),
-                    stage: "directory_proof".to_owned(),
-                    detail: format!(
-                        "directory proof mismatch for {}: {:?} vs {:?}",
-                        removal.entity_id, memory_dir, expected_dir
-                    ),
-                    retryable: false,
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            );
-            return Err(format!(
-                "directory proof mismatch for {}",
-                removal.entity_id
-            ));
+impl Attempt<'_> {
+    fn run(&self, inventory: &RepairInventory) -> Result<Value, String> {
+        let mut left_alone = BTreeMap::<&str, usize>::new();
+        for removal in &inventory.planned_removals {
+            if let Some(reason) = self.remove_samples(removal)? {
+                *left_alone.entry(reason).or_default() += 1;
+            }
+            let_others_in();
         }
 
-        let running_encoder =
-            match try_load_entity_voiceprints_in_dir(journal_root, &removal.entity_dir) {
-                Ok(Some(archive)) => archive.envelope.encoder.unwrap_or_else(|| EncoderIdentity {
-                    id: "dummy".to_owned(),
-                    sha256: "dummy".to_owned(),
-                    width: 512,
-                }),
-                Ok(None) => EncoderIdentity {
-                    id: "dummy".to_owned(),
-                    sha256: "dummy".to_owned(),
-                    width: 512,
-                },
-                Err(err) => {
-                    let _ = append_repair_event(
-                        journal_root,
-                        &RepairEvent::AttemptFailed {
-                            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                            operation_id: operation_id.to_owned(),
-                            attempt_id: attempt_id.clone(),
-                            stage: "voiceprint_removal".to_owned(),
-                            detail: format!(
-                                "failed loading voiceprint archive for {}: {}",
-                                removal.entity_id, err
-                            ),
-                            retryable: false,
-                            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                        },
-                    );
-                    return Err(format!(
-                        "failed loading voiceprint archive for {}: {}",
-                        removal.entity_id, err
-                    ));
-                }
-            };
+        self.append(RepairEvent::Prepared {
+            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
+            operation_id: self.operation_id.to_owned(),
+            attempt_id: self.attempt_id.to_owned(),
+            planned_segments: inventory
+                .planned_segments
+                .iter()
+                .map(|seg| PreparedSegmentSnapshot {
+                    day: seg.day.clone(),
+                    stream_layout: seg.stream_layout,
+                    stream: seg.stream.clone(),
+                    segment_name: seg.segment_name.clone(),
+                    label_sha256: seg.current_label_sha256.clone(),
+                    corrections_sha256: seg.current_corrections_sha256.clone(),
+                })
+                .collect(),
+            timestamp: now(),
+        })?;
 
-        let removals = removal
+        for plan in &inventory.planned_segments {
+            if let Some(reason) = self.repair_recording(plan)? {
+                *left_alone.entry(reason).or_default() += 1;
+            }
+            let_others_in();
+        }
+
+        // What is left, or turned up while this ran, is counted here; another repair takes it.
+        let left = survey_held(self.journal_root)?;
+        let summary = json!({
+            "complete": left.complete,
+            "clean": left.clean,
+            "planned_removals_count": left.planned_removals.len(),
+            "planned_segments_count": left.planned_segments.len(),
+            "left_alone": left_alone,
+        });
+        self.append(RepairEvent::Completed {
+            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
+            operation_id: self.operation_id.to_owned(),
+            attempt_id: self.attempt_id.to_owned(),
+            summary: summary.clone(),
+            timestamp: now(),
+        })?;
+        Ok(json!({
+            "operation_id": self.operation_id,
+            "status": "completed",
+            "summary": summary,
+        }))
+    }
+
+    fn append(&self, event: RepairEvent) -> Result<(), String> {
+        append_repair_event(self.journal_root, &event).map_err(|e| e.to_string())
+    }
+
+    /// One person's turn: take every sample out of a folder that still isn't a person's.
+    fn remove_samples(&self, removal: &EntityVoiceprintRemovalPlan) -> Turn {
+        let _trust = hold_people(self.journal_root)?;
+        check_owner(self.journal_root)?;
+        #[cfg(test)]
+        let _slow = crate::long_job::test_control::hold_slow_turn(self.journal_root);
+        let Some(entity) = scan_entity_dir(self.journal_root, &removal.entity_dir, &mut Vec::new())
+        else {
+            return Ok(None);
+        };
+        if entity.effective_id != removal.entity_id
+            || entity.classification != EntityClassification::RepairableNonPerson
+        {
+            return Ok(None);
+        }
+        // The rows just read, by key alone: two of them can be the same.
+        let samples = entity
             .voiceprint_keys
-            .iter()
-            .map(|k| VoiceprintRemoval {
-                key: k.clone(),
-                expected_metadata: Some(k.clone()),
+            .into_iter()
+            .map(|key| VoiceprintRemoval {
+                key,
+                expected_metadata: None,
             })
             .collect::<Vec<_>>();
-
-        // The proof above found the id in this folder, under the trust lock
-        // this repair holds: the rows go from it without finding it again.
-        match remove_voiceprints_by_key_in_dir(
-            journal_root,
-            &removal.entity_dir,
-            &removals,
-            &running_encoder,
-        ) {
-            Ok(delta) => {
-                if delta.skipped_reasons.metadata_mismatch > 0
-                    || delta.skipped_count > delta.skipped_reasons.missing
-                {
-                    let _ = append_repair_event(
-                        journal_root,
-                        &RepairEvent::AttemptFailed {
-                            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                            operation_id: operation_id.to_owned(),
-                            attempt_id: attempt_id.clone(),
-                            stage: "voiceprint_removal".to_owned(),
-                            detail: format!(
-                                "voiceprint removal unexpected skip/mismatch for {}: total_skipped={}, missing={}, mismatch={}",
-                                removal.entity_id,
-                                delta.skipped_count,
-                                delta.skipped_reasons.missing,
-                                delta.skipped_reasons.metadata_mismatch,
-                            ),
-                            retryable: false,
-                            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                        },
-                    );
-                    return Err(format!(
-                        "voiceprint removal unexpected skip for {}",
-                        removal.entity_id
-                    ));
-                }
-            }
-            Err(err) => {
-                let _ = append_repair_event(
-                    journal_root,
-                    &RepairEvent::AttemptFailed {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        stage: "voiceprint_removal".to_owned(),
-                        detail: format!(
-                            "voiceprint removal failed for {}: {}",
-                            removal.entity_id, err
-                        ),
-                        retryable: false,
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                );
-                return Err(format!(
-                    "voiceprint removal failed for {}: {}",
-                    removal.entity_id, err
-                ));
-            }
+        let dir = &removal.entity_dir;
+        let removed =
+            try_load_entity_voiceprints_in_dir(self.journal_root, dir).and_then(|archive| {
+                let encoder = archive
+                    .and_then(|archive| archive.envelope.encoder)
+                    .unwrap_or_else(unresolved_encoder);
+                remove_voiceprints_by_key_in_dir(self.journal_root, dir, &samples, &encoder)
+            });
+        match removed {
+            Ok(_) => Ok(None),
+            Err(
+                error @ (VoiceprintOperationError::Lifecycle(_)
+                | VoiceprintOperationError::Lock(_)
+                | VoiceprintOperationError::Path(_)
+                | VoiceprintOperationError::Write(_)
+                | VoiceprintOperationError::PublicationRefused(_)),
+            ) => Err(error.to_string()),
+            Err(error) => self.leave(&removal.entity_id, SAMPLES_UNUSABLE, &error),
         }
     }
 
-    // 6. Prepared snapshot
-    let planned_snapshots = inventory
-        .planned_segments
-        .iter()
-        .map(|seg| PreparedSegmentSnapshot {
-            day: seg.day.clone(),
-            stream_layout: seg.stream_layout,
-            stream: seg.stream.clone(),
-            segment_name: seg.segment_name.clone(),
-            label_sha256: seg.current_label_sha256.clone(),
-            corrections_sha256: seg.current_corrections_sha256.clone(),
-        })
-        .collect::<Vec<_>>();
+    /// Leave something as it is, and note which and why.
+    fn leave(&self, what: &str, reason: &'static str, why: &dyn std::fmt::Display) -> Turn {
+        let operation_id = self.operation_id;
+        log::warn!("speaker repair {operation_id} left {what} alone ({reason}): {why}");
+        Ok(Some(reason))
+    }
 
-    append_repair_event(
-        journal_root,
-        &RepairEvent::Prepared {
-            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-            operation_id: operation_id.to_owned(),
-            attempt_id: attempt_id.clone(),
-            planned_segments: planned_snapshots.clone(),
-            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-        },
-    )
-    .map_err(|e| e.to_string())?;
+    /// One recording's turn: relabel it as it is now, or leave it when it is gone or no
+    /// longer needs it.
+    fn repair_recording(&self, plan: &SegmentRepairPlan) -> Turn {
+        // Trust, then corrections, then labels.
+        let _trust = hold_people(self.journal_root)?;
+        #[cfg(test)]
+        let _slow = crate::long_job::test_control::hold_slow_turn(self.journal_root);
 
-    // Refold state to get latest intents and checkpoints
-    let state = fold_repair_operation(journal_root, operation_id)
+        // The owner can delete a recording between turns, and taking a lock inside it would
+        // put its folder back. Trust is held, so one that is live here stays live.
+        let Some(segment_dir) = resolve_exact(
+            self.journal_root,
+            &plan.day,
+            &plan.stream,
+            &plan.segment_name,
+            plan.stream_layout,
+        )
         .map_err(|e| e.to_string())?
-        .unwrap_or_default();
+        else {
+            return Ok(None);
+        };
+        let label_p = labels_path(&segment_dir);
+        let corr_p = corrections_path(&segment_dir);
+        if !matches!(
+            owner_deletion_state(&segment_dir),
+            Ok(OwnerDeletionState::Live)
+        ) || !label_p.is_file()
+        {
+            return Ok(None);
+        }
 
-    // 7. Process each segment
-    for plan in &inventory.planned_segments {
-        let tuple_key = SegmentTupleKey::new(
+        let _corr_lock = hold_lock(&corr_p, LockOptions::default()).map_err(|e| e.to_string())?;
+        let label_lock = hold_lock(&label_p, LockOptions::default()).map_err(|e| e.to_string())?;
+
+        let label_bytes = fs::read(&label_p).map_err(|e| e.to_string())?;
+        let label_sha256 = compute_bytes_sha256(&label_bytes);
+        let corrections_sha256 = compute_file_sha256(&corr_p).map_err(|e| e.to_string())?;
+        // A file damaged since the survey holds no rows to repair, and is a gap to the last one.
+        let labels = serde_json::from_slice::<Value>(&label_bytes).unwrap_or_default();
+        let Some(rows) = labels.get("labels").and_then(Value::as_array) else {
+            return Ok(None);
+        };
+        let class_now = |id: &str| {
+            let seen = self.surveyed.get(id)?;
+            classify_entity_now(self.journal_root, &seen.directory, id, seen.classification)
+        };
+        if contaminated_speakers(rows, class_now).is_empty() {
+            return Ok(None);
+        }
+
+        let recording = format!("{}/{}/{}", plan.day, plan.stream, plan.segment_name);
+        let unusable =
+            |why: &dyn std::fmt::Display| self.leave(&recording, RECORDING_UNUSABLE, why);
+        let corrections = match read_corrections(&segment_dir) {
+            Ok(corrections) => corrections,
+            Err(error) => return unusable(&error),
+        };
+        // With no voice to go by the names go, and the owner's answers stay with the
+        // transcript they were given to, as the catch-up leaves them.
+        let answered =
+            !corrections.is_empty() || rows.iter().filter_map(Value::as_object).any(is_user_label);
+        let nobody = || {
+            let kept = ["source", "source_sha256"]
+                .into_iter()
+                .filter(|_| answered)
+                .filter_map(|field| Some((field.to_owned(), labels.get(field)?.clone())));
+            (Vec::new(), kept.collect::<Map<_, _>>())
+        };
+        let (fresh_labels, metadata) = match resolve(
+            self.journal_root,
+            &plan.day,
+            &plan.stream,
+            &plan.segment_name,
+            plan.stream_layout,
+            true,
+            self.now_ms,
+        ) {
+            Ok(ResolveOutcome::Resolved(output)) => (labels_json(&output), metadata_json(&output)),
+            Ok(ResolveOutcome::SegmentMissing) => return Ok(None),
+            Ok(ResolveOutcome::IdentityInvalid) => {
+                return Err(OWNER_IDENTITY_INVALID_REASON.to_owned());
+            }
+            Ok(ResolveOutcome::NoOwnerCentroid) if !owner_voice_absent(self.journal_root) => {
+                return Err(OWNER_VOICE_UNREADABLE_REASON.to_owned());
+            }
+            // Empty when the voice data holds no lines, and when it can't be read.
+            Ok(ResolveOutcome::Empty {
+                source: Some(source),
+            }) => match load_embeddings_file(&segment_dir.join(format!("{source}.npz"))) {
+                Ok(Some(_)) => nobody(),
+                Ok(None) => return unusable(&"its voice data lacks the voices or their lines"),
+                Err(error) => return unusable(&error),
+            },
+            Ok(_) => nobody(),
+            // About this recording. Anything else would be the same for every other one.
+            Err(
+                error @ (ResolveError::Transcript(_)
+                | ResolveError::Io { .. }
+                | ResolveError::Resolution(
+                    EntityResolutionError::ResolvedChoiceEntityAbsent { .. },
+                )),
+            ) => return unusable(&error),
+            Err(error) => return Err(error.to_string()),
+        };
+        let payload = match build_repaired_label_payload(
+            labels.as_object(),
+            corrections,
+            fresh_labels,
+            &metadata,
+        ) {
+            Ok(payload) => payload,
+            Err(error @ LabelsError::PublicationRefused(_)) => {
+                return self.leave(&recording, OLDER_TRANSCRIPT, &error);
+            }
+            Err(error) => return unusable(&error),
+        };
+        let mut payload_bytes = write_python_compatible_json(&payload, 2)
+            .map_err(|e| e.to_string())?
+            .into_bytes();
+        payload_bytes.push(b'\n');
+        let payload_sha256 = compute_bytes_sha256(&payload_bytes);
+
+        let intent_id = format!("{}_seg_{}_{}", self.attempt_id, plan.day, plan.segment_name);
+        let key = SegmentTupleKey::new(
             &plan.day,
             plan.stream_layout,
             &plan.stream,
             &plan.segment_name,
         );
-
-        if state.checkpointed_segments.contains(&tuple_key) {
-            continue;
-        }
-
-        let label_p = labels_path(&plan.segment_dir);
-        let corr_p = corrections_path(&plan.segment_dir);
-
-        // Hold correction lock THEN label lock
-        let _corr_lock = hold_lock(&corr_p, LockOptions::default()).map_err(|e| e.to_string())?;
-        let _label_lock = hold_lock(&label_p, LockOptions::default()).map_err(|e| e.to_string())?;
-
-        let current_label_sha = compute_file_sha256(&label_p).map_err(|e| e.to_string())?;
-        let current_corr_sha = compute_file_sha256(&corr_p).map_err(|e| e.to_string())?;
-
-        let latest_intent = state.latest_intents.get(&tuple_key);
-
-        if let Some(intent) = latest_intent {
-            let h0 = &intent.expected_current_label_sha256;
-            let ha = &intent.intended_payload_sha256;
-            let c0 = &intent.expected_corrections_sha256;
-
-            if current_label_sha == *ha && current_corr_sha == *c0 {
-                // Landed: checkpoint without rewrite
-                append_repair_event(
-                    journal_root,
-                    &RepairEvent::Checkpoint {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        intent_id: intent.intent_id.clone(),
-                        day: plan.day.clone(),
-                        stream_layout: plan.stream_layout,
-                        stream: plan.stream.clone(),
-                        segment_name: plan.segment_name.clone(),
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                )
-                .map_err(|e| e.to_string())?;
-                continue;
-            } else if current_label_sha == *h0 && current_corr_sha == *c0 {
-                // Did not land: re-resolve
-                let outcome = resolve(
-                    journal_root,
-                    &plan.day,
-                    &plan.stream,
-                    &plan.segment_name,
-                    plan.stream_layout,
-                    true,
-                    now_ms,
-                )
-                .map_err(|e| e.to_string())?;
-
-                let (fresh_labels, meta_map_val) = resolved_values(outcome);
-
-                let corrections = read_corrections(&plan.segment_dir).map_err(|e| e.to_string())?;
-                let current_labels_val = if label_p.is_file() {
-                    let b = fs::read(&label_p).map_err(|e| e.to_string())?;
-                    serde_json::from_slice::<Value>(&b).map_err(|e| e.to_string())?
-                } else {
-                    json!({})
-                };
-                let payload_val = build_repaired_label_payload(
-                    current_labels_val.as_object(),
-                    corrections,
-                    fresh_labels,
-                    &meta_map_val,
-                )
-                .map_err(|e| e.to_string())?;
-
-                let mut payload_bytes = write_python_compatible_json(&payload_val, 2)
-                    .map_err(|e| e.to_string())?
-                    .into_bytes();
-                payload_bytes_newline(&mut payload_bytes);
-
-                let new_intended_sha = compute_bytes_sha256(&payload_bytes);
-
-                let final_intent_id = if new_intended_sha == *ha {
-                    intent.intent_id.clone()
-                } else {
-                    let super_intent_id =
-                        format!("{}_super_{}_{}", attempt_id, plan.day, plan.segment_name);
-                    append_repair_event(
-                        journal_root,
-                        &RepairEvent::WriteIntent {
-                            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                            operation_id: operation_id.to_owned(),
-                            attempt_id: attempt_id.clone(),
-                            intent_id: super_intent_id.clone(),
-                            supersedes_intent_id: Some(intent.intent_id.clone()),
-                            day: plan.day.clone(),
-                            stream_layout: plan.stream_layout,
-                            stream: plan.stream.clone(),
-                            segment_name: plan.segment_name.clone(),
-                            expected_current_label_sha256: h0.clone(),
-                            expected_corrections_sha256: c0.clone(),
-                            intended_payload_sha256: new_intended_sha.clone(),
-                            intended_payload: payload_val.clone(),
-                            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                        },
-                    )
-                    .map_err(|e| e.to_string())?;
-                    super_intent_id
-                };
-
-                replace_labels_if_current_hash_matches_locked(
-                    &plan.segment_dir,
-                    h0,
-                    c0,
-                    &payload_val,
-                    &new_intended_sha,
-                    &_label_lock,
-                )
-                .map_err(|e| e.to_string())?;
-
-                append_repair_event(
-                    journal_root,
-                    &RepairEvent::Checkpoint {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        intent_id: final_intent_id,
-                        day: plan.day.clone(),
-                        stream_layout: plan.stream_layout,
-                        stream: plan.stream.clone(),
-                        segment_name: plan.segment_name.clone(),
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                )
-                .map_err(|e| e.to_string())?;
-                continue;
-            } else {
-                let _ = append_repair_event(
-                    journal_root,
-                    &RepairEvent::AttemptFailed {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        stage: "resume_matrix".to_owned(),
-                        detail: format!(
-                            "resumable conflict on segment {}: disk label sha {} vs expected ({}, {}), disk corr sha {} vs {}",
-                            plan.segment_name, current_label_sha, h0, ha, current_corr_sha, c0
-                        ),
-                        retryable: true,
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                );
-                return Err(format!(
-                    "resumable conflict on segment {}",
-                    plan.segment_name
-                ));
-            }
-        } else {
-            // First time processing this segment
-            if current_label_sha != plan.current_label_sha256
-                || current_corr_sha != plan.current_corrections_sha256
-            {
-                let _ = append_repair_event(
-                    journal_root,
-                    &RepairEvent::AttemptFailed {
-                        schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                        operation_id: operation_id.to_owned(),
-                        attempt_id: attempt_id.clone(),
-                        stage: "prepared_validation".to_owned(),
-                        detail: format!(
-                            "label or correction drift on segment {} before write",
-                            plan.segment_name
-                        ),
-                        retryable: true,
-                        timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
-                );
-                return Err(format!(
-                    "drift detected on segment {} before write",
-                    plan.segment_name
-                ));
-            }
-
-            let outcome = resolve(
-                journal_root,
-                &plan.day,
-                &plan.stream,
-                &plan.segment_name,
-                plan.stream_layout,
-                true,
-                now_ms,
-            )
-            .map_err(|e| e.to_string())?;
-
-            let (fresh_labels, meta_map_val) = resolved_values(outcome);
-
-            let corrections = read_corrections(&plan.segment_dir).map_err(|e| e.to_string())?;
-            let current_labels_val = if label_p.is_file() {
-                let b = fs::read(&label_p).map_err(|e| e.to_string())?;
-                serde_json::from_slice::<Value>(&b).map_err(|e| e.to_string())?
-            } else {
-                json!({})
-            };
-            let payload_val = build_repaired_label_payload(
-                current_labels_val.as_object(),
-                corrections,
-                fresh_labels,
-                &meta_map_val,
-            )
-            .map_err(|e| e.to_string())?;
-
-            let mut payload_bytes = write_python_compatible_json(&payload_val, 2)
-                .map_err(|e| e.to_string())?
-                .into_bytes();
-            payload_bytes_newline(&mut payload_bytes);
-
-            let intended_sha = compute_bytes_sha256(&payload_bytes);
-            let intent_id = format!("{}_seg_{}_{}", attempt_id, plan.day, plan.segment_name);
-
-            append_repair_event(
-                journal_root,
-                &RepairEvent::WriteIntent {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: operation_id.to_owned(),
-                    attempt_id: attempt_id.clone(),
-                    intent_id: intent_id.clone(),
-                    supersedes_intent_id: None,
-                    day: plan.day.clone(),
-                    stream_layout: plan.stream_layout,
-                    stream: plan.stream.clone(),
-                    segment_name: plan.segment_name.clone(),
-                    expected_current_label_sha256: current_label_sha.clone(),
-                    expected_corrections_sha256: current_corr_sha.clone(),
-                    intended_payload_sha256: intended_sha.clone(),
-                    intended_payload: payload_val.clone(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .map_err(|e| e.to_string())?;
-
-            replace_labels_if_current_hash_matches_locked(
-                &plan.segment_dir,
-                &current_label_sha,
-                &current_corr_sha,
-                &payload_val,
-                &intended_sha,
-                &_label_lock,
-            )
-            .map_err(|e| e.to_string())?;
-
-            append_repair_event(
-                journal_root,
-                &RepairEvent::Checkpoint {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: operation_id.to_owned(),
-                    attempt_id: attempt_id.clone(),
-                    intent_id,
-                    day: plan.day.clone(),
-                    stream_layout: plan.stream_layout,
-                    stream: plan.stream.clone(),
-                    segment_name: plan.segment_name.clone(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .map_err(|e| e.to_string())?;
-        }
-    }
-
-    // 8. Re-survey final inventory to confirm complete/clean status
-    let final_inv = survey_repair_inventory(journal_root)?;
-    let summary = json!({
-        "complete": final_inv.complete,
-        "clean": final_inv.clean,
-        "planned_removals_count": final_inv.planned_removals.len(),
-        "planned_segments_count": final_inv.planned_segments.len(),
-    });
-
-    append_repair_event(
-        journal_root,
-        &RepairEvent::Completed {
+        self.append(RepairEvent::WriteIntent {
             schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-            operation_id: operation_id.to_owned(),
-            attempt_id,
-            summary: summary.clone(),
-            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-        },
-    )
-    .map_err(|e| e.to_string())?;
-
-    Ok(serde_json::json!({
-        "operation_id": operation_id,
-        "status": "completed",
-        "summary": summary,
-    }))
+            operation_id: self.operation_id.to_owned(),
+            attempt_id: self.attempt_id.to_owned(),
+            intent_id: intent_id.clone(),
+            supersedes_intent_id: self.earlier_intents.get(&key).cloned(),
+            day: plan.day.clone(),
+            stream_layout: plan.stream_layout,
+            stream: plan.stream.clone(),
+            segment_name: plan.segment_name.clone(),
+            expected_current_label_sha256: label_sha256.clone(),
+            expected_corrections_sha256: corrections_sha256.clone(),
+            intended_payload_sha256: payload_sha256.clone(),
+            intended_payload: payload.clone(),
+            timestamp: now(),
+        })?;
+        replace_labels_if_current_hash_matches_locked(
+            &segment_dir,
+            &label_sha256,
+            &corrections_sha256,
+            &payload,
+            &payload_sha256,
+            &label_lock,
+        )
+        .map_err(|e| e.to_string())?;
+        self.append(RepairEvent::Checkpoint {
+            schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
+            operation_id: self.operation_id.to_owned(),
+            attempt_id: self.attempt_id.to_owned(),
+            intent_id,
+            day: plan.day.clone(),
+            stream_layout: plan.stream_layout,
+            stream: plan.stream.clone(),
+            segment_name: plan.segment_name.clone(),
+            timestamp: now(),
+        })?;
+        Ok(None)
+    }
 }
+
+#[cfg(test)]
+#[path = "repair_turns_tests.rs"]
+mod turns_tests;
 
 #[cfg(test)]
 mod tests {
@@ -901,7 +703,9 @@ mod tests {
         .unwrap();
 
         // Write owner centroid
-        let centroid_npy = solstone_core_npy::write_npy("<f4", "(256,)", &vec![0u8; 256 * 4]);
+        let mut voice = vec![0u8; 256 * 4];
+        voice[..4].copy_from_slice(&1f32.to_le_bytes());
+        let centroid_npy = solstone_core_npy::write_npy("<f4", "(256,)", &voice);
         let thresh_npy = solstone_core_npy::write_npy("<f4", "()", &0.43f32.to_le_bytes());
         let cluster_npy = solstone_core_npy::write_npy("<i4", "()", &1i32.to_le_bytes());
         let mut zip_bytes = Vec::new();
@@ -962,7 +766,7 @@ mod tests {
         let mut bytes = write_python_compatible_json(&labels_val, 2)
             .unwrap()
             .into_bytes();
-        payload_bytes_newline(&mut bytes);
+        bytes.push(b'\n');
         fs::write(talents_dir.join("speaker_labels.json"), bytes).unwrap();
     }
 
@@ -1101,126 +905,6 @@ mod tests {
     }
 
     #[test]
-    fn test_lock_identity_and_drift_rejection() {
-        let temp = tempdir().unwrap();
-        let root = temp.path();
-
-        make_owner(root, "owner_user");
-        make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
-
-        let initial_labels = serde_json::json!({
-            "labels": [
-                {"sentence_id": 1, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
-            ]
-        });
-        make_segment_with_labels(root, "20260101", "120000_300", initial_labels);
-
-        let seg_dir = root.join("chronicle/20260101/120000_300");
-        let label_p = labels_path(&seg_dir);
-        let corr_p = corrections_path(&seg_dir);
-
-        // Lock path integrity check: hold_lock creates speaker_labels.json.lock without doubling
-        let _lock = hold_lock(&label_p, LockOptions::default()).unwrap();
-        assert!(label_p.with_file_name("speaker_labels.json.lock").exists());
-        drop(_lock);
-
-        // Prove AC12: Drift rejection after prepared snapshot
-        let op_id = "op_drift_reject";
-        let att_id = "att_drift";
-        let label_sha = compute_file_sha256(&label_p).unwrap();
-        let corr_sha = compute_file_sha256(&corr_p).unwrap();
-
-        append_repair_event(
-            root,
-            &RepairEvent::Accepted {
-                schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                operation_id: op_id.to_owned(),
-                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            },
-        )
-        .unwrap();
-
-        append_repair_event(
-            root,
-            &RepairEvent::AttemptStarted {
-                schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                operation_id: op_id.to_owned(),
-                attempt_id: att_id.to_owned(),
-                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            },
-        )
-        .unwrap();
-
-        append_repair_event(
-            root,
-            &RepairEvent::Prepared {
-                schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                operation_id: op_id.to_owned(),
-                attempt_id: att_id.to_owned(),
-                planned_segments: vec![PreparedSegmentSnapshot {
-                    day: "20260101".to_owned(),
-                    stream_layout: SegmentLayout::Direct,
-                    stream: "_default".to_owned(),
-                    segment_name: "120000_300".to_owned(),
-                    label_sha256: label_sha.clone(),
-                    corrections_sha256: corr_sha.clone(),
-                }],
-                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            },
-        )
-        .unwrap();
-
-        append_repair_event(
-            root,
-            &RepairEvent::WriteIntent {
-                schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                operation_id: op_id.to_owned(),
-                attempt_id: att_id.to_owned(),
-                intent_id: "intent_drift".to_owned(),
-                supersedes_intent_id: None,
-                day: "20260101".to_owned(),
-                stream_layout: SegmentLayout::Direct,
-                stream: "_default".to_owned(),
-                segment_name: "120000_300".to_owned(),
-                expected_current_label_sha256: label_sha,
-                expected_corrections_sha256: corr_sha,
-                intended_payload_sha256: "intended_sha_placeholder".to_owned(),
-                intended_payload: serde_json::json!({"labels": []}),
-                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            },
-        )
-        .unwrap();
-
-        // Mutate corrections before resume
-        let mut corr_map = serde_json::Map::new();
-        corr_map.insert("sentence_id".to_owned(), serde_json::json!(1));
-        corr_map.insert(
-            "corrected_speaker".to_owned(),
-            serde_json::json!("owner_user"),
-        );
-        solstone_core_speaker_id::corrections::append_correction(&seg_dir, corr_map).unwrap();
-
-        let labels_before_resume = fs::read(&label_p).unwrap();
-        let corr_before_resume = fs::read(&corr_p).unwrap();
-
-        // Resume must fail with resumable conflict
-        let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {});
-        assert!(resume_res.is_err());
-
-        // Labels and corrections bytes must be preserved
-        let labels_after_resume = fs::read(&label_p).unwrap();
-        let corr_after_resume = fs::read(&corr_p).unwrap();
-        assert_eq!(labels_before_resume, labels_after_resume);
-        assert_eq!(corr_before_resume, corr_after_resume);
-
-        let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
-        assert!(ledger.iter().any(|e| match e {
-            RepairEvent::AttemptFailed { stage, .. } => stage == "resume_matrix",
-            _ => false,
-        }));
-    }
-
-    #[test]
     fn test_twins_direct_and_named_isolation() {
         let temp = tempdir().unwrap();
         let root = temp.path();
@@ -1243,7 +927,7 @@ mod tests {
         let mut ba = write_python_compatible_json(&labels, 2)
             .unwrap()
             .into_bytes();
-        payload_bytes_newline(&mut ba);
+        ba.push(b'\n');
         fs::write(twin_a.join("speaker_labels.json"), &ba).unwrap();
 
         // 3. Named stream segment twin B: chronicle/20260101/mic/093000_300_b
@@ -1252,10 +936,10 @@ mod tests {
         let mut bb = write_python_compatible_json(&labels, 2)
             .unwrap()
             .into_bytes();
-        payload_bytes_newline(&mut bb);
+        bb.push(b'\n');
         fs::write(twin_b.join("speaker_labels.json"), &bb).unwrap();
 
-        // Seed accepted + attempt + checkpoint for twin_a ONLY
+        // An earlier attempt got as far as twin A, and it needs repair again
         let op_id = "op_twins_resume";
         append_repair_event(
             root,
@@ -1294,16 +978,11 @@ mod tests {
         )
         .unwrap();
 
-        let twin_a_bytes_before = fs::read(twin_a.join("speaker_labels.json")).unwrap();
-
         let res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
         assert_eq!(res["status"], "completed");
+        assert_eq!(res["summary"]["clean"], true);
 
-        // Twin A labels must be untouched
-        let twin_a_bytes_after = fs::read(twin_a.join("speaker_labels.json")).unwrap();
-        assert_eq!(twin_a_bytes_before, twin_a_bytes_after);
-
-        // Twin B labels and direct labels must have been processed/checkpointed
+        // Each twin is its own recording
         let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
         let checkpoints: Vec<_> = ledger
             .iter()
@@ -1420,273 +1099,6 @@ mod tests {
     }
 
     #[test]
-    fn test_write_intent_resume_matrix_cases() {
-        // Case 1: Landed - disk labels hash == intended, corr unchanged -> resume checkpoints without changing label bytes
-        {
-            let temp = tempdir().unwrap();
-            let root = temp.path();
-
-            make_owner(root, "owner_user");
-            make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
-
-            let initial_labels = serde_json::json!({
-                "labels": [
-                    {"sentence_id": 1, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
-                ]
-            });
-            make_segment_with_labels(root, "20260101", "120000_300", initial_labels);
-
-            let seg_dir = root.join("chronicle/20260101/120000_300");
-            let label_p = labels_path(&seg_dir);
-            let corr_p = corrections_path(&seg_dir);
-
-            let current_label_sha = compute_file_sha256(&label_p).unwrap();
-            let current_corr_sha = compute_file_sha256(&corr_p).unwrap();
-
-            let op_id = "op_resume_landed";
-            let att_id = "att_1";
-            append_repair_event(
-                root,
-                &RepairEvent::Accepted {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            // Intended hash matches disk label sha
-            append_repair_event(
-                root,
-                &RepairEvent::WriteIntent {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    attempt_id: att_id.to_owned(),
-                    intent_id: "intent_landed".to_owned(),
-                    supersedes_intent_id: None,
-                    day: "20260101".to_owned(),
-                    stream_layout: SegmentLayout::Direct,
-                    stream: "_default".to_owned(),
-                    segment_name: "120000_300".to_owned(),
-                    expected_current_label_sha256: "0".repeat(64),
-                    expected_corrections_sha256: current_corr_sha.clone(),
-                    intended_payload_sha256: current_label_sha.clone(),
-                    intended_payload: serde_json::json!({}),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            let bytes_before = fs::read(&label_p).unwrap();
-            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
-            assert_eq!(resume_res["status"], "completed");
-
-            let bytes_after = fs::read(&label_p).unwrap();
-            assert_eq!(bytes_before, bytes_after);
-
-            let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
-            assert!(ledger.iter().any(|e| match e {
-                RepairEvent::Checkpoint { intent_id, .. } => intent_id == "intent_landed",
-                _ => false,
-            }));
-        }
-
-        // Case 2: Not landed - disk still original h0 -> resume writes and checkpoints
-        {
-            let temp = tempdir().unwrap();
-            let root = temp.path();
-
-            make_owner(root, "owner_user");
-            make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
-
-            let initial_labels = serde_json::json!({
-                "labels": [
-                    {"sentence_id": 1, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
-                ]
-            });
-            make_segment_with_labels(root, "20260101", "120000_300", initial_labels);
-
-            let seg_dir = root.join("chronicle/20260101/120000_300");
-            let label_p = labels_path(&seg_dir);
-            let corr_p = corrections_path(&seg_dir);
-
-            let current_label_sha = compute_file_sha256(&label_p).unwrap();
-            let current_corr_sha = compute_file_sha256(&corr_p).unwrap();
-
-            let op_id = "op_resume_not_landed";
-            let att_id = "att_2";
-            append_repair_event(
-                root,
-                &RepairEvent::Accepted {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            append_repair_event(
-                root,
-                &RepairEvent::WriteIntent {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    attempt_id: att_id.to_owned(),
-                    intent_id: "intent_not_landed".to_owned(),
-                    supersedes_intent_id: None,
-                    day: "20260101".to_owned(),
-                    stream_layout: SegmentLayout::Direct,
-                    stream: "_default".to_owned(),
-                    segment_name: "120000_300".to_owned(),
-                    expected_current_label_sha256: current_label_sha.clone(),
-                    expected_corrections_sha256: current_corr_sha.clone(),
-                    intended_payload_sha256: "will_be_recalculated".to_owned(),
-                    intended_payload: serde_json::json!({}),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
-            assert_eq!(resume_res["status"], "completed");
-
-            let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
-            assert!(
-                ledger
-                    .iter()
-                    .any(|e| matches!(e, RepairEvent::Checkpoint { .. }))
-            );
-        }
-
-        // Case 3: Supersede - re-resolve output differs from intent A, resumes with superseding intent
-        {
-            let temp = tempdir().unwrap();
-            let root = temp.path();
-
-            make_owner(root, "owner_user");
-            make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
-
-            let initial_labels = serde_json::json!({
-                "labels": [
-                    {"sentence_id": 1, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
-                ]
-            });
-            make_segment_with_labels(root, "20260101", "120000_300", initial_labels);
-
-            let seg_dir = root.join("chronicle/20260101/120000_300");
-            let label_p = labels_path(&seg_dir);
-            let corr_p = corrections_path(&seg_dir);
-
-            let current_label_sha = compute_file_sha256(&label_p).unwrap();
-            let current_corr_sha = compute_file_sha256(&corr_p).unwrap();
-
-            let op_id = "op_resume_supersede";
-            let att_id = "att_3";
-            append_repair_event(
-                root,
-                &RepairEvent::Accepted {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            append_repair_event(
-                root,
-                &RepairEvent::WriteIntent {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    attempt_id: att_id.to_owned(),
-                    intent_id: "intent_A".to_owned(),
-                    supersedes_intent_id: None,
-                    day: "20260101".to_owned(),
-                    stream_layout: SegmentLayout::Direct,
-                    stream: "_default".to_owned(),
-                    segment_name: "120000_300".to_owned(),
-                    expected_current_label_sha256: current_label_sha.clone(),
-                    expected_corrections_sha256: current_corr_sha.clone(),
-                    intended_payload_sha256: "stale_hash_that_differs".to_owned(),
-                    intended_payload: serde_json::json!({}),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
-            assert_eq!(resume_res["status"], "completed");
-
-            let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
-            assert!(ledger.iter().any(|e| match e {
-                RepairEvent::WriteIntent {
-                    supersedes_intent_id,
-                    ..
-                } => {
-                    supersedes_intent_id.as_deref() == Some("intent_A")
-                }
-                _ => false,
-            }));
-        }
-
-        // Case 4: Conflict if disk label has a third hash
-        {
-            let temp = tempdir().unwrap();
-            let root = temp.path();
-
-            make_owner(root, "owner_user");
-            make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
-
-            let initial_labels = serde_json::json!({
-                "labels": [
-                    {"sentence_id": 1, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
-                ]
-            });
-            make_segment_with_labels(root, "20260101", "120000_300", initial_labels);
-
-            let op_id = "op_resume_conflict";
-            let att_id = "att_4";
-            append_repair_event(
-                root,
-                &RepairEvent::Accepted {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            append_repair_event(
-                root,
-                &RepairEvent::WriteIntent {
-                    schema_version: REPAIR_OPERATION_SCHEMA_VERSION,
-                    operation_id: op_id.to_owned(),
-                    attempt_id: att_id.to_owned(),
-                    intent_id: "intent_1".to_owned(),
-                    supersedes_intent_id: None,
-                    day: "20260101".to_owned(),
-                    stream_layout: SegmentLayout::Direct,
-                    stream: "_default".to_owned(),
-                    segment_name: "120000_300".to_owned(),
-                    expected_current_label_sha256: "0".repeat(64),
-                    expected_corrections_sha256: "0".repeat(64),
-                    intended_payload_sha256: "1".repeat(64),
-                    intended_payload: serde_json::json!({}),
-                    timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                },
-            )
-            .unwrap();
-
-            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {});
-            assert!(resume_res.is_err());
-
-            let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
-            assert!(ledger.iter().any(|e| match e {
-                RepairEvent::AttemptFailed { stage, .. } => stage == "resume_matrix",
-                _ => false,
-            }));
-        }
-    }
-
-    #[test]
     fn test_prepare_after_cleanup_failure_stage() {
         let temp = tempdir().unwrap();
         let root = temp.path();
@@ -1730,30 +1142,6 @@ mod tests {
                 .iter()
                 .any(|e| matches!(e, RepairEvent::Prepared { .. }))
         );
-    }
-
-    #[test]
-    fn a_stopped_attempt_gets_one_failure_record() {
-        let temp = tempdir().unwrap();
-        let root = temp.path();
-
-        record_unrecorded_failure(root, "op_a", "attempt_1", "lock timed out");
-        record_unrecorded_failure(root, "op_a", "attempt_1", "lock timed out");
-
-        let failures = crate::repair_operations::load_repair_ledger(root)
-            .unwrap()
-            .into_iter()
-            .filter(|e| matches!(e, RepairEvent::AttemptFailed { .. }))
-            .collect::<Vec<_>>();
-        assert_eq!(failures.len(), 1);
-        assert!(matches!(
-            &failures[0],
-            RepairEvent::AttemptFailed { stage, retryable: true, .. } if stage == "execution"
-        ));
-
-        let status = query_repair_status(root, "op_a").unwrap();
-        assert_eq!(status["status"], "failed");
-        assert_eq!(status["is_active"], false);
     }
 
     #[test]

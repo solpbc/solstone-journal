@@ -12440,11 +12440,33 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }La réparation est peut-être encore en cours dans le journal. N’en lance pas d’autre.{ "\u000a" }Pour vérifier l’état :{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = Une fois que c’est réglé, relance la réparation.
+
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Démarrage de la réparation de la contamination des voix...
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e636c65616e = Sans contamination :{ "     " }{ $clean }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Dernier échec : { $stage } ({ $code })
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
+    [one] Laissé tel quel : { $count } segment où tes réponses sur qui a parlé portent sur une transcription antérieure
+    [many] Laissés tels quels : { $count } de segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+   *[other] Laissés tels quels : { $count } segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
+    [one] Laissé tel quel : { $count } segment avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+    [many] Laissés tels quels : { $count } de segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+   *[other] Laissés tels quels : { $count } segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+}
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = Relancer la réparation n’y changera rien. Les logs de ton journal citent chacun d’eux et disent pourquoi.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
+    [one] Laissé tel quel : { $count } fichier d’empreintes vocales que la réparation ne peut pas modifier
+    [many] Laissés tels quels : { $count } de fichiers d’empreintes vocales que la réparation ne peut pas modifier
+   *[other] Laissés tels quels : { $count } fichiers d’empreintes vocales que la réparation ne peut pas modifier
+}
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segments réparés : { $count }
 

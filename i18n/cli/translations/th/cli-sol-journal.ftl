@@ -3312,11 +3312,27 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }ช�
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }การซ่อมอาจยังทำงานใน journal อย่าเริ่มงานใหม่{ $line_break }วิธีตรวจสถานะ:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = เมื่อแก้เรื่องนั้นแล้ว ให้ซ่อมอีกครั้ง
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = กำลังเริ่มซ่อมข้อมูลผู้พูดที่ปะปน...
 
 journal.cli.sol.speakers.repair.status.clean = ไม่มีข้อมูลปะปน:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = ข้อผิดพลาดล่าสุด: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่คำตอบของคุณว่าใครพูดเป็นของบทถอดเสียงก่อนหน้า
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่มีไฟล์หรือการเลือกก่อนหน้าว่าชื่อหมายถึงใครที่ใช้ไม่ได้
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = ซ่อมอีกครั้งก็จะไม่เปลี่ยนรายการเหล่านี้ บันทึกระบบของ journal ระบุแต่ละรายการพร้อมเหตุผล
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+   *[other] ปล่อยไว้ตามเดิม: ไฟล์ลายพิมพ์เสียง { $count } ไฟล์ที่การซ่อมแก้ไขไม่ได้
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = ช่วงที่ซ่อมแล้ว: { $count }
 

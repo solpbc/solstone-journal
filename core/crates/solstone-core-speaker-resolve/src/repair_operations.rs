@@ -6,14 +6,14 @@
 //! Exposes strict read/fold and append operations for schema version 1.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_journal_io::{
-    AppendError, FileLock, LockError, LockOptions, SegmentLayout, append_jsonl, hold_lock,
+    AppendError, FileLock, LockError, LockOptions, ReadError, SegmentLayout, append_jsonl,
+    hold_lock, read_jsonl_log,
 };
 use thiserror::Error;
 
@@ -54,19 +54,6 @@ pub struct PreparedSegmentSnapshot {
     pub segment_name: String,
     pub label_sha256: String,
     pub corrections_sha256: String,
-}
-
-/// Information recorded in a write intent.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct WriteIntentInfo {
-    pub intent_id: String,
-    pub supersedes_intent_id: Option<String>,
-    pub key: SegmentTupleKey,
-    pub expected_current_label_sha256: String,
-    pub expected_corrections_sha256: String,
-    pub intended_payload_sha256: String,
-    pub intended_payload: Value,
-    pub timestamp: String,
 }
 
 /// Information about a failed attempt.
@@ -148,8 +135,8 @@ pub enum RepairEvent {
 
 #[derive(Debug, Error)]
 pub enum RepairLedgerError {
-    #[error("io error: {0}")]
-    Io(#[from] std::io::Error),
+    #[error("read error: {0}")]
+    Read(#[from] ReadError),
     #[error("append error: {0}")]
     Append(#[from] AppendError),
     #[error("lock error: {0}")]
@@ -168,7 +155,8 @@ pub struct RepairOperationState {
     pub is_completed: bool,
     pub latest_attempt_id: Option<String>,
     pub prepared: Option<Vec<PreparedSegmentSnapshot>>,
-    pub latest_intents: BTreeMap<SegmentTupleKey, WriteIntentInfo>,
+    /// The last write each recording's attempts meant to make, by intent id.
+    pub latest_intents: BTreeMap<SegmentTupleKey, String>,
     pub checkpointed_segments: BTreeSet<SegmentTupleKey>,
     pub latest_failure: Option<RepairFailureInfo>,
     pub summary: Option<Value>,
@@ -200,27 +188,20 @@ pub fn append_repair_event(
     event: &RepairEvent,
 ) -> Result<(), RepairLedgerError> {
     let p = ledger_path(journal_root);
+    #[cfg(test)]
+    crate::long_job::test_control::stop_point();
     append_jsonl(&p, event)?;
+    #[cfg(test)]
+    crate::long_job::test_control::stop_point();
     Ok(())
 }
 
 /// Read all raw events from the repair ledger.
 pub fn load_repair_ledger(journal_root: &Path) -> Result<Vec<RepairEvent>, RepairLedgerError> {
-    let p = ledger_path(journal_root);
-    if !p.is_file() {
-        return Ok(Vec::new());
-    }
-    let content = fs::read_to_string(&p)?;
-    let mut events = Vec::new();
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        let event = serde_json::from_str::<RepairEvent>(trimmed)?;
-        events.push(event);
-    }
-    Ok(events)
+    read_jsonl_log(ledger_path(journal_root))?
+        .into_iter()
+        .map(|row| Ok(serde_json::from_value(row.value)?))
+        .collect()
 }
 
 /// Fold events for a specific operation ID from the ledger.
@@ -276,16 +257,10 @@ pub fn fold_repair_operation(
                 operation_id,
                 attempt_id,
                 intent_id,
-                supersedes_intent_id,
                 day,
                 stream_layout,
                 stream,
                 segment_name,
-                expected_current_label_sha256,
-                expected_corrections_sha256,
-                intended_payload_sha256,
-                intended_payload,
-                timestamp,
                 ..
             } => {
                 if operation_id == target_operation_id {
@@ -295,19 +270,7 @@ pub fn fold_repair_operation(
                     });
                     s.latest_attempt_id = Some(attempt_id);
                     let key = SegmentTupleKey::new(day, stream_layout, stream, segment_name);
-                    s.latest_intents.insert(
-                        key.clone(),
-                        WriteIntentInfo {
-                            intent_id,
-                            supersedes_intent_id,
-                            key,
-                            expected_current_label_sha256,
-                            expected_corrections_sha256,
-                            intended_payload_sha256,
-                            intended_payload,
-                            timestamp,
-                        },
-                    );
+                    s.latest_intents.insert(key, intent_id);
                 }
             }
             RepairEvent::Checkpoint {

@@ -10,8 +10,9 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_entity::{
-    IdentityObservation, JournalEntity, entity_identity_path, entity_voiceprints_path,
-    is_admissible_person, observe_entity_identity, try_load_entity_voiceprints_in_dir,
+    IdentityObservation, IdentitySnapshot, JournalEntity, entity_identity_path,
+    entity_voiceprints_path, is_admissible_person, observe_entity_identity,
+    try_load_entity_voiceprints_in_dir,
 };
 use solstone_core_journal_io::{DirEntryKind, SegmentLayout, contained_path, list_dir_entries};
 use solstone_core_speaker_id::labels::{compute_file_sha256, corrections_path, labels_path};
@@ -122,14 +123,175 @@ pub struct RepairInventory {
     pub summary: RepairInventorySummary,
 }
 
-struct ScannedEntityDir {
+/// One entity folder as it is on disk.
+pub(crate) struct ScannedEntityDir {
     dir_name: String,
-    effective_id: String,
+    pub(crate) effective_id: String,
     value: Option<Value>,
-    classification: EntityClassification,
+    pub(crate) classification: EntityClassification,
     voiceprint_count: usize,
-    voiceprint_keys: Vec<Value>,
+    pub(crate) voiceprint_keys: Vec<Value>,
     has_voiceprints: bool,
+}
+
+/// What an identity makes its folder to a repair.
+fn classify(snapshot: &IdentitySnapshot) -> EntityClassification {
+    let entity = JournalEntity {
+        id: snapshot.entity_id().to_owned(),
+        value: snapshot.value().clone(),
+    };
+    if is_admissible_person(&entity) {
+        EntityClassification::AdmissibleActivePerson
+    } else if entity.is_blocked() && entity.entity_type() == Some("Person") {
+        EntityClassification::ProtectedBlockedPerson
+    } else if snapshot.had_stray_principal_flag() {
+        // A principal flag at rest on an entity that is not a person names no
+        // one, but repair still leaves it be.
+        EntityClassification::ProtectedInvalidPrincipal
+    } else {
+        EntityClassification::RepairableNonPerson
+    }
+}
+
+/// How an entity the survey found in `dir_name` classifies now. One that has
+/// left the journal since is still what it was: its name on a label is as wrong
+/// as before. `None` when its identity can't be read, so nobody can say.
+pub(crate) fn classify_entity_now(
+    journal_root: &Path,
+    dir_name: &str,
+    entity_id: &str,
+    surveyed: EntityClassification,
+) -> Option<EntityClassification> {
+    match observe_entity_identity(journal_root, dir_name).ok()? {
+        IdentityObservation::Present(snapshot) if snapshot.entity_id() == entity_id => {
+            Some(classify(&snapshot))
+        }
+        IdentityObservation::Present(_) | IdentityObservation::Absent => Some(surveyed),
+        IdentityObservation::Malformed(_) | IdentityObservation::Unreadable(_) => None,
+    }
+}
+
+/// Read one entity folder, without setting anything aside. `None` for a folder
+/// that holds neither an identity nor voiceprints.
+pub(crate) fn scan_entity_dir(
+    journal_root: &Path,
+    dir_name: &str,
+    gaps: &mut Vec<RepairGap>,
+) -> Option<ScannedEntityDir> {
+    let entity_dir = journal_root.join("entities").join(dir_name);
+    // A folder whose identity can't even be located (a dangling or escaping
+    // link) is a gap like an unreadable one.
+    let (identity_path, observation) =
+        match entity_identity_path(journal_root, dir_name).and_then(|path| {
+            observe_entity_identity(journal_root, dir_name).map(|observed| (path, observed))
+        }) {
+            Ok(found) => found,
+            Err(error) => (
+                entity_dir.clone(),
+                IdentityObservation::Unreadable(error.to_string()),
+            ),
+        };
+
+    let voiceprints_path =
+        || entity_voiceprints_path(journal_root, dir_name).unwrap_or_else(|_| entity_dir.clone());
+    let mut voiceprint_count = 0;
+    let mut voiceprint_keys = Vec::new();
+    let has_voiceprints = match try_load_entity_voiceprints_in_dir(journal_root, dir_name) {
+        Ok(None) => false,
+        Ok(Some(archive)) => {
+            let rows = archive
+                .metadata
+                .iter()
+                .map(|row| serde_json::from_str::<Value>(row));
+            let (parsed, malformed): (Vec<_>, Vec<_>) = rows.partition(Result::is_ok);
+            if malformed.is_empty() {
+                voiceprint_count = archive.rows;
+                voiceprint_keys = parsed.into_iter().flatten().collect();
+            }
+            gaps.extend(
+                malformed
+                    .into_iter()
+                    .filter_map(Result::err)
+                    .map(|error| RepairGap {
+                        path: voiceprints_path(),
+                        reason: format!("malformed metadata row: {error}"),
+                    }),
+            );
+            true
+        }
+        Err(error) => {
+            gaps.push(RepairGap {
+                path: voiceprints_path(),
+                reason: format!("unreadable voiceprint archive: {error}"),
+            });
+            true
+        }
+    };
+
+    let (effective_id, value, classification) = match observation {
+        IdentityObservation::Present(snapshot) => (
+            snapshot.entity_id().to_owned(),
+            Some(snapshot.value().clone()),
+            classify(&snapshot),
+        ),
+        IdentityObservation::Absent if !has_voiceprints => return None,
+        unusable => {
+            gaps.push(RepairGap {
+                path: identity_path,
+                reason: match unusable {
+                    IdentityObservation::Malformed(detail) => {
+                        format!("malformed entity.json: {detail}")
+                    }
+                    IdentityObservation::Unreadable(detail) => {
+                        format!("unreadable entity.json: {detail}")
+                    }
+                    _ => "orphan voiceprint archive with absent entity.json".to_owned(),
+                },
+            });
+            (dir_name.to_owned(), None, EntityClassification::Gap)
+        }
+    };
+    Some(ScannedEntityDir {
+        dir_name: dir_name.to_owned(),
+        effective_id,
+        value,
+        classification,
+        voiceprint_count,
+        voiceprint_keys,
+        has_voiceprints,
+    })
+}
+
+/// Who a label row names.
+fn named_speaker(row: &Value) -> Option<&str> {
+    row.get("speaker")
+        .and_then(Value::as_str)
+        .or_else(|| row.get("candidate").and_then(Value::as_str))
+}
+
+fn label_method(row: &Value) -> &str {
+    row.get("method")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown")
+}
+
+/// The repairable non-persons a recording's machine labels name. The owner's
+/// own answers never count.
+pub(crate) fn contaminated_speakers(
+    rows: &[Value],
+    class_of: impl Fn(&str) -> Option<EntityClassification>,
+) -> Vec<String> {
+    let mut speakers: Vec<String> = Vec::new();
+    for row in rows {
+        if let Some(speaker) = named_speaker(row)
+            && !label_method(row).starts_with("user_")
+            && class_of(speaker) == Some(EntityClassification::RepairableNonPerson)
+            && !speakers.iter().any(|known| known == speaker)
+        {
+            speakers.push(speaker.to_owned());
+        }
+    }
+    speakers
 }
 
 /// Survey the entire journal to produce a deterministic repair inventory.
@@ -139,145 +301,10 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
     let mut gaps: Vec<RepairGap> = Vec::new();
 
     if entities_dir.is_dir() {
-        let entries = list_dir_entries(&entities_dir).map_err(|e| e.to_string())?;
-        for entry in entries {
-            if entry.kind != DirEntryKind::Directory {
-                continue;
-            }
-            let dir_name = entry.name.to_string_lossy().into_owned();
-            // 1. Observe the identity, without setting anything aside. A folder
-            // whose identity can't even be located (a dangling or escaping
-            // link) is a gap like an unreadable one.
-            let (entity_json_path, observation) =
-                match entity_identity_path(journal_root, &dir_name).and_then(|path| {
-                    observe_entity_identity(journal_root, &dir_name)
-                        .map(|observed| (path, observed))
-                }) {
-                    Ok(found) => found,
-                    Err(error) => (
-                        entities_dir.join(&dir_name),
-                        IdentityObservation::Unreadable(error.to_string()),
-                    ),
-                };
-
-            // 2. Load voiceprints
-            let (has_vp, vp_count, vp_keys) =
-                match try_load_entity_voiceprints_in_dir(journal_root, &dir_name) {
-                    Ok(Some(archive)) => {
-                        let mut parse_ok = true;
-                        let mut parsed_keys = Vec::new();
-                        for meta_str in &archive.metadata {
-                            match serde_json::from_str::<Value>(meta_str) {
-                                Ok(val) => parsed_keys.push(val),
-                                Err(err) => {
-                                    parse_ok = false;
-                                    gaps.push(RepairGap {
-                                        path: entity_voiceprints_path(journal_root, &dir_name)
-                                            .unwrap_or_else(|_| entities_dir.join(&dir_name)),
-                                        reason: format!("malformed metadata row: {err}"),
-                                    });
-                                }
-                            }
-                        }
-                        if parse_ok {
-                            (true, archive.rows, parsed_keys)
-                        } else {
-                            (true, 0, Vec::new())
-                        }
-                    }
-                    Ok(None) => (false, 0, Vec::new()),
-                    Err(err) => {
-                        gaps.push(RepairGap {
-                            path: entity_voiceprints_path(journal_root, &dir_name)
-                                .unwrap_or_else(|_| entities_dir.join(&dir_name)),
-                            reason: format!("unreadable voiceprint archive: {err}"),
-                        });
-                        (true, 0, Vec::new())
-                    }
-                };
-
-            // 3. Classify entity based on observation
-            match observation {
-                IdentityObservation::Present(snapshot) => {
-                    let effective_id = snapshot.entity_id().to_owned();
-                    let value = snapshot.value().clone();
-                    let journal_entity = JournalEntity {
-                        id: effective_id.clone(),
-                        value: value.clone(),
-                    };
-
-                    let classification = if is_admissible_person(&journal_entity) {
-                        EntityClassification::AdmissibleActivePerson
-                    } else if journal_entity.is_blocked()
-                        && journal_entity.entity_type() == Some("Person")
-                    {
-                        EntityClassification::ProtectedBlockedPerson
-                    } else if snapshot.had_stray_principal_flag() {
-                        // A principal flag at rest on an entity that is not a
-                        // person names no one, but repair still leaves it be.
-                        EntityClassification::ProtectedInvalidPrincipal
-                    } else {
-                        EntityClassification::RepairableNonPerson
-                    };
-
-                    scanned_dirs.push(ScannedEntityDir {
-                        dir_name,
-                        effective_id,
-                        value: Some(value),
-                        classification,
-                        voiceprint_count: vp_count,
-                        voiceprint_keys: vp_keys,
-                        has_voiceprints: has_vp,
-                    });
-                }
-                IdentityObservation::Absent => {
-                    if has_vp {
-                        // Orphan voiceprint archive without entity.json
-                        gaps.push(RepairGap {
-                            path: entity_json_path,
-                            reason: "orphan voiceprint archive with absent entity.json".to_owned(),
-                        });
-                        scanned_dirs.push(ScannedEntityDir {
-                            dir_name: dir_name.clone(),
-                            effective_id: dir_name,
-                            value: None,
-                            classification: EntityClassification::Gap,
-                            voiceprint_count: vp_count,
-                            voiceprint_keys: vp_keys,
-                            has_voiceprints: has_vp,
-                        });
-                    }
-                }
-                IdentityObservation::Malformed(detail) => {
-                    gaps.push(RepairGap {
-                        path: entity_json_path,
-                        reason: format!("malformed entity.json: {detail}"),
-                    });
-                    scanned_dirs.push(ScannedEntityDir {
-                        dir_name: dir_name.clone(),
-                        effective_id: dir_name,
-                        value: None,
-                        classification: EntityClassification::Gap,
-                        voiceprint_count: vp_count,
-                        voiceprint_keys: vp_keys,
-                        has_voiceprints: has_vp,
-                    });
-                }
-                IdentityObservation::Unreadable(detail) => {
-                    gaps.push(RepairGap {
-                        path: entity_json_path,
-                        reason: format!("unreadable entity.json: {detail}"),
-                    });
-                    scanned_dirs.push(ScannedEntityDir {
-                        dir_name: dir_name.clone(),
-                        effective_id: dir_name,
-                        value: None,
-                        classification: EntityClassification::Gap,
-                        voiceprint_count: vp_count,
-                        voiceprint_keys: vp_keys,
-                        has_voiceprints: has_vp,
-                    });
-                }
+        for entry in list_dir_entries(&entities_dir).map_err(|e| e.to_string())? {
+            if entry.kind == DirEntryKind::Directory {
+                let dir_name = entry.name.to_string_lossy();
+                scanned_dirs.extend(scan_entity_dir(journal_root, &dir_name, &mut gaps));
             }
         }
     }
@@ -292,6 +319,12 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
                 .push(idx);
         }
     }
+
+    let class_of = |speaker: &str| {
+        effective_id_map
+            .get(speaker)
+            .map(|indices| scanned_dirs[indices[0]].classification)
+    };
 
     // Catalog journal segments
     let cataloged_segments = match catalog_journal(journal_root) {
@@ -324,72 +357,43 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
         if label_p.is_file() {
             match fs::read(&label_p) {
                 Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
-                    Ok(Value::Object(map)) => {
-                        match map.get("labels") {
-                            Some(Value::Array(rows)) => {
-                                for row in rows {
-                                    let method = row
-                                        .get("method")
-                                        .and_then(Value::as_str)
-                                        .unwrap_or("unknown");
-                                    *labels_by_method.entry(method.to_owned()).or_default() += 1;
+                    Ok(Value::Object(map)) => match map.get("labels") {
+                        Some(Value::Array(rows)) => {
+                            for row in rows {
+                                let method = label_method(row);
+                                *labels_by_method.entry(method.to_owned()).or_default() += 1;
 
-                                    if let Some(conf) =
-                                        row.get("confidence").and_then(Value::as_str)
-                                    {
-                                        *labels_by_confidence
-                                            .entry(conf.to_owned())
-                                            .or_default() += 1;
-                                    }
+                                if let Some(conf) = row.get("confidence").and_then(Value::as_str) {
+                                    *labels_by_confidence.entry(conf.to_owned()).or_default() += 1;
+                                }
 
-                                    if let Some(speaker) = row
-                                        .get("speaker")
-                                        .and_then(Value::as_str)
-                                        .or_else(|| row.get("candidate").and_then(Value::as_str))
-                                    {
-                                        referenced_effective_ids.insert(speaker.to_owned());
-
-                                        // Look up entity classification
-                                        match effective_id_map.get(speaker) {
-                                            Some(indices) => {
-                                                let entity_dir = &scanned_dirs[indices[0]];
-                                                if entity_dir.classification
-                                                    == EntityClassification::RepairableNonPerson
-                                                {
-                                                    if method.starts_with("user_") {
-                                                        user_authored_non_person_refs_count += 1;
-                                                    } else {
-                                                        // System label to repairable non-person -> contamination!
-                                                        if !segment_contaminated_speakers
-                                                            .contains(&speaker.to_owned())
-                                                        {
-                                                            segment_contaminated_speakers
-                                                                .push(speaker.to_owned());
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            None => {
-                                                // Missing entity reference
-                                                gaps.push(RepairGap {
-                                                    path: label_p.clone(),
-                                                    reason: format!(
-                                                        "label references missing entity {speaker}"
-                                                    ),
-                                                });
-                                            }
+                                if let Some(speaker) = named_speaker(row) {
+                                    referenced_effective_ids.insert(speaker.to_owned());
+                                    match class_of(speaker) {
+                                        Some(EntityClassification::RepairableNonPerson)
+                                            if method.starts_with("user_") =>
+                                        {
+                                            user_authored_non_person_refs_count += 1;
                                         }
+                                        Some(_) => {}
+                                        None => gaps.push(RepairGap {
+                                            path: label_p.clone(),
+                                            reason: format!(
+                                                "label references missing entity {speaker}"
+                                            ),
+                                        }),
                                     }
                                 }
                             }
-                            _ => {
-                                gaps.push(RepairGap {
-                                    path: label_p.clone(),
-                                    reason: "labels field is not an array".to_owned(),
-                                });
-                            }
+                            segment_contaminated_speakers = contaminated_speakers(rows, class_of);
                         }
-                    }
+                        _ => {
+                            gaps.push(RepairGap {
+                                path: label_p.clone(),
+                                reason: "labels field is not an array".to_owned(),
+                            });
+                        }
+                    },
                     Ok(_) => {
                         gaps.push(RepairGap {
                             path: label_p.clone(),

@@ -1,0 +1,30 @@
+{
+  "description": "Counts the voiceprint files a speaker repair left alone because it can't change them.",
+  "context": "Shown under the result of a speaker repair, which removes voice samples and names that point at something that isn't a person. A newer version of the journal may have written the file.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "88ffe68c2d91b7b2eb6d30d76d7782aca56c69caaeec5e8b4e3bd9df0e1c7536",
+  "max_length": 495,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

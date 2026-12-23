@@ -3563,11 +3563,30 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }ठ�
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }हो सकता है जर्नल में मरम्मत अब भी चल रही हो। दूसरी मरम्मत शुरू न करें।{ $line_break }स्थिति जाँचने के लिए:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = यह ठीक हो जाने पर मरम्मत फिर चलाएँ।
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = वक्ताओं का मिला हुआ गलत डेटा ठीक करने का काम शुरू हो रहा है…
 
 journal.cli.sol.speakers.repair.status.clean = साफ़:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = पिछली विफलता: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] जैसा था वैसा छोड़ा गया: { $count } खंड, जिसमें किसने बोला इस बारे में आपके जवाब पहले की ट्रांसक्रिप्ट के हैं
+   *[other] जैसे थे वैसे छोड़े गए: { $count } खंड, जिनमें किसने बोला इस बारे में आपके जवाब पहले की ट्रांसक्रिप्ट के हैं
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] जैसा था वैसा छोड़ा गया: { $count } खंड, जिसकी कोई फ़ाइल या कोई नाम किसका है इसका पहले का चुनाव इस्तेमाल नहीं हो सकता
+   *[other] जैसे थे वैसे छोड़े गए: { $count } खंड, जिनकी कोई फ़ाइल या कोई नाम किसका है इसका पहले का चुनाव इस्तेमाल नहीं हो सकता
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = मरम्मत फिर चलाने से ये नहीं बदलेंगे। आपके जर्नल के लॉग में हर एक का नाम और कारण है।
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] जैसी थी वैसी छोड़ी गई: आवाज़ की पहचान की { $count } फ़ाइल, जिसे मरम्मत बदल नहीं सकती
+   *[other] जैसी थीं वैसी छोड़ी गईं: आवाज़ की पहचान की { $count } फ़ाइलें, जिन्हें मरम्मत बदल नहीं सकती
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = ठीक किए गए खंड: { $count }
 

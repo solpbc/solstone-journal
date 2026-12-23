@@ -3754,11 +3754,33 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La riparazione potrebbe essere ancora in esecuzione nel diario. Non avviarne un'altra.{ $line_break }Per controllare lo stato:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = Quando è risolto, esegui di nuovo la riparazione.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Correzione delle attribuzioni vocali errate in avvio...
 
 journal.cli.sol.speakers.repair.status.clean = Nessun problema rilevato:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Ultimo fallimento: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] Lasciato com’era: { $count } segmento in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+    [many] Lasciati com’erano: { $count } di segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+   *[other] Lasciati com’erano: { $count } segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] Lasciato com’era: { $count } segmento con un file, o una scelta precedente su chi indica un nome, che non si può usare
+    [many] Lasciati com’erano: { $count } di segmenti con un file, o una scelta precedente su chi indica un nome, che non si può usare
+   *[other] Lasciati com’erano: { $count } segmenti con un file, o una scelta precedente su chi indica un nome, che non si può usare
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = Eseguire di nuovo la riparazione non li cambierà. I registri del tuo diario indicano ciascuno e il motivo.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] Lasciato com’era: { $count } file di impronte vocali che la riparazione non può modificare
+    [many] Lasciati com’erano: { $count } di file di impronte vocali che la riparazione non può modificare
+   *[other] Lasciati com’erano: { $count } file di impronte vocali che la riparazione non può modificare
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmenti riparati: { $count }
 

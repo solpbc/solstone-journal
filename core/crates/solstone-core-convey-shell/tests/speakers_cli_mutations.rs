@@ -1533,6 +1533,58 @@ async fn speakers_repair_report_only_and_commit_route() {
     assert_eq!(final_status["summary"]["complete"], true);
 }
 
+/// A repair needs to know its owner and read their voice. Refused, it says which is wrong,
+/// and has changed nothing.
+#[tokio::test]
+async fn a_repair_refused_for_its_owner_says_why() {
+    let refused = |name: Option<&'static str>, voice: bool| async move {
+        let journal = Journal::new();
+        journal.entity("owner", voice);
+        if voice {
+            fs::write(
+                journal.0.join("entities/owner/owner_centroid.npz"),
+                b"damaged",
+            )
+            .unwrap();
+        }
+        if let Some(name) = name {
+            let path = journal.0.join("config/journal.json");
+            let mut config: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            config["identity"] = json!({"name": name});
+            fs::write(path, config.to_string()).unwrap();
+        }
+        let place = journal.0.join("entities/acme");
+        fs::create_dir_all(&place).unwrap();
+        let place_identity = json!({"id": "acme", "name": "acme", "type": "Organization"});
+        fs::write(place.join("entity.json"), place_identity.to_string()).unwrap();
+        journal.voiceprint("acme");
+        let samples = fs::read(place.join("voiceprints.npz")).unwrap();
+        let (status, value) = call(
+            router(journal.0.clone()),
+            "/app/speakers/api/repair",
+            json!({"commit": true, "operation_id": "op_refused"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT, "{value}");
+        assert_eq!(fs::read(place.join("voiceprints.npz")).unwrap(), samples);
+        assert!(!journal.0.join("speakers/repair-operations.jsonl").exists());
+        (
+            value["reason_code"].as_str().unwrap().to_owned(),
+            value["error"].as_str().unwrap().to_owned(),
+        )
+    };
+    let identity = "speaker_owner_identity_invalid";
+    let (code, words) = refused(None, false).await;
+    assert_eq!(code, identity);
+    assert!(words.contains("add your name in settings"), "{words}");
+    let (code, words) = refused(Some("Somebody Else"), false).await;
+    assert_eq!(code, identity);
+    assert!(words.contains("owner identity needs attention"), "{words}");
+    let (code, words) = refused(None, true).await;
+    assert_eq!(code, "speaker_owner_voice_unreadable");
+    assert!(words.contains("your saved voice can't be read"), "{words}");
+}
+
 #[tokio::test]
 async fn reset_voice_requires_one_target_and_explicit_commit() {
     let journal = Journal::new();

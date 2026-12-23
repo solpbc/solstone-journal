@@ -9587,11 +9587,30 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }The repair may still be running in the journal. Don't start another one.{ $line_break }To check status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = Once that's fixed, run the repair again.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Starting speaker contamination repair...
 
 journal.cli.sol.speakers.repair.status.clean = Clean:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Last failure: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] Left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
+   *[other] Left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] Left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
+   *[other] Left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = Running the repair again won't change these. Your journal's logs name each one and say why.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] Left as it was: { $count } voiceprint file the repair can't edit
+   *[other] Left as they were: { $count } voiceprint files the repair can't edit
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segments repaired: { $count }
 

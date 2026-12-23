@@ -1,0 +1,16 @@
+{
+  "description": "Tells the owner to start the refused speaker repair again.",
+  "context": "Follows a line saying why a speaker repair didn't start: the journal can't tell which person is the owner, or can't read their saved voice.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "37454d9e8e26ad6bd2afd206551edc9c23f35c162d69e97830eb1ff69d4335e8",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

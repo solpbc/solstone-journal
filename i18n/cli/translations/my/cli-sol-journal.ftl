@@ -3024,11 +3024,27 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }ပ�
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }ဂျာနယ်တွင် ပြင်ဆင်မှု လုပ်ဆောင်နေဆဲ ဖြစ်နိုင်သည်။ နောက်တစ်ခု မစပါနှင့်။{ $line_break }အခြေအနေ စစ်ရန်:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = ထိုအရာကို ဖြေရှင်းပြီးလျှင် ပြင်ဆင်မှုကို ပြန်လုပ်ဆောင်ပါ။
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = ပြောသူ အချက်အလက် ရောနှောမှုကို စတင်ပြင်နေသည်...
 
 journal.cli.sol.speakers.repair.status.clean = ရောနှောမှု ကင်းမကင်း:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = နောက်ဆုံး မအောင်မြင်သည့် အဆင့်: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+   *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: မည်သူပြောခဲ့ကြောင်း ဖြေထားသည်များက အရင်စာသားမှတ်တမ်းနှင့်သာ ဆိုင်သည့် အပိုင်း { $count } ခု
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+   *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: ဖိုင် သို့မဟုတ် အမည်တစ်ခုက မည်သူ့ကိုဆိုလိုကြောင်း ယခင်ရွေးထားချက်ကို အသုံးမပြုနိုင်သည့် အပိုင်း { $count } ခု
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = ထပ်ပြင်သော်လည်း ၎င်းတို့ ပြောင်းမည်မဟုတ်ပါ။ ဂျာနယ်၏ မှတ်တမ်းများတွင် တစ်ခုစီ၏ အမည်နှင့် အကြောင်းရင်း ပါသည်။
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+   *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: ပြင်ဆင်မှုက မပြောင်းနိုင်သည့် အသံလက္ခဏာဖိုင် { $count } ခု
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = ပြင်ပြီးသည့် အပိုင်းများ: { $count }
 

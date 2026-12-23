@@ -8,7 +8,6 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -16,7 +15,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_entity::saved_stream_layout;
 use solstone_core_journal_io::{
-    AppendError, LockError, LockOptions, SegmentLayout, append_jsonl, hold_lock,
+    AppendError, LockError, LockOptions, ReadError, SegmentLayout, append_jsonl,
+    hold_or_reuse_lock, read_jsonl_log,
 };
 use thiserror::Error;
 
@@ -326,41 +326,6 @@ impl BackfillOperationEvent {
     }
 }
 
-/// One validated ledger row retaining its original JSON for diagnostics.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BackfillLedgerRow {
-    pub event: BackfillOperationEvent,
-    raw_json: String,
-}
-
-impl BackfillLedgerRow {
-    fn parse(path: &Path, line: usize, raw_json: &str) -> Result<Self, BackfillOperationError> {
-        let value: Value = serde_json::from_str(raw_json).map_err(|source| {
-            BackfillOperationError::MalformedJson {
-                path: path.to_path_buf(),
-                line,
-                source,
-            }
-        })?;
-        if !value.is_object() {
-            return Err(BackfillOperationError::NonObjectRow {
-                path: path.to_path_buf(),
-                line,
-            });
-        }
-        let event =
-            validate_backfill_row(&value).map_err(|source| BackfillOperationError::InvalidRow {
-                path: path.to_path_buf(),
-                line,
-                source: Box::new(source),
-            })?;
-        Ok(Self {
-            event,
-            raw_json: raw_json.to_owned(),
-        })
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BackfillStatusKind {
@@ -411,6 +376,11 @@ pub struct BackfillOperationState {
 }
 
 impl BackfillOperationState {
+    /// Every planned recording is done and nothing is left to retry.
+    pub(crate) fn is_finished(&self) -> bool {
+        self.completed && self.pending_segments.is_empty() && self.error_details.is_empty()
+    }
+
     #[must_use]
     pub fn status_kind(&self, has_active_token: bool) -> BackfillStatusKind {
         if self.completed && self.pending_segments.is_empty() && self.error_details.is_empty() {
@@ -467,19 +437,8 @@ pub struct BackfillSegmentError {
 
 #[derive(Debug, Error)]
 pub enum BackfillOperationError {
-    #[error("failed to read backfill operation ledger {path}: {source}")]
-    ReadIo {
-        path: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
-    #[error("malformed backfill operation JSONL at {path}:{line}: {source}")]
-    MalformedJson {
-        path: PathBuf,
-        line: usize,
-        #[source]
-        source: serde_json::Error,
-    },
+    #[error("failed to read backfill operation ledger: {0}")]
+    Read(#[from] ReadError),
     #[error("non-object backfill operation JSONL at {path}:{line}")]
     NonObjectRow { path: PathBuf, line: usize },
     #[error("invalid backfill operation row at {path}:{line}: {source}")]
@@ -511,12 +470,6 @@ pub enum BackfillOperationError {
     CheckpointOutsidePrepared,
     #[error("checkpoint batch exceeded maximum size 64")]
     CheckpointBatchTooLarge,
-    #[error("failed to create backfill operation ledger directory {path}: {source}")]
-    CreateDirectory {
-        path: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
     #[error("backfill operation ledger lock failed: {0}")]
     Lock(#[from] LockError),
     #[error("backfill operation ledger append failed: {0}")]
@@ -738,64 +691,26 @@ pub fn validate_backfill_row(
     })
 }
 
-/// Strictly load every complete newline-terminated JSONL row.
-/// Unterminated final bytes are ignored without failing.
+/// Read and validate every row, without changing the ledger.
 pub fn load_backfill_operations(
     path: &Path,
-) -> Result<Vec<BackfillLedgerRow>, BackfillOperationError> {
-    if !path.exists() {
-        return Ok(Vec::new());
-    }
-    let contents = fs::read_to_string(path).map_err(|source| BackfillOperationError::ReadIo {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    let complete_contents = match contents.rfind('\n') {
-        Some(idx) => &contents[..=idx],
-        None => "",
-    };
-    let mut rows = Vec::new();
-    let mut line_number = 0;
-    for line in complete_contents.split('\n') {
-        line_number += 1;
-        if line.trim().is_empty() {
-            continue;
-        }
-        rows.push(BackfillLedgerRow::parse(path, line_number, line)?);
-    }
-    Ok(rows)
-}
-
-/// Truncate any unterminated torn tail from the ledger file under lock.
-pub fn truncate_torn_tail_if_present(path: &Path) -> Result<(), BackfillOperationError> {
-    if !path.exists() {
-        return Ok(());
-    }
-    let bytes = fs::read(path).map_err(|source| BackfillOperationError::ReadIo {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    if bytes.is_empty() || bytes.ends_with(b"\n") {
-        return Ok(());
-    }
-    let last_newline = bytes.iter().rposition(|&b| b == b'\n');
-    let new_len = match last_newline {
-        Some(idx) => (idx + 1) as u64,
-        None => 0,
-    };
-    let file = fs::OpenOptions::new()
-        .write(true)
-        .open(path)
-        .map_err(|source| BackfillOperationError::ReadIo {
-            path: path.to_path_buf(),
-            source,
-        })?;
-    file.set_len(new_len)
-        .map_err(|source| BackfillOperationError::ReadIo {
-            path: path.to_path_buf(),
-            source,
-        })?;
-    Ok(())
+) -> Result<Vec<BackfillOperationEvent>, BackfillOperationError> {
+    read_jsonl_log(path)?
+        .into_iter()
+        .map(|row| {
+            if !row.value.is_object() {
+                return Err(BackfillOperationError::NonObjectRow {
+                    path: path.to_path_buf(),
+                    line: row.line_number,
+                });
+            }
+            validate_backfill_row(&row.value).map_err(|source| BackfillOperationError::InvalidRow {
+                path: path.to_path_buf(),
+                line: row.line_number,
+                source: Box::new(source),
+            })
+        })
+        .collect()
 }
 
 type BackfillTaskCheckpoint = Arc<dyn Fn() -> Result<(), String> + Send + Sync>;
@@ -830,46 +745,32 @@ pub(crate) fn admit_backfill_task() -> Result<(), BackfillOperationError> {
     })
 }
 
-/// Append one validated row assuming the ledger lock is already held.
-pub fn append_backfill_event_locked(
+/// Append one validated row, reusing the ledger lock when this thread holds it.
+pub fn append_backfill_event(
     path: &Path,
     event: &BackfillOperationEvent,
 ) -> Result<(), BackfillOperationError> {
     let value = event.to_json();
     validate_backfill_row(&value)?;
     admit_backfill_task()?;
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|source| BackfillOperationError::CreateDirectory {
-            path: parent.to_path_buf(),
-            source,
-        })?;
-    }
+    let _lock = hold_or_reuse_lock(path, LockOptions::default())?;
     admit_backfill_task()?;
-    truncate_torn_tail_if_present(path)?;
-    admit_backfill_task()?;
+    #[cfg(test)]
+    crate::long_job::test_control::stop_point();
     append_jsonl(path, &value)?;
+    #[cfg(test)]
+    crate::long_job::test_control::stop_point();
     Ok(())
-}
-
-/// Append one validated row under lock, truncating any torn tail first.
-pub fn append_backfill_event(
-    path: &Path,
-    event: &BackfillOperationEvent,
-) -> Result<(), BackfillOperationError> {
-    let _lock = hold_lock(path, LockOptions::default())?;
-    admit_backfill_task()?;
-    append_backfill_event_locked(path, event)
 }
 
 /// Fold one operation to its state. Rows for other operations are ignored.
 pub fn fold_backfill_operation(
-    rows: &[BackfillLedgerRow],
+    rows: &[BackfillOperationEvent],
     operation_id: &str,
 ) -> Result<Option<BackfillOperationState>, BackfillOperationError> {
     let events = rows
         .iter()
-        .filter(|row| row.event.operation_id == operation_id)
-        .map(|row| &row.event)
+        .filter(|row| row.operation_id == operation_id)
         .collect::<Vec<_>>();
     if events.is_empty() {
         return Ok(None);
@@ -1032,7 +933,7 @@ pub fn fold_backfill_operation(
 
 /// Return detailed status without mutating the ledger.
 pub fn backfill_operation_status(
-    rows: &[BackfillLedgerRow],
+    rows: &[BackfillOperationEvent],
     operation_id: &str,
     has_active_token: bool,
 ) -> Result<Option<BackfillOperationStatus>, BackfillOperationError> {
@@ -1121,6 +1022,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use super::*;
+    use std::fs;
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -1237,7 +1139,7 @@ mod tests {
         let before = fs::read(&path).unwrap();
         assert!(matches!(
             load_backfill_operations(&path),
-            Err(BackfillOperationError::MalformedJson { line: 1, .. })
+            Err(BackfillOperationError::Read(ReadError::Malformed(error))) if error.line == Some(1)
         ));
 
         // Appending an event with invalid schema/payload fails validation before write
@@ -1248,34 +1150,6 @@ mod tests {
             Err(BackfillOperationError::InvalidSchemaVersion)
         ));
         assert_eq!(fs::read(&path).unwrap(), before);
-    }
-
-    #[test]
-    fn torn_tail_is_ignored_on_read_and_truncated_on_append() {
-        let temporary = TempDir::new();
-        let path = temporary.ledger();
-        append_backfill_event(&path, &accepted_event()).unwrap();
-        let valid_len = fs::read(&path).unwrap().len();
-
-        // Write an incomplete torn tail without trailing newline
-        let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
-        std::io::Write::write_all(&mut file, b"{\"schema_version\":3,\"event_id\":\"incomp")
-            .unwrap();
-        drop(file);
-
-        // Read path ignores the torn tail
-        let rows = load_backfill_operations(&path).unwrap();
-        assert_eq!(rows.len(), 1);
-
-        // Append truncates the torn tail and successfully writes
-        append_backfill_event(&path, &attempt_started_event(1)).unwrap();
-        let rows = load_backfill_operations(&path).unwrap();
-        assert_eq!(rows.len(), 2);
-        assert_eq!(rows[0].event.event_id, "accepted");
-        assert_eq!(rows[1].event.event_id, "attempt-1");
-
-        let raw = fs::read(&path).unwrap();
-        assert!(raw.len() > valid_len);
     }
 
     #[test]
@@ -1429,27 +1303,28 @@ mod tests {
             append_backfill_event(&path, &accepted_event()).unwrap();
             let base_len = fs::read(&path).unwrap().len();
 
-            // 1. Unterminated valid JSON (missing newline)
+            // 1. A complete row that only lacks its newline is a row
             let json_text = serde_json::to_string(&event.to_json()).unwrap();
             let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
             std::io::Write::write_all(&mut file, json_text.as_bytes()).unwrap();
             drop(file);
 
             let rows = load_backfill_operations(&path).unwrap();
-            assert_eq!(rows.len(), 1); // unterminated row ignored
+            assert_eq!(rows.len(), 2);
+            assert_eq!(rows[1], event);
 
-            // 2. Unterminated malformed slice
-            let raw = fs::read(&path).unwrap();
-            let truncated_len = base_len + json_text.len() / 2;
-            fs::write(&path, &raw[..truncated_len.min(raw.len())]).unwrap();
+            // 2. A row cut part way isn't, and reading leaves it there
+            let mut raw = fs::read(&path).unwrap();
+            raw.truncate(base_len + json_text.len() / 2);
+            fs::write(&path, &raw).unwrap();
+            assert_eq!(load_backfill_operations(&path).unwrap().len(), 1);
+            assert_eq!(fs::read(&path).unwrap(), raw);
 
-            let rows2 = load_backfill_operations(&path).unwrap();
-            assert_eq!(rows2.len(), 1); // partial slice ignored
-
-            // Next writer truncates and succeeds
+            // The next append sets it aside and starts its own line
             append_backfill_event(&path, &attempt_started_event(1)).unwrap();
             let rows3 = load_backfill_operations(&path).unwrap();
             assert_eq!(rows3.len(), 2);
+            assert_eq!(rows3[1], attempt_started_event(1));
 
             // 3. Newline-terminated malformed hard-fails
             let mut file3 = fs::OpenOptions::new().append(true).open(&path).unwrap();
@@ -1458,7 +1333,7 @@ mod tests {
 
             assert!(matches!(
                 load_backfill_operations(&path),
-                Err(BackfillOperationError::MalformedJson { .. })
+                Err(BackfillOperationError::Read(ReadError::Malformed(_)))
             ));
         }
     }
@@ -1525,12 +1400,7 @@ mod tests {
         let rows65 = load_backfill_operations(&path65).unwrap();
         let checkpoint_rows = rows65
             .iter()
-            .filter(|r| {
-                matches!(
-                    r.event.payload,
-                    BackfillOperationPayload::CheckpointBatch { .. }
-                )
-            })
+            .filter(|r| matches!(r.payload, BackfillOperationPayload::CheckpointBatch { .. }))
             .count();
         assert_eq!(checkpoint_rows, 2);
 
@@ -1591,12 +1461,7 @@ mod tests {
         let rows193 = load_backfill_operations(&path193).unwrap();
         let batch_count = rows193
             .iter()
-            .filter(|r| {
-                matches!(
-                    r.event.payload,
-                    BackfillOperationPayload::CheckpointBatch { .. }
-                )
-            })
+            .filter(|r| matches!(r.payload, BackfillOperationPayload::CheckpointBatch { .. }))
             .count();
         assert_eq!(batch_count, 4);
 

@@ -3754,11 +3754,33 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La réparation est peut-être encore en cours dans le journal. N’en lance pas d’autre.{ $line_break }Pour vérifier l’état :{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = Une fois que c’est réglé, relance la réparation.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Démarrage de la réparation de la contamination des voix...
 
 journal.cli.sol.speakers.repair.status.clean = Sans contamination :{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Dernier échec : { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] Laissé tel quel : { $count } segment où tes réponses sur qui a parlé portent sur une transcription antérieure
+    [many] Laissés tels quels : { $count } de segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+   *[other] Laissés tels quels : { $count } segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] Laissé tel quel : { $count } segment avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+    [many] Laissés tels quels : { $count } de segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+   *[other] Laissés tels quels : { $count } segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = Relancer la réparation n’y changera rien. Les logs de ton journal citent chacun d’eux et disent pourquoi.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] Laissé tel quel : { $count } fichier d’empreintes vocales que la réparation ne peut pas modifier
+    [many] Laissés tels quels : { $count } de fichiers d’empreintes vocales que la réparation ne peut pas modifier
+   *[other] Laissés tels quels : { $count } fichiers d’empreintes vocales que la réparation ne peut pas modifier
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segments réparés : { $count }
 

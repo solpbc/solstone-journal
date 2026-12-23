@@ -3491,11 +3491,30 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Zu r
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }Die Reparatur läuft möglicherweise noch im Journal. Starte keine weitere.{ $line_break }Zum Prüfen des Status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = Sobald das behoben ist, starte die Reparatur erneut.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Korrektur fehlerhafter Stimmzuordnungen wird gestartet...
 
 journal.cli.sol.speakers.repair.status.clean = Keine Probleme festgestellt:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Letzter Fehler: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] Unverändert gelassen: { $count } Segment, in dem deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
+   *[other] Unverändert gelassen: { $count } Segmente, in denen deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] Unverändert gelassen: { $count } Segment mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
+   *[other] Unverändert gelassen: { $count } Segmente mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = Eine erneute Reparatur ändert daran nichts. Die Protokolle deines Journals nennen jeden Fall und den Grund.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] Unverändert gelassen: { $count } Datei mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
+   *[other] Unverändert gelassen: { $count } Dateien mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Reparierte Segmente: { $count }
 

@@ -291,7 +291,7 @@ pub use readers::{
 };
 pub use readers::{
     JsonlReadReport, JsonlRecord, MalformedPolicy, read_bytes, read_json, read_jsonl,
-    read_jsonl_with_report, read_optional_text, read_regular_file_capped,
+    read_jsonl_log, read_jsonl_with_report, read_optional_text, read_regular_file_capped,
     read_relative_file_bounded, read_text, visit_health_log_with_report,
 };
 pub use removal::{remove_contained_tree, remove_dir_all};

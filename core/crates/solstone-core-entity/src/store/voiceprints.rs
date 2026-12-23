@@ -531,7 +531,7 @@ fn recording_removed(journal_root: &Path, metadata: &Value) -> bool {
 }
 
 /// The encoder every writer stamps while the running one isn't resolved.
-fn unresolved_encoder() -> EncoderIdentity {
+pub fn unresolved_encoder() -> EncoderIdentity {
     EncoderIdentity {
         id: "unresolved".to_owned(),
         sha256: "0".repeat(64),

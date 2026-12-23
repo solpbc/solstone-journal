@@ -30,14 +30,6 @@ fn backfill_checkpoint() -> Result<(), String> {
     crate::backfill_operations::admit_backfill_task().map_err(|error| error.to_string())
 }
 
-fn encoder() -> solstone_core_entity::EncoderIdentity {
-    solstone_core_entity::EncoderIdentity {
-        id: "unresolved".to_owned(),
-        sha256: "0000000000000000000000000000000000000000000000000000000000000000".to_owned(),
-        width: 256,
-    }
-}
-
 /// Four-way classification for segment speaker labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpeakerLabelsClass {
@@ -505,7 +497,8 @@ pub fn execute_backfill_member(
     }
 }
 
-fn owner_voice_absent(journal_root: &Path) -> bool {
+/// The owner has no saved voice, rather than one that can't be read.
+pub(crate) fn owner_voice_absent(journal_root: &Path) -> bool {
     // One read gives the owner and the folder their voice would be in.
     let Ok(live) = solstone_core_entity::live_journal_entities(journal_root) else {
         return false;
@@ -581,7 +574,7 @@ fn accumulate_voiceprints_for_segment(
         segment_key: key.segment_key.clone(),
         source: source.clone(),
         now_ms,
-        encoder: encoder(),
+        encoder: solstone_core_entity::unresolved_encoder(),
         labels: output
             .labels
             .iter()
@@ -1593,50 +1586,12 @@ mod tests {
 
     /// A segment with one embedded statement and no labels yet.
     fn embedded_segment(root: &Path, day: &str) -> PathBuf {
-        use std::io::{Cursor, Write};
         let segment = root
             .join("chronicle")
             .join(day)
             .join("mic")
             .join("120000_300");
-        fs::create_dir_all(&segment).unwrap();
-        let mut vector = vec![0.0_f32; 256];
-        vector[0] = 1.0;
-        let floats = vector
-            .iter()
-            .flat_map(|value| value.to_le_bytes())
-            .collect::<Vec<_>>();
-        let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        let options = zip::write::SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Deflated);
-        archive.start_file("embeddings.npy", options).unwrap();
-        archive
-            .write_all(&solstone_core_npy::write_npy("<f4", "(1, 256)", &floats))
-            .unwrap();
-        archive.start_file("statement_ids.npy", options).unwrap();
-        archive
-            .write_all(&solstone_core_npy::write_npy(
-                "<i4",
-                "(1,)",
-                &1_i32.to_le_bytes(),
-            ))
-            .unwrap();
-        archive.start_file("encoder.npy", options).unwrap();
-        archive
-            .write_all(&solstone_core_npy::write_npy(
-                "<U22",
-                "()",
-                &"wespeaker-resnet34-256"
-                    .chars()
-                    .flat_map(|c| u32::from(c).to_le_bytes())
-                    .collect::<Vec<_>>(),
-            ))
-            .unwrap();
-        fs::write(
-            segment.join("audio.npz"),
-            archive.finish().unwrap().into_inner(),
-        )
-        .unwrap();
+        crate::long_job::test_control::one_line(&segment, 0);
         segment
     }
 
@@ -1697,6 +1652,125 @@ mod tests {
         assert_eq!(error, None, "{outcome:?}");
         assert!(segment.join("talents/speaker_labels.json").is_file());
         assert_eq!(solstone_core_entity::entities_dir_listing_count(), 1);
+    }
+
+    /// Stopped at any log row or turn and run again, the catch-up leaves the
+    /// labels of a run nobody stopped. When it also collects voice samples, the
+    /// labels say how many there were, which a repeated batch raises, so there
+    /// it's the samples that must match.
+    #[test]
+    fn a_catch_up_stopped_anywhere_and_resumed_ends_like_one_nobody_stopped() {
+        use crate::long_job::test_control;
+        use solstone_core_entity::{VoiceprintItem, load_entity_voiceprints_file};
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        // Mira's voice is known from a line the owner says is hers, and is in
+        // three other recordings.
+        let journal = || {
+            let temp = Temp::new();
+            let root = temp.path();
+            principal(root);
+            crate::owner_centroid::write_owner_centroid(
+                root,
+                "owner",
+                &crate::owner_centroid::OwnerCentroidWriteInput {
+                    centroid: test_control::voice(0),
+                    cluster_size: 1,
+                    timestamp: "2026-08-08T00:00:00Z".into(),
+                    evidence_tier: "test".into(),
+                },
+            )
+            .unwrap();
+            let mira = root.join("entities/mira");
+            fs::create_dir_all(&mira).unwrap();
+            let identity = serde_json::json!({"id": "mira", "name": "Mira", "type": "Person"});
+            fs::write(mira.join("entity.json"), identity.to_string()).unwrap();
+            for day in ["20260805", "20260806", "20260807", "20260808"] {
+                let segment = embedded_segment(root, day);
+                test_control::one_line(&segment, 1);
+                if day == "20260805" {
+                    let label = serde_json::json!({"labels": [{"sentence_id": 1, "speaker": "mira", "method": "user_assigned", "confidence": "high"}]});
+                    fs::create_dir_all(segment.join("talents")).unwrap();
+                    fs::write(
+                        segment.join("talents/speaker_labels.json"),
+                        label.to_string(),
+                    )
+                    .unwrap();
+                }
+            }
+            let known = VoiceprintItem {
+                embedding: test_control::voice(1),
+                metadata: serde_json::json!({
+                    "day": "20260805", "stream": "mic", "stream_layout": "named",
+                    "segment_key": "120000_300", "source": "audio", "sentence_id": 1,
+                    "added_at": 1_785_000_000_000_i64,
+                }),
+            };
+            let encoder = solstone_core_entity::unresolved_encoder();
+            solstone_core_entity::save_voiceprints_batch(root, "mira", &[known], &encoder).unwrap();
+            temp
+        };
+        let samples = |root: &Path| {
+            let mut rows = load_entity_voiceprints_file(root, "mira").unwrap().metadata;
+            rows.sort();
+            rows
+        };
+        let labels = |root: &Path| {
+            collect_all_files(&root.join("chronicle"))
+                .into_iter()
+                .map(|(path, bytes)| (path.strip_prefix(root).unwrap().to_path_buf(), bytes))
+                .collect::<HashMap<_, _>>()
+        };
+        for accumulation in [false, true] {
+            let request = crate::backfill_coordinator::StartBackfillRequest {
+                operation_id: Some("bfop-stop".to_owned()),
+                commit: true,
+                reattribute: false,
+                accumulation,
+                now_ms: 1_788_000_000_000,
+            };
+            let run = |root: &Path| {
+                let status =
+                    crate::backfill_coordinator::run_backfill_blocking(root, &request).unwrap();
+                assert_eq!(status.status, BackfillStatusKind::Done);
+            };
+            let whole = journal();
+            test_control::stop_after(None);
+            run(whole.path());
+            let points = test_control::passed();
+            let expected = (labels(whole.path()), samples(whole.path()));
+            let named = expected
+                .0
+                .iter()
+                .filter(|(path, _)| path.ends_with("talents/speaker_labels.json"))
+                .filter(|(_, bytes)| String::from_utf8_lossy(bytes).contains("mira"));
+            assert_eq!(named.count(), 4);
+            assert_eq!(expected.1.len(), if accumulation { 4 } else { 1 });
+
+            std::thread::scope(|scope| {
+                for point in 0..points {
+                    let (journal, run, labels, samples) = (&journal, &run, &labels, &samples);
+                    let (request, expected) = (&request, &expected);
+                    scope.spawn(move || {
+                        let temp = journal();
+                        test_control::stop_after(Some(point));
+                        let _ = std::panic::catch_unwind(|| {
+                            crate::backfill_coordinator::run_backfill_blocking(temp.path(), request)
+                        });
+                        assert_eq!(test_control::left(), None, "point {point} never came");
+                        run(temp.path());
+                        assert_eq!(samples(temp.path()), expected.1, "point {point}");
+                        if !accumulation {
+                            assert_eq!(labels(temp.path()), expected.0, "point {point}");
+                        }
+                    });
+                }
+            });
+            // Two points a row (accepted, started, prepared, one batch, completed)
+            // and one a recording that was selected.
+            assert!(points > 2 * 5 + 2, "{points}");
+        }
     }
 
     #[test]

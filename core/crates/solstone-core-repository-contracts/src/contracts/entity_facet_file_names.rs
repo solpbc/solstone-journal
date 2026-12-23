@@ -242,7 +242,7 @@ const LISTED: &[(&str, &str, &str, usize, &str)] = &[
     ),
     (
         "core/crates/solstone-core-speaker-resolve/src/repair_inventory.rs",
-        "survey_repair_inventory",
+        "scan_entity_dir",
         "entity.json",
         3,
         "message: repair gaps name the identity file they couldn't use",

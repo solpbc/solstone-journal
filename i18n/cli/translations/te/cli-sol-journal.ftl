@@ -3698,11 +3698,30 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }బ�
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }బాగుచేయడం ఇంకా జర్నల్‌లో నడుస్తోంది కావచ్చు. మరొకటి స్టార్ట్ చేయకండి.{ $line_break }స్థితి సరిచూడటానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = అది సరైన తర్వాత, బాగుచేయడాన్ని మళ్ళీ నడపండి.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = తప్పు గొంతు కేటాయింపులను సరిచేయడం మొదలవుతోంది...
 
 journal.cli.sol.speakers.repair.status.clean = సమస్యలు కనిపించలేదు:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = చివరి వైఫల్యం: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] ఉన్నది ఉన్నట్టే వదిలేసింది: ఎవరు మాట్లాడారో మీరు చెప్పిన సమాధానాలు పాత ట్రాన్‌స్క్రిప్ట్‌కు చెందిన { $count } సెగ్మెంట్
+   *[other] ఉన్నవి ఉన్నట్టే వదిలేసింది: ఎవరు మాట్లాడారో మీరు చెప్పిన సమాధానాలు పాత ట్రాన్‌స్క్రిప్ట్‌కు చెందిన { $count } సెగ్మెంట్‌లు
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] ఉన్నది ఉన్నట్టే వదిలేసింది: ఉపయోగించలేని ఫైల్ లేదా పేరు ఎవరిదో గతంలో చేసిన ఎంపిక ఉన్న { $count } సెగ్మెంట్
+   *[other] ఉన్నవి ఉన్నట్టే వదిలేసింది: ఉపయోగించలేని ఫైల్ లేదా పేరు ఎవరిదో గతంలో చేసిన ఎంపిక ఉన్న { $count } సెగ్మెంట్‌లు
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = మళ్ళీ బాగుచేసినా ఇవి మారవు. మీ జర్నల్ లాగ్‌లలో ప్రతి దాని పేరు, కారణం ఉంటాయి.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] ఉన్నది ఉన్నట్టే వదిలేసింది: బాగుచేసేటప్పుడు మార్చలేని { $count } వాయిస్‌ప్రింట్ ఫైల్
+   *[other] ఉన్నవి ఉన్నట్టే వదిలేసింది: బాగుచేసేటప్పుడు మార్చలేని { $count } వాయిస్‌ప్రింట్ ఫైల్‌లు
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = బాగుచేసిన సెగ్మెంట్‌లు: { $count }
 

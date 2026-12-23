@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::path::Path;
 use std::sync::Arc;
 
 use axum::Json;
@@ -617,7 +618,9 @@ pub async fn repair(
                 | solstone_core_speaker_resolve::repair_coordinator::RepairLaunch::Finished(value),
             ) => Json(value).into_response(),
             Err(err_msg) => {
-                if err_msg.contains("busy") || err_msg.contains("locked") {
+                if let Some(refusal) = repair_owner_refusal(&root.0, locale, &err_msg) {
+                    refusal
+                } else if err_msg.contains("busy") || err_msg.contains("locked") {
                     err(
                         locale,
                         "speaker_operation_busy",
@@ -646,6 +649,32 @@ pub async fn repair(
         }
     })
     .await
+}
+
+/// What the owner can do about a repair that was refused because it can't tell who they
+/// are or read their voice. `None` when that isn't why.
+fn repair_owner_refusal(root: &Path, locale: &str, error: &str) -> Option<Response> {
+    use solstone_core_speaker_resolve::OWNER_IDENTITY_INVALID_REASON;
+    use solstone_core_speaker_resolve::repair_coordinator::OWNER_VOICE_UNREADABLE_REASON;
+    let (code, message) = if error.contains(OWNER_VOICE_UNREADABLE_REASON) {
+        (
+            OWNER_VOICE_UNREADABLE_REASON,
+            "journal.window.home.needs.voice.damaged",
+        )
+    } else if !error.contains(OWNER_IDENTITY_INVALID_REASON) {
+        return None;
+    } else if crate::speakers_owner::owner_identity_needed(root) {
+        (
+            OWNER_IDENTITY_INVALID_REASON,
+            "journal.window.speakers.copy.owner.identity.needed",
+        )
+    } else {
+        (
+            OWNER_IDENTITY_INVALID_REASON,
+            "journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run",
+        )
+    };
+    Some(err(locale, code, message, error, StatusCode::CONFLICT))
 }
 
 pub async fn repair_status(
@@ -701,7 +730,9 @@ pub async fn repair_resume(
                 | solstone_core_speaker_resolve::repair_coordinator::RepairLaunch::Finished(value),
             ) => Json(value).into_response(),
             Err(error) => {
-                if error.contains("not found") {
+                if let Some(refusal) = repair_owner_refusal(&root.0, locale, &error) {
+                    refusal
+                } else if error.contains("not found") {
                     err(
                         locale,
                         "speaker_operation_not_found",

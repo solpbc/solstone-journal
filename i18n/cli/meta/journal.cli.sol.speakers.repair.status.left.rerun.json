@@ -1,0 +1,16 @@
+{
+  "description": "Says that repeating a speaker repair leaves the same items alone, and where to read which ones they are.",
+  "context": "Shown under the result of a speaker repair, which removes voice samples and names that point at something that isn't a person. Follows one or more lines that count what was left alone.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5924ca70e3d8220e40d3d7c22ad5d7a18ae2ecb80955448ef0bc94def7a0f4d0",
+  "max_length": 256,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

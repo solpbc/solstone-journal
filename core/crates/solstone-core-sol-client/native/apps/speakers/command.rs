@@ -756,7 +756,18 @@ pub fn repair(ctx: CommandContext<'_>) -> CommandOutput {
         Ok(stats) => stats,
         Err(error) => {
             let timed_out = matches!(error, ClientError::Timeout { .. });
+            let owner_first = repair_needs_owner(&error);
             let mut output = speaker_error_preserving_stdout(locale, out, error);
+            if owner_first {
+                emit(
+                    &mut output.stderr,
+                    render_for(
+                        locale,
+                        "journal.cli.sol.speakers.repair.refused.run.again",
+                        &[],
+                    ),
+                );
+            }
             if let Some(id) = operation_id.as_deref().filter(|_| commit && timed_out) {
                 output
                     .stderr
@@ -854,11 +865,16 @@ pub fn repair_resume(ctx: CommandContext<'_>) -> CommandOutput {
         Ok(stats) => stats,
         Err(error) => {
             let timed_out = matches!(error, ClientError::Timeout { .. });
+            let owner_first = repair_needs_owner(&error);
             let mut output = speaker_error_preserving_stdout(locale, out, error);
             if timed_out {
                 output
                     .stderr
                     .push_str(&repair_still_running_advice(locale, operation_id));
+            }
+            if owner_first {
+                let advice = repair_stopped_advice(locale, operation_id, &Value::Null);
+                output.stderr.push_str(&advice);
             }
             return output;
         }
@@ -891,6 +907,15 @@ fn repair_still_running_advice(locale: &str, operation_id: &str) -> String {
         locale,
         "journal.cli.sol.speakers.repair.in.progress.status.advice",
         [("operation_id", &(operation_id))],
+    )
+}
+
+/// The journal refused a repair until the owner says who they are, or teaches their voice.
+fn repair_needs_owner(error: &ClientError) -> bool {
+    matches!(
+        error,
+        ClientError::ReasonRejected { reason_code: Some(code), .. }
+            if ["speaker_owner_identity_invalid", "speaker_owner_voice_unreadable"].contains(&code.as_str())
     )
 }
 
@@ -1049,6 +1074,53 @@ fn render_repair_status(locale: &str, out: &mut String, status: &Value) {
                 locale,
                 "journal.cli.sol.speakers.repair.status.clean",
                 [("clean", &(clean))],
+            ),
+        );
+    }
+    let left_alone = |reason: &str| {
+        status
+            .pointer(&format!("/summary/left_alone/{reason}"))
+            .and_then(Value::as_u64)
+            .filter(|count| *count > 0)
+    };
+    let mut any_left = false;
+    for (reason, message) in [
+        (
+            "older_transcript",
+            "journal.cli.sol.speakers.repair.status.left.older.transcript",
+        ),
+        (
+            "recording_unusable",
+            "journal.cli.sol.speakers.repair.status.left.recording.unusable",
+        ),
+        (
+            "samples_unusable",
+            "journal.cli.sol.speakers.repair.status.left.samples.unusable",
+        ),
+    ] {
+        let Some(count) = left_alone(reason) else {
+            continue;
+        };
+        any_left = true;
+        emit(
+            out,
+            render_for(
+                locale,
+                message,
+                &[
+                    ("count", CopyValue::String(&count.to_string())),
+                    ("quantity", crate::command::count_selector(count)),
+                ],
+            ),
+        );
+    }
+    if any_left {
+        emit(
+            out,
+            render_for(
+                locale,
+                "journal.cli.sol.speakers.repair.status.left.rerun",
+                &[],
             ),
         );
     }
@@ -4671,6 +4743,35 @@ mod tests {
     }
 
     #[test]
+    fn repair_status_says_what_was_left_why_and_that_another_run_leaves_it() {
+        let shown = |summary: Value| {
+            let mut out = String::new();
+            let status =
+                json!({"operation_id": "repair_0", "status": "completed", "summary": summary});
+            render_repair_status("en-US", &mut out, &status);
+            out
+        };
+        let left = shown(
+            json!({"clean": false, "left_alone": {"older_transcript": 1, "recording_unusable": 3}}),
+        );
+        for line in [
+            "Left as it was: 1 segment where your answers about who spoke belong to an earlier transcript",
+            "Left as they were: 3 segments with a file, or an earlier choice of who a name means, that can't be used",
+            "Running the repair again won't change these.",
+        ] {
+            assert!(left.contains(line), "{left}");
+        }
+        assert!(!left.contains("voiceprint"), "{left}");
+        for nothing_left in [
+            json!({"clean": false, "left_alone": {}}),
+            // Saved before a repair counted what it left.
+            json!({"clean": true}),
+        ] {
+            assert!(!shown(nothing_left).contains("again"));
+        }
+    }
+
+    #[test]
     fn repair_commit_timeout_names_the_operation_to_follow() {
         let clock = FakeClock::at_unix(0);
         let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
@@ -4743,6 +4844,56 @@ mod tests {
         assert_ne!(output.exit, 0);
         assert!(!output.stderr.contains("repair-status"));
         assert!(!output.stderr.contains("repair-resume"));
+    }
+
+    /// A repair that can't tell who the owner is says what to do, and then what to run.
+    #[test]
+    fn repair_refused_until_the_owner_acts_says_what_to_run_after() {
+        for (command, args, path, json, then) in [
+            (
+                repair as fn(CommandContext<'_>) -> CommandOutput,
+                "--commit",
+                "/app/speakers/api/repair",
+                Some(json!({"commit": true, "operation_id": "repair_0"})),
+                "Once that's fixed, run the repair again.",
+            ),
+            (
+                repair_resume,
+                "repair_7",
+                "/app/speakers/api/repair/operations/repair_7/resume",
+                None,
+                "repair-resume repair_7",
+            ),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Post,
+                    path: path.to_string(),
+                    params: vec![],
+                    json,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Err(ClientError::ReasonRejected {
+                    status: 409,
+                    error: "add your name".to_owned(),
+                    reason_code: Some("speaker_owner_identity_invalid".to_owned()),
+                    detail: None,
+                    payload: Box::default(),
+                }),
+            }]);
+            let output = run_speaker_command(command, &[args], &transport, &FakeClock::at_unix(0));
+            assert_ne!(output.exit, 0);
+            let shown = output
+                .stderr
+                .find("add your name")
+                .zip(output.stderr.find(then));
+            assert!(
+                shown.is_some_and(|(why, then)| why < then),
+                "{}",
+                output.stderr
+            );
+        }
     }
 
     #[test]

@@ -3,20 +3,15 @@
 
 //! Process-local coordinator for durable background speaker backfill operations.
 //!
-//! Provides non-blocking execution locking, owner token generation tracking,
-//! and resumable lifecycle operations.
+//! Provides non-blocking execution locking and resumable lifecycle operations.
 
-use std::collections::HashMap;
-use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use jiff::Timestamp;
 use solstone_core_journal_io::{
-    DEFAULT_LOCK_POLL_INTERVAL, JournalRoot, JournalRootError, LockError, LockOptions,
-    ObjectIdentity, hold_lock,
+    JournalRoot, JournalRootError, LockError, LockOptions, ObjectIdentity, hold_lock,
 };
 use thiserror::Error;
 
@@ -24,46 +19,35 @@ use crate::backfill::{BackfillError, execute_backfill_member, plan_backfill_with
 use crate::backfill_operations::{
     BACKFILL_OPERATION_SCHEMA_VERSION, BackfillCheckpointOutcome, BackfillCheckpointResult,
     BackfillFailureStage, BackfillOperationError, BackfillOperationEvent, BackfillOperationPayload,
-    BackfillOperationState, BackfillOperationStatus, append_backfill_event,
-    backfill_operation_status, backfill_operations_path, fold_backfill_operation,
-    load_backfill_operations, truncate_torn_tail_if_present,
+    BackfillOperationState, BackfillOperationStatus, BackfillSegmentKey, admit_backfill_task,
+    append_backfill_event, backfill_operation_status, backfill_operations_path,
+    fold_backfill_operation, load_backfill_operations,
 };
+use crate::long_job::{RunningJob, RunningJobs, let_others_in};
 use crate::segment_catalog::resolve_exact;
 
-static ACTIVE_TOKENS: LazyLock<Mutex<HashMap<(ObjectIdentity, String), u64>>> =
-    LazyLock::new(|| Mutex::new(HashMap::new()));
-static NEXT_TOKEN: AtomicU64 = AtomicU64::new(1);
-
-/// How long the catch-up leaves the entity trust lock free after each segment.
-///
-/// Each segment takes the lock and the next one takes it again at once. A
-/// waiter in another process retries at random intervals no longer than
-/// [`DEFAULT_LOCK_POLL_INTERVAL`], so without a pause it almost never lands in
-/// the gap, and a writer that does not retry (per-segment entity detection)
-/// loses its turn for good. Twice the longest retry interval lets every waiter
-/// try at least once before the catch-up continues.
-const ENTITY_TRUST_YIELD: Duration = DEFAULT_LOCK_POLL_INTERVAL.saturating_mul(2);
+static RUNNING: RunningJobs = RunningJobs::new();
 
 #[cfg(test)]
-#[derive(Default)]
 pub struct BackfillTestHooks {
     pub inject_scan_failure: Option<String>,
     pub inject_executor_failure: Option<String>,
     pub inject_panic: bool,
-    /// Hold the entity trust lock this long around each segment, as a slow
-    /// segment on a real journal does.
-    pub member_hold: Option<Duration>,
 }
 
 #[cfg(test)]
-pub static TEST_HOOKS: LazyLock<Mutex<BackfillTestHooks>> =
-    LazyLock::new(|| Mutex::new(BackfillTestHooks::default()));
+pub static TEST_HOOKS: std::sync::Mutex<BackfillTestHooks> =
+    std::sync::Mutex::new(BackfillTestHooks {
+        inject_scan_failure: None,
+        inject_executor_failure: None,
+        inject_panic: false,
+    });
 
 /// Held by every test that runs a backfill, in this module or another: a
 /// coordinator test injects failures through [`TEST_HOOKS`], so a backfill
 /// running at the same time would meet a fault meant for someone else.
 #[cfg(test)]
-pub(crate) static COORDINATOR_TEST_LOCK: Mutex<()> = Mutex::new(());
+pub(crate) static COORDINATOR_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StartBackfillRequest {
@@ -181,27 +165,76 @@ pub fn backfill_status(
     journal_root: &Path,
     operation_id: &str,
 ) -> Result<Option<BackfillOperationStatus>, BackfillCoordinatorError> {
-    let admitted = JournalRoot::open(journal_root)?;
-    let ledger_path = backfill_operations_path(admitted.canonical_path());
-    if !ledger_path.exists() {
-        return Ok(None);
-    }
-    // Read the ledger under the token lock: an attempt claims its token before it
-    // writes and records its outcome before it clears the token, so an operation
-    // with no token here has nothing in flight and its ledger is final.
-    let registry = ACTIVE_TOKENS.lock().unwrap();
-    let rows = load_backfill_operations(&ledger_path)?;
-    let active = registry.contains_key(&(admitted.identity(), operation_id.to_owned()));
-    drop(registry);
-    Ok(backfill_operation_status(&rows, operation_id, active)?)
+    Backfill::open(journal_root, operation_id.to_owned())?.status()
 }
 
-/// An operation the ledger has accepted, ready for an attempt.
-struct AcceptedBackfill {
+/// One operation in one journal's ledger.
+#[derive(Clone)]
+struct Backfill {
     root_path: PathBuf,
     root_identity: ObjectIdentity,
     ledger_path: PathBuf,
     operation_id: String,
+}
+
+impl Backfill {
+    fn open(journal_root: &Path, operation_id: String) -> Result<Self, JournalRootError> {
+        let admitted = JournalRoot::open(journal_root)?;
+        let root_path = admitted.canonical_path().to_path_buf();
+        Ok(Self {
+            ledger_path: backfill_operations_path(&root_path),
+            root_identity: admitted.identity(),
+            root_path,
+            operation_id,
+        })
+    }
+
+    fn status(&self) -> Result<Option<BackfillOperationStatus>, BackfillCoordinatorError> {
+        let (active, rows) = RUNNING.read(self.root_identity, &self.operation_id, |active| {
+            (active, load_backfill_operations(&self.ledger_path))
+        });
+        Ok(backfill_operation_status(
+            &rows?,
+            &self.operation_id,
+            active,
+        )?)
+    }
+
+    fn state(&self) -> Result<Option<BackfillOperationState>, BackfillOperationError> {
+        fold_backfill_operation(
+            &load_backfill_operations(&self.ledger_path)?,
+            &self.operation_id,
+        )
+    }
+
+    fn append(
+        &self,
+        event: &str,
+        payload: BackfillOperationPayload,
+    ) -> Result<(), BackfillOperationError> {
+        append_backfill_event(
+            &self.ledger_path,
+            &BackfillOperationEvent {
+                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
+                event_id: format!("{}:{event}", self.operation_id),
+                operation_id: self.operation_id.clone(),
+                ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                payload,
+            },
+        )
+    }
+
+    /// Run an attempt on its own thread, unless one is already running here.
+    /// The answer says it is running: a finished operation never gets here.
+    fn start(self, now_ms: i64) -> Result<BackfillOperationStatus, BackfillCoordinatorError> {
+        if let Some(running) = RUNNING.claim(self.root_identity, &self.operation_id) {
+            let job = self.clone();
+            std::thread::spawn(move || run_backfill_attempt(&job, running, now_ms));
+        }
+        let rows = load_backfill_operations(&self.ledger_path)?;
+        Ok(backfill_operation_status(&rows, &self.operation_id, true)?
+            .expect("an accepted operation is in its ledger"))
+    }
 }
 
 /// Accept a new operation, or check an existing one's flags. A completed
@@ -209,88 +242,55 @@ struct AcceptedBackfill {
 fn accept_backfill(
     journal_root: &Path,
     request: &StartBackfillRequest,
-) -> Result<Result<AcceptedBackfill, BackfillOperationStatus>, BackfillCoordinatorError> {
+) -> Result<Result<Backfill, BackfillOperationStatus>, BackfillCoordinatorError> {
     if request.accumulation && !request.commit {
         return Err(BackfillCoordinatorError::InvalidFlags(
             "accumulation requires commit:true".to_owned(),
         ));
     }
-
-    let admitted = JournalRoot::open(journal_root)?;
-    let root_path = admitted.canonical_path().to_path_buf();
-    let root_identity = admitted.identity();
-    let ledger_path = backfill_operations_path(&root_path);
-    if let Some(parent) = ledger_path.parent() {
-        crate::backfill_operations::admit_backfill_task()?;
-        fs::create_dir_all(parent).map_err(|source| BackfillOperationError::CreateDirectory {
-            path: parent.to_path_buf(),
-            source,
-        })?;
-    }
-
     let operation_id = request
         .operation_id
         .clone()
         .unwrap_or_else(mint_operation_id);
+    let job = Backfill::open(journal_root, operation_id)?;
 
-    let _ledger_lock = hold_lock(&ledger_path, LockOptions::default())?;
-    crate::backfill_operations::admit_backfill_task()?;
-    truncate_torn_tail_if_present(&ledger_path)?;
-    let rows = load_backfill_operations(&ledger_path)?;
-    let existing_state = fold_backfill_operation(&rows, &operation_id)?;
-
-    if let Some(state) = existing_state {
-        if state.commit != request.commit
-            || state.reattribute != request.reattribute
-            || state.accumulation != request.accumulation
-        {
-            return Err(BackfillCoordinatorError::ImmutableFlagsMismatch {
-                operation_id: operation_id.clone(),
-                expected_commit: state.commit,
-                expected_reattribute: state.reattribute,
-                expected_accumulation: state.accumulation,
-                got_commit: request.commit,
-                got_reattribute: request.reattribute,
-                got_accumulation: request.accumulation,
-            });
-        }
-        if state.completed && state.pending_segments.is_empty() && state.error_details.is_empty() {
-            return Ok(Err(backfill_operation_status(&rows, &operation_id, false)?
-                .expect("folded state exists")));
-        }
-    } else {
-        let event = BackfillOperationEvent {
-            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-            event_id: format!("{operation_id}:accepted"),
-            operation_id: operation_id.clone(),
-            ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            payload: BackfillOperationPayload::Accepted {
+    admit_backfill_task()?;
+    let _ledger_lock = hold_lock(&job.ledger_path, LockOptions::default())?;
+    let rows = load_backfill_operations(&job.ledger_path)?;
+    let Some(state) = fold_backfill_operation(&rows, &job.operation_id)? else {
+        job.append(
+            "accepted",
+            BackfillOperationPayload::Accepted {
                 commit: request.commit,
                 reattribute: request.reattribute,
                 accumulation: request.accumulation,
             },
-        };
-        crate::backfill_operations::append_backfill_event_locked(&ledger_path, &event)?;
+        )?;
+        return Ok(Ok(job));
+    };
+    if state.commit != request.commit
+        || state.reattribute != request.reattribute
+        || state.accumulation != request.accumulation
+    {
+        return Err(BackfillCoordinatorError::ImmutableFlagsMismatch {
+            operation_id: job.operation_id,
+            expected_commit: state.commit,
+            expected_reattribute: state.reattribute,
+            expected_accumulation: state.accumulation,
+            got_commit: request.commit,
+            got_reattribute: request.reattribute,
+            got_accumulation: request.accumulation,
+        });
     }
-    Ok(Ok(AcceptedBackfill {
-        root_path,
-        root_identity,
-        ledger_path,
-        operation_id,
-    }))
-}
-
-/// Register an attempt token for an operation, or return `None` when an
-/// attempt is already active in this process.
-fn claim_token(identity: ObjectIdentity, operation_id: &str) -> Option<u64> {
-    let mut registry = ACTIVE_TOKENS.lock().unwrap();
-    let key = (identity, operation_id.to_owned());
-    if registry.contains_key(&key) {
-        return None;
+    if state.is_finished() {
+        return Ok(Err(backfill_operation_status(
+            &rows,
+            &job.operation_id,
+            false,
+        )?
+        .expect("folded state exists")));
     }
-    let token = NEXT_TOKEN.fetch_add(1, Ordering::SeqCst);
-    registry.insert(key, token);
-    Some(token)
+    Ok(Ok(job))
 }
 
 /// Start a new or existing backfill operation.
@@ -298,26 +298,10 @@ pub fn start_backfill(
     journal_root: &Path,
     request: &StartBackfillRequest,
 ) -> Result<BackfillOperationStatus, BackfillCoordinatorError> {
-    let accepted = match accept_backfill(journal_root, request)? {
-        Ok(accepted) => accepted,
-        Err(done) => return Ok(done),
-    };
-
-    if let Some(token_id) = claim_token(accepted.root_identity, &accepted.operation_id) {
-        let root_path = accepted.root_path.clone();
-        let identity = accepted.root_identity;
-        let op_id = accepted.operation_id.clone();
-        let now_ms = request.now_ms;
-        std::thread::spawn(move || {
-            run_backfill_attempt(root_path, identity, op_id, token_id, now_ms);
-        });
+    match accept_backfill(journal_root, request)? {
+        Ok(job) => job.start(request.now_ms),
+        Err(done) => Ok(done),
     }
-
-    let rows_now = load_backfill_operations(&accepted.ledger_path)?;
-    Ok(
-        backfill_operation_status(&rows_now, &accepted.operation_id, true)?
-            .expect("accepted state exists"),
-    )
 }
 
 /// Start or continue an operation and run its attempt on the calling thread.
@@ -340,36 +324,17 @@ pub fn run_backfill_blocking_checked(
     checkpoint: &Arc<dyn Fn() -> Result<(), String> + Send + Sync>,
 ) -> Result<BackfillOperationStatus, BackfillCoordinatorError> {
     crate::backfill_operations::with_backfill_task_checkpoint(Arc::clone(checkpoint), || {
-        run_backfill_blocking_body(journal_root, request)
+        let job = match accept_backfill(journal_root, request)? {
+            Ok(job) => job,
+            Err(done) => return Ok(done),
+        };
+        if let Some(running) = RUNNING.claim(job.root_identity, &job.operation_id) {
+            run_backfill_attempt(&job, running, request.now_ms);
+        }
+        Ok(job
+            .status()?
+            .expect("an accepted operation is in its ledger"))
     })
-}
-
-fn run_backfill_blocking_body(
-    journal_root: &Path,
-    request: &StartBackfillRequest,
-) -> Result<BackfillOperationStatus, BackfillCoordinatorError> {
-    let accepted = match accept_backfill(journal_root, request)? {
-        Ok(accepted) => accepted,
-        Err(done) => return Ok(done),
-    };
-    if let Some(token_id) = claim_token(accepted.root_identity, &accepted.operation_id) {
-        run_backfill_attempt(
-            accepted.root_path.clone(),
-            accepted.root_identity,
-            accepted.operation_id.clone(),
-            token_id,
-            request.now_ms,
-        );
-    }
-    // Under the token lock, as in `backfill_status`.
-    let registry = ACTIVE_TOKENS.lock().unwrap();
-    let rows_now = load_backfill_operations(&accepted.ledger_path)?;
-    let active = registry.contains_key(&(accepted.root_identity, accepted.operation_id.clone()));
-    drop(registry);
-    Ok(
-        backfill_operation_status(&rows_now, &accepted.operation_id, active)?
-            .expect("accepted state exists"),
-    )
 }
 
 /// Resume an interrupted or failed backfill operation.
@@ -378,422 +343,214 @@ pub fn resume_backfill(
     operation_id: &str,
     now_ms: i64,
 ) -> Result<BackfillOperationStatus, BackfillCoordinatorError> {
-    let admitted = JournalRoot::open(journal_root)?;
-    let root_path = admitted.canonical_path().to_path_buf();
-    let root_identity = admitted.identity();
-    let ledger_path = backfill_operations_path(&root_path);
-
-    if !ledger_path.exists() {
-        return Err(BackfillCoordinatorError::NotFound(operation_id.to_owned()));
+    let job = Backfill::open(journal_root, operation_id.to_owned())?;
+    let rows = load_backfill_operations(&job.ledger_path)?;
+    let state = fold_backfill_operation(&rows, operation_id)?
+        .ok_or_else(|| BackfillCoordinatorError::NotFound(operation_id.to_owned()))?;
+    if state.is_finished() {
+        return Ok(
+            backfill_operation_status(&rows, operation_id, false)?.expect("folded state exists")
+        );
     }
-
-    {
-        let _ledger_lock = hold_lock(&ledger_path, LockOptions::default())?;
-        truncate_torn_tail_if_present(&ledger_path)?;
-        let rows = load_backfill_operations(&ledger_path)?;
-        let existing_state = fold_backfill_operation(&rows, operation_id)?;
-
-        let Some(state) = existing_state else {
-            return Err(BackfillCoordinatorError::NotFound(operation_id.to_owned()));
-        };
-
-        if state.completed && state.pending_segments.is_empty() && state.error_details.is_empty() {
-            return Ok(backfill_operation_status(&rows, operation_id, false)?
-                .expect("folded state exists"));
-        }
-    }
-
-    if let Some(token_id) = claim_token(root_identity, operation_id) {
-        let op_id = operation_id.to_owned();
-        std::thread::spawn(move || {
-            run_backfill_attempt(root_path, root_identity, op_id, token_id, now_ms);
-        });
-    }
-
-    let rows_now = load_backfill_operations(&ledger_path)?;
-    Ok(backfill_operation_status(&rows_now, operation_id, true)?.expect("resumed state exists"))
+    job.start(now_ms)
 }
 
-fn clear_active_token(identity: ObjectIdentity, operation_id: &str, token_id: u64) {
-    let mut registry = ACTIVE_TOKENS.lock().unwrap();
-    let key = (identity, operation_id.to_owned());
-    if registry.get(&key) == Some(&token_id) {
-        registry.remove(&key);
-    }
-}
-
-fn run_backfill_attempt(
-    journal_root: PathBuf,
-    identity: ObjectIdentity,
-    operation_id: String,
-    token_id: u64,
-    now_ms: i64,
-) {
-    let lock_target = journal_root.join("health/locks/speaker-backfill");
-    let execution_lock = match hold_lock(
-        &lock_target,
+/// Run one attempt. `_running` outlives the execution lock and the last row.
+fn run_backfill_attempt(job: &Backfill, _running: RunningJob, now_ms: i64) {
+    // Contended: an attempt in another process is on it.
+    let Ok(_execution_lock) = hold_lock(
+        job.root_path.join("health/locks/speaker-backfill"),
         LockOptions {
             timeout: Duration::ZERO,
             ..Default::default()
         },
-    ) {
-        Ok(lock) => lock,
-        Err(_) => {
-            // Lock contended: silently exit and clear ONLY this token
-            clear_active_token(identity, &operation_id, token_id);
-            return;
-        }
-    };
-
-    let ledger_path = backfill_operations_path(&journal_root);
-
-    // Initial load & fold
-    let state = match load_and_fold(&ledger_path, &operation_id) {
-        Ok(Some(state)) => state,
-        _ => {
-            clear_active_token(identity, &operation_id, token_id);
-            return;
-        }
-    };
-
-    if state.completed && state.pending_segments.is_empty() && state.error_details.is_empty() {
-        clear_active_token(identity, &operation_id, token_id);
+    ) else {
         return;
-    }
-
+    };
+    let state = match job.state() {
+        Ok(Some(state)) if !state.is_finished() => state,
+        _ => return,
+    };
     let generation = state.latest_generation.unwrap_or(0) + 1;
-
-    // Record attempt started
-    if let Err(err) = append_backfill_event(
-        &ledger_path,
-        &BackfillOperationEvent {
-            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-            event_id: format!("{operation_id}:attempt-{generation}:start"),
-            operation_id: operation_id.clone(),
-            ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            payload: BackfillOperationPayload::AttemptStarted { generation },
-        },
-    ) {
-        let _ = append_backfill_event(
-            &ledger_path,
-            &BackfillOperationEvent {
-                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                event_id: format!("{operation_id}:fail-{generation}"),
-                operation_id: operation_id.clone(),
-                ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                payload: BackfillOperationPayload::AttemptFailed {
-                    generation,
-                    stage: BackfillFailureStage::Executor,
-                    detail: err.to_string(),
-                },
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        backfill_attempt(job, &state, generation, now_ms)
+    }))
+    .unwrap_or_else(|_| {
+        Err((
+            BackfillFailureStage::Panic,
+            "attempt panicked during execution".to_owned(),
+        ))
+    });
+    if let Err((stage, detail)) = outcome {
+        let _ = job.append(
+            &format!("fail-{generation}"),
+            BackfillOperationPayload::AttemptFailed {
+                generation,
+                stage,
+                detail,
             },
         );
-        clear_active_token(identity, &operation_id, token_id);
-        return;
+    }
+}
+
+fn backfill_attempt(
+    job: &Backfill,
+    state: &BackfillOperationState,
+    generation: u64,
+    now_ms: i64,
+) -> Result<(), (BackfillFailureStage, String)> {
+    let scan_failed = |detail: String| (BackfillFailureStage::Scan, detail);
+    let executor_failed = |detail: String| (BackfillFailureStage::Executor, detail);
+
+    job.append(
+        &format!("attempt-{generation}:start"),
+        BackfillOperationPayload::AttemptStarted { generation },
+    )
+    .map_err(|e| executor_failed(e.to_string()))?;
+
+    #[cfg(test)]
+    if let Some(detail) = injected(|hooks| {
+        assert!(!hooks.inject_panic, "injected test panic");
+        hooks.inject_scan_failure.clone()
+    }) {
+        return Err(scan_failed(detail));
     }
 
-    let attempt_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        #[cfg(test)]
-        let inject_panic = {
-            let hooks = TEST_HOOKS.lock().unwrap_or_else(|e| e.into_inner());
-            hooks.inject_panic
-        };
-        #[cfg(test)]
-        if inject_panic {
-            panic!("injected test panic");
-        }
+    let planned_segments = if state.planned_segments.is_empty() {
+        let maintenance_day = (state.commit && !state.accumulation && !state.reattribute)
+            .then(|| Timestamp::now().as_second().max(0) as u64 / 86400);
+        let plan =
+            plan_backfill_with_legacy_limit(&job.root_path, state.reattribute, maintenance_day)
+                .map_err(|e| scan_failed(e.to_string()))?;
+        job.append(
+            &format!("attempt-{generation}:prep"),
+            BackfillOperationPayload::Prepared {
+                started_at: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                reattribute: state.reattribute,
+                total_count: plan.to_process.len(),
+                segments: plan.to_process.clone(),
+                total_scanned: plan.total_scanned,
+                selected: plan.selected,
+                protected_skipped: plan.protected_skipped,
+            },
+        )
+        .map_err(|e| scan_failed(e.to_string()))?;
+        plan.to_process
+    } else {
+        state.planned_segments.clone()
+    };
 
-        #[cfg(test)]
-        let inject_scan = {
-            let hooks = TEST_HOOKS.lock().unwrap_or_else(|e| e.into_inner());
-            hooks.inject_scan_failure.clone()
-        };
-        #[cfg(test)]
-        if let Some(detail) = inject_scan {
-            let _ = append_backfill_event(
-                &ledger_path,
-                &BackfillOperationEvent {
-                    schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                    event_id: format!("{operation_id}:fail-{generation}"),
-                    operation_id: operation_id.clone(),
-                    ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    payload: BackfillOperationPayload::AttemptFailed {
-                        generation,
-                        stage: BackfillFailureStage::Scan,
-                        detail,
-                    },
-                },
-            );
-            return;
-        }
+    #[cfg(test)]
+    if let Some(detail) = injected(|hooks| hooks.inject_executor_failure.clone()) {
+        return Err(executor_failed(detail));
+    }
 
-        // Plan if prepared row is missing
-        let (planned_segments, _total_scanned, _selected, _protected_skipped) = if state
-            .planned_segments
-            .is_empty()
-        {
-            let maintenance_day = (state.commit && !state.accumulation && !state.reattribute)
-                .then(|| Timestamp::now().as_second().max(0) as u64 / 86400);
-            match plan_backfill_with_legacy_limit(&journal_root, state.reattribute, maintenance_day)
-            {
-                Ok(plan) => {
-                    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
-                    let append_res = append_backfill_event(
-                        &ledger_path,
-                        &BackfillOperationEvent {
-                            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                            event_id: format!("{operation_id}:attempt-{generation}:prep"),
-                            operation_id: operation_id.clone(),
-                            ts: now.clone(),
-                            payload: BackfillOperationPayload::Prepared {
-                                started_at: now,
-                                reattribute: state.reattribute,
-                                total_count: plan.to_process.len(),
-                                segments: plan.to_process.clone(),
-                                total_scanned: plan.total_scanned,
-                                selected: plan.selected,
-                                protected_skipped: plan.protected_skipped,
-                            },
-                        },
-                    );
-                    if let Err(err) = append_res {
-                        let _ = append_backfill_event(
-                            &ledger_path,
-                            &BackfillOperationEvent {
-                                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                                event_id: format!("{operation_id}:fail-{generation}"),
-                                operation_id: operation_id.clone(),
-                                ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                                payload: BackfillOperationPayload::AttemptFailed {
-                                    generation,
-                                    stage: BackfillFailureStage::Scan,
-                                    detail: err.to_string(),
-                                },
-                            },
-                        );
-                        return;
-                    }
-                    (
-                        plan.to_process,
-                        plan.total_scanned,
-                        plan.selected,
-                        plan.protected_skipped,
-                    )
-                }
-                Err(err) => {
-                    let _ = append_backfill_event(
-                        &ledger_path,
-                        &BackfillOperationEvent {
-                            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                            event_id: format!("{operation_id}:fail-{generation}"),
-                            operation_id: operation_id.clone(),
-                            ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                            payload: BackfillOperationPayload::AttemptFailed {
-                                generation,
-                                stage: BackfillFailureStage::Scan,
-                                detail: err.to_string(),
-                            },
-                        },
-                    );
-                    return;
-                }
-            }
-        } else {
-            (
-                state.planned_segments.clone(),
-                state.total_scanned,
-                state.selected_count,
-                state.protected_skipped,
-            )
-        };
-
-        #[cfg(test)]
-        let inject_executor = {
-            let hooks = TEST_HOOKS.lock().unwrap_or_else(|e| e.into_inner());
-            hooks.inject_executor_failure.clone()
-        };
-        #[cfg(test)]
-        if let Some(detail) = inject_executor {
-            let _ = append_backfill_event(
-                &ledger_path,
-                &BackfillOperationEvent {
-                    schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                    event_id: format!("{operation_id}:fail-{generation}"),
-                    operation_id: operation_id.clone(),
-                    ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    payload: BackfillOperationPayload::AttemptFailed {
-                        generation,
-                        stage: BackfillFailureStage::Executor,
-                        detail,
-                    },
-                },
-            );
-            return;
-        }
-
-        let mut batch = Vec::new();
-        let mut batch_index = 0;
-        // Segments whose label bytes this attempt changed since the last checkpoint.
-        let mut relabelled = Vec::new();
-
-        let uncheckpointed = planned_segments
-            .into_iter()
-            .filter(|seg| {
-                !matches!(
-                    state.checkpointed_segments.get(seg),
-                    Some(BackfillCheckpointOutcome::Processed | BackfillCheckpointOutcome::Skipped)
-                )
-            })
-            .collect::<Vec<_>>();
-
-        for key in uncheckpointed {
-            // Check if active token is still valid
-            {
-                let registry = ACTIVE_TOKENS.lock().unwrap();
-                if registry.get(&(identity, operation_id.clone())) != Some(&token_id) {
-                    drop(registry);
-                    // Labels already written stay written; a resume finds
-                    // them unchanged and would not ask.
-                    ask_after_checkpoint(&journal_root, &mut relabelled);
-                    return;
-                }
-            }
-
-            let segment_path = match resolve_exact(
-                &journal_root,
-                &key.day,
-                &key.stream,
-                &key.segment_key,
-                key.stream_layout,
-            ) {
-                Ok(Some(path)) => path,
-                _ => {
-                    batch.push(BackfillCheckpointResult {
-                        segment: key.clone(),
-                        outcome: BackfillCheckpointOutcome::Skipped,
-                        error_detail: None,
-                    });
-                    if batch.len() >= 64 {
-                        batch_index += 1;
-                        let _ = append_batch(
-                            &ledger_path,
-                            &operation_id,
-                            generation,
-                            batch_index,
-                            std::mem::take(&mut batch),
-                        );
-                        ask_after_checkpoint(&journal_root, &mut relabelled);
-                    }
-                    continue;
-                }
-            };
-
-            let labels_path = segment_path.join("talents/speaker_labels.json");
-            let labels_before = state.commit.then(|| std::fs::read(&labels_path).ok());
-            let (outcome, error_detail) = {
-                #[cfg(test)]
-                let _slow_member = hold_member_for_test(&journal_root);
-                execute_backfill_member(
-                    &journal_root,
-                    &key,
-                    &segment_path,
-                    state.commit,
-                    state.accumulation,
-                    now_ms,
-                )
-            };
-            std::thread::sleep(ENTITY_TRUST_YIELD);
-            // Only a change to who the labels name asks: a rewrite of their
-            // metadata, or one that names the same people, leaves the words
-            // made from them as they are.
-            let named = |bytes: Option<Vec<u8>>| {
-                solstone_core_transcripts::label_namings(&segment_path, bytes.as_deref())
-            };
-            if let Some(before) = labels_before
-                && named(before) != named(std::fs::read(&labels_path).ok())
-            {
-                relabelled.push(crate::activity_reresolution::ChangedSegment {
-                    day: key.day.clone(),
-                    stream: key.stream.clone(),
-                    segment_key: key.segment_key.clone(),
-                });
-            }
-
-            batch.push(BackfillCheckpointResult {
-                segment: key.clone(),
-                outcome,
-                error_detail,
-            });
-
-            if batch.len() >= 64 {
-                batch_index += 1;
-                let _ = append_batch(
-                    &ledger_path,
-                    &operation_id,
-                    generation,
-                    batch_index,
-                    std::mem::take(&mut batch),
-                );
-                ask_after_checkpoint(&journal_root, &mut relabelled);
-            }
-        }
-
+    let mut batch = Vec::new();
+    let mut batch_index = 0;
+    // Segments whose label bytes this attempt changed since the last checkpoint.
+    let mut relabelled = Vec::new();
+    let mut checkpoint = |batch: &mut Vec<BackfillCheckpointResult>, relabelled: &mut Vec<_>| {
         if !batch.is_empty() {
             batch_index += 1;
-            let _ = append_batch(&ledger_path, &operation_id, generation, batch_index, batch);
-        }
-        ask_after_checkpoint(&journal_root, &mut relabelled);
-
-        // Re-fold and complete if 0 errors and 0 pending
-        if let Ok(Some(final_state)) = load_and_fold(&ledger_path, &operation_id)
-            && final_state.pending_segments.is_empty()
-            && final_state.error_details.is_empty()
-        {
-            let _ = append_backfill_event(
-                &ledger_path,
-                &BackfillOperationEvent {
-                    schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                    event_id: format!("{operation_id}:completed"),
-                    operation_id: operation_id.clone(),
-                    ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    payload: BackfillOperationPayload::Completed {
-                        completed_at: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    },
+            let _ = job.append(
+                &format!("batch-{generation}:{batch_index}"),
+                BackfillOperationPayload::CheckpointBatch {
+                    generation,
+                    results: std::mem::take(batch),
                 },
             );
         }
-    }));
+        ask_after_checkpoint(&job.root_path, relabelled);
+    };
 
-    if attempt_res.is_err() {
-        let _ = append_backfill_event(
-            &ledger_path,
-            &BackfillOperationEvent {
-                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                event_id: format!("{operation_id}:fail-{generation}"),
-                operation_id: operation_id.clone(),
-                ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                payload: BackfillOperationPayload::AttemptFailed {
-                    generation,
-                    stage: BackfillFailureStage::Panic,
-                    detail: "attempt panicked during execution".to_owned(),
-                },
+    for segment in planned_segments {
+        if matches!(
+            state.checkpointed_segments.get(&segment),
+            Some(BackfillCheckpointOutcome::Processed | BackfillCheckpointOutcome::Skipped)
+        ) {
+            continue;
+        }
+        let (outcome, error_detail) = match resolve_exact(
+            &job.root_path,
+            &segment.day,
+            &segment.stream,
+            &segment.segment_key,
+            segment.stream_layout,
+        ) {
+            Ok(Some(path)) => relabel_segment(job, state, &segment, &path, now_ms, &mut relabelled),
+            _ => (BackfillCheckpointOutcome::Skipped, None),
+        };
+        batch.push(BackfillCheckpointResult {
+            segment,
+            outcome,
+            error_detail,
+        });
+        if batch.len() >= 64 {
+            checkpoint(&mut batch, &mut relabelled);
+        }
+    }
+    checkpoint(&mut batch, &mut relabelled);
+
+    // Re-fold and complete if 0 errors and 0 pending
+    if let Ok(Some(left)) = job.state()
+        && left.pending_segments.is_empty()
+        && left.error_details.is_empty()
+    {
+        let _ = job.append(
+            "completed",
+            BackfillOperationPayload::Completed {
+                completed_at: solstone_core_time::utc_rfc3339(Timestamp::now()),
             },
         );
     }
+    Ok(())
+}
 
-    drop(execution_lock);
-    clear_active_token(identity, &operation_id, token_id);
+/// One segment's turn. A segment whose named speakers changed joins `relabelled`.
+fn relabel_segment(
+    job: &Backfill,
+    state: &BackfillOperationState,
+    segment: &BackfillSegmentKey,
+    segment_path: &Path,
+    now_ms: i64,
+    relabelled: &mut Vec<crate::activity_reresolution::ChangedSegment>,
+) -> (BackfillCheckpointOutcome, Option<String>) {
+    let labels_path = segment_path.join("talents/speaker_labels.json");
+    let labels_before = state.commit.then(|| std::fs::read(&labels_path).ok());
+    let result = {
+        #[cfg(test)]
+        let _slow = crate::long_job::test_control::hold_slow_turn(&job.root_path);
+        execute_backfill_member(
+            &job.root_path,
+            segment,
+            segment_path,
+            state.commit,
+            state.accumulation,
+            now_ms,
+        )
+    };
+    let_others_in();
+    // Only a change to who the labels name asks: a rewrite of their
+    // metadata, or one that names the same people, leaves the words
+    // made from them as they are.
+    let named = |bytes: Option<Vec<u8>>| {
+        solstone_core_transcripts::label_namings(segment_path, bytes.as_deref())
+    };
+    if let Some(before) = labels_before
+        && named(before) != named(std::fs::read(&labels_path).ok())
+    {
+        relabelled.push(crate::activity_reresolution::ChangedSegment {
+            day: segment.day.clone(),
+            stream: segment.stream.clone(),
+            segment_key: segment.segment_key.clone(),
+        });
+    }
+    result
 }
 
 #[cfg(test)]
-fn hold_member_for_test(journal_root: &Path) -> Option<solstone_core_entity::EntityTrustLock> {
-    let hold = TEST_HOOKS
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .member_hold?;
-    let trust = solstone_core_entity::hold_entity_trust_lock(journal_root).ok()?;
-    std::thread::sleep(hold);
-    Some(trust)
+fn injected(pick: impl FnOnce(&BackfillTestHooks) -> Option<String>) -> Option<String> {
+    pick(&TEST_HOOKS.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
 /// Once a checkpoint is written, ask the journal to correct the activities
@@ -811,36 +568,6 @@ fn ask_after_checkpoint(
         );
         relabelled.clear();
     }
-}
-
-fn append_batch(
-    ledger_path: &Path,
-    operation_id: &str,
-    generation: u64,
-    batch_index: usize,
-    results: Vec<BackfillCheckpointResult>,
-) -> Result<(), BackfillOperationError> {
-    append_backfill_event(
-        ledger_path,
-        &BackfillOperationEvent {
-            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-            event_id: format!("{operation_id}:batch-{generation}:{batch_index}"),
-            operation_id: operation_id.to_owned(),
-            ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            payload: BackfillOperationPayload::CheckpointBatch {
-                generation,
-                results,
-            },
-        },
-    )
-}
-
-fn load_and_fold(
-    ledger_path: &Path,
-    operation_id: &str,
-) -> Result<Option<BackfillOperationState>, BackfillOperationError> {
-    let rows = load_backfill_operations(ledger_path)?;
-    fold_backfill_operation(&rows, operation_id)
 }
 
 #[cfg(test)]
@@ -883,22 +610,10 @@ mod tests {
     }
 
     /// A writer in another process waiting for the entity trust lock gets it
-    /// while the catch-up still has segments to walk. Segments hold the lock
-    /// for 100ms and the writer waits 600ms, about the ratio of a real
-    /// segment (under two seconds) to entity detection's ten-second wait.
+    /// while the catch-up still has segments to walk.
     #[cfg(feature = "full-tests")]
     #[test]
     fn a_waiting_writer_gets_entity_trust_between_catch_up_segments() {
-        struct ResetHooks;
-        impl Drop for ResetHooks {
-            fn drop(&mut self) {
-                TEST_HOOKS
-                    .lock()
-                    .unwrap_or_else(|e| e.into_inner())
-                    .member_hold = None;
-            }
-        }
-
         let _test_lock = super::COORDINATOR_TEST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -915,75 +630,26 @@ mod tests {
             .unwrap();
             fs::write(segment.join("audio.npz"), b"fake npz").unwrap();
         }
-        let _reset = ResetHooks;
-        TEST_HOOKS
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .member_hold = Some(Duration::from_millis(100));
-
-        start_backfill(
+        crate::long_job::test_control::assert_a_waiter_gets_in(
             temp.path(),
-            &StartBackfillRequest {
-                operation_id: Some("bfop-yield".to_owned()),
-                commit: true,
-                reattribute: false,
-                accumulation: false,
-                now_ms: 1,
+            || {
+                start_backfill(
+                    temp.path(),
+                    &StartBackfillRequest {
+                        operation_id: Some("bfop-yield".to_owned()),
+                        commit: true,
+                        reattribute: false,
+                        accumulation: false,
+                        now_ms: 1,
+                    },
+                )
+                .unwrap();
             },
-        )
-        .unwrap();
-
-        let lock_file = temp.path().join("health/locks/entity-trust");
-        let started = std::time::Instant::now();
-        loop {
-            let probe = hold_lock(
-                &lock_file,
-                LockOptions {
-                    timeout: Duration::ZERO,
-                    ..Default::default()
-                },
-            );
-            if matches!(probe, Err(LockError::Timeout(_))) {
-                break;
-            }
-            drop(probe);
-            assert!(
-                started.elapsed() < Duration::from_secs(5),
-                "the catch-up never took the entity trust lock"
-            );
-            std::thread::sleep(Duration::from_millis(1));
-        }
-
-        let waiter = hold_lock(
-            &lock_file,
-            LockOptions {
-                timeout: Duration::from_millis(600),
-                ..Default::default()
+            || {
+                let status = backfill_status(temp.path(), "bfop-yield").unwrap().unwrap();
+                status.status == BackfillStatusKind::ActiveRunning
             },
         );
-        let status = backfill_status(temp.path(), "bfop-yield").unwrap().unwrap();
-        assert!(
-            waiter.is_ok(),
-            "a waiting writer lost the entity trust lock to the catch-up: {waiter:?}"
-        );
-        assert_eq!(status.status, BackfillStatusKind::ActiveRunning);
-        drop(waiter);
-
-        for _ in 0..250 {
-            if backfill_status(temp.path(), "bfop-yield")
-                .unwrap()
-                .is_some_and(|s| {
-                    !matches!(
-                        s.status,
-                        BackfillStatusKind::ActivePreparing | BackfillStatusKind::ActiveRunning
-                    )
-                })
-            {
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(20));
-        }
-        panic!("the catch-up did not finish after the writer released the lock");
     }
 
     #[test]
@@ -1135,7 +801,7 @@ mod tests {
         let rows = load_backfill_operations(&ledger).unwrap();
         let accepted_count = rows
             .iter()
-            .filter(|r| matches!(r.event.payload, BackfillOperationPayload::Accepted { .. }))
+            .filter(|r| matches!(r.payload, BackfillOperationPayload::Accepted { .. }))
             .count();
         assert_eq!(accepted_count, 1);
 
@@ -1341,37 +1007,27 @@ mod tests {
         let temp = Temp::new();
         let op_id = "bfop-death-sim";
         let admitted = JournalRoot::open(temp.path()).unwrap();
-        let identity = admitted.identity();
 
         // A process that died right after accepting: the accepted event is in
         // the ledger, and no worker was ever spawned. Writing it directly makes
         // that state exact; calling start_backfill would race its own worker.
         let ledger_path = backfill_operations_path(admitted.canonical_path());
         fs::create_dir_all(ledger_path.parent().unwrap()).unwrap();
-        {
-            let _ledger_lock = hold_lock(&ledger_path, LockOptions::default()).unwrap();
-            crate::backfill_operations::append_backfill_event_locked(
-                &ledger_path,
-                &BackfillOperationEvent {
-                    schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                    event_id: format!("{op_id}:accepted"),
-                    operation_id: op_id.to_owned(),
-                    ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                    payload: BackfillOperationPayload::Accepted {
-                        commit: true,
-                        reattribute: false,
-                        accumulation: false,
-                    },
+        append_backfill_event(
+            &ledger_path,
+            &BackfillOperationEvent {
+                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
+                event_id: format!("{op_id}:accepted"),
+                operation_id: op_id.to_owned(),
+                ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                payload: BackfillOperationPayload::Accepted {
+                    commit: true,
+                    reattribute: false,
+                    accumulation: false,
                 },
-            )
-            .unwrap();
-        }
-        assert!(
-            !ACTIVE_TOKENS
-                .lock()
-                .unwrap()
-                .contains_key(&(identity, op_id.to_owned()))
-        );
+            },
+        )
+        .unwrap();
 
         let s = backfill_status(temp.path(), op_id).unwrap().unwrap();
         assert_eq!(s.status, BackfillStatusKind::InactiveAccepted);
@@ -1388,6 +1044,111 @@ mod tests {
         }
         let final_status = backfill_status(temp.path(), op_id).unwrap().unwrap();
         assert_eq!(final_status.status, BackfillStatusKind::Done);
+    }
+
+    fn wait_until_done(root: &Path, operation_id: &str) {
+        for _ in 0..250 {
+            let status = backfill_status(root, operation_id).unwrap().unwrap();
+            if status.status == BackfillStatusKind::Done {
+                // Its last row is written just before it lets the next job run.
+                let running = root.join("health/locks/speaker-backfill");
+                drop(hold_lock(running, LockOptions::default()).unwrap());
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        panic!("{operation_id} did not finish");
+    }
+
+    /// The log's last line can be cut short, inside a character or not, or
+    /// only lack its newline. None of those stops a job. A damaged line before
+    /// it does.
+    #[test]
+    fn a_log_with_a_damaged_line_still_starts_resumes_and_answers() {
+        let _test_lock = super::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let accepted = r#"{"schema_version":3,"event_id":"bfop-1:accepted","operation_id":"bfop-1","event_kind":"accepted","ts":"2026-08-08T00:00:00Z","commit":true,"reattribute":false,"accumulation":false}"#;
+        let failed = r#"{"schema_version":3,"event_id":"bfop-1:fail-1","operation_id":"bfop-1","event_kind":"attempt_failed","ts":"2026-08-08T00:00:01Z","generation":1,"stage":"scan","detail":"é"}"#;
+        let request = |operation_id: &str| StartBackfillRequest {
+            operation_id: Some(operation_id.to_owned()),
+            commit: true,
+            reattribute: false,
+            accumulation: false,
+            now_ms: 1,
+        };
+        let inside_a_character = failed.find('é').unwrap() + 1;
+        let whole = format!("{accepted}\n").into_bytes();
+        let split = &failed.as_bytes()[..inside_a_character];
+        for (what, log, generation) in [
+            ("cut", [&whole, &failed.as_bytes()[..20]].concat(), None),
+            ("cut inside a character", [&whole, split].concat(), None),
+            ("no newline", [&whole, failed.as_bytes()].concat(), Some(1)),
+        ] {
+            for is_resume in [true, false] {
+                let temp = Temp::new();
+                let ledger = backfill_operations_path(temp.path());
+                fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+                fs::write(&ledger, &log).unwrap();
+                let status = backfill_status(temp.path(), "bfop-1").unwrap().unwrap();
+                assert_eq!(status.latest_generation, generation, "{what}");
+                assert_eq!(fs::read(&ledger).unwrap(), log, "{what}: status wrote");
+
+                let operation_id = if is_resume { "bfop-1" } else { "bfop-2" };
+                if is_resume {
+                    resume_backfill(temp.path(), operation_id, 1).unwrap();
+                } else {
+                    start_backfill(temp.path(), &request(operation_id)).unwrap();
+                }
+                wait_until_done(temp.path(), operation_id);
+                let kept = load_backfill_operations(&ledger)
+                    .unwrap()
+                    .iter()
+                    .any(|row| row.event_id == "bfop-1:fail-1");
+                assert_eq!(kept, generation.is_some(), "{what}");
+            }
+        }
+
+        let temp = Temp::new();
+        let ledger = backfill_operations_path(temp.path());
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        let log = [split, b"\n", &whole].concat();
+        fs::write(&ledger, &log).unwrap();
+        assert!(backfill_status(temp.path(), "bfop-1").is_err());
+        assert!(resume_backfill(temp.path(), "bfop-1", 1).is_err());
+        assert!(start_backfill(temp.path(), &request("bfop-2")).is_err());
+        assert_eq!(fs::read(&ledger).unwrap(), log);
+    }
+
+    /// Rows of every version and kind, as saved before.
+    #[test]
+    fn an_older_log_loads_and_its_operations_resume() {
+        let _test_lock = super::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let log = r#"{"schema_version":1,"event_id":"bfop-a:prepared","operation_id":"bfop-a","event_kind":"prepared","ts":"2026-08-08T00:00:00Z","started_at":"2026-08-08T00:00:00Z","reattribute":false,"total_count":2,"segments":[{"day":"20260808","stream":"mic","segment_key":"120000_300"},{"day":"20260808","stream":"mic","segment_key":"120500_300"}]}
+{"schema_version":1,"event_id":"bfop-a:cp1","operation_id":"bfop-a","event_kind":"checkpoint","ts":"2026-08-08T00:00:01Z","day":"20260808","stream":"mic","segment_key":"120000_300","outcome":"processed"}
+{"schema_version":3,"event_id":"bfop-b:accepted","operation_id":"bfop-b","event_kind":"accepted","ts":"2026-08-08T00:00:00Z","commit":true,"reattribute":false,"accumulation":false}
+{"schema_version":3,"event_id":"bfop-b:attempt-1:start","operation_id":"bfop-b","event_kind":"attempt_started","ts":"2026-08-08T00:00:00Z","generation":1}
+{"schema_version":3,"event_id":"bfop-b:attempt-1:prep","operation_id":"bfop-b","event_kind":"prepared","ts":"2026-08-08T00:00:00Z","started_at":"2026-08-08T00:00:00Z","reattribute":false,"total_count":2,"segments":[{"day":"20260808","stream_layout":"named","stream":"mic","segment_key":"120000_300"},{"day":"20260808","stream_layout":"named","stream":"mic","segment_key":"120500_300"}],"total_scanned":2,"selected":2,"protected_skipped":0}
+{"schema_version":3,"event_id":"bfop-b:batch-1:1","operation_id":"bfop-b","event_kind":"checkpoint_batch","ts":"2026-08-08T00:00:01Z","generation":1,"results":[{"segment":{"day":"20260808","stream_layout":"named","stream":"mic","segment_key":"120000_300"},"outcome":"processed"}]}
+{"schema_version":3,"event_id":"bfop-b:fail-1","operation_id":"bfop-b","event_kind":"attempt_failed","ts":"2026-08-08T00:00:02Z","generation":1,"stage":"panic","detail":"attempt panicked during execution"}
+{"schema_version":3,"event_id":"bfop-c:accepted","operation_id":"bfop-c","event_kind":"accepted","ts":"2026-08-08T00:00:00Z","commit":false,"reattribute":false,"accumulation":false}
+{"schema_version":3,"event_id":"bfop-c:completed","operation_id":"bfop-c","event_kind":"completed","ts":"2026-08-08T00:00:03Z","completed_at":"2026-08-08T00:00:03Z"}
+"#;
+        let temp = Temp::new();
+        let ledger = backfill_operations_path(temp.path());
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        fs::write(&ledger, log).unwrap();
+        for (operation_id, left) in [("bfop-a", 1), ("bfop-b", 1)] {
+            let status = backfill_status(temp.path(), operation_id).unwrap().unwrap();
+            assert_eq!(status.pending_count, left);
+            resume_backfill(temp.path(), operation_id, 1).unwrap();
+            wait_until_done(temp.path(), operation_id);
+        }
+        let done = backfill_status(temp.path(), "bfop-c").unwrap().unwrap();
+        assert_eq!(done.status, BackfillStatusKind::Done);
+        assert!(fs::read_to_string(&ledger).unwrap().starts_with(log));
     }
 
     #[test]

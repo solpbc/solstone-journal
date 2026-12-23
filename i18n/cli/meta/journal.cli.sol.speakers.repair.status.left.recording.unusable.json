@@ -1,0 +1,30 @@
+{
+  "description": "Counts the segments a speaker repair left alone because something in them can't be read or followed.",
+  "context": "Shown under the result of a speaker repair, which removes voice samples and names that point at something that isn't a person. The file can be the transcript, the voice data or the corrections. A saved choice is the owner's earlier answer about which person a name means.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "6fd87323ae07c4997a01ecba775015fd4993c5f8fa994ed4cc54221298ebc76b",
+  "max_length": 495,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}
