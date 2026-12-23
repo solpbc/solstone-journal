@@ -316,7 +316,7 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = data desconhecida
 
-journal.cli.doctor.backup.details = abra backup ou estado no seu diário para ver detalhes
+journal.cli.doctor.backup.details = abra a página de backup ou de estado no seu diário para ver detalhes
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] última cópia bem-sucedida (histórico): instantâneo { $snapshot } em { $date }, idade de { $seconds } segundo; cópia incompleta, alguns arquivos não foram copiados; cobertura e verificação atuais desconhecidas
@@ -684,9 +684,9 @@ journal.cli.doctor.journal.caught.up.facets.day.unavailable = não foi possível
 
 journal.cli.doctor.journal.caught.up.facets.unavailable = não foi possível determinar tudo; falha ao ler as facetas: { $error }
 
-journal.cli.doctor.journal.caught.up.inspect = abra estado para ver o trabalho que está aguardando e qualquer confirmação de gasto; reprocesse um dia passado para que ele tenha prioridade logo depois de hoje
+journal.cli.doctor.journal.caught.up.inspect = abra a página de estado para ver o trabalho que está aguardando e qualquer confirmação de gasto; reprocesse um dia passado para que ele tenha prioridade logo depois de hoje
 
-journal.cli.doctor.journal.caught.up.inventory.fix = abra estado para ver o trabalho que está aguardando e o próximo passo dele
+journal.cli.doctor.journal.caught.up.inventory.fix = abra a página de estado para ver o trabalho que está aguardando e o próximo passo dele
 
 journal.cli.doctor.journal.caught.up.inventory.unavailable = exame do diário inteiro indisponível: { $error }
 
@@ -2198,7 +2198,7 @@ journal.cli.importer.oura.app.prompt.step3 = { $indent }3. cole abaixo o ID do c
 
 journal.cli.importer.oura.connect.failed.browser = não foi possível abrir um navegador aqui. execute isto no computador do diário, não em uma sessão remota.
 
-journal.cli.importer.oura.connect.failed.callback = o acesso ao Oura volta para este computador na porta 8765, e outra coisa está usando essa porta. feche-a e execute novamente.
+journal.cli.importer.oura.connect.failed.callback = o acesso ao Oura volta para este computador na porta 8765, e outra coisa está usando essa porta. feche o que está usando a porta e execute novamente.
 
 journal.cli.importer.oura.connect.failed.declined = o Oura não se conectou, então nada foi salvo.
 
