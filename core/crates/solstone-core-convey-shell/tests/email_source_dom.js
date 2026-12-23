@@ -5346,7 +5346,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await h.shell.lock();
     await h.shell.unlock();
     assert.ok(says(h, UNSURE) && canGoOn(h));
-    assert.ok(!holds(h, 'once-only'));
+    assert.strictEqual(h.root.querySelector('#email-oauth-callback-url').value, ADDRESS);
     j.answer();
     await h.shell.tick();
     assert.strictEqual(pill(h), 'on');
@@ -5574,16 +5574,37 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
-  await test('what works only once isn’t drawn after a lock, and the sign-in goes on', async () => {
-    const { h, j } = await waiting(MICROSOFT);
-    h.root.querySelector('#email-oauth-callback-url').input(ADDRESS);
-    assert.ok(holds(h, 'once-only'));
-    await h.shell.lock();
-    assert.ok(!holds(h, 'once-only'), 'not in the page behind the cover either');
-    await h.shell.unlock();
-    assert.ok(!holds(h, 'once-only'));
-    assert.strictEqual(h.root.querySelector('#email-oauth-callback-url').value, '');
+  await test('an address the owner entered is still there after a lock, sent or not, and goes again only when the owner says so', async () => {
+    const field = (h) => h.root.querySelector('#email-oauth-callback-url').value;
+    for (const snap of [OFFERED, MICROSOFT]) {
+      const { h, j } = await waiting(snap);
+      h.root.querySelector('#email-oauth-callback-url').input(ADDRESS);
+      await h.shell.lock();
+      await h.shell.unlock();
+      assert.strictEqual(field(h), ADDRESS);
+      j.fate = 'gone';
+      await act(h, 'oauth-paste-submit');
+      assert.ok(says(h, UNSURE));
+      await h.shell.lock();
+      await h.shell.unlock();
+      assert.ok(says(h, UNSURE) && canGoOn(h));
+      assert.strictEqual(field(h), ADDRESS);
+      j.fate = null;
+      h.shell.say(false);
+      await act(h, 'oauth-paste-submit');
+      assert.deepStrictEqual([j.sent, h.shell.questions.length], [['start', 'finish'], 1]);
+      assert.strictEqual(field(h), ADDRESS);
+      h.shell.say(true);
+      await act(h, 'oauth-paste-submit');
+      assert.deepStrictEqual(j.sent, ['start', 'finish', 'finish']);
+      assert.strictEqual(pill(h), 'on');
+      assert.ok(!holds(h, 'once-only'));
+      h.handle.dispose();
+    }
+  });
 
+  await test('a short code isn’t drawn after a lock, and the sign-in goes on', async () => {
+    const { h, j } = await waiting(MICROSOFT);
     await act(h, 'microsoft-wait-to-code');
     assert.ok(holds(h, 'W4X5Y6Z7'));
     const begun = j.begun;
