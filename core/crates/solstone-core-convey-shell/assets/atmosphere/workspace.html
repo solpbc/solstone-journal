@@ -250,7 +250,7 @@
           const {handle}=result;
           el('code','@'+handle,info);
           if(result.ticket && result.state==='review') {
-            text('review.sent',{ticket:result.ticket,deadline:new Date(result.expires).toLocaleString()},info);
+            text('review.sent',{ticket:result.ticket,deadline:new Date(result.expires).toLocaleString(window.JournalI18n.formatLocale)},info);
           } else if (['review','review_unavailable'].includes(result.state)) {
             text('handle.state.'+result.state,{handle},info);
             if (result.state==='review') {
@@ -260,11 +260,11 @@
                 if(!why.reportValidity())return;
                 const receipt=await request('review',{...lookup,reason:why.value});
                 info.replaceChildren();
-                text('review.sent',{ticket:receipt.ticket,deadline:new Date(receipt.expires).toLocaleString()},info);
+                text('review.sent',{ticket:receipt.ticket,deadline:new Date(receipt.expires).toLocaleString(window.JournalI18n.formatLocale)},info);
               },info);
             }
           }else{
-            if(result.expires) text('handle.state.pending',{handle,deadline:new Date(result.expires).toLocaleString()},info);
+            if(result.expires) text('handle.state.pending',{handle,deadline:new Date(result.expires).toLocaleString(window.JournalI18n.formatLocale)},info);
             else if(result.state==='eligible') text('handle.state.available',{handle},info);
             button('existing.move.cta',()=>select('chosen',lookup.label),info,'primary');
           }
@@ -426,7 +426,7 @@
       el('code','https://'+host,server);
       text(running==null?'failed':running?'running':'stopped',{},server);
       if(state.cleanup)text('cleanup',{},server);
-      if(state.checked)text('checked',{time:new Date(state.checked*1000).toLocaleString()},server);
+      if(state.checked)text('checked',{time:new Date(state.checked*1000).toLocaleString(window.JournalI18n.formatLocale)},server);
       if(identity){
         el('h3',t('signin.handle.label'),server);
         el('code','@'+identity.handle,server);
@@ -434,7 +434,7 @@
         if(state.needs_handle) text('overview.handle.domain_lost',{},server);
         if(!state.needs_handle && verified?.did===identity.did && verified.handle===identity.handle){
           text(verified.handle===host?'overview.handle.verified_default_cached.detail':'overview.handle.verified_cached.detail',
-            {last_verified_at:new Date(verified.at*1000).toLocaleString()},server);
+            {last_verified_at:new Date(verified.at*1000).toLocaleString(window.JournalI18n.formatLocale)},server);
         }
       }
       button('refresh',refresh,server);

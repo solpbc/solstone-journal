@@ -1,6 +1,6 @@
 {
-  "description": "map presentation in the journal's map view.",
-  "context": "Journal window, map view. map presentation.",
+  "description": "The last join in a list of names or places, such as \"Home, Work and Gym\".",
+  "context": "Journal window: the places on a map view, and the permission names Oura asks for in an import summary.",
   "bundles": [
     "journal-window"
   ],

@@ -783,6 +783,13 @@ fn more_than_5000_notes_split_into_consecutive_valid_files() {
 }
 
 #[test]
+fn a_meetings_time_is_on_the_readers_clock() {
+    let time = jiff::civil::date(2026, 10, 27).at(14, 5, 0, 0);
+    assert_eq!(describe_clock(time, ENGLISH), "2:05 PM");
+    assert_eq!(describe_clock(time, "de"), "14:05");
+}
+
+#[test]
 fn an_imported_repeat_rule_is_said_in_the_readers_language() {
     let mut line: Value = serde_json::from_str(golden(0)).unwrap();
     line["repeats"] = json!("weekly on Mon, 3 times");

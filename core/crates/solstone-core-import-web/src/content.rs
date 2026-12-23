@@ -1424,7 +1424,7 @@ mod tests {
 
     #[test]
     fn an_events_stored_time_is_on_the_readers_clock() {
-        const RANGE: &str = "2:00 PM - 3:15 PM";
+        const RANGE: &str = "2:00 PM–3:15 PM";
         // A one-off event has nothing else to translate, so it carries no display.
         for display in [None, Some(json!({"preview_from_meta": true}))] {
             let mut item = json!({
@@ -1440,9 +1440,9 @@ mod tests {
             assert_eq!(english["meta"]["time_range"], RANGE);
 
             project_manifest_item(&mut item, "de");
-            assert_eq!(item["meta"]["time_range"], "14:00 - 15:15");
+            assert_eq!(item["meta"]["time_range"], "14:00–15:15");
             let preview = item["preview"].as_str().unwrap();
-            assert!(preview.starts_with("14:00 - 15:15 · Café"), "{preview}");
+            assert!(preview.starts_with("14:00–15:15 · Café"), "{preview}");
             assert_eq!(item["title"], "Lunch at 1:00 PM");
         }
         let mut untimed = json!({"id": "n", "title": "Note", "preview": "call at 2:00 PM"});

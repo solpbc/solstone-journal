@@ -49,7 +49,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- in German, French, Italian, Thai, Burmese and Simplified Chinese, times on the activities, body, stats, items and imports views and in calendar entries now use a 24-hour clock. on the activities and items views and in `solstone journal talent logs`, dates now put the day and month in the order your language uses.
+- in German, French, Italian, Thai, Burmese and Simplified Chinese, times on the activities, body, stats, items and imports views and in calendar entries now use a 24-hour clock. on the activities, items and entities views and in `solstone journal talent logs`, dates now put the day and month in the order your language uses.
 - in languages other than English, the headings and statuses in the list of runs on the thinking view are now in your language, and so is the card you see after confirming a voice your journal found.
 - in languages other than English, an event from an imported calendar file now says in your language how it repeats. this applies to files you import from now on.
 - on the imports view, when you preview an import that has nothing new in it, the preview now says so, and "start import" looks unavailable. before, the button still looked ready but did nothing.

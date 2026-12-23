@@ -1940,6 +1940,28 @@ mod tests {
         assert!(refusal(r#""daily""#, "de").contains(r#""daily""#));
         // Words Oura wrote itself are not a list of ours.
         assert!(refusal("this and that", "de").contains("this and that"));
+
+        // A line and receipt saved before the list was put in other languages.
+        const LINE: &str = r#"tags: Oura says this needs the "daily" and "spo2" and "tag" permission; to bring it in, connect Oura again and allow it"#;
+        const RECEIPT: &str = r#"{"version":1,"source_sha256":"SHA","spans":[{"start":0,"end":END,"copy":{"message":"body_summary","copy":{"kind":"oura_refused_line","endpoint":{"metric_kind":"known","metric":"tags"},"why":{"refusal_kind":"named","scopes":{"start":FROM,"end":TO}}}}}]}"#;
+        let line = refusal(SCOPES, ENGLISH);
+        assert!(line.ends_with(LINE.split_once(": ").unwrap().1), "{line}");
+        let from = line.find(SCOPES).unwrap();
+        let receipt = RECEIPT
+            .replace(
+                "SHA",
+                &format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(&line)),
+            )
+            .replace("END", &line.len().to_string())
+            .replace("FROM", &from.to_string())
+            .replace("TO", &(from + SCOPES.len()).to_string());
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("imports/20261123_120000/summary.md");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, &line).unwrap();
+        std::fs::write(display_receipt_path(&path), receipt).unwrap();
+        let shown = project_talent_output(root.path(), &path, &line, "de").unwrap();
+        assert_eq!(shown, german);
     }
 
     #[test]

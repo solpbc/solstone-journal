@@ -303,6 +303,22 @@ mod tests {
     }
 
     #[test]
+    fn a_calendar_events_time_is_on_the_readers_clock() {
+        let records = parse_jsonl_objects(
+            r#"{"import":{"source":"ics"}}
+{"type":"calendar_event","title":"Planning","ts":"2026-01-01T14:05:00-07:00"}
+"#,
+        );
+        let shown = |locale| {
+            render_for_locale(&records, locale).chunks[0]
+                .content
+                .clone()
+        };
+        assert_eq!(shown(ENGLISH), "## Planning\n02:05 PM");
+        assert!(shown("de").contains("14:05"), "{}", shown("de"));
+    }
+
+    #[test]
     fn formats_note_highlight_and_generic_entries() {
         let records = parse_jsonl_objects(
             r#"{"import":{"source":"obsidian"}}

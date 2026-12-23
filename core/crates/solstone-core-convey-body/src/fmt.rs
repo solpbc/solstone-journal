@@ -150,3 +150,15 @@ pub(crate) fn count_label(count: u64, id: &str, locale: &str) -> String {
         ],
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_time_is_on_the_readers_clock() {
+        let time = jiff::civil::date(2026, 10, 27).at(14, 5, 0, 0);
+        assert_eq!(clock(time, window_catalog::ENGLISH), "2:05 PM");
+        assert_eq!(clock(time, "de"), "14:05");
+    }
+}

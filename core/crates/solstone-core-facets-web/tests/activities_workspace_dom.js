@@ -1233,6 +1233,8 @@ test('a language the browser has no dates for still gets its own clock', async (
   assert.ok(axis.includes('14:00'), axis.join(' '));
   assert.match(panel, /16:05/);
   assert.doesNotMatch(panel, /\b[AP]M\b/);
+  // Pages that hand the browser a language give it a day-first, 24-hour one to fall back to.
+  assert.strictEqual(env.win.JournalI18n.formatLocale.join(), 'my,en-GB');
 });
 
 test('an English page keeps its own clock', async () => {

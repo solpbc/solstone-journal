@@ -106,6 +106,20 @@ const mem = (id) => ({ id, kind: 'memory', day: '20261101', stream: 'agent-memor
 const imp = (id, extra = {}) => ({ id, kind: 'import', source: 'chatgpt', import_id: '20261102_161200', label: 'conversations.zip', imported_day: '20261102', segments: 12, days: ['20261005', '20261009'], erase_at: LATER, bytes: 3 * 1000 * 1000, replaces: false, ...extra });
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
+// A time of day is on the clock of the page's language, not the browser's.
+{
+  const page = journalContext({ document: { documentElement: { lang: 'de' } }, removalDay: (key) => key });
+  for (const name of ['noticeRegisteredLabel', 'removalSegmentTime', 'stretchWall', 'stretchBounds', 'trashClock', 'trashBackupRetry']) {
+    const from = html.indexOf(`function ${name}(`);
+    assert.ok(from > 0, `${name} is on the page`);
+    vm.runInContext(html.slice(from, html.indexOf('\n}\n', from) + 3), page);
+  }
+  const shown = vm.runInContext(`[noticeRegisteredLabel('2026-12-22T14:05:00'), removalSegmentTime('140500_5400'),
+    stretchBounds('2026-12-22T14:05', '2026-12-22T15:35'), stretchBounds('2026-12-22T14:05', '2026-12-23T01:10'),
+    trashClock('14:05'), trashBackupRetry('2026-12-22T14:05:00')]`, page);
+  for (const time of shown) assert.match(time, /\b14:05\b/);
+}
+
 (async () => {
   // Error is never the empty line.
   answers['/app/settings/api/trash'] = new Error('down');

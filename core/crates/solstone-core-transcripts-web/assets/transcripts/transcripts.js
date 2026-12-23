@@ -11492,7 +11492,7 @@
       return { date: new Date(y, mo - 1, d, h, mi), day: `${match[1]}${match[2]}${match[3]}` };
     }
 
-    const stretchTimeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    const stretchTimeFormat = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
 
     function stretchTime(at) {
       return stretchTimeFormat.format(at.date).toLowerCase();

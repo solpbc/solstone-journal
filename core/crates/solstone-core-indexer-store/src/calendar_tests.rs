@@ -1028,6 +1028,47 @@ fn days(listed: &[(String, String)]) -> Vec<&str> {
 }
 
 #[test]
+fn a_file_imported_again_with_its_repeat_rule_is_listed_once() {
+    for reverse in [false, true] {
+        let journal = Journal::new(Some("America/Denver"));
+        let import = |import, imported_at| Imported {
+            import,
+            imported_at,
+            changed_at: "2026-10-19T09:42:00-06:00",
+        };
+        let dates = ["2026-10-27", "2026-11-03"];
+        // Before imports kept the rule, a note had only its English words.
+        let older = import("20261020_120000", "2026-10-20T12:00:00-06:00").dates(&dates);
+        let newer = import("20261222_120000", "2026-12-22T12:00:00-07:00")
+            .dates(&dates)
+            .iter()
+            .map(|line| {
+                let mut record: Value = serde_json::from_str(line).unwrap();
+                record["recurrence"] = json!({"frequency": "weekly", "interval": 1});
+                record.to_string()
+            })
+            .collect::<Vec<_>>();
+        let older = journal.save_import("20261019", "094200_600", &older);
+        let newer = journal.save_import("20261019", "094200_601", &newer);
+        let mut files = [&older, &newer];
+        if reverse {
+            files.reverse();
+        }
+        for file in files {
+            journal.index(file);
+        }
+        assert_eq!(
+            journal.listed_from(WEEKLY),
+            [
+                ("20261027".to_owned(), newer.clone()),
+                ("20261103".to_owned(), newer.clone()),
+            ],
+            "{reverse}"
+        );
+    }
+}
+
+#[test]
 fn the_import_uploaded_last_defines_a_series_whatever_its_id() {
     for (tuesdays_uploaded, wednesdays_uploaded) in [
         ("2026-10-20T12:00:00-06:00", "2026-10-22T12:00:00-06:00"),

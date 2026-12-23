@@ -4427,7 +4427,8 @@ function formatMentionedDate(day) {
   if (!date) {
     return null;
   }
-  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+  return window.JournalI18n.formatDate(date, options) ?? date.toLocaleDateString('en-US', options);
 }
 
 function entityCountArgs(name, value, display = groupedCount(value)) {
@@ -6022,14 +6023,13 @@ function formatEntityConnDay(day, referenceDay) {
     return /^(today|yesterday|tomorrow)$/i.test(day) ? day.toLowerCase() : day;
   }
   const date = parseYYYYMMDD(day);
-  let label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  if (/^\d{8}$/.test(referenceDay || '')) {
-    const reference = parseYYYYMMDD(referenceDay);
-    if (date.getFullYear() !== reference.getFullYear()) {
-      label += " '" + String(date.getFullYear()).slice(-2);
-    }
-  }
-  return label;
+  const options = { month: 'short', day: 'numeric' };
+  const otherYear = /^\d{8}$/.test(referenceDay || '')
+    && date.getFullYear() !== parseYYYYMMDD(referenceDay).getFullYear();
+  const localized = window.JournalI18n.formatDate(date, otherYear ? { ...options, year: 'numeric' } : options);
+  if (localized) return localized;
+  const label = date.toLocaleDateString('en-US', options);
+  return otherYear ? label + " '" + String(date.getFullYear()).slice(-2) : label;
 }
 
 async function fetchEntityConnJson(url) {
@@ -13133,7 +13133,7 @@ function facesDayText(day) {
   const options = date.getFullYear() === thisYear
     ? {month: 'short', day: 'numeric'}
     : {month: 'short', day: 'numeric', year: 'numeric'};
-  return date.toLocaleDateString('en-US', options).toLowerCase();
+  return window.JournalI18n.formatDate(date, options) ?? date.toLocaleDateString('en-US', options).toLowerCase();
 }
 
 /// The recording a face was taken from, as the transcripts page addresses it.

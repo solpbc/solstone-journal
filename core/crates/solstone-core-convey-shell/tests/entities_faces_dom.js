@@ -158,6 +158,22 @@ module.exports = async function facesCases(manifestDir) {
   });
   const refused = (code, status = 409) => Object.assign(new Error(code), {reasonCode: code, status});
 
+  // A day is in the page's own language and order.
+  {
+    const dates = (lang) => {
+      const page = journalContext({document: {documentElement: {lang}}});
+      for (const name of ['parseYYYYMMDD', 'formatMentionedDate', 'formatEntityConnDay', 'facesDayText']) {
+        const from = workspace.indexOf(`function ${name}(`);
+        assert.ok(from > 0, `${name} is on the page`);
+        vm.runInContext(workspace.slice(from, workspace.indexOf('\n}\n', from) + 3), page);
+      }
+      return vm.runInContext(`[formatMentionedDate('20241103'), formatEntityConnDay('20241103', '20261222'),
+        formatEntityConnDay('20241103', '20241222'), facesDayText('20241103')]`, page);
+    };
+    assert.strictEqual(dates('en').join(' | '), "Sun, Nov 3, 2024 | Nov 3 '24 | Nov 3 | nov 3, 2024");
+    for (const day of dates('de')) assert.match(day, /\b3\. Nov/);
+  }
+
   // Off, or nothing to choose from: the page shows nothing and reads nothing.
   {
     const m = mount(() => { throw new Error('no read expected'); });

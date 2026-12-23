@@ -5328,7 +5328,7 @@ function noticeEmbeddedHost() {
 function noticeRegisteredLabel(value) {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return String(value || '');
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
 function renderPairedAlertDevices(container, payload) {
@@ -14890,7 +14890,7 @@ function removalSegmentTime(key) {
   if (!match) return null;
   const start = new Date(2000, 0, 1, Number(match[1]), Number(match[2]), Number(match[3]));
   const end = new Date(start.getTime() + Number(match[4]) * 1000);
-  const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const format = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
   return (format.formatRange ? format.formatRange(start, end) : format.format(start)).toLowerCase();
 }
 
@@ -14907,7 +14907,7 @@ function stretchBounds(from, to) {
   const a = stretchWall(from);
   const b = stretchWall(to);
   if (!a || !b) return '';
-  const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const format = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
   const time = at => format.format(at.date).toLowerCase();
   if (a.day === b.day) {
     const range = format.formatRange ? format.formatRange(a.date, b.date).toLowerCase() : `${time(a)} – ${time(b)}`;
@@ -15376,7 +15376,7 @@ function trashClock(start) {
   const match = /^(\d{2}):(\d{2})$/.exec(start || '');
   if (!match) return null;
   const at = new Date(2000, 0, 1, Number(match[1]), Number(match[2]));
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(at);
+  return new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }).format(at);
 }
 
 // A count of facets an entity was in, from a number or a list.
@@ -15708,7 +15708,7 @@ function trashBackupRetry(at) {
   if (!instant || Number.isNaN(instant.getTime())) {
     return window.JournalI18n.render('journal.window.settings.trash.backup.retry.later');
   }
-  const time = instant.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const time = instant.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
   return window.JournalI18n.render('journal.window.settings.trash.backup.retry.clock', [['time', time]]);
 }
 

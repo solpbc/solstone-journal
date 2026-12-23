@@ -1490,7 +1490,7 @@ async function main() {
   const namedRuns = make('namedRuns');
   thinking.renderThinkingRunList(namedRuns, [
     {id: 'named-1', name: 'pulse', start: 1788662697014, status: 'running', provider: 'local'},
-    {id: 'named-2', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local'},
+    {id: 'named-2', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local', model: 'local/qwen3.5-4b', runtime_seconds: 20, facet: 'work'},
     {id: 'named-3', name: 'pulse', start: 1788662697014, status: 'completed', failed: true, provider: 'local'},
     {id: 'named-4', name: 'pulse', start: 1788662697014, status: 'half_done', provider: 'local'},
   ]);
@@ -1501,6 +1501,11 @@ async function main() {
     'each status is the catalog\'s, and an unfamiliar one is unknown',
   );
   assert.ok(tableColumns(namedTable).includes('<column.ran>'), 'the time heading is the catalog\'s');
+  const cardText = (node) => [node.textContent, ...kids(node).map(cardText)].join(' ');
+  const namedCard = cardText(runCards(namedRuns)[1]);
+  for (const column of ['ran', 'model', 'provider', 'runtime', 'status', 'facet']) {
+    assert.ok(namedCard.includes(`<column.${column}>: `), `a card's ${column} label is the catalog's: ${namedCard}`);
+  }
   dayResponses.push(Promise.resolve({uses: [
     {id: 'odd-1', name: 'odd', start: 1788662697014, status: 'half_done', provider: 'local'},
     {id: 'odd-2', name: 'odd', start: 1788662697014, status: 'half_done', provider: 'local'},

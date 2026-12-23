@@ -1,6 +1,6 @@
 {
-  "description": "map presentation in the journal's map view.",
-  "context": "Journal window, map view. map presentation.",
+  "description": "A month and a day, such as \"Oct 27\", in the date order the language uses.",
+  "context": "Journal window: the map, body, items and import views, and the date column of `solstone journal talent logs`.",
   "bundles": [
     "journal-window"
   ],

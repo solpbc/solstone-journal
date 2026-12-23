@@ -1528,6 +1528,8 @@
 
     function restoreWhen(time) {
       const at = new Date(time);
+      const localized = window.JournalI18n.formatDate(at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      if (localized) return localized;
       const part = options => new Intl.DateTimeFormat(undefined, options).format(at);
       return `${part({ weekday: 'short' })} ${part({ month: 'short' })} ${part({ day: 'numeric' })}, ${part({ hour: 'numeric', minute: '2-digit' })}`.toLowerCase();
     }
