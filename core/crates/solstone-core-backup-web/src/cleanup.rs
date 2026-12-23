@@ -38,9 +38,6 @@ const CONFLICTING_MUTATIONS: &[&str] = &[
     "/app/backup/destination",
     "/app/backup/recovery-key/rotate",
     "/app/backup/teardown",
-    "/app/backup/restore",
-    "/app/backup/restore-hosted",
-    "/app/backup/restore-hosted/prepare",
     "/app/backup/offload/restore",
 ];
 
@@ -202,7 +199,7 @@ mod tests {
     #[test]
     fn failed_worker_creation_releases_only_its_active_slot() {
         let (_root, deps) = deps();
-        let generation = operation::begin(&deps.operations, "restore", None, None, None)
+        let generation = operation::begin(&deps.operations, "restore_hosted", None, None, None)
             .unwrap()
             .generation;
         FAIL_WORKER_START.with(|fail| fail.set(true));
@@ -218,7 +215,7 @@ mod tests {
             &deps.operations,
             generation
         ));
-        assert!(operation::begin(&deps.operations, "restore", None, None, None).is_ok());
+        assert!(operation::begin(&deps.operations, "restore_hosted", None, None, None).is_ok());
     }
 
     #[tokio::test]

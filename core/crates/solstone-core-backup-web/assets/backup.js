@@ -172,32 +172,6 @@
         "monthly": window.JournalI18n.render('journal.window.backup.copy.management.retention.labels.monthly')
       }
     },
-    "restore": {
-      "expectation": window.JournalI18n.render('journal.window.backup.copy.restore.expectation'),
-      "hosted": {
-        "choose_lane": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.choose.lane'),
-        "byo_desc": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.byo.desc'),
-        "operated_desc": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.operated.desc'),
-        "lane_title": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.lane.title'),
-        "lane_intro": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.lane.intro'),
-        "key_label": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.key.label'),
-        "key_reassurance": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.key.reassurance'),
-        "primary": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.primary'),
-        "reopen": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.reopen'),
-        "state_b": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.state.b'),
-        "state_b_refused": {
-          "no_hosted_backup": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup'),
-          "hosted_backup_expired": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired')
-        },
-        "status_retryable": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.status.retryable'),
-        "errors": {
-          "auth_failed": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.errors.auth.failed'),
-          "cancelled": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.errors.cancelled')
-        },
-        "popup_preflight_failed": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.popup.preflight.failed'),
-        "key_required": window.JournalI18n.render('journal.window.backup.copy.restore.hosted.key.required')
-      }
-    },
     "status": {
       "last_backup": {
         "never_run": window.JournalI18n.render('journal.window.backup.copy.status.last.backup.never.run'),
@@ -390,7 +364,6 @@
       "rotate_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.rotate.key'),
       "teardown": window.JournalI18n.render('journal.window.backup.copy.action.labels.teardown'),
       "save_retention": window.JournalI18n.render('journal.window.backup.copy.action.labels.save.retention'),
-      "restore": window.JournalI18n.render('journal.window.backup.copy.action.labels.restore'),
       "try_again": window.JournalI18n.render('journal.window.backup.copy.action.labels.try.again'),
       "cancel": window.JournalI18n.render('journal.window.backup.copy.action.labels.cancel')
     },
@@ -442,7 +415,7 @@
   const cleanupEligibility = new WeakMap();
   const cleanupMutationActions = new Set([
     'understand', 'enable-backup', 'enable-hosted', 'reconnect-hosted', 'backup-now', 'rotate-key', 'rotate-key-confirm',
-    'teardown-confirm', 'teardown-restore-first', 'restore-hosted-unbound-start',
+    'teardown-confirm', 'teardown-restore-first',
     'offload-enable', 'offload-save', 'offload-disable', 'offload-restore-day',
     'offload-prepare',
     'pause', 'resume', 'destination-edit', 'switch-confirm', 'switch-restore-first', 'existing-confirm',
@@ -453,27 +426,6 @@
   // The storage an owner is being asked about, kept from when it was asked: the
   // form and the saved destination can both change while the question is open.
   let existingBackup = null;
-  let restoreLane = null;
-  let hostedRestoreAttempt = {
-    stage: 'idle',
-    capability: null,
-    popup: null,
-    message: '',
-    tone: 'neutral',
-    refusedReason: null,
-    dismissedRefusal: false,
-    fieldError: false,
-    pendingPrepare: null,
-    superseded: false,
-  };
-  let hostedRestoreStartGateOwner = null;
-
-  function releaseHostedRestoreGate(owner) {
-    if (hostedRestoreStartGateOwner === owner) {
-      hostedRestoreStartGateOwner = null;
-    }
-  }
-
   const root = document.querySelector('[data-backup-root]');
   if (!root) return;
 
@@ -570,7 +522,6 @@
   const managementCopy = copy.management || {};
   const statusLabels = managementCopy.status_labels || {};
   const hostedCopy = copy.hosted || {};
-  const restoreHostedCopy = (copy.restore && copy.restore.hosted) || {};
   const offloadCopy = copy.offload || {};
   const editCopy = (copy.destination && copy.destination.edit) || {};
   const existingCopy = (copy.destination && copy.destination.existing) || {};
@@ -654,7 +605,7 @@
   function conflictsWithCleanup(button) {
     if (cleanupMutationActions.has(button.getAttribute('data-action'))) return true;
     return button.getAttribute('type') === 'submit'
-      && Boolean(button.closest('[data-confirm-form], [data-destination-form], [data-retention-form], [data-restore-form]'));
+      && Boolean(button.closest('[data-confirm-form], [data-destination-form], [data-retention-form]'));
   }
 
   function setButtonDisabled(button, disabled) {
@@ -724,439 +675,6 @@
     const operation = payload && payload.operation;
     if (operation && operation.portal_url) {
       window.solstoneOutside.openDelayed(operation.portal_url);
-    }
-  }
-
-  function hostedRestoreControls() {
-    return {
-      field: root.querySelector('[data-restore-hosted-input]'),
-      hint: root.querySelector('[data-hosted-restore-hint]'),
-      keyControl: root.querySelector('[data-hosted-restore-key-control]'),
-      keyReassurance: root.querySelector('[data-hosted-restore-key-reassurance]'),
-      primary: root.querySelector('[data-action="restore-hosted-unbound-start"]'),
-      attemptCancel: root.querySelector('[data-action="cancel-hosted-restore-attempt"]'),
-      reopen: root.querySelector('[data-hosted-restore-reopen]'),
-      outcome: root.querySelector('[data-hosted-restore-outcome]'),
-    };
-  }
-
-  function hostedRestoreLaneSelected() {
-    return restoreLane === 'operated';
-  }
-
-  function hostedRestoreAttemptInFlight() {
-    return hostedRestoreAttempt.stage !== 'idle' && hostedRestoreAttempt.stage !== 'terminal';
-  }
-
-  function setHostedRestoreOutcome(message, tone) {
-    hostedRestoreAttempt.message = message || '';
-    hostedRestoreAttempt.tone = tone || 'neutral';
-  }
-
-  function clearHostedRestoreFieldError() {
-    hostedRestoreAttempt.fieldError = false;
-    const { field } = hostedRestoreControls();
-    if (!field) return;
-    field.removeAttribute('aria-invalid');
-    field.removeAttribute('aria-errormessage');
-  }
-
-  function setHostedRestoreFieldError(message) {
-    const { field, outcome } = hostedRestoreControls();
-    hostedRestoreAttempt.fieldError = true;
-    setHostedRestoreOutcome(message, 'error');
-    if (!field || !outcome) return;
-    field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-errormessage', outcome.id);
-  }
-
-  function renderHostedRestoreAttempt() {
-    const { field, hint, keyControl, keyReassurance, primary, attemptCancel, reopen, outcome } = hostedRestoreControls();
-    if (!field || !primary || !outcome) return;
-    const refused = hostedRestoreAttempt.stage === 'terminal' && hostedRestoreAttempt.refusedReason;
-    if (hint) hint.hidden = Boolean(refused);
-    if (keyControl) keyControl.hidden = Boolean(refused);
-    if (keyReassurance) keyReassurance.hidden = Boolean(refused);
-    primary.hidden = Boolean(refused);
-    setButtonDisabled(primary, Boolean(refused) || hostedRestoreAttemptInFlight() || field.value.trim() === '');
-    if (attemptCancel) attemptCancel.hidden = !hostedRestoreAttempt.capability || Boolean(refused);
-    if (reopen) {
-      const operation = state.operation;
-      const eligible = !hostedRestoreAttempt.superseded && operation && operation.kind === 'restore_hosted'
-        && !['done', 'error', 'degraded', 'needs_subscription', 'refused'].includes(operation.phase)
-        && operation.phase !== 'cleanup_pending'
-        && operation.reason_code !== 'expired'
-        && operation.reason_code !== 'restore_prepare_expired';
-      const validatedUrl = eligible && operation.portal_url ? validHostedRestorePortal(operation.portal_url) : null;
-      if (validatedUrl) {
-        reopen.hidden = false;
-        reopen.href = validatedUrl;
-      } else {
-        reopen.hidden = true;
-        reopen.href = '';
-      }
-    }
-    outcome.textContent = hostedRestoreAttempt.message;
-    outcome.hidden = !hostedRestoreAttempt.message;
-    outcome.classList.toggle('is-error', hostedRestoreAttempt.tone === 'error');
-    outcome.classList.toggle('is-active', hostedRestoreAttempt.tone === 'active');
-    if (hostedRestoreAttempt.fieldError) {
-      field.setAttribute('aria-invalid', 'true');
-      field.setAttribute('aria-errormessage', outcome.id);
-    } else {
-      field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-errormessage');
-    }
-  }
-
-  function closeHostedRestorePopup(attempt) {
-    const target = attempt || hostedRestoreAttempt;
-    const popup = target.popup;
-    target.popup = null;
-    if (!popup || popup.closed || typeof popup.close !== 'function') return;
-    try {
-      popup.close();
-    } catch (_err) {
-      // A cross-origin popup can become uncontrollable after navigation.
-    }
-  }
-
-  function resetHostedRestoreAttempt() {
-    releaseHostedRestoreGate(hostedRestoreAttempt);
-    hostedRestoreAttempt.superseded = true;
-    if (hostedRestoreAttempt.pendingPrepare) hostedRestoreAttempt.pendingPrepare.cancelled = true;
-    closeHostedRestorePopup(hostedRestoreAttempt);
-    hostedRestoreAttempt = {
-      stage: 'idle',
-      capability: null,
-      popup: null,
-      message: '',
-      tone: 'neutral',
-      refusedReason: null,
-      dismissedRefusal: false,
-      fieldError: false,
-      pendingPrepare: null,
-      superseded: false,
-    };
-  }
-
-  function dismissHostedRestoreRefusal() {
-    resetHostedRestoreAttempt();
-    hostedRestoreAttempt.dismissedRefusal = true;
-    setHostedRestoreOutcome('', 'neutral');
-    clearHostedRestoreFieldError();
-  }
-
-  function validHostedRestorePortal(value) {
-    try {
-      const url = new URL(value);
-      if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null;
-      const expected = root.getAttribute('data-hosted-portal-origin');
-      if (expected && url.origin !== new URL(expected).origin) return null;
-      return url.href;
-    } catch (_err) {
-      return null;
-    }
-  }
-
-  async function cancelStaleCapability(capability, attempt) {
-    if (!capability || typeof capability !== 'string') return;
-    if (attempt && attempt.cancelPromise) {
-      try { await attempt.cancelPromise; } catch (_err) {}
-      return;
-    }
-    try {
-      const cancellation = postJson('/app/backup/restore-hosted/cancel', { capability });
-      if (attempt) attempt.cancelPromise = cancellation;
-      await cancellation;
-    } catch (cancelErr) {
-      const released = ['restore_prepare_invalid_capability', 'restore_prepare_expired',
-        'restore_prepare_generation_changed'].includes(cancelErr && cancelErr.reason_code);
-      if (attempt === hostedRestoreAttempt && ((cancelErr && cancelErr.reason_code === 'backup_busy')
-        || (Object.hasOwn(state, 'cleanup_admission') && !released))) {
-        pollUntilTerminal();
-      }
-    }
-  }
-
-  async function cancelHostedRestoreAttempt(options) {
-    const settings = options || {};
-    const attempt = hostedRestoreAttempt;
-    releaseHostedRestoreGate(attempt);
-    attempt.superseded = true;
-    closeHostedRestorePopup(attempt);
-    renderHostedRestoreAttempt();
-    const capability = attempt.capability;
-    if (!capability && attempt.stage === 'preparing' && attempt.pendingPrepare) {
-      attempt.pendingPrepare.cancelled = true;
-    }
-    if (capability) {
-      try {
-        if (!attempt.cancelPromise) {
-          attempt.cancelPromise = postJson('/app/backup/restore-hosted/cancel', { capability });
-        }
-        const payload = await attempt.cancelPromise;
-        if (attempt !== hostedRestoreAttempt) return false;
-        applyPayload(payload);
-      } catch (err) {
-        if (attempt !== hostedRestoreAttempt) return false;
-        const released = ['restore_prepare_invalid_capability', 'restore_prepare_expired',
-          'restore_prepare_generation_changed'].includes(err && err.reason_code);
-        if ((err && err.reason_code === 'backup_busy')
-          || (Object.hasOwn(state, 'cleanup_admission') && !released)) {
-          // A refusal or an unanswered Windows cancellation can still have a
-          // running worker. Recover server state before clearing the attempt.
-          pollUntilTerminal();
-          return false;
-        }
-        // A resolved or expired lease no longer owns a pending operation.
-      }
-    }
-    resetHostedRestoreAttempt();
-    if (settings.showCancelled) {
-      setHostedRestoreOutcome((restoreHostedCopy.errors && restoreHostedCopy.errors.cancelled) || '', 'neutral');
-    } else if (!settings.preserveOutcome) {
-      setHostedRestoreOutcome('', 'neutral');
-    }
-    renderHostedRestoreAttempt();
-    return hostedRestoreAttempt;
-  }
-
-  async function failHostedRestoreAttempt(err, options, failedAttempt) {
-    const attempt = failedAttempt || hostedRestoreAttempt;
-    const isCurrent = attempt === hostedRestoreAttempt && !attempt.superseded;
-    closeHostedRestorePopup(attempt);
-    const reason = err && err.reason_code;
-
-    if (attempt.capability) {
-      if (isCurrent) {
-        const cleared = await cancelHostedRestoreAttempt({ preserveOutcome: true });
-        if (!cleared || cleared !== hostedRestoreAttempt) return;
-      } else {
-        await cancelStaleCapability(attempt.capability, attempt);
-        return;
-      }
-    } else if (isCurrent) {
-      resetHostedRestoreAttempt();
-    } else {
-      return;
-    }
-
-    if (reason === 'invalid_key') {
-      setHostedRestoreFieldError(operationLabels.invalid_key || '');
-    } else if (reason === 'auth_failed') {
-      setHostedRestoreOutcome((restoreHostedCopy.errors && restoreHostedCopy.errors.auth_failed) || '', 'error');
-    } else if (options && options.popupPreflight) {
-      setHostedRestoreOutcome(restoreHostedCopy.popup_preflight_failed || '', 'error');
-    } else {
-      setHostedRestoreOutcome(restoreHostedCopy.status_retryable || '', 'error');
-    }
-    renderHostedRestoreAttempt();
-  }
-
-  function renderHostedRestoreOperation() {
-    const operation = state.operation;
-    if (!hostedRestoreLaneSelected() || !operation || operation.kind !== 'restore_hosted') return;
-    if (operation.phase === 'refused') {
-      if (hostedRestoreAttempt.dismissedRefusal) {
-        renderHostedRestoreAttempt();
-        return;
-      }
-      resetHostedRestoreAttempt();
-      hostedRestoreAttempt.stage = 'terminal';
-      hostedRestoreAttempt.refusedReason = operation.reason_code || '';
-      const refused = restoreHostedCopy.state_b_refused || {};
-      setHostedRestoreOutcome(refused[operation.reason_code] || restoreHostedCopy.status_retryable || '', 'error');
-      clearHostedRestoreFieldError();
-    } else if (operation.phase === 'needs_subscription') {
-      resetHostedRestoreAttempt();
-      setHostedRestoreOutcome('', 'neutral');
-      clearHostedRestoreFieldError();
-    } else if (operation.phase === 'error') {
-      resetHostedRestoreAttempt();
-      if (operation.reason_code === 'invalid_key') {
-        setHostedRestoreFieldError(operationLabels.invalid_key || '');
-      } else if (operation.reason_code === 'auth_failed') {
-        setHostedRestoreOutcome((restoreHostedCopy.errors && restoreHostedCopy.errors.auth_failed) || '', 'error');
-      } else if (operation.reason_code === 'restore_prepare_expired') {
-        setHostedRestoreOutcome(operationLabels.restore_prepare_expired || '', 'error');
-      } else {
-        setHostedRestoreOutcome(restoreHostedCopy.status_retryable || '', 'error');
-      }
-    } else if (!operationActive(operation)) {
-      resetHostedRestoreAttempt();
-      setHostedRestoreOutcome('', 'neutral');
-      clearHostedRestoreFieldError();
-    }
-    renderHostedRestoreAttempt();
-  }
-
-  async function beginHostedRestoreAttempt() {
-    const { field } = hostedRestoreControls();
-    if (!field || hostedRestoreAttemptInFlight() || hostedRestoreAttempt.stage === 'terminal') return;
-    if (field.value.trim() === '') {
-      setHostedRestoreFieldError(restoreHostedCopy.key_required || '');
-      renderHostedRestoreAttempt();
-      return;
-    }
-    if (hostedRestoreStartGateOwner) return;
-
-    const attempt = {
-      stage: 'idle',
-      capability: null,
-      popup: null,
-      message: '',
-      tone: 'neutral',
-      refusedReason: null,
-      dismissedRefusal: false,
-      fieldError: false,
-      pendingPrepare: null,
-      superseded: false,
-    };
-    hostedRestoreAttempt = attempt;
-    hostedRestoreStartGateOwner = attempt;
-
-    clearHostedRestoreFieldError();
-    attempt.dismissedRefusal = false;
-    setHostedRestoreOutcome('', 'neutral');
-
-    if (state.hosted && state.hosted.bound === true) {
-      attempt.stage = 'polling';
-      setHostedRestoreOutcome(restoreHostedCopy.state_b || '', 'active');
-      renderHostedRestoreAttempt();
-      try {
-        const payload = await postJson('/app/backup/restore-hosted', { recovery_key: field.value });
-        if (attempt !== hostedRestoreAttempt || attempt.superseded) return;
-        applyPayload(payload);
-        if (attempt === hostedRestoreAttempt && !attempt.superseded && operationActive(payload.operation)) pollUntilTerminal();
-      } catch (err) {
-        await failHostedRestoreAttempt(err, null, attempt);
-      } finally {
-        releaseHostedRestoreGate(attempt);
-      }
-      return;
-    }
-
-    const reservation = window.solstoneOutside.reserveBlank();
-
-    if (!reservation || reservation.kind === 'blocked') {
-      releaseHostedRestoreGate(attempt);
-      await failHostedRestoreAttempt(null, { popupPreflight: true }, attempt);
-      return;
-    }
-
-    if (reservation.kind === 'popup') {
-      attempt.popup = reservation.popup;
-    }
-    attempt.stage = 'popup_opened';
-    setHostedRestoreOutcome('', 'neutral');
-    renderHostedRestoreAttempt();
-
-    let pendingPrepare = null;
-    try {
-      attempt.stage = 'verifying_popup';
-      if (attempt.popup && attempt.popup.closed) {
-        await failHostedRestoreAttempt(null, { popupPreflight: true }, attempt);
-        return;
-      }
-      attempt.stage = 'preparing';
-      pendingPrepare = { cancelled: false };
-      attempt.pendingPrepare = pendingPrepare;
-      setHostedRestoreOutcome(restoreHostedCopy.state_b || '', 'active');
-      renderHostedRestoreAttempt();
-
-      const prepared = await postJson('/app/backup/restore-hosted/prepare');
-
-      if (attempt !== hostedRestoreAttempt || attempt.superseded) {
-        if (prepared && typeof prepared.capability === 'string' && prepared.capability !== '') {
-          await cancelStaleCapability(prepared.capability, attempt);
-        }
-        return;
-      }
-
-      if (!prepared || typeof prepared.capability !== 'string' || prepared.capability === '') {
-        throw { reason_code: 'restore_prepare_invalid_capability' };
-      }
-      if (pendingPrepare.cancelled || attempt.stage !== 'preparing') {
-        if (attempt.pendingPrepare === pendingPrepare) {
-          attempt.pendingPrepare = null;
-        }
-        await cancelStaleCapability(prepared.capability, attempt);
-        return;
-      }
-
-      if (attempt.pendingPrepare === pendingPrepare) {
-        attempt.pendingPrepare = null;
-      }
-      attempt.capability = prepared.capability;
-      renderHostedRestoreAttempt();
-
-      const keyed = await postJson('/app/backup/restore-hosted/key', {
-        capability: attempt.capability,
-        recovery_key: field.value,
-      });
-
-      if (attempt !== hostedRestoreAttempt || attempt.superseded || attempt.stage !== 'preparing') {
-        await cancelStaleCapability(attempt.capability, attempt);
-        return;
-      }
-
-      const portalUrl = validHostedRestorePortal(keyed && keyed.portal_url);
-      if (!portalUrl) {
-        throw { reason_code: 'restore_prepare_invalid_portal' };
-      }
-      attempt.stage = 'key_submitted';
-      renderHostedRestoreAttempt();
-
-      await new Promise((resolve) => window.setTimeout(resolve, 0));
-      if (attempt !== hostedRestoreAttempt || attempt.superseded || attempt.stage !== 'key_submitted') {
-        await cancelStaleCapability(attempt.capability, attempt);
-        return;
-      }
-
-      attempt.stage = 'navigating';
-      setHostedRestoreOutcome(restoreHostedCopy.state_b || '', 'active');
-      renderHostedRestoreAttempt();
-
-      const navigated = window.solstoneOutside.navigateReserved(reservation, portalUrl, 'replace');
-      if (!navigated) {
-        throw { reason_code: 'restore_prepare_navigation_failed' };
-      }
-
-      attempt.stage = 'arming';
-      renderHostedRestoreAttempt();
-      const armed = await postJson('/app/backup/restore-hosted/arm', {
-        capability: attempt.capability,
-      });
-
-      if (attempt !== hostedRestoreAttempt || attempt.superseded || attempt.stage !== 'arming') {
-        await cancelStaleCapability(attempt.capability, attempt);
-        return;
-      }
-      applyPayload(armed);
-      if (attempt !== hostedRestoreAttempt || attempt.superseded) return;
-
-      attempt.stage = 'activating';
-      renderHostedRestoreAttempt();
-      const activated = await postJson('/app/backup/restore-hosted/activate', {
-        capability: attempt.capability,
-      });
-
-      if (attempt !== hostedRestoreAttempt || attempt.superseded || attempt.stage !== 'activating') {
-        await cancelStaleCapability(attempt.capability, attempt);
-        return;
-      }
-      attempt.stage = 'polling';
-      setHostedRestoreOutcome(restoreHostedCopy.state_b || '', 'active');
-      applyPayload(activated);
-      if (attempt === hostedRestoreAttempt && !attempt.superseded) pollUntilTerminal();
-    } catch (err) {
-      if (attempt.pendingPrepare === pendingPrepare) {
-        attempt.pendingPrepare = null;
-      }
-      if (attempt.stage !== 'idle') await failHostedRestoreAttempt(err, null, attempt);
-    } finally {
-      releaseHostedRestoreGate(attempt);
     }
   }
 
@@ -2086,8 +1604,7 @@
       !operation ||
       operation.phase === 'needs_subscription' ||
       operation.phase === 'cleanup_pending' ||
-      BackupStatus.operationAsks(operation) ||
-      (hostedRestoreLaneSelected() && operation.kind === 'restore_hosted' && operation.phase === 'refused')
+      BackupStatus.operationAsks(operation)
     ) {
       banner.hidden = true;
       return;
@@ -2219,7 +1736,6 @@
     }
     renderOperation();
     renderCleanup();
-    renderHostedRestoreOperation();
     renderHostedLocation();
     renderByoLocation();
     renderPaused();
@@ -2512,12 +2028,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function syncBackendFields(prefix) {
-    const select = root.querySelector(`[data-field="${prefix ? prefix + '_' : ''}backend"]`);
+  function syncBackendFields() {
+    const select = root.querySelector('[data-field="backend"]');
     const value = select ? select.value : 's3';
-    const attr = prefix ? 'data-restore-backend-fields' : 'data-backend-fields';
-    for (const group of root.querySelectorAll(`[${attr}]`)) {
-      group.hidden = group.getAttribute(attr) !== value;
+    for (const group of root.querySelectorAll('[data-backend-fields]')) {
+      group.hidden = group.getAttribute('data-backend-fields') !== value;
     }
   }
 
@@ -2746,7 +2261,7 @@
       if (form.elements[name]) form.elements[name].value = '';
     }
     setMode('byo');
-    syncBackendFields('');
+    syncBackendFields();
     setDestinationEditMode(true);
     destinationMessage('', null);
     showMessage('[data-byo-location-status]', '');
@@ -2840,7 +2355,7 @@
     root.addEventListener('click', async function (event) {
       const button = event.target.closest('[data-action]');
       const action = button && button.getAttribute('data-action');
-      if (!button || (button.disabled && action !== 'restore-hosted-unbound-start')) return;
+      if (!button || button.disabled) return;
       if (cleanupRequired() && cleanupMutationActions.has(action)) {
         applyCleanupFence();
         return;
@@ -2869,14 +2384,6 @@
           }
           return;
         }
-        if (action === 'restore-hosted-unbound-start') {
-          await beginHostedRestoreAttempt();
-          return;
-        }
-        if (action === 'cancel-hosted-restore-attempt') {
-          await cancelHostedRestoreAttempt({ showCancelled: true });
-          return;
-        }
         if (action === 'destination-edit') openDestinationEdit();
         if (action === 'destination-edit-cancel') closeDestinationEdit('');
         if (action === 'switch-cancel') hideSwitchGate();
@@ -2891,7 +2398,6 @@
         if (action === 'pause') applyPayload(await postJson('/app/backup/pause'));
         if (action === 'resume') applyPayload(await postJson('/app/backup/resume'));
         if (action === 'start') showPanel('educate');
-        if (action === 'show-restore') showPanel('restore');
         if (action === 'understand') {
           await generateRecoveryKey();
           showPanel('display');
@@ -2964,13 +2470,6 @@
           await startOperation('/app/backup/offload/restore', { all: true });
           resetTeardownGate();
           root.querySelector('[data-action="teardown-open"]')?.focus?.();
-        }
-        if (action === 'cancel-restore') {
-          if (hostedRestoreAttempt.stage === 'terminal' && hostedRestoreAttempt.refusedReason) {
-            dismissHostedRestoreRefusal();
-          }
-          if (!await cancelHostedRestoreAttempt()) return;
-          showPanel(managedMode() ? 'management' : 'intro');
         }
         if (action === 'offload-enable') {
           const limits = offloadLimitState();
@@ -3091,22 +2590,6 @@
       });
     }
 
-    const restoreForm = root.querySelector('[data-restore-form]');
-    if (restoreForm) {
-      restoreForm.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        if (cleanupRequired()) return;
-        const body = destinationBody(restoreForm);
-        body.recovery_key = restoreForm.elements.recovery_key.value || '';
-        try {
-          await startOperation('/app/backup/restore', body);
-          showMessage('[data-restore-status]', labelForPhase('restoring'));
-        } catch (err) {
-          showError('[data-restore-status]', err);
-        }
-      });
-    }
-
     const teardownInput = root.querySelector('[data-teardown-input]');
     if (teardownInput) {
       teardownInput.addEventListener('input', updateTeardownConfirmState);
@@ -3117,20 +2600,13 @@
     const destinationBackend = root.querySelector('[data-field="backend"]');
     if (destinationBackend) {
       destinationBackend.addEventListener('change', function () {
-        syncBackendFields('');
+        syncBackendFields();
         syncKeepHint();
         // A phone's late blur as the menu closes goes back to the select.
         window.SolFocus.keepAfterPick(destinationBackend);
       });
     }
-    const restoreBackend = root.querySelector('[data-field="restore_backend"]');
-    if (restoreBackend) {
-      restoreBackend.addEventListener('change', function () {
-        syncBackendFields('restore');
-      });
-    }
-    syncBackendFields('');
-    syncBackendFields('restore');
+    syncBackendFields();
   }
 
   function setMode(mode) {
@@ -3150,61 +2626,6 @@
         setMode(button.getAttribute('data-mode'));
       });
     }
-  }
-
-  function setRestoreLane(lane) {
-    if (lane !== 'byo' && lane !== 'operated') return;
-    if (
-      restoreLane === 'operated' &&
-      lane !== 'operated' &&
-      hostedRestoreAttempt.stage === 'terminal' &&
-      hostedRestoreAttempt.refusedReason
-    ) {
-      dismissHostedRestoreRefusal();
-    }
-    if (restoreLane !== lane && hostedRestoreAttemptInFlight()) {
-      void cancelHostedRestoreAttempt();
-    }
-    restoreLane = lane;
-    for (const button of root.querySelectorAll('.backup-restore-lane')) {
-      const selected = button.getAttribute('data-restore-lane') === lane;
-      button.classList.toggle('is-selected', selected);
-      button.setAttribute('aria-checked', selected ? 'true' : 'false');
-      button.setAttribute('tabindex', selected ? '0' : '-1');
-    }
-    for (const item of root.querySelectorAll('[data-restore-lane-panel]')) {
-      item.hidden = item.getAttribute('data-restore-lane-panel') !== lane;
-    }
-    renderHostedRestoreOperation();
-    renderHostedRestoreAttempt();
-  }
-
-  function bindRestoreLaneSwitching() {
-    const lanes = Array.from(root.querySelectorAll('.backup-restore-lane'));
-    for (const [index, button] of lanes.entries()) {
-      button.addEventListener('click', function () {
-        setRestoreLane(button.getAttribute('data-restore-lane'));
-      });
-      button.addEventListener('keydown', function (event) {
-        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-        event.preventDefault();
-        const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
-        const next = lanes[(index + direction + lanes.length) % lanes.length];
-        setRestoreLane(next.getAttribute('data-restore-lane'));
-        next.focus();
-      });
-    }
-    const { field } = hostedRestoreControls();
-    if (field) {
-      field.addEventListener('input', function () {
-        clearHostedRestoreFieldError();
-        if (hostedRestoreAttempt.message === (restoreHostedCopy.key_required || '')) {
-          setHostedRestoreOutcome('', 'neutral');
-        }
-        renderHostedRestoreAttempt();
-      });
-    }
-    renderHostedRestoreAttempt();
   }
 
   function initialPanel() {
@@ -3233,7 +2654,6 @@
     bindForms();
     bindBackendSwitching();
     bindModeSwitching();
-    bindRestoreLaneSwitching();
     wireRealtime();
     try {
       await refreshStatus();

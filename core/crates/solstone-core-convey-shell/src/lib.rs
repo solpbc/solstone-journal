@@ -698,7 +698,6 @@ pub async fn bind_embedded_device_door_with_root(
         .map_err(ConveyServeError::EmbeddedRoot)?;
     backup_deps.verification_submitter = startup.backup_verification.clone();
     backup_deps.offload_dispatch_probe = startup.backup_offload_dispatch.clone();
-    backup_deps.install_restore_lifecycle(Arc::new(recovery_drain::EmbeddedRestoreLifecycle));
     let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let live_speech = speech_bundle.live_service.clone();
@@ -751,7 +750,6 @@ async fn bind_embedded_with_dependencies(
     backup_deps.offload_dispatch_probe = startup
         .as_ref()
         .and_then(|s| s.backup_offload_dispatch.clone());
-    backup_deps.install_restore_lifecycle(Arc::new(recovery_drain::EmbeddedRestoreLifecycle));
     let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let live_speech = speech_bundle.live_service.clone();
@@ -2985,11 +2983,8 @@ fn router_with_roots_and_options(
         relay_admissions,
         relay_access.clone(),
     ));
-    let backup_deps = backup_deps.unwrap_or_else(|| {
-        let mut deps = solstone_core_backup_web::BackupWebDeps::new(journal_root.clone());
-        deps.install_desktop_restore_lifecycle(Arc::new(recovery_drain::EmbeddedRestoreLifecycle));
-        deps
-    });
+    let backup_deps = backup_deps
+        .unwrap_or_else(|| solstone_core_backup_web::BackupWebDeps::new(journal_root.clone()));
     let target_use = backup_deps.target_use_owner();
     let setup_host = Arc::new(
         setup_host::ConveySetupHost::new(backup_deps.clone())

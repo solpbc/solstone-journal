@@ -301,7 +301,7 @@ pub fn is_terminal(phase: &str) -> bool {
 pub fn running_phase(kind: &str) -> &'static str {
     match kind {
         "enable" | "enable_hosted" => "setting_up",
-        "restore" | "restore_hosted" | "offload_restore" => "restoring",
+        "restore_hosted" | "offload_restore" => "restoring",
         "rotate" => "rotating",
         "teardown" => "tearing_down",
         _ => "setting_up",
@@ -1444,11 +1444,17 @@ mod terminal_tests {
             assert!(!settled.worker_active);
             assert!(settled.cleanup.is_none());
             let generation = settled.generation.wrapping_add(1);
-            guard.current = Some(admitted_slot("restore", generation, None, None, None));
+            guard.current = Some(admitted_slot(
+                "restore_hosted",
+                generation,
+                None,
+                None,
+                None,
+            ));
             generation
         };
         #[cfg(not(windows))]
-        let next = begin(&slot, "restore", None, None, None)
+        let next = begin(&slot, "restore_hosted", None, None, None)
             .unwrap()
             .generation;
         assert!(start_worker(&slot, next));
@@ -1690,7 +1696,8 @@ mod handoff_state_tests {
             Some("cancelled")
         );
         let next = 3;
-        slot.lock().unwrap().current = Some(admitted_slot("restore", next, None, None, None));
+        slot.lock().unwrap().current =
+            Some(admitted_slot("restore_hosted", next, None, None, None));
         finish_handoff_poll(&slot, 2);
         fail_handoff_poll(&slot, 2, "nonce", "failed");
         assert_eq!(generation_of(&slot), Some(next));
@@ -1849,7 +1856,13 @@ mod cleanup_state_tests {
             assert!(!settled.worker_active);
             assert!(settled.cleanup.is_none());
             let generation = settled.generation.wrapping_add(1);
-            guard.current = Some(admitted_slot("restore", generation, None, None, None));
+            guard.current = Some(admitted_slot(
+                "restore_hosted",
+                generation,
+                None,
+                None,
+                None,
+            ));
             generation
         };
         assert!(start_worker(&slot, second));

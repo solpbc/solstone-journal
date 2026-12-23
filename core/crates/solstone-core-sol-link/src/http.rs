@@ -2919,9 +2919,10 @@ mod recovery_route_tests {
     use std::path::Path;
     use std::sync::{Arc, Mutex};
 
-    use axum::Extension;
-    use axum::body::{Body, to_bytes};
+    use axum::body::{Body, Bytes, to_bytes};
     use axum::http::{Method, Request, StatusCode};
+    use axum::response::{IntoResponse, Response};
+    use axum::{Extension, Json};
     use serde_json::{Value, json};
     use solstone_core_convey_http::identity::{AccessBasis, Carrier};
     use solstone_core_journal_io::whole_journal_restore::{
@@ -2981,6 +2982,16 @@ mod recovery_route_tests {
         fn stop_for_recovery(&self, _: &Path) -> Result<(), String> {
             self.events.lock().expect("events").push("stop");
             Ok(())
+        }
+
+        fn init_restore<'a>(
+            &'a self,
+            _: &'a Path,
+            _: String,
+            _: Bytes,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Response> + Send + 'a>> {
+            self.events.lock().expect("events").push("restore");
+            Box::pin(async { Json(json!({})).into_response() })
         }
     }
 
@@ -3405,6 +3416,60 @@ mod recovery_route_tests {
             body["reason_code"], "restore_unavailable",
             "a finished journal refuses first"
         );
+    }
+
+    #[tokio::test]
+    async fn every_setup_restore_step_refuses_anything_but_this_computer() {
+        let journal = tempfile::tempdir().expect("journal");
+        let host = Arc::new(RecordingHost {
+            events: Mutex::new(vec![]),
+            body: Mutex::new(vec![]),
+        });
+        let linked = |carrier| AccessBasis::LinkedDevice {
+            carrier,
+            cid: format!("sha256:{}", "a".repeat(64))
+                .as_str()
+                .try_into()
+                .expect("cid"),
+            leaf_spki: vec![],
+        };
+        for op in [
+            "find",
+            "start",
+            "status",
+            "abandon",
+            "hosted/prepare",
+            "hosted/key",
+            "hosted/arm",
+            "hosted/activate",
+            "hosted/cancel",
+            "hosted/backups",
+            "hosted/choose",
+        ] {
+            let reach = |basis| {
+                let uri = format!("/init/api/restore/{op}");
+                let (journal, host) = (journal.path(), host.clone());
+                async move { call(journal, host, basis, Method::POST, &uri, Some(json!({}))).await }
+            };
+            for basis in [
+                linked(Carrier::Direct),
+                linked(Carrier::ViaSpl),
+                AccessBasis::PairingPeer {
+                    carrier: Carrier::Direct,
+                },
+                AccessBasis::PairingPeer {
+                    carrier: Carrier::ViaSpl,
+                },
+            ] {
+                let (status, body, _) = reach(basis.clone()).await;
+                assert_eq!(status, StatusCode::FORBIDDEN, "{op} {basis:?}");
+                assert_eq!(body["reason_code"], "init_local_only", "{op} {basis:?}");
+                assert!(host.events.lock().unwrap().is_empty(), "{op} {basis:?}");
+            }
+            let (status, _, _) = reach(AccessBasis::Localhost).await;
+            assert_eq!(status, StatusCode::OK, "{op}");
+            assert_eq!(host.events.lock().unwrap().drain(..).count(), 1, "{op}");
+        }
     }
 
     #[tokio::test]
