@@ -35,8 +35,9 @@ use crate::{
     lifecycle::{
         APPLE_SOURCE, HEIC_REFUSAL_MESSAGE, STRAVA_SOURCE, VerifiedFileStageInput,
         VerifiedSourceFile, allowlisted_device_noun, evernote_upload_refusal, imported_manifest,
-        is_heic_upload, now_ms, parse_and_validate_context, replay_summary, safe_filename,
-        stage_verified_upload_file, staged_by_client_item, staged_by_source_hash, summary,
+        is_heic_upload, names_a_held_source, now_ms, parse_and_validate_context, replay_summary,
+        safe_filename, stage_verified_upload_file, staged_by_client_item, staged_by_source_hash,
+        summary,
     },
     mobile_import_contract::{ImportErrorKind, ImportReasonCode, UploadReasonCode},
     multipart, save_stream, start_lock,
@@ -992,6 +993,9 @@ pub(crate) async fn create(
         data["setting"] = setting.clone();
     }
 
+    if names_a_held_source(&data) {
+        return invalid_state("unknown or unsupported importer", None);
+    }
     if let Some(sentence) = evernote_upload_refusal(&data, Some(total_bytes)) {
         return error(
             StatusCode::BAD_REQUEST,

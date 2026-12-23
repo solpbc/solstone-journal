@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "96c88fe8e6cfbf6cea7d44194ebe1fcc1d1377d9fca08c152b0d0f54d1b386f7",
+        "body_sha256": "04c0afdefcd480d977b8679ab4e96e18324ff9b6f1a82c1386219c4cc4bd5296",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1230,7 +1230,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments, events and chats from a Facebook export",
+              "description": "posts, comments and events from a Facebook export",
               "display_name": "Facebook",
               "has_guide": true,
               "icon": "book-open",
@@ -1238,17 +1238,6 @@
               "input_type": "file",
               "name": "facebook",
               "upload_prompt": "choose the ZIP from your Facebook export"
-            },
-            {
-              "accept": ".zip",
-              "description": "posts, comments, connections, events and messages from a LinkedIn export",
-              "display_name": "LinkedIn",
-              "has_guide": true,
-              "icon": "book-open",
-              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
-              "input_type": "file",
-              "name": "linkedin",
-              "upload_prompt": "choose the ZIP from your LinkedIn export"
             },
             {
               "accept": ".zip",
@@ -1284,7 +1273,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 21
+          "total": 20
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1587,7 +1576,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "96c88fe8e6cfbf6cea7d44194ebe1fcc1d1377d9fca08c152b0d0f54d1b386f7",
+        "body_sha256": "04c0afdefcd480d977b8679ab4e96e18324ff9b6f1a82c1386219c4cc4bd5296",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2369,7 +2358,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments, events and chats from a Facebook export",
+              "description": "posts, comments and events from a Facebook export",
               "display_name": "Facebook",
               "has_guide": true,
               "icon": "book-open",
@@ -2377,17 +2366,6 @@
               "input_type": "file",
               "name": "facebook",
               "upload_prompt": "choose the ZIP from your Facebook export"
-            },
-            {
-              "accept": ".zip",
-              "description": "posts, comments, connections, events and messages from a LinkedIn export",
-              "display_name": "LinkedIn",
-              "has_guide": true,
-              "icon": "book-open",
-              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
-              "input_type": "file",
-              "name": "linkedin",
-              "upload_prompt": "choose the ZIP from your LinkedIn export"
             },
             {
               "accept": ".zip",
@@ -2423,7 +2401,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 21
+          "total": 20
         },
         "method": "GET",
         "normalized_fields": [],

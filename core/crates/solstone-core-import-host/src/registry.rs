@@ -63,6 +63,38 @@ pub fn run(dispatch: RegistryDispatch, journal: &Path) -> CliRun {
     run_bound(dispatch, journal).0
 }
 
+/// Run a Facebook or LinkedIn import. `messenger` offers the Messenger chats in a
+/// Facebook export.
+fn run_social(
+    dispatch: RegistryDispatch,
+    journal: &Path,
+    seams: &SourceSeams<'_>,
+    messenger: bool,
+) -> (CliRun, Option<String>) {
+    bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
+        let zone = solstone_core_journal_config::owner_zone(journal);
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(zone.clone())
+            .date();
+        let (media, chosen) = (&dispatch.media, &dispatch.bulk_selection);
+        let id = &dispatch.timestamp;
+        let plans = if dispatch.source == RegistrySource::Facebook {
+            solstone_core_import_sources::facebook::plan(
+                media, journal, chosen, &zone, today, id, messenger,
+            )
+        } else {
+            solstone_core_import_sources::linkedin::plan(media, journal, chosen, &zone, today, id)
+        }
+        .map_err(|error| error.to_string())?;
+        Ok((
+            plans,
+            |_: &solstone_core_import_sources::takeout::plan::PlannedAsset| {
+                Err(std::io::Error::from(std::io::ErrorKind::NotFound))
+            },
+        ))
+    })
+}
+
 /// Run one registry import and return the directory id when one was claimed.
 ///
 /// Dry-run and preview return `None` and do not allocate. The id is the
@@ -88,26 +120,12 @@ pub(crate) fn run_with_seams(
         dispatch.source,
         RegistrySource::Facebook | RegistrySource::Linkedin
     ) {
-        let plan = if dispatch.source == RegistrySource::Facebook {
-            solstone_core_import_sources::facebook::plan
-        } else {
-            solstone_core_import_sources::linkedin::plan
-        };
-        return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
-            let zone = solstone_core_journal_config::owner_zone(journal);
-            let today = jiff::Timestamp::now()
-                .to_zoned_datetime(zone.clone())
-                .date();
-            let (media, chosen) = (&dispatch.media, &dispatch.bulk_selection);
-            let plans = plan(media, journal, chosen, &zone, today, &dispatch.timestamp)
-                .map_err(|error| error.to_string())?;
-            Ok((
-                plans,
-                |_: &solstone_core_import_sources::takeout::plan::PlannedAsset| {
-                    Err(std::io::Error::from(std::io::ErrorKind::NotFound))
-                },
-            ))
-        });
+        return run_social(
+            dispatch,
+            journal,
+            seams,
+            !solstone_core_import::held::MESSENGER,
+        );
     }
     if dispatch.source == RegistrySource::Mem {
         return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
@@ -4190,6 +4208,10 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
                 image: &image,
                 reindex: &reindex,
             };
+            // The chat tests run while Messenger is held.
+            if dispatch.source == RegistrySource::Facebook {
+                return run_social(dispatch, journal, &seams, true);
+            }
             run_with_seams(dispatch, journal, &seams)
         }
         _ => {

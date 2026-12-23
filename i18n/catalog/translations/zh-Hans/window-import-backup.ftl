@@ -2311,6 +2311,8 @@ journal.window.import.guide.facebook.format = 格式选择 { $slot1 }，日期�
 
 journal.window.import.guide.facebook.left = 你的 journal 会保留帖子中照片的小尺寸副本；如果你选择，也会保留聊天中照片的小尺寸副本。这项导入不包括视频、{ $slot1 } 语音消息或原尺寸照片。
 
+journal.window.import.guide.facebook.left.posts = 你的 journal 会保留帖子中照片的小尺寸副本，而不是原尺寸照片。这项导入不包括视频或 { $slot1 } 聊天。
+
 journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
 
 journal.window.import.guide.facebook.several = 如果你收到不止一个 { $slot1 }，逐个导入。
@@ -3348,6 +3350,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = 上传 { $slot1 } 导出
 
 journal.window.import.source.facebook.description = 来自 { $slot1 } 导出的帖子、评论、活动和聊天
+
+journal.window.import.source.facebook.description.posts = 来自 { $slot1 } 导出的帖子、评论和活动
 
 journal.window.import.source.facebook.name = { $slot1 }
 

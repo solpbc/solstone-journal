@@ -2400,6 +2400,8 @@ journal.window.import.guide.facebook.format = wähle { $slot1 } als Format und d
 
 journal.window.import.guide.facebook.left = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { $slot1 }-Sprachnachrichten oder Bilder in Originalgröße.
 
+journal.window.import.guide.facebook.left.posts = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen, nicht die Originalgröße. dieser Import übernimmt keine Videos oder { $slot1 }-Chats.
+
 journal.window.import.guide.facebook.open = öffne auf { $slot1 } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 
 journal.window.import.guide.facebook.several = wenn du mehr als ein { $slot1 } bekommst, importiere sie nacheinander.
@@ -3543,6 +3545,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = lade einen { $slot1 }-Export hoch
 
 journal.window.import.source.facebook.description = Beiträge, Kommentare, Veranstaltungen und Chats aus einem { $slot1 }-Export
+
+journal.window.import.source.facebook.description.posts = Beiträge, Kommentare und Veranstaltungen aus einem { $slot1 }-Export
 
 journal.window.import.source.facebook.name = { $slot1 }
 

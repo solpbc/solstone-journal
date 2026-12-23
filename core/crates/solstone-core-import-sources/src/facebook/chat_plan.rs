@@ -49,6 +49,21 @@ impl Planned {
     }
 }
 
+/// Count the chats, without asking about them or bringing any in.
+pub(super) fn leave_out(found: &Chats, lead: &mut ProductPlan) -> Planned {
+    if !found.chats.is_empty() {
+        lead.lines
+            .push(detail("chats", &found.chats.len().to_string()));
+    }
+    lead.asides.extend(
+        found
+            .unreadable
+            .iter()
+            .map(|path| detail("unreadable", path)),
+    );
+    Planned::nothing(true)
+}
+
 /// `lead` is the plan whose choices and lines the review shows, and `rows` is
 /// what the journal holds. `pictures` is the export to take pictures from, when
 /// the owner chose those in their chats.

@@ -21,6 +21,7 @@ use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{ENGLISH, response_locale, text},
 };
+use solstone_core_import::held;
 
 use crate::{
     AppState,
@@ -426,23 +427,31 @@ const SOURCES: &[SourceMetadata] = &[
         display_name: "journal.window.import.source.facebook.name",
         icon: "book-open",
         catalog_icon: "book-open",
-        description: "journal.window.import.source.facebook.description",
+        description: if held::MESSENGER {
+            "journal.window.import.source.facebook.description.posts"
+        } else {
+            "journal.window.import.source.facebook.description"
+        },
         input_type: "file",
         upload_prompt: "journal.window.import.source.facebook.upload.prompt",
         has_guide: true,
         accept: ".zip",
         scope_label: "journal.window.import.scope.export.zip",
         categories: &["popular", "journals"],
-        synonyms: &[
-            "facebook",
-            "meta",
-            "messenger",
-            "posts",
-            "comments",
-            "chats",
-            "social",
-            "zip",
-        ],
+        synonyms: if held::MESSENGER {
+            &["facebook", "meta", "posts", "comments", "social", "zip"]
+        } else {
+            &[
+                "facebook",
+                "meta",
+                "messenger",
+                "posts",
+                "comments",
+                "chats",
+                "social",
+                "zip",
+            ]
+        },
         family: &[],
         popular: true,
         heavy_desktop: false,
@@ -819,8 +828,15 @@ fn load_projected_import(
     ))
 }
 
+/// Any source this journal can hold imports from, offered or not.
 fn source(name: &str) -> Option<&'static SourceMetadata> {
     SOURCES.iter().find(|item| item.name == name)
+}
+/// The sources an owner can choose here.
+fn offered(on_phone: bool) -> impl Iterator<Item = &'static SourceMetadata> {
+    SOURCES.iter().filter(move |item| {
+        !held::is_held(item.name) && !(on_phone && DESKTOP_ONLY.contains(&item.name))
+    })
 }
 pub(crate) fn source_icon(name: &str) -> Option<String> {
     source(name).and_then(|item| ICONS.get(item.icon).cloned())
@@ -869,7 +885,7 @@ fn time_zone_names() -> &'static [String] {
 const DESKTOP_ONLY: &[&str] = &["apple_health"];
 
 pub(crate) fn is_file_source_slug(name: &str) -> bool {
-    source(name).is_some_and(|item| item.input_type == "file")
+    offered(false).any(|item| item.name == name && item.input_type == "file")
 }
 
 pub(crate) fn is_desktop_only_source(name: &str) -> bool {
@@ -896,9 +912,8 @@ pub fn catalog_categories(locale: &str) -> Vec<Value> {
 /// desktop-only capability gates.
 #[must_use]
 pub fn catalog_importers(locale: &str, on_phone: bool) -> Vec<Value> {
-    let mut items: Vec<&SourceMetadata> = SOURCES
-        .iter()
-        .filter(|item| !item.generic_catchall && !(on_phone && DESKTOP_ONLY.contains(&item.name)))
+    let mut items: Vec<&SourceMetadata> = offered(on_phone)
+        .filter(|item| !item.generic_catchall)
         .collect();
     items.sort_by_key(|item| item.catalog_rank);
     items
@@ -935,10 +950,7 @@ pub(crate) async fn sources(
 ) -> Response {
     let locale = response_locale(selected_locale);
     let on_phone = state.route.is_some();
-    let offered = SOURCES
-        .iter()
-        .filter(|item| !(on_phone && DESKTOP_ONLY.contains(&item.name)));
-    let items: Vec<Value> = offered
+    let items: Vec<Value> = offered(on_phone)
         .map(|item| {
             let mut value = json!({
                 "name": item.name,
@@ -2491,6 +2503,41 @@ mod tests {
         );
     }
 
+    /// What the imports view shows, searches and explains. Turning either hold off
+    /// brings its name back here.
+    #[tokio::test]
+    async fn nothing_offered_names_a_held_source_or_held_chats() {
+        use crate::corpus::tests::{json_request, request};
+        use axum::http::StatusCode;
+
+        let dir = crate::test_support::populated_root();
+        let (_, listed) = json_request(dir.path(), "GET", "/app/import/api/sources").await;
+        let phone = super::catalog_importers("en-US", true);
+        let computer = super::catalog_importers("en-US", false);
+        let (status, _, _, guide) =
+            request(dir.path(), "GET", "/app/import/api/guide/facebook", None).await;
+        assert_eq!(status, StatusCode::OK);
+        let guide = String::from_utf8(guide).unwrap();
+
+        for rows in [listed["items"].as_array().unwrap(), &phone, &computer] {
+            let shown = json!(rows).to_string().to_lowercase();
+            assert!(!shown.contains("linkedin") && !shown.contains("messenger"));
+            // The two lists call a source's name by different keys.
+            let facebook = rows
+                .iter()
+                .find(|row| row["name"] == "facebook" || row["slug"] == "facebook")
+                .expect("facebook is offered");
+            assert!(!facebook.to_string().contains("chats"), "{facebook}");
+        }
+        // The guide's one mention says chats stay out.
+        assert_eq!(guide.matches("Messenger").count(), 1, "{guide}");
+        assert!(guide.contains("this import doesn't bring in videos or Messenger chats."));
+
+        // An import already stored keeps its name and icon.
+        assert!(super::source("linkedin").is_some());
+        assert!(super::source_icon("linkedin").is_some());
+    }
+
     #[tokio::test]
     async fn sources_endpoint_includes_catalog_fields_categories_and_omits_apple_health_on_embedded_mobile()
      {
@@ -2521,7 +2568,7 @@ mod tests {
         assert!(cat_slugs.contains(&"all"));
 
         let sources = desktop["items"].as_array().expect("items array");
-        assert_eq!(sources.len(), SOURCES.len());
+        assert_eq!(sources.len(), super::offered(false).count());
 
         let old_blogs = sources
             .iter()

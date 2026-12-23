@@ -2463,6 +2463,8 @@ journal.window.import.guide.facebook.format = choisis le format { $slot1 } et un
 
 journal.window.import.guide.facebook.left = ton journal garde de petites copies des photos de tes publications et, si tu veux, de tes discussions. les vidéos, messages vocaux { $slot1 } et photos en taille réelle ne sont pas importés.
 
+journal.window.import.guide.facebook.left.posts = ton journal garde de petites copies des photos de tes publications, pas celles en taille réelle. cette importation n’inclut ni les vidéos ni les discussions { $slot1 }.
+
 journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 
 journal.window.import.guide.facebook.several = si tu reçois plusieurs fichiers { $slot1 }, importe-les un par un.
@@ -3716,6 +3718,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = téléverse un export { $slot1 }
 
 journal.window.import.source.facebook.description = publications, commentaires, évènements et discussions d’un export { $slot1 }
+
+journal.window.import.source.facebook.description.posts = publications, commentaires et évènements d’un export { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

@@ -591,6 +591,7 @@ fn an_interrupted_import_of_pictures_alone_is_not_repeated_by_a_fresh_upload() {
             &zone,
             jiff::civil::date(2026, 12, 1),
             id,
+            true,
         )
         .unwrap();
         let reviewed = review(&d, &journal, &plans, none).unwrap();
@@ -696,6 +697,7 @@ fn finishes_an_interrupted_import(retry: bool) {
             &zone,
             today,
             id,
+            true,
         )
         .unwrap()
     };

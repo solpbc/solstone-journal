@@ -13935,6 +13935,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { "Messenger" } voice messages or full-size pictures.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = your journal keeps small copies of the pictures on your posts, not the full-size ones. this import doesn't bring in videos or { "Messenger" } chats.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = on { "Facebook" }, open settings and look for the option to export your information. choose to export it to your device.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = if you get more than one { "ZIP" }, import them one at a time.
@@ -15079,6 +15081,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = upload an { "Evernote" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = posts, comments, events and chats from a { "Facebook" } export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = posts, comments and events from a { "Facebook" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

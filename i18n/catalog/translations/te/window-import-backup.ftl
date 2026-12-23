@@ -2466,6 +2466,8 @@ journal.window.import.guide.facebook.format = ఫార్మాట్‌గా 
 
 journal.window.import.guide.facebook.left = మీ జర్నల్ మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను, మీరు ఎంచుకుంటే చాట్‌లలోని చిత్రాల చిన్న కాపీలను ఉంచుతుంది. ఈ దిగుమతి వీడియోలు, { $slot1 } వాయిస్ సందేశాలు లేదా పూర్తి పరిమాణ చిత్రాలను తీసుకురాదు.
 
+journal.window.import.guide.facebook.left.posts = మీ జర్నల్ మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను ఉంచుతుంది, పూర్తి పరిమాణంవి కాదు. ఈ దిగుమతి వీడియోలు లేదా { $slot1 } చాట్‌లను తీసుకురాదు.
+
 journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
 
 journal.window.import.guide.facebook.several = మీకు ఒకటి కంటే ఎక్కువ { $slot1 } వస్తే, వాటిని ఒక్కొక్కటిగా దిగుమతి చేయండి.
@@ -3675,6 +3677,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = ఒక { $slot1 } ఎగుమతి అప్‌లోడ్ చేయండి
 
 journal.window.import.source.facebook.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు, చాట్‌లు
+
+journal.window.import.source.facebook.description.posts = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు
 
 journal.window.import.source.facebook.name = { $slot1 }
 
