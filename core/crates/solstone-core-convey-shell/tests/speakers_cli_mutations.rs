@@ -1275,6 +1275,11 @@ async fn owner_reject_cli_missing_version_refuses() {
     assert_eq!(value["reason_code"], "missing_required_field");
 }
 
+/// The pauses are one set for the whole program, and `reset` lets go of them
+/// all, so the tests that use them take turns.
+#[cfg(feature = "test-hooks")]
+static PAUSES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[cfg(feature = "test-hooks")]
 #[tokio::test]
 async fn test_hooks_pause_after_snapshot_concurrent_status_waits() {
@@ -1283,6 +1288,7 @@ async fn test_hooks_pause_after_snapshot_concurrent_status_waits() {
         OwnerCandidate, hold_owner_candidate_lock, write_owner_candidate_in_lock_checked,
     };
 
+    let _turn = PAUSES.lock().await;
     test_hooks::reset();
     test_hooks::set_pause_after_snapshot(true);
 
@@ -1354,6 +1360,7 @@ async fn test_hooks_stale_confirm_cannot_clear_replacement() {
         write_owner_candidate_in_lock_checked,
     };
 
+    let _turn = PAUSES.lock().await;
     test_hooks::reset();
 
     let journal = Journal::new();
