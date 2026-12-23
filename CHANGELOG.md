@@ -97,6 +97,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in most languages other than English, the date at the top of a view, and the dates and times on the sources view, are now written the way that language writes them. in Telugu, how long ago something happened now reads correctly.
 - Day One entries without a title were all named after the export's file, such as "Journal.json". new imports no longer use that name, and on the items view each entry now goes by its opening words, including the ones you've already imported. elsewhere, such as in search or on the transcripts view, entries you imported before this update can still show "Journal.json".
 - when you open a synced folder's activity on the transcripts or memories view, each change now shows the time it happened. before, it showed a long timestamp that ran under the "added" or "edited" label. on the memories view, "details only" now marks only files that came in without their contents.
+- when `solstone journal service` or `solstone journal config journal` leaves alone a service your journal didn't set up, the message now names the command you ran. on a mac, when it gives you a step to run yourself, that step now works on a mac.
 
 ## [2.0.118] - 2026-12-22
 
