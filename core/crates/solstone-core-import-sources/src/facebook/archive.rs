@@ -268,6 +268,7 @@ fn is_media(extension: &str) -> bool {
             | "gif"
             | "webp"
             | "heic"
+            | "avif"
             | "mp4"
             | "mov"
             | "m4a"

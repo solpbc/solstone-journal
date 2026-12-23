@@ -1000,6 +1000,23 @@ mod with_pictures {
     }
 
     #[test]
+    fn a_jpeg_that_facebook_names_avif_comes_in_as_a_jpeg() {
+        let (named, left) = (
+            "your_facebook_activity/posts/media/1.avif",
+            "your_facebook_activity/posts/media/2.avif",
+        );
+        let jpeg = image(image::ImageFormat::Jpeg, 4);
+        let file = export(
+            &[pictured(T, "One picture.", &[named])],
+            &[(named, jpeg.clone()), (left, jpeg)],
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(mimes(&plan.pictures), ["image/jpeg"]);
+        let counted = super::super::plan::detail("media", "1");
+        assert!(plan.lines.contains(&counted), "{:?}", plan.lines);
+    }
+
+    #[test]
     fn a_picture_with_no_extension_is_known_by_its_bytes() {
         let (named, plain) = (
             "your_facebook_activity/posts/media/1234567890",
