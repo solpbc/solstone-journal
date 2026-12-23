@@ -318,7 +318,7 @@ journal.cli.brain.writer.validation.result.is.not.an.object = il risultato della
 
 journal.cli.depict.admission = non è stato possibile autorizzare il processo del diario: { $detail }
 
-journal.cli.depict.admission.binding.mismatch = mancata corrispondenza del binding di installazione all'avvio
+journal.cli.depict.admission.binding.mismatch = mancata corrispondenza dell'associazione di installazione all'avvio
 
 journal.cli.depict.admission.birth.invalid = i dati di avvio del processo { $linux } contengono un { $boot } non valido
 

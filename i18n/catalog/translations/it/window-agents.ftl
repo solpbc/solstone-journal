@@ -687,7 +687,7 @@ journal.window.agents.permission.facet.many = { $categories }{ $slot1 }in{ $slot
 
 journal.window.agents.permission.facet.one = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }faccetta scelta
 
-journal.window.agents.permission.kind.body.description = rilevazioni, sonno, allenamenti, sessioni di consapevolezza e ciò che hai annotato, come cibo o sintomi, importati da app e dispositivi come Apple Health, Oura o Strava, con i loro valori e le note che hai scritto su di essi.
+journal.window.agents.permission.kind.body.description = misurazioni, sonno, allenamenti, sessioni di consapevolezza e ciò che hai annotato, come cibo o sintomi, importati da app e dispositivi come Apple Health, Oura o Strava, con i loro valori e le note che hai scritto su di essi.
 
 journal.window.agents.permission.kind.body.label = corpo
 
@@ -1559,7 +1559,7 @@ journal.window.stats.activities.empty = ancora nessun dato di attività
 
 journal.window.stats.backlog.automatic = l'elaborazione continua in automatico, prima il giorno più recente.
 
-journal.window.stats.backlog.catching.up = si sta aggiornando
+journal.window.stats.backlog.catching.up = si sta mettendo in pari
 
 journal.window.stats.backlog.caught.up = il tuo diario è tutto in pari.
 
@@ -1849,7 +1849,7 @@ journal.window.talent.pulse.gap.activity.empty = attività completata senza facc
 
 journal.window.talent.pulse.gap.activity.id = attività completata senza faccetta o id: { $activity }
 
-journal.window.talent.pulse.gap.activity.missing = registro dell'attività non trovato: { $facet }/{ $activity }
+journal.window.talent.pulse.gap.activity.missing = voce di attività non trovata: { $facet }/{ $activity }
 
 journal.window.talent.pulse.gap.awareness.current = non è stato possibile leggere la consapevolezza attuale: { $error }
 
@@ -2643,12 +2643,12 @@ journal.window.thinking.option.label.gemini = Gemini
 
 journal.window.thinking.option.label.gpt = GPT
 
-journal.window.thinking.pace.counted.through = contato fino a { $through_time }.
+journal.window.thinking.pace.counted.through = contato fino alle { $through_time }.
 
 journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantity ->
-    [one] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamento.
-    [many] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } di ragionamenti.
-   *[other] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamenti.
+    [one] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamento.
+    [many] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } di ragionamenti.
+   *[other] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamenti.
 }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
@@ -3131,7 +3131,7 @@ journal.window.thinking.visible.text.all.runs.for.this.day = tutte le esecuzioni
 
 journal.window.thinking.visible.text.busiest.hour = ora più intensa
 
-journal.window.thinking.visible.text.catching.up = si sta aggiornando
+journal.window.thinking.visible.text.catching.up = si sta mettendo in pari
 
 journal.window.thinking.visible.text.check.back.soon = controlla di nuovo presto.
 
@@ -3581,7 +3581,7 @@ journal.window.thinking.lane.fact.byo.where = il fornitore o l'endpoint che sceg
 
 journal.window.thinking.lane.schedule.realtime = parte subito
 
-journal.window.thinking.lane.schedule.window = fuori orario · da { $start } a { $end }
+journal.window.thinking.lane.schedule.window = fuori orario · dalle { $start } alle { $end }
 
 journal.window.thinking.lane.schedule.display = fuori orario · quando lo schermo va in stop
 
@@ -3997,7 +3997,7 @@ journal.window.agents.activity.item.page = pagina web
 
 journal.window.agents.activity.item.photo = foto
 
-journal.window.agents.activity.item.record = registro del diario
+journal.window.agents.activity.item.record = voce del diario
 
 journal.window.agents.activity.item.screen = testo dello schermo
 
@@ -4042,27 +4042,27 @@ journal.window.thinking.chatgpt.training = con un piano ChatGPT personale, OpenA
 journal.window.thinking.keys.google.free.use = con una chiave Google gratuita (cioè senza fatturazione API attiva), Google potrebbe usare ciò che il tuo diario invia per migliorare i propri prodotti e addestrare la propria IA, e potrebbe essere letto da persone. i termini di Google dicono di non usare chiavi gratuite per informazioni personali, riservate o sensibili, e il tuo diario può contenere tutte e tre. ti consigliamo di attivare la fatturazione API: Google dice che in quel caso non usa ciò che il tuo diario invia per migliorare i propri prodotti. nello SEE, in Svizzera e nel Regno Unito, Google applica questa regola anche alle chiavi gratuite.
 
 journal.window.thinking.run.read.activities = { $quantity ->
-    [one] ha letto { $count } attività del { $day }.
-    [many] ha letto { $count } di attività del { $day }.
-   *[other] ha letto { $count } attività del { $day }.
+    [one] ha letto { $count } attività di { $day }.
+    [many] ha letto { $count } di attività di { $day }.
+   *[other] ha letto { $count } attività di { $day }.
     }
 
 journal.window.thinking.run.read.activities.since = { $quantity ->
-    [one] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
-    [many] ha letto { $count } di attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
-   *[other] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [one] ha letto { $count } attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
+    [many] ha letto { $count } di attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
+   *[other] ha letto { $count } attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->
-    [one] ha letto { $count } attività del { $day }, e il suo racconto completo.
-    [many] ha letto { $count } di attività del { $day }, e il racconto completo di { $stories } di esse.
-   *[other] ha letto { $count } attività del { $day }, e il racconto completo di { $stories } di esse.
+    [one] ha letto { $count } attività di { $day }, e il suo racconto completo.
+    [many] ha letto { $count } di attività di { $day }, e il racconto completo di { $stories } di esse.
+   *[other] ha letto { $count } attività di { $day }, e il racconto completo di { $stories } di esse.
     }
 
 journal.window.thinking.run.read.entries = { $quantity ->
-    [one] ha letto { $count } elemento del { $day }.
-    [many] ha letto { $count } di elementi del { $day }.
-   *[other] ha letto { $count } elementi del { $day }.
+    [one] ha letto { $count } elemento di { $day }.
+    [many] ha letto { $count } di elementi di { $day }.
+   *[other] ha letto { $count } elementi di { $day }.
     }
 
 journal.window.thinking.run.read.incomplete = non ha potuto leggere tutto di quel giorno.

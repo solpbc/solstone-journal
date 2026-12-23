@@ -1622,12 +1622,12 @@ journal.cli.host.cortex.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = usage: { $syntax }{ $line_break }{ $line_break }Arrêter le service du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
-journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Enregistrer les candidats de facette récurrents à examiner.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
+journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Enregistrer les facettes candidates récurrentes à examiner.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
-    [one] Enregistrement ou mise à jour de { $display_count } candidat de facette.
-    [many] Enregistrement ou mise à jour de { $display_count } de candidats de facette.
-   *[other] Enregistrement ou mise à jour de { $display_count } candidats de facette.
+    [one] Enregistrement ou mise à jour de { $display_count } facette candidate.
+    [many] Enregistrement ou mise à jour de { $display_count } de facettes candidates.
+   *[other] Enregistrement ou mise à jour de { $display_count } facettes candidates.
 }
 
 journal.cli.host.facet.candidates.run.facet.candidates = solstone journal facet-candidates: erreur : { $error }

@@ -3929,9 +3929,9 @@ journal.window.settings.visible.text.newest.first = prima i più recenti
 
 journal.window.settings.visible.text.no.actions.logged = nessuna azione nel registro
 
-journal.window.settings.visible.text.no.activities.attached.yet = ancora nessuna attività allegata
+journal.window.settings.visible.text.no.activities.attached.yet = ancora nessuna attività associata
 
-journal.window.settings.visible.text.no.activities.attached.yet.add.activities = ancora nessuna attività allegata. aggiungi attività sotto.
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = ancora nessuna attività associata. aggiungi attività sotto.
 
 journal.window.settings.visible.text.no.description = nessuna descrizione
 
@@ -4450,26 +4450,26 @@ journal.window.system.health.backlog.verdict.caught.up = il tuo diario è in par
 
 journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
     [one] 1 giorno ha bisogno di una mano. { $pending_quantity ->
-            [one] 1 giorno in più si sta ancora aggiornando.
-            [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-           *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+            [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+            [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+           *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
         }
     [many] { $stuck_days } di giorni hanno bisogno di una mano. { $pending_quantity ->
-            [one] 1 giorno in più si sta ancora aggiornando.
-            [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-           *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+            [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+            [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+           *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
         }
    *[other] { $stuck_days } giorni hanno bisogno di una mano. { $pending_quantity ->
-            [one] 1 giorno in più si sta ancora aggiornando.
-            [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-           *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+            [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+            [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+           *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
         }
     }
 
 journal.window.system.health.backlog.verdict.pending = { $quantity ->
-    [one] 1 giorno si sta ancora aggiornando.
-    [many] { $count } di giorni si stanno ancora aggiornando.
-   *[other] { $count } giorni si stanno ancora aggiornando.
+    [one] il diario si sta ancora mettendo in pari con i dati di 1 giorno.
+    [many] il diario si sta ancora mettendo in pari con i dati di { $count } di giorni.
+   *[other] il diario si sta ancora mettendo in pari con i dati di { $count } giorni.
     }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
@@ -4506,7 +4506,7 @@ journal.window.system.health.index.catching.up = la ricerca si sta aggiornando r
 
 journal.window.system.health.index.check.overdue = il controllo giornaliero della ricerca non si completa da oltre due giorni. alcune modifiche potrebbero non comparire.
 
-journal.window.system.health.index.classification.stalled = la ricerca non assegna più alcune voci meno recenti alle faccette. serve una riparazione.
+journal.window.system.health.index.classification.stalled = la ricerca non assegna più alcuni elementi meno recenti alle faccette. serve una riparazione.
 
 journal.window.system.health.index.damage.check = la ricerca ha trovato un problema nel suo indice e lo sta controllando.
 
@@ -4644,7 +4644,7 @@ journal.window.settings.timezone.scope.generic = salvando, aggiorni al fuso orar
 
 journal.window.settings.timezone.scope.named = salvando, aggiorni a { $tz } le date degli eventi di calendario già nel diario e gli orari della ricerca, e cambi l'ora della manutenzione giornaliera. non viene rimosso nulla.
 
-journal.window.settings.trash.replace.item.body.dated = questa azione cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino il { $day }. le modifiche fatte da allora andranno perse.
+journal.window.settings.trash.replace.item.body.dated = questa azione cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino { $day }. le modifiche fatte da allora andranno perse.
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
     [one] recuperare sostituisce definitivamente { $count } copia già nel diario. le modifiche fatte da allora andranno perse.
@@ -8381,7 +8381,7 @@ journal.window.settings.ocr.packs.state.offline = in pausa: il computer del tuo 
 journal.window.settings.ocr.packs.state.offline.manual = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app ({ $saved } salvati). riprova quando il computer del tuo diario sarà di nuovo in linea.
 journal.window.settings.ocr.packs.state.offline.manual.zero.saved = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riprova quando il computer del tuo diario sarà di nuovo in linea.
 journal.window.settings.ocr.packs.state.offline.zero.saved = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riproverà automaticamente.
-journal.window.settings.ocr.packs.state.ready = pronti sul computer del tuo diario ({ $disk_used }). funzionano non in linea per il testo dello schermo e i PDF scansionati per { $language }.
+journal.window.settings.ocr.packs.state.ready = pronti sul computer del tuo diario ({ $disk_used }). funzionano offline per il testo dello schermo e i PDF scansionati in { $language }.
 journal.window.settings.ocr.packs.state.removed = i file di testo dello schermo e dei PDF per { $language } sono stati disattivati per questo diario.
 journal.window.settings.ocr.packs.state.unknown = non è stato possibile controllare i file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario in questo momento.
 journal.window.settings.ocr.packs.state.verifying = controllo in corso dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario…

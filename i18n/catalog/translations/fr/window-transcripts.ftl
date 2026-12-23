@@ -478,7 +478,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = aucun appareil n�
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = impossible de charger l’état
 
-journal.window.health.history.caught.up.since = historique à jour jusqu’au { $day } en remontant dans le temps
+journal.window.health.history.caught.up.since = historique à jour, en remontant jusqu’à { $day }
 
 journal.window.health.history.cost.consent = terminer le traitement de { $recordings } segments anciens, { $day_outputs } résultats quotidiens et { $activities } activités utilise le modèle que tu as choisi. ton fournisseur pourrait te facturer des frais. les tâches du jour passent en premier.
 
@@ -5561,9 +5561,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = voir les éléments mis de côté
 
-journal.window.health.work.done = ton journal est à jour depuis le { $day }.
+journal.window.health.work.done = ton journal est à jour, en remontant jusqu’à { $day }.
 
-journal.window.health.work.done.aside = ton journal est à jour depuis le { $day }, à l’exception des éléments mis de côté ci-dessous.
+journal.window.health.work.done.aside = ton journal est à jour, en remontant jusqu’à { $day }, à l’exception des éléments mis de côté ci-dessous.
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day } : { $count } étape ne s’est pas terminée.

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- in Spanish, French, German and Italian, some wording in setup, settings and devices is corrected.
+
 ## [2.0.119 (build 172)] - 2026-12-23
 
 ### Changed

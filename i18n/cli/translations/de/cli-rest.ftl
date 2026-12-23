@@ -338,7 +338,7 @@ journal.cli.depict.admission.descriptor.encoding = der { $windows }-Startdeskrip
 
 journal.cli.depict.admission.descriptor.size = übergroßer { $windows }-Startdeskriptor
 
-journal.cli.depict.admission.endpoint = ungültiger Start-endpoint
+journal.cli.depict.admission.endpoint = ungültiger Start-Endpoint
 
 journal.cli.depict.admission.entry.hosted = installierte Aufgabe am gehosteten Einstiegspunkt
 
@@ -440,7 +440,7 @@ journal.cli.depict.admission.identity.storage.reparse = der Speicherpfad ist ein
 
 journal.cli.depict.admission.identity.tombstoned = der Datensatz der Installationsidentität ist als Tombstone markiert
 
-journal.cli.depict.admission.nonce = ungültige Start-endpoint-Nonce
+journal.cli.depict.admission.nonce = ungültige Start-Endpoint-Nonce
 
 journal.cli.depict.admission.obsolete = obsolete { $windows }-Startmarkierung
 
@@ -1603,12 +1603,12 @@ journal.cli.reprocess.range.plan = { $days_quantity ->
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segment){ $break }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
-       *[other] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segmente){ $break }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
+        [one] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segment) gespeichert{ $break }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
+       *[other] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segmente) gespeichert{ $break }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
     }
    *[other] { $segments_quantity ->
-        [one] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segment){ $break }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
-       *[other] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segmente){ $break }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
+        [one] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segment) gespeichert{ $break }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
+       *[other] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segmente) gespeichert{ $break }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
     }
 }
 

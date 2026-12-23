@@ -670,7 +670,7 @@ journal.cli.doctor.journal.caught.up.facets.unavailable = das ließ sich nicht v
 
 journal.cli.doctor.journal.caught.up.inspect = öffne Status, um ausstehende Arbeit und eine eventuell offene Ausgabenbestätigung zu sehen. verarbeite einen früheren Tag neu, damit er nach der Verarbeitung des heutigen Tags Vorrang bekommt
 
-journal.cli.doctor.journal.caught.up.inventory.fix = öffne den Status. dort siehst du ausstehende Arbeit und den nächsten Schritt
+journal.cli.doctor.journal.caught.up.inventory.fix = öffne Status. dort siehst du ausstehende Arbeit und den nächsten Schritt
 
 journal.cli.doctor.journal.caught.up.inventory.unavailable = Prüfung des ganzen Journals nicht verfügbar: { $error }
 
@@ -1645,13 +1645,13 @@ journal.cli.host.install.models.help.v2 = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 }-Installation: Plattform { $os }/{ $arch } wird nicht unterstützt; { $literal_1 }-Objekterkennungs-Assets werden übersprungen
 
-journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = parakeet-Modell { $model_name }: { $percent }% ({ $received } / { $total } MB)
+journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = parakeet-Modell { $model_name }: { $percent } % ({ $received } / { $total } MB)
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.verifying = parakeet-Modell { $model_name }: Download wird geprüft
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.setup.download.starting = parakeet-Einrichtung: Download startet
 
-journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeet-Einrichtung: erforderliche Dateien werden heruntergeladen { $percent }% ({ $received } / { $total } MB)
+journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeet-Einrichtung: erforderliche Dateien werden heruntergeladen { $percent } % ({ $received } / { $total } MB)
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeet-Spracherkennungsmodell wird vorbereitet: { $model_name }
 
@@ -1799,7 +1799,7 @@ journal.cli.host.mcp.activity.bytes = { $space_4 }Bytes:{ $space_3 }{ $byte_coun
 
 journal.cli.host.mcp.activity.created = { $space_4 }erstellt: { $created }
 
-journal.cli.host.mcp.activity.help = Verwendung: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }nur eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }nur eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }nur Anfragen an dieses Tool{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }nur Anfragen, die so geendet sind{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }ab diesem Tag{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }bis einschließlich dieses Tages{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }höchstens N Anfragen, 1 bis 1000 (Standard: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } ausgeben{ $line_break }
+journal.cli.host.mcp.activity.help = Verwendung: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }nur eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }nur eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }nur Anfragen an dieses Tool{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }nur Anfragen, die so geendet sind{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }ab diesem Tag{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }bis einschließlich dieses Tages{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }höchstens N Anfragen, 1 bis 1000 (Standard: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } ausgeben{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
     [one] Kein Treffer im geprüften Datensatz (Anzahl: { $examined }); es kann ältere Datensätze geben.
@@ -1890,7 +1890,7 @@ journal.cli.host.mcp.connect.uninitialized = dein Journal ist auf diesem Compute
 
 journal.cli.host.mcp.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Den { $term }-endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Berechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
 
-journal.cli.host.mcp.help.v2 = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { $term } lokal einsatzbereit ist{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }den { $term }-endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Berechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
+journal.cli.host.mcp.help.v2 = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { $term } lokal einsatzbereit ist{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }den { $term }-Endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-Endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Berechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
 
 journal.cli.host.mcp.local.door.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Die Verbindung für Agenten auf diesem Computer ausführen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
 
@@ -1946,7 +1946,7 @@ journal.cli.host.mcp.pairing.revoke.help = Verwendung: { $syntax }{ $line_break 
 
 journal.cli.host.mcp.permission.categories = Kategorien: { $categories }
 
-journal.cli.host.mcp.permission.clear.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Berechtigungen einer Verbindung aufheben.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }
+journal.cli.host.mcp.permission.clear.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Berechtigungen einer Verbindung aufheben.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = Berechtigung für Verbindung { $connection } aufgehoben.
 
@@ -1994,15 +1994,15 @@ journal.cli.host.mcp.permission.scope.whole = Lesebereich: { $literal_whole_jour
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }Detailstufe für Orte, wenn { $flag } gesetzt ist: { $values } (Standard: { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v3 = Verwendung: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Berechtigungen einer Verbindung festlegen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }eine Art, die diese Verbindung lesen darf (für jede Art wiederholen){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }für Journal-Lesezugriffe nur diese Facette, nach Name; für weitere wiederholen (Standard: das ganze Journal){ $line_break }
+journal.cli.host.mcp.permission.set.help.v3 = Verwendung: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Berechtigungen einer Verbindung festlegen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }eine Art, die diese Verbindung lesen darf (für jede Art wiederholen){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }für Journal-Lesezugriffe nur diese Facette, nach ihrem Namen; für weitere wiederholen (Standard: das ganze Journal){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = { $literal_mcp }-Leseberechtigung für Verbindung { $connection } festgelegt (Generation { $generation }).
 
-journal.cli.host.mcp.permission.show.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Berechtigungen anzeigen, für jede Verbindung oder für eine.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }
+journal.cli.host.mcp.permission.show.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Berechtigungen anzeigen, für jede Verbindung oder für eine.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }mit { $flag }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }
 
-journal.cli.host.mcp.probe.help = Verwendung: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Einen { $term_8 }-Lesevorgang als Verbindung aufrufen, ohne einen Port zu öffnen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }eine { $term_16 }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }mit { $flag_18 }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }das aufzurufende Tool{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }die Argumente des Tools, als { $term }-Objekt{ $line_break }
+journal.cli.host.mcp.probe.help = Verwendung: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Einen { $term_8 }-Lesevorgang als Verbindung aufrufen, ohne einen Port zu öffnen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }eine { $term_16 }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }mit { $flag_18 }, welche Autorisierung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }das aufzurufende Tool{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }die Argumente des Tools, als { $term }-Objekt{ $line_break }
 
-journal.cli.host.mcp.service.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Den { $term }-endpoint ausführen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
+journal.cli.host.mcp.service.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Den { $term }-Endpoint ausführen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
 
 journal.cli.host.mcp.service.mcp.service.failed = mcp service fehlgeschlagen: { $class }
 
@@ -2016,7 +2016,7 @@ journal.cli.host.mcp.status.capability.enabled = Fähigkeit: aktiviert
 
 journal.cli.host.mcp.status.capability.error = Fähigkeit: Fehler
 
-journal.cli.host.mcp.status.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Status des { $term }-endpoints anzeigen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
+journal.cli.host.mcp.status.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Status des { $term }-Endpoints anzeigen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
 
 journal.cli.host.mcp.status.lan.disabled = LAN-Zugang: aus an Port { $port }
 
@@ -2042,17 +2042,17 @@ journal.cli.host.mcp.status.token.unavailable = Token-Anzahl: nicht verfügbar
 
 journal.cli.host.mcp.token.create.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Ein Bearer-Token für eine Verbindung erstellen. Das Token wird einmal angezeigt.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ein Name für die Verbindung, für die das Token ist{ $line_break }
 
-journal.cli.host.mcp.token.created.bearer.token.for.label = Bearer-Token für Beschriftung { $label } erstellt.
+journal.cli.host.mcp.token.created.bearer.token.for.label = Bearer-Token für die Bezeichnung { $label } erstellt.
 
 journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Gewähre den Zugriff, bevor sich der Agent verbindet. Ein Agent, der schon verbunden war, behält seine bisherige Tool-Liste, bis er sich erneut verbindet.
 
 journal.cli.host.mcp.token.help = Verwendung: { $syntax }{ $line_break }{ $line_break }{ $term }-Bearer-Tokens verwalten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Ein Bearer-Token für eine Verbindung erstellen{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Tokens auflisten{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Ein Token widerrufen{ $line_break }
 
-journal.cli.host.mcp.token.list.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Beschriftung und Erstellungszeitpunkt jedes Tokens auflisten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
+journal.cli.host.mcp.token.list.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Bezeichnung und Erstellungszeitpunkt jedes Tokens auflisten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Das Bearer-Token für eine Beschriftung widerrufen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }die Beschriftung des zu widerrufenden Tokens{ $line_break }
+journal.cli.host.mcp.token.revoke.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Das Bearer-Token für eine Bezeichnung widerrufen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }die Bezeichnung des zu widerrufenden Tokens{ $line_break }
 
-journal.cli.host.mcp.token.revoked.bearer.token.for.label = Bearer-Token für Beschriftung { $label } widerrufen.
+journal.cli.host.mcp.token.revoked.bearer.token.for.label = Bearer-Token für die Bezeichnung { $label } widerrufen.
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = Speichere dieses Token jetzt. Es wird nicht wieder angezeigt und kann nicht wiederhergestellt werden:
 
@@ -2216,9 +2216,9 @@ journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $comman
 
 journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: Fehler: gib entweder { $flag } oder { $flag_2 } an, nicht beides
 
-journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: Fehler: Token-Beschriftung darf nicht leer sein
+journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: Fehler: Token-Bezeichnung darf nicht leer sein
 
-journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Token-Beschriftung muss in gültigem { $term } kodiert sein und darf nicht leer sein
+journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Token-Bezeichnung muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: Fehler: unerwartetes Argument: { $option }
 
@@ -2228,7 +2228,7 @@ journal.cli.host.parser.mcp.token.invalid.mcp.token.command.value = { $command }
 
 journal.cli.host.parser.mcp.token.label.expected.exactly.one.label.label.argument = { $command }: Fehler: genau ein { $flag } { $argument }-Argument erwartet
 
-journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Beschriftung muss in gültigem { $term } kodiert sein und darf nicht leer sein
+journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Bezeichnung muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.label.label = { $command }: Fehler: die folgenden Argumente sind erforderlich: { $flag } { $argument }
 
@@ -2264,11 +2264,11 @@ journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.fa
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
-journal.cli.host.render.token.store.error.token.a.bearer.token.already.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: für die Beschriftung { $label } gibt es bereits ein Bearer-Token
+journal.cli.host.render.token.store.error.token.a.bearer.token.already.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: für die Bezeichnung { $label } gibt es bereits ein Bearer-Token
 
-journal.cli.host.render.token.store.error.token.invalid.label = { $command_solstone_journal_mcp_token } { $operation }: ungültige Beschriftung: { $error }
+journal.cli.host.render.token.store.error.token.invalid.label = { $command_solstone_journal_mcp_token } { $operation }: ungültige Bezeichnung: { $error }
 
-journal.cli.host.render.token.store.error.token.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: für die Beschriftung { $label } gibt es kein Bearer-Token
+journal.cli.host.render.token.store.error.token.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: für die Bezeichnung { $label } gibt es kein Bearer-Token
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.oauth.store = { $command_solstone_journal_mcp }: die oauth-Ablage konnte nicht abgefragt werden: { $e }
 
@@ -2276,7 +2276,7 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.tok
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: mehrere { $literal_oauth }-Autorisierungen passen zu { $literal_client_id } { $client_id }; gib { $literal_created } { $timestamp_arg } an
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: für die Beschriftung { $label } gibt es kein Bearer-Token
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: für die Bezeichnung { $label } gibt es kein Bearer-Token
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: keine { $literal_oauth }-Autorisierung gefunden, die zu { $literal_client_id } { $client_id } passt
 

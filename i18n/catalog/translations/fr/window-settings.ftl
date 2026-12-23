@@ -1601,7 +1601,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = une au
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = une autre opération utilise ces paramètres. impossible de les enregistrer pour l’instant. réessaie dans un instant.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = une erreur est survenue. réessaie et, si le problème persiste, consulte l’état du système.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = une erreur est survenue. réessaie et, si le problème persiste, consulte la page d’état.
 
 journal.window.settings.http.detail.status = un problème est survenu. réessaie. si le problème persiste, vérifie l’état de ton journal.
 
@@ -3541,7 +3541,7 @@ journal.window.settings.trash.backup.waiting.count = { $quantity ->
        *[other] { $waiting } éléments effacés sont en attente de retrait de tes sauvegardes.
     }
 
-journal.window.settings.trash.body.span = du { $first_day } au { $last_day }
+journal.window.settings.trash.body.span = { $first_day } – { $last_day }
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
         [one] { $count } entité ne pourra plus être récupérée.
@@ -3911,7 +3911,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
        *[other] récupère d’abord les { $segments } segments dont les données vocales ont été effacées. ils sont dans la corbeille.
     }
 
-journal.window.settings.trash.replace.item.body.dated = la copie actuelle dans ton journal sera effacée définitivement et celle mise à la corbeille le { $day } la remplacera. les modifications apportées depuis seront perdues.
+journal.window.settings.trash.replace.item.body.dated = la copie actuelle dans ton journal sera effacée définitivement et celle mise à la corbeille ({ $day }) la remplacera. les modifications apportées depuis seront perdues.
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
         [one] la récupération remplace définitivement { $count } copie déjà dans ton journal. les modifications apportées depuis seront perdues.
@@ -4297,7 +4297,7 @@ journal.window.settings.visible.text.saved = enregistré
 
 journal.window.settings.visible.text.see.in.health = voir dans l’état du système ›
 
-journal.window.settings.visible.text.see.in.status = voir dans l’état du journal ›
+journal.window.settings.visible.text.see.in.status = voir sur la page d’état ›
 
 journal.window.settings.visible.text.segments = segments
 
@@ -4919,7 +4919,7 @@ journal.window.sources.email.fetch.heading = réception des messages choisis
 
 journal.window.sources.email.fetch.progress = { $done } messages sur { $total } dans ton journal
 
-journal.window.sources.email.fetch.status.link = suivre et mettre en pause le traitement des anciens e-mails dans l’état du journal
+journal.window.sources.email.fetch.status.link = suivre et mettre en pause le traitement des anciens e-mails sur la page d’état
 
 journal.window.sources.email.file.action.bring.in = recevoir le fichier
 
@@ -5256,7 +5256,7 @@ journal.window.sources.email.row.disconnected.none = connexion coupée.
 
 journal.window.sources.email.row.fix = résoudre dans la messagerie
 
-journal.window.sources.email.row.follow.status = suivre les anciens e-mails dans l’état du journal
+journal.window.sources.email.row.follow.status = suivre les anciens e-mails sur la page d’état
 
 journal.window.sources.email.row.in.journal = { $count } dans ton journal
 
@@ -5434,7 +5434,7 @@ journal.window.sources.facebook.activity.reaction = réaction à quelque chose s
 
 journal.window.sources.folders.attention = ouvre l’app solstone sur { $device } pour réparer ce dossier.
 
-journal.window.sources.folders.backfill.link = réception des anciens fichiers · suivre dans l’état
+journal.window.sources.folders.backfill.link = réception des anciens fichiers · suivre sur la page d’état
 
 journal.window.sources.folders.browse.link = parcourir les éléments
 
@@ -5784,7 +5784,7 @@ journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.status.active = les jours anciens sont traités après les jours récents.
 
-journal.window.sources.photos.bringing.status.active.link = suivre ou mettre en pause l’historique plus ancien dans l’état du journal
+journal.window.sources.photos.bringing.status.active.link = suivre ou mettre en pause l’historique plus ancien sur la page d’état
 
 journal.window.sources.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause sur la page d’état. les photos de l’appareil { $device } prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
 
@@ -5832,7 +5832,7 @@ journal.window.sources.photos.estimate.gloss2.after = .
 
 journal.window.sources.photos.estimate.gloss2.before = les jours anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre en pause ou reprendre leur traitement à tout moment dans
 
-journal.window.sources.photos.estimate.gloss2.link = l’état du journal
+journal.window.sources.photos.estimate.gloss2.link = la page d’état
 
 journal.window.sources.photos.estimate.more.photos = { $quantity ->
         [one] { $count } photo de plus
@@ -5994,7 +5994,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
 
 journal.window.sources.photos.row.choose = choisir ce qui entre dans ton journal
 
-journal.window.sources.photos.row.follow.status = suivre les jours anciens dans l’état du journal
+journal.window.sources.photos.row.follow.status = suivre le traitement des jours plus anciens sur la page d’état
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
         [one] { $count } photo dans ton journal
@@ -6995,7 +6995,7 @@ journal.window.sources.folders.photos.estimate.gloss.one = chaque photo est déc
 
 journal.window.sources.folders.photos.estimate.gloss.two.before = les jours anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre en pause ou reprendre leur traitement à tout moment dans
 
-journal.window.sources.folders.photos.estimate.gloss.two.link = l’état du journal
+journal.window.sources.folders.photos.estimate.gloss.two.link = la page d’état
 
 journal.window.sources.folders.photos.estimate.gloss.two.after = .
 
@@ -7077,9 +7077,9 @@ journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
        *[other] en attente de la reconnexion de ton appareil. { $waiting } photos y attendent encore.
     }
 
-journal.window.sources.folders.photos.bringing.status.link = suivre ou mettre en pause l’historique plus ancien dans l’état du journal
+journal.window.sources.folders.photos.bringing.status.link = suivre ou mettre en pause l’historique plus ancien sur la page d’état
 
-journal.window.sources.folders.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause dans l’état du journal. les photos d’aujourd’hui continuent d’être décrites à leur arrivée ; les photos plus anciennes attendent d’être décrites.
+journal.window.sources.folders.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause sur la page d’état. les photos d’aujourd’hui continuent d’être décrites à leur arrivée ; les photos plus anciennes attendent d’être décrites.
 
 journal.window.sources.folders.photos.bringing.status.paused.link = ouvrir la page d’état
 
@@ -7319,7 +7319,7 @@ journal.window.sources.bluesky.row.syncing.known = { $account } : réception de
 
 journal.window.sources.bluesky.row.syncing.open = { $account } : réception de { $done } éléments pour l’instant.
 
-journal.window.sources.bluesky.row.syncing.link = suivre l’historique plus ancien dans l’état du journal
+journal.window.sources.bluesky.row.syncing.link = suivre l’historique plus ancien sur la page d’état
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 élément · dernière vérification { $when }
 
@@ -7507,7 +7507,7 @@ journal.window.sources.bluesky.prog.col.repost = lecture des republications
 
 journal.window.sources.bluesky.prog.col.like = lecture des mentions j’aime
 
-journal.window.sources.bluesky.prog.separate = la récupération se fait ici ; le traitement de l’historique plus ancien s’exécute séparément et peut être mis en pause dans { $status_start }l’état du journal{ $status_end }. les nouveaux éléments d’aujourd’hui continuent d’arriver pendant que le traitement plus ancien est en pause.
+journal.window.sources.bluesky.prog.separate = la récupération se fait ici ; le traitement de l’historique plus ancien s’exécute séparément et peut être mis en pause sur { $status_start }la page d’état{ $status_end }. les nouveaux éléments d’aujourd’hui continuent d’arriver pendant que le traitement plus ancien est en pause.
 
 journal.window.sources.bluesky.state.empty = connecté et à jour. ce compte a 0 élément correspondant pour l’instant.
 
@@ -8029,7 +8029,7 @@ journal.window.atmosphere.reach.tunnel.unreachable = https://{ $tunnel_host } n�
 journal.window.atmosphere.reach.tunnel.wrong.cert = https://{ $tunnel_host } a répondu avec un certificat qui ne correspond pas à { $tunnel_host }. vérifie ton routage et ton certificat, puis réessaie.
 journal.window.atmosphere.reckey.step.title = protège ton identité Atmosphere
 journal.window.atmosphere.recovery.key.cta.backup.settings = ouvrir la sauvegarde chiffrée
-journal.window.atmosphere.refresh = vérifier à nouveau
+journal.window.atmosphere.refresh = vérifier de nouveau
 journal.window.atmosphere.restore.file = nom du fichier de sauvegarde dans le dossier de ton journal
 journal.window.atmosphere.review.reason = pourquoi ce nom te convient-il ?
 journal.window.atmosphere.review.sent = demande d’examen { $ticket } reçue. ton nom est réservé jusqu’à { $deadline }.
@@ -8104,13 +8104,13 @@ journal.window.network.reach.bar.closed = fermé aux autres appareils de ton ré
 journal.window.network.reach.bar.hosted = joignable de n’importe où · réseau privé
 journal.window.network.reach.bar.local = joignable sur ton propre réseau
 journal.window.network.reach.bar.settings = paramètres de connexion
-journal.window.sources.bluesky.confirm.est.gloss = l’historique plus ancien est traité du plus récent au plus ancien et laisse la priorité au travail d’aujourd’hui dans ton journal. tu peux le mettre en pause dans l’état du système.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = ton journal comptera les segments, les jours et les réflexions en lisant l’historique du compte. l’historique plus ancien laisse la priorité au travail d’aujourd’hui et peut être mis en pause dans l’état du système.
+journal.window.sources.bluesky.confirm.est.gloss = l’historique plus ancien est traité du plus récent au plus ancien et laisse la priorité au travail d’aujourd’hui dans ton journal. tu peux le mettre en pause sur la page d’état.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = ton journal comptera les segments, les jours et les réflexions en lisant l’historique du compte. l’historique plus ancien laisse la priorité au travail d’aujourd’hui et peut être mis en pause sur la page d’état.
 journal.window.sources.bluesky.err.storage = impossible d’enregistrer ceci dans ton journal. vérifie que ton journal dispose d’espace disponible et réessaie.
 journal.window.sources.bluesky.row.action.choose = choisir ce qui entre
 journal.window.sources.bluesky.row.setting.up = connexion active : { $account }. choisis ce qui entre avant que quoi que ce soit soit enregistré.
-journal.window.sources.email.choose.estimate.gloss2 = les e-mails plus anciens sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment dans l’état du système.
-journal.window.sources.folders.photos.estimate.gloss.two = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.email.choose.estimate.gloss2 = les e-mails plus anciens sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment sur la page d’état.
+journal.window.sources.folders.photos.estimate.gloss.two = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment sur la page d’état.
 journal.window.sources.lunchmoney.back = changer les comptes
 journal.window.sources.lunchmoney.backfill.incomplete = il reste de l’historique antérieur à importer. ton journal reprendra là où il s’est arrêté lors de la prochaine vérification, ou tu peux vérifier maintenant.
 journal.window.sources.lunchmoney.developers.link = ouvrir la page développeurs dans Lunch Money
@@ -8123,7 +8123,7 @@ journal.window.sources.lunchmoney.estimate.count = { $quantity ->
    *[other] { $count } transactions
 }
 journal.window.sources.lunchmoney.estimate.gloss = les transactions plus anciennes sont traitées du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans
-journal.window.sources.lunchmoney.estimate.gloss.plain = les transactions plus anciennes sont traitées du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.lunchmoney.estimate.gloss.plain = les transactions plus anciennes sont traitées de la plus récente à la plus ancienne, après l’activité d’aujourd’hui. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment sur la page d’état.
 journal.window.sources.lunchmoney.estimate.span = { $quantity ->
     [one] { $count } transaction ({ $oldest } à { $newest })
     [many] { $count } de transactions ({ $oldest } à { $newest })
@@ -8145,14 +8145,14 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
     [many] importation de { $year } ({ $count } de transactions pour l’instant)...
    *[other] importation de { $year } ({ $count } transactions pour l’instant)...
 }
-journal.window.sources.photos.estimate.gloss2 = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.photos.estimate.gloss2 = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment sur la page d’état.
 journal.window.sources.source.or.date.unit.label.other = autres sources
 
 journal.window.items.filters.toggle = filtrer
 
 journal.window.items.filters.toggle.on = filtre : activé
 
-journal.window.items.reader.imported = importé le { $day }
+journal.window.items.reader.imported = importé { $day }
 
 journal.window.items.screenshot.untitled = capture d’écran
 

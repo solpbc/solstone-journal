@@ -371,9 +371,9 @@ journal.window.body.count.interval = { $quantity ->
 }
 
 journal.window.body.count.reading = { $quantity ->
-    [one] { $count } lettura
-    [many] { $count } di letture
-   *[other] { $count } letture
+    [one] { $count } misurazione
+    [many] { $count } di misurazioni
+   *[other] { $count } misurazioni
 }
 
 journal.window.body.date.clock.afternoon = { $hour }:{ $minute } PM
@@ -547,39 +547,39 @@ journal.window.body.document.tally.logged.recorder.range = { $quantity ->
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
-    [one] { $name }: { $count } lettura, { $start }
-    [many] { $name }: { $count } di letture, { $start }
-   *[other] { $name }: { $count } letture, { $start }
+    [one] { $name }: { $count } misurazione, { $start }
+    [many] { $name }: { $count } di misurazioni, { $start }
+   *[other] { $name }: { $count } misurazioni, { $start }
 }
 
 journal.window.body.document.tally.reading.plain.count = { $quantity ->
-    [one] { $name }: { $count } lettura
-    [many] { $name }: { $count } di letture
-   *[other] { $name }: { $count } letture
+    [one] { $name }: { $count } misurazione
+    [many] { $name }: { $count } di misurazioni
+   *[other] { $name }: { $count } misurazioni
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
-    [one] { $name }: { $count } lettura, { $start } a { $end }
-    [many] { $name }: { $count } di letture, { $start } a { $end }
-   *[other] { $name }: { $count } letture, { $start } a { $end }
+    [one] { $name }: { $count } misurazione, { $start } a { $end }
+    [many] { $name }: { $count } di misurazioni, { $start } a { $end }
+   *[other] { $name }: { $count } misurazioni, { $start } a { $end }
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
-    [one] { $name }: { $count } lettura, { $start } ({ $recorder })
-    [many] { $name }: { $count } di letture, { $start } ({ $recorder })
-   *[other] { $name }: { $count } letture, { $start } ({ $recorder })
+    [one] { $name }: { $count } misurazione, { $start } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, { $start } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.count = { $quantity ->
-    [one] { $name }: { $count } lettura ({ $recorder })
-    [many] { $name }: { $count } di letture ({ $recorder })
-   *[other] { $name }: { $count } letture ({ $recorder })
+    [one] { $name }: { $count } misurazione ({ $recorder })
+    [many] { $name }: { $count } di misurazioni ({ $recorder })
+   *[other] { $name }: { $count } misurazioni ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
-    [one] { $name }: { $count } lettura, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di letture, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } letture, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } misurazione, { $start } a { $end } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, { $start } a { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
@@ -793,9 +793,9 @@ journal.window.body.import.progress.stopped.entries = { $quantity ->
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
-    [one] { $first } a { $last }, { $count } giorno
-    [many] { $first } a { $last }, { $count } di giorni
-   *[other] { $first } a { $last }, { $count } giorni
+    [one] dal { $first } al { $last }, { $count } giorno
+    [many] dal { $first } al { $last }, { $count } di giorni
+   *[other] dal { $first } al { $last }, { $count } giorni
 }
 
 journal.window.body.import.span.counted.months = { $quantity ->
@@ -844,7 +844,7 @@ journal.window.body.section.heading.imports = importazioni
 
 journal.window.body.section.heading.logged = annotati
 
-journal.window.body.section.heading.readings = letture
+journal.window.body.section.heading.readings = misurazioni
 
 journal.window.body.section.heading.sources.held = fonti conservate
 
@@ -1004,9 +1004,9 @@ journal.window.calendar.note.when.all.day = Quando: { $date }, tutto il giorno
 
 journal.window.calendar.note.when.all.days = Quando: { $start_date } a { $end_date }, tutto il giorno
 
-journal.window.calendar.note.when.same.day = Quando: { $date }, { $start_time } a { $end_time }
+journal.window.calendar.note.when.same.day = Quando: { $date }, dalle { $start_time } alle { $end_time }
 
-journal.window.calendar.note.when.same.day.zoned = Quando: { $date }, { $start_time } a { $end_time } ({ $zone })
+journal.window.calendar.note.when.same.day.zoned = Quando: { $date }, dalle { $start_time } alle { $end_time } ({ $zone })
 
 journal.window.calendar.note.when.time = Quando: { $date }, { $time }
 
@@ -1126,7 +1126,7 @@ journal.window.content.activity.field.time = - Ora: { $value }
 
 journal.window.content.activity.hidden = - Nascosta: sì
 
-journal.window.content.activity.omitted = Qui trovi solo una parte di ciò che è stato salvato con questa attività. Nel registro completo dell'attività trovi tutto.
+journal.window.content.activity.omitted = Qui trovi solo una parte di ciò che è stato salvato con questa attività. Nella voce completa dell'attività trovi tutto.
 
 journal.window.content.activity.role.attendee = - Partecipanti: { $names }
 
@@ -1242,7 +1242,7 @@ journal.window.content.desktop.activity.heading = attività sul desktop
 
 journal.window.content.document.absent = Non specificato in questo documento
 
-journal.window.content.document.asset.unnamed = Risorsa senza nome
+journal.window.content.document.asset.unnamed = Bene senza nome
 
 journal.window.content.document.detail.applies = Si applica a: { $value }
 
@@ -1250,7 +1250,7 @@ journal.window.content.document.detail.timing = Tempistica: { $value }
 
 journal.window.content.document.party.unnamed = Parte senza nome
 
-journal.window.content.document.section.assets = Risorse e proprietà
+journal.window.content.document.section.assets = Beni e proprietà
 
 journal.window.content.document.section.conditions = Condizioni ed eventi che le attivano
 
@@ -1525,30 +1525,30 @@ journal.window.home.body.activity.line = { $arrangement ->
         [untimed-distance-logged-part-removed] { $activity }, { $distance }, che hai annotato, una parte è stata rimossa.
         [untimed-distance-recorded-intact] { $activity }, { $distance }, da { $source_names }.
         [untimed-distance-recorded-part-removed] { $activity }, { $distance }, da { $source_names }, una parte è stata rimossa.
-        [start-no-distance-no-source-intact] { $activity }, da { $started_at }.
-        [start-no-distance-no-source-part-removed] { $activity }, da { $started_at }, una parte è stata rimossa.
-        [start-no-distance-logged-intact] { $activity }, da { $started_at }, che hai annotato.
-        [start-no-distance-logged-part-removed] { $activity }, da { $started_at }, che hai annotato, una parte è stata rimossa.
-        [start-no-distance-recorded-intact] { $activity }, da { $started_at }, da { $source_names }.
-        [start-no-distance-recorded-part-removed] { $activity }, da { $started_at }, da { $source_names }, una parte è stata rimossa.
-        [start-distance-no-source-intact] { $activity }, da { $started_at }, { $distance }.
-        [start-distance-no-source-part-removed] { $activity }, da { $started_at }, { $distance }, una parte è stata rimossa.
-        [start-distance-logged-intact] { $activity }, da { $started_at }, { $distance }, che hai annotato.
-        [start-distance-logged-part-removed] { $activity }, da { $started_at }, { $distance }, che hai annotato, una parte è stata rimossa.
-        [start-distance-recorded-intact] { $activity }, da { $started_at }, { $distance }, da { $source_names }.
-        [start-distance-recorded-part-removed] { $activity }, da { $started_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
-        [range-no-distance-no-source-intact] { $activity }, da { $started_at } a { $ended_at }.
-        [range-no-distance-no-source-part-removed] { $activity }, da { $started_at } a { $ended_at }, una parte è stata rimossa.
-        [range-no-distance-logged-intact] { $activity }, da { $started_at } a { $ended_at }, che hai annotato.
-        [range-no-distance-logged-part-removed] { $activity }, da { $started_at } a { $ended_at }, che hai annotato, una parte è stata rimossa.
-        [range-no-distance-recorded-intact] { $activity }, da { $started_at } a { $ended_at }, da { $source_names }.
-        [range-no-distance-recorded-part-removed] { $activity }, da { $started_at } a { $ended_at }, da { $source_names }, una parte è stata rimossa.
-        [range-distance-no-source-intact] { $activity }, da { $started_at } a { $ended_at }, { $distance }.
-        [range-distance-no-source-part-removed] { $activity }, da { $started_at } a { $ended_at }, { $distance }, una parte è stata rimossa.
-        [range-distance-logged-intact] { $activity }, da { $started_at } a { $ended_at }, { $distance }, che hai annotato.
-        [range-distance-logged-part-removed] { $activity }, da { $started_at } a { $ended_at }, { $distance }, che hai annotato, una parte è stata rimossa.
-        [range-distance-recorded-intact] { $activity }, da { $started_at } a { $ended_at }, { $distance }, da { $source_names }.
-        [range-distance-recorded-part-removed] { $activity }, da { $started_at } a { $ended_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
+        [start-no-distance-no-source-intact] { $activity }, dalle { $started_at }.
+        [start-no-distance-no-source-part-removed] { $activity }, dalle { $started_at }, una parte è stata rimossa.
+        [start-no-distance-logged-intact] { $activity }, dalle { $started_at }, che hai annotato.
+        [start-no-distance-logged-part-removed] { $activity }, dalle { $started_at }, che hai annotato, una parte è stata rimossa.
+        [start-no-distance-recorded-intact] { $activity }, dalle { $started_at }, da { $source_names }.
+        [start-no-distance-recorded-part-removed] { $activity }, dalle { $started_at }, da { $source_names }, una parte è stata rimossa.
+        [start-distance-no-source-intact] { $activity }, dalle { $started_at }, { $distance }.
+        [start-distance-no-source-part-removed] { $activity }, dalle { $started_at }, { $distance }, una parte è stata rimossa.
+        [start-distance-logged-intact] { $activity }, dalle { $started_at }, { $distance }, che hai annotato.
+        [start-distance-logged-part-removed] { $activity }, dalle { $started_at }, { $distance }, che hai annotato, una parte è stata rimossa.
+        [start-distance-recorded-intact] { $activity }, dalle { $started_at }, { $distance }, da { $source_names }.
+        [start-distance-recorded-part-removed] { $activity }, dalle { $started_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
+        [range-no-distance-no-source-intact] { $activity }, dalle { $started_at } alle { $ended_at }.
+        [range-no-distance-no-source-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, una parte è stata rimossa.
+        [range-no-distance-logged-intact] { $activity }, dalle { $started_at } alle { $ended_at }, che hai annotato.
+        [range-no-distance-logged-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, che hai annotato, una parte è stata rimossa.
+        [range-no-distance-recorded-intact] { $activity }, dalle { $started_at } alle { $ended_at }, da { $source_names }.
+        [range-no-distance-recorded-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, da { $source_names }, una parte è stata rimossa.
+        [range-distance-no-source-intact] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }.
+        [range-distance-no-source-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, una parte è stata rimossa.
+        [range-distance-logged-intact] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, che hai annotato.
+        [range-distance-logged-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, che hai annotato, una parte è stata rimossa.
+        [range-distance-recorded-intact] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, da { $source_names }.
+        [range-distance-recorded-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
     }
 
 journal.window.home.body.sources.and = { $start }{ $slot1 }e{ $slot2 }{ $last }
@@ -1801,7 +1801,7 @@ journal.window.home.narrative.coverage.clock = è l'ora in cui il tuo diario li 
 
 journal.window.home.narrative.coverage.overlap = gli elementi possono sovrapporsi; questo non è un riepilogo dell'intera giornata.
 
-journal.window.home.narrative.coverage.started = include gli elementi elaborati a partire da { $start_time }.
+journal.window.home.narrative.coverage.started = include gli elementi elaborati a partire dal { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = ultimo aggiornamento: { $updated_at }
 
@@ -2725,7 +2725,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } connessi
 }
 
-journal.window.more.coverage.since = da{ $slot1 }{ $date }
+journal.window.more.coverage.since = dal{ $slot1 }{ $date }
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } conservata
@@ -3553,7 +3553,7 @@ journal.window.shared.status.pane.automatic.updates = si aggiorna automaticament
 
 journal.window.shared.status.pane.capture.device.attention = { $device } richiede attenzione
 
-journal.window.shared.status.pane.capture.last.reached.day = ciò che aggiunge non è arrivato nel tuo diario da { $since_day }.
+journal.window.shared.status.pane.capture.last.reached.day = ciò che aggiunge non è arrivato nel tuo diario dal { $since_day }.
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
     [one] e { $count } altro richiede attenzione
@@ -3948,18 +3948,18 @@ journal.window.view.backup.label = backup
 journal.window.view.backup.source = il tuo spazio di archiviazione, o quello che { $slot1 } gestisce
 
 journal.window.view.body.date.count = { $quantity ->
-    [one] 1 lettura
-    [many] { $count } di letture
-   *[other] { $count } letture
+    [one] 1 misurazione
+    [many] { $count } di misurazioni
+   *[other] { $count } misurazioni
 }
 
-journal.window.view.body.date.none = nessuna lettura
+journal.window.view.body.date.none = nessuna misurazione
 
-journal.window.view.body.date.one = lettura
+journal.window.view.body.date.one = misurazione
 
-journal.window.view.body.date.other = letture
+journal.window.view.body.date.other = misurazioni
 
-journal.window.view.body.description = sonno, allenamenti e letture cardiache
+journal.window.view.body.description = sonno, allenamenti e misurazioni cardiache
 
 journal.window.view.body.label = corpo
 
@@ -3996,16 +3996,16 @@ journal.window.view.import.label = importazione
 journal.window.view.import.source = file che importi
 
 journal.window.view.map.date.count = { $quantity ->
-    [one] 1 registro
-    [many] { $count } di registri
-   *[other] { $count } registri
+    [one] 1 voce
+    [many] { $count } di voci
+   *[other] { $count } voci
 }
 
 journal.window.view.map.date.none = nessuna posizione
 
-journal.window.view.map.date.one = registro
+journal.window.view.map.date.one = voce
 
-journal.window.view.map.date.other = registri
+journal.window.view.map.date.other = voci
 
 journal.window.view.map.description = dove ti trovavi giorno per giorno e i luoghi a cui dai un nome
 
@@ -4179,9 +4179,9 @@ journal.window.year.source.or.date.unit.label.no.activities = nessuna attività
 
 journal.window.year.source.or.date.unit.label.no.location = nessuna posizione
 
-journal.window.year.source.or.date.unit.label.record = registro
+journal.window.year.source.or.date.unit.label.record = voce
 
-journal.window.year.source.or.date.unit.label.records = registri
+journal.window.year.source.or.date.unit.label.records = voci
 
 journal.window.year.thread.cell.week.days = { $days_quantity ->
     [one] { $thread_name }, settimana del { $week_start }: { $days_count } giorno
@@ -5357,7 +5357,7 @@ journal.window.items.error.more = non è stato possibile caricare altri elementi
 journal.window.search.glow.modality.tapped = toccato
 journal.window.shared.app.label.disable = disattiva
 journal.window.shared.import.item.source.apple.journal = Apple Journal
-journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.apple.notes = Note di Apple
 journal.window.shared.import.item.source.day.one = Day One
 journal.window.shared.import.item.source.daylio = Daylio
 journal.window.shared.import.item.source.google.keep = Google Keep
@@ -5428,9 +5428,9 @@ journal.window.home.narrative.coverage.day = { $activity_quantity ->
     }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
-    [one] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
-    [many] scritto a partire da { $count } di attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
-   *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [one] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
+    [many] scritto a partire da { $count } di attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
+   *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
     }
 
 journal.window.home.originals.group.delete.heading = eliminare gli originali da { $group_name }?
@@ -5569,7 +5569,7 @@ journal.window.items.filters.toggle = filtra
 
 journal.window.items.filters.toggle.on = filtro: attivo
 
-journal.window.items.reader.imported = importato il { $day }
+journal.window.items.reader.imported = importato { $day }
 
 journal.window.items.screenshot.untitled = screenshot
 

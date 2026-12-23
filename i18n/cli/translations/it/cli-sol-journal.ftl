@@ -820,7 +820,7 @@ journal.cli.journal.facet.merge.preview.notes = { $count ->
    *[other] { $count } note riceverebbero un nuovo numero, dopo le note già lì.
 }
 
-journal.cli.journal.facet.merge.preview.records = Registri che verrebbero scartati perché si tiene un registro diverso con lo stesso id (si tiene il primo registro di ogni id, leggendo prima '{ $destination }'):
+journal.cli.journal.facet.merge.preview.records = Voci che verrebbero scartate perché si tiene una voce diversa con lo stesso id (si tiene la prima voce di ogni id, leggendo prima '{ $destination }'):
 
 journal.cli.journal.facet.merge.preview.settings = Le impostazioni di '{ $source }' in { $declaration } non verrebbero trasferite.
 
@@ -920,7 +920,7 @@ journal.cli.journal.facet.transaction.exists = il percorso della transazione esi
 
 journal.cli.journal.facet.transaction.rollback = transazione non riuscita. le modifiche sono state annullate: { $primary }
 
-journal.cli.journal.facet.transaction.rollback.failed = la transazione non è riuscita ({ $primary }); anche il ripristino non è riuscito ({ $rollback_error })
+journal.cli.journal.facet.transaction.rollback.failed = la transazione non è riuscita ({ $primary }); non è riuscito nemmeno il ripristino ({ $rollback_error })
 
 journal.cli.journal.facet.trash.absent = non è più nel cestino
 
@@ -944,7 +944,7 @@ journal.cli.journal.help.desc.open = apri il tuo diario nel browser (ad esempio:
 
 journal.cli.journal.help.desc.setup = configura il tuo diario su questo computer
 
-journal.cli.journal.help.desc.status = mostra se il tuo diario esiste e quanti giorni tiene
+journal.cli.journal.help.desc.status = mostra se il tuo diario esiste e quanti giorni contiene
 
 journal.cli.journal.help.desc.up = avvia il tuo diario e attendi che sia pronto
 
@@ -1284,7 +1284,7 @@ journal.cli.journal.indexer.help.status = Uso: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = non si può stabilire se questa attività è nascosta: { $rel } non si può leggere: { $error }
 
-journal.cli.journal.indexer.hidden.damaged = non si può stabilire se questa attività è nascosta: { $path } ha una riga che non è un registro
+journal.cli.journal.indexer.hidden.damaged = non si può stabilire se questa attività è nascosta: { $path } ha una riga che non è una voce
 
 journal.cli.journal.indexer.hidden.days = non si può stabilire quali giorni dei dati del corpo sono nascosti: { $path } non si può leggere
 
@@ -2478,17 +2478,17 @@ journal.cli.sol.help.apps = App ({ $invocation }):
 
 journal.cli.sol.help.authority = Fonte: { $path }
 
-journal.cli.sol.help.command.activities.create = Crea un nuovo registro sintetico di attività da flag di { $argv } o da { $json } su { $stdin }.
+journal.cli.sol.help.command.activities.create = Crea una nuova voce sintetica di attività da flag di { $argv } o da { $json } su { $stdin }.
 
-journal.cli.sol.help.command.activities.get = Recupera un registro di attività per ID.
+journal.cli.sol.help.command.activities.get = Recupera una voce di attività per ID.
 
 journal.cli.sol.help.command.activities.list = Elenca le attività di un giorno o di un intervallo con gli estremi inclusi.
 
-journal.cli.sol.help.command.activities.mute = Nascondi un registro di attività senza eliminarlo.
+journal.cli.sol.help.command.activities.mute = Nascondi una voce di attività senza eliminarla.
 
-journal.cli.sol.help.command.activities.unmute = Ripristina un registro di attività nascosto in precedenza.
+journal.cli.sol.help.command.activities.unmute = Ripristina una voce di attività nascosta in precedenza.
 
-journal.cli.sol.help.command.activities.update = Applica un flag { $argv } o una patch { $json } da { $stdin } a un registro di attività.
+journal.cli.sol.help.command.activities.update = Applica un flag { $argv } o una patch { $json } da { $stdin } a una voce di attività.
 
 journal.cli.sol.help.command.awareness.imports = Leggi o aggiorna lo stato di tracciamento delle importazioni.
 
@@ -2692,7 +2692,7 @@ journal.cli.sol.help.command.speakers.dismiss.cluster = Nascondi dagli elenchi u
 
 journal.cli.sol.help.command.speakers.dismissals = Elenca le esclusioni consolidate dei cluster di parlanti.
 
-journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di un parlante sconosciuto
+journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di un parlante sconosciuto.
 
 journal.cli.sol.help.command.speakers.identify.operation = Mostra un'operazione di identificazione del parlante oscurata.
 

@@ -3248,7 +3248,7 @@ journal.cli.importer.body.apple.reads.logged = entradas registradas como comida 
 
 journal.cli.importer.body.apple.preview.intro = esto parece una exportación de Apple Health. al guardarla se lee lo siguiente: { $head } y { $tail }.
 
-journal.cli.importer.body.apple.preview.span = abarca del { $first } al { $last }: { $workouts }, { $nights } (juntando las fases del sueño), { $mindful }, { $readings }, { $daily } y { $logged }.
+journal.cli.importer.body.apple.preview.span = abarca del { $first } al { $last }: { $workouts }, { $nights } (juntando las etapas del sueño), { $mindful }, { $readings }, { $daily } y { $logged }.
 
 journal.cli.importer.body.apple.preview.moves =
     { $quantity ->
@@ -3841,7 +3841,7 @@ journal.cli.importer.mem.collections = colecciones: { $value }
 
 journal.cli.importer.mem.texts = archivos de texto que ninguna nota enlaza y que quedaron fuera: { $value }
 
-journal.cli.importer.list.desc.apple.journal = entradas de una exportación de Apple Journal
+journal.cli.importer.list.desc.apple.journal = entradas de una exportación de la app Diario de Apple
 
 journal.cli.importer.list.desc.day.one = entradas y archivos adjuntos de una exportación { $slot2 } de { $slot1 }
 

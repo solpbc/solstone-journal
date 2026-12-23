@@ -621,7 +621,7 @@ journal.window.agents.permission.facet.many = { $categories }{ $slot1 }en{ $slot
 
 journal.window.agents.permission.facet.one = { $categories }{ $slot1 }en{ $slot2 }{ $count }{ $slot3 }faceta elegida
 
-journal.window.agents.permission.kind.body.description = lecturas, sueño, entrenamientos, sesiones de atención plena y lo que registraste, como comida o síntomas, importados desde apps y dispositivos como Apple Health, Oura o Strava, con sus valores y las notas que escribiste en ellos.
+journal.window.agents.permission.kind.body.description = mediciones, sueño, entrenamientos, sesiones de atención plena y lo que registraste, como comida o síntomas, importados desde apps y dispositivos como Apple Health, Oura o Strava, con sus valores y las notas que escribiste en ellos.
 
 journal.window.agents.permission.kind.body.label = cuerpo
 
@@ -1261,7 +1261,7 @@ journal.window.agents.window.state.text.unknown.ending = final desconocido
 
 journal.window.agents.window.state.text.your.server = tu servidor
 
-journal.window.stats.backlog.action.contrast = "procesar ahora" termina el trabajo pendiente. "rehacer los resúmenes" vuelve a escribir los resúmenes del día.
+journal.window.stats.backlog.action.contrast = "procesar ahora" termina el trabajo pendiente. "rehacer los textos" vuelve a escribir los resúmenes del día.
 
 journal.window.stats.backlog.older.audio.count = { $quantity ->
     [one] { $count } segmento de audio anterior a los últimos 30 días todavía está en espera de transcripción.
@@ -3269,7 +3269,7 @@ journal.window.oauth.cancel.reconnect = ¿cambiaste de opinión? cierra esta pes
 
 journal.window.oauth.closed.heading = crea primero un código de vinculación.
 
-journal.window.oauth.closed.instructions = tu diario solo permite conectar un agente mientras hay un código de vinculación de un solo uso abierto.
+journal.window.oauth.closed.instructions = tu diario solo permite conectar un agente mientras esté activo un código de vinculación de un solo uso.
 
 journal.window.oauth.code.explanation = poder leer el código en tu diario demuestra que eres tú. sin contraseña, sin iniciar sesión.
 
@@ -3299,7 +3299,7 @@ journal.window.oauth.error.form.size = la solicitud de autorización excede su l
 
 journal.window.oauth.error.locked = se ingresaron demasiados códigos incorrectos. crea un código nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
-journal.window.oauth.error.no.code = no hay un código de vinculación abierto. crea uno en la vista de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.error.no.code = no hay un código de vinculación activo. crea uno en la vista de agentes y luego conecta de nuevo desde tu agente.
 
 journal.window.oauth.error.start = no se pudo iniciar la solicitud de autorización
 

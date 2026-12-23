@@ -268,7 +268,7 @@ journal.window.backup.copy.destination.field.labels.b2.application.key = chiave 
 
 journal.window.backup.copy.destination.field.labels.b2.key.id = id della chiave
 
-journal.window.backup.copy.destination.field.labels.backend = backend
+journal.window.backup.copy.destination.field.labels.backend = tipo di archiviazione
 
 journal.window.backup.copy.destination.field.labels.repository = repository
 
@@ -662,7 +662,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = non c
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = non è stato trovato nessun repository di backup a quella destinazione.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = il repository deve iniziare con { $slot1 } o { $slot2 }, come il backend che hai scelto (per esempio { $slot3 } o { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = il repository deve iniziare con { $slot1 } o { $slot2 }, in base al tipo di archiviazione che hai scelto (per esempio { $slot3 } o { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = l'approvazione ha impiegato troppo tempo. riprova.
 
@@ -835,9 +835,9 @@ journal.window.backup.response.backup.refusal.detail.nothing.was.saved = non è 
 
 journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = il backup sul tuo spazio di archiviazione non è attivo
 
-journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = il repository deve iniziare con il nome del backend
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = il repository deve iniziare con il nome del tipo di archiviazione
 
-journal.window.backup.response.backup.refusal.detail.unsupported.backend = backend non supportato
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = tipo di archiviazione non supportato
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = usa il flusso di preparazione del ripristino ospitato
 
@@ -1178,7 +1178,7 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = il motivo non è stato registrato.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = il repository nelle impostazioni del backup non inizia con { $slot1 } o { $slot2 } per il suo backend, quindi il backup è fermo. cambia la destinazione in un repository che inizia con { $slot3 } o { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = il repository nelle impostazioni del backup non inizia con { $slot1 } o { $slot2 } come richiesto dal tipo di archiviazione scelto, quindi il backup è fermo. cambia la destinazione in un repository che inizia con { $slot3 } o { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = sono risultati registrati. non confermano che cosa c'è nella tua destinazione attuale, né se è stata verificata.
 
@@ -2398,7 +2398,7 @@ journal.window.import.preview.archive.source.files = { $quantity ->
    *[other] { $count } file di origine
 }
 
-journal.window.import.preview.date.range = { $first_date } a { $last_date }
+journal.window.import.preview.date.range = dal { $first_date } al { $last_date }
 
 journal.window.import.preview.skipped = { $quantity ->
     [one] { $count } saltato
@@ -2472,9 +2472,9 @@ journal.window.import.progress.count.entries = { $quantity ->
    *[other] { $count } elementi
 }
 
-journal.window.import.progress.date.end = a { $last_date }
+journal.window.import.progress.date.end = al { $last_date }
 
-journal.window.import.progress.date.start = da { $first_date }
+journal.window.import.progress.date.start = dal { $first_date }
 
 journal.window.import.progress.items.ratio = { $total_quantity ->
     [one] { $processed }/{ $total } elemento
@@ -2525,11 +2525,11 @@ journal.window.import.progress.time.seconds = { $seconds } s
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } in totale)
 
-journal.window.import.removal.date.imported = importato il { $day }
+journal.window.import.removal.date.imported = importato { $day }
 
-journal.window.import.removal.items.body.day = dati del corpo del { $day }
+journal.window.import.removal.items.body.day = dati del corpo di { $day }
 
-journal.window.import.removal.items.body.span = dati del corpo dal { $first_day } al { $last_day }
+journal.window.import.removal.items.body.span = dati del corpo da { $first_day } a { $last_day }
 
 journal.window.import.removal.items.originals = { $quantity ->
     [one] il file originale che ha conservato
@@ -2538,27 +2538,27 @@ journal.window.import.removal.items.originals = { $quantity ->
 }
 
 journal.window.import.removal.items.segment.day = { $quantity ->
-    [one] { $segment_count } segmento del { $day }
-    [many] { $segment_count } di segmenti del { $day }
-   *[other] { $segment_count } segmenti del { $day }
+    [one] { $segment_count } segmento di { $day }
+    [many] { $segment_count } di segmenti di { $day }
+   *[other] { $segment_count } segmenti di { $day }
 }
 
 journal.window.import.removal.items.segment.span = { $quantity ->
-    [one] { $segment_count } segmento dal { $first_day } al { $last_day }
-    [many] { $segment_count } di segmenti dal { $first_day } al { $last_day }
-   *[other] { $segment_count } segmenti dal { $first_day } al { $last_day }
+    [one] { $segment_count } segmento da { $first_day } a { $last_day }
+    [many] { $segment_count } di segmenti da { $first_day } a { $last_day }
+   *[other] { $segment_count } segmenti da { $first_day } a { $last_day }
 }
 
 journal.window.import.removal.items.workout.day = { $quantity ->
-    [one] { $workout_count } allenamento del { $day }
-    [many] { $workout_count } di allenamenti del { $day }
-   *[other] { $workout_count } allenamenti del { $day }
+    [one] { $workout_count } allenamento di { $day }
+    [many] { $workout_count } di allenamenti di { $day }
+   *[other] { $workout_count } allenamenti di { $day }
 }
 
 journal.window.import.removal.items.workout.span = { $quantity ->
-    [one] { $workout_count } allenamento dal { $first_day } al { $last_day }
-    [many] { $workout_count } di allenamenti dal { $first_day } al { $last_day }
-   *[other] { $workout_count } allenamenti dal { $first_day } al { $last_day }
+    [one] { $workout_count } allenamento da { $first_day } a { $last_day }
+    [many] { $workout_count } di allenamenti da { $first_day } a { $last_day }
+   *[other] { $workout_count } allenamenti da { $first_day } a { $last_day }
 }
 
 journal.window.import.removal.receipt.erase.date.many = si cancellano il { $scheduled_erase_day }, a meno che non le recuperi.
@@ -3488,9 +3488,9 @@ journal.window.stored.body.summary.facets.with.earlier = { $named } e un'archivi
 journal.window.stored.body.summary.heading = # importazione { $source }
 
 journal.window.stored.body.summary.held.back.reading = { $quantity ->
-    [one] 1 rilevazione non è stata aggiunta, perché non è stato possibile leggere la parte del diario a cui appartiene.
-    [many] { $count } di rilevazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
-   *[other] { $count } rilevazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
+    [one] 1 misurazione non è stata aggiunta, perché non è stato possibile leggere la parte del diario a cui appartiene.
+    [many] { $count } di misurazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
+   *[other] { $count } misurazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
 }
 
 journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: cambiato in Oura da allora, e il diario non ha finito di spostarlo al suo nuovo orario; un'importazione che richiede di nuovo questo giorno lo finisce
@@ -3608,9 +3608,9 @@ journal.window.stored.body.summary.oura.read.entries = { $quantity ->
 }
 
 journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
-    [one] - { $endpoint }: letta: 1 rilevazione per { $days }
-    [many] - { $endpoint }: lette: { $count } di rilevazioni per { $days }
-   *[other] - { $endpoint }: lette: { $count } rilevazioni per { $days }
+    [one] - { $endpoint }: letta: 1 misurazione per { $days }
+    [many] - { $endpoint }: lette: { $count } di misurazioni per { $days }
+   *[other] - { $endpoint }: lette: { $count } misurazioni per { $days }
 }
 
 journal.window.stored.body.summary.oura.refusal.documented = serve il permesso "{ $scope }"; per importare questi dati, connetti di nuovo Oura e consentilo
@@ -4583,7 +4583,7 @@ journal.window.import.bulk.keep.zip = conserva una copia dell'intero file { $slo
 
 journal.window.import.bulk.paused = l'elaborazione dei giorni meno recenti è in pausa. quei giorni attenderanno finché non la riprendi.
 
-journal.window.import.bulk.thoughts.zero = 0 pensieri
+journal.window.import.bulk.thoughts.zero = 0 ragionamenti
 
 journal.window.import.catalog.empty = nessun importatore corrisponde a "{ $query }".
 
@@ -4789,7 +4789,7 @@ journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 
 
 journal.window.import.guide.apple.journal.line7 = prima di importare
 
-journal.window.import.guide.apple.journal.line9 = questa importazione legge i tuoi elementi, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+journal.window.import.guide.apple.journal.line9 = questa importazione legge le tue voci, gli spunti, gli umori, i luoghi, le schede di allenamento, le foto e le registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
 
 journal.window.import.guide.day.one.copy = conservando l'originale salvi l'intero file { $slot1 }, incluse le voci fuori dalle date scelte.
 

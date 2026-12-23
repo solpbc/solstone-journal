@@ -485,31 +485,31 @@ journal.window.entities.faces.unconfirmed.alt = un rostro de una reunión que po
 journal.window.entities.facet.detach.confirm = ¿separar { $entity_name } de { $facet_name }? sigue en tu diario y puedes volver a asociarla cuando quieras.
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    [one] ¿quitar { $total } entidad de { $facet_name }? se queda en tu diario y puedes volver a asociarla cuando quieras.
-    [many] ¿quitar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
-   *[other] ¿quitar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
+    [one] ¿separar { $total } entidad de { $facet_name }? se queda en tu diario y puedes volver a asociarla cuando quieras.
+    [many] ¿separar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
+   *[other] ¿separar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
 }
 
 journal.window.entities.facet.detach.done = se separó de { $facet_name }. { $entity_name } sigue en tu diario.
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    [one] se quitó { $total } entidad de { $facet_name }. sigue en tu diario.
-    [many] se quitaron { $total } entidades de { $facet_name }. siguen en tu diario.
-   *[other] se quitaron { $total } entidades de { $facet_name }. siguen en tu diario.
+    [one] se separó { $total } entidad de { $facet_name }. sigue en tu diario.
+    [many] se separaron { $total } entidades de { $facet_name }. siguen en tu diario.
+   *[other] se separaron { $total } entidades de { $facet_name }. siguen en tu diario.
 }
 
-journal.window.entities.facet.detach.set.none = no se pudo quitar nada de { $facet_name }.
+journal.window.entities.facet.detach.set.none = no se pudo separar nada de { $facet_name }.
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    [one] se quitaron { $done } de { $total } entidad de { $facet_name }.
-    [many] se quitaron { $done } de { $total } entidades de { $facet_name }.
-   *[other] se quitaron { $done } de { $total } entidades de { $facet_name }.
+    [one] entidades separadas de { $facet_name }: { $done } de { $total }.
+    [many] entidades separadas de { $facet_name }: { $done } de { $total }.
+   *[other] entidades separadas de { $facet_name }: { $done } de { $total }.
 }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-    [one] no se pudo quitar { $remaining } y sigue seleccionada para que puedas volver a intentarlo.
-    [many] no se pudieron quitar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
-   *[other] no se pudieron quitar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
+    [one] no se pudo separar { $remaining } y sigue seleccionada para que puedas volver a intentarlo.
+    [many] no se pudieron separar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
+   *[other] no se pudieron separar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
 }
 
 journal.window.entities.facet.empty.heading = todavía no hay nada en { $facet_name }.

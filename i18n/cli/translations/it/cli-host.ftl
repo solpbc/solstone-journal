@@ -1929,9 +1929,9 @@ journal.cli.host.mcp.activity.created = { $space_4 }creato: { $created }
 journal.cli.host.mcp.activity.help = uso: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Mostra che cosa hanno chiesto le connessioni e come è finita ogni richiesta.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }solo una connessione con token bearer, per la sua etichetta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }solo una connessione { $term }, per il suo id client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, quale concessione, quando un id client ne ha diverse{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }solo le richieste a questo strumento{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }solo le richieste finite in questo modo{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }da questo giorno{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }fino a questo giorno incluso{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }al massimo N richieste, da 1 a 1000 (predefinito: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }stampa { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
-    [one] Nessuna corrispondenza nel registro esaminato (totale: { $examined }); potrebbero esserci registri precedenti.
-    [many] Nessuna corrispondenza tra i { $examined } di registri esaminati; potrebbero esserci registri precedenti.
-   *[other] Nessuna corrispondenza nei { $examined } registri esaminati; potrebbero esserci registri precedenti.
+    [one] Nessuna corrispondenza nella voce esaminata (totale: { $examined }); potrebbero esserci voci precedenti.
+    [many] Nessuna corrispondenza tra { $examined } di voci esaminate; potrebbero esserci voci precedenti.
+   *[other] Nessuna corrispondenza nelle { $examined } voci esaminate; potrebbero esserci voci precedenti.
 }
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = Nessuna attività { $literal_mcp } registrata corrisponde.
@@ -1942,7 +1942,7 @@ journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = Alz
 
 journal.cli.host.mcp.activity.reason = { $space_4 }motivo:{ $space_2 }{ $reason }
 
-journal.cli.host.mcp.activity.record = { $space_4 }registro:{ $space_2 }{ $day }/{ $segment }
+journal.cli.host.mcp.activity.record = { $space_4 }voce:{ $space_2 }{ $day }/{ $segment }
 
 journal.cli.host.mcp.activity.request = { $space_4 }richiesta: { $rendered }
 
@@ -1971,21 +1971,21 @@ journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
 journal.cli.host.mcp.activity.schema.connection = (schema 1: nessuna connessione registrata)
 
 journal.cli.host.mcp.activity.shown.complete = { $shown_quantity ->
-    [one] { $shown } registro mostrato su { $examined } esaminati. { $counts }
-    [many] { $shown } di registri mostrati su { $examined } esaminati. { $counts }
-   *[other] { $shown } registri mostrati su { $examined } esaminati. { $counts }
+    [one] { $shown } voce mostrata (voci esaminate: { $examined }). { $counts }
+    [many] { $shown } di voci mostrate su { $examined } esaminate. { $counts }
+   *[other] { $shown } voci mostrate su { $examined } esaminate. { $counts }
 }
 
 journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
-    [one] { $shown } registro mostrato su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
-    [many] { $shown } di registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
-   *[other] { $shown } registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
+    [one] { $shown } voce mostrata (voci esaminate: { $examined }). potrebbero esserci voci precedenti. { $counts }
+    [many] { $shown } di voci mostrate su { $examined } esaminate (potrebbero esserci voci precedenti). { $counts }
+   *[other] { $shown } voci mostrate su { $examined } esaminate (potrebbero esserci voci precedenti). { $counts }
 }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
-    [one] non è stato possibile analizzare { $count } registro nell'intervallo e non è contato sopra.
-    [many] non è stato possibile analizzare { $count } di registri nell'intervallo e non sono contati sopra.
-   *[other] non è stato possibile analizzare { $count } registri nell'intervallo e non sono contati sopra.
+    [one] non è stato possibile analizzare { $count } voce nell'intervallo e quindi non è inclusa nel conteggio precedente.
+    [many] non è stato possibile analizzare { $count } di voci nell'intervallo e quindi non sono incluse nel conteggio precedente.
+   *[other] non è stato possibile analizzare { $count } voci nell'intervallo e quindi non sono incluse nel conteggio precedente.
 }
 
 journal.cli.host.mcp.connect.clients.footer = quando richiesto, inserisci il codice di abbinamento e scegli i permessi nel browser.
@@ -2742,15 +2742,15 @@ journal.cli.host.supervisor.binding.owner.storage = archiviazione del titolare: 
 
 journal.cli.host.supervisor.binding.root.token = token della directory principale: { $error }
 
-journal.cli.host.supervisor.binding.saved.binding = vincolo salvato: { $error }
+journal.cli.host.supervisor.binding.saved.binding = associazione salvata: { $error }
 
-journal.cli.host.supervisor.binding.unreadable = non è stato possibile caricare il vincolo di installazione salvato
+journal.cli.host.supervisor.binding.unreadable = non è stato possibile caricare l'associazione di installazione salvata
 
 journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Segui lo stato del sistema del diario{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }porta di { $term } (0 = selezione automatica della porta disponibile){ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Disattiva l'elaborazione giornaliera di mezzanotte{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Non avviare il server { $term_17 } (eseguilo manualmente per{ $line_break }{ $spaces_21 }il debug){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Non avviare il relay della rete privata{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Non avviare l'applicazione web di { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Non inizializzare né eseguire il pianificatore{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa questo percorso come radice del diario invece della risoluzione{ $line_break }{ $spaces_21 }normale del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta di connessione per dispositivi abbinati (predefinito: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Attiva il registro di debug{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = Reinstallare o disinstallare rimuove questa cartella del programma. Scegli una posizione del diario al di fuori di essa. Se il tuo diario è già lì, esci dall'app del diario. Se la configurazione iniziale è completata, esegui `{ $stop }`, poi `{ $uninstall }` e attendi che il comando si concluda correttamente. Sposta l'intera cartella del diario fuori dalla cartella del programma prima di reinstallare o disinstallare, poi seleziona la nuova posizione con `{ $setup }`, sostituendo { $path } con la nuova posizione.
 
-journal.cli.host.supervisor.journal.token.mismatch = non è stato possibile verificare questa installazione.{ $line_break }esegui `{ $setup }` per controllarla. se la configurazione iniziale si conclude correttamente, riprova.{ $line_break }dettagli: il vincolo di installazione salvato è per un diario diverso
+journal.cli.host.supervisor.journal.token.mismatch = non è stato possibile verificare questa installazione.{ $line_break }esegui `{ $setup }` per controllarla. se la configurazione iniziale si conclude correttamente, riprova.{ $line_break }dettagli: l'associazione di installazione salvata è per un diario diverso
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } è il comando di avvio del server (prende una porta). Per il ciclo di vita, usa: { $service_verb }. Intendevi: { $requested }?
 
@@ -2928,7 +2928,7 @@ journal.cli.host.windows.service.could.not.consume.update.intent = non è stato 
 
 journal.cli.host.windows.service.could.not.inspect.current.executable = non è stato possibile ispezionare l'eseguibile attuale: { $error }
 
-journal.cli.host.windows.service.could.not.load.installation.binding = non è stato possibile caricare il vincolo di installazione: { $error }
+journal.cli.host.windows.service.could.not.load.installation.binding = non è stato possibile caricare l'associazione di installazione: { $error }
 
 journal.cli.host.windows.service.could.not.locate.owner.base = non è stato possibile trovare la directory di base dell'utente: { $error }
 
@@ -2984,13 +2984,13 @@ journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = l'Uti
 
 journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; la chiamata RPC dell'Utilità di pianificazione potrebbe aver cambiato lo stato. Ripeti il controllo
 
-journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = il diario selezionato è diverso dal vincolo di installazione salvato
+journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = il diario selezionato non corrisponde a quello indicato nell'associazione di installazione salvata
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = il servizio è uscito in modo anomalo; la pulizia resta non verificata
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = l'ammissione del forwarder del servizio non è valida
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = i dati di protezione dell'installazione del servizio non corrispondono al vincolo salvato
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = i dati di protezione dell'installazione del servizio non corrispondono all'associazione salvata
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = nella segnalazione di disponibilità del servizio manca l'identità nativa esatta del processo
 
@@ -3014,7 +3014,7 @@ journal.cli.host.windows.service.service.task.changed.while.recording.its.state 
 
 journal.cli.host.windows.service.service.task.deletion.was.not.observed = l'eliminazione dell'attività pianificata di servizio non è stata osservata
 
-journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = l'attività pianificata di servizio è diversa dal vincolo di installazione attuale
+journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = l'attività pianificata del servizio non corrisponde all'associazione di installazione attuale
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = l'istanza dell'attività pianificata di servizio è cambiata durante l'arresto
 
@@ -3097,9 +3097,9 @@ journal.cli.host.windows.service.windows.run.key.was.not.opened = la chiave Run 
 
 journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = l'azione del servizio windows contiene testo non-Unicode
 
-journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = l'azione del servizio windows è diversa dal vincolo salvato completo
+journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = l'azione del servizio windows non corrisponde all'associazione salvata completa
 
-journal.cli.host.windows.service.windows.service.binding.unavailable = vincolo del servizio windows non disponibile
+journal.cli.host.windows.service.windows.service.binding.unavailable = associazione del servizio windows non disponibile
 
 journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = il comando per riprendere il servizio all'accesso a { $literal_windows } supera il limite della chiave Run o contiene un percorso non valido
 
@@ -3271,19 +3271,19 @@ journal.cli.install.fit.platform.embedded.blocked = l'app del diario non fornisc
 
 journal.cli.install.fit.platform.embedded.ok = l'ambiente di esecuzione locale è incluso nell'app del diario
 
-journal.cli.install.fit.platform.llama.blocked = Nessun artefatto llama-server con pin per la piattaforma { $key }
+journal.cli.install.fit.platform.llama.blocked = Nessun artefatto llama-server della versione prefissata per la piattaforma { $key }
 
-journal.cli.install.fit.platform.llama.ok = l'artefatto llama-server con pin è disponibile per { $key }
+journal.cli.install.fit.platform.llama.ok = l'artefatto llama-server della versione prefissata è disponibile per { $key }
 
 journal.cli.install.fit.platform.mlx.blocked = MLX richiede macos su Apple silicon; ottenuto { $os }/{ $arch }
 
 journal.cli.install.fit.platform.mlx.ok = L'ambiente di esecuzione MLX è incluso con il diario
 
-journal.cli.install.fit.platform.parakeet.ok = il modello del parlato parakeet.cpp con pin è disponibile per { $key }
+journal.cli.install.fit.platform.parakeet.ok = il modello del parlato parakeet.cpp nella versione prefissata è disponibile per { $key }
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp richiede darwin/arm64, linux/x86_64 o linux/arm64; ottenuto { $os }/{ $arch }
 
-journal.cli.install.fit.platform.rfdetr.ok = gli artefatti rf-detr.cpp con pin sono disponibili per { $key }
+journal.cli.install.fit.platform.rfdetr.ok = gli artefatti rf-detr.cpp della versione prefissata sono disponibili per { $key }
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = il payload firmato del pacchetto rf-detr.cpp è supportato per { $os }/{ $arch }
 
@@ -3441,7 +3441,7 @@ journal.cli.install.rfdetr.sha256.mismatch = discrepanza sha256 per { $label }
 
 journal.cli.install.rfdetr.sidecar.invalid = sidecar rf-detr non valido: { $path }: { $error }
 
-journal.cli.install.rfdetr.sidecar.mismatch = lo sidecar rf-detr non corrisponde agli artefatti con pin
+journal.cli.install.rfdetr.sidecar.mismatch = il sidecar rf-detr non corrisponde agli artefatti della versione prefissata
 
 journal.cli.install.rfdetr.sidecar.missing = sidecar rf-detr mancante: { $path }
 

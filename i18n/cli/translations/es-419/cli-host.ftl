@@ -144,9 +144,9 @@ journal.cli.doctor.journal.caught.up.unit.version = no se pudo leer el archivo d
 
 journal.cli.doctor.journal.caught.up.outside.backlog = unidad diaria fuera de la cola reciente el { $day }
 
-journal.cli.doctor.journal.caught.up.inspect = abre el estado para ver el trabajo en espera y si hay algún gasto por confirmar. reprocesa un día anterior para darle prioridad después de hoy
+journal.cli.doctor.journal.caught.up.inspect = abre la página de estado para ver el trabajo en espera y si hay algún gasto por confirmar. reprocesa un día anterior para darle prioridad después de hoy
 
-journal.cli.doctor.journal.caught.up.inventory.fix = abre el estado para ver qué trabajo está pendiente y qué sigue
+journal.cli.doctor.journal.caught.up.inventory.fix = abre la página de estado para ver qué trabajo está pendiente y qué sigue
 
 journal.cli.doctor.journal.caught.up.repair = vuelve a ejecutar { $doctor_command }. si persiste, revisa los registros de tu diario
 
@@ -986,7 +986,7 @@ journal.cli.doctor.holds.partition = partición retenida { $partition }
 
 journal.cli.doctor.holds.partition.stopped = la partición { $partition } estaba en ejecución cuando el diario se detuvo; el diario la retiene en el próximo inicio hasta que sus procesos ya no estén
 
-journal.cli.doctor.holds.record.empty = el archivo de registro está vacío
+journal.cli.doctor.holds.record.empty = el archivo de datos está vacío
 
 journal.cli.doctor.holds.record.filename = nombre de archivo de partición no válido en el directorio de alcance; el diario igual lo lee como un registro de tarea
 
@@ -1008,7 +1008,7 @@ journal.cli.doctor.holds.unreadable = no se puede listar el directorio de retenc
 
 journal.cli.doctor.parakeet.coreml.configured = falló la revisión de parakeet: la caché instalada { $installed } no coincide con la configurada { $configured }
 
-journal.cli.doctor.parakeet.coreml.digest = falló la revisión de parakeet: no coincide el digest del recurso { $file }: se esperaba { $expected }, se encontró { $found }
+journal.cli.doctor.parakeet.coreml.digest = falló la revisión de parakeet: no coincide el hash del recurso { $file }: se esperaba { $expected }, se encontró { $found }
 
 journal.cli.doctor.parakeet.coreml.failed = falló la revisión de parakeet: { $error }
 
@@ -1299,7 +1299,7 @@ journal.cli.install.component.packaged = defecto de compilación: este component
 
 journal.cli.install.component.unfetched = defecto de compilación: esta compilación no descarga este componente, y reintentar no va a ayudar
 
-journal.cli.install.coreml.asset.digest = el digest del recurso de parakeet { $coreml } no coincide para { $file }: se esperaba { $expected }, se encontró { $found }
+journal.cli.install.coreml.asset.digest = el hash del recurso de parakeet { $coreml } no coincide para { $file }: se esperaba { $expected }, se encontró { $found }
 
 journal.cli.install.coreml.asset.incomplete = el recurso del modelo de habla está incompleto
 
@@ -1493,7 +1493,7 @@ journal.cli.install.status.malformed.state = estado de instalación mal formado:
 
 journal.cli.install.terminal.write = falló la instalación nativa y no se pudo escribir el estado
 
-journal.cli.install.windows.digest.absent = el manifiesto de la carga útil firmada no declara el digest de { $path }
+journal.cli.install.windows.digest.absent = el manifiesto de la carga útil firmada no declara el hash de { $path }
 
 journal.cli.install.windows.executable.location = el ejecutable del diario en ejecución no está en el directorio bin del paquete: { $path }
 
@@ -1639,23 +1639,23 @@ journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.befo
 
 journal.cli.host.config.run.move.move.failed.e = solstone journal config: no se pudo mover: { $e }
 
-journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = el diario se movió; se actualizó el envoltorio; se reinició el servicio.
+journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = el diario se movió; se actualizó el wrapper; se reinició el servicio.
 
 journal.cli.host.config.run.move.remains.at.target.could.not = el diario sigue en { $target }; no se pudo terminar de guardar la ubicación nueva: { $e }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.remains.at.target.retry.path = el diario sigue en { $target }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.move.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; el diario se movió; se actualizó el envoltorio.
+journal.cli.host.config.run.move.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; el diario se movió; se actualizó el wrapper.
 
-journal.cli.host.config.run.move.service.not.installed.moved.wrapper = el servicio no está instalado; el diario se movió; se actualizó el envoltorio.
+journal.cli.host.config.run.move.service.not.installed.moved.wrapper = el servicio no está instalado; el diario se movió; se actualizó el wrapper.
 
-journal.cli.host.config.run.move.wrapper.updated.target.but.service = se actualizó el envoltorio a { $target }, pero no se pudo iniciar el servicio; reinicia manualmente
+journal.cli.host.config.run.move.wrapper.updated.target.but.service = se actualizó el wrapper a { $target }, pero no se pudo iniciar el servicio; reinicia manualmente
 
 journal.cli.host.config.run.switch.cannot.create.path.e = solstone journal config: rechazado: no se puede crear { $path }: { $e }
 
-journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal config: rechazado: no se pueden inspeccionar los envoltorios administrados: { $error }
+journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal config: rechazado: no se pueden inspeccionar los wrappers administrados: { $error }
 
-journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: rechazado: no se pueden bloquear los envoltorios administrados: { $error }
+journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: rechazado: no se pueden bloquear los wrappers administrados: { $error }
 
 journal.cli.host.config.run.switch.could.not.finish.saving.new = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -1665,29 +1665,29 @@ journal.cli.host.config.run.switch.could.not.stop.service.before = no se pudo de
 
 journal.cli.host.config.run.switch.now.at.target.could.not = tu diario ahora está en { $target }; no se pudo actualizar su servicio: { $error }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.switch.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; se actualizó el envoltorio.
+journal.cli.host.config.run.switch.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; se actualizó el wrapper.
 
-journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = el servicio no está instalado; se actualizó el envoltorio.
+journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = el servicio no está instalado; se actualizó el wrapper.
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: se reescribió el envoltorio a { $target }, pero no se pudo ejecutar el reinicio del servicio del diario ({ $error }); reinicia manualmente
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: se reescribió el wrapper para usar { $target }, pero no se pudo ejecutar el reinicio del servicio del diario ({ $error }); reinicia manualmente
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: el envoltorio se reescribió para usar { $target }, pero '{ $literal_1 }' terminó con el código { $code }. investiga la causa y reinicia el servicio manualmente
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: el wrapper se reescribió para usar { $target }, pero '{ $literal_1 }' terminó con el código { $code }. investiga la causa y reinicia el servicio manualmente
 
-journal.cli.host.config.run.switch.wrapper.updated.service.restarted = se actualizó el envoltorio; se reinició el servicio.
+journal.cli.host.config.run.switch.wrapper.updated.service.restarted = se actualizó el wrapper; se reinició el servicio.
 
 journal.cli.host.config.run.unsupported.folder.service.action = acción de servicio de la carpeta del diario no compatible
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = servicio: instalado y en ejecución. se detendrá el servicio, se trasladará el diario, se reescribirá el envoltorio y se reiniciará el servicio
+journal.cli.host.config.service.summary.service.installed.and.running.will = servicio: instalado y en ejecución. se detendrá el servicio, se trasladará el diario, se reescribirá el wrapper y se reiniciará el servicio
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servicio: instalado y en ejecución. se reescribirá el envoltorio y se reiniciará el servicio
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servicio: instalado y en ejecución. se reescribirá el wrapper y se reiniciará el servicio
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = servicio: instalado, pero no en ejecución; se trasladará el diario y se reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.installed.but.not.running = servicio: instalado, pero no en ejecución; se trasladará el diario y se reescribirá el wrapper
 
-journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servicio: instalado, pero no en ejecución; se reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servicio: instalado, pero no en ejecución; se reescribirá el wrapper
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = servicio: no instalado; se trasladará el diario y se reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.not.installed.will.move = servicio: no instalado; se trasladará el diario y se reescribirá el wrapper
 
-journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servicio: no instalado; se reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servicio: no instalado; se reescribirá el wrapper
 
 journal.cli.host.config.show.next.next = siguiente: { $next }
 
@@ -1705,7 +1705,7 @@ journal.cli.host.config.usage = uso: { $syntax }{ $line_break }{ $spaces_7 }{ $s
 
 journal.cli.host.config.wrapper.next.move.path.aside.then.run = mueve { $path } a un lado y luego ejecuta '{ $literal_1 }'
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ $literal_1 }' para instalar el envoltorio primero)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rechazado: { $wrapper } no es un wrapper administrado (ejecuta '{ $literal_1 }' para instalar el wrapper primero)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contrato: los bytes del esquema del navegador ya no coinciden con { $literal_1 }
 
@@ -3345,7 +3345,7 @@ journal.cli.install.windows.payload.unsorted.or.duplicate = fuera de orden o dup
 
 journal.cli.install.windows.payload.case.collision = conflicto entre nombres que solo difieren en mayúsculas o minúsculas{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.digest = digest{ $line_break }  { $detail }
+journal.cli.install.windows.payload.digest = hash{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.bytes = bytes{ $line_break }  { $detail }
 

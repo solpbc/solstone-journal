@@ -36,13 +36,13 @@ journal.window.mcp.owner.diagnostic.facets.list = deklarierte Facetten konnten n
 
 journal.window.mcp.owner.diagnostic.label.ascii.control = { $literal_ascii }-Steuerbytes sind nicht erlaubt
 
-journal.window.mcp.owner.diagnostic.label.boundary = die Beschriftung muss mit einem alphanumerischen Zeichen beginnen und enden
+journal.window.mcp.owner.diagnostic.label.boundary = die Bezeichnung muss mit einem alphanumerischen Zeichen beginnen und enden
 
 journal.window.mcp.owner.diagnostic.label.disallowed.byte = nur Buchstaben, Ziffern und Leerzeichen aus { $literal_ascii } sowie '.', '_' und '-' sind erlaubt
 
-journal.window.mcp.owner.diagnostic.label.empty = die Beschriftung darf nicht leer sein
+journal.window.mcp.owner.diagnostic.label.empty = die Bezeichnung darf nicht leer sein
 
-journal.window.mcp.owner.diagnostic.label.too.long = die Beschriftung darf höchstens 64 Bytes haben
+journal.window.mcp.owner.diagnostic.label.too.long = die Bezeichnung darf höchstens 64 Byte lang sein
 
 journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = die { $literal_oauth }-Anfrage passt nicht zur gebundenen Transaktion
 
@@ -110,9 +110,9 @@ journal.window.mcp.owner.diagnostic.permission.write = Berechtigungen konnten ni
 
 journal.window.mcp.owner.diagnostic.token.directory = das Token-Verzeichnis für { $literal_mcp } konnte nicht vorbereitet werden: { $error }
 
-journal.window.mcp.owner.diagnostic.token.duplicate.label = für die Beschriftung { $label } gibt es schon ein Bearer-Token
+journal.window.mcp.owner.diagnostic.token.duplicate.label = für die Bezeichnung { $label } gibt es schon ein Bearer-Token
 
-journal.window.mcp.owner.diagnostic.token.invalid.label = ungültige Token-Beschriftung: { $error }
+journal.window.mcp.owner.diagnostic.token.invalid.label = ungültige Token-Bezeichnung: { $error }
 
 journal.window.mcp.owner.diagnostic.token.invalid.token = das Bearer-Token ist ungültig
 
@@ -120,7 +120,7 @@ journal.window.mcp.owner.diagnostic.token.lock = der Token-Speicher für { $lite
 
 journal.window.mcp.owner.diagnostic.token.malformed = der Token-Speicher für { $literal_mcp } ist fehlerhaft: { $path }
 
-journal.window.mcp.owner.diagnostic.token.not.found = für die Beschriftung { $label } gibt es kein Bearer-Token
+journal.window.mcp.owner.diagnostic.token.not.found = für die Bezeichnung { $label } gibt es kein Bearer-Token
 
 journal.window.mcp.owner.diagnostic.token.randomness = die vollständigen Zufallsdaten für das Bearer-Token konnten nicht beschafft werden
 
@@ -286,7 +286,7 @@ journal.window.network.error.internal.error.couldn.t.read.journal.config = die J
 
 journal.window.network.error.internal.error.couldn.t.unpair.this.device = dieses Gerät konnte nicht entkoppelt werden
 
-journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = die Gerätebeschriftung passt zu mehr als einem gekoppelten Gerät
+journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = die Gerätebezeichnung passt zu mehr als einem gekoppelten Gerät
 
 journal.window.network.error.linked.device.access.required = Zugriff eines verknüpften Geräts erforderlich
 
@@ -978,7 +978,7 @@ journal.window.settings.clues.appearance.bridge.why = Grund anzeigen
 
 journal.window.settings.clues.banner.added = { $entity_name } zu { $facet_name } hinzugefügt.
 
-journal.window.settings.clues.banner.dismiss = verwerfen
+journal.window.settings.clues.banner.dismiss = schließen
 
 journal.window.settings.clues.banner.kept.out.many = { $count } Namen aus { $facet_name } ausgeschlossen.
 
@@ -3831,7 +3831,7 @@ journal.window.settings.storage.storage.config = Speichereinstellungen konnten n
 
 journal.window.settings.storage.storage.measure = die Speichernutzung konnte nicht gemessen werden. deine Aufbewahrungseinstellungen sind weiterhin verfügbar.
 
-journal.window.settings.storage.warning.disk = die Festplatte ist{ $slot1 }{ $current }% voll (Schwellenwert:{ $slot2 }{ $threshold }%). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
+journal.window.settings.storage.warning.disk = die Festplatte ist zu{ $slot1 }{ $current } % voll (Schwellenwert:{ $slot2 }{ $threshold } %). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
 
 journal.window.settings.storage.warning.media = unverarbeitete Medien belegen{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (Schwellenwert:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
 
@@ -4254,7 +4254,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
        *[other] stelle zuerst die { $segments } Segmente wieder her, aus denen das Journal die Stimmendaten entfernt hat. sie sind im Papierkorb.
     }
 
-journal.window.settings.trash.replace.item.body.dated = die aktuelle Kopie in deinem Journal wird endgültig gelöscht und durch die Kopie ersetzt, die am { $day } in den Papierkorb verschoben wurde. Änderungen seitdem gehen verloren.
+journal.window.settings.trash.replace.item.body.dated = die aktuelle Kopie in deinem Journal wird endgültig gelöscht und durch die Kopie ersetzt, die in den Papierkorb verschoben wurde ({ $day }). Änderungen seitdem gehen verloren.
 
 journal.window.settings.trash.replace.item.body.many =
     { $count_quantity ->
@@ -4579,7 +4579,7 @@ journal.window.settings.visible.text.no.paired.devices = keine gekoppelten Gerä
 
 journal.window.settings.visible.text.no.redaction.rules.configured = du hast noch nichts zum Auslassen hinzugefügt.
 
-journal.window.settings.visible.text.no.speech.left.out.today = heute kein Gesprochenes ausgelassen
+journal.window.settings.visible.text.no.speech.left.out.today = heute nichts Gesprochenes ausgelassen
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nichts Neues zum Hinzufügen zur Liste.
 
@@ -5208,7 +5208,7 @@ journal.window.sources.email.error.auth = Gmail hat diese E-Mail-Adresse und die
 
 journal.window.sources.email.error.busy = E-Mails werden bereits geprüft oder abgeglichen. warte einen Moment und versuche es erneut.
 
-journal.window.sources.email.error.imap = "Alle Nachrichten" konnte nicht über IMAP gelesen werden. aktiviere in den Gmail-Einstellungen unter "Labels" die Option "In IMAP anzeigen" für "Alle Nachrichten". ist IMAP deaktiviert, wende dich an die Administration von Google Workspace. versuche es dann erneut.
+journal.window.sources.email.error.imap = "Alle E-Mails" konnte nicht über IMAP gelesen werden. aktiviere in den Gmail-Einstellungen unter "Labels" die Option "In IMAP anzeigen" für "Alle E-Mails". ist IMAP deaktiviert, wende dich an die Administration von Google Workspace. versuche es dann erneut.
 
 journal.window.sources.email.error.imap.auth = dein E-Mail-Server hat diese Anmeldung abgelehnt. prüfe deine Adresse, deinen Anmeldenamen und dein Passwort oder App-Passwort. versuche es dann erneut.
 
@@ -7853,7 +7853,7 @@ journal.window.sources.bluesky.prog.col.repost = Reposts werden gelesen
 
 journal.window.sources.bluesky.prog.col.like = Likes werden gelesen
 
-journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich unter { $status_start }Status{ $status_end } pausieren. neue Einträge von heute kommen weiter an, während die ältere Verarbeitung pausiert ist.
+journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich unter { $status_start }Status{ $status_end } pausieren. neue Einträge von heute kommen weiter an, während die Verarbeitung des älteren Verlaufs pausiert ist.
 
 journal.window.sources.bluesky.state.empty = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 

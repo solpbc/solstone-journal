@@ -148,7 +148,7 @@ journal.window.health.backlog.bucket.description = per alcuni giorni il tentativ
 
 journal.window.health.backlog.bucket.heading = giorni che hanno bisogno di una mano
 
-journal.window.health.backlog.catching.up.day = { $day } si sta ancora aggiornando →
+journal.window.health.backlog.catching.up.day = { $day } · il diario si sta ancora mettendo in pari →
 
 journal.window.health.backlog.confirm.redo.scratch = rifai questo giorno intero da zero? questo rifà le parti già finite, quindi ci vorrà più tempo.
 
@@ -311,9 +311,9 @@ journal.window.health.device.upload.count = { $quantity ->
 }
 
 journal.window.health.device.upload.count.since = { $quantity ->
-    [one] 1 caricamento respinto da { $day }
-    [many] { $count } di caricamenti respinti da { $day }
-   *[other] { $count } caricamenti respinti da { $day }
+    [one] 1 caricamento respinto dal { $day }
+    [many] { $count } di caricamenti respinti dal { $day }
+   *[other] { $count } caricamenti respinti dal { $day }
 }
 
 journal.window.health.device.upload.count.source = { $quantity ->
@@ -323,20 +323,20 @@ journal.window.health.device.upload.count.source = { $quantity ->
 }
 
 journal.window.health.device.upload.count.source.since = { $quantity ->
-    [one] { $source }: 1 caricamento respinto da { $day }
-    [many] { $source }: { $count } di caricamenti respinti da { $day }
-   *[other] { $source }: { $count } caricamenti respinti da { $day }
+    [one] { $source }: 1 caricamento respinto dal { $day }
+    [many] { $source }: { $count } di caricamenti respinti dal { $day }
+   *[other] { $source }: { $count } caricamenti respinti dal { $day }
 }
 
 journal.window.health.device.upload.reason.code = codice del motivo: { $code }
 
 journal.window.health.device.upload.unknown = un caricamento è stato respinto
 
-journal.window.health.device.upload.unknown.since = un caricamento è stato respinto da { $day }
+journal.window.health.device.upload.unknown.since = un caricamento è stato respinto dal { $day }
 
 journal.window.health.device.upload.unknown.source = { $source }: un caricamento è stato respinto
 
-journal.window.health.device.upload.unknown.source.since = { $source }: un caricamento è stato respinto da { $day }
+journal.window.health.device.upload.unknown.source.since = { $source }: un caricamento è stato respinto dal { $day }
 
 journal.window.health.disclosure.label.inspection.details = dettagli dell'ispezione
 
@@ -359,9 +359,9 @@ journal.window.health.errors.filter.today = mostra gli errori di oggi
 journal.window.health.errors.filter.today.talent = mostra gli errori di oggi per { $talent }
 
 journal.window.health.glance.catching.up = { $quantity ->
-    [one] si sta aggiornando: { $count } compito in secondo piano. ultimo aggiornamento { $age }.
-    [many] si sta aggiornando: { $count } di compiti in secondo piano. ultimo aggiornamento { $age }.
-   *[other] si sta aggiornando: { $count } compiti in secondo piano. ultimo aggiornamento { $age }.
+    [one] si sta mettendo in pari: { $count } compito in secondo piano. ultimo aggiornamento { $age }.
+    [many] si sta mettendo in pari: { $count } di compiti in secondo piano. ultimo aggiornamento { $age }.
+   *[other] si sta mettendo in pari: { $count } compiti in secondo piano. ultimo aggiornamento { $age }.
 }
 
 journal.window.health.glance.checkin.stale = un'esecuzione del diario su { $run } ha smesso di segnalarsi al tuo diario.
@@ -444,7 +444,7 @@ journal.window.health.heading.no.device.is.reporting.live.activity = nessun disp
 
 journal.window.health.heading.no.devices.are.linked.to.your = nessun dispositivo è ancora collegato al tuo diario.
 
-journal.window.health.history.caught.up.since = cronologia aggiornata fino al { $day }, andando indietro nel tempo
+journal.window.health.history.caught.up.since = cronologia aggiornata fino a { $day }, andando indietro nel tempo
 
 journal.window.health.history.cost.consent = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
@@ -1210,7 +1210,7 @@ journal.window.health.window.explanation.no.finished.search.check.yet = ancora n
 
 journal.window.health.window.explanation.no.older.history.to.check = nessuna cronologia più vecchia da controllare
 
-journal.window.health.window.explanation.older.history.is.still.catching.up = la cronologia più vecchia si sta ancora aggiornando
+journal.window.health.window.explanation.older.history.is.still.catching.up = il diario si sta ancora mettendo in pari con i dati meno recenti
 
 journal.window.health.window.explanation.ran.into.a.problem = si è verificato un problema
 
@@ -2516,23 +2516,23 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-    [one] da { $start_time } a { $end_time }, { $speakers } parlante
-    [many] da { $start_time } a { $end_time }, { $speakers } di parlanti
-   *[other] da { $start_time } a { $end_time }, { $speakers } parlanti
+    [one] dalle { $start_time } alle { $end_time }, { $speakers } parlante
+    [many] dalle { $start_time } alle { $end_time }, { $speakers } di parlanti
+   *[other] dalle { $start_time } alle { $end_time }, { $speakers } parlanti
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-    [one] da { $start_time } a { $end_time }, { $speakers } parlante, { $review_quantity ->
+    [one] dalle { $start_time } alle { $end_time }, { $speakers } parlante, { $review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
     }
-    [many] da { $start_time } a { $end_time }, { $speakers } di parlanti, { $review_quantity ->
+    [many] dalle { $start_time } alle { $end_time }, { $speakers } di parlanti, { $review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
     }
-   *[other] da { $start_time } a { $end_time }, { $speakers } parlanti, { $review_quantity ->
+   *[other] dalle { $start_time } alle { $end_time }, { $speakers } parlanti, { $review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
@@ -5564,9 +5564,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = vedi gli elementi messi da parte
 
-journal.window.health.work.done = il tuo diario è in pari, indietro fino al { $day }.
+journal.window.health.work.done = il tuo diario è in pari, risalendo fino a { $day }.
 
-journal.window.health.work.done.aside = il tuo diario è in pari, indietro fino al { $day }, tranne per gli elementi messi da parte qui sotto.
+journal.window.health.work.done.aside = il tuo diario è in pari, risalendo fino a { $day }, tranne per gli elementi messi da parte qui sotto.
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day }: { $count } passaggio non è terminato.

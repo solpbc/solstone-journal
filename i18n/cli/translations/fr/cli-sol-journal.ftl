@@ -18,7 +18,7 @@ journal.cli.journal.archive.encode.source = source de l’archive : { $detail }
 
 journal.cli.journal.archive.encode.write = écriture de l’archive : { $detail }
 
-journal.cli.journal.archive.encode.writer = processus d’écriture de l’archive non valide : { $reason }
+journal.cli.journal.archive.encode.writer = fichier de sortie de l’archive non valide : { $reason }
 
 journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }crée une archive { $token_zip } de ton journal, avec ses paramètres et ses identifiants.{ $line_break }les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont exclus.{ $line_break }avec un filtre de dates, seuls les jours sélectionnés sont inclus.
 
@@ -2734,7 +2734,7 @@ journal.cli.sol.help.command.speakers.suggest = Suggérer des occasions de séle
 
 journal.cli.sol.help.command.speakers.tag.owner = Marquer une phrase comme dite par le propriétaire.
 
-journal.cli.sol.help.command.speakers.wipe = Mettre tous les fichiers vocaux du journal à la corbeille.{ $line_break }{ $line_break }Sans { $commit_flag }, affiche le rapport de ce qui serait déplacé. Avec{ $line_break }{ $commit_flag }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ $line_break }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ $line_break }et l’ensemble des candidats. Ils restent récupérables jusqu’à leur effacement.{ $line_break }{ $erase_flag } les efface aussitôt.{ $line_break }{ $line_break }Avec { $erase_flag }, { $from_backups_flag } les retire aussi de tes sauvegardes et{ $line_break }{ $not_from_backups_flag } les y laisse. Sans aucune des deux, le paramètre{ $line_break }de la corbeille s’applique.
+journal.cli.sol.help.command.speakers.wipe = Mettre tous les fichiers vocaux du journal à la corbeille.{ $line_break }{ $line_break }Sans { $commit_flag }, affiche le rapport de ce qui serait déplacé. Avec{ $line_break }{ $commit_flag }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ $line_break }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ $line_break }et l’ensemble des voix candidates. Ils restent récupérables jusqu’à leur effacement.{ $line_break }{ $erase_flag } les efface aussitôt.{ $line_break }{ $line_break }Avec { $erase_flag }, { $from_backups_flag } les retire aussi de tes sauvegardes et{ $line_break }{ $not_from_backups_flag } les y laisse. Sans aucune des deux, le paramètre{ $line_break }de la corbeille s’applique.
 
 journal.cli.sol.help.command.status.top.level = Afficher l’état du réseau du journal.
 
@@ -3011,7 +3011,7 @@ journal.cli.sol.link.confirm.done = la marque de ton journal est déjà confirm�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm } : erreur : { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé de l’ensemble du lien (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé du jeu d’identifiants (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
 
 journal.cli.sol.link.confirm.success = association réussie.{ $line_break }
 
@@ -3382,7 +3382,7 @@ journal.cli.sol.skills.project.agent.v2 = erreur : { $agent_flag } { $agent } n
 
 journal.cli.sol.skills.project.missing = skill du projet attendu à { $path }
 
-journal.cli.sol.skills.publish.rollback = impossible de publier le skill : { $error } ; la restauration a échoué : { $restore } ; chemin de la sauvegarde : { $path }
+journal.cli.sol.skills.publish.rollback = impossible d’installer le skill : { $error } ; la restauration a échoué : { $restore } ; chemin de la sauvegarde : { $path }
 
 journal.cli.sol.skills.registry.unknown = registre d’installation inconnu
 

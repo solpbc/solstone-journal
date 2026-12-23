@@ -1624,7 +1624,7 @@ journal.window.entities.response.candidate.facet.slug.invalid = Nom de facette i
 
 journal.window.entities.response.candidate.not.found = suggestion introuvable
 
-journal.window.entities.response.candidate.record.missing = la fusion candidate n’a aucun élément actif correspondant
+journal.window.entities.response.candidate.record.missing = la fusion proposée n’a aucun élément actif correspondant
 
 journal.window.entities.response.candidate.status.accept = impossible d’accepter la suggestion avec l’état{ $slot1 }{ $status }
 
@@ -3163,15 +3163,15 @@ journal.window.facets.curation.response.error.message.the.entity.operation.is.bu
 
 journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = impossible de lire tes paramètres.
 
-journal.window.facets.curation.response.pair.already.confirmed = impossible de fusionner deux candidats confirmés
+journal.window.facets.curation.response.pair.already.confirmed = impossible de fusionner deux voix candidates confirmées
 
 journal.window.facets.curation.response.pair.already.merged = cette paire est déjà fusionnée
 
-journal.window.facets.curation.response.pair.anchor.absent = point de référence du candidat introuvable
+journal.window.facets.curation.response.pair.anchor.absent = point de référence de la voix candidate introuvable
 
 journal.window.facets.curation.response.pair.below.threshold = cette paire est en dessous du seuil de vérification
 
-journal.window.facets.curation.response.pair.rejected = impossible de fusionner une suggestion écartée
+journal.window.facets.curation.response.pair.rejected = impossible de fusionner une voix candidate écartée
 
 journal.window.facets.curation.response.speaker.busy.detail = les suggestions de voix sont occupées. réessaie
 
@@ -3321,7 +3321,7 @@ journal.window.facets.curation.suggestions.receipt.accepted.rename = suggestion 
 
 journal.window.facets.curation.suggestions.receipt.accepted.simple = suggestion de { $agent_name } acceptée.
 
-journal.window.facets.curation.suggestions.receipt.dismissed.agent = suggestion ignorée. si { $agent_name } la propose à nouveau, on informe { $agent_name } que tu as déjà dit non.
+journal.window.facets.curation.suggestions.receipt.dismissed.agent = suggestion écartée. si { $agent_name } la propose à nouveau, on informe { $agent_name } que tu as déjà dit non.
 
 journal.window.facets.curation.suggestions.receipt.undone.alias = annulation terminée. { $new_name } n’est plus un autre nom de { $former_name }.
 

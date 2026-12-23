@@ -372,53 +372,53 @@ journal.cli.backup.restore.hosted.usage.unknown = opzione o argomento sconosciut
 
 journal.cli.backup.restore.hosted.waiting = in attesa di approvazione nel portale dei servizi…
 
-journal.cli.backup.restore.recording.failure.body.rebuild.failed = Anche registrare il risultato non è riuscito: non è stato possibile ricostruire il tuo diario dai file ripristinati.
+journal.cli.backup.restore.recording.failure.body.rebuild.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile ricostruire il tuo diario dai file ripristinati.
 
-journal.cli.backup.restore.recording.failure.destination.admission.failed = Anche registrare il risultato non è riuscito: non è stato possibile connettersi alla destinazione del backup.
+journal.cli.backup.restore.recording.failure.destination.admission.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile connettersi alla destinazione del backup.
 
-journal.cli.backup.restore.recording.failure.destination.invalid = Anche registrare il risultato non è riuscito: la destinazione del backup non è valida.
+journal.cli.backup.restore.recording.failure.destination.invalid = Non è riuscita nemmeno la registrazione del risultato: la destinazione del backup non è valida.
 
-journal.cli.backup.restore.recording.failure.destination.publish.failed = Anche registrare il risultato non è riuscito: non è stato possibile salvare il diario ripristinato nella sua destinazione.
+journal.cli.backup.restore.recording.failure.destination.publish.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare il diario ripristinato nella sua destinazione.
 
-journal.cli.backup.restore.recording.failure.full.scan.failed = Anche registrare il risultato non è riuscito: una scansione completa del diario ripristinato non è riuscita.
+journal.cli.backup.restore.recording.failure.full.scan.failed = Non è riuscita nemmeno la registrazione del risultato: una scansione completa del diario ripristinato non è riuscita.
 
-journal.cli.backup.restore.recording.failure.insufficient.free.space = Anche registrare il risultato non è riuscito: non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente.
+journal.cli.backup.restore.recording.failure.insufficient.free.space = Non è riuscita nemmeno la registrazione del risultato: non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente.
 
-journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Anche registrare il risultato non è riuscito: non è stato possibile controllare i file ripristinati.
+journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile controllare i file ripristinati.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = Anche la registrazione del risultato non è riuscita: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è stato configurato per usarlo.
+journal.cli.backup.restore.recording.failure.integrity.failed = Non è riuscita nemmeno la registrazione del risultato: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è stato configurato per usarlo.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = Non è stato possibile registrare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Non è riuscita nemmeno la registrazione del risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
 
-journal.cli.backup.restore.recording.failure.invalid.key = Anche registrare il risultato non è riuscito: la chiave di ripristino inserita non corrisponde a questo backup.
+journal.cli.backup.restore.recording.failure.invalid.key = Non è riuscita nemmeno la registrazione del risultato: la chiave di ripristino inserita non corrisponde a questo backup.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = Anche la registrazione del risultato non è riuscita: il tuo diario è già configurato e il ripristino non può sovrascriverlo. per usare un backup, avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = Non è riuscita nemmeno la registrazione del risultato: il tuo diario è già configurato e il ripristino non può sovrascriverlo. per usare un backup, avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
 
-journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = Anche registrare il risultato non è riuscito: non è stato trovato nessun backup del tuo diario.
+journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = Non è riuscita nemmeno la registrazione del risultato: non è stato trovato nessun backup del tuo diario.
 
-journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = Anche registrare il risultato non è riuscito: non è stato possibile salvare la conferma di ripristino.
+journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare la conferma di ripristino.
 
-journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = Anche registrare il risultato non è riuscito: non è stato possibile salvare la chiave di ripristino.
+journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare la chiave di ripristino.
 
-journal.cli.backup.restore.recording.failure.restic.unavailable = Anche registrare il risultato non è riuscito: il programma di backup { $restic_program } non è disponibile.
+journal.cli.backup.restore.recording.failure.restic.unavailable = Non è riuscita nemmeno la registrazione del risultato: il programma di backup { $restic_program } non è disponibile.
 
-journal.cli.backup.restore.recording.failure.restore.failed = Anche registrare il risultato non è riuscito: il ripristino non è stato completato.
+journal.cli.backup.restore.recording.failure.restore.failed = Non è riuscita nemmeno la registrazione del risultato: il ripristino non è stato completato.
 
-journal.cli.backup.restore.recording.failure.restore.io.failed = Anche registrare il risultato non è riuscito: non è stato possibile scrivere i file durante il ripristino.
+journal.cli.backup.restore.recording.failure.restore.io.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile scrivere i file durante il ripristino.
 
-journal.cli.backup.restore.recording.failure.restore.record.failed = Anche registrare il risultato non è riuscito: non è stato possibile registrare il risultato del ripristino.
+journal.cli.backup.restore.recording.failure.restore.record.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile registrare il risultato del ripristino.
 
-journal.cli.backup.restore.recording.failure.restore.summary.missing = Anche registrare il risultato non è riuscito: il ripristino è finito ma manca il suo riepilogo.
+journal.cli.backup.restore.recording.failure.restore.summary.missing = Non è riuscita nemmeno la registrazione del risultato: il ripristino è finito ma manca il suo riepilogo.
 
-journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = Anche registrare il risultato non è riuscito: l'elenco dei backup non è valido.
+journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = Non è riuscita nemmeno la registrazione del risultato: l'elenco dei backup non è valido.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.failed = Anche registrare il risultato non è riuscito: non è stato possibile recuperare l'elenco dei backup.
+journal.cli.backup.restore.recording.failure.snapshot.list.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile recuperare l'elenco dei backup.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = Anche registrare il risultato non è riuscito: non è stato possibile leggere l'elenco dei backup.
+journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile leggere l'elenco dei backup.
 
-journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = Anche registrare il risultato non è riuscito: più di un backup corrispondeva e non è stato possibile sceglierne uno automaticamente.
+journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = Non è riuscita nemmeno la registrazione del risultato: più di un backup corrispondeva e non è stato possibile sceglierne uno automaticamente.
 
-journal.cli.backup.restore.recording.failure.unknown.code = Anche registrare il risultato non è riuscito: si è fermato senza un motivo ({ $code }).
+journal.cli.backup.restore.recording.failure.unknown.code = Non è riuscita nemmeno la registrazione del risultato: il ripristino si è interrotto senza indicare il motivo ({ $code }).
 
 journal.cli.backup.restore.unrecorded = ripristino completato, ma registrare il risultato non è riuscito: { $counters } ({ $reason_field }{ $restore_record }).
 
@@ -1151,9 +1151,9 @@ journal.cli.importer.count.source.byte = { $quantity ->
 }
 
 journal.cli.importer.count.tile = { $quantity ->
-    [one] 1 riquadro
-    [many] { $count } di riquadri
-   *[other] { $count } riquadri
+    [one] 1 blocco audio
+    [many] { $count } di blocchi audio
+   *[other] { $count } blocchi audio
 }
 
 journal.cli.importer.count.total.page = { $quantity ->
@@ -2320,7 +2320,7 @@ journal.cli.think.activity.read.blocked = non è stato possibile leggere la dich
 
 journal.cli.think.activity.read.retry = impossibile leggere la dichiarazione della faccetta. l'elaborazione dell'attività verrà ritentata automaticamente.
 
-journal.cli.think.activity.record.missing = non esiste un registro dell'attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
+journal.cli.think.activity.record.missing = non esiste una voce di attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
 
 journal.cli.think.activity.repair.required = richiede una riparazione
 

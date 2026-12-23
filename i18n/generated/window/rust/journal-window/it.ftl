@@ -474,7 +474,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e7061676
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e70686f746f = foto
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e7265636f7264 = registro del diario
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e7265636f7264 = voce del diario
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e73637265656e = testo dello schermo
 
@@ -1292,7 +1292,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e617
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e617564696f2e6d656469612e6c6162656c = includi audio
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e626f64792e6465736372697074696f6e = rilevazioni, sonno, allenamenti, sessioni di consapevolezza e ciò che hai annotato, come cibo o sintomi, importati da app e dispositivi come Apple Health, Oura o Strava, con i loro valori e le note che hai scritto su di essi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e626f64792e6465736372697074696f6e = misurazioni, sonno, allenamenti, sessioni di consapevolezza e ciò che hai annotato, come cibo o sintomi, importati da app e dispositivi come Apple Health, Oura o Strava, con i loro valori e le note che hai scritto su di essi.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e626f64792e6c6162656c = corpo
 
@@ -2778,7 +2778,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e62322e6b65792e6964 = id della chiave
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e6261636b656e64 = backend
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e6261636b656e64 = tipo di archiviazione
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e7265706f7369746f7279 = repository
 
@@ -3206,7 +3206,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = non è stato trovato nessun repository di backup a quella destinazione.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e756e737570706f72746564 = il repository deve iniziare con { "s3:" } o { "b2:" }, come il backend che hai scelto (per esempio { "s3:s3.amazonaws.com/your-bucket" } o { "b2:your-bucket:journal" }).
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e756e737570706f72746564 = il repository deve iniziare con { "s3:" } o { "b2:" }, in base al tipo di archiviazione che hai scelto (per esempio { "s3:s3.amazonaws.com/your-bucket" } o { "b2:your-bucket:journal" }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f72652e707265706172652e65787069726564 = l'approvazione ha impiegato troppo tempo. riprova.
 
@@ -3392,9 +3392,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6f776e2e73746f726167652e6261636b75702e69736e2e742e6f6e = il backup sul tuo spazio di archiviazione non è attivo
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e7265706f7369746f72792e6d7573742e73746172742e776974682e7468652e6261636b656e64 = il repository deve iniziare con il nome del backend
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e7265706f7369746f72792e6d7573742e73746172742e776974682e7468652e6261636b656e64 = il repository deve iniziare con il nome del tipo di archiviazione
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e756e737570706f727465642e6261636b656e64 = backend non supportato
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e756e737570706f727465642e6261636b656e64 = tipo di archiviazione non supportato
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e7573652e7468652e686f737465642e726573746f72652e707265706172652e666c6f77 = usa il flusso di preparazione del ripristino ospitato
 
@@ -3810,7 +3810,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e726561736f6e2e7761736e2e742e7265636f72646564 = il motivo non è stato registrato.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e7265706f7369746f72792e696e2e796f75722e6261636b75702e73657474696e6773 = il repository nelle impostazioni del backup non inizia con { "s3:" } o { "b2:" } per il suo backend, quindi il backup è fermo. cambia la destinazione in un repository che inizia con { "s3:" } o { "b2:." }
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e7265706f7369746f72792e696e2e796f75722e6261636b75702e73657474696e6773 = il repository nelle impostazioni del backup non inizia con { "s3:" } o { "b2:" } come richiesto dal tipo di archiviazione scelto, quindi il backup è fermo. cambia la destinazione in un repository che inizia con { "s3:" } o { "b2:." }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = sono risultati registrati. non confermano che cosa c'è nella tua destinazione attuale, né se è stata verificata.
 
@@ -3875,9 +3875,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e636f756e742e696e74657276616c = { $i18nC
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e636f756e742e72656164696e67 = { $i18nCategory ->
-    [one] { $count } lettura
-    [many] { $count } di letture
-   *[other] { $count } letture
+    [one] { $count } misurazione
+    [many] { $count } di misurazioni
+   *[other] { $count } misurazioni
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e636c6f636b2e61667465726e6f6f6e = { $hour }:{ $minute } PM
@@ -4087,39 +4087,39 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f67676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e706c61696e2e6174 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura, { $start }
-    [many] { $name }: { $count } di letture, { $start }
-   *[other] { $name }: { $count } letture, { $start }
+    [one] { $name }: { $count } misurazione, { $start }
+    [many] { $name }: { $count } di misurazioni, { $start }
+   *[other] { $name }: { $count } misurazioni, { $start }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e706c61696e2e636f756e74 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura
-    [many] { $name }: { $count } di letture
-   *[other] { $name }: { $count } letture
+    [one] { $name }: { $count } misurazione
+    [many] { $name }: { $count } di misurazioni
+   *[other] { $name }: { $count } misurazioni
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura, { $start } a { $end }
-    [many] { $name }: { $count } di letture, { $start } a { $end }
-   *[other] { $name }: { $count } letture, { $start } a { $end }
+    [one] { $name }: { $count } misurazione, { $start } a { $end }
+    [many] { $name }: { $count } di misurazioni, { $start } a { $end }
+   *[other] { $name }: { $count } misurazioni, { $start } a { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e7265636f726465722e6174 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura, { $start } ({ $recorder })
-    [many] { $name }: { $count } di letture, { $start } ({ $recorder })
-   *[other] { $name }: { $count } letture, { $start } ({ $recorder })
+    [one] { $name }: { $count } misurazione, { $start } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, { $start } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, { $start } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e7265636f726465722e636f756e74 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura ({ $recorder })
-    [many] { $name }: { $count } di letture ({ $recorder })
-   *[other] { $name }: { $count } letture ({ $recorder })
+    [one] { $name }: { $count } misurazione ({ $recorder })
+    [many] { $name }: { $count } di misurazioni ({ $recorder })
+   *[other] { $name }: { $count } misurazioni ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } lettura, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di letture, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } letture, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } misurazione, { $start } a { $end } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, { $start } a { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e76616c75652e706c61696e2e6174 = { $i18nCategory ->
@@ -4419,9 +4419,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e696d706f72742e70726f67726573732e73746f7
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e696d706f72742e7370616e2e636f756e7465642e64617973 = { $i18nCategory ->
-    [one] { $first } a { $last }, { $count } giorno
-    [many] { $first } a { $last }, { $count } di giorni
-   *[other] { $first } a { $last }, { $count } giorni
+    [one] dal { $first } al { $last }, { $count } giorno
+    [many] dal { $first } al { $last }, { $count } di giorni
+   *[other] dal { $first } al { $last }, { $count } giorni
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e696d706f72742e7370616e2e636f756e7465642e6d6f6e746873 = { $i18nCategory ->
@@ -4470,7 +4470,7 @@ m6a6f75726e616c2e77696e646f772e626f64792e73656374696f6e2e68656164696e672e696d706
 
 m6a6f75726e616c2e77696e646f772e626f64792e73656374696f6e2e68656164696e672e6c6f67676564 = annotati
 
-m6a6f75726e616c2e77696e646f772e626f64792e73656374696f6e2e68656164696e672e72656164696e6773 = letture
+m6a6f75726e616c2e77696e646f772e626f64792e73656374696f6e2e68656164696e672e72656164696e6773 = misurazioni
 
 m6a6f75726e616c2e77696e646f772e626f64792e73656374696f6e2e68656164696e672e736f75726365732e68656c64 = fonti conservate
 
@@ -4688,9 +4688,9 @@ m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e616c6c2e646
 
 m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e616c6c2e64617973 = Quando: { $start_date } a { $end_date }, tutto il giorno
 
-m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e73616d652e646179 = Quando: { $date }, { $start_time } a { $end_time }
+m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e73616d652e646179 = Quando: { $date }, dalle { $start_time } alle { $end_time }
 
-m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e73616d652e6461792e7a6f6e6564 = Quando: { $date }, { $start_time } a { $end_time } ({ $zone })
+m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e73616d652e6461792e7a6f6e6564 = Quando: { $date }, dalle { $start_time } alle { $end_time } ({ $zone })
 
 m6a6f75726e616c2e77696e646f772e63616c656e6461722e6e6f74652e7768656e2e74696d65 = Quando: { $date }, { $time }
 
@@ -4856,7 +4856,7 @@ m6a6f75726e616c2e77696e646f772e636f6e74656e742e61637469766974792e6669656c642e746
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e61637469766974792e68696464656e = - Nascosta: sì
 
-m6a6f75726e616c2e77696e646f772e636f6e74656e742e61637469766974792e6f6d6974746564 = Qui trovi solo una parte di ciò che è stato salvato con questa attività. Nel registro completo dell'attività trovi tutto.
+m6a6f75726e616c2e77696e646f772e636f6e74656e742e61637469766974792e6f6d6974746564 = Qui trovi solo una parte di ciò che è stato salvato con questa attività. Nella voce completa dell'attività trovi tutto.
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e61637469766974792e726f6c652e617474656e646565 = - Partecipanti: { $names }
 
@@ -4974,7 +4974,7 @@ m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e616273656e74 = Non specificato in questo documento
 
-m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e61737365742e756e6e616d6564 = Risorsa senza nome
+m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e61737365742e756e6e616d6564 = Bene senza nome
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e64657461696c2e6170706c696573 = Si applica a: { $value }
 
@@ -4982,7 +4982,7 @@ m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e64657461696c2e7
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e70617274792e756e6e616d6564 = Parte senza nome
 
-m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e73656374696f6e2e617373657473 = Risorse e proprietà
+m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e73656374696f6e2e617373657473 = Beni e proprietà
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e646f63756d656e742e73656374696f6e2e636f6e646974696f6e73 = Condizioni ed eventi che le attivano
 
@@ -5602,7 +5602,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e736f7572636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e736f757263652e776f7264732e6f62736572766174696f6e = ciò che il tuo diario tiene
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e736f757263652e776f7264732e70617274696369706174696f6e = registri delle attività
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e736f757263652e776f7264732e70617274696369706174696f6e = voci di attività
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e736f757263652e776f7264732e72656c6174696f6e = ciò che il tuo diario tiene
 
@@ -5832,7 +5832,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e6d6572676
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e6d657267652e6c6162656c = unisci in
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e707265766965772e636f756e7473 = campioni di voce aggiunti: { "{samples}" } · campioni dopo l'unione: { "{total}" } · note sotto il nome di origine: { "{notes}" } · etichette dei parlanti modificate: { "{labels}" } · registri di attività modificati: { "{activities}" }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e707265766965772e636f756e7473 = campioni di voce aggiunti: { "{samples}" } · campioni dopo l'unione: { "{total}" } · note sotto il nome di origine: { "{notes}" } · etichette dei parlanti modificate: { "{labels}" } · voci di attività modificate: { "{activities}" }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e707265766965772e73756d6d617279 = alias aggiunti: { "{aliases}" } · email aggiunte: { "{emails}" }
 
@@ -7451,7 +7451,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e7072657
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività modificati: { $i18nCategory-activities_quantity ->
+    } · voci di attività modificate: { $i18nCategory-activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
@@ -7468,7 +7468,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e7072657
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività modificati: { $i18nCategory-activities_quantity ->
+    } · voci di attività modificate: { $i18nCategory-activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
@@ -7485,7 +7485,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e7072657
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività modificati: { $i18nCategory-activities_quantity ->
+    } · voci di attività modificate: { $i18nCategory-activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
@@ -8847,9 +8847,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e6d6f726
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706c616365686f6c6465722e746869732e69732e612e737065616b65722e6c6162656c2e6e6f74 = questa è un'etichetta per il parlante, non un nome
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e707265766965772e616374697669746965732e636f756e74 = { $i18nCategory ->
-    [one] registri delle attività modificati: { $count }
-    [many] registri delle attività modificati: { $count }
-   *[other] registri delle attività modificati: { $count }
+    [one] voci di attività modificate: { $count }
+    [many] voci di attività modificate: { $count }
+   *[other] voci di attività modificate: { $count }
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e707265766965772e616c6961736573 = alias aggiunti: { $aliases }
@@ -9010,7 +9010,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e68656164696e67 = suggerimenti
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e707265766965772e61637469766974696573 = registri delle attività modificati
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e707265766965772e61637469766974696573 = voci di attività modificate
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e707265766965772e616b61732e6c6162656c = alias aggiunti
 
@@ -9417,9 +9417,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e63726561746
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e6661636574 = faccetta
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279 = { $i18nCategory ->
-    [one] { $count } attività da { $source }, da { $start } a { $end }
-    [many] { $count } di attività da { $source }, da { $start } a { $end }
-   *[other] { $count } attività da { $source }, da { $start } a { $end }
+    [one] { $count } attività da { $source }, dalle { $start } alle { $end }
+    [many] { $count } di attività da { $source }, dalle { $start } alle { $end }
+   *[other] { $count } attività da { $source }, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e68656164696e67 = nuova esperienza
@@ -10376,7 +10376,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6275636b65742e64657
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6275636b65742e68656164696e67 = giorni che hanno bisogno di una mano
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6361746368696e672e75702e646179 = { $day } si sta ancora aggiornando →
+m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6361746368696e672e75702e646179 = { $day } · il diario si sta ancora mettendo in pari →
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e636f6e6669726d2e7265646f2e73637261746368 = rifai questo giorno intero da zero? questo rifà le parti già finite, quindi ci vorrà più tempo.
 
@@ -10555,9 +10555,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e636f756
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e636f756e742e73696e6365 = { $i18nCategory ->
-    [one] 1 caricamento respinto da { $day }
-    [many] { $count } di caricamenti respinti da { $day }
-   *[other] { $count } caricamenti respinti da { $day }
+    [one] 1 caricamento respinto dal { $day }
+    [many] { $count } di caricamenti respinti dal { $day }
+   *[other] { $count } caricamenti respinti dal { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e636f756e742e736f75726365 = { $i18nCategory ->
@@ -10567,20 +10567,20 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e636f756
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e636f756e742e736f757263652e73696e6365 = { $i18nCategory ->
-    [one] { $source }: 1 caricamento respinto da { $day }
-    [many] { $source }: { $count } di caricamenti respinti da { $day }
-   *[other] { $source }: { $count } caricamenti respinti da { $day }
+    [one] { $source }: 1 caricamento respinto dal { $day }
+    [many] { $source }: { $count } di caricamenti respinti dal { $day }
+   *[other] { $source }: { $count } caricamenti respinti dal { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e726561736f6e2e636f6465 = codice del motivo: { $code }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e = un caricamento è stato respinto
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e73696e6365 = un caricamento è stato respinto da { $day }
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e73696e6365 = un caricamento è stato respinto dal { $day }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e736f75726365 = { $source }: un caricamento è stato respinto
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e736f757263652e73696e6365 = { $source }: un caricamento è stato respinto da { $day }
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e736f757263652e73696e6365 = { $source }: un caricamento è stato respinto dal { $day }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e646576696365732e726563656e746c792e7175696574 = inattivi di recente
 
@@ -10605,9 +10605,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6572726f72732e66696c7465722e746f646
 m6a6f75726e616c2e77696e646f772e6865616c74682e6572726f72732e66696c7465722e746f6461792e74616c656e74 = mostra gli errori di oggi per { $talent }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e676c616e63652e6361746368696e672e7570 = { $i18nCategory ->
-    [one] si sta aggiornando: { $count } compito in secondo piano. ultimo aggiornamento { $age }.
-    [many] si sta aggiornando: { $count } di compiti in secondo piano. ultimo aggiornamento { $age }.
-   *[other] si sta aggiornando: { $count } compiti in secondo piano. ultimo aggiornamento { $age }.
+    [one] si sta mettendo in pari: { $count } compito in secondo piano. ultimo aggiornamento { $age }.
+    [many] si sta mettendo in pari: { $count } di compiti in secondo piano. ultimo aggiornamento { $age }.
+   *[other] si sta mettendo in pari: { $count } compiti in secondo piano. ultimo aggiornamento { $age }.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e676c616e63652e636865636b696e2e7374616c65 = un'esecuzione del diario su { $run } ha smesso di segnalarsi al tuo diario.
@@ -10720,7 +10720,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e68656164696e672e6e6f2e6465766963657
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e68656164696e672e7374617475732e73746174652e636f756c646e2e742e62652e6c6f61646564 = non è stato possibile caricare lo stato
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702e73696e6365 = cronologia aggiornata fino al { $day }, andando indietro nel tempo
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702e73696e6365 = cronologia aggiornata fino a { $day }, andando indietro nel tempo
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
@@ -12040,7 +12040,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e6e6f2e6f6c6465722e686973746f72792e746f2e636865636b = nessuna cronologia più vecchia da controllare
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e6f6c6465722e686973746f72792e69732e7374696c6c2e6361746368696e672e7570 = la cronologia più vecchia si sta ancora aggiornando
+m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e6f6c6465722e686973746f72792e69732e7374696c6c2e6361746368696e672e7570 = il diario si sta ancora mettendo in pari con i dati meno recenti
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e72616e2e696e746f2e612e70726f626c656d = si è verificato un problema
 
@@ -12242,9 +12242,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e7265636f7264696
    *[other] { $count } in attesa dei segmenti
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e646f6e65 = il tuo diario è in pari, indietro fino al { $day }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e646f6e65 = il tuo diario è in pari, risalendo fino a { $day }.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e646f6e652e6173696465 = il tuo diario è in pari, indietro fino al { $day }, tranne per gli elementi messi da parte qui sotto.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e646f6e652e6173696465 = il tuo diario è in pari, risalendo fino a { $day }, tranne per gli elementi messi da parte qui sotto.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b = consenti lavoro meno recente →
 
@@ -12570,53 +12570,53 @@ m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v756e74696d65642d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, { $distance }, da { $source_names }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, da { $started_at }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, dalle { $started_at }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, da { $started_at }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, da { $started_at }, che hai annotato.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, dalle { $started_at }, che hai annotato.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, da { $started_at }, che hai annotato, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, che hai annotato, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, da { $started_at }, da { $source_names }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, dalle { $started_at }, da { $source_names }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, da { $started_at }, da { $source_names }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d6e6f2d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, da { $source_names }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, da { $started_at }, { $distance }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, dalle { $started_at }, { $distance }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, da { $started_at }, { $distance }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, { $distance }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, da { $started_at }, { $distance }, che hai annotato.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, dalle { $started_at }, { $distance }, che hai annotato.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, da { $started_at }, { $distance }, che hai annotato, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, { $distance }, che hai annotato, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, da { $started_at }, { $distance }, da { $source_names }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, dalle { $started_at }, { $distance }, da { $source_names }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, da { $started_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v73746172742d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, dalle { $started_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, da { $started_at } a { $ended_at }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, da { $started_at } a { $ended_at }, che hai annotato.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }, che hai annotato.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, che hai annotato, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, che hai annotato, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, da { $started_at } a { $ended_at }, da { $source_names }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }, da { $source_names }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, da { $source_names }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d6e6f2d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, da { $source_names }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, da { $started_at } a { $ended_at }, { $distance }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6e6f2d736f757263652d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, { $distance }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6e6f2d736f757263652d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, da { $started_at } a { $ended_at }, { $distance }, che hai annotato.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6c6f676765642d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, che hai annotato.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, { $distance }, che hai annotato, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d6c6f676765642d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, che hai annotato, una parte è stata rimossa.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, da { $started_at } a { $ended_at }, { $distance }, da { $source_names }.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d7265636f726465642d696e74616374 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, da { $source_names }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, da { $started_at } a { $ended_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
+m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e61637469766974792e6c696e65_v72616e67652d64697374616e63652d7265636f726465642d706172742d72656d6f766564 = { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e736f75726365732e616e64 = { $start }{ " " }e{ " " }{ $last }
 
@@ -12965,14 +12965,14 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e73696e6365 = { $i18nCategory ->
-    [one] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
-    [many] scritto a partire da { $count } di attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
-   *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [one] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
+    [many] scritto a partire da { $count } di attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
+   *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6f7665726c6170 = gli elementi possono sovrapporsi; questo non è un riepilogo dell'intera giornata.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = include gli elementi elaborati a partire da { $start_time }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = include gli elementi elaborati a partire dal { $start_time }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e757064617465642e74696d657374616d70 = ultimo aggiornamento: { $updated_at }
 
@@ -14214,7 +14214,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e6b6565702e7a6970 = conser
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e706175736564 = l'elaborazione dei giorni meno recenti è in pausa. quei giorni attenderanno finché non la riprendi.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e74686f75676874732e7a65726f = 0 pensieri
+m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e74686f75676874732e7a65726f = 0 ragionamenti
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e627574746f6e2e6c6162656c2e636865636b2e737461747573 = controlla lo stato
 
@@ -14854,7 +14854,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = prima di importare
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = questa importazione legge i tuoi elementi, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = questa importazione legge le tue voci, gli spunti, gli umori, i luoghi, le schede di allenamento, le foto e le registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = esporta la tua cronologia { "ChatGPT" }
 
@@ -15564,7 +15564,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e617263686976652e736
    *[other] { $count } file di origine
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e646174652e72616e6765 = { $first_date } a { $last_date }
+m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e646174652e72616e6765 = dal { $first_date } al { $last_date }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e736b6970706564 = { $i18nCategory ->
     [one] { $count } saltato
@@ -15638,9 +15638,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e636f756e742e656e7
    *[other] { $count } elementi
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e646174652e656e64 = a { $last_date }
+m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e646174652e656e64 = al { $last_date }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e646174652e7374617274 = da { $first_date }
+m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e646174652e7374617274 = dal { $first_date }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e6974656d732e726174696f = { $i18nCategory ->
     [one] { $processed }/{ $total } elemento
@@ -15696,11 +15696,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e74696d652e7365636
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e74696d652e73746167652e746f74616c = { $stage_time } ({ $total_time } in totale)
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e646174652e696d706f72746564 = importato il { $day }
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e646174652e696d706f72746564 = importato { $day }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e626f64792e646179 = dati del corpo del { $day }
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e626f64792e646179 = dati del corpo di { $day }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e626f64792e7370616e = dati del corpo dal { $first_day } al { $last_day }
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e626f64792e7370616e = dati del corpo da { $first_day } a { $last_day }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e6f726967696e616c73 = { $i18nCategory ->
     [one] il file originale che ha conservato
@@ -15709,27 +15709,27 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e6f72696
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e7365676d656e742e646179 = { $i18nCategory ->
-    [one] { $segment_count } segmento del { $day }
-    [many] { $segment_count } di segmenti del { $day }
-   *[other] { $segment_count } segmenti del { $day }
+    [one] { $segment_count } segmento di { $day }
+    [many] { $segment_count } di segmenti di { $day }
+   *[other] { $segment_count } segmenti di { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e7365676d656e742e7370616e = { $i18nCategory ->
-    [one] { $segment_count } segmento dal { $first_day } al { $last_day }
-    [many] { $segment_count } di segmenti dal { $first_day } al { $last_day }
-   *[other] { $segment_count } segmenti dal { $first_day } al { $last_day }
+    [one] { $segment_count } segmento da { $first_day } a { $last_day }
+    [many] { $segment_count } di segmenti da { $first_day } a { $last_day }
+   *[other] { $segment_count } segmenti da { $first_day } a { $last_day }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e776f726b6f75742e646179 = { $i18nCategory ->
-    [one] { $workout_count } allenamento del { $day }
-    [many] { $workout_count } di allenamenti del { $day }
-   *[other] { $workout_count } allenamenti del { $day }
+    [one] { $workout_count } allenamento di { $day }
+    [many] { $workout_count } di allenamenti di { $day }
+   *[other] { $workout_count } allenamenti di { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e776f726b6f75742e7370616e = { $i18nCategory ->
-    [one] { $workout_count } allenamento dal { $first_day } al { $last_day }
-    [many] { $workout_count } di allenamenti dal { $first_day } al { $last_day }
-   *[other] { $workout_count } allenamenti dal { $first_day } al { $last_day }
+    [one] { $workout_count } allenamento da { $first_day } a { $last_day }
+    [many] { $workout_count } di allenamenti da { $first_day } a { $last_day }
+   *[other] { $workout_count } allenamenti da { $first_day } a { $last_day }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e646174652e6d616e79 = si cancellano il { $scheduled_erase_day }, a meno che non le recuperi.
@@ -17036,7 +17036,7 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e63686f6f7365 = scegli u
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e636c6f7365 = chiudi
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e696d706f72746564 = importato il { $day }
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e696d706f72746564 = importato { $day }
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6a756d702e746f = vai a
 
@@ -17258,7 +17258,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6c6f63617
 
 m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6d6170 = mappa
 
-m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6d61702e6f662e7468652e7265636f7264732e6c69737465642e68657265 = mappa dei registri elencati qui, con località e confini
+m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6d61702e6f662e7468652e7265636f7264732e6c69737465642e68657265 = mappa delle voci elencate qui, con località e confini
 
 m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6d6f72652e6f662e796f75722e6c6f636174696f6e = altro dalla tua cronologia delle posizioni
 
@@ -17266,7 +17266,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e6f7468657
 
 m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e7468652e6461792e696e2e6f72646572 = il giorno, in ordine
 
-m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e7468652e73746f70732e6163726f73732e7468652e6461792e73686f776e = le fermate della giornata, nell'elenco qui sotto
+m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e7468652e73746f70732e6163726f73732e7468652e6461792e73686f776e = le soste della giornata, nell'elenco qui sotto
 
 m6a6f75726e616c2e77696e646f772e6d61702e61636365737369626c652e6e616d652e7669736974732e616e642e73746179732e6163726f73732e7468652e646179 = visite e permanenze nell'arco del giorno
 
@@ -17334,11 +17334,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e627574746f6e2e6c6162656c2e73686f772e6f6e2
 
 m6a6f75726e616c2e77696e646f772e6d61702e627574746f6e2e6c6162656c2e757064617465 = aggiorna
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v73746f7073 = { $date }, fermate
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v73746f7073 = { $date }, soste
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v656c73657768657265 = { $date }, fermate altrove: { $places }
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v656c73657768657265 = { $date }, soste altrove: { $places }
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v6e6f2d73746f7073 = { $date }, nessuna fermata
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v6e6f2d73746f7073 = { $date }, nessuna sosta
 
 m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v6e6f2d6c6f636174696f6e = { $date }, nessuna posizione conservata
 
@@ -17348,19 +17348,19 @@ m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v6b657
 
 m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d65_v756e6b6e6f776e = { $date }, { $state_label }
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v73746f7073 = { $date }, fermate, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v73746f7073 = { $date }, soste, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v656c73657768657265 = { $date }, fermate altrove: { $places }, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v656c73657768657265 = { $date }, soste altrove: { $places }, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6e6f2d73746f7073 = { $date }, nessuna fermata, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6e6f2d73746f7073 = { $date }, nessuna sosta, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6e6f2d6c6f636174696f6e = { $date }, nessuna posizione conservata, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6e6f2d6c6f636174696f6e = { $date }, nessuna posizione conservata, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v756e7265616461626c65 = { $date }, non è stato possibile leggere la posizione, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v756e7265616461626c65 = { $date }, non è stato possibile leggere la posizione, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6b657074 = { $date }, posizione conservata, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v6b657074 = { $date }, posizione conservata, almeno una sosta nell'area scelta
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v756e6b6e6f776e = { $date }, { $state_label }, ha una fermata nell'area scelta
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6461792e6e616d652e73656c6563746564_v756e6b6e6f776e = { $date }, { $state_label }, almeno una sosta nell'area scelta
 
 m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e67726f75702e61636365737369626c652e6e616d65 = giorni di{ " " }{ $month }. usa i tasti freccia per spostarti tra i giorni.
 
@@ -17368,11 +17368,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6c6f636174696f6e2e6b657
 
 m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e6c6f636174696f6e2e6e6f6e65 = nessuna posizione conservata
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e656c73657768657265 = fermate altrove
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e656c73657768657265 = soste altrove
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e68657265 = fermate qui
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e68657265 = soste qui
 
-m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e6e6f6e65 = nessuna fermata
+m6a6f75726e616c2e77696e646f772e6d61702e63616c656e6461722e73746f70732e6e6f6e65 = nessuna sosta
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e61726561 = { $i18nCategory ->
     [one] { $count } area
@@ -17981,39 +17981,39 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e72656164696e67732e756e6472617
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e63616c656e646172 = { $i18nCategory ->
-    [one] { $days_with_stops } di { $days_in_month } giorni ha fermate
-    [many] { $days_with_stops } di { $days_in_month } giorni hanno fermate
-   *[other] { $days_with_stops } di { $days_in_month } giorni hanno fermate
+    [one] giorni con soste: { $days_with_stops } su { $days_in_month }
+    [many] giorni con soste: { $days_with_stops } su { $days_in_month }
+   *[other] giorni con soste: { $days_with_stops } su { $days_in_month }
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e6365 = { $i18nCategory ->
-    [one] { $days_with_stops } di { $days_in_month } giorni ha fermate.
-    [many] { $days_with_stops } di { $days_in_month } giorni hanno fermate.
-   *[other] { $days_with_stops } di { $days_in_month } giorni hanno fermate.
+    [one] risultano soste in { $days_with_stops } giorno su { $days_in_month }.
+    [many] risultano soste in { $days_with_stops } di giorni su { $days_in_month }.
+   *[other] risultano soste in { $days_with_stops } giorni su { $days_in_month }.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e686f6d652e64617973 = { $i18nCategory ->
-    [one] { $days_with_stops } di { $days_in_month } giorni ha fermate: { $home_days } intorno a { $home_area }.
-    [many] { $days_with_stops } di { $days_in_month } giorni hanno fermate: { $home_days } intorno a { $home_area }.
-   *[other] { $days_with_stops } di { $days_in_month } giorni hanno fermate: { $home_days } intorno a { $home_area }.
+    [one] risultano soste in { $days_with_stops } giorno su { $days_in_month }: { $home_days } intorno a { $home_area }.
+    [many] risultano soste in { $days_with_stops } di giorni su { $days_in_month }: { $home_days } intorno a { $home_area }.
+   *[other] risultano soste in { $days_with_stops } giorni su { $days_in_month }: { $home_days } intorno a { $home_area }.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e74726970732e64617973 = { $i18nCategory ->
-    [one] { $days_with_stops } di { $days_in_month } giorni { $i18nCategory-stops_quantity ->
-        [one] ha
-        [many] hanno
-       *[other] hanno
-    } fermate: { $home_days } intorno a { $home_area }, e { $trips } viaggio a più di 50 km.
-    [many] { $days_with_stops } di { $days_in_month } giorni { $i18nCategory-stops_quantity ->
-        [one] ha
-        [many] hanno
-       *[other] hanno
-    } fermate: { $home_days } intorno a { $home_area }, e { $trips } di viaggi a più di 50 km.
-   *[other] { $days_with_stops } di { $days_in_month } giorni { $i18nCategory-stops_quantity ->
-        [one] ha
-        [many] hanno
-       *[other] hanno
-    } fermate: { $home_days } intorno a { $home_area }, e { $trips } viaggi a più di 50 km.
+    [one] risultano soste in { $days_with_stops } { $i18nCategory-stops_quantity ->
+        [one] giorno
+        [many] di giorni
+       *[other] giorni
+    } su { $days_in_month }: { $home_days } intorno a { $home_area }, e { $trips } viaggio a più di 50 km.
+    [many] risultano soste in { $days_with_stops } { $i18nCategory-stops_quantity ->
+        [one] giorno
+        [many] di giorni
+       *[other] giorni
+    } su { $days_in_month }: { $home_days } intorno a { $home_area }, e { $trips } di viaggi a più di 50 km.
+   *[other] risultano soste in { $days_with_stops } { $i18nCategory-stops_quantity ->
+        [one] giorno
+        [many] di giorni
+       *[other] giorni
+    } su { $days_in_month }: { $home_days } intorno a { $home_area }, e { $trips } viaggi a più di 50 km.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e68696464656e = { $i18nCategory ->
@@ -18023,9 +18023,9 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e6
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e77696465 = { $i18nCategory ->
-    [one] { $count } fermata con un margine di errore oltre 500 m o senza margine segnalato
-    [many] { $count } di fermate con un margine di errore oltre 500 m o senza margine segnalato
-   *[other] { $count } fermate con un margine di errore oltre 500 m o senza margine segnalato
+    [one] { $count } sosta con un margine di errore oltre 500 m o senza margine segnalato
+    [many] { $count } di soste con un margine di errore oltre 500 m o senza margine segnalato
+   *[other] { $count } soste con un margine di errore oltre 500 m o senza margine segnalato
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e66616465642e626172 = una barra sfumata indica che manca l'orario di arrivo o di partenza.
@@ -18168,7 +18168,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e737461792e69732e776f726b65642e6f75742e66726f6d = una permanenza si ricava da letture precise distanti al massimo cinque minuti, entro 100 m dalla prima per almeno cinque minuti. le letture approssimative non generano permanenze. inizio e fine coincidono con gli orari della prima e dell'ultima lettura.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f7572 = una fermata presso uno dei tuoi luoghi è disegnata dove si trova il luogo, così un luogo non è mai diviso tra due aree. una fermata il cui margine di errore non è stato segnalato, o è oltre 500 m, non è disegnata, e non è disegnato nemmeno il tempo tra le fermate.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f7572 = una sosta presso uno dei tuoi luoghi è disegnata dove si trova il luogo, così un luogo non è mai diviso tra due aree. una sosta il cui margine di errore non è stato segnalato, o è oltre 500 m, non è disegnata, e non è disegnato nemmeno il tempo tra le soste.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e616c736f2e696e2e746869732e61726561 = anche in quest'area
 
@@ -18176,11 +18176,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e636865636b696e6
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e68657265 = giorni qui
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e776974682e612e73746f70 = giorni con una fermata
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e776974682e612e73746f70 = giorni con una sosta
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = ogni area è larga circa 1 km e include le fermate al suo interno: le visite segnalate dal tuo telefono e le permanenze ricavate dal tuo diario.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = ogni area è larga circa 1 km e include le soste al suo interno: le visite segnalate dal tuo telefono e le permanenze ricavate dal tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = puoi aprire ogni registro qui sopra nelle trascrizioni ed eliminarne i segmenti come gli altri. un segmento eliminato scompare da questa vista e dalla ricerca.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = puoi aprire ogni voce qui sopra nelle trascrizioni ed eliminarne i segmenti come gli altri. un segmento eliminato scompare da questa vista e dalla ricerca.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e66696c6c65642e626172732e6172652e7669736974732e796f75722e70686f6e65 = le barre piene sono visite segnalate dal tuo telefono; le barre contornate sono permanenze che il tuo diario ha ricavato. ogni lettura compare sulla pagina del relativo giorno.
 
@@ -18198,7 +18198,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6c6f636174696f6
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6c6f636174696f6e2e6d61792e686176652e6265656e2e7061757365642e6f72 = il rilevamento era forse in pausa o disattivato. forse il telefono non si è connesso al tuo diario. il diario non sa perché.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6c6f636174696f6e2e7761732e6b6570742e746869732e6461792e627574 = la posizione è stata conservata in questo giorno, ma nessuna fermata.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6c6f636174696f6e2e7761732e6b6570742e746869732e6461792e627574 = per questo giorno è stata conservata la posizione, ma non ci sono soste.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e616d65642e66656174757265732e6f6e6c792e737472656574732e6e6f742e73686f776e = solo elementi con un nome, senza strade.
 
@@ -18210,7 +18210,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f2e6c6f63617
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f2e706c616365732e796574 = ancora nessun luogo.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f2e73746f70732e746f2e647261772e746869732e6d6f6e7468 = nessuna fermata da mostrare questo mese.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f2e73746f70732e746f2e647261772e746869732e6d6f6e7468 = nessuna sosta da mostrare questo mese.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f742e647261776e2e68657265 = non disegnato qui:
 
@@ -18218,7 +18218,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6e6f7468696e672
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6f6e2e7468652e6d61702e612e72756e2e6f66 = sulla mappa ogni serie di letture precise appare come un punto sulla lettura centrale. così la giornata non sembra un percorso. l'elenco conta tutte le letture.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6f6e652e73746f702e6f6e652e726f77 = quando più di un tuo dispositivo era a una fermata, risulta una sola riga. le rilevazioni effettuate lì in quel momento vengono conteggiate insieme.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6f6e652e73746f702e6f6e652e726f77 = quando più di un tuo dispositivo si trovava nello stesso luogo durante una sosta, risulta una sola riga. le letture effettuate lì in quel momento vengono conteggiate insieme.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7361766564 = salvato.
 
@@ -18226,15 +18226,15 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7368616465732e7
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73686f772e6665776572 = mostra meno
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73746f7073 = fermate
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73746f7073 = soste
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73746f70732e696e2e6f72646572 = fermate, in ordine
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73746f70732e696e2e6f72646572 = soste, in ordine
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746861742e6368616e67652e636f756c646e2e742e62652e7361766564 = non è stato possibile salvare la modifica.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7468652e73686164652e636f756e74732e646179732e6e6f742e686f757273 = la tonalità indica i giorni, non le ore. ogni giorno conta una volta per area, a prescindere dal numero di segnalazioni. una visita conta anche se manca l'orario di arrivo o di partenza.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7468652e73746f70732e796f75722e6a6f75726e616c2e686f6c64732e666f72 = le fermate che il tuo diario tiene per questo mese. ogni area è ombreggiata in base a quanti giorni hanno una fermata al suo interno.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7468652e73746f70732e796f75722e6a6f75726e616c2e686f6c64732e666f72 = le soste che il tuo diario conserva per questo mese. ogni area è ombreggiata in base al numero di giorni con almeno una sosta al suo interno.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732e6e6f2e7374726565742e6d61702e61 = non c'è una mappa stradale. una mappa stradale viene caricata a riquadri da un servizio di mappe. chiedere il riquadro giusto rivela al servizio dove ti trovavi.
 
@@ -18246,11 +18246,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7768657265 = dove
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468 = "dove" inizia intorno all'area con più giorni: ogni fermata entro 50 km da essa. ogni serie di giorni con una fermata più lontana è un viaggio, chiamato in base alle sue date.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468 = "dove" inizia intorno all'area con più giorni: ogni sosta entro 50 km da essa. ogni serie di giorni con una sosta più lontana è un viaggio, chiamato in base alle sue date.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e = con la precisione della posizione, una visita può risultare "vicino a" luoghi nel margine di errore del telefono. ogni registro spiega da dove viene il nome.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e = con la precisione della posizione, una visita può risultare "vicino a" luoghi nel margine di errore del telefono. ogni voce spiega perché è formulata così.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e2e76617269616e7432 = con la precisione della posizione, una visita può risultare "a" un luogo se tutto il margine di errore del telefono è nel suo contorno. "vicino a" indica i luoghi entro quel margine. "in" indica che tutto il margine è in un contorno più ampio, come un quartiere o una località. ogni registro spiega il suo nome.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e2e76617269616e7432 = con la precisione della posizione, una visita può risultare "a" un luogo se tutto il margine di errore del telefono è nel suo contorno. "vicino a" indica i luoghi entro quel margine. "in" indica che tutto il margine è in un contorno più ampio, come un quartiere o una località. ogni voce spiega perché è formulata così.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974686f75742e69742e612e76697369742e69732e6e616d6564 = senza quella precisione, la visita prende il nome dalla località vicina.
 
@@ -18442,7 +18442,7 @@ m6a6f75726e616c2e77696e646f772e6d6f72652e6167656e74732e636f756e74 = { $i18nCateg
    *[other] { $count } connessi
 }
 
-m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e73696e6365 = da{ " " }{ $date }
+m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e73696e6365 = dal{ " " }{ $date }
 
 m6a6f75726e616c2e77696e646f772e6d6f72652e656e7469746965732e636f756e74 = { $i18nCategory ->
     [one] { $count } conservata
@@ -21912,7 +21912,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riproverà automaticamente.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = pronti sul computer del tuo diario ({ $disk_used }). funzionano non in linea per il testo dello schermo e i PDF scansionati per { $language }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = pronti sul computer del tuo diario ({ $disk_used }). funzionano offline per il testo dello schermo e i PDF scansionati in { $language }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = i file di testo dello schermo e dei PDF per { $language } sono stati disattivati per questo diario.
 
@@ -25088,7 +25088,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e736
    *[other] recupera prima { $segments } segmenti da cui ha cancellato i dati vocali. sono nel cestino.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6461746564 = questa azione cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino il { $day }. le modifiche fatte da allora andranno perse.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6461746564 = questa azione cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino { $day }. le modifiche fatte da allora andranno perse.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6d616e79 = { $i18nCategory ->
     [one] recuperare sostituisce definitivamente { $count } copia già nel diario. le modifiche fatte da allora andranno perse.
@@ -25384,9 +25384,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e616374696f6e732e6c6f67676564 = nessuna azione nel registro
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e616374697669746965732e61747461636865642e796574 = ancora nessuna attività allegata
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e616374697669746965732e61747461636865642e796574 = ancora nessuna attività associata
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e616374697669746965732e61747461636865642e7965742e6164642e61637469766974696573 = ancora nessuna attività allegata. aggiungi attività sotto.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e616374697669746965732e61747461636865642e7965742e6164642e61637469766974696573 = ancora nessuna attività associata. aggiungi attività sotto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2e6465736372697074696f6e = nessuna descrizione
 
@@ -25990,7 +25990,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e6c6162656c 
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6a6f75726e616c = Apple Journal
 
-m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6e6f746573 = Apple Notes
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6e6f746573 = Note di Apple
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e63686174677074 = ChatGPT
 
@@ -26116,7 +26116,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e6175746f6d6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636170747572652e6465766963652e617474656e74696f6e = { $device } richiede attenzione
 
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636170747572652e6c6173742e726561636865642e646179 = ciò che aggiunge non è arrivato nel tuo diario da { $since_day }.
+m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636170747572652e6c6173742e726561636865642e646179 = ciò che aggiunge non è arrivato nel tuo diario dal { $since_day }.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636170747572652e6d6f72652e6e6565642e617474656e74696f6e = { $i18nCategory ->
     [one] e { $count } altro richiede attenzione
@@ -30563,23 +30563,23 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e7365676d656e742e737065616b65722
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e7365676d656e742e737065616b657273 = { $i18nCategory ->
-    [one] da { $start_time } a { $end_time }, { $speakers } parlante
-    [many] da { $start_time } a { $end_time }, { $speakers } di parlanti
-   *[other] da { $start_time } a { $end_time }, { $speakers } parlanti
+    [one] dalle { $start_time } alle { $end_time }, { $speakers } parlante
+    [many] dalle { $start_time } alle { $end_time }, { $speakers } di parlanti
+   *[other] dalle { $start_time } alle { $end_time }, { $speakers } parlanti
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e7365676d656e742e737065616b6572732e616e642e726576696577 = { $i18nCategory ->
-    [one] da { $start_time } a { $end_time }, { $speakers } parlante, { $i18nCategory-review_quantity ->
+    [one] dalle { $start_time } alle { $end_time }, { $speakers } parlante, { $i18nCategory-review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
     }
-    [many] da { $start_time } a { $end_time }, { $speakers } di parlanti, { $i18nCategory-review_quantity ->
+    [many] dalle { $start_time } alle { $end_time }, { $speakers } di parlanti, { $i18nCategory-review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
     }
-   *[other] da { $start_time } a { $end_time }, { $speakers } parlanti, { $i18nCategory-review_quantity ->
+   *[other] dalle { $start_time } alle { $end_time }, { $speakers } parlanti, { $i18nCategory-review_quantity ->
         [one] { $needs_review } da rivedere
         [many] { $needs_review } da rivedere
        *[other] { $needs_review } da rivedere
@@ -30856,7 +30856,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e616374696f6e2e636f6e7
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e6175746f6d61746963 = l'elaborazione continua in automatico, prima il giorno più recente.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e6361746368696e672e7570 = si sta aggiornando
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e6361746368696e672e7570 = si sta mettendo in pari
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e6361756768742e7570 = il tuo diario è tutto in pari.
 
@@ -31239,9 +31239,9 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e666163657
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e68656164696e67 = # importazione { $source }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e68656c642e6261636b2e72656164696e67 = { $i18nCategory ->
-    [one] 1 rilevazione non è stata aggiunta, perché non è stato possibile leggere la parte del diario a cui appartiene.
-    [many] { $count } di rilevazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
-   *[other] { $count } rilevazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
+    [one] 1 misurazione non è stata aggiunta, perché non è stato possibile leggere la parte del diario a cui appartiene.
+    [many] { $count } di misurazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
+   *[other] { $count } misurazioni non sono state aggiunte, perché non è stato possibile leggere la parte del diario a cui appartengono.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e686f6c652e636f6e76657267696e67 = - { $endpoint }, { $place }: cambiato in Oura da allora, e il diario non ha finito di spostarlo al suo nuovo orario; un'importazione che richiede di nuovo questo giorno lo finisce
@@ -31359,9 +31359,9 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6f7572612
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6f7572612e726561642e686561727472617465 = { $i18nCategory ->
-    [one] - { $endpoint }: letta: 1 rilevazione per { $days }
-    [many] - { $endpoint }: lette: { $count } di rilevazioni per { $days }
-   *[other] - { $endpoint }: lette: { $count } rilevazioni per { $days }
+    [one] - { $endpoint }: letta: 1 misurazione per { $days }
+    [many] - { $endpoint }: lette: { $count } di misurazioni per { $days }
+   *[other] - { $endpoint }: lette: { $count } misurazioni per { $days }
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6f7572612e7265667573616c2e646f63756d656e746564 = serve il permesso "{ $scope }"; per importare questi dati, connetti di nuovo Oura e consentilo
@@ -31990,26 +31990,26 @@ m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e76657
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e766572646963742e6d69786564 = { $i18nCategory ->
     [one] 1 giorno ha bisogno di una mano. { $i18nCategory-pending_quantity ->
-        [one] 1 giorno in più si sta ancora aggiornando.
-        [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-       *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+        [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+        [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+       *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
     }
     [many] { $stuck_days } di giorni hanno bisogno di una mano. { $i18nCategory-pending_quantity ->
-        [one] 1 giorno in più si sta ancora aggiornando.
-        [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-       *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+        [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+        [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+       *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
     }
    *[other] { $stuck_days } giorni hanno bisogno di una mano. { $i18nCategory-pending_quantity ->
-        [one] 1 giorno in più si sta ancora aggiornando.
-        [many] { $pending_days } di giorni in più si stanno ancora aggiornando.
-       *[other] { $pending_days } giorni in più si stanno ancora aggiornando.
+        [one] il diario si sta ancora mettendo in pari con i dati di 1 altro giorno.
+        [many] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } di giorni.
+       *[other] il diario si sta ancora mettendo in pari con i dati di altri { $pending_days } giorni.
     }
 }
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e766572646963742e70656e64696e67 = { $i18nCategory ->
-    [one] 1 giorno si sta ancora aggiornando.
-    [many] { $count } di giorni si stanno ancora aggiornando.
-   *[other] { $count } giorni si stanno ancora aggiornando.
+    [one] il diario si sta ancora mettendo in pari con i dati di 1 giorno.
+    [many] il diario si sta ancora mettendo in pari con i dati di { $count } di giorni.
+   *[other] il diario si sta ancora mettendo in pari con i dati di { $count } giorni.
 }
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e766572646963742e7374616c652e646179 = { $i18nCategory ->
@@ -32046,7 +32046,7 @@ m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e696e6465782e636174636
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e696e6465782e636865636b2e6f766572647565 = il controllo giornaliero della ricerca non si completa da oltre due giorni. alcune modifiche potrebbero non comparire.
 
-m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e696e6465782e636c617373696669636174696f6e2e7374616c6c6564 = la ricerca non assegna più alcune voci meno recenti alle faccette. serve una riparazione.
+m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e696e6465782e636c617373696669636174696f6e2e7374616c6c6564 = la ricerca non assegna più alcuni elementi meno recenti alle faccette. serve una riparazione.
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e696e6465782e64616d6167652e636865636b = la ricerca ha trovato un problema nel suo indice e lo sta controllando.
 
@@ -32098,7 +32098,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e70756c73652e6761702e616374697669747
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e70756c73652e6761702e61637469766974792e6964 = attività completata senza faccetta o id: { $activity }
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e70756c73652e6761702e61637469766974792e6d697373696e67 = registro dell'attività non trovato: { $facet }/{ $activity }
+m6a6f75726e616c2e77696e646f772e74616c656e742e70756c73652e6761702e61637469766974792e6d697373696e67 = voce di attività non trovata: { $facet }/{ $activity }
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e70756c73652e6761702e61776172656e6573732e63757272656e74 = non è stato possibile leggere la consapevolezza attuale: { $error }
 
@@ -33020,7 +33020,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7363686564756c652e706
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7363686564756c652e7265616c74696d65 = parte subito
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7363686564756c652e77696e646f77 = fuori orario · da { $start } a { $end }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7363686564756c652e77696e646f77 = fuori orario · dalle { $start } alle { $end }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7375622e6f6e2e796f75722e6a6f75726e616c2e732e636f6d7075746572 = sul computer del tuo diario
 
@@ -33096,12 +33096,12 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6f7074696f6e2e6c6162656c2e67656
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6f7074696f6e2e6c6162656c2e677074 = GPT
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e706163652e636f756e7465642e7468726f756768 = contato fino a { $through_time }.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e706163652e636f756e7465642e7468726f756768 = contato fino alle { $through_time }.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e706163652e636f756e7465642e7468726f7567682e776974682e74686f7567687473 = { $i18nCategory ->
-    [one] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamento.
-    [many] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } di ragionamenti.
-   *[other] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamenti.
+    [one] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamento.
+    [many] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } di ragionamenti.
+   *[other] contato fino alle { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamenti.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e706163652e6461792e73756d6d617279 = { $i18nCategory ->
@@ -33229,27 +33229,27 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e726573706f6e73652e6572726f722e6
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e726573706f6e73652e6572726f722e6c6f672e756e636f6e6669726d65642e737461747573 = la modifica è stata salvata, ma il diario non ha potuto confermare la relativa voce del registro. controlla lo stato del diario.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e2e726561642e61637469766974696573 = { $i18nCategory ->
-    [one] ha letto { $count } attività del { $day }.
-    [many] ha letto { $count } di attività del { $day }.
-   *[other] ha letto { $count } attività del { $day }.
+    [one] ha letto { $count } attività di { $day }.
+    [many] ha letto { $count } di attività di { $day }.
+   *[other] ha letto { $count } attività di { $day }.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e2e726561642e616374697669746965732e73696e6365 = { $i18nCategory ->
-    [one] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
-    [many] ha letto { $count } di attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
-   *[other] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [one] ha letto { $count } attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
+    [many] ha letto { $count } di attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
+   *[other] ha letto { $count } attività di { $day }, e ciò che il tuo diario ha elaborato dal { $start_time }.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e2e726561642e616374697669746965732e73746f72696573 = { $i18nCategory ->
-    [one] ha letto { $count } attività del { $day }, e il suo racconto completo.
-    [many] ha letto { $count } di attività del { $day }, e il racconto completo di { $stories } di esse.
-   *[other] ha letto { $count } attività del { $day }, e il racconto completo di { $stories } di esse.
+    [one] ha letto { $count } attività di { $day }, e il suo racconto completo.
+    [many] ha letto { $count } di attività di { $day }, e il racconto completo di { $stories } di esse.
+   *[other] ha letto { $count } attività di { $day }, e il racconto completo di { $stories } di esse.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e2e726561642e656e7472696573 = { $i18nCategory ->
-    [one] ha letto { $count } elemento del { $day }.
-    [many] ha letto { $count } di elementi del { $day }.
-   *[other] ha letto { $count } elementi del { $day }.
+    [one] ha letto { $count } elemento di { $day }.
+    [many] ha letto { $count } di elementi di { $day }.
+   *[other] ha letto { $count } elementi di { $day }.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e2e726561642e696e636f6d706c657465 = non ha potuto leggere tutto di quel giorno.
@@ -33796,7 +33796,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e616c6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e627573696573742e686f7572 = ora più intensa
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6361746368696e672e7570 = si sta aggiornando
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6361746368696e672e7570 = si sta mettendo in pari
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e636865636b2e6261636b2e736f6f6e = controlla di nuovo presto.
 
@@ -36479,18 +36479,18 @@ m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6c6162656c = backup
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e736f75726365 = il tuo spazio di archiviazione, o quello che { "sol pbc" } gestisce
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e636f756e74 = { $i18nCategory ->
-    [one] 1 lettura
-    [many] { $count } di letture
-   *[other] { $count } letture
+    [one] 1 misurazione
+    [many] { $count } di misurazioni
+   *[other] { $count } misurazioni
 }
 
-m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6e6f6e65 = nessuna lettura
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6e6f6e65 = nessuna misurazione
 
-m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f6e65 = lettura
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f6e65 = misurazione
 
-m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f74686572 = letture
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f74686572 = misurazioni
 
-m6a6f75726e616c2e77696e646f772e766965772e626f64792e6465736372697074696f6e = sonno, allenamenti e letture cardiache
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e6465736372697074696f6e = sonno, allenamenti e misurazioni cardiache
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e6c6162656c = corpo
 
@@ -36551,16 +36551,16 @@ m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6c6162656c = elementi
 m6a6f75726e616c2e77696e646f772e766965772e6974656d732e736f75726365 = dalle tue cartelle, importazioni e dispositivi
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e636f756e74 = { $i18nCategory ->
-    [one] 1 registro
-    [many] { $count } di registri
-   *[other] { $count } registri
+    [one] 1 voce
+    [many] { $count } di voci
+   *[other] { $count } voci
 }
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6e6f6e65 = nessuna posizione
 
-m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f6e65 = registro
+m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f6e65 = voce
 
-m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f74686572 = registri
+m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f74686572 = voci
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e6465736372697074696f6e = dove ti trovavi giorno per giorno e i luoghi a cui dai un nome
 
@@ -36758,9 +36758,9 @@ m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742
 
 m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742e6c6162656c2e6e6f2e6c6f636174696f6e = nessuna posizione
 
-m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742e6c6162656c2e7265636f7264 = registro
+m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742e6c6162656c2e7265636f7264 = voce
 
-m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742e6c6162656c2e7265636f726473 = registri
+m6a6f75726e616c2e77696e646f772e796561722e736f757263652e6f722e646174652e756e69742e6c6162656c2e7265636f726473 = voci
 
 m6a6f75726e616c2e77696e646f772e796561722e7468726561642e63656c6c2e7765656b2e64617973 = { $i18nCategory ->
     [one] { $thread_name }, settimana del { $week_start }: { $days_count } giorno

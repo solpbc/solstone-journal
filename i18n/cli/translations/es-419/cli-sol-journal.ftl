@@ -279,10 +279,10 @@ journal.cli.sol.update.automatic.status = { $choice ->
     }
 
 journal.cli.sol.update.automatic.status.checked = { $choice ->
-    [on] actualizaciones automáticas: activadas · última revisión { $date }
-    [off] actualizaciones automáticas: desactivadas · última revisión { $date }
-    [unasked] actualizaciones automáticas: sin activar · última revisión { $date }
-    *[paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date }
+    [on] actualizaciones automáticas: activadas · última búsqueda { $date }
+    [off] actualizaciones automáticas: desactivadas · última búsqueda { $date }
+    [unasked] actualizaciones automáticas: sin activar · última búsqueda { $date }
+    *[paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date }
     }
 
 journal.cli.sol.update.automatic.status.off.result = { $result ->
@@ -301,18 +301,18 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: desactivadas · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: desactivadas · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: desactivadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: desactivadas · última revisión { $date } · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: desactivadas · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: desactivadas · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: desactivadas · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: desactivadas · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: desactivadas · última búsqueda { $date } · al día
+    [installed] actualizaciones automáticas: desactivadas · última búsqueda { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: desactivadas · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: desactivadas · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: desactivadas · última búsqueda { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: desactivadas · última búsqueda { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: desactivadas · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: desactivadas · última búsqueda { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: desactivadas · última búsqueda { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: desactivadas · última búsqueda { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: desactivadas · última búsqueda { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: desactivadas · última búsqueda { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.on.result = { $result ->
@@ -331,18 +331,18 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: activadas · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: activadas · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: activadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: activadas · última revisión { $date } · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: activadas · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: activadas · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: activadas · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: activadas · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: activadas · última búsqueda { $date } · al día
+    [installed] actualizaciones automáticas: activadas · última búsqueda { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: activadas · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: activadas · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: activadas · última búsqueda { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: activadas · última búsqueda { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: activadas · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: activadas · última búsqueda { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: activadas · última búsqueda { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: activadas · última búsqueda { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: activadas · última búsqueda { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: activadas · última búsqueda { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.paused.result = { $result ->
@@ -361,18 +361,18 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · detenidas tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · al día
+    [installed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.unasked.result = { $result ->
@@ -391,18 +391,18 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: sin activar · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: sin activar · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: sin activar · última revisión { $date } · detenidas tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: sin activar · última revisión { $date } · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: sin activar · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: sin activar · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: sin activar · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: sin activar · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: sin activar · última búsqueda { $date } · al día
+    [installed] actualizaciones automáticas: sin activar · última búsqueda { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: sin activar · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: sin activar · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: sin activar · última búsqueda { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: sin activar · última búsqueda { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: sin activar · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: sin activar · última búsqueda { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: sin activar · última búsqueda { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: sin activar · última búsqueda { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: sin activar · última búsqueda { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: sin activar · última búsqueda { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.catalogue.download = no se pudo obtener el catálogo de lanzamientos.
@@ -1835,7 +1835,7 @@ journal.cli.journal.indexer.merge.start = el índice es correcto, solo falta com
 
 journal.cli.journal.indexer.migration.child = la migración del agregado del segmento conservó { $rel_segment }: el archivo hijo no está al día: { $rel }
 
-journal.cli.journal.indexer.migration.discovery = la migración del agregado del segmento conservó { $rel_segment }: falló el descubrimiento de talento: { $error }
+journal.cli.journal.indexer.migration.discovery = la migración del agregado del segmento conservó { $rel_segment }: no se pudieron encontrar los talentos: { $error }
 
 journal.cli.journal.indexer.migration.files = quedan archivos del índice después de la migración: { $paths }
 

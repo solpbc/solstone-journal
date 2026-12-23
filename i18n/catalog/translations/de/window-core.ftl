@@ -216,7 +216,7 @@ journal.setup.refusal.choose.local.thinking.before.starting.its.download = wähl
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = wähle Denken, bevor du die Ersteinrichtung abschließt
 
-journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = entferne zuerst deinen endpoint, um das mitgelieferte lokale Modell zu starten.
+journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = entferne zuerst deine eigene Adresse, um das mitgelieferte lokale Modell zu starten.
 
 journal.setup.refusal.conflict = Konflikt
 
@@ -5048,7 +5048,7 @@ journal.window.home.originals.row.says.heard = gehört: "{ $words }"
 
 journal.window.home.originals.row.says.not.read = noch nicht gelesen, daher gibt es keine Wörter anzuzeigen.
 
-journal.window.home.originals.row.says.nothing.heard = kein Gesprochenes gefunden.
+journal.window.home.originals.row.says.nothing.heard = nichts Gesprochenes gefunden.
 
 journal.window.home.originals.row.says.nothing.shown = keine Wörter auf dem Bildschirm gefunden.
 
@@ -5066,7 +5066,7 @@ journal.window.items.filters.toggle = Filter
 
 journal.window.items.filters.toggle.on = Filter: an
 
-journal.window.items.reader.imported = importiert am { $day }
+journal.window.items.reader.imported = importiert: { $day }
 
 journal.window.items.screenshot.untitled = Bildschirmfoto
 

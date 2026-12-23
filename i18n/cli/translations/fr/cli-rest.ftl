@@ -136,13 +136,13 @@ journal.cli.brain.ready.unknown.model.checked = Réflexion prête : mode inconn
 
 journal.cli.brain.settlement.fingerprint.changed = la clé de l’empreinte protégée a changé après la validation
 
-journal.cli.brain.settlement.publication.changed = la validation des identifiants a changé après sa publication
+journal.cli.brain.settlement.publication.changed = la validation des identifiants a changé après son enregistrement
 
 journal.cli.brain.settlement.root.changed = le chemin admis du journal a changé
 
 journal.cli.brain.settlement.selection.changed = le choix des identifiants a changé pendant l’actualisation
 
-journal.cli.brain.settlement.unconfirmed = la publication de la validation des identifiants n’a pas été confirmée
+journal.cli.brain.settlement.unconfirmed = l’enregistrement de la validation des identifiants n’a pas été confirmé
 
 journal.cli.brain.settlement.validation.changed = la validation des identifiants a changé après l’actualisation
 
@@ -246,7 +246,7 @@ journal.cli.brain.writer.brain.refresh.run.id.changed = l’identifiant d’exé
 
 journal.cli.brain.writer.brain.runtime.failure.marker.changed = le marqueur d’échec d’exécution du moteur de réflexion a changé
 
-journal.cli.brain.writer.configuration.rejection.changed.after.publication = le refus de la configuration a changé après sa publication
+journal.cli.brain.writer.configuration.rejection.changed.after.publication = le refus de la configuration a changé après son enregistrement
 
 journal.cli.brain.writer.credential.authority.changed.during.inspection = l’autorité des identifiants a changé pendant l’inspection
 
@@ -280,9 +280,9 @@ journal.cli.brain.writer.credential.observations.are.not.an.object = les observa
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = l’état du processus des identifiants a changé pendant l’inspection
 
-journal.cli.brain.writer.credential.publication.reservation.is.absent = la réservation pour la publication des identifiants est absente
+journal.cli.brain.writer.credential.publication.reservation.is.absent = la réservation pour l’enregistrement des identifiants est absente
 
-journal.cli.brain.writer.credential.rejection.changed.after.publication = le refus des identifiants a changé après sa publication
+journal.cli.brain.writer.credential.rejection.changed.after.publication = le refus des identifiants a changé après son enregistrement
 
 journal.cli.brain.writer.credential.rejection.changed.during.refresh = le refus des identifiants a changé pendant l’actualisation
 
@@ -546,7 +546,7 @@ journal.cli.describe.pipeline.metadata.object = { $segment_meta } doit être un 
 
 journal.cli.describe.pipeline.ocr.coverage = la couverture { $ocr } de l’écran est incomplète ; les diagnostics privés des images consignent ce qui manque
 
-journal.cli.describe.pipeline.ocr.publication = échec de la publication { $ocr } de l’écran : { $kind }
+journal.cli.describe.pipeline.ocr.publication = échec de l’enregistrement du résultat { $ocr } de l’écran : { $kind }
 
 journal.cli.describe.pipeline.ocr.retire = impossible de retirer l’agrégat { $ocr } obsolète de l’écran : { $kind }
 
@@ -2750,7 +2750,7 @@ journal.cli.talent.daily.review.inputs = entrées figées pour l’admission à 
 
 journal.cli.talent.daily.review.merges = il manque merges dans la sortie de la vérification
 
-journal.cli.talent.daily.review.name = il manque name dans la candidature figée
+journal.cli.talent.daily.review.name = il manque name dans la proposition figée
 
 journal.cli.talent.daily.review.owner = état figé du propriétaire pour la vérification manquant
 
@@ -2764,11 +2764,11 @@ journal.cli.talent.daily.review.proposals = état figé de la proposition manqua
 
 journal.cli.talent.daily.review.proposals.changed = conflit : la proposition de fusion a changé après la préparation du prompt
 
-journal.cli.talent.daily.review.type = il manque type dans la candidature figée
+journal.cli.talent.daily.review.type = il manque type dans la proposition figée
 
 journal.cli.talent.daily.type = type de talent non pris en charge : { $kind }
 
-journal.cli.talent.daily.validation.aliases = validation : la candidature validée doit inclure un tableau aliases
+journal.cli.talent.daily.validation.aliases = validation : la proposition validée doit inclure un tableau aliases
 
 journal.cli.talent.daily.validation.json = validation : JSON { $shape } non valide : { $error }
 

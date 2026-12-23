@@ -2433,7 +2433,7 @@ journal.cli.sol.help.command.link.private.link.status = Zeige den Status des pri
 
 journal.cli.sol.help.command.link.serve = stelle ein gekoppeltes Journal über die lokale Link-Brücke bereit
 
-journal.cli.sol.help.command.link.set.label = Setze oder entferne für ein gekoppeltes Gerät die Beschriftung der Person, der das Journal gehört.
+journal.cli.sol.help.command.link.set.label = Setze oder entferne die Bezeichnung für ein gekoppeltes Gerät. Die Bezeichnung stammt von der Person, der das Journal gehört.
 
 journal.cli.sol.help.command.link.status = Melde die Registrierung, den Zustand von { $listen_ws }, die Anzahl aktiver Tunnel und die Relay-Adresse.
 
@@ -2696,9 +2696,9 @@ journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: bereit
 
 journal.cli.sol.import.duplicate.skipping = { $solstone_import }: doppelter Import; wird übersprungen{ $line_break }
 
-journal.cli.sol.import.duplicate.staged = { $solstone_import }: bereits unter { $import_id } bereitgestellt; wird übersprungen{ $line_break }
+journal.cli.sol.import.duplicate.staged = { $solstone_import }: bereits unter { $import_id } vorgemerkt; wird übersprungen{ $line_break }
 
-journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: bereits als unbekannt bereitgestellt; wird übersprungen{ $line_break }
+journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: bereits als unbekannt vorgemerkt; wird übersprungen{ $line_break }
 
 journal.cli.sol.import.help = Verwendung: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importiere Medien durch das Journal{ $line_break }
 
@@ -2729,17 +2729,17 @@ journal.cli.sol.import.size.total = { $recordings_quantity ->
     }
     }
 
-journal.cli.sol.import.stage.failed = { $solstone_import }: der Import konnte nicht bereitgestellt werden: { $error }{ $line_break }
+journal.cli.sol.import.stage.failed = { $solstone_import }: der Import konnte nicht vorgemerkt werden: { $error }{ $line_break }
 
-journal.cli.sol.import.staged.failed = { $solstone_import }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: { $error }{ $line_break }
+journal.cli.sol.import.staged.failed = { $solstone_import }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: { $error }{ $line_break }
 
-journal.cli.sol.import.staged.malformed = { $solstone_import }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: die Antwort des Journals konnte nicht gelesen werden{ $line_break }
+journal.cli.sol.import.staged.malformed = { $solstone_import }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: die Antwort des Journals konnte nicht gelesen werden{ $line_break }
 
-journal.cli.sol.import.staged.path = { $path } bereitgestellt{ $line_break }
+journal.cli.sol.import.staged.path = { $path } vorgemerkt{ $line_break }
 
 journal.cli.sol.import.staged.timestamp = Zeitstempel { $timestamp }{ $line_break }
 
-journal.cli.sol.import.staged.unreachable = { $solstone_import }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: das Journal konnte nicht erreicht werden{ $line_break }
+journal.cli.sol.import.staged.unreachable = { $solstone_import }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: das Journal konnte nicht erreicht werden{ $line_break }
 
 journal.cli.sol.import.task.queued = Verarbeitungsaufgabe { $task_id } in der Warteschlange{ $line_break }
 
@@ -2773,9 +2773,9 @@ journal.cli.sol.link.bundle.chain.empty = { $chain_pem } enthält keine Zertifik
 
 journal.cli.sol.link.bundle.chain.incomplete = { $chain_pem } enthält ein unvollständiges Zertifikat
 
-journal.cli.sol.link.bundle.endpoint.ip = { $lan } endpoint ohne ip
+journal.cli.sol.link.bundle.endpoint.ip = { $lan }-Endpoint ohne IP-Adresse
 
-journal.cli.sol.link.bundle.endpoint.port = { $lan } endpoint hat einen ungültigen Port
+journal.cli.sol.link.bundle.endpoint.port = { $lan }-Endpoint hat einen ungültigen Port
 
 journal.cli.sol.link.bundle.endpoints.list = { $peer_json } { $local_endpoints } muss eine Liste sein
 
@@ -3987,12 +3987,12 @@ journal.cli.sol.link.open.path.invalid = { $path } muss mit { $slash } beginnen
 journal.cli.sol.link.open.stopped = dieser Link wird nicht bereitgestellt. starte ihn mit { $solstone_link_serve } und versuch es dann noch einmal.{ $line_break }
 journal.cli.sol.link.open.unverified = es konnte nicht bestätigt werden, dass dein Konto diesen Link bereitstellt, daher wurde kein Browser-Link angefordert.{ $line_break }
 journal.cli.sol.link.open.usage.error = Verwendung: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: Fehler: { $error }{ $line_break }
-journal.cli.sol.link.serve.endpoint.failed = der private endpoint für diesen Link konnte nicht erstellt werden, daher wurde { $solstone_link_serve } nicht gestartet. versuch es in einem Moment noch einmal.
+journal.cli.sol.link.serve.endpoint.failed = der private Endpoint für diesen Link konnte nicht erstellt werden, daher wurde { $solstone_link_serve } nicht gestartet. versuch es in einem Moment noch einmal.
 journal.cli.sol.link.serve.endpoint.in.use = ein anderes { $solstone_link_serve } läuft bereits für diesen Link. beende es und versuch es dann noch einmal.
-journal.cli.sol.link.serve.help.access = Verwendung: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $label_label }{ $space_9 }Link-Bundle-Label{ $line_break }{ $port_port }{ $space_11 }Loopback-Port zum Bereitstellen (Standard: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Relay-{ $url } überschreiben{ $line_break }{ $direct }{ $space_14 }Nur direkt: das Journal über eine direkte{ $line_break }{ $space_24 }Verbindung erreichen, nie über das Relay. nutzen, wenn dein Journal{ $line_break }{ $space_24 }direkt erreichbar ist (gleiches Netzwerk/VPN), um Abhängigkeit{ $line_break }{ $space_24 }vom Relay zu vermeiden.{ $line_break }{ $relay_only }{ $space_10 }Nur Relay: das Journal über das Relay erreichen,{ $line_break }{ $space_24 }nie über eine direkte Verbindung. nutzen, wenn direkte Verbindungen{ $line_break }{ $space_24 }nicht versucht werden dürfen, selbst wenn dein Journal lokal{ $line_break }{ $space_24 }erreichbar ist.{ $line_break }{ $open }{ $space_16 }Offener Zugriff: jedes Konto auf diesem Computer kann{ $line_break }{ $space_24 }den Port nutzen. ohne diese Option antwortet { $solstone_link_serve }{ $line_break }{ $space_24 }nur deinem Konto: { $solstone }-Befehle{ $line_break }{ $space_24 }über den privaten endpoint und dein Browser{ $line_break }{ $space_24 }über { $solstone_link_open }.{ $line_break }
+journal.cli.sol.link.serve.help.access = Verwendung: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $label_label }{ $space_9 }Link-Bundle-Label{ $line_break }{ $port_port }{ $space_11 }Loopback-Port zum Bereitstellen (Standard: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Relay-{ $url } überschreiben{ $line_break }{ $direct }{ $space_14 }Nur direkt: das Journal über eine direkte{ $line_break }{ $space_24 }Verbindung erreichen, nie über das Relay. nutzen, wenn dein Journal{ $line_break }{ $space_24 }direkt erreichbar ist (gleiches Netzwerk/VPN), um Abhängigkeit{ $line_break }{ $space_24 }vom Relay zu vermeiden.{ $line_break }{ $relay_only }{ $space_10 }Nur Relay: das Journal über das Relay erreichen,{ $line_break }{ $space_24 }nie über eine direkte Verbindung. nutzen, wenn direkte Verbindungen{ $line_break }{ $space_24 }nicht versucht werden dürfen, selbst wenn dein Journal lokal{ $line_break }{ $space_24 }erreichbar ist.{ $line_break }{ $open }{ $space_16 }Offener Zugriff: jedes Konto auf diesem Computer kann{ $line_break }{ $space_24 }den Port nutzen. ohne diese Option antwortet { $solstone_link_serve }{ $line_break }{ $space_24 }nur deinem Konto: auf { $solstone }-Befehle{ $line_break }{ $space_24 }über den privaten Endpoint und auf Anfragen deines Browsers{ $line_break }{ $space_24 }über { $solstone_link_open }.{ $line_break }
 journal.cli.sol.link.serve.private = dieser Port antwortet nur deinem Konto. um dein Journal in einem Browser zu öffnen, führe { $solstone_link_open } aus.
-journal.cli.sol.link.status.access.open = Zugriff: jedes Konto auf diesem Computer; privater endpoint unter { $endpoint }{ $line_break }
+journal.cli.sol.link.status.access.open = Zugriff: jedes Konto auf diesem Computer; privater Endpoint unter { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Zugriff: nur dein Konto, unter { $endpoint }{ $line_break }
-journal.cli.sol.link.status.unverified = Status: nicht überprüft: an seinem privaten endpoint ist etwas, aber es konnte nicht als deins bestätigt werden{ $line_break }
+journal.cli.sol.link.status.unverified = Status: nicht überprüft: an seinem privaten Endpoint ist etwas erreichbar, aber es ließ sich nicht bestätigen, dass es dir gehört{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = diese Wiederherstellung kopiert aus deinem eigenen Speicher, und dein Journal hat die Speicher-Zugangsdaten nicht. öffne dein Journal in einem Browser und gib sie dort ein. oder lege die Speicherdetails, mit denen du begonnen hast, in einer JSON-Datei mit `repository`, `backend` und `credentials` ab und führe dies erneut mit `--byo-credentials-file` und dem Dateipfad aus.

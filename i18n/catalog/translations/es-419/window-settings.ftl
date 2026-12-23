@@ -1718,7 +1718,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
        *[other] recupera primero los { $segments } segmentos de los que borró los datos de voz. están en la papelera.
     }
 
-journal.window.settings.trash.replace.item.body.dated = esto borra de forma definitiva la copia que ahora está en tu diario y vuelve a poner en su lugar la que se envió a la papelera el { $day }. se pierden los cambios hechos desde entonces.
+journal.window.settings.trash.replace.item.body.dated = esto borra de forma definitiva la copia que ahora está en tu diario y vuelve a poner en su lugar la que se envió a la papelera ({ $day }). se pierden los cambios hechos desde entonces.
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
     [one] al recuperar se reemplaza de forma definitiva { $count } copia que ya está en tu diario. se pierden los cambios hechos desde entonces.
@@ -1848,7 +1848,7 @@ journal.window.network.pair.link.copy.fail.toast = no se pudo copiar el enlace d
 
 journal.window.network.expired.button = este código está vencido. muestra uno nuevo
 
-journal.window.network.window.closed.button = la ventana de vinculación se cerró. abre una nueva
+journal.window.network.window.closed.button = se acabó el tiempo para vincular. empieza de nuevo
 
 journal.window.network.success.heading.unnamed = un dispositivo nuevo ya puede conectarse con tu diario
 
@@ -4036,7 +4036,7 @@ journal.window.settings.visible.text.agents.you.connect.to.your.journal = los ag
 
 journal.window.settings.visible.text.ai = IA
 
-journal.window.settings.visible.text.all.default.activities.attached = todas las actividades predeterminadas adjuntas
+journal.window.settings.visible.text.all.default.activities.attached = todas las actividades predeterminadas asociadas
 
 journal.window.settings.visible.text.anyone.using.this.computer.and.any = cualquier persona que use la computadora de tu diario, y cualquier programa que se ejecute en ella, podrá abrir tu diario, leerlo y cambiarlo, sin un enlace de tu parte.
 
@@ -4044,7 +4044,7 @@ journal.window.settings.visible.text.api.access.comes.with.granola.business = El
 
 journal.window.settings.visible.text.apps.that.have.their.own.settings = apps que tienen su propia configuración. abre una para configurarla o cambiar cómo funciona.
 
-journal.window.settings.visible.text.attached.activities = actividades adjuntas
+journal.window.settings.visible.text.attached.activities = actividades asociadas
 
 journal.window.settings.visible.text.audio.is.waiting.set.up.your = el audio está en espera. configura tu voz otra vez, o desactiva este modo para procesarlo.
 
@@ -4178,7 +4178,7 @@ journal.window.settings.visible.text.installed.parakeet.model.version.for.local 
 
 journal.window.settings.visible.text.instructions.the.model.follows.when.describing = estas reglas no quitan el texto leído de tus pantallas, que todavía puede contener contraseñas y otros secretos. tu diario oculta algunos, pero puede pasar otros por alto. cada regla le dice al modelo qué dejar fuera cuando describe una pantalla. selecciona una regla para editarla.
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = tu diario asocia una cara con una persona solo cuando la cara está junto a su nombre o sola en su recuadro de video. una foto solo se le asigna cuando la eliges.
+journal.window.settings.visible.text.it.matches.a.face.to.a = tu diario asocia un rostro con una persona solo cuando el rostro está junto a su nombre o es el único que aparece en su recuadro de video. una foto solo se le asigna cuando la eliges.
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = se ejecuta en la computadora de tu diario, en fotogramas de tus grabaciones de reuniones.
 
@@ -4226,9 +4226,9 @@ journal.window.settings.visible.text.newest.first = más recientes primero
 
 journal.window.settings.visible.text.no.actions.logged = no hay acciones registradas
 
-journal.window.settings.visible.text.no.activities.attached.yet = todavía no hay actividades adjuntas
+journal.window.settings.visible.text.no.activities.attached.yet = todavía no hay actividades asociadas
 
-journal.window.settings.visible.text.no.activities.attached.yet.add.activities = todavía no hay actividades adjuntas. agrega actividades abajo.
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = todavía no hay actividades asociadas. agrega actividades abajo.
 
 journal.window.settings.visible.text.no.description = sin descripción
 
@@ -4312,7 +4312,7 @@ journal.window.settings.visible.text.sync.and.import.plaud.material.every = sinc
 
 journal.window.settings.visible.text.system = { $slot1 }(sistema)
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = los detalles de la cara que usa para distinguir a las personas se quedan en tu diario. nunca se envían a los agentes que conectas; solo se envía una foto de perfil.
+journal.window.settings.visible.text.the.face.details.it.uses.to = los detalles del rostro que usa para distinguir a las personas se quedan en tu diario. nunca se envían a los agentes que conectas; solo se envía una foto de perfil.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = las palabras están guardadas, pero el audio original todavía no se eliminó. tu diario va a volver a intentarlo.
 
@@ -4324,7 +4324,7 @@ journal.window.settings.visible.text.thinking = razonamiento
 
 journal.window.settings.visible.text.this.computer = computadora del diario
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todas las caras que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre las caras y las sugerencias de fusión basadas en ellas. incluye las copias en la papelera. no se puede deshacer.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = esto ocurre después de que el audio llega a tu diario. al procesar una grabación, tu diario elimina el audio original, incluso las partes con tu voz. el audio procesado antes de activar esto y las copias de seguridad existentes quedan igual. una copia anterior al procesamiento todavía puede guardar el audio original.
 
@@ -4370,7 +4370,7 @@ journal.window.settings.visible.text.your.identity.information.used.in.ai = tu i
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = tu diario guarda la clave y la usa solo para leer tus notas de { $slot1 }.
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = tu diario busca caras en tus grabaciones de reuniones y sugiere una foto de perfil para las personas que salen en ellas. tú eliges la foto, o ninguna.
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = tu diario busca rostros en tus grabaciones de reuniones y sugiere una foto de perfil para las personas que salen en ellas. tú eliges la foto, o ninguna.
 
 journal.window.settings.visible.text.your.meetings.stay.in.your.journal = tus reuniones se quedan en tu diario y no se importa nada dos veces.
 

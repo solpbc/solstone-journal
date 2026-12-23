@@ -100,7 +100,7 @@ journal.setup.identity.no.candidate = aucune identité de connexion candidate en
 
 journal.setup.identity.program.folder = La réinstallation ou la désinstallation supprime ce dossier du programme. Choisis un emplacement pour ton journal en dehors de ce dossier. Si ton journal s’y trouve déjà, quitte l’app journal. Si la configuration est terminée, exécute `solstone journal service stop`, puis `solstone journal service uninstall` et attends que la désinstallation réussisse. Déplace le dossier du journal en entier hors du dossier du programme avant de réinstaller ou de désinstaller, puis sélectionne son nouvel emplacement avec `solstone journal setup --accept-existing-journal --journal "D:\journal"`, en remplaçant D:\journal par son nouvel emplacement.
 
-journal.setup.identity.recover = impossible de vérifier cette installation.{ $paragraph }détails : { $error }{ $paragraph }pour récupérer, arrête le service, retire les fichiers de configuration de cette installation et relance `{ $setup }` :{ $stop_service }{ $steps }{ $paragraph }ton journal reste intact. aucun de ces fichiers ne contient tes souvenirs.
+journal.setup.identity.recover = impossible de vérifier cette installation.{ $paragraph }détails : { $error }{ $paragraph }pour récupérer, arrête le service, retire les fichiers créés lors de la configuration de cette installation et relance `{ $setup }` :{ $stop_service }{ $steps }{ $paragraph }ton journal reste intact. aucun de ces fichiers ne contient tes souvenirs.
 
 journal.setup.identity.spki.invalid = SPKI du journal non valide : { $detail }
 
@@ -2499,7 +2499,7 @@ journal.window.home.shape.voice.teach = apprendre au journal à reconnaître ta 
 
 journal.window.home.status.backup.attention = la sauvegarde chiffrée est à vérifier.
 
-journal.window.home.status.backup.auth.failed = impossible d’ouvrir la destination de ta sauvegarde avec la clé de sauvegarde. vérifie la sauvegarde dans l’état du journal.
+journal.window.home.status.backup.auth.failed = impossible d’ouvrir la destination de ta sauvegarde avec la clé de sauvegarde. vérifie la sauvegarde sur la page d’état.
 
 journal.window.home.status.device.active = { $device } · { $relative }
 

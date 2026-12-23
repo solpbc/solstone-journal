@@ -542,11 +542,11 @@ journal.cli.backup.run.skipped = Sauvegarde ignorée (non activée ou non config
 
 journal.cli.backup.teardown.backup.only.held = ta sauvegarde contient la seule copie de certains de tes médias. aucun changement n’a donc été apporté à la sauvegarde. restaure tout depuis la page de sauvegarde, puis réessaie.
 
-journal.cli.backup.teardown.confirm = Refus de démanteler la sauvegarde sans { $yes_flag }. Cette opération oublie tous les instantanés.
+journal.cli.backup.teardown.confirm = Refus de désactiver et de supprimer la sauvegarde sans { $yes_flag }. Cette opération oublie tous les instantanés.
 
 journal.cli.backup.teardown.not.started = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucun changement n’a été apporté à la sauvegarde.
 
-journal.cli.backup.teardown.partial = le démantèlement de la sauvegarde n’est pas terminé. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+journal.cli.backup.teardown.partial = la désactivation et la suppression de la sauvegarde ne sont pas terminées. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
 
 journal.cli.backup.teardown.prelaunch.held = désactiver et supprimer ta sauvegarde n’est pas disponible ici. aucun changement n’a été apporté à la sauvegarde.
 
@@ -1151,9 +1151,9 @@ journal.cli.importer.count.source.byte = { $quantity ->
 }
 
 journal.cli.importer.count.tile = { $quantity ->
-    [one] { $count } tuile
-    [many] { $count } de tuiles
-   *[other] { $count } tuiles
+    [one] { $count } bloc audio
+    [many] { $count } de blocs audio
+   *[other] { $count } blocs audio
 }
 
 journal.cli.importer.count.total.page = { $quantity ->
@@ -3054,7 +3054,7 @@ journal.cli.transcribe.batch.failed = transcription : échecs : { $failed }
 
 journal.cli.transcribe.claim.input.cancelled = vérification de l’entrée de traitement annulée
 
-journal.cli.transcribe.claim.input.changed.commit = l’entrée de traitement a changé avant sa publication
+journal.cli.transcribe.claim.input.changed.commit = l’entrée de traitement a changé avant l’enregistrement
 
 journal.cli.transcribe.claim.input.changed.open = l’entrée de traitement a changé pendant son ouverture
 
@@ -3164,7 +3164,7 @@ journal.cli.transcribe.error.backend.memory = aucun moteur { $code_stt } utilisa
 
 journal.cli.transcribe.error.backend.platform = moteur { $code_stt } indisponible sur cette plateforme hôte : { $backend }
 
-journal.cli.transcribe.error.cancelled = transcription intégrée annulée avant sa publication
+journal.cli.transcribe.error.cancelled = transcription intégrée annulée avant son enregistrement
 
 journal.cli.transcribe.error.claim = impossible d’obtenir l’accès exclusif pour transcrire { $path } : { $detail }
 
@@ -3448,7 +3448,7 @@ journal.cli.transcribe.error.writer.byte.count.does.not.match.shape = { $code_by
 
 journal.cli.transcribe.error.writer.byte.count.is.too.large = { $code_byte_count } est trop élevé
 
-journal.cli.transcribe.error.writer.cancelled = la publication de la transcription a été annulée avant l’admission
+journal.cli.transcribe.error.writer.cancelled = l’enregistrement de la transcription a été annulé avant l’admission
 
 journal.cli.transcribe.error.writer.destination = la destination existe déjà : { $path }
 

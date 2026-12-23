@@ -616,11 +616,11 @@ m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = 
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = ta sauvegarde contient la seule copie de certains de tes médias. aucun changement n’a donc été apporté à la sauvegarde. restaure tout depuis la page de sauvegarde, puis réessaie.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Refus de démanteler la sauvegarde sans { "--yes" }. Cette opération oublie tous les instantanés.
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Refus de désactiver et de supprimer la sauvegarde sans { "--yes" }. Cette opération oublie tous les instantanés.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6e6f742e73746172746564 = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucun changement n’a été apporté à la sauvegarde.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = le démantèlement de la sauvegarde n’est pas terminé. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = la désactivation et la suppression de la sauvegarde ne sont pas terminées. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7072656c61756e63682e68656c64 = désactiver et supprimer ta sauvegarde n’est pas disponible ici. aucun changement n’a été apporté à la sauvegarde.
 
@@ -738,13 +738,13 @@ m6a6f75726e616c2e636c692e627261696e2e72656164792e756e6b6e6f776e2e6d6f64656c2e636
 
 m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e66696e6765727072696e742e6368616e676564 = la clé de l’empreinte protégée a changé après la validation
 
-m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e7075626c69636174696f6e2e6368616e676564 = la validation des identifiants a changé après sa publication
+m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e7075626c69636174696f6e2e6368616e676564 = la validation des identifiants a changé après son enregistrement
 
 m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e726f6f742e6368616e676564 = le chemin admis du journal a changé
 
 m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e73656c656374696f6e2e6368616e676564 = le choix des identifiants a changé pendant l’actualisation
 
-m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e756e636f6e6669726d6564 = la publication de la validation des identifiants n’a pas été confirmée
+m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e756e636f6e6669726d6564 = l’enregistrement de la validation des identifiants n’a pas été confirmé
 
 m6a6f75726e616c2e636c692e627261696e2e736574746c656d656e742e76616c69646174696f6e2e6368616e676564 = la validation des identifiants a changé après l’actualisation
 
@@ -848,7 +848,7 @@ m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e726566726573682e7
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e72756e74696d652e6661696c7572652e6d61726b65722e6368616e676564 = le marqueur d’échec d’exécution du moteur de réflexion a changé
 
-m6a6f75726e616c2e636c692e627261696e2e7772697465722e636f6e66696775726174696f6e2e72656a656374696f6e2e6368616e6765642e61667465722e7075626c69636174696f6e = le refus de la configuration a changé après sa publication
+m6a6f75726e616c2e636c692e627261696e2e7772697465722e636f6e66696775726174696f6e2e72656a656374696f6e2e6368616e6765642e61667465722e7075626c69636174696f6e = le refus de la configuration a changé après son enregistrement
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e617574686f726974792e6368616e6765642e647572696e672e696e7370656374696f6e = l’autorité des identifiants a changé pendant l’inspection
 
@@ -882,9 +882,9 @@ m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e6f62736
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e70726f636573732e73746174652e6368616e6765642e647572696e672e696e7370656374696f6e = l’état du processus des identifiants a changé pendant l’inspection
 
-m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e7075626c69636174696f6e2e7265736572766174696f6e2e69732e616273656e74 = la réservation pour la publication des identifiants est absente
+m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e7075626c69636174696f6e2e7265736572766174696f6e2e69732e616273656e74 = la réservation pour l’enregistrement des identifiants est absente
 
-m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e72656a656374696f6e2e6368616e6765642e61667465722e7075626c69636174696f6e = le refus des identifiants a changé après sa publication
+m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e72656a656374696f6e2e6368616e6765642e61667465722e7075626c69636174696f6e = le refus des identifiants a changé après son enregistrement
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e63726564656e7469616c2e72656a656374696f6e2e6368616e6765642e647572696e672e72656672657368 = le refus des identifiants a changé pendant l’actualisation
 
@@ -1472,7 +1472,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e6d657461646174612e6
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e6f63722e636f766572616765 = la couverture { "OCR" } de l’écran est incomplète ; les diagnostics privés des images consignent ce qui manque
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e6f63722e7075626c69636174696f6e = échec de la publication { "OCR" } de l’écran : { $kind }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e6f63722e7075626c69636174696f6e = échec de l’enregistrement du résultat { "OCR" } de l’écran : { $kind }
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e6f63722e726574697265 = impossible de retirer l’agrégat { "OCR" } obsolète de l’écran : { $kind }
 
@@ -3562,12 +3562,12 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = usage: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }Arrêter le service du journal.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }afficher cette aide et quitter{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Enregistrer les candidats de facette récurrents à examiner.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activer la sortie détaillée{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activer les logs de débogage{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Enregistrer les facettes candidates récurrentes à examiner.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activer la sortie détaillée{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activer les logs de débogage{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e7265636f72646564 = { $i18nCategory ->
-    [one] Enregistrement ou mise à jour de { $display_count } candidat de facette.
-    [many] Enregistrement ou mise à jour de { $display_count } de candidats de facette.
-   *[other] Enregistrement ou mise à jour de { $display_count } candidats de facette.
+    [one] Enregistrement ou mise à jour de { $display_count } facette candidate.
+    [many] Enregistrement ou mise à jour de { $display_count } de facettes candidates.
+   *[other] Enregistrement ou mise à jour de { $display_count } facettes candidates.
 }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e72756e2e66616365742e63616e64696461746573 = solstone journal facet-candidates: erreur : { $error }
@@ -5479,9 +5479,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e736f757263652e62797465 = 
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e74696c65 = { $i18nCategory ->
-    [one] { $count } tuile
-    [many] { $count } de tuiles
-   *[other] { $count } tuiles
+    [one] { $count } bloc audio
+    [many] { $count } de blocs audio
+   *[other] { $count } blocs audio
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e746f74616c2e70616765 = { $i18nCategory ->
@@ -6740,7 +6740,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e656e636f64652e736f75726
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e656e636f64652e7772697465 = écriture de l’archive : { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e656e636f64652e777269746572 = processus d’écriture de l’archive non valide : { $reason }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e656e636f64652e777269746572 = fichier de sortie de l’archive non valide : { $reason }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6578706f72742e68656c70 = Usage: { "solstone journal archive export [--out PATH] [--quiet] [--day YYYYMMDD | --from YYYYMMDD [--to YYYYMMDD] | --to YYYYMMDD]" }{ "\u000a" }{ "\u000a" }crée une archive { "ZIP" } de ton journal, avec ses paramètres et ses identifiants.{ "\u000a" }les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont exclus.{ "\u000a" }avec un filtre de dates, seuls les jours sélectionnés sont inclus.
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e737
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Marquer une phrase comme dite par le propriétaire.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Mettre tous les fichiers vocaux du journal à la corbeille.{ "\u000a" }{ "\u000a" }Sans { "--commit" }, affiche le rapport de ce qui serait déplacé. Avec{ "\u000a" }{ "--commit" }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ "\u000a" }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ "\u000a" }et l’ensemble des candidats. Ils restent récupérables jusqu’à leur effacement.{ "\u000a" }{ "--erase" } les efface aussitôt.{ "\u000a" }{ "\u000a" }Avec { "--erase" }, { "--from-backups" } les retire aussi de tes sauvegardes et{ "\u000a" }{ "--not-from-backups" } les y laisse. Sans aucune des deux, le paramètre{ "\u000a" }de la corbeille s’applique.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Mettre tous les fichiers vocaux du journal à la corbeille.{ "\u000a" }{ "\u000a" }Sans { "--commit" }, affiche le rapport de ce qui serait déplacé. Avec{ "\u000a" }{ "--commit" }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ "\u000a" }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ "\u000a" }et l’ensemble des voix candidates. Ils restent récupérables jusqu’à leur effacement.{ "\u000a" }{ "--erase" } les efface aussitôt.{ "\u000a" }{ "\u000a" }Avec { "--erase" }, { "--from-backups" } les retire aussi de tes sauvegardes et{ "\u000a" }{ "--not-from-backups" } les y laisse. Sans aucune des deux, le paramètre{ "\u000a" }de la corbeille s’applique.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7374617475732e746f702e6c6576656c = Afficher l’état du réseau du journal.
 
@@ -11438,7 +11438,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marque 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" } : erreur : { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirmer la marque du journal pour un lien en attente.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  --label LABEL" }{ "  " }libellé de l’ensemble du lien (seul lien associé par défaut){ "\u000a" }{ "  --mark MARK" }{ "    " }les deux mots de la marque affichée dans la vue réseau de ton journal.{ "\u000a" }{ "                 " }nécessaires sans terminal pour te poser la question.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirmer la marque du journal pour un lien en attente.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  --label LABEL" }{ "  " }libellé du jeu d’identifiants (seul lien associé par défaut){ "\u000a" }{ "  --mark MARK" }{ "    " }les deux mots de la marque affichée dans la vue réseau de ton journal.{ "\u000a" }{ "                 " }nécessaires sans terminal pour te poser la question.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = association réussie.{ "\u000a" }
 
@@ -11848,7 +11848,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = skill du projet attendu à { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7075626c6973682e726f6c6c6261636b = impossible de publier le skill : { $error } ; la restauration a échoué : { $restore } ; chemin de la sauvegarde : { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7075626c6973682e726f6c6c6261636b = impossible d’installer le skill : { $error } ; la restauration a échoué : { $restore } ; chemin de la sauvegarde : { $path }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656769737472792e756e6b6e6f776e = registre d’installation inconnu
 
@@ -13140,7 +13140,7 @@ m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e696e70757473 = 
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e6d6572676573 = il manque merges dans la sortie de la vérification
 
-m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e6e616d65 = il manque name dans la candidature figée
+m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e6e616d65 = il manque name dans la proposition figée
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e6f776e6572 = état figé du propriétaire pour la vérification manquant
 
@@ -13154,11 +13154,11 @@ m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e70726f706f73616
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e70726f706f73616c732e6368616e676564 = conflit : la proposition de fusion a changé après la préparation du prompt
 
-m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e74797065 = il manque type dans la candidature figée
+m6a6f75726e616c2e636c692e74616c656e742e6461696c792e7265766965772e74797065 = il manque type dans la proposition figée
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e74797065 = type de talent non pris en charge : { $kind }
 
-m6a6f75726e616c2e636c692e74616c656e742e6461696c792e76616c69646174696f6e2e616c6961736573 = validation : la candidature validée doit inclure un tableau aliases
+m6a6f75726e616c2e636c692e74616c656e742e6461696c792e76616c69646174696f6e2e616c6961736573 = validation : la proposition validée doit inclure un tableau aliases
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e76616c69646174696f6e2e6a736f6e = validation : JSON { $shape } non valide : { $error }
 
@@ -14446,7 +14446,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e62617463682e6661696c6564 = transc
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e63616e63656c6c6564 = vérification de l’entrée de traitement annulée
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6368616e6765642e636f6d6d6974 = l’entrée de traitement a changé avant sa publication
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6368616e6765642e636f6d6d6974 = l’entrée de traitement a changé avant l’enregistrement
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6368616e6765642e6f70656e = l’entrée de traitement a changé pendant son ouverture
 
@@ -14556,7 +14556,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e6d656
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e706c6174666f726d = moteur { "STT" } indisponible sur cette plateforme hôte : { $backend }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e63616e63656c6c6564 = transcription intégrée annulée avant sa publication
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e63616e63656c6c6564 = transcription intégrée annulée avant son enregistrement
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636c61696d = impossible d’obtenir l’accès exclusif pour transcrire { $path } : { $detail }
 
@@ -14840,7 +14840,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6279746
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e627974652e636f756e742e69732e746f6f2e6c61726765 = { "byte_count" } est trop élevé
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e63616e63656c6c6564 = la publication de la transcription a été annulée avant l’admission
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e63616e63656c6c6564 = l’enregistrement de la transcription a été annulé avant l’admission
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e64657374696e6174696f6e = la destination existe déjà : { $path }
 

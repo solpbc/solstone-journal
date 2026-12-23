@@ -3123,7 +3123,7 @@ journal.window.import.progress.time.seconds = { $seconds } s
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } gesamt)
 
-journal.window.import.removal.date.imported = importiert am { $day }
+journal.window.import.removal.date.imported = importiert: { $day }
 
 journal.window.import.removal.items.body.day = Körperdaten von { $day }
 

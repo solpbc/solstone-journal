@@ -444,53 +444,53 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e75736167652
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e77616974696e67 = in attesa di approvazione nel portale dei servizi…
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e626f64792e72656275696c642e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile ricostruire il tuo diario dai file ripristinati.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e626f64792e72656275696c642e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile ricostruire il tuo diario dai file ripristinati.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile connettersi alla destinazione del backup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile connettersi alla destinazione del backup.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e696e76616c6964 = Anche registrare il risultato non è riuscito: la destinazione del backup non è valida.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e696e76616c6964 = Non è riuscita nemmeno la registrazione del risultato: la destinazione del backup non è valida.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e7075626c6973682e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile salvare il diario ripristinato nella sua destinazione.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e7075626c6973682e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare il diario ripristinato nella sua destinazione.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e66756c6c2e7363616e2e6661696c6564 = Anche registrare il risultato non è riuscito: una scansione completa del diario ripristinato non è riuscita.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e66756c6c2e7363616e2e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: una scansione completa del diario ripristinato non è riuscita.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e73756666696369656e742e667265652e7370616365 = Anche registrare il risultato non è riuscito: non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e73756666696369656e742e667265652e7370616365 = Non è riuscita nemmeno la registrazione del risultato: non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e636865636b2e696f2e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile controllare i file ripristinati.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e636865636b2e696f2e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile controllare i file ripristinati.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = Anche la registrazione del risultato non è riuscita: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è stato configurato per usarlo.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è stato configurato per usarlo.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Non è stato possibile registrare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Non è riuscita nemmeno la registrazione del risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = Anche registrare il risultato non è riuscito: la chiave di ripristino inserita non corrisponde a questo backup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = Non è riuscita nemmeno la registrazione del risultato: la chiave di ripristino inserita non corrisponde a questo backup.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e6a6f75726e616c2e616c72656164792e7365742e7570 = Anche la registrazione del risultato non è riuscita: il tuo diario è già configurato e il ripristino non può sovrascriverlo. per usare un backup, avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e6a6f75726e616c2e616c72656164792e7365742e7570 = Non è riuscita nemmeno la registrazione del risultato: il tuo diario è già configurato e il ripristino non può sovrascriverlo. per usare un backup, avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e6a6f75726e616c2e736e617073686f742e6e6f742e666f756e64 = Anche registrare il risultato non è riuscito: non è stato trovato nessun backup del tuo diario.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e6a6f75726e616c2e736e617073686f742e6e6f742e666f756e64 = Non è riuscita nemmeno la registrazione del risultato: non è stato trovato nessun backup del tuo diario.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265636f766572792e636f6e6669726d6174696f6e2e7075626c6973682e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile salvare la conferma di ripristino.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265636f766572792e636f6e6669726d6174696f6e2e7075626c6973682e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare la conferma di ripristino.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265636f766572792e6b65792e7075626c6973682e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile salvare la chiave di ripristino.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265636f766572792e6b65792e7075626c6973682e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile salvare la chiave di ripristino.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265737469632e756e617661696c61626c65 = Anche registrare il risultato non è riuscito: il programma di backup { "restic" } non è disponibile.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e7265737469632e756e617661696c61626c65 = Non è riuscita nemmeno la registrazione del risultato: il programma di backup { "restic" } non è disponibile.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e6661696c6564 = Anche registrare il risultato non è riuscito: il ripristino non è stato completato.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: il ripristino non è stato completato.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e696f2e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile scrivere i file durante il ripristino.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e696f2e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile scrivere i file durante il ripristino.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e7265636f72642e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile registrare il risultato del ripristino.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e7265636f72642e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile registrare il risultato del ripristino.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e73756d6d6172792e6d697373696e67 = Anche registrare il risultato non è riuscito: il ripristino è finito ma manca il suo riepilogo.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e726573746f72652e73756d6d6172792e6d697373696e67 = Non è riuscita nemmeno la registrazione del risultato: il ripristino è finito ma manca il suo riepilogo.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e636174616c6f672e696e76616c6964 = Anche registrare il risultato non è riuscito: l'elenco dei backup non è valido.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e636174616c6f672e696e76616c6964 = Non è riuscita nemmeno la registrazione del risultato: l'elenco dei backup non è valido.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e6c6973742e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile recuperare l'elenco dei backup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e6c6973742e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile recuperare l'elenco dei backup.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e6c6973742e696f2e6661696c6564 = Anche registrare il risultato non è riuscito: non è stato possibile leggere l'elenco dei backup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e6c6973742e696f2e6661696c6564 = Non è riuscita nemmeno la registrazione del risultato: non è stato possibile leggere l'elenco dei backup.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e73656c656374696f6e2e616d626967756f7573 = Anche registrare il risultato non è riuscito: più di un backup corrispondeva e non è stato possibile sceglierne uno automaticamente.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e736e617073686f742e73656c656374696f6e2e616d626967756f7573 = Non è riuscita nemmeno la registrazione del risultato: più di un backup corrispondeva e non è stato possibile sceglierne uno automaticamente.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e756e6b6e6f776e2e636f6465 = Anche registrare il risultato non è riuscito: si è fermato senza un motivo ({ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e756e6b6e6f776e2e636f6465 = Non è riuscita nemmeno la registrazione del risultato: il ripristino si è interrotto senza indicare il motivo ({ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e756e7265636f72646564 = ripristino completato, ma registrare il risultato non è riuscito: { $counters } ({ "reason_code=" }{ "restore_record_failed" }).
 
@@ -1244,7 +1244,7 @@ m6a6f75726e616c2e636c692e636c69656e742e74726173682e6d6f7665642e6661696c65642e646
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e = non è stato possibile autorizzare il processo del diario: { $detail }
 
-m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e62696e64696e672e6d69736d61746368 = mancata corrispondenza del binding di installazione all'avvio
+m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e62696e64696e672e6d69736d61746368 = mancata corrispondenza dell'associazione di installazione all'avvio
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e62697274682e696e76616c6964 = i dati di avvio del processo { "linux" } contengono un { "boot_id" } non valido
 
@@ -3869,9 +3869,9 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e63726561746564 = { 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e68656c70 = uso: { "solstone journal mcp activity [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "                                     " }{ "[--tool TOOL] [--outcome OUTCOME] [--day-from YYYYMMDD]" }{ "\u000a" }{ "                                     " }{ "[--day-to YYYYMMDD] [--limit N] [--json]" }{ "\u000a" }{ "\u000a" }Mostra che cosa hanno chiesto le connessioni e come è finita ogni richiesta.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }solo una connessione con token bearer, per la sua etichetta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }solo una connessione { "OAuth" }, per il suo id client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, quale concessione, quando un id client ne ha diverse{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }solo le richieste a questo strumento{ "\u000a" }{ "  " }{ "--outcome OUTCOME" }{ "    " }solo le richieste finite in questo modo{ "\u000a" }{ "  " }{ "--day-from YYYYMMDD" }{ "  " }da questo giorno{ "\u000a" }{ "  " }{ "--day-to YYYYMMDD" }{ "    " }fino a questo giorno incluso{ "\u000a" }{ "  " }{ "--limit N" }{ "            " }al massimo N richieste, da 1 a 1000 (predefinito: 20){ "\u000a" }{ "  " }{ "--json" }{ "               " }stampa { "JSON" }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e6e6f2e6d61746368 = { $i18nCategory ->
-    [one] Nessuna corrispondenza nel registro esaminato (totale: { $examined }); potrebbero esserci registri precedenti.
-    [many] Nessuna corrispondenza tra i { $examined } di registri esaminati; potrebbero esserci registri precedenti.
-   *[other] Nessuna corrispondenza nei { $examined } registri esaminati; potrebbero esserci registri precedenti.
+    [one] Nessuna corrispondenza nella voce esaminata (totale: { $examined }); potrebbero esserci voci precedenti.
+    [many] Nessuna corrispondenza tra { $examined } di voci esaminate; potrebbero esserci voci precedenti.
+   *[other] Nessuna corrispondenza nelle { $examined } voci esaminate; potrebbero esserci voci precedenti.
 }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e6e6f2e7265636f726465642e6d63702e61637469766974792e6d617463686573 = Nessuna attività { "MCP" } registrata corrisponde.
@@ -3882,7 +3882,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e72616973652e6c696d6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e726561736f6e = { "    " }motivo:{ "  " }{ $reason }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e7265636f7264 = { "    " }registro:{ "  " }{ $day }/{ $segment }
+m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e7265636f7264 = { "    " }voce:{ "  " }{ $day }/{ $segment }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e72657175657374 = { "    " }richiesta: { $rendered }
 
@@ -3911,21 +3911,21 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e726573756c742e74727
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e736368656d612e636f6e6e656374696f6e = (schema 1: nessuna connessione registrata)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e73686f776e2e636f6d706c657465 = { $i18nCategory ->
-    [one] { $shown } registro mostrato su { $examined } esaminati. { $counts }
-    [many] { $shown } di registri mostrati su { $examined } esaminati. { $counts }
-   *[other] { $shown } registri mostrati su { $examined } esaminati. { $counts }
+    [one] { $shown } voce mostrata (voci esaminate: { $examined }). { $counts }
+    [many] { $shown } di voci mostrate su { $examined } esaminate. { $counts }
+   *[other] { $shown } voci mostrate su { $examined } esaminate. { $counts }
 }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e73686f776e2e7061727469616c = { $i18nCategory ->
-    [one] { $shown } registro mostrato su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
-    [many] { $shown } di registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
-   *[other] { $shown } registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
+    [one] { $shown } voce mostrata (voci esaminate: { $examined }). potrebbero esserci voci precedenti. { $counts }
+    [many] { $shown } di voci mostrate su { $examined } esaminate (potrebbero esserci voci precedenti). { $counts }
+   *[other] { $shown } voci mostrate su { $examined } esaminate (potrebbero esserci voci precedenti). { $counts }
 }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e756e7265616461626c65 = { $i18nCategory ->
-    [one] non è stato possibile analizzare { $count } registro nell'intervallo e non è contato sopra.
-    [many] non è stato possibile analizzare { $count } di registri nell'intervallo e non sono contati sopra.
-   *[other] non è stato possibile analizzare { $count } registri nell'intervallo e non sono contati sopra.
+    [one] non è stato possibile analizzare { $count } voce nell'intervallo e quindi non è inclusa nel conteggio precedente.
+    [many] non è stato possibile analizzare { $count } di voci nell'intervallo e quindi non sono incluse nel conteggio precedente.
+   *[other] non è stato possibile analizzare { $count } voci nell'intervallo e quindi non sono incluse nel conteggio precedente.
 }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = quando richiesto, inserisci il codice di abbinamento e scegli i permessi nel browser.
@@ -4748,15 +4748,15 @@ m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e6f776e6
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e726f6f742e746f6b656e = token della directory principale: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e73617665642e62696e64696e67 = vincolo salvato: { $error }
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e73617665642e62696e64696e67 = associazione salvata: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e756e7265616461626c65 = non è stato possibile caricare il vincolo di installazione salvato
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e756e7265616461626c65 = non è stato possibile caricare l'associazione di installazione salvata
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e68656c70 = uso: { "solstone journal supervisor [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                          " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                          " }{ "[--journal JOURNAL] [--direct-port DIRECT_PORT]" }{ "\u000a" }{ "                          " }{ "[-v] [-d]" }{ "\u000a" }{ "                          " }{ "[port]" }{ "\u000a" }{ "\u000a" }Segui lo stato del sistema del diario{ "\u000a" }{ "\u000a" }argomenti posizionali:{ "\u000a" }{ "  " }{ "port" }{ "               " }porta di { "Convey" } (0 = selezione automatica della porta disponibile){ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Disattiva l'elaborazione giornaliera di mezzanotte{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }Non avviare il server { "Cortex" } (eseguilo manualmente per{ "\u000a" }{ "                     " }il debug){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }Non avviare il relay della rete privata{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }Non avviare l'applicazione web di { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }Non inizializzare né eseguire il pianificatore{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa questo percorso come radice del diario invece della risoluzione{ "\u000a" }{ "                     " }normale del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Porta di connessione per dispositivi abbinati (predefinito: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Attiva l'output dettagliato{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Attiva il registro di debug{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e70726f6772616d2e666f6c646572 = Reinstallare o disinstallare rimuove questa cartella del programma. Scegli una posizione del diario al di fuori di essa. Se il tuo diario è già lì, esci dall'app del diario. Se la configurazione iniziale è completata, esegui `{ "solstone journal service stop" }`, poi `{ "solstone journal service uninstall" }` e attendi che il comando si concluda correttamente. Sposta l'intera cartella del diario fuori dalla cartella del programma prima di reinstallare o disinstallare, poi seleziona la nuova posizione con `{ "solstone journal setup --accept-existing-journal --journal \"D:\\journal\"" }`, sostituendo { "D:\\journal" } con la nuova posizione.
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e746f6b656e2e6d69736d61746368 = non è stato possibile verificare questa installazione.{ "\u000a" }esegui `{ "solstone journal setup" }` per controllarla. se la configurazione iniziale si conclude correttamente, riprova.{ "\u000a" }dettagli: il vincolo di installazione salvato è per un diario diverso
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e746f6b656e2e6d69736d61746368 = non è stato possibile verificare questa installazione.{ "\u000a" }esegui `{ "solstone journal setup" }` per controllarla. se la configurazione iniziale si conclude correttamente, riprova.{ "\u000a" }dettagli: l'associazione di installazione salvata è per un diario diverso
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6c6966656379636c652e7265646972656374 = { $supervisor } è il comando di avvio del server (prende una porta). Per il ciclo di vita, usa: { $service_verb }. Intendevi: { $requested }?
 
@@ -4934,7 +4934,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e696e73706563742e63757272656e742e65786563757461626c65 = non è stato possibile ispezionare l'eseguibile attuale: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f61642e696e7374616c6c6174696f6e2e62696e64696e67 = non è stato possibile caricare il vincolo di installazione: { $error }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f61642e696e7374616c6c6174696f6e2e62696e64696e67 = non è stato possibile caricare l'associazione di installazione: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f636174652e6f776e65722e62617365 = non è stato possibile trovare la directory di base dell'utente: { $error }
 
@@ -4990,13 +4990,13 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7363686564756
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7363686564756c65722e7270632e6d61792e686176652e6368616e6765642e73746174652e72652e696e7370656374696f6e2e7265717569726564 = { $reason }; { $observation }; la chiamata RPC dell'Utilità di pianificazione potrebbe aver cambiato lo stato. Ripeti il controllo
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73656c65637465642e6a6f75726e616c2e646966666572732e66726f6d2e7468652e73617665642e696e7374616c6c6174696f6e2e62696e64696e67 = il diario selezionato è diverso dal vincolo di installazione salvato
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73656c65637465642e6a6f75726e616c2e646966666572732e66726f6d2e7468652e73617665642e696e7374616c6c6174696f6e2e62696e64696e67 = il diario selezionato non corrisponde a quello indicato nell'associazione di installazione salvata
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e6578697465642e61626e6f726d616c6c792e636c65616e75702e72656d61696e732e756e7665726966696564 = il servizio è uscito in modo anomalo; la pulizia resta non verificata
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e666f727761726465722e61646d697373696f6e2e69732e696e76616c6964 = l'ammissione del forwarder del servizio non è valida
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e696e7374616c6c6174696f6e2e67756172642e646966666572732e66726f6d2e7468652e73617665642e62696e64696e67 = i dati di protezione dell'installazione del servizio non corrispondono al vincolo salvato
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e696e7374616c6c6174696f6e2e67756172642e646966666572732e66726f6d2e7468652e73617665642e62696e64696e67 = i dati di protezione dell'installazione del servizio non corrispondono all'associazione salvata
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e72656164696e6573732e6861732e6e6f2e65786163742e6e61746976652e6964656e74697479 = nella segnalazione di disponibilità del servizio manca l'identità nativa esatta del processo
 
@@ -5020,7 +5020,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7365727669636
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e7461736b2e64656c6574696f6e2e7761732e6e6f742e6f62736572766564 = l'eliminazione dell'attività pianificata di servizio non è stata osservata
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e7461736b2e646966666572732e66726f6d2e7468652e63757272656e742e696e7374616c6c6174696f6e2e62696e64696e67 = l'attività pianificata di servizio è diversa dal vincolo di installazione attuale
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e7461736b2e646966666572732e66726f6d2e7468652e63757272656e742e696e7374616c6c6174696f6e2e62696e64696e67 = l'attività pianificata del servizio non corrisponde all'associazione di installazione attuale
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e736572766963652e7461736b2e696e7374616e63652e6368616e6765642e647572696e672e73746f70 = l'istanza dell'attività pianificata di servizio è cambiata durante l'arresto
 
@@ -5104,9 +5104,9 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f777
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e736572766963652e616374696f6e2e636f6e7461696e732e6e6f6e2e756e69636f64652e74657874 = l'azione del servizio windows contiene testo non-Unicode
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e736572766963652e616374696f6e2e646966666572732e66726f6d2e7468652e636f6d706c6574652e73617665642e62696e64696e67 = l'azione del servizio windows è diversa dal vincolo salvato completo
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e736572766963652e616374696f6e2e646966666572732e66726f6d2e7468652e636f6d706c6574652e73617665642e62696e64696e67 = l'azione del servizio windows non corrisponde all'associazione salvata completa
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e736572766963652e62696e64696e672e756e617661696c61626c65 = vincolo del servizio windows non disponibile
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e736572766963652e62696e64696e672e756e617661696c61626c65 = associazione del servizio windows non disponibile
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e77696e646f77732e7369676e2e696e2e726573756d652e636f6d6d616e642e657863656564732e7468652e72756e2e6b65792e6c696d6974 = il comando per riprendere il servizio all'accesso a { "Windows" } supera il limite della chiave Run o contiene un percorso non valido
 
@@ -5479,9 +5479,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e736f757263652e62797465 = 
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e74696c65 = { $i18nCategory ->
-    [one] 1 riquadro
-    [many] { $count } di riquadri
-   *[other] { $count } riquadri
+    [one] 1 blocco audio
+    [many] { $count } di blocchi audio
+   *[other] { $count } blocchi audio
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e636f756e742e746f74616c2e70616765 = { $i18nCategory ->
@@ -6422,19 +6422,19 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e656d626564646
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e656d6265646465642e6f6b = l'ambiente di esecuzione locale è incluso nell'app del diario
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6c6c616d612e626c6f636b6564 = Nessun artefatto llama-server con pin per la piattaforma { $key }
+m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6c6c616d612e626c6f636b6564 = Nessun artefatto llama-server della versione prefissata per la piattaforma { $key }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6c6c616d612e6f6b = l'artefatto llama-server con pin è disponibile per { $key }
+m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6c6c616d612e6f6b = l'artefatto llama-server della versione prefissata è disponibile per { $key }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6d6c782e626c6f636b6564 = MLX richiede macos su Apple silicon; ottenuto { $os }/{ $arch }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e6d6c782e6f6b = L'ambiente di esecuzione MLX è incluso con il diario
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e706172616b6565742e6f6b = il modello del parlato parakeet.cpp con pin è disponibile per { $key }
+m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e706172616b6565742e6f6b = il modello del parlato parakeet.cpp nella versione prefissata è disponibile per { $key }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e7266646574722e626c6f636b6564 = rf-detr.cpp richiede darwin/arm64, linux/x86_64 o linux/arm64; ottenuto { $os }/{ $arch }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e7266646574722e6f6b = gli artefatti rf-detr.cpp con pin sono disponibili per { $key }
+m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e7266646574722e6f6b = gli artefatti rf-detr.cpp della versione prefissata sono disponibili per { $key }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e7266646574722e77696e646f77732e6f6b = il payload firmato del pacchetto rf-detr.cpp è supportato per { $os }/{ $arch }
 
@@ -6592,7 +6592,7 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e7266646574722e7368613235362e6d69736d617
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e7266646574722e736964656361722e696e76616c6964 = sidecar rf-detr non valido: { $path }: { $error }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e7266646574722e736964656361722e6d69736d61746368 = lo sidecar rf-detr non corrisponde agli artefatti con pin
+m6a6f75726e616c2e636c692e696e7374616c6c2e7266646574722e736964656361722e6d69736d61746368 = il sidecar rf-detr non corrisponde agli artefatti della versione prefissata
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e7266646574722e736964656361722e6d697373696e67 = sidecar rf-detr mancante: { $path }
 
@@ -7542,7 +7542,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772
    *[other] { NUMBER($count, useGrouping: 0) } note riceverebbero un nuovo numero, dopo le note già lì.
 }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e7265636f726473 = Registri che verrebbero scartati perché si tiene un registro diverso con lo stesso id (si tiene il primo registro di ogni id, leggendo prima '{ $destination }'):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e7265636f726473 = Voci che verrebbero scartate perché si tiene una voce diversa con lo stesso id (si tiene la prima voce di ogni id, leggendo prima '{ $destination }'):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e73657474696e6773 = Le impostazioni di '{ $source }' in { "facet.json" } non verrebbero trasferite.
 
@@ -7642,7 +7642,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b = transazione non riuscita. le modifiche sono state annullate: { $primary }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b2e6661696c6564 = la transazione non è riuscita ({ $primary }); anche il ripristino non è riuscito ({ $rollback_error })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b2e6661696c6564 = la transazione non è riuscita ({ $primary }); non è riuscito nemmeno il ripristino ({ $rollback_error })
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e616273656e74 = non è più nel cestino
 
@@ -7666,7 +7666,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = apri il 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = configura il tuo diario su questo computer
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = mostra se il tuo diario esiste e quanti giorni tiene
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = mostra se il tuo diario esiste e quanti giorni contiene
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = avvia il tuo diario e attendi che sia pronto
 
@@ -8006,7 +8006,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68656c702e737461747573 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e6163746976697479 = non si può stabilire se questa attività è nascosta: { $rel } non si può leggere: { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64616d61676564 = non si può stabilire se questa attività è nascosta: { $path } ha una riga che non è un registro
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64616d61676564 = non si può stabilire se questa attività è nascosta: { $path } ha una riga che non è una voce
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64617973 = non si può stabilire quali giorni dei dati del corpo sono nascosti: { $path } non si può leggere
 
@@ -10884,17 +10884,17 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e61707073 = App ({ "solstone call <app
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e617574686f72697479 = Fonte: { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e637265617465 = Crea un nuovo registro sintetico di attività da flag di { "argv" } o da { "JSON" } su { "stdin" }.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e637265617465 = Crea una nuova voce sintetica di attività da flag di { "argv" } o da { "JSON" } su { "stdin" }.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e676574 = Recupera un registro di attività per ID.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e676574 = Recupera una voce di attività per ID.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e6c697374 = Elenca le attività di un giorno o di un intervallo con gli estremi inclusi.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e6d757465 = Nascondi un registro di attività senza eliminarlo.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e6d757465 = Nascondi una voce di attività senza eliminarla.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e756e6d757465 = Ripristina un registro di attività nascosto in precedenza.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e756e6d757465 = Ripristina una voce di attività nascosta in precedenza.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e757064617465 = Applica un flag { "argv" } o una patch { "JSON" } da { "stdin" } a un registro di attività.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e616374697669746965732e757064617465 = Applica un flag { "argv" } o una patch { "JSON" } da { "stdin" } a una voce di attività.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e61776172656e6573732e696d706f727473 = Leggi o aggiorna lo stato di tracciamento delle importazioni.
 
@@ -11100,7 +11100,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6469736d697373616c73 = Elenca le esclusioni consolidate dei cluster di parlanti.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6964656e74696679 = Identifica un cluster scoperto di un parlante sconosciuto
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6964656e74696679 = Identifica un cluster scoperto di un parlante sconosciuto.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6964656e746966792e6f7065726174696f6e = Mostra un'operazione di identificazione del parlante oscurata.
 
@@ -13590,7 +13590,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e726561642e626c6f636b6564 
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e726561642e7265747279 = impossibile leggere la dichiarazione della faccetta. l'elaborazione dell'attività verrà ritentata automaticamente.
 
-m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e7265636f72642e6d697373696e67 = non esiste un registro dell'attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
+m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e7265636f72642e6d697373696e67 = non esiste una voce di attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e7265706169722e7265717569726564 = richiede una riparazione
 

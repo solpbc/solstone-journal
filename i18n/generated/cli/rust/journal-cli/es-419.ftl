@@ -774,7 +774,7 @@ m6a6f75726e616c2e636c692e627261696e2e76616c69646174696f6e2e6d697373696e672e6c616
 
 m6a6f75726e616c2e636c692e627261696e2e76616c69646174696f6e2e6d7573742e62652e612e6e6f6e2e6e656761746976652e696e7465676572 = debe ser un entero no negativo
 
-m6a6f75726e616c2e636c692e627261696e2e76616c69646174696f6e2e6d7573742e62652e612e7368613235362e6865782e646967657374 = debe ser un resumen hexadecimal { "SHA-256" }
+m6a6f75726e616c2e636c692e627261696e2e76616c69646174696f6e2e6d7573742e62652e612e7368613235362e6865782e646967657374 = debe ser un hash { "SHA-256" } en hexadecimal
 
 m6a6f75726e616c2e636c692e627261696e2e76616c69646174696f6e2e6d7573742e62652e612e737472696e67 = debe ser una cadena
 
@@ -2458,7 +2458,7 @@ m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e = partici�
 
 m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e2e73746f70706564 = la partición { $partition } estaba en ejecución cuando el diario se detuvo; el diario la retiene en el próximo inicio hasta que sus procesos ya no estén
 
-m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e7265636f72642e656d707479 = el archivo de registro está vacío
+m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e7265636f72642e656d707479 = el archivo de datos está vacío
 
 m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e7265636f72642e66696c656e616d65 = nombre de archivo de partición no válido en el directorio de alcance; el diario igual lo lee como un registro de tarea
 
@@ -2516,9 +2516,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e66616
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e6661636574732e756e617661696c61626c65 = no se pudo determinar del todo; no se pudo leer las facetas: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7370656374 = abre el estado para ver el trabajo en espera y si hay algún gasto por confirmar. reprocesa un día anterior para darle prioridad después de hoy
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7370656374 = abre la página de estado para ver el trabajo en espera y si hay algún gasto por confirmar. reprocesa un día anterior para darle prioridad después de hoy
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = abre el estado para ver qué trabajo está pendiente y qué sigue
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = abre la página de estado para ver qué trabajo está pendiente y qué sigue
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e756e617661696c61626c65 = la inspección de todo el diario no está disponible: { $error }
 
@@ -2630,7 +2630,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e756e617661696c61626c65 = 
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e636f72656d6c2e636f6e66696775726564 = falló la revisión de parakeet: la caché instalada { $installed } no coincide con la configurada { $configured }
 
-m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e636f72656d6c2e646967657374 = falló la revisión de parakeet: no coincide el digest del recurso { $file }: se esperaba { $expected }, se encontró { $found }
+m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e636f72656d6c2e646967657374 = falló la revisión de parakeet: no coincide el hash del recurso { $file }: se esperaba { $expected }, se encontró { $found }
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e636f72656d6c2e6661696c6564 = falló la revisión de parakeet: { $error }
 
@@ -3390,23 +3390,23 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e636f756c642e6
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e6d6f76652e6661696c65642e65 = solstone journal config: no se pudo mover: { $e }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e6d6f7665642e777261707065722e757064617465642e736572766963652e726573746172746564 = el diario se movió; se actualizó el envoltorio; se reinició el servicio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e6d6f7665642e777261707065722e757064617465642e736572766963652e726573746172746564 = el diario se movió; se actualizó el wrapper; se reinició el servicio.
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e72656d61696e732e61742e7461726765742e636f756c642e6e6f74 = el diario sigue en { $target }; no se pudo terminar de guardar la ubicación nueva: { $e }; vuelve a intentarlo: { "solstone journal config journal" } { $path } { "--switch" } { "--yes" }
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e72656d61696e732e61742e7461726765742e72657472792e70617468 = el diario sigue en { $target }; vuelve a intentarlo: { "solstone journal config journal" } { $path } { "--switch" } { "--yes" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = el servicio está instalado, pero no está en ejecución; el diario se movió; se actualizó el envoltorio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = el servicio está instalado, pero no está en ejecución; el diario se movió; se actualizó el wrapper.
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e736572766963652e6e6f742e696e7374616c6c65642e6d6f7665642e77726170706572 = el servicio no está instalado; el diario se movió; se actualizó el envoltorio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e736572766963652e6e6f742e696e7374616c6c65642e6d6f7665642e77726170706572 = el servicio no está instalado; el diario se movió; se actualizó el wrapper.
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e777261707065722e757064617465642e7461726765742e6275742e73657276696365 = se actualizó el envoltorio a { $target }, pero no se pudo iniciar el servicio; reinicia manualmente
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e777261707065722e757064617465642e7461726765742e6275742e73657276696365 = se actualizó el wrapper a { $target }, pero no se pudo iniciar el servicio; reinicia manualmente
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6372656174652e706174682e65 = solstone journal config: rechazado: no se puede crear { $path }: { $e }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e696e73706563742e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden inspeccionar los envoltorios administrados: { $error }
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e696e73706563742e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden inspeccionar los wrappers administrados: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6c6f636b2e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden bloquear los envoltorios administrados: { $error }
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6c6f636b2e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden bloquear los wrappers administrados: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e636f756c642e6e6f742e66696e6973682e736176696e672e6e6577 = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; vuelve a intentarlo: { "solstone journal config journal" } { $path } { "--switch" } { "--yes" }
 
@@ -3416,29 +3416,29 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e636f756c6
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e6e6f772e61742e7461726765742e636f756c642e6e6f74 = tu diario ahora está en { $target }; no se pudo actualizar su servicio: { $error }; vuelve a intentarlo: { "solstone journal config journal" } { $path } { "--switch" } { "--yes" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = el servicio está instalado, pero no está en ejecución; se actualizó el envoltorio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = el servicio está instalado, pero no está en ejecución; se actualizó el wrapper.
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e736572766963652e6e6f742e696e7374616c6c65642e777261707065722e75706461746564 = el servicio no está instalado; se actualizó el envoltorio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e736572766963652e6e6f742e696e7374616c6c65642e777261707065722e75706461746564 = el servicio no está instalado; se actualizó el wrapper.
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e72657772697474656e2e7461726765742e6275742e73657276696365 = solstone journal config: se reescribió el envoltorio a { $target }, pero no se pudo ejecutar el reinicio del servicio del diario ({ $error }); reinicia manualmente
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e72657772697474656e2e7461726765742e6275742e73657276696365 = solstone journal config: se reescribió el wrapper para usar { $target }, pero no se pudo ejecutar el reinicio del servicio del diario ({ $error }); reinicia manualmente
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e72657772697474656e2e7461726765742e6275742e736572766963652e696e7665737469676174652e616e642e726573746172742e6d616e75616c6c79 = solstone journal config: el envoltorio se reescribió para usar { $target }, pero '{ "solstone journal service restart --if-installed" }' terminó con el código { $code }. investiga la causa y reinicia el servicio manualmente
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e72657772697474656e2e7461726765742e6275742e736572766963652e696e7665737469676174652e616e642e726573746172742e6d616e75616c6c79 = solstone journal config: el wrapper se reescribió para usar { $target }, pero '{ "solstone journal service restart --if-installed" }' terminó con el código { $code }. investiga la causa y reinicia el servicio manualmente
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e757064617465642e736572766963652e726573746172746564 = se actualizó el envoltorio; se reinició el servicio.
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e777261707065722e757064617465642e736572766963652e726573746172746564 = se actualizó el wrapper; se reinició el servicio.
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e756e737570706f727465642e666f6c6465722e736572766963652e616374696f6e = acción de servicio de la carpeta del diario no compatible
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e616e642e72756e6e696e672e77696c6c = servicio: instalado y en ejecución. se detendrá el servicio, se trasladará el diario, se reescribirá el envoltorio y se reiniciará el servicio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e616e642e72756e6e696e672e77696c6c = servicio: instalado y en ejecución. se detendrá el servicio, se trasladará el diario, se reescribirá el wrapper y se reiniciará el servicio
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e616e642e72756e6e696e672e77696c6c2e77696c6c2e726577726974652e777261707065722e72657374617274 = servicio: instalado y en ejecución. se reescribirá el envoltorio y se reiniciará el servicio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e616e642e72756e6e696e672e77696c6c2e77696c6c2e726577726974652e777261707065722e72657374617274 = servicio: instalado y en ejecución. se reescribirá el wrapper y se reiniciará el servicio
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = servicio: instalado, pero no en ejecución; se trasladará el diario y se reescribirá el envoltorio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e67 = servicio: instalado, pero no en ejecución; se trasladará el diario y se reescribirá el wrapper
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e672e72756e6e696e672e77696c6c2e726577726974652e77726170706572 = servicio: instalado, pero no en ejecución; se reescribirá el envoltorio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e696e7374616c6c65642e6275742e6e6f742e72756e6e696e672e72756e6e696e672e77696c6c2e726577726974652e77726170706572 = servicio: instalado, pero no en ejecución; se reescribirá el wrapper
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e6e6f742e696e7374616c6c65642e77696c6c2e6d6f7665 = servicio: no instalado; se trasladará el diario y se reescribirá el envoltorio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e6e6f742e696e7374616c6c65642e77696c6c2e6d6f7665 = servicio: no instalado; se trasladará el diario y se reescribirá el wrapper
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e6e6f742e696e7374616c6c65642e77696c6c2e72657772697465 = servicio: no instalado; se reescribirá el envoltorio
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e736572766963652e73756d6d6172792e736572766963652e6e6f742e696e7374616c6c65642e77696c6c2e72657772697465 = servicio: no instalado; se reescribirá el wrapper
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73686f772e6e6578742e6e657874 = siguiente: { $next }
 
@@ -3456,7 +3456,7 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = uso: { "solstone j
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = mueve { $path } a un lado y luego ejecuta '{ "solstone journal setup" }'
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ "solstone journal setup" }' para instalar el envoltorio primero)
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: rechazado: { $wrapper } no es un wrapper administrado (ejecuta '{ "solstone journal setup" }' para instalar el wrapper primero)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = contrato: los bytes del esquema del navegador ya no coinciden con { "solstone-core-ingest-contract" }
 
@@ -5284,7 +5284,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772
    *[other] decir que sí puede mover hasta { $count } registros ya listados bajo otra faceta.
 }
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772e7370616e = abarca del { $first } al { $last }: { $workouts }, { $nights } (juntando las fases del sueño), { $mindful }, { $readings }, { $daily } y { $logged }.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772e7370616e = abarca del { $first } al { $last }: { $workouts }, { $nights } (juntando las etapas del sueño), { $mindful }, { $readings }, { $daily } y { $logged }.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e6461696c79 = totales diarios como pasos y distancia
 
@@ -5986,7 +5986,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = voto en 
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = Previsualizar datos de export.xml de Apple Health sin escribir en el diario
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6a6f75726e616c = entradas de una exportación de Apple Journal
+m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6a6f75726e616c = entradas de una exportación de la app Diario de Apple
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e63686174677074 = Importar conversaciones de una exportación de ChatGPT
 
@@ -6294,7 +6294,7 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e7061636b61676564 = 
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e756e66657463686564 = defecto de compilación: esta compilación no descarga este componente, y reintentar no va a ayudar
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e636f72656d6c2e61737365742e646967657374 = el digest del recurso de parakeet { "CoreML" } no coincide para { $file }: se esperaba { $expected }, se encontró { $found }
+m6a6f75726e616c2e636c692e696e7374616c6c2e636f72656d6c2e61737365742e646967657374 = el hash del recurso de parakeet { "CoreML" } no coincide para { $file }: se esperaba { $expected }, se encontró { $found }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e636f72656d6c2e61737365742e696e636f6d706c657465 = el recurso del modelo de habla está incompleto
 
@@ -6668,7 +6668,7 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e7374617475732e6d616c666f726d65642e73746
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e7465726d696e616c2e7772697465 = falló la instalación nativa y no se pudo escribir el estado
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e6469676573742e616273656e74 = el manifiesto de la carga útil firmada no declara el digest de { $path }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e6469676573742e616273656e74 = el manifiesto de la carga útil firmada no declara el hash de { $path }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e65786563757461626c652e6c6f636174696f6e = el ejecutable del diario en ejecución no está en el directorio bin del paquete: { $path }
 
@@ -6684,7 +6684,7 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6279746
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e636173652e636f6c6c6973696f6e = conflicto entre nombres que solo difieren en mayúsculas o minúsculas{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e646967657374 = digest{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e646967657374 = hash{ $line_break }  { $detail }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e656d707479 = vacío{ $line_break }  { $detail }
 
@@ -8024,7 +8024,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e6d657267652e7374617274 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e6d6967726174696f6e2e6368696c64 = la migración del agregado del segmento conservó { $rel_segment }: el archivo hijo no está al día: { $rel }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e6d6967726174696f6e2e646973636f76657279 = la migración del agregado del segmento conservó { $rel_segment }: falló el descubrimiento de talento: { $error }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e6d6967726174696f6e2e646973636f76657279 = la migración del agregado del segmento conservó { $rel_segment }: no se pudieron encontrar los talentos: { $error }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e6d6967726174696f6e2e66696c6573 = quedan archivos del índice después de la migración: { $paths }
 
@@ -9038,19 +9038,19 @@ m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e706c616e = { $i18nCateg
 
 m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e7361766564 = { $i18nCategory ->
     [one] { $i18nCategory-segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmento){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmento){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } de segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
     [many] { $i18nCategory-segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } segmento){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } de segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
    *[other] { $i18nCategory-segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ "\u000a" }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } de segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ "\u000a" }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
 }
 
@@ -12400,13 +12400,13 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6e = actualizaciones automáticas: activadas · última revisión { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6e = actualizaciones automáticas: activadas · última búsqueda { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6666 = actualizaciones automáticas: desactivadas · última revisión { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6666 = actualizaciones automáticas: desactivadas · última búsqueda { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v756e61736b6564 = actualizaciones automáticas: sin activar · última revisión { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v756e61736b6564 = actualizaciones automáticas: sin activar · última búsqueda { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: desactivadas · al día
 
@@ -12432,29 +12432,29 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6661696c6564 = actualizaciones automáticas: desactivadas · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: desactivadas · última revisión { $date } · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: desactivadas · última revisión { $date } · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: desactivadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: desactivadas · última búsqueda { $date } · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: desactivadas · última revisión { $date } · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: desactivadas · última revisión { $date } · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: desactivadas · última revisión { $date } · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: desactivadas · última revisión { $date } · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: desactivadas · última revisión { $date } · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: desactivadas · última búsqueda { $date } · la actualización no funcionó ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: activadas · al día
 
@@ -12480,29 +12480,29 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v6661696c6564 = actualizaciones automáticas: activadas · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: activadas · última revisión { $date } · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: activadas · última búsqueda { $date } · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: activadas · última revisión { $date } · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: activadas · última búsqueda { $date } · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: activadas · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: activadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: activadas · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: activadas · última búsqueda { $date } · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: activadas · última revisión { $date } · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: activadas · última búsqueda { $date } · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: activadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: activadas · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: activadas · última revisión { $date } · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: activadas · última búsqueda { $date } · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: activadas · última revisión { $date } · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: activadas · última búsqueda { $date } · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: activadas · última revisión { $date } · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: activadas · última búsqueda { $date } · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: activadas · última revisión { $date } · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: activadas · última búsqueda { $date } · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: activadas · última revisión { $date } · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: activadas · última búsqueda { $date } · la actualización no funcionó ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · al día
 
@@ -12528,29 +12528,29 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6661696c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · detenidas tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última búsqueda { $date } · la actualización no funcionó ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: sin activar · al día
 
@@ -12576,29 +12576,29 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v6661696c6564 = actualizaciones automáticas: sin activar · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: sin activar · última revisión { $date } · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: sin activar · última búsqueda { $date } · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: sin activar · última revisión { $date } · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: sin activar · última búsqueda { $date } · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: sin activar · última búsqueda { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: sin activar · última revisión { $date } · detenidas tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: sin activar · última búsqueda { $date } · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: sin activar · última búsqueda { $date } · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: sin activar · última búsqueda { $date } · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: sin activar · última búsqueda { $date } · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: sin activar · última revisión { $date } · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: sin activar · última búsqueda { $date } · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: sin activar · última revisión { $date } · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: sin activar · última búsqueda { $date } · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: sin activar · última revisión { $date } · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: sin activar · última búsqueda { $date } · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: sin activar · última revisión { $date } · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: sin activar · última búsqueda { $date } · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: sin activar · última revisión { $date } · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: sin activar · última búsqueda { $date } · la actualización no funcionó ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e646f776e6c6f6164 = no se pudo obtener el catálogo de lanzamientos.
 
@@ -13062,7 +13062,7 @@ m6a6f75726e616c2e636c692e74616c656e742e6461696c792e6f75747075742e70617468 = ruta
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e6f776e65722e616c6961732e636c61696d6564 = conflicto: se reclamó el alias de la promoción después de la preparación
 
-m6a6f75726e616c2e636c692e74616c656e742e6461696c792e6f776e65722e616c6961732e7461726765742e6465746163686564 = conflicto: el destino del alias ya no está vinculado a la faceta
+m6a6f75726e616c2e636c692e74616c656e742e6461696c792e6f776e65722e616c6961732e7461726765742e6465746163686564 = conflicto: el destino del alias ya no está asociado a la faceta
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e6f776e65722e6964656e746974792e626c6f636b65642e6661636574 = conflicto: el nombre de la promoción está oculto en esta faceta
 

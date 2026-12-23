@@ -454,13 +454,13 @@ journal.windows.updates.available.subtitle = la app del diario la va a descargar
 
 journal.windows.updates.available.title = la versión { $target } está disponible
 
-journal.windows.updates.check.again = revisar de nuevo
+journal.windows.updates.check.again = buscar de nuevo
 
-journal.windows.updates.check.now = revisar ahora
+journal.windows.updates.check.now = buscar ahora
 
-journal.windows.updates.checking = revisando…
+journal.windows.updates.checking = buscando…
 
-journal.windows.updates.checking.with.downloaded = la versión { $downloaded } está descargada. revisando si hay una más nueva…
+journal.windows.updates.checking.with.downloaded = la versión { $downloaded } está descargada. buscando una más nueva…
 
 journal.windows.updates.day = cada día
 
@@ -478,11 +478,11 @@ journal.windows.updates.downloading.retains.downloaded = la versión { $download
 
 journal.windows.updates.downloading.title = descargando { $target }
 
-journal.windows.updates.failure.check.body = el diario no pudo terminar la revisión.
+journal.windows.updates.failure.check.body = el diario no pudo terminar la búsqueda.
 
 journal.windows.updates.failure.check.retained.body = el diario no pudo terminar la búsqueda. la actualización descargada sigue aquí.
 
-journal.windows.updates.failure.check.title = falló la revisión
+journal.windows.updates.failure.check.title = falló la búsqueda
 
 journal.windows.updates.failure.download.body = la descarga no terminó.
 
@@ -512,13 +512,13 @@ journal.windows.updates.installing.title = instalando { $downloaded }
 
 journal.windows.updates.just.now = justo ahora
 
-journal.windows.updates.last.checked = última revisión { $relative }
+journal.windows.updates.last.checked = última búsqueda { $relative }
 
 journal.windows.updates.month = cada mes
 
 journal.windows.updates.never.checked = nunca se buscaron actualizaciones
 
-journal.windows.updates.privacy = no se envían datos de uso. una revisión obtiene la lista de versiones. una descarga en segundo plano solo ocurre en una conexión sin restricciones.
+journal.windows.updates.privacy = no se envían datos de uso. en cada búsqueda se obtiene la lista de versiones. una descarga en segundo plano solo ocurre en una conexión sin restricciones.
 
 journal.windows.updates.ready.title = la versión { $downloaded } está descargada. el diario la instala la próxima vez que se inicie la app del diario.
 

@@ -896,9 +896,9 @@ journal.window.import.preview.apple.nights =
 
 journal.window.import.preview.apple.readings =
     { $quantity ->
-    [one] { $count } lectura
-    [many] { $count } lecturas
-   *[other] { $count } lecturas
+    [one] { $count } medición
+    [many] { $count } de mediciones
+   *[other] { $count } mediciones
     }
 
 journal.window.import.preview.apple.workouts =
@@ -1081,7 +1081,7 @@ journal.window.import.progress.time.seconds = { $seconds } s
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } en total)
 
-journal.window.import.removal.date.imported = se importó el { $day }
+journal.window.import.removal.date.imported = fecha de importación: { $day }
 
 journal.window.import.removal.items.body.day = datos del cuerpo de { $day }
 
@@ -2379,7 +2379,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = parte de lo que trajo puede quedarse y no borrarse, porque una importación anterior de tu diario lo trajo primero. queda con esa importación.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = las actividades derivadas se desvinculan de la importación. los relatos diarios y semanales correspondientes salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = las actividades derivadas se desvinculan de la importación. los textos diarios y semanales correspondientes salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = las actividades, los resúmenes y las entidades hechos a partir de esto en otra parte de tu diario no se borran y todavía pueden mencionarlo.
 
@@ -2389,7 +2389,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = las actividades, los resúmenes y las entidades hechos a partir de ellas en otra parte de tu diario se quedan donde están y pueden seguir mencionándolas.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = las actividades derivadas se desvinculan de estas importaciones. los relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = las actividades derivadas se desvinculan de estas importaciones. los textos diarios y semanales correspondientes salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.import.consent.import.removal.title.delete.this.import = ¿eliminar esta importación?
 
@@ -3485,9 +3485,9 @@ journal.window.import.preview.apple.nights.label =
 
 journal.window.import.preview.apple.readings.label =
     { $quantity ->
-    [one] lectura
-    [many] lecturas
-   *[other] lecturas
+    [one] medición
+    [many] mediciones
+   *[other] mediciones
     }
 
 journal.window.import.preview.apple.mindful.label =
@@ -3826,12 +3826,10 @@ journal.window.stored.body.summary.counts.base = se escribió en { $written }, s
 
 journal.window.stored.body.summary.counts.stayed = se escribió en { $written }, sin cambios: { $unchanged }, siguen eliminadas: { $stayed_deleted }, ilegibles y sin tocar: { $unreadable }.
 
-journal.window.stored.body.summary.held.back.reading =
-
-    { $quantity ->
-        [one] 1 lectura no se agregó, porque no se pudo leer la parte del diario a la que pertenece.
-        [many] { $count } lecturas no se agregaron, porque no se pudo leer la parte del diario a la que pertenecen.
-       *[other] { $count } lecturas no se agregaron, porque no se pudo leer la parte del diario a la que pertenecen.
+journal.window.stored.body.summary.held.back.reading = { $quantity ->
+        [one] 1 medición no se agregó, porque no se pudo leer la parte del diario a la que pertenece.
+        [many] { $count } de mediciones no se agregaron, porque no se pudo leer la parte del diario a la que pertenecen.
+       *[other] { $count } mediciones no se agregaron, porque no se pudo leer la parte del diario a la que pertenecen.
     }
 
 journal.window.stored.body.summary.placed.zone = Se usó { $zone } para asignar los días y las horas.

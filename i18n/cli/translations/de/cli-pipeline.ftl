@@ -596,7 +596,7 @@ journal.cli.client.error.unreachable.v2 = dein Journal war über { $http } nicht
 
 journal.cli.client.error.unreadable = Das Journal hat einen unlesbaren Fehler zurückgegeben.
 
-journal.cli.client.lock.acquire = die sidecar-Sperre konnte nicht erlangt werden: { $error }
+journal.cli.client.lock.acquire = die Sidecar-Sperre konnte nicht erlangt werden: { $error }
 
 journal.cli.client.lock.open = die Sperrdatei kann nicht geöffnet werden: { $error }
 
@@ -614,11 +614,11 @@ journal.cli.client.network.clients.seen = { $fingerprint }  { $label }  zuletzt 
 
 journal.cli.client.network.device.fingerprint.absent = Kein gekoppeltes Gerät mit Fingerabdruck { $fingerprint }
 
-journal.cli.client.network.device.label.absent = Kein gekoppeltes Gerät mit Beschriftung { $label }
+journal.cli.client.network.device.label.absent = Kein gekoppeltes Gerät mit der Bezeichnung { $label }
 
-journal.cli.client.network.device.label.cleared = Gerätebeschriftung entfernt.
+journal.cli.client.network.device.label.cleared = Gerätebezeichnung entfernt.
 
-journal.cli.client.network.device.label.set = Gerätebeschriftung gesetzt auf: { $label }
+journal.cli.client.network.device.label.set = Gerätebezeichnung gesetzt auf: { $label }
 
 journal.cli.client.network.devices.empty = Noch keine Geräte gekoppelt.
 
@@ -1812,7 +1812,7 @@ journal.cli.importer.registry.originals.keep.failed = eine Kopie des Originals k
 
 journal.cli.importer.registry.preview.failed = Import-Vorschau ist fehlgeschlagen: { $error }
 
-journal.cli.importer.registry.strava.discard.failed = der bereitgestellte Strava-Download konnte nicht entfernt werden: { $error }
+journal.cli.importer.registry.strava.discard.failed = der vorgemerkte Strava-Download konnte nicht entfernt werden: { $error }
 
 journal.cli.importer.registry.strava.filing.failed = { $source }-Import ist fehlgeschlagen: die Trainings konnten nicht eingeordnet werden: { $error }
 
@@ -2559,7 +2559,7 @@ journal.cli.think.plan.empty.weekly = Keine Prompts für den Zeitplan: { $weekly
 
 journal.cli.think.plan.flush = Tag { $day } { $flush_flag } Segment { $segment }
 
-journal.cli.think.plan.flush.empty = Keine für die Leerung geeigneten Agenten
+journal.cli.think.plan.flush.empty = Keine für den Segmentabschluss geeigneten Agenten
 
 journal.cli.think.plan.flush.talent = { $kind ->
     [generate] gen  { $name }
@@ -3052,11 +3052,11 @@ journal.cli.transcribe.error.audio.sample.rate = ungültige { $code_wav }-Abtast
 
 journal.cli.transcribe.error.audio.samples = keine Audio-Abtastwerte aus { $path } dekodiert
 
-journal.cli.transcribe.error.audio.sidecar.create = { $code_f32le }-sidecar { $path } kann nicht erstellt werden: { $error }
+journal.cli.transcribe.error.audio.sidecar.create = { $code_f32le }-Sidecar { $path } kann nicht erstellt werden: { $error }
 
-journal.cli.transcribe.error.audio.sidecar.sync = { $code_f32le }-sidecar { $path } konnte nicht auf Platte gesichert werden: { $error }
+journal.cli.transcribe.error.audio.sidecar.sync = { $code_f32le }-Sidecar { $path } kann nicht mit dem Datenträger synchronisiert werden: { $error }
 
-journal.cli.transcribe.error.audio.sidecar.write = { $code_f32le }-sidecar { $path } kann nicht geschrieben werden: { $error }
+journal.cli.transcribe.error.audio.sidecar.write = { $code_f32le }-Sidecar { $path } kann nicht geschrieben werden: { $error }
 
 journal.cli.transcribe.error.audio.stream = kein Audio-Datenstrom in { $path }
 
@@ -3065,9 +3065,9 @@ journal.cli.transcribe.error.audio.wav.size = { $samples ->
    *[other] WAV-Daten sind für ein { $riff_u32 }-Feld zu groß: { $samples } Abtastwerte
     }
 
-journal.cli.transcribe.error.backend.memory = kein nutzbares { $code_stt }-backend (verfügbarer Arbeitsspeicher: { $available }, lokale Untergrenze: { $floor })
+journal.cli.transcribe.error.backend.memory = kein nutzbares { $code_stt }-Backend (verfügbarer Arbeitsspeicher: { $available }, lokale Untergrenze: { $floor })
 
-journal.cli.transcribe.error.backend.platform = { $code_stt }-backend ist auf dieser Host-Plattform nicht verfügbar: { $backend }
+journal.cli.transcribe.error.backend.platform = { $code_stt }-Backend ist auf dieser Host-Plattform nicht verfügbar: { $backend }
 
 journal.cli.transcribe.error.cancelled = eingebettete Transkription vor der Veröffentlichung abgebrochen
 
@@ -3075,7 +3075,7 @@ journal.cli.transcribe.error.claim = Transkription für { $path } konnte nicht e
 
 journal.cli.transcribe.error.confidential.confidential.audio.handling.is.disabled = vertrauliche Audioverarbeitung ist deaktiviert
 
-journal.cli.transcribe.error.confidential.confidential.lane.blocks.stt.backend.backend.raw.audio = vertraulicher Verarbeitungsweg blockiert { $code_stt }-backend { $backend }; Roh-Audio muss lokal bleiben
+journal.cli.transcribe.error.confidential.confidential.lane.blocks.stt.backend.backend.raw.audio = vertraulicher Verarbeitungsweg blockiert { $code_stt }-Backend { $backend }; Roh-Audio muss lokal bleiben
 
 journal.cli.transcribe.error.confidential.failure = vertrauliche Transkription { $reason }: { $detail }
 
@@ -3087,9 +3087,9 @@ journal.cli.transcribe.error.confidential.the.confidential.admission.probe.faile
 
 journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = der vertrauliche Attestierungskanal ist nicht bereit
 
-journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = der vertrauliche endpoint hat keine Zugangsdaten
+journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = der vertrauliche Endpoint hat keine Zugangsdaten
 
-journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = die vertrauliche Lane hat keinen vertraulichen { $code_byo }-endpoint
+journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = die vertrauliche Lane hat keinen vertraulichen { $code_byo }-Endpoint
 
 journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.active = die vertrauliche Lane ist nicht mehr aktiv
 
@@ -3395,7 +3395,7 @@ journal.cli.transcribe.error.writer.npz.cancelled = abgebrochen
 
 journal.cli.transcribe.error.writer.npz.count = { $code_npz } hat eine unerwartete Anzahl an Einträgen
 
-journal.cli.transcribe.error.writer.npz.members = { $code_npz }-Einträge stimmen nicht mit dem sidecar-Vertrag des Transkripts überein
+journal.cli.transcribe.error.writer.npz.members = { $code_npz }-Einträge entsprechen nicht den Vorgaben für das Transkript-Sidecar
 
 journal.cli.transcribe.error.writer.npz.missing = { $code_npz }-Eintrag { $name } fehlt
 
@@ -3561,7 +3561,7 @@ journal.cli.transcribe.feed.unreadable = abgeschlossenes Transkript oder Einbett
 
 journal.cli.transcribe.file.failed = { $file }: Transkription ist fehlgeschlagen ({ $reason }); Details: { $output }
 
-journal.cli.transcribe.help = Aufruf: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }Audio mit austauschbarem { $stt }-backend und nativer Sprecheranalyse transkribieren{ $line_break }{ $line_break }Positionsargumente:{ $line_break }  { $input }            Audiopfad in einem Journal-Segment, z. B.{ $line_break }                        { $sample }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }Alle unbearbeiteten Audio-Segmente im{ $line_break }                        Journal im Stapel transkribieren{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }Datei neu verarbeiten und Ausgaben überschreiben{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt }-backend (überschreibt Konfiguration und ressourcenabhängige{ $line_break }                        Vorauswahl){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Debug-Protokoll aktivieren
+journal.cli.transcribe.help = Aufruf: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }Audio mit austauschbarem { $stt }-Backend und nativer Sprecheranalyse transkribieren{ $line_break }{ $line_break }Positionsargumente:{ $line_break }  { $input }            Audiopfad in einem Journal-Segment, z. B.{ $line_break }                        { $sample }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }Alle unbearbeiteten Audio-Segmente im{ $line_break }                        Journal im Stapel transkribieren{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }Datei neu verarbeiten und Ausgaben überschreiben{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt }-Backend (überschreibt Konfiguration und ressourcenabhängige{ $line_break }                        Vorauswahl){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Debug-Protokoll aktivieren
 
 journal.cli.transcribe.installation.capability.mismatch = Generationsfähigkeit stimmt nicht mit der aktuellen Installation überein
 

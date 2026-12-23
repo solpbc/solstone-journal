@@ -790,7 +790,7 @@ journal.window.backup.erasure.running.count = { $things_quantity ->
 
 journal.window.backup.link.label.backup.details.in.health = détails de sauvegarde dans l’état du système →
 
-journal.window.backup.link.label.backup.details.in.status = détails de sauvegarde dans l’état →
+journal.window.backup.link.label.backup.details.in.status = détails de sauvegarde sur la page d’état →
 
 journal.window.backup.link.label.open.export = ouvrir l’exportation
 
@@ -3202,15 +3202,15 @@ journal.window.import.progress.repeat.image = importer une autre image
 journal.window.import.progress.stage.saving = Enregistrement en cours…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } retenu · { $health_link_start }vérifier dans l’état du système{ $health_link_end }
-    [many] { $count } retenus · { $health_link_start }vérifier dans l’état du système{ $health_link_end }
-   *[other] { $count } retenus · { $health_link_start }vérifier dans l’état du système{ $health_link_end }
+    [one] { $count } retenu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [many] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+   *[other] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
-    [one] { $count } retenu · { $health_link_start }vérifier dans l’état{ $health_link_end }
-    [many] { $count } retenus · { $health_link_start }vérifier dans l’état{ $health_link_end }
-    *[other] { $count } retenus · { $health_link_start }vérifier dans l’état{ $health_link_end }
+    [one] { $count } retenu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [many] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    *[other] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready = { $total_quantity ->
@@ -3241,11 +3241,11 @@ journal.window.import.progress.time.seconds = { $seconds } s
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } au total)
 
-journal.window.import.removal.date.imported = importé le { $day }
+journal.window.import.removal.date.imported = importé { $day }
 
-journal.window.import.removal.items.body.day = données du corps du { $day }
+journal.window.import.removal.items.body.day = données du corps ({ $day })
 
-journal.window.import.removal.items.body.span = données du corps du { $first_day } au { $last_day }
+journal.window.import.removal.items.body.span = données du corps ({ $first_day } – { $last_day })
 
 journal.window.import.removal.items.originals = { $quantity ->
     [one] { $original_count } fichier d’origine conservé
@@ -3254,27 +3254,27 @@ journal.window.import.removal.items.originals = { $quantity ->
     }
 
 journal.window.import.removal.items.segment.day = { $quantity ->
-    [one] { $segment_count } segment du { $day }
-    [many] { $segment_count } de segments du { $day }
-    *[other] { $segment_count } segments du { $day }
+    [one] { $segment_count } segment ({ $day })
+    [many] { $segment_count } de segments ({ $day })
+    *[other] { $segment_count } segments ({ $day })
     }
 
 journal.window.import.removal.items.segment.span = { $quantity ->
-    [one] { $segment_count } segment du { $first_day } au { $last_day }
-    [many] { $segment_count } de segments du { $first_day } au { $last_day }
-    *[other] { $segment_count } segments du { $first_day } au { $last_day }
+    [one] { $segment_count } segment ({ $first_day } – { $last_day })
+    [many] { $segment_count } de segments ({ $first_day } – { $last_day })
+    *[other] { $segment_count } segments ({ $first_day } – { $last_day })
     }
 
 journal.window.import.removal.items.workout.day = { $quantity ->
-    [one] { $workout_count } entraînement du { $day }
-    [many] { $workout_count } d’entraînements du { $day }
-    *[other] { $workout_count } entraînements du { $day }
+    [one] { $workout_count } entraînement ({ $day })
+    [many] { $workout_count } d’entraînements ({ $day })
+    *[other] { $workout_count } entraînements ({ $day })
     }
 
 journal.window.import.removal.items.workout.span = { $quantity ->
-    [one] { $workout_count } entraînement du { $first_day } au { $last_day }
-    [many] { $workout_count } d’entraînements du { $first_day } au { $last_day }
-    *[other] { $workout_count } entraînements du { $first_day } au { $last_day }
+    [one] { $workout_count } entraînement ({ $first_day } – { $last_day })
+    [many] { $workout_count } d’entraînements ({ $first_day } – { $last_day })
+    *[other] { $workout_count } entraînements ({ $first_day } – { $last_day })
     }
 
 journal.window.import.removal.receipt.erase.date.many = effacement prévu { $scheduled_erase_day } si tu ne les récupères pas.
@@ -4031,7 +4031,7 @@ journal.window.import.strings.uploaded.at.uploaded.at = téléversé le
 
 journal.window.import.strings.view.day.view.that.day = voir cette journée
 
-journal.window.import.switcher.lede = les fichiers et les exportations que tu as choisi d’importer.
+journal.window.import.switcher.lede = les fichiers et les exports que tu as choisi d’importer.
 
 journal.window.import.switcher.review.sr = ({ $count } à examiner)
 

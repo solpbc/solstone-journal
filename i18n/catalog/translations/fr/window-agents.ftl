@@ -126,7 +126,7 @@ journal.window.agents.activity.reason.record.validation = la validation de l’e
 
 journal.window.agents.activity.reason.reference.missing = la référence ne correspond à rien que cette connexion soit autorisée à lire
 
-journal.window.agents.activity.reason.reservation.publication = impossible de publier la réservation de souvenirs
+journal.window.agents.activity.reason.reservation.publication = impossible d’enregistrer la réservation de souvenirs
 
 journal.window.agents.activity.reason.response.preparation = impossible de préparer la réponse sur les souvenirs
 
@@ -414,11 +414,11 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
    *[other] { $count } tentatives depuis, la dernière { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } reste connecté et garde ses souvenirs et ses autorisations. l’agent ne peut ni lire ton journal ni utiliser ses souvenirs tant que tu ne l’as pas repris.
+journal.window.agents.connection.pause.description = { $agent_name } reste connecté et garde ses souvenirs et ses autorisations. l’agent ne peut ni lire ton journal ni utiliser ses souvenirs tant que tu ne l’as pas réactivé.
 
 journal.window.agents.connection.pause.named = mettre { $agent_name } en pause
 
-journal.window.agents.connection.paused.disconnect.instead = si tu n’utilises plus { $agent_name }, déconnecte l’agent plutôt que de le reprendre.
+journal.window.agents.connection.paused.disconnect.instead = si tu n’utilises plus { $agent_name }, déconnecte l’agent plutôt que de le réactiver.
 
 journal.window.agents.connection.permissions.heading = ce à quoi { $agent_name } peut accéder
 
@@ -436,7 +436,7 @@ journal.window.agents.connection.request.tool = a utilisé { $tool_name }
 
 journal.window.agents.connection.request.waiting = rien pour le moment. demande à { $agent_name } quelque chose qu’il peut trouver dans ton journal. chaque requête s’affiche ici à son arrivée.
 
-journal.window.agents.connection.resume.named = reprendre { $agent_name }
+journal.window.agents.connection.resume.named = réactiver { $agent_name }
 
 journal.window.agents.connection.revoke.key.confirmation = révoquer cette clé ? l’agent garde ce qu’il a déjà lu. son activité et ses souvenirs restent dans ton journal.
 
@@ -1147,7 +1147,7 @@ journal.window.agents.visible.text.it.may.see = l’agent peut accéder à
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = la commande affiche "ready" quand elle a terminé.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = l’agent reste connecté et garde ses souvenirs et ses autorisations. il ne peut ni lire ton journal ni utiliser ses souvenirs tant que tu ne l’as pas repris.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = l’agent reste connecté et garde ses souvenirs et ses autorisations. il ne peut ni lire ton journal ni utiliser ses souvenirs tant que tu ne l’as pas réactivé.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = fonctionne une seule fois et expire après 10 minutes.
 
@@ -1361,7 +1361,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = activé, en attent
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = exploité par { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = associé dans ton navigateur. il peut lire ce à quoi il a accès jusqu’à ce que tu le mettes en pause ou le déconnectes. s’il passe 30 jours sans utiliser ton journal, il se met en pause jusqu’à ce que tu le reprennes.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = associé dans ton navigateur. il peut lire ce à quoi il a accès jusqu’à ce que tu le mettes en pause ou le déconnectes. s’il passe 30 jours sans utiliser ton journal, il se met en pause jusqu’à ce que tu le réactives.
 
 journal.window.agents.window.explanation.paused.after.days.unused = en pause après 30 jours sans utilisation
 
@@ -2203,7 +2203,7 @@ journal.window.oauth.cancel.reconnect = tu as changé d’avis ? ferme cet ong
 
 journal.window.oauth.closed.heading = crée d’abord un code d’association.
 
-journal.window.oauth.closed.instructions = ton journal n’autorise un agent à se connecter que tant qu’un code d’association à usage unique est ouvert.
+journal.window.oauth.closed.instructions = ton journal n’autorise un agent à se connecter que tant qu’un code d’association à usage unique est actif.
 
 journal.window.oauth.code.explanation = c’est le fait d’être devant ton journal pour lire le code qui prouve que c’est bien toi. aucun mot de passe ni connexion à un compte.
 
@@ -2441,7 +2441,7 @@ journal.window.stats.chart.other = autres
 
 journal.window.stats.empty.processing.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie l’état du traitement dans { $health_start }état du système{ $health_end }.
 
-journal.window.stats.empty.processing.status.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie le traitement dans { $health_start }état{ $health_end }.
+journal.window.stats.empty.processing.status.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie le traitement sur { $health_start }la page d’état{ $health_end }.
 
 journal.window.stats.facets.accessible = graphique à barres de la répartition des facettes sur les 30 derniers jours
 
@@ -4778,27 +4778,27 @@ journal.window.thinking.chatgpt.training = sur une offre ChatGPT personnelle, Op
 journal.window.thinking.keys.google.free.use = avec une clé Google gratuite (sans facturation d’API activée), Google peut utiliser ce que ton journal envoie pour améliorer ses produits et entraîner son IA, et des personnes peuvent le lire. les conditions de Google disent de ne pas utiliser de clés gratuites pour des informations personnelles, confidentielles ou sensibles, et ton journal peut contenir les trois. nous te suggérons d’activer la facturation de l’API : Google indique qu’il n’utilise alors pas ce que ton journal envoie pour améliorer ses produits. dans l’EEE, en Suisse et au Royaume-Uni, Google applique aussi cette règle aux clés gratuites.
 
 journal.window.thinking.run.read.activities = { $quantity ->
-    [one] elle a lu { $count } activité du { $day }.
-    [many] elle a lu { $count } d’activités du { $day }.
-   *[other] elle a lu { $count } activités du { $day }.
+    [one] elle a lu { $count } activité ({ $day }).
+    [many] elle a lu { $count } d’activités ({ $day }).
+   *[other] elle a lu { $count } activités ({ $day }).
     }
 
 journal.window.thinking.run.read.activities.since = { $quantity ->
-    [one] elle a lu { $count } activité du { $day }, et ce que ton journal a traité depuis { $start_time }.
-    [many] elle a lu { $count } d’activités du { $day }, et ce que ton journal a traité depuis { $start_time }.
-   *[other] elle a lu { $count } activités du { $day }, et ce que ton journal a traité depuis { $start_time }.
+    [one] elle a lu { $count } activité ({ $day }), et ce que ton journal a traité depuis { $start_time }.
+    [many] elle a lu { $count } d’activités ({ $day }), et ce que ton journal a traité depuis { $start_time }.
+   *[other] elle a lu { $count } activités ({ $day }), et ce que ton journal a traité depuis { $start_time }.
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->
-    [one] elle a lu { $count } activité du { $day }, et son récit complet.
-    [many] elle a lu { $count } d’activités du { $day }, et le récit complet de { $stories } d’entre elles.
-   *[other] elle a lu { $count } activités du { $day }, et le récit complet de { $stories } d’entre elles.
+    [one] elle a lu { $count } activité ({ $day }), et son récit complet.
+    [many] elle a lu { $count } d’activités ({ $day }), et le récit complet de { $stories } d’entre elles.
+   *[other] elle a lu { $count } activités ({ $day }), et le récit complet de { $stories } d’entre elles.
     }
 
 journal.window.thinking.run.read.entries = { $quantity ->
-    [one] elle a lu { $count } entrée du { $day }.
-    [many] elle a lu { $count } d’entrées du { $day }.
-   *[other] elle a lu { $count } entrées du { $day }.
+    [one] elle a lu { $count } entrée ({ $day }).
+    [many] elle a lu { $count } d’entrées ({ $day }).
+   *[other] elle a lu { $count } entrées ({ $day }).
     }
 
 journal.window.thinking.run.read.incomplete = elle n’a pas pu tout lire de cette journée.

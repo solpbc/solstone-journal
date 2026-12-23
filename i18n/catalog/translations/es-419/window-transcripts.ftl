@@ -238,7 +238,7 @@ journal.window.health.glance.services.attention =
        *[other] { $count } servicios necesitan atención: { $services }.
     }
 
-journal.window.health.history.caught.up.since = el historial se puso al día hasta { $day }
+journal.window.health.history.caught.up.since = el historial está al día con todo lo que hay desde { $day }
 
 journal.window.health.history.cost.consent = completar { $recordings } segmentos anteriores, { $day_outputs } resultados diarios y { $activities } actividades usa el modelo que elegiste. tu proveedor podría cobrarte por ello. el trabajo de hoy tiene prioridad.
 
@@ -903,7 +903,7 @@ journal.window.health.agent.errors.one = error hoy
 
 journal.window.health.backlog.action.process.now = priorizar el día
 
-journal.window.health.backlog.action.redo.scratch = rehacer los resúmenes
+journal.window.health.backlog.action.redo.scratch = rehacer los textos
 
 journal.window.health.backlog.bucket.description = algunos días se reintentan automáticamente; otros necesitan tu ayuda. cada día muestra su estado actual.
 
@@ -3603,7 +3603,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = actividades, resúmenes y entidades hechos a partir de eso, que no se borran y todavía pueden mencionarlo
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = las actividades derivadas pierden ya la referencia al tramo. sus relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste. las entidades detectadas pierden la referencia y tus voces conocidas, las muestras de ese tramo.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = las actividades derivadas pierden ya la referencia al tramo. sus textos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste. las entidades detectadas pierden la referencia y tus voces conocidas, las muestras de ese tramo.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = recuerdos que tus agentes guardaron sobre ese momento
 
@@ -3641,7 +3641,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = borrar ahora
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = salen de tu diario ahora y no se pueden recuperar.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = las actividades derivadas pierden ya la referencia a esos segmentos. sus relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = las actividades derivadas pierden ya la referencia a esos segmentos. sus textos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = las entidades detectadas pierden esa referencia y tus voces conocidas, las muestras de ese segmento. las entidades que cuidas se quedan, y lo que tu diario escribió sobre ellas aún puede mencionar el segmento.
 
@@ -3669,7 +3669,7 @@ journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = salen de tu diario ahora y se quedan en la papelera. después se borran. puedes recuperar cada uno hasta entonces.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = las actividades derivadas pierden ya la referencia a esos segmentos. sus relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = las actividades derivadas pierden ya la referencia a esos segmentos. sus textos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = mover a la papelera
 
@@ -3711,7 +3711,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = fotogramas 
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = captura de pantalla
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = las actividades derivadas pierden ya la referencia al segmento. sus relatos del día y la semana salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = las actividades derivadas pierden ya la referencia al segmento. sus textos del día y la semana salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = ¿eliminar el segmento?
 
@@ -5084,7 +5084,7 @@ journal.window.health.integrity.finding.quarantined.ingest.confirm.body = esto m
 
 journal.window.health.integrity.finding.quarantined.ingest.done = se movió a la papelera el archivo que se apartó.
 
-journal.window.health.integrity.finding.damaged.core.title = no se pudo leer un archivo de registro del diario
+journal.window.health.integrity.finding.damaged.core.title = no se pudo leer un archivo de datos del diario
 
 journal.window.health.integrity.finding.damaged.core.body.config = no se pudo leer correctamente el archivo principal de configuración de tu diario. restáuralo desde una copia de seguridad si tienes una.
 
@@ -5270,7 +5270,7 @@ journal.window.health.work.hold.retry.all.result = { $total_quantity ->
         }
     }
 
-journal.window.health.work.backfill.wait.daily = algunos elementos esperan el resumen de su día.
+journal.window.health.work.backfill.wait.daily = algunos elementos esperan el texto del día correspondiente.
 
 journal.window.health.work.backfill.wait.retry = tu diario volverá a intentar algunos elementos después de una breve espera.
 
@@ -5622,7 +5622,7 @@ journal.window.transcripts.browse.previewserror = las vistas previas no se carga
 journal.window.transcripts.browse.prompt = elige una entrada para leerla aquí.
 journal.window.transcripts.browse.quarter = 15 minutos
 journal.window.transcripts.browse.retry = reintentar
-journal.window.transcripts.browse.screen = texto en pantalla
+journal.window.transcripts.browse.screen = texto de pantalla
 journal.window.transcripts.browse.sources = fuentes
 journal.window.transcripts.browse.time = ir a una hora
 journal.window.transcripts.browse.unknown = fuente desconocida
@@ -5687,9 +5687,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = ver elementos apartados
 
-journal.window.health.work.done = tu diario está al día desde { $day }.
+journal.window.health.work.done = tu diario está al día con todo lo que hay desde { $day }.
 
-journal.window.health.work.done.aside = tu diario está al día desde { $day }, excepto por los elementos apartados de abajo.
+journal.window.health.work.done.aside = tu diario está al día con todo lo que hay desde { $day }, excepto por los elementos apartados de abajo.
 
 journal.window.health.work.hold.day.count = { $quantity ->
         [one] { $day }: { $count } paso no terminó.

@@ -35,9 +35,9 @@ journal.window.body.count.interval = { $quantity ->
 }
 
 journal.window.body.count.reading = { $quantity ->
-    [one] { $count } lectura
-    [many] { $count } de lecturas
-   *[other] { $count } lecturas
+    [one] { $count } medición
+    [many] { $count } de mediciones
+   *[other] { $count } mediciones
 }
 
 journal.window.body.date.clock.afternoon = { $hour }:{ $minute } p. m.
@@ -1681,13 +1681,13 @@ journal.window.body.section.heading.imports = importaciones
 
 journal.window.body.section.heading.logged = registrado
 
-journal.window.body.section.heading.readings = lecturas
+journal.window.body.section.heading.readings = mediciones
 
 journal.window.body.section.heading.sources.held = fuentes guardadas
 
 journal.window.body.section.heading.strava = Strava
 
-journal.window.body.sleep.stage = fase de sueño{ $slot1 }{$stage}
+journal.window.body.sleep.stage = etapa de sueño{ $slot1 }{$stage}
 
 journal.window.body.status.text.couldn.t.load.body.day = no se pudieron cargar los datos del cuerpo de ese día
 
@@ -2287,7 +2287,7 @@ journal.window.home.window.explanation.your.first.day.shows.here.by = tu primer 
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
-journal.window.more.coverage.since = desde{ $slot1 }{ $date }
+journal.window.more.coverage.since = desde el{ $slot1 }{ $date }
 
 journal.window.more.field.label.filter.views = filtrar vistas
 
@@ -2909,16 +2909,16 @@ journal.window.view.backup.label = copia de seguridad
 journal.window.view.backup.source = tu propio almacenamiento o el que opera { $slot1 }
 
 journal.window.view.body.date.count = { $quantity ->
-        [one] 1 lectura
-        [many] { $count } lecturas
-       *[other] { $count } lecturas
+        [one] 1 medición
+        [many] { $count } de mediciones
+       *[other] { $count } mediciones
     }
 
-journal.window.view.body.date.none = sin lecturas
+journal.window.view.body.date.none = sin mediciones
 
-journal.window.view.body.date.one = lectura
+journal.window.view.body.date.one = medición
 
-journal.window.view.body.date.other = lecturas
+journal.window.view.body.date.other = mediciones
 
 journal.window.view.body.description = sueño, entrenamientos y mediciones cardíacas
 
@@ -3422,7 +3422,7 @@ journal.setup.speech.starting = iniciando la instalación del reconocimiento de 
 
 journal.setup.speech.unavailable = reintento no disponible
 
-journal.setup.doctor.blocked = falló el bloqueo de doctor
+journal.setup.doctor.blocked = doctor encontró un problema que impide continuar
 
 journal.setup.doctor.failed.status = doctor terminó con estado { $status }
 
@@ -3446,9 +3446,9 @@ journal.setup.step.warning = aviso del paso
 
 journal.setup.wrapper.legacy = el servicio todavía arranca mediante { $path }
 
-journal.setup.wrapper.legacy.retry = la configuración inicial quita ese envoltorio después de que el servicio arranca por { $path }.
+journal.setup.wrapper.legacy.retry = la configuración inicial quita ese wrapper después de que el servicio arranca por { $path }.
 
-journal.setup.wrapper.provision = no se pudo aprovisionar el envoltorio de { $command } en { $path } ({ $kind }: { $error })
+journal.setup.wrapper.provision = no se pudo aprovisionar el wrapper de { $command } en { $path } ({ $kind }: { $error })
 
 journal.setup.wrapper.retire.failed = no se pudieron quitar las herramientas de línea de comandos de la versión anterior: { $error }
 
@@ -3757,39 +3757,39 @@ journal.window.body.document.tally.logged.recorder.range = { $quantity ->
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
-    [one] { $name }: { $count } lectura, { $start }
-    [many] { $name }: { $count } de lecturas, { $start }
-   *[other] { $name }: { $count } lecturas, { $start }
+    [one] { $name }: { $count } medición, { $start }
+    [many] { $name }: { $count } de mediciones, { $start }
+   *[other] { $name }: { $count } mediciones, { $start }
 }
 
 journal.window.body.document.tally.reading.plain.count = { $quantity ->
-    [one] { $name }: { $count } lectura
-    [many] { $name }: { $count } de lecturas
-   *[other] { $name }: { $count } lecturas
+    [one] { $name }: { $count } medición
+    [many] { $name }: { $count } de mediciones
+   *[other] { $name }: { $count } mediciones
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
-    [one] { $name }: { $count } lectura, { $start } a { $end }
-    [many] { $name }: { $count } de lecturas, { $start } a { $end }
-   *[other] { $name }: { $count } lecturas, { $start } a { $end }
+    [one] { $name }: { $count } medición, { $start } a { $end }
+    [many] { $name }: { $count } de mediciones, { $start } a { $end }
+   *[other] { $name }: { $count } mediciones, { $start } a { $end }
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
-    [one] { $name }: { $count } lectura, { $start } ({ $recorder })
-    [many] { $name }: { $count } de lecturas, { $start } ({ $recorder })
-   *[other] { $name }: { $count } lecturas, { $start } ({ $recorder })
+    [one] { $name }: { $count } medición, { $start } ({ $recorder })
+    [many] { $name }: { $count } de mediciones, { $start } ({ $recorder })
+   *[other] { $name }: { $count } mediciones, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.count = { $quantity ->
-    [one] { $name }: { $count } lectura ({ $recorder })
-    [many] { $name }: { $count } de lecturas ({ $recorder })
-   *[other] { $name }: { $count } lecturas ({ $recorder })
+    [one] { $name }: { $count } medición ({ $recorder })
+    [many] { $name }: { $count } de mediciones ({ $recorder })
+   *[other] { $name }: { $count } mediciones ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
-    [one] { $name }: { $count } lectura, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } de lecturas, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } lecturas, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } medición, { $start } a { $end } ({ $recorder })
+    [many] { $name }: { $count } de mediciones, { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $count } mediciones, { $start } a { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.value.plain.at = { $quantity ->
@@ -4666,9 +4666,9 @@ journal.window.home.integrity.issue.quarantined.ingest = { $quantity ->
 }
 
 journal.window.home.integrity.issue.damaged.core = { $quantity ->
-    [one] no se pudo leer 1 archivo de registro del diario.
-    [many] no se pudieron leer { $count } archivos de registro del diario.
-   *[other] no se pudieron leer { $count } archivos de registro del diario.
+    [one] no se pudo leer 1 archivo de datos del diario.
+    [many] no se pudieron leer { $count } archivos de datos del diario.
+   *[other] no se pudieron leer { $count } archivos de datos del diario.
 }
 
 journal.window.home.integrity.issue.heal.recurrence = tu diario tuvo que repararse más de una vez esta semana.
@@ -4870,7 +4870,7 @@ journal.window.items.reader.choose = elige un elemento para leerlo aquí.
 
 journal.window.items.reader.ai.description = descripción generada
 
-journal.window.items.reader.screen.text = texto en pantalla
+journal.window.items.reader.screen.text = texto de pantalla
 
 journal.window.items.reader.no.description = todavía no hay ninguna descripción guardada para esta imagen.
 
@@ -5118,8 +5118,8 @@ journal.window.home.visible.text.say.something.next = . di algo y aparecerá en 
 journal.window.items.error.more = no se pudieron cargar más elementos. vuelve a intentarlo.
 journal.window.search.glow.modality.tapped = por toque
 journal.window.shared.app.label.disable = desactivar
-journal.window.shared.import.item.source.apple.journal = Apple Journal
-journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.apple.journal = Diario de Apple
+journal.window.shared.import.item.source.apple.notes = Notas de Apple
 journal.window.shared.import.item.source.day.one = Day One
 journal.window.shared.import.item.source.daylio = Daylio
 journal.window.shared.import.item.source.google.keep = Google Keep

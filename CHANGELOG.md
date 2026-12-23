@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, each kind of screen under vision is now one line with a menu for how much it matters. select its name to see or change its instruction.
 - on the settings view, "redaction rules" are now called "what to leave out of screen descriptions", and say first that they don't remove text read from your screens. your rules work as before.
 - on the settings view, the computer your journal lives on is now called "your journal's computer", so it's clear from any device.
+- in Spanish, French, German and Italian, wording across your journal's views and in the terminal is corrected and reads more naturally. a few lines in Telugu, Burmese, Hindi and Simplified Chinese are corrected too.
 
 ### Fixed
 
@@ -48,6 +49,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your backup is in your own storage and restoring it during setup was cut off, entering your recovery key to continue ended with "the restore didn't complete". now setup asks for your storage credentials too, and the restore goes on from there. in the terminal, `solstone journal recovery retry` now says how to give them.
 - if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
 - media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
+- in French, on the backup view, the text about media offload now says nothing is removed from your journal's computer until you approve it. before, it said nothing left that computer until you agreed, but your encrypted backup already holds a copy by then.
+- in French, on the settings view, the line about face details now says they're never sent to agents you connect, and that only a profile pic is. before, it read as if a profile pic was all those agents could ever receive.
+- in Spanish, on the settings view, the text about faces now says your journal looks for them in your meeting recordings and in your photos. before, it read as only recordings and photos of your meetings.
+- in French and Italian, the text you see before you connect Outlook now says your journal asks only for permission to read your mail. before, it read as asking Microsoft to read it.
+- in Spanish, after you delete a backup from your own B2 bucket, the result now says copies stay there until you add a rule that removes them or delete them yourself. before, it didn't say you'd need to add the rule.
 - on the stats view, a recording that runs past midnight now counts for the time it ran, not almost 24 hours. days already counted are corrected in the background, which can take about a day.
 - on the stats view, the activity heatmap now counts time once when activities or devices overlap. the time shown for each facet on the today view does the same.
 - on the stats view, all 30 days of token activity now fit on a wide screen. where they don't fit, the dates follow as you scroll.
@@ -56,6 +62,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the more view, a pin that couldn't be saved now says so on its own card.
 - on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
 - when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
+- in Italian, when your journal's sync folder has too many items to check, the terminal now tells you to move out items that don't belong there until 256 or fewer remain. before, it told you to keep moving them for as long as 256 or fewer remained.
 
 ## [2.0.119] - 2026-12-23
 

@@ -1,4 +1,4 @@
-journal.window.entities.accessible.label.dismiss = verwerfen
+journal.window.entities.accessible.label.dismiss = schließen
 
 journal.window.entities.accessible.name.close = schließen
 
@@ -964,34 +964,34 @@ journal.window.entities.faces.unconfirmed.alt = ein Gesicht aus einer Besprechun
 
 journal.window.entities.faces.unconfirmed.alt.photos = Profilbild aus einer Besprechung oder einem Foto, das { $entity_name } zeigen könnte, unbestätigt
 
-journal.window.entities.facet.detach.confirm = { $entity_name } von { $facet_name } trennen? der Eintrag bleibt in deinem Journal, und du kannst ihn jederzeit wieder verknüpfen.
+journal.window.entities.facet.detach.confirm = { $entity_name } von { $facet_name } lösen? der Eintrag bleibt in deinem Journal, und du kannst ihn jederzeit wieder verknüpfen.
 
 journal.window.entities.facet.detach.confirm.many =
     { $total_quantity ->
-        [one] { $total } Entität von { $facet_name } trennen? sie bleibt in deinem Journal und kann jederzeit wieder verknüpft werden.
-       *[other] { $total } Entitäten von { $facet_name } trennen? sie bleiben in deinem Journal und können jederzeit wieder verknüpft werden.
+        [one] { $total } Entität von { $facet_name } lösen? sie bleibt in deinem Journal und kann jederzeit wieder verknüpft werden.
+       *[other] { $total } Entitäten von { $facet_name } lösen? sie bleiben in deinem Journal und können jederzeit wieder verknüpft werden.
     }
 
 journal.window.entities.facet.detach.done = von { $facet_name } gelöst. { $entity_name } ist noch in deinem Journal.
 
 journal.window.entities.facet.detach.set.done =
     { $total_quantity ->
-        [one] { $total } Entität von { $facet_name } getrennt. sie ist noch in deinem Journal.
-       *[other] { $total } Entitäten von { $facet_name } getrennt. sie sind noch in deinem Journal.
+        [one] { $total } Entität von { $facet_name } gelöst. sie ist noch in deinem Journal.
+       *[other] { $total } Entitäten von { $facet_name } gelöst. sie sind noch in deinem Journal.
     }
 
-journal.window.entities.facet.detach.set.none = von { $facet_name } konnte nichts getrennt werden.
+journal.window.entities.facet.detach.set.none = von { $facet_name } konnte nichts gelöst werden.
 
 journal.window.entities.facet.detach.set.part =
     { $total_quantity ->
-        [one] { $done } von { $total } Entität von { $facet_name } getrennt.
-       *[other] { $done } von { $total } Entitäten von { $facet_name } getrennt.
+        [one] { $done } von { $total } Entität von { $facet_name } gelöst.
+       *[other] { $done } von { $total } Entitäten von { $facet_name } gelöst.
     }
 
 journal.window.entities.facet.detach.set.still =
     { $remaining_quantity ->
-        [one] { $remaining } konnte nicht getrennt werden und bleibt ausgewählt. du kannst es erneut versuchen.
-       *[other] { $remaining } konnten nicht getrennt werden und bleiben ausgewählt. du kannst sie erneut versuchen.
+        [one] { $remaining } konnte nicht gelöst werden und bleibt ausgewählt. du kannst es erneut versuchen.
+       *[other] { $remaining } konnten nicht gelöst werden und bleiben ausgewählt. du kannst es erneut versuchen.
     }
 
 journal.window.entities.facet.empty.heading = noch nichts in { $facet_name }.
@@ -5284,4 +5284,4 @@ journal.window.map.place.recorded.range.today = { $first } bis heute
 
 journal.window.map.visible.text.a.night.counts = eine Nacht zählt, wenn ein Besuch oder Aufenthalt an einem Ort mindestens zwei Stunden zwischen { $from } und { $to } umfasst.
 
-journal.window.map.visible.text.one.stop.one.row = waren mehrere deiner Geräte bei einem Halt, ist das eine Zeile. Messwerte, die dabei dort genommen wurden, zählen dazu.
+journal.window.map.visible.text.one.stop.one.row = waren mehrere deiner Geräte bei einem Halt, ist das eine Zeile. die dort zu dieser Zeit gemessenen Werte zählen dazu.

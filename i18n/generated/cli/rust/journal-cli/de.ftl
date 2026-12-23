@@ -1048,7 +1048,7 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e7265616461626c65 = Das Journal hat einen unlesbaren Fehler zurückgegeben.
 
-m6a6f75726e616c2e636c692e636c69656e742e6c6f636b2e61637175697265 = die sidecar-Sperre konnte nicht erlangt werden: { $error }
+m6a6f75726e616c2e636c692e636c69656e742e6c6f636b2e61637175697265 = die Sidecar-Sperre konnte nicht erlangt werden: { $error }
 
 m6a6f75726e616c2e636c692e636c69656e742e6c6f636b2e6f70656e = die Sperrdatei kann nicht geöffnet werden: { $error }
 
@@ -1066,11 +1066,11 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e636c69656e74732e7365656e 
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e66696e6765727072696e742e616273656e74 = Kein gekoppeltes Gerät mit Fingerabdruck { $fingerprint }
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e616273656e74 = Kein gekoppeltes Gerät mit Beschriftung { $label }
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e616273656e74 = Kein gekoppeltes Gerät mit der Bezeichnung { $label }
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e636c6561726564 = Gerätebeschriftung entfernt.
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e636c6561726564 = Gerätebezeichnung entfernt.
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e736574 = Gerätebeschriftung gesetzt auf: { $label }
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6465766963652e6c6162656c2e736574 = Gerätebezeichnung gesetzt auf: { $label }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e646576696365732e656d707479 = Noch keine Geräte gekoppelt.
 
@@ -1254,7 +1254,7 @@ m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e64657363726970746f722
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e64657363726970746f722e73697a65 = übergroßer { "Windows" }-Startdeskriptor
 
-m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e656e64706f696e74 = ungültiger Start-endpoint
+m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e656e64706f696e74 = ungültiger Start-Endpoint
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e656e7472792e686f73746564 = installierte Aufgabe am gehosteten Einstiegspunkt
 
@@ -1356,7 +1356,7 @@ m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e737
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e746f6d6273746f6e6564 = der Datensatz der Installationsidentität ist als Tombstone markiert
 
-m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6e6f6e6365 = ungültige Start-endpoint-Nonce
+m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6e6f6e6365 = ungültige Start-Endpoint-Nonce
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6f62736f6c657465 = obsolete { "Windows" }-Startmarkierung
 
@@ -2426,7 +2426,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e66616
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7370656374 = öffne Status, um ausstehende Arbeit und eine eventuell offene Ausgabenbestätigung zu sehen. verarbeite einen früheren Tag neu, damit er nach der Verarbeitung des heutigen Tags Vorrang bekommt
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = öffne den Status. dort siehst du ausstehende Arbeit und den nächsten Schritt
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = öffne Status. dort siehst du ausstehende Arbeit und den nächsten Schritt
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e756e617661696c61626c65 = Prüfung des ganzen Journals nicht verfügbar: { $error }
 
@@ -3575,13 +3575,13 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e68656c702e7632 
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e72657175697265642e7266646574722e72662e646574722e696e7374616c6c2e756e737570706f727465642e706c6174666f726d = { "rf-detr" }-Installation: Plattform { $os }/{ $arch } wird nicht unterstützt; { "rf-detr" }-Objekterkennungs-Assets werden übersprungen
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e6d6f64656c2e6d6f64656c2e6e616d652e70657263656e74 = parakeet-Modell { $model_name }: { $percent }% ({ $received } / { $total } MB)
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e6d6f64656c2e6d6f64656c2e6e616d652e70657263656e74 = parakeet-Modell { $model_name }: { $percent } % ({ $received } / { $total } MB)
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e6d6f64656c2e6d6f64656c2e6e616d652e766572696679696e67 = parakeet-Modell { $model_name }: Download wird geprüft
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e73657475702e646f776e6c6f61642e7374617274696e67 = parakeet-Einrichtung: Download startet
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e73657475702e646f776e6c6f6164696e672e72657175697265642e66696c6573 = parakeet-Einrichtung: erforderliche Dateien werden heruntergeladen { $percent }% ({ $received } / { $total } MB)
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e706172616b6565742e73657475702e646f776e6c6f6164696e672e72657175697265642e66696c6573 = parakeet-Einrichtung: erforderliche Dateien werden heruntergeladen { $percent } % ({ $received } / { $total } MB)
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e707265706172696e672e706172616b6565742e7370656563682e6d6f64656c2e6d6f64656c = parakeet-Spracherkennungsmodell wird vorbereitet: { $model_name }
 
@@ -3729,7 +3729,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e6279746573 = { "   
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e63726561746564 = { "    " }erstellt: { $created }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e68656c70 = Verwendung: { "solstone journal mcp activity [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "                                     " }{ "[--tool TOOL] [--outcome OUTCOME] [--day-from YYYYMMDD]" }{ "\u000a" }{ "                                     " }{ "[--day-to YYYYMMDD] [--limit N] [--json]" }{ "\u000a" }{ "\u000a" }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }nur eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }nur eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }nur Anfragen an dieses Tool{ "\u000a" }{ "  " }{ "--outcome OUTCOME" }{ "    " }nur Anfragen, die so geendet sind{ "\u000a" }{ "  " }{ "--day-from YYYYMMDD" }{ "  " }ab diesem Tag{ "\u000a" }{ "  " }{ "--day-to YYYYMMDD" }{ "    " }bis einschließlich dieses Tages{ "\u000a" }{ "  " }{ "--limit N" }{ "            " }höchstens N Anfragen, 1 bis 1000 (Standard: 20){ "\u000a" }{ "  " }{ "--json" }{ "               " }{ "JSON" } ausgeben{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e68656c70 = Verwendung: { "solstone journal mcp activity [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "                                     " }{ "[--tool TOOL] [--outcome OUTCOME] [--day-from YYYYMMDD]" }{ "\u000a" }{ "                                     " }{ "[--day-to YYYYMMDD] [--limit N] [--json]" }{ "\u000a" }{ "\u000a" }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }nur eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }nur eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }nur Anfragen an dieses Tool{ "\u000a" }{ "  " }{ "--outcome OUTCOME" }{ "    " }nur Anfragen, die so geendet sind{ "\u000a" }{ "  " }{ "--day-from YYYYMMDD" }{ "  " }ab diesem Tag{ "\u000a" }{ "  " }{ "--day-to YYYYMMDD" }{ "    " }bis einschließlich dieses Tages{ "\u000a" }{ "  " }{ "--limit N" }{ "            " }höchstens N Anfragen, 1 bis 1000 (Standard: 20){ "\u000a" }{ "  " }{ "--json" }{ "               " }{ "JSON" } ausgeben{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e6e6f2e6d61746368 = { $i18nCategory ->
     [one] Kein Treffer im geprüften Datensatz (Anzahl: { $examined }); es kann ältere Datensätze geben.
@@ -3820,7 +3820,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e68656c70 = Verwendung: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfenachricht anzeigen und beenden{ "\u000a" }{ "\u000a" }Unterbefehle:{ "\u000a" }{ "  " }{ "service" }{ "               " }Den { "MCP" }-endpoint ausführen{ "\u000a" }{ "  " }{ "local-door" }{ "            " }Die Verbindung für Agenten auf diesem Computer ausführen{ "\u000a" }{ "  " }{ "status" }{ "                " }Status des { "MCP" }-endpoints anzeigen{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" }-Bearer-Tokens verwalten{ "\u000a" }{ "  " }{ "pairing" }{ "               " }Den Kopplungscode des Agenten verwalten{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }Registrierte { "OAuth" }-Clients verwalten{ "\u000a" }{ "  " }{ "permission" }{ "            " }Berechtigungen von Verbindungen verwalten{ "\u000a" }{ "  " }{ "activity" }{ "              " }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ "\u000a" }{ "  " }{ "probe" }{ "                 " }Einen { "MCP" }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = Verwendung: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "\u000a" }Unterbefehle:{ "\u000a" }{ "  " }{ "connect" }{ "               " }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { "MCP" } lokal einsatzbereit ist{ "\u000a" }{ "  " }{ "service" }{ "               " }den { "MCP" }-endpoint ausführen{ "\u000a" }{ "  " }{ "local-door" }{ "            " }die Verbindung für Agenten auf diesem Computer ausführen{ "\u000a" }{ "  " }{ "status" }{ "                " }Status des { "MCP" }-endpoints anzeigen{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" }-Bearer-Tokens verwalten{ "\u000a" }{ "  " }{ "pairing" }{ "               " }den Kopplungscode des Agenten verwalten{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }registrierte { "OAuth" }-Clients verwalten{ "\u000a" }{ "  " }{ "permission" }{ "            " }Berechtigungen von Verbindungen verwalten{ "\u000a" }{ "  " }{ "activity" }{ "              " }anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ "\u000a" }{ "  " }{ "probe" }{ "                 " }einen { "MCP" }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = Verwendung: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "\u000a" }Unterbefehle:{ "\u000a" }{ "  " }{ "connect" }{ "               " }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { "MCP" } lokal einsatzbereit ist{ "\u000a" }{ "  " }{ "service" }{ "               " }den { "MCP" }-Endpoint ausführen{ "\u000a" }{ "  " }{ "local-door" }{ "            " }die Verbindung für Agenten auf diesem Computer ausführen{ "\u000a" }{ "  " }{ "status" }{ "                " }Status des { "MCP" }-Endpoints anzeigen{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" }-Bearer-Tokens verwalten{ "\u000a" }{ "  " }{ "pairing" }{ "               " }den Kopplungscode des Agenten verwalten{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }registrierte { "OAuth" }-Clients verwalten{ "\u000a" }{ "  " }{ "permission" }{ "            " }Berechtigungen von Verbindungen verwalten{ "\u000a" }{ "  " }{ "activity" }{ "              " }anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ "\u000a" }{ "  " }{ "probe" }{ "                 " }einen { "MCP" }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e6c6f63616c2e646f6f722e68656c70 = Verwendung: { "solstone journal mcp local-door [-h]" }{ "\u000a" }{ "\u000a" }Die Verbindung für Agenten auf diesem Computer ausführen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
 
@@ -3876,7 +3876,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e7265766f6b652e68656c7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e63617465676f72696573 = Kategorien: { $categories }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e636c6561722e68656c70 = Verwendung: { "solstone journal mcp permission clear [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "\u000a" }Berechtigungen einer Verbindung aufheben.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e636c6561722e68656c70 = Verwendung: { "solstone journal mcp permission clear [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "\u000a" }Berechtigungen einer Verbindung aufheben.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e636c65617265642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e = Berechtigung für Verbindung { $connection } aufgehoben.
 
@@ -3938,7 +3938,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }{ "everyday" } oder { "everything" } anwenden (schließt Kacheln ein, sofern verfügbar){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }Lesen von Kacheldateien und Vorschlagen von Kacheln erlauben (aus, sofern nicht { "--preset" } oder { "--tiles" } angegeben ist; jedes { "set" } ersetzt bestehende Berechtigungen){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }Kacheln bei { "--preset" } oder { "--category" } ausschalten ({ "clear" } entfernt alle Berechtigungen){ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7633 = Verwendung: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "((--preset PRESET | --category CATEGORY [--category CATEGORY ...] [--places-precision LEVEL])" }{ "\u000a" }{ "                                           " }{ "[--tiles | --no-tiles] [--facet FACET ...] | --tiles)" }{ "\u000a" }{ "\u000a" }Berechtigungen einer Verbindung festlegen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }eine Art, die diese Verbindung lesen darf (für jede Art wiederholen){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }für Journal-Lesezugriffe nur diese Facette, nach Name; für weitere wiederholen (Standard: das ganze Journal){ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7633 = Verwendung: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "((--preset PRESET | --category CATEGORY [--category CATEGORY ...] [--places-precision LEVEL])" }{ "\u000a" }{ "                                           " }{ "[--tiles | --no-tiles] [--facet FACET ...] | --tiles)" }{ "\u000a" }{ "\u000a" }Berechtigungen einer Verbindung festlegen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }eine Art, die diese Verbindung lesen darf (für jede Art wiederholen){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }für Journal-Lesezugriffe nur diese Facette, nach ihrem Namen; für weitere wiederholen (Standard: das ganze Journal){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6d63702e726561642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e2e67656e65726174696f6e = { "MCP" }-Leseberechtigung für Verbindung { $connection } festgelegt (Generation { $generation }).
 
@@ -3950,7 +3950,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" }: Kachelberechtigungen sind in diesem Build nicht enthalten
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = Verwendung: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Berechtigungen anzeigen, für jede Verbindung oder für eine.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = Verwendung: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Berechtigungen anzeigen, für jede Verbindung oder für eine.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Kacheln: aus
 
@@ -3958,9 +3958,9 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Kacheln: nicht lesbar (wie aus behandelt)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = Verwendung: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Einen { "MCP" }-Lesevorgang als Verbindung aufrufen, ohne einen Port zu öffnen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }das aufzurufende Tool{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }die Argumente des Tools, als { "JSON" }-Objekt{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = Verwendung: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Einen { "MCP" }-Lesevorgang als Verbindung aufrufen, ohne einen Port zu öffnen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }das aufzurufende Tool{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }die Argumente des Tools, als { "JSON" }-Objekt{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e736572766963652e68656c70 = Verwendung: { "solstone journal mcp service [-h]" }{ "\u000a" }{ "\u000a" }Den { "MCP" }-endpoint ausführen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e736572766963652e68656c70 = Verwendung: { "solstone journal mcp service [-h]" }{ "\u000a" }{ "\u000a" }Den { "MCP" }-Endpoint ausführen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e736572766963652e6d63702e736572766963652e6661696c6564 = mcp service fehlgeschlagen: { $class }
 
@@ -3974,7 +3974,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e6572726f72 = Fähigkeit: Fehler
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e68656c70 = Verwendung: { "solstone journal mcp status [-h]" }{ "\u000a" }{ "\u000a" }Status des { "MCP" }-endpoints anzeigen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e68656c70 = Verwendung: { "solstone journal mcp status [-h]" }{ "\u000a" }{ "\u000a" }Status des { "MCP" }-Endpoints anzeigen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c616e2e64697361626c6564 = LAN-Zugang: aus an Port { $port }
 
@@ -4000,17 +4000,17 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e746f6b656e2e756e6176616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e6372656174652e68656c70 = Verwendung: { "solstone journal mcp token create [-h] --label LABEL" }{ "\u000a" }{ "\u000a" }Ein Bearer-Token für eine Verbindung erstellen. Das Token wird einmal angezeigt.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--label LABEL" }{ "  " }ein Name für die Verbindung, für die das Token ist{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e637265617465642e6265617265722e746f6b656e2e666f722e6c6162656c = Bearer-Token für Beschriftung { $label } erstellt.
+m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e637265617465642e6265617265722e746f6b656e2e666f722e6c6162656c = Bearer-Token für die Bezeichnung { $label } erstellt.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e6772616e742e6265666f72652e7468652e6167656e742e636f6e6e656374732e616e2e6167656e742e746861742e636f6e6e65637465642e6669727374 = Gewähre den Zugriff, bevor sich der Agent verbindet. Ein Agent, der schon verbunden war, behält seine bisherige Tool-Liste, bis er sich erneut verbindet.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e68656c70 = Verwendung: { "solstone journal mcp token [-h] {create,list,revoke} ..." }{ "\u000a" }{ "\u000a" }{ "MCP" }-Bearer-Tokens verwalten.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "\u000a" }Unterbefehle:{ "\u000a" }{ "  " }{ "create" }{ "      " }Ein Bearer-Token für eine Verbindung erstellen{ "\u000a" }{ "  " }{ "list" }{ "        " }Tokens auflisten{ "\u000a" }{ "  " }{ "revoke" }{ "      " }Ein Token widerrufen{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e6c6973742e68656c70 = Verwendung: { "solstone journal mcp token list [-h]" }{ "\u000a" }{ "\u000a" }Beschriftung und Erstellungszeitpunkt jedes Tokens auflisten.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e6c6973742e68656c70 = Verwendung: { "solstone journal mcp token list [-h]" }{ "\u000a" }{ "\u000a" }Bezeichnung und Erstellungszeitpunkt jedes Tokens auflisten.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e7265766f6b652e68656c70 = Verwendung: { "solstone journal mcp token revoke [-h] --label LABEL" }{ "\u000a" }{ "\u000a" }Das Bearer-Token für eine Beschriftung widerrufen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--label LABEL" }{ "  " }die Beschriftung des zu widerrufenden Tokens{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e7265766f6b652e68656c70 = Verwendung: { "solstone journal mcp token revoke [-h] --label LABEL" }{ "\u000a" }{ "\u000a" }Das Bearer-Token für eine Bezeichnung widerrufen.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--label LABEL" }{ "  " }die Bezeichnung des zu widerrufenden Tokens{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e7265766f6b65642e6265617265722e746f6b656e2e666f722e6c6162656c = Bearer-Token für Beschriftung { $label } widerrufen.
+m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e7265766f6b65642e6265617265722e746f6b656e2e666f722e6c6162656c = Bearer-Token für die Bezeichnung { $label } widerrufen.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e736176652e746869732e746f6b656e2e6e6f772e69742e77696c6c2e6e6f742e62652e73686f776e2e616761696e = Speichere dieses Token jetzt. Es wird nicht wieder angezeigt und kann nicht wiederhergestellt werden:
 
@@ -4186,9 +4186,9 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e6f6e652e6
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e737065636966792e6569746865722e746f6b656e2e6f722e6f617574682e6e6f742e626f7468 = { $command }: Fehler: gib entweder { "--token" } oder { "--oauth" } an, nicht beides
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e746f6b656e2e6c6162656c2e6d7573742e62652e6e6f6e656d707479 = { $command }: Fehler: Token-Beschriftung darf nicht leer sein
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e746f6b656e2e6c6162656c2e6d7573742e62652e6e6f6e656d707479 = { $command }: Fehler: Token-Bezeichnung darf nicht leer sein
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e746f6b656e2e6c6162656c2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: Fehler: Token-Beschriftung muss in gültigem { "UTF-8" } kodiert sein und darf nicht leer sein
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e746f6b656e2e6c6162656c2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: Fehler: Token-Bezeichnung muss in gültigem { "UTF-8" } kodiert sein und darf nicht leer sein
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e756e65787065637465642e617267756d656e742e6f7074696f6e = { $command }: Fehler: unerwartetes Argument: { $option }
 
@@ -4198,7 +4198,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e746f6b656e2e696e76616c6
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e746f6b656e2e6c6162656c2e65787065637465642e65786163746c792e6f6e652e6c6162656c2e6c6162656c2e617267756d656e74 = { $command }: Fehler: genau ein { "--label" } { "LABEL" }-Argument erwartet
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e746f6b656e2e6c6162656c2e6c6162656c2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: Fehler: Beschriftung muss in gültigem { "UTF-8" } kodiert sein und darf nicht leer sein
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e746f6b656e2e6c6162656c2e6c6162656c2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: Fehler: Bezeichnung muss in gültigem { "UTF-8" } kodiert sein und darf nicht leer sein
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e746f6b656e2e6c6162656c2e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e6c6162656c2e6c6162656c = { $command }: Fehler: die folgenden Argumente sind erforderlich: { "--label" } { "LABEL" }
 
@@ -4234,11 +4234,11 @@ m6a6f75726e616c2e636c692e686f73742e72656e6465722e73757065727669736f722e686f73742
 
 m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e = { "solstone journal mcp token" } { $operation }: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e612e6265617265722e746f6b656e2e616c72656164792e6578697374732e666f722e6c6162656c = { "solstone journal mcp token" } { $operation }: für die Beschriftung { $label } gibt es bereits ein Bearer-Token
+m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e612e6265617265722e746f6b656e2e616c72656164792e6578697374732e666f722e6c6162656c = { "solstone journal mcp token" } { $operation }: für die Bezeichnung { $label } gibt es bereits ein Bearer-Token
 
-m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e696e76616c69642e6c6162656c = { "solstone journal mcp token" } { $operation }: ungültige Beschriftung: { $error }
+m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e696e76616c69642e6c6162656c = { "solstone journal mcp token" } { $operation }: ungültige Bezeichnung: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e6e6f2e6265617265722e746f6b656e2e6578697374732e666f722e6c6162656c = { "solstone journal mcp token" } { $operation }: für die Beschriftung { $label } gibt es kein Bearer-Token
+m6a6f75726e616c2e636c692e686f73742e72656e6465722e746f6b656e2e73746f72652e6572726f722e746f6b656e2e6e6f2e6265617265722e746f6b656e2e6578697374732e666f722e6c6162656c = { "solstone journal mcp token" } { $operation }: für die Bezeichnung { $label } gibt es kein Bearer-Token
 
 m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792e736f6c73746f6e652e6a6f75726e616c2e6d63702e6661696c65642e746f2e71756572792e6f617574682e73746f7265 = { "solstone journal mcp" }: die oauth-Ablage konnte nicht abgefragt werden: { $e }
 
@@ -4246,7 +4246,7 @@ m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792
 
 m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792e736f6c73746f6e652e6a6f75726e616c2e6d63702e6d756c7469706c652e6f617574682e6772616e74732e6d6174636865642e636c69656e742e69642e73706563696679 = { "solstone journal mcp" }: mehrere { "OAuth" }-Autorisierungen passen zu { "client_id" } { $client_id }; gib { "--created" } { "<timestamp>" } an
 
-m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792e736f6c73746f6e652e6a6f75726e616c2e6d63702e6e6f2e6265617265722e746f6b656e2e6578697374732e666f722e6c6162656c = { "solstone journal mcp" }: für die Beschriftung { $label } gibt es kein Bearer-Token
+m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792e736f6c73746f6e652e6a6f75726e616c2e6d63702e6e6f2e6265617265722e746f6b656e2e6578697374732e666f722e6c6162656c = { "solstone journal mcp" }: für die Bezeichnung { $label } gibt es kein Bearer-Token
 
 m6a6f75726e616c2e636c692e686f73742e7265736f6c76652e636f6e6e656374696f6e2e6b65792e736f6c73746f6e652e6a6f75726e616c2e6d63702e6e6f2e6f617574682e6772616e742e666f756e642e6d61746368696e672e636c69656e742e6964 = { "solstone journal mcp" }: keine { "OAuth" }-Autorisierung gefunden, die zu { "client_id" } { $client_id } passt
 
@@ -6005,7 +6005,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e6f726967696e616c732
 
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e707265766965772e6661696c6564 = Import-Vorschau ist fehlgeschlagen: { $error }
 
-m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e7374726176612e646973636172642e6661696c6564 = der bereitgestellte Strava-Download konnte nicht entfernt werden: { $error }
+m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e7374726176612e646973636172642e6661696c6564 = der vorgemerkte Strava-Download konnte nicht entfernt werden: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e7374726176612e66696c696e672e6661696c6564 = { $source }-Import ist fehlgeschlagen: die Trainings konnten nicht eingeordnet werden: { $error }
 
@@ -8726,12 +8726,12 @@ m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e706c616e = { $i18nCateg
 
 m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e7361766564 = { $i18nCategory ->
     [one] { $i18nCategory-segments_quantity ->
-        [one] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segment){ "\u000a" }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
-       *[other] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segmente){ "\u000a" }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
+        [one] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segment) gespeichert{ "\u000a" }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
+       *[other] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tag ({ $segments } Segmente) gespeichert{ "\u000a" }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
     }
    *[other] { $i18nCategory-segments_quantity ->
-        [one] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segment){ "\u000a" }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
-       *[other] gespeicherte Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segmente){ "\u000a" }der Fortschritt ist im Status sichtbar. die Arbeit von heute hat Vorrang
+        [one] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segment) gespeichert{ "\u000a" }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
+       *[other] Anfragen zur Neuverarbeitung von Grund auf für { $days } Tage ({ $segments } Segmente) gespeichert{ "\u000a" }der Fortschritt ist unter Status sichtbar. die Arbeit von heute hat Vorrang
     }
 }
 
@@ -10545,7 +10545,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70726976617
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365727665 = stelle ein gekoppeltes Journal über die lokale Link-Brücke bereit
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Setze oder entferne für ein gekoppeltes Gerät die Beschriftung der Person, der das Journal gehört.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Setze oder entferne die Bezeichnung für ein gekoppeltes Gerät. Die Bezeichnung stammt von der Person, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Melde die Registrierung, den Zustand von { "listen-WS" }, die Anzahl aktiver Tunnel und die Relay-Adresse.
 
@@ -10827,9 +10827,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e696d706f72746
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e736b697070696e67 = { "solstone import" }: doppelter Import; wird übersprungen{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e737461676564 = { "solstone import" }: bereits unter { $import_id } bereitgestellt; wird übersprungen{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e737461676564 = { "solstone import" }: bereits unter { $import_id } vorgemerkt; wird übersprungen{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642e756e6b6e6f776e = { "solstone import" }: bereits als unbekannt bereitgestellt; wird übersprungen{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642e756e6b6e6f776e = { "solstone import" }: bereits als unbekannt vorgemerkt; wird übersprungen{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = Verwendung: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }Importiere Medien durch das Journal{ "\u000a" }
 
@@ -10860,17 +10860,17 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e73697a652e746f74616c = { $i18nCat
     }
 }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e73746167652e6661696c6564 = { "solstone import" }: der Import konnte nicht bereitgestellt werden: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e73746167652e6661696c6564 = { "solstone import" }: der Import konnte nicht vorgemerkt werden: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e6661696c6564 = { "solstone import" }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e6661696c6564 = { "solstone import" }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e6d616c666f726d6564 = { "solstone import" }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: die Antwort des Journals konnte nicht gelesen werden{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e6d616c666f726d6564 = { "solstone import" }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: die Antwort des Journals konnte nicht gelesen werden{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e70617468 = { $path } bereitgestellt{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e70617468 = { $path } vorgemerkt{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e74696d657374616d70 = Zeitstempel { $timestamp }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e756e726561636861626c65 = { "solstone import" }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: das Journal konnte nicht erreicht werden{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7374616765642e756e726561636861626c65 = { "solstone import" }: { $staged_path } vorgemerkt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: das Journal konnte nicht erreicht werden{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e7461736b2e717565756564 = Verarbeitungsaufgabe { $task_id } in der Warteschlange{ "\u000a" }
 
@@ -10904,9 +10904,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e636861696e2e656d707479 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e636861696e2e696e636f6d706c657465 = { "chain.pem" } enthält ein unvollständiges Zertifikat
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e656e64706f696e742e6970 = { "LAN" } endpoint ohne ip
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e656e64706f696e742e6970 = { "LAN" }-Endpoint ohne IP-Adresse
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e656e64706f696e742e706f7274 = { "LAN" } endpoint hat einen ungültigen Port
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e656e64706f696e742e706f7274 = { "LAN" }-Endpoint hat einen ungültigen Port
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e656e64706f696e74732e6c697374 = { "peer.json" } { "local_endpoints" } muss eine Liste sein
 
@@ -11086,7 +11086,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = Die Link-Zugangsdaten sind ungültig. Führe { "solstone link join" } vor { "solstone link serve" } aus.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = der private endpoint für diesen Link konnte nicht erstellt werden, daher wurde { "solstone link serve" } nicht gestartet. versuch es in einem Moment noch einmal.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = der private Endpoint für diesen Link konnte nicht erstellt werden, daher wurde { "solstone link serve" } nicht gestartet. versuch es in einem Moment noch einmal.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = ein anderes { "solstone link serve" } läuft bereits für diesen Link. beende es und versuch es dann noch einmal.
 
@@ -11102,7 +11102,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = Weiterleitung: { "127.0.0.1:" }{ $port } -> dein Journal nur über Relay{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = Verwendung: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help" }{ "            " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  --label LABEL" }{ "         " }Link-Bundle-Label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback-Port zum Bereitstellen (Standard: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Relay-{ "URL" } überschreiben{ "\u000a" }{ "  --direct" }{ "              " }Nur direkt: das Journal über eine direkte{ "\u000a" }{ "                        " }Verbindung erreichen, nie über das Relay. nutzen, wenn dein Journal{ "\u000a" }{ "                        " }direkt erreichbar ist (gleiches Netzwerk/VPN), um Abhängigkeit{ "\u000a" }{ "                        " }vom Relay zu vermeiden.{ "\u000a" }{ "  --relay-only" }{ "          " }Nur Relay: das Journal über das Relay erreichen,{ "\u000a" }{ "                        " }nie über eine direkte Verbindung. nutzen, wenn direkte Verbindungen{ "\u000a" }{ "                        " }nicht versucht werden dürfen, selbst wenn dein Journal lokal{ "\u000a" }{ "                        " }erreichbar ist.{ "\u000a" }{ "  --open" }{ "                " }Offener Zugriff: jedes Konto auf diesem Computer kann{ "\u000a" }{ "                        " }den Port nutzen. ohne diese Option antwortet { "solstone link serve" }{ "\u000a" }{ "                        " }nur deinem Konto: { "solstone" }-Befehle{ "\u000a" }{ "                        " }über den privaten endpoint und dein Browser{ "\u000a" }{ "                        " }über { "solstone link open" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = Verwendung: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help" }{ "            " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  --label LABEL" }{ "         " }Link-Bundle-Label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback-Port zum Bereitstellen (Standard: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Relay-{ "URL" } überschreiben{ "\u000a" }{ "  --direct" }{ "              " }Nur direkt: das Journal über eine direkte{ "\u000a" }{ "                        " }Verbindung erreichen, nie über das Relay. nutzen, wenn dein Journal{ "\u000a" }{ "                        " }direkt erreichbar ist (gleiches Netzwerk/VPN), um Abhängigkeit{ "\u000a" }{ "                        " }vom Relay zu vermeiden.{ "\u000a" }{ "  --relay-only" }{ "          " }Nur Relay: das Journal über das Relay erreichen,{ "\u000a" }{ "                        " }nie über eine direkte Verbindung. nutzen, wenn direkte Verbindungen{ "\u000a" }{ "                        " }nicht versucht werden dürfen, selbst wenn dein Journal lokal{ "\u000a" }{ "                        " }erreichbar ist.{ "\u000a" }{ "  --open" }{ "                " }Offener Zugriff: jedes Konto auf diesem Computer kann{ "\u000a" }{ "                        " }den Port nutzen. ohne diese Option antwortet { "solstone link serve" }{ "\u000a" }{ "                        " }nur deinem Konto: auf { "solstone" }-Befehle{ "\u000a" }{ "                        " }über den privaten Endpoint und auf Anfragen deines Browsers{ "\u000a" }{ "                        " }über { "solstone link open" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = dieses Link-Bundle hat keine Journal-ID, es kann also nicht benannt werden. führe { "solstone link join" } erneut aus.{ "\u000a" }
 
@@ -11138,7 +11138,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = unbeka
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }wenn du dein Journal kürzlich zurückgesetzt hast, kopple dieses Gerät erneut.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Zugriff: jedes Konto auf diesem Computer; privater endpoint unter { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Zugriff: jedes Konto auf diesem Computer; privater Endpoint unter { $endpoint }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Zugriff: nur dein Konto, unter { $endpoint }{ "\u000a" }
 
@@ -11154,7 +11154,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = Status: gestoppt{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: nicht überprüft: an seinem privaten endpoint ist etwas, aber es konnte nicht als deins bestätigt werden{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: nicht überprüft: an seinem privaten Endpoint ist etwas erreichbar, aber es ließ sich nicht bestätigen, dass es dir gehört{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = Verwendung: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: Fehler: { $error }{ "\u000a" }
 
@@ -13283,7 +13283,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e656d7074792e7765656b6c79 = Keine 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c757368 = Tag { $day } { "--flush" } Segment { $segment }
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e656d707479 = Keine für die Leerung geeigneten Agenten
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e656d707479 = Keine für den Segmentabschluss geeigneten Agenten
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e74616c656e74_v67656e6572617465 = gen  { $name }
 
@@ -13897,11 +13897,11 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e73616d706
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e73616d706c6573 = keine Audio-Abtastwerte aus { $path } dekodiert
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e637265617465 = { "f32le" }-sidecar { $path } kann nicht erstellt werden: { $error }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e637265617465 = { "f32le" }-Sidecar { $path } kann nicht erstellt werden: { $error }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e73796e63 = { "f32le" }-sidecar { $path } konnte nicht auf Platte gesichert werden: { $error }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e73796e63 = { "f32le" }-Sidecar { $path } kann nicht mit dem Datenträger synchronisiert werden: { $error }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e7772697465 = { "f32le" }-sidecar { $path } kann nicht geschrieben werden: { $error }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e736964656361722e7772697465 = { "f32le" }-Sidecar { $path } kann nicht geschrieben werden: { $error }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e73747265616d = kein Audio-Datenstrom in { $path }
 
@@ -13910,9 +13910,9 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e617564696f2e7761762e7
    *[other] WAV-Daten sind für ein { "RIFF u32" }-Feld zu groß: { NUMBER($samples, useGrouping: 0) } Abtastwerte
 }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e6d656d6f7279 = kein nutzbares { "STT" }-backend (verfügbarer Arbeitsspeicher: { $available }, lokale Untergrenze: { $floor })
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e6d656d6f7279 = kein nutzbares { "STT" }-Backend (verfügbarer Arbeitsspeicher: { $available }, lokale Untergrenze: { $floor })
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e706c6174666f726d = { "STT" }-backend ist auf dieser Host-Plattform nicht verfügbar: { $backend }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6261636b656e642e706c6174666f726d = { "STT" }-Backend ist auf dieser Host-Plattform nicht verfügbar: { $backend }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e63616e63656c6c6564 = eingebettete Transkription vor der Veröffentlichung abgebrochen
 
@@ -13920,7 +13920,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636c61696d = Transkri
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e636f6e666964656e7469616c2e617564696f2e68616e646c696e672e69732e64697361626c6564 = vertrauliche Audioverarbeitung ist deaktiviert
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e636f6e666964656e7469616c2e6c616e652e626c6f636b732e7374742e6261636b656e642e6261636b656e642e7261772e617564696f = vertraulicher Verarbeitungsweg blockiert { "STT" }-backend { $backend }; Roh-Audio muss lokal bleiben
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e636f6e666964656e7469616c2e6c616e652e626c6f636b732e7374742e6261636b656e642e6261636b656e642e7261772e617564696f = vertraulicher Verarbeitungsweg blockiert { "STT" }-Backend { $backend }; Roh-Audio muss lokal bleiben
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e6661696c757265 = vertrauliche Transkription { $reason }: { $detail }
 
@@ -13932,9 +13932,9 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e74696
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e6174746573746174696f6e2e6368616e6e656c2e69732e6e6f742e7265616479 = der vertrauliche Attestierungskanal ist nicht bereit
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e656e64706f696e742e6861732e6e6f2e63726564656e7469616c = der vertrauliche endpoint hat keine Zugangsdaten
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e656e64706f696e742e6861732e6e6f2e63726564656e7469616c = der vertrauliche Endpoint hat keine Zugangsdaten
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e6c616e652e6861732e6e6f2e636f6e666964656e7469616c2e62796f2e656e64706f696e74 = die vertrauliche Lane hat keinen vertraulichen { "BYO" }-endpoint
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e6c616e652e6861732e6e6f2e636f6e666964656e7469616c2e62796f2e656e64706f696e74 = die vertrauliche Lane hat keinen vertraulichen { "BYO" }-Endpoint
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e636f6e666964656e7469616c2e7468652e636f6e666964656e7469616c2e6c616e652e69732e6e6f2e6c6f6e6765722e616374697665 = die vertrauliche Lane ist nicht mehr aktiv
 
@@ -14240,7 +14240,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6e707a2
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6e707a2e636f756e74 = { "NPZ" } hat eine unerwartete Anzahl an Einträgen
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6e707a2e6d656d62657273 = { "NPZ" }-Einträge stimmen nicht mit dem sidecar-Vertrag des Transkripts überein
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6e707a2e6d656d62657273 = { "NPZ" }-Einträge entsprechen nicht den Vorgaben für das Transkript-Sidecar
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6e707a2e6d697373696e67 = { "NPZ" }-Eintrag { $name } fehlt
 
@@ -14406,7 +14406,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e666565642e756e7265616461626c65 = 
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e66696c652e6661696c6564 = { $file }: Transkription ist fehlgeschlagen ({ $reason }); Details: { $output }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e68656c70 = Aufruf: { "solstone journal transcribe [-h] [--all] [--redo]" }{ "\u000a" }{ "                          [--backend {parakeet,parakeet-cpp,confidential}]" }{ "\u000a" }{ "                          [-v] [-d]" }{ "\u000a" }{ "                          [audio_path]" }{ "\u000a" }{ "\u000a" }Audio mit austauschbarem { "STT" }-backend und nativer Sprecheranalyse transkribieren{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }  { "audio_path" }            Audiopfad in einem Journal-Segment, z. B.{ "\u000a" }                        { "HHMMSS_LEN/audio.flac" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--all" }{ "                 " }Alle unbearbeiteten Audio-Segmente im{ "\u000a" }                        Journal im Stapel transkribieren{ "\u000a" }{ "  " }{ "--redo" }{ "                " }Datei neu verarbeiten und Ausgaben überschreiben{ "\u000a" }{ "  --backend {parakeet,parakeet-cpp,confidential}" }{ "\u000a" }                        { "STT" }-backend (überschreibt Konfiguration und ressourcenabhängige{ "\u000a" }                        Vorauswahl){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Ausführliche Ausgabe aktivieren{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Debug-Protokoll aktivieren
+m6a6f75726e616c2e636c692e7472616e7363726962652e68656c70 = Aufruf: { "solstone journal transcribe [-h] [--all] [--redo]" }{ "\u000a" }{ "                          [--backend {parakeet,parakeet-cpp,confidential}]" }{ "\u000a" }{ "                          [-v] [-d]" }{ "\u000a" }{ "                          [audio_path]" }{ "\u000a" }{ "\u000a" }Audio mit austauschbarem { "STT" }-Backend und nativer Sprecheranalyse transkribieren{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }  { "audio_path" }            Audiopfad in einem Journal-Segment, z. B.{ "\u000a" }                        { "HHMMSS_LEN/audio.flac" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--all" }{ "                 " }Alle unbearbeiteten Audio-Segmente im{ "\u000a" }                        Journal im Stapel transkribieren{ "\u000a" }{ "  " }{ "--redo" }{ "                " }Datei neu verarbeiten und Ausgaben überschreiben{ "\u000a" }{ "  --backend {parakeet,parakeet-cpp,confidential}" }{ "\u000a" }                        { "STT" }-Backend (überschreibt Konfiguration und ressourcenabhängige{ "\u000a" }                        Vorauswahl){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Ausführliche Ausgabe aktivieren{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Debug-Protokoll aktivieren
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e696e7374616c6c6174696f6e2e6361706162696c6974792e6d69736d61746368 = Generationsfähigkeit stimmt nicht mit der aktuellen Installation überein
 

@@ -193,7 +193,7 @@ journal.window.agents.button.label.copy = kopieren
 
 journal.window.agents.button.label.delete = löschen
 
-journal.window.agents.button.label.dismiss = verwerfen
+journal.window.agents.button.label.dismiss = schließen
 
 journal.window.agents.button.label.done = fertig
 
@@ -1860,7 +1860,7 @@ journal.window.stats.tokens.rollup.count = { $quantity ->
        *[other] { $day }: { $count } Tokens
     }
 
-journal.window.stats.tokens.share = { $percent }% der Tokens des Tages
+journal.window.stats.tokens.share = { $percent } % der Tokens des Tages
 
 journal.window.stats.tokens.token.count = { $quantity ->
         [one] { $count } Token
@@ -2637,7 +2637,7 @@ journal.window.thinking.error.thoughts.per.hour.couldn.t.be.read = Gedanken pro 
 
 journal.window.thinking.field.label.credential = Zugangsdaten
 
-journal.window.thinking.field.label.endpoint.url = endpoint-URL
+journal.window.thinking.field.label.endpoint.url = Adresse (URL)
 
 journal.window.thinking.field.label.facet = Facette
 
@@ -2831,7 +2831,7 @@ journal.window.thinking.local.standby.paused.reason = schalte unten mindestens e
 
 journal.window.thinking.local.standby.paused.verdict = Verarbeitung in Ruhezeiten pausiert
 
-journal.window.thinking.local.status.endpoint = endpoint
+journal.window.thinking.local.status.endpoint = Adresse
 
 journal.window.thinking.notice.check.again.after.the.local.service = prüf erneut, sobald der lokale Dienst stabil läuft.
 
@@ -2920,7 +2920,7 @@ journal.window.thinking.pace.typical.level = typisch { $level }
 
 journal.window.thinking.pace.unfinished.share = { $share } von dem, was dein Journal ausgeführt hat
 
-journal.window.thinking.pressure.dismiss = verwerfen
+journal.window.thinking.pressure.dismiss = schließen
 
 journal.window.thinking.pressure.local.body = mehrere Läufe des lokalen Denkens wurden zuletzt nicht abgeschlossen. du kannst die Verarbeitung auf Ruhezeiten verschieben, zu einer Option außerhalb dieses Computers wechseln oder dein Journal auf einem anderen Computer betreiben.
 
@@ -3196,7 +3196,7 @@ journal.window.thinking.status.text.typical.hour = typische Stunde
 
 journal.window.thinking.status.text.use.a.google.ai.studio.key = verwende einen Schlüssel von Google AI Studio.
 
-journal.window.thinking.status.text.using.endpoint.manage = endpoint wird verwendet · verwalten →
+journal.window.thinking.status.text.using.endpoint.manage = Adresse wird verwendet · verwalten →
 
 journal.window.thinking.status.text.you.can.switch.back.anytime = du kannst jederzeit zurückwechseln.
 
@@ -3326,7 +3326,7 @@ journal.window.thinking.thinking.brain.reason.the.thinking.settings.need.fixing 
 
 journal.window.thinking.thinking.brain.reason.this.chatgpt.account.isn.t.eligible = dieses ChatGPT-Konto ist nicht berechtigt
 
-journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set = dein endpoint ist noch nicht vollständig eingerichtet
+journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set = deine Adresse ist noch nicht vollständig eingerichtet
 
 journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the = dein Journal muss den Dienst erneut überprüfen
 
@@ -3336,7 +3336,7 @@ journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.mi
 
 journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required = attempt_id ist erforderlich
 
-journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.active = Eigener lokaler endpoint ist aktiv
+journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.active = Eigene lokale Adresse ist aktiv
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = wähle zuerst, welches Modell du mit deinem Schlüssel nutzt.
 
@@ -3580,9 +3580,9 @@ journal.window.thinking.window.state.text.couldn.t.check = konnte nicht prüfen
 
 journal.window.thinking.window.state.text.did.not.complete = nicht abgeschlossen
 
-journal.window.thinking.window.state.text.endpoint.cleared = endpoint entfernt
+journal.window.thinking.window.state.text.endpoint.cleared = Adresse entfernt
 
-journal.window.thinking.window.state.text.endpoint.saved = endpoint gespeichert
+journal.window.thinking.window.state.text.endpoint.saved = Adresse gespeichert
 
 journal.window.thinking.window.state.text.entity.detection = Entitätserkennung
 
@@ -3610,9 +3610,9 @@ journal.window.thinking.window.state.text.thinking.events = Denkereignisse
 
 journal.window.thinking.window.state.text.tool.calls = Werkzeugaufrufe
 
-journal.window.thinking.window.state.text.under = unter 1%
+journal.window.thinking.window.state.text.under = unter 1 %
 
-journal.window.thinking.window.state.text.your.endpoint = dein endpoint
+journal.window.thinking.window.state.text.your.endpoint = deine Adresse
 
 
 journal.window.thinking.confidential.off.speech.clause.ready = die Audio-Transkription läuft wieder auf dem Computer deines Journals.
@@ -3919,23 +3919,23 @@ journal.window.thinking.chatgpt.training = in einem persönlichen ChatGPT-Plan v
 journal.window.thinking.keys.google.free.use = bei einem kostenlosen Google-Schlüssel (ohne eingeschaltete API-Abrechnung) verwendet Google das, was dein Journal sendet, möglicherweise zum Verbessern seiner Produkte und zum Trainieren seiner KI, und Menschen lesen es möglicherweise. laut Googles Nutzungsbedingungen dürfen kostenlose Schlüssel nicht für persönliche, vertrauliche oder sensible Informationen verwendet werden, und dein Journal kann alle drei enthalten. wir empfehlen, die API-Abrechnung einzuschalten: laut Google wird das, was dein Journal sendet, dann nicht zum Verbessern seiner Produkte verwendet. im EWR, in der Schweiz und im Vereinigten Königreich wendet Google das auch auf kostenlose Schlüssel an.
 
 journal.window.thinking.run.read.activities = { $quantity ->
-    [one] er hat { $count } Aktivität vom { $day } gelesen.
-   *[other] er hat { $count } Aktivitäten vom { $day } gelesen.
+    [one] er hat { $count } Aktivität von { $day } gelesen.
+   *[other] er hat { $count } Aktivitäten von { $day } gelesen.
     }
 
 journal.window.thinking.run.read.activities.since = { $quantity ->
-    [one] er hat { $count } Aktivität vom { $day } gelesen und das, was dein Journal seit { $start_time } verarbeitet hat.
-   *[other] er hat { $count } Aktivitäten vom { $day } gelesen und das, was dein Journal seit { $start_time } verarbeitet hat.
+    [one] er hat { $count } Aktivität von { $day } gelesen und das, was dein Journal seit { $start_time } verarbeitet hat.
+   *[other] er hat { $count } Aktivitäten von { $day } gelesen und das, was dein Journal seit { $start_time } verarbeitet hat.
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->
-    [one] er hat { $count } Aktivität vom { $day } und ihre vollständige Geschichte gelesen.
-   *[other] er hat { $count } Aktivitäten vom { $day } und die vollständige Geschichte von { $stories } davon gelesen.
+    [one] er hat { $count } Aktivität von { $day } und ihre vollständige Geschichte gelesen.
+   *[other] er hat { $count } Aktivitäten von { $day } und die vollständige Geschichte von { $stories } davon gelesen.
     }
 
 journal.window.thinking.run.read.entries = { $quantity ->
-    [one] er hat { $count } Eintrag vom { $day } gelesen.
-   *[other] er hat { $count } Einträge vom { $day } gelesen.
+    [one] er hat { $count } Eintrag von { $day } gelesen.
+   *[other] er hat { $count } Einträge von { $day } gelesen.
     }
 
 journal.window.thinking.run.read.incomplete = er konnte nicht alles von diesem Tag lesen.

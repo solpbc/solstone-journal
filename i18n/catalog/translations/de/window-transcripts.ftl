@@ -440,7 +440,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = es sind noch keine
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = Status konnte nicht geladen werden
 
-journal.window.health.history.caught.up.since = Verlauf bis zurück zum { $day } auf dem neuesten Stand
+journal.window.health.history.caught.up.since = Verlauf auf dem neuesten Stand, zurück bis { $day }
 
 journal.window.health.history.cost.consent = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
@@ -1299,7 +1299,7 @@ journal.window.health.visible.text.couldn.t.check.thinking.errors.today = Fehler
 
 journal.window.health.visible.text.default = Standard
 
-journal.window.health.visible.text.dismiss = verwerfen
+journal.window.health.visible.text.dismiss = schließen
 
 journal.window.health.visible.text.error = Fehler
 
@@ -2062,7 +2062,7 @@ journal.window.speakers.accessible.name.assign.speaker = Sprecher zuweisen
 
 journal.window.speakers.accessible.name.correct.attribution = Zuordnung korrigieren
 
-journal.window.speakers.accessible.name.dismiss = verwerfen
+journal.window.speakers.accessible.name.dismiss = schließen
 
 journal.window.speakers.accessible.name.find.a.voice.by.name = Stimme nach Namen finden
 
@@ -3185,7 +3185,7 @@ journal.window.transcripts.analysis.state.empty.no.audio = leere Aufnahme · kei
 
 journal.window.transcripts.analysis.state.empty.no.frames = leere Bildschirmmedien · keine Bilder gefunden
 
-journal.window.transcripts.analysis.state.empty.no.speech = kein Gesprochenes gefunden
+journal.window.transcripts.analysis.state.empty.no.speech = nichts Gesprochenes gefunden
 
 journal.window.transcripts.analysis.state.empty.other = nichts gefunden
 
@@ -4280,7 +4280,7 @@ journal.window.transcripts.speaker.copy.picker.title = Sprecher wählen
 
 journal.window.transcripts.speaker.copy.picker.unknown = jemand, den ich nicht kenne
 
-journal.window.transcripts.speaker.copy.propagation.dismiss = verwerfen
+journal.window.transcripts.speaker.copy.propagation.dismiss = schließen
 
 journal.window.transcripts.speaker.copy.someone.else = diese Stimme beibringen…
 

@@ -234,19 +234,19 @@ journal.cli.reprocess.range.plan = { $days_quantity ->
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmento){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } de segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
     [many] { $segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } segmento){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } de segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } de días ({ $segments } segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
    *[other] { $segments_quantity ->
-        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
-       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } de segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en la página de estado. el trabajo de hoy va primero
     }
 }
 
@@ -898,7 +898,7 @@ journal.cli.brain.validation.missing.lane.applicable.evidence.without.higher.pri
 
 journal.cli.brain.validation.must.be.a.non.negative.integer = debe ser un entero no negativo
 
-journal.cli.brain.validation.must.be.a.sha256.hex.digest = debe ser un resumen hexadecimal { $token_sha_256 }
+journal.cli.brain.validation.must.be.a.sha256.hex.digest = debe ser un hash { $token_sha_256 } en hexadecimal
 
 journal.cli.brain.validation.must.be.a.string = debe ser una cadena
 
@@ -2350,7 +2350,7 @@ journal.cli.talent.outcome.review.parse = el JSON no es válido
 
 journal.cli.talent.daily.owner.alias.claimed = conflicto: se reclamó el alias de la promoción después de la preparación
 
-journal.cli.talent.daily.owner.alias.target.detached = conflicto: el destino del alias ya no está vinculado a la faceta
+journal.cli.talent.daily.owner.alias.target.detached = conflicto: el destino del alias ya no está asociado a la faceta
 
 journal.cli.talent.daily.owner.identity.blocked.facet = conflicto: el nombre de la promoción está oculto en esta faceta
 
