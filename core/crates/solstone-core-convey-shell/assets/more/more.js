@@ -244,14 +244,14 @@ const MORE_STATE_FIELDS = [
 
   // On the card whose pin was pressed: the page can be scrolled far from its
   // top. Added with its words, so a screen reader announces it.
-  function showSaveError(button) {
+  function showSaveError(button, text) {
     const card = button.closest('.more-card');
     if (!card) return;
     clearSaveError(button);
     const line = document.createElement('p');
     line.className = 'more-pin-error';
     line.setAttribute('role', 'alert');
-    line.textContent = window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again');
+    line.textContent = text;
     card.appendChild(line);
   }
 
@@ -307,53 +307,50 @@ const MORE_STATE_FIELDS = [
         button.setAttribute('aria-disabled', 'true');
         clearSaveError(button);
         const want = button.getAttribute('aria-pressed') !== 'true';
-        const previous = Array.isArray(shell.pinned) ? shell.pinned.slice() : [];
-        // Not the mount's signal: a write has no deadline, and leaving the
-        // view must not abandon it.
-        const request = window.apiJson('/api/shell/pins', {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ view: name, pinned: want }),
-          noAuthRedirect: true
+        // Drawn as the pins the journal names, wherever the owner is by then.
+        const show = (pinned) => applyPinned(here(ctx, root) ? root : null, shell, pinned);
+        const tell = (result) => {
+          const text = result.state === 'refused' || result.state === 'denied'
+            ? window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again')
+            : window.SolWrites.unsettledText(result.state);
+          if (text) showSaveError(button, text);
+          else clearSaveError(button);
+        };
+        const result = await window.SolWrites.settle(ctx, {
+          subject: `pin:${name}`,
+          intent: String(want),
+          repeatable: true,
+          refused: ['invalid_config_value'],
+          send: () => {
+            const request = ctx.read('/api/shell/pins', {
+              method: 'PUT',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ view: name, pinned: want }),
+              noAuthRedirect: true
+            }).then((response) => {
+              if (!response || !Array.isArray(response.pinned)) throw new Error('pins response');
+              show(response.pinned);
+              return response;
+            });
+            // For the next mount, if the owner leaves before the answer.
+            const settled = request.then(() => { if (pinWrite === settled) pinWrite = null; }, () => {});
+            pinWrite = settled;
+            return request;
+          },
+          check: async () => {
+            const fresh = await ctx.read('/api/shell', { fresh: true, noAuthRedirect: true });
+            if (!Array.isArray(fresh?.pinned)) throw new Error('shell response');
+            show(fresh.pinned);
+            return fresh.pinned;
+          },
+          shown: (pinned) => pinned.includes(name) === want,
+          late: tell
         });
-        const settled = request.then(
-          (response) => ({ ok: true, pinned: Array.isArray(response && response.pinned) ? response.pinned : null }),
-          () => ({ ok: false })
-        );
-        pinWrite = settled;
-        try {
-          const response = await request;
-          if (!response || !Array.isArray(response.pinned)) throw new Error('pins response');
-          if (!here(ctx, root)) {
-            if (window.solShellChrome && typeof window.solShellChrome.updatePinnedViews === 'function') {
-              window.solShellChrome.updatePinnedViews(shell, response.pinned);
-            } else {
-              shell.pinned = response.pinned.slice();
-            }
-            if (pinWrite === settled) pinWrite = null;
-            return;
-          }
-          applyPinned(root, shell, response.pinned);
-          if (pinWrite === settled) pinWrite = null;
-        } catch (error) {
-          if (!here(ctx, root)) return;
-          try {
-            // Shell scope: a view read would never settle once the owner has left.
-            const fresh = await window.apiJson('/api/shell', { scope: 'shell', noAuthRedirect: true });
-            if (!here(ctx, root)) return;
-            if (!fresh || !Array.isArray(fresh.pinned)) throw error;
-            applyPinned(root, shell, fresh.pinned);
-          } catch (refetchError) {
-            if (!here(ctx, root)) return;
-            applyPinned(root, shell, previous);
-          }
-          if (!here(ctx, root)) return;
-          showSaveError(button);
-          if (pinWrite === settled) pinWrite = null;
-        } finally {
-          busy.delete(name);
-          if (here(ctx, root)) button.removeAttribute('aria-disabled');
-        }
+        busy.delete(name);
+        if (!here(ctx, root)) return;
+        pinWrite = null;
+        button.removeAttribute('aria-disabled');
+        tell(result);
       });
     });
   }
@@ -409,7 +406,7 @@ const MORE_STATE_FIELDS = [
             slot.hidden = true;
           }
         } catch (error) {
-          if (here(ctx, root)) slot.hidden = true;
+          if (here(ctx, root) && window.readOutcome(error) !== 'transient') slot.hidden = true;
         } finally {
           ctx.clearTimeout(timer);
         }
@@ -456,6 +453,7 @@ const MORE_STATE_FIELDS = [
     if (input) ctx.on(input, 'input', () => applyFilter(root));
     installPins(root, shell, ctx);
     ctx.ready('content');
+    ctx.onReturn(() => loadStates(root, ctx, timeout, false));
     await loadStates(root, ctx, timeout, useCache);
   }
 

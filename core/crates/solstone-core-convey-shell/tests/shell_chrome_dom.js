@@ -660,6 +660,7 @@ function createHarness(options = {}) {
   vm.runInContext(read('mount-workspace.js'), context, { filename: 'mount-workspace.js' });
   // The bundle's read store, view contract and router, in its order: the
   // shell's boot takes an undated address's day through the router.
+  // What a failed change proves is api.js's to say; here it proves nothing.
   window.writeOutcome ??= (error, { refused } = {}) => {
     if (error.outcome) return error.outcome;
     const named = typeof refused === 'function' ? refused(error) : (refused || []).includes(error.reasonCode);
@@ -911,6 +912,7 @@ async function paintMore(harness, options) {
   const root = harness.document.getElementById('more-root')
     || addStaticElement(harness.document, 'div', { id: 'more-root' });
   harness.window.__moreStateTimeout = options && options.timeout != null ? options.timeout : 30;
+  harness.window.appEvents ??= { linkLost: () => false, onLink: () => () => {}, verify: () => Promise.resolve(true) };
   await harness.window.SolViews.mount('more');
   // The cards are drawn after mount returns, so the click can paint first.
   if (harness.window.__morePainted) await harness.window.__morePainted;
@@ -1039,7 +1041,7 @@ asyncCase('successful pin toggle updates rail and dock from the returned list', 
   assert.strictEqual(harness.document.activeElement, button);
 });
 
-asyncCase('failed pin save restores the previous list and says so on the card that was pressed', async () => {
+asyncCase('a refused pin keeps the list and says so on the card that was pressed', async () => {
   const harness = createHarness({ pinned: ['search'] });
   renderChrome(harness, 'home');
   let shellReads = 0;
@@ -1054,17 +1056,17 @@ asyncCase('failed pin save restores the previous list and says so on the card th
       saves += 1;
       if (saves === 2) return new Promise((resolve) => { retry = resolve; });
     }
-    return Promise.reject(new Error('save failed'));
+    return Promise.reject(Object.assign(new Error('save failed'), { reasonCode: 'invalid_config_value' }));
   };
   const root = await paintMore(harness);
   root.querySelector('[data-pin-view="map"]').dispatchEvent(event('click', { bubbles: true }));
   await settle();
   await settle();
-  assert.strictEqual(shellReads, 1);
+  assert.strictEqual(shellReads, 0, 'the refusal says it all');
   assert.deepStrictEqual(namedApps(harness.document.querySelector('#app-rail')), ['home', 'search', 'more', 'sources', 'import', 'agents', 'network', 'settings']);
   assert.strictEqual(root.querySelectorAll('.more-pin-error').length, 1);
   const line = root.querySelector('.more-card[data-app-name="map"] .more-pin-error');
-  assert.strictEqual(line.textContent, "couldn't save that. try again.");
+  assert.strictEqual(line.textContent, harness.window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again'));
   assert.strictEqual(line.getAttribute('role'), 'alert');
   assert.strictEqual(root.querySelector('[data-pin-view="map"]').getAttribute('aria-pressed'), 'false');
 
@@ -1293,6 +1295,93 @@ asyncCase('backup card state is right on the first mount and the next', async ()
   assert.strictEqual(line().textContent, 'not set up yet');
   assert.strictEqual(line().hidden, false);
   assert.strictEqual(harness.window.BackupStatus, helper);
+});
+
+// A journal that keeps its pins. `answer` is what becomes of the next reply.
+function pinJournal(harness, answer) {
+  const journal = { pinned: ['search'], puts: 0, answer, reads: 0 };
+  harness.window.apiJson = async (url, options) => {
+    if (url === '/api/shell') {
+      journal.reads += 1;
+      return { pinned: journal.pinned.slice() };
+    }
+    if (url !== '/api/shell/pins') throw new Error('state ' + url);
+    journal.puts += 1;
+    const { view, pinned } = JSON.parse(options.body);
+    if (journal.answer !== 'never') {
+      journal.pinned = journal.pinned.filter((name) => name !== view).concat(pinned ? [view] : []);
+    }
+    if (journal.answer !== 'ok') throw new Error('no reply');
+    return { pinned: journal.pinned.slice() };
+  };
+  return journal;
+}
+
+asyncCase('a pin whose reply was lost is shown as saved when the journal has it', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'home');
+  const journal = pinJournal(harness, 'lost');
+  const root = await paintMore(harness);
+  const button = root.querySelector('[data-pin-view="map"]');
+  button.dispatchEvent(event('click', { bubbles: true }));
+  await settle();
+  await settle();
+  assert.strictEqual(journal.puts, 1);
+  assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(namedApps(harness.document.querySelector('#app-rail')).includes('map'));
+  assert.strictEqual(button.hasAttribute('aria-disabled'), false);
+});
+
+asyncCase('a pin whose reply was lost and isn\'t there says it can\'t tell, and the next press sends it', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'home');
+  const journal = pinJournal(harness, 'never');
+  const root = await paintMore(harness);
+  const button = root.querySelector('[data-pin-view="map"]');
+  button.dispatchEvent(event('click', { bubbles: true }));
+  await settle();
+  await settle();
+  assert.strictEqual(journal.puts, 1);
+  assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(
+    root.querySelector('.more-card[data-app-name="map"] .more-pin-error').textContent,
+    harness.window.SolWrites.unsettledText('unconfirmed'),
+  );
+  assert.strictEqual(button.hasAttribute('aria-disabled'), false);
+  journal.answer = 'ok';
+  button.dispatchEvent(event('click', { bubbles: true }));
+  await settle();
+  await settle();
+  assert.strictEqual(journal.puts, 2);
+  assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+});
+
+asyncCase('coming back reads each card again, and a missed read keeps what it said', async () => {
+  const harness = createHarness({ pinned: [] });
+  let reads = 0;
+  let missed = false;
+  let back;
+  harness.window.solContinuity.onReturn = (fn) => { back = fn; return () => {}; };
+  harness.window.readOutcome = () => 'transient';
+  harness.window.apiJson = async () => {
+    reads += 1;
+    if (missed) throw new Error('no reply');
+    return {};
+  };
+  const root = await paintMore(harness);
+  const first = reads;
+  const slot = root.querySelector('.more-card[data-app-name="backup"] .more-state');
+  slot.hidden = false;
+  slot.textContent = 'as it was';
+  missed = true;
+  back();
+  await settle();
+  await settle();
+  assert.ok(reads > first);
+  assert.strictEqual(slot.hidden, false);
+  assert.strictEqual(slot.textContent, 'as it was');
 });
 
 asyncCase('a pin save in flight is not marked failed once more is gone', async () => {
