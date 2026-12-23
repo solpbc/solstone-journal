@@ -869,7 +869,7 @@ async function runStravaFacetAnswerNamesItsQuestion() {
   ]) {
     const harness = stravaFacetHarness({});
     harness.elements.guidedFacet = slot;
-    vm.runInContext('let facetAnswering = false;', harness.context);
+    vm.runInContext('let facetAnswering = null;', harness.context);
     for (const name of ['loadStravaFacet', 'answerStravaFacet']) {
       vm.runInContext(functionSource(workspace, name), harness.context);
     }

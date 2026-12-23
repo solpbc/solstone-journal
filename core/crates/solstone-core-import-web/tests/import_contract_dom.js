@@ -4111,6 +4111,144 @@ module.exports = async function importContractCases(crateDir) {
   };
   const picked = (p) => p.qa('input[data-import-pick]').filter((box) => box.checked).map((box) => box.closest('tr').getAttribute('data-import-id'));
 
+  await test('a source changed for a dropped file is told on its own card, also when that moved up or has gone', async () => {
+    for (const [leave, refusal] of [['moved', false], ['moved', true], ['gone', false], ['gone', true]]) {
+      const j = keeping((key) => key.endsWith('/meta'));
+      chooseDrop(j);
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      const input = p.byId('universalFileInput');
+      input.files = [{ name: 'calendar.ics', size: 64, type: 'text/calendar' }, { name: 'second.ics', size: 65, type: 'text/calendar' }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      const selects = p.qa('select[data-drop-override-idx]');
+      assert.strictEqual(selects.length, 2);
+      j.mode = 'held';
+      selects[1].value = 'chatgpt';
+      selects[1].onchange();
+      await settle();
+      const call = p.held().find((one) => one.method !== 'GET');
+      p.press(p.q(`[data-drop-clear="${leave === 'moved' ? 0 : 1}"]`));
+      await settle();
+      call.answer(refusal ? { error: 'the journal said no', reason_code: 'the_reason' } : j.land(), refusal ? 400 : 200);
+      await settle();
+      const [left] = p.qa('select[data-drop-override-idx]');
+      assert.ok(!left.disabled && !p.q('[data-drop-continue]')?.disabled, `${leave}: nothing stays busy`);
+      const error = p.byId('dropOverrideError')?.textContent || '';
+      if (leave === 'moved') {
+        assert.strictEqual(left.value, refusal ? 'ics' : 'chatgpt');
+        assert.deepStrictEqual([error.includes('the journal said no'), said(p).length], [refusal, 0]);
+      } else {
+        assert.strictEqual(left.value, 'ics');
+        assert.deepStrictEqual([error, said(p)], ['', refusal ? ['the journal said no'] : []]);
+      }
+    }
+  });
+
+  await test("a facet answer that is out doesn't hold the next guide's question, and is told when it fails", async () => {
+    for (const mode of ['ok', 'refused']) {
+      const j = keeping((key) => key.endsWith('/body-facet'));
+      withFacet(j);
+      const p = await boot(env, '/app/import/#guide/strava', { answers: (...args) => j.answer(...args) });
+      j.mode = 'held';
+      await pressOn('[data-body-facet-answer="yes"]')(p);
+      const [first] = p.held().filter((one) => one.method !== 'GET');
+      for (const hash of ['#guide/chatgpt', '#guide/strava']) {
+        p.window.location.set(hash);
+        p.window.fire({ type: 'hashchange' });
+        await settle();
+      }
+      const no = p.q('[data-body-facet-answer="no"]');
+      assert.ok(no && no.getAttribute('aria-disabled') === null);
+      if (mode === 'refused') {
+        first.answer({ error: 'the journal said no', reason_code: 'the_reason' }, 400);
+        await settle();
+        assert.strictEqual(said(p).length, 1, 'told, though its guide has gone');
+        assert.ok(p.q('[data-body-facet-answer="no"]') === no, 'the question that is open stays');
+      } else {
+        p.press(no);
+        await settle();
+        assert.strictEqual(no.getAttribute('aria-busy'), 'true', 'the other answer is taken');
+        first.answer({ error: 'the journal said no', reason_code: 'the_reason' }, 400);
+        await settle();
+        assert.strictEqual(said(p).length, 0, 'the one it replaces says nothing');
+        const [second] = p.held().filter((one) => one.method !== 'GET' && one !== first);
+        assert.strictEqual(JSON.parse(second.body).answer, 'no');
+      }
+    }
+  });
+
+  await test("a choice about originals is told when its guide has gone, and doesn't let go of the next one's", async () => {
+    const j = keeping((key) => key.startsWith('PUT'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    const toggle = async () => {
+      const box = p.q('#quickOriginals input');
+      box.checked = !box.checked;
+      p.doc.dispatch(box, { type: 'change' });
+      await settle();
+    };
+    const pending = () => p.byId('quickOriginals').dataset.originalsPending === 'true';
+    j.answers['POST /app/import/api/save'] = (_url, opts) => {
+      staged(j);
+      const source = p.next;
+      return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, client_item_id: opts.body.get('client_item_id'), source, metadata: { source_hint: source } };
+    };
+    j.keep.claude = false;
+    j.answers['GET /app/import/api/keep-originals'] = () => ({ keep_originals: j.keep });
+    p.next = 'chatgpt';
+    await validateQuick(p, true);
+    j.mode = 'held';
+    await toggle();
+    const [first] = p.held().filter((one) => one.method !== 'GET');
+    p.press(p.byId('detectModal'));
+    await settle();
+    p.next = 'claude';
+    await validateQuick(p, true);
+    await toggle();
+    assert.ok(pending());
+    first.answer({ error: 'the journal said no', reason_code: 'the_reason' }, 400);
+    await settle();
+    assert.strictEqual(said(p).length, 1);
+    assert.ok(pending(), 'a start still waits for the one that is out');
+  });
+
+  await test('settings after a source nobody could confirm go out, whether that one landed or not', async () => {
+    for (const landed of [false, true]) {
+      const j = keeping((key) => key.endsWith('/meta'));
+      chooseDrop(j);
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      const input = p.byId('universalFileInput');
+      input.files = [{ name: 'calendar.ics', size: 64, type: 'text/calendar' }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      j.answers['POST /app/import/api/preview'] = () => ({ preview_token: 't', size: { recordings: 1, days: 1 } });
+      const choose = async (value) => { const select = p.byId('dropOverrideSelect'); select.value = value; select.onchange(); await settle(); };
+      j.mode = 'never';
+      await choose('chatgpt');
+      assert.ok(p.byId('dropOverrideError').textContent.includes(unsettled(p)));
+      if (landed) j.rows.get(SAVED).import_json.source_hint = 'chatgpt';
+      j.mode = 'ok';
+      p.window.SolQuestion.yes = true;
+      await choose('chatgpt');
+      assert.ok(!p.byId('dropOverrideError'));
+      p.press(p.q('[data-drop-continue="0"]'));
+      await settle();
+      p.byId('guidedSettingInput').value = 'planning';
+      p.press(p.byId('guidedStartBtn'));
+      await settle();
+      assert.deepStrictEqual([j.rows.get(SAVED).import_json.source_hint, j.rows.get(SAVED).import_json.setting], ['chatgpt', 'planning']);
+      assert.strictEqual(said(p).length, 0);
+    }
+  });
+
+  await test("a save turned away because access ended isn't taken for a refusal of the file", async () => {
+    const j = keeping((key) => key.endsWith('/save'));
+    j.mode = 'denied';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await validateQuick(p, true);
+    assert.strictEqual(j.sent.length, 1);
+    assert.ok(p.calls.some((call) => call.url === '/api/shell'), 'access is looked at');
+  });
+
   await test('what is chosen while a delete is out stays chosen when it is answered', async () => {
     const third = '20261102_090000';
     for (const [ids, only] of [[DONE, 'DELETE'], [[DONE, SECOND], '/imports/delete']]) {

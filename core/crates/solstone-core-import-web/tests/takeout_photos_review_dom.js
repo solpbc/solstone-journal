@@ -222,7 +222,7 @@ function makeHarness(fetchImpl) {
     fetch: (url, init) => ctx.fetch(url, init),
     appEvents: { linkLost: () => false, onLink: () => () => {}, verify: async () => true },
     solRouter: { moves: [], navigate(url) { this.moves.push(url); return true; } },
-    SolQuestion: { asked: 0, async ask() { this.asked += 1; return null; } },
+    SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
     logError(error) { throw error; },
   });
   for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
@@ -932,7 +932,10 @@ function sampleSelectionReady(overrides = {}) {
   const heldJournal = async () => {
     const j = { now: sampleSelectionReady(), answer: null };
     j.h = makeHarness((url, init) => (init.method === 'GET' ? Promise.resolve(typeof j.now === 'number' ? jsonResponse(j.now, {}) : jsonResponse(200, j.now))
-      : new Promise((resolve) => { j.answer = (status, body) => resolve(jsonResponse(status, body)); })));
+      : new Promise((resolve, reject) => {
+        j.answer = (status, body) => resolve(jsonResponse(status, body));
+        j.lose = () => reject(new TypeError('Failed to fetch'));
+      })));
     j.reads = () => j.h.calls.filter((call) => call.method === 'GET').length;
     j.sent = () => j.h.calls.filter((call) => call.method === 'POST').length;
     j.error = () => byAttr(j.h.root, 'data-tp-notice', 'error').map((node) => node.textContent).join();
@@ -1066,6 +1069,31 @@ function sampleSelectionReady(overrides = {}) {
     assert.ok(j.error() !== '' && j.error() !== unconfirmed, `${name}: refused after ${looks} looks`);
     assert.strictEqual(j.h.timers.size, 0, `${name}: and not looked for any more`);
     cases += 1;
+  }
+  // Another choice after one nobody could confirm. It is made, or the journal's
+  // review tells what the first one did.
+  for (const [first, pressFirst, made, firstView] of presses) for (const [second, pressSecond, next, nextView] of presses) {
+    if (first === second) continue;
+    for (const landed of [false, true]) {
+      const j = await heldJournal();
+      pressFirst(j.h);
+      await j.h.flush();
+      j.lose();
+      await j.h.flush();
+      assert.strictEqual(j.error(), j.h.window.SolWrites.unsettledText('unconfirmed'));
+      if (landed) j.now = made;
+      j.h.window.SolQuestion.yes = true;
+      const before = j.sent();
+      pressSecond(j.h);
+      await j.h.flush();
+      assert.strictEqual(j.sent() - before, 1, `${second} after ${first}: it goes`);
+      j.answer(landed ? 409 : 200, landed ? { error: 'conflict' } : next);
+      await j.h.flush();
+      const [told, view] = landed ? [first, firstView] : [second, nextView];
+      assert.ok(j.view() === view && (told !== 'range' || j.range() === '1y'), `${second} after ${first}, ${landed ? 'which landed' : 'which did not land'}`);
+      assert.strictEqual(j.error(), '');
+      cases += 1;
+    }
   }
   // One nobody could confirm, and a review that went on another way.
   for (const [now, view] of [

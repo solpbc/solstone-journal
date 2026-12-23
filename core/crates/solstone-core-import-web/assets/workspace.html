@@ -3307,12 +3307,13 @@ async function overrideDropSource(idx, nextSlug) {
   renderDropResults();
   let read = null;
   const ended = result => {
-    if (dropResults[idx] !== entry) return;
     if (result.state !== 'saved') {
       entry.detectedSource = previousSource;
       entry.busy = false;
       entry.overrideError = importUnsaved(result, window.JournalI18n.render('journal.window.import.drop.override.error'));
-      renderDropResults();
+      // Its card can have moved up, or gone.
+      if (dropResults.includes(entry)) renderDropResults();
+      else window.showError?.(entry.overrideError);
       return;
     }
     const data = result.value || { requires_review: read?.import_json?.confirmation_required === true };
@@ -3643,9 +3644,11 @@ async function showImportOriginals(host, source) {
     status.textContent = '';
     host.dataset.originalsPending = "true";
     const ended = result => {
+      if (result.state === 'dropped') return;
       checkbox.checked = result.state === 'saved' ? next : !next;
       const fallback = window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try');
       status.textContent = result.state === 'saved' ? '' : window.SolWrites.unsettledText(result.state) || fallback;
+      if (status.textContent && !checkbox.isConnected) window.showError?.(status.textContent);
     };
     ended(await importChange(`originals:${source}`, endpoint, importJson('PUT', { source, keep: next }), {
       repeatable: true,
@@ -3655,7 +3658,8 @@ async function showImportOriginals(host, source) {
       late: ended,
     }));
     checkbox.disabled = false;
-    delete host.dataset.originalsPending;
+    // Its place can hold another source's choice by now.
+    if (checkbox.isConnected) delete host.dataset.originalsPending;
   });
 }
 
@@ -5817,23 +5821,26 @@ async function answerBodyFacet(answer, offer, source, late) {
   return drawnFrom(result);
 }
 
-// The pressed answer is busy and its pair held while the answer is out.
-let facetAnswering = false;
+// The pressed answer is busy and its pair held while the answer is out. This is
+// the question it answers: another guide's can be answered meanwhile.
+let facetAnswering = null;
 async function answerStravaFacet(answer, pressed = null) {
-  if (facetAnswering) return;
-  facetAnswering = true;
+  const slot = document.getElementById('guidedFacet');
+  if (facetAnswering === slot) return;
+  facetAnswering = slot;
   const buttons = Array.from(document.querySelectorAll('[data-body-facet-answer]'));
   buttons.forEach((button) => {
     if (button === pressed) window.SolFocus.setBusy(button, true);
     else writeAttr(button, 'aria-disabled', 'true');
   });
-  const slot = document.getElementById('guidedFacet');
   const asked = stravaFacet;
   const told = async (result, landed = pressed) => {
-    // Another source's guide is up by now, and asks its own question.
-    if (document.getElementById('guidedFacet') !== slot) return;
+    if (result.state === 'dropped') return;
+    // Another guide can be up by now, which asks its own question.
+    const isGone = document.getElementById('guidedFacet') !== slot;
     if (result.state === 'refused' && result.error.reasonCode === 'body_facet_offer_changed') {
       if (window.showError) showError(result.error.payload.error || stravaFacetText('offer_changed'));
+      if (isGone) return;
       await loadStravaFacet(asked && asked.source);
       // The question was drawn again: the same answer in it, else its first control.
       if (landed) importLand(landed, slot);
@@ -5844,6 +5851,7 @@ async function answerStravaFacet(answer, pressed = null) {
       window.showError?.(window.SolWrites.unsettledText(result.state) || stravaFacetText('answer_failed'));
       return;
     }
+    if (isGone) return;
     stravaFacet = { ...result.value, source: asked && asked.source };
     invalidateImportPreview('guided');
     renderStravaFacet();
@@ -5852,7 +5860,7 @@ async function answerStravaFacet(answer, pressed = null) {
   try {
     await told(await answerBodyFacet(answer, asked && asked.offer, asked && asked.source, result => told(result, null)));
   } finally {
-    facetAnswering = false;
+    if (facetAnswering === slot) facetAnswering = null;
   }
 }
 
@@ -7269,7 +7277,9 @@ async function savedReply(clientItemId, url, init, options) {
       saveIdsSent.add(clientItemId);
       return there || importWrite(url, init, { ...options, json: true });
     },
-    refused: error => error.status === 413 || (error.status < 500 && Boolean(error.reasonCode || error.payload?.kind)),
+    // 401 and 403 are never about the file: access has ended.
+    refused: error => error.status === 413
+      || (error.status < 500 && ![401, 403].includes(error.status) && Boolean(error.reasonCode || error.payload?.kind)),
     check,
     shown: Boolean,
   });
