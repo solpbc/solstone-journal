@@ -2722,7 +2722,8 @@ async function runTests(manifestDir, setupCopy) {
     await flush();
     assert.strictEqual(finalizeCalls, 2);
     assert.strictEqual(thinkingError.hidden, false);
-    assert.ok(thinkingError.textContent.includes('500'), `expected HTTP 500 fallback, got: ${thinkingError.textContent}`);
+    assert.strictEqual(thinkingError.textContent, sandbox.JournalI18n.render('journal.window.shared.api.request.failed'));
+    assert.ok(thinkingError.textContent.trim());
     assert.strictEqual(thinkingError.textContent.includes('render'), false);
 
     // error-handler.js on /init also uses the window catalog when capturing JS errors.
