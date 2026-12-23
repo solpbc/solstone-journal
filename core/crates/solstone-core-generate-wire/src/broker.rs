@@ -356,17 +356,18 @@ fn serve_call(
     journal: &Path,
     packaged: &'static [&'static str],
 ) {
-    let (priority, request) = match read_frame(&mut reader).and_then(|frame| decode_call(&frame)) {
-        Ok(call) => call,
-        Err(error) => {
-            log::warn!("confidential calls: refused an unreadable call: {error}");
-            let _ = write_frame(
-                &mut writer,
-                format!("ecall was unreadable: {error}").as_bytes(),
-            );
-            return;
-        }
-    };
+    let (priority, route, request) =
+        match read_frame(&mut reader).and_then(|frame| decode_call(&frame)) {
+            Ok(call) => call,
+            Err(error) => {
+                log::warn!("confidential calls: refused an unreadable call: {error}");
+                let _ = write_frame(
+                    &mut writer,
+                    format!("ecall was unreadable: {error}").as_bytes(),
+                );
+                return;
+            }
+        };
     if channel::call_read(&reader).is_err() {
         return;
     }
@@ -402,6 +403,7 @@ fn serve_call(
     let cancelled = || gone.load(std::sync::atomic::Ordering::Acquire);
     let cancellation = solstone_core_generate::Cancellation::from_fn(&cancelled);
     let response = crate::dispatch::respond_in_held_turn_with_packaged(
+        route,
         &request,
         &crate::EndpointRuntime::default(),
         journal,
@@ -436,21 +438,23 @@ pub(crate) fn forward(
     journal: &Path,
     request: &solstone_core_generate::GenerateRequest,
     context: &crate::GenerateCallContext<'_>,
+    route: crate::dispatch::ConfidentialRoute,
 ) -> Option<Result<solstone_core_generate::GenerateResponse, String>> {
     if serving_here() {
         return None;
     }
-    forward_to_supervisor(journal, request, context)
+    forward_to_supervisor(journal, request, context, route)
 }
 
 #[cfg(any(unix, windows))]
-fn forward_to_supervisor(
+pub(crate) fn forward_to_supervisor(
     journal: &Path,
     request: &solstone_core_generate::GenerateRequest,
     context: &crate::GenerateCallContext<'_>,
+    route: crate::dispatch::ConfidentialRoute,
 ) -> Option<Result<solstone_core_generate::GenerateResponse, String>> {
     let (mut reader, mut writer) = channel::connect(&broker_socket_path(journal))?;
-    let call = match encode_call(context.priority, request) {
+    let call = match encode_call(context.priority, route, request) {
         Ok(call) => call,
         Err(detail) => return Some(Err(detail)),
     };
@@ -490,6 +494,7 @@ pub(crate) fn forward(
     _journal: &Path,
     _request: &solstone_core_generate::GenerateRequest,
     _context: &crate::GenerateCallContext<'_>,
+    _route: crate::dispatch::ConfidentialRoute,
 ) -> Option<Result<solstone_core_generate::GenerateResponse, String>> {
     None
 }
@@ -497,10 +502,16 @@ pub(crate) fn forward(
 #[cfg(any(unix, windows))]
 fn encode_call(
     priority: solstone_core_journal_config::work_priority::WorkPriority,
+    route: crate::dispatch::ConfidentialRoute,
     request: &solstone_core_generate::GenerateRequest,
 ) -> Result<Vec<u8>, String> {
     let request = solstone_core_generate::encode_one_shot_request(request)?;
-    Ok(format!("{priority}\n{request}").into_bytes())
+    // An older supervisor must reject the frame, never interpret it as an
+    // unbound call. Old callers likewise lack the required route.
+    let mut frame = b"spp\n".to_vec();
+    frame.extend_from_slice(&route.0);
+    frame.extend_from_slice(format!("{priority}\n{request}").as_bytes());
+    Ok(frame)
 }
 
 #[cfg(any(unix, windows))]
@@ -508,9 +519,14 @@ fn decode_call(
     frame: &[u8],
 ) -> std::io::Result<(
     solstone_core_journal_config::work_priority::WorkPriority,
+    crate::dispatch::ConfidentialRoute,
     solstone_core_generate::GenerateRequest,
 )> {
     let invalid = |detail: String| std::io::Error::new(std::io::ErrorKind::InvalidData, detail);
+    let (route, frame) = frame
+        .strip_prefix(b"spp\n")
+        .and_then(<[u8]>::split_first_chunk::<32>)
+        .ok_or_else(|| invalid("missing confidential selection".into()))?;
     let text = std::str::from_utf8(frame).map_err(|error| invalid(error.to_string()))?;
     let (priority, request) = text
         .split_once('\n')
@@ -519,7 +535,11 @@ fn decode_call(
         .parse()
         .map_err(|_| invalid("call priority is invalid".into()))?;
     let request = solstone_core_generate::decode_one_shot_request(request).map_err(invalid)?;
-    Ok((priority, request))
+    Ok((
+        priority,
+        crate::dispatch::ConfidentialRoute(*route),
+        request,
+    ))
 }
 
 #[cfg(any(unix, windows))]
@@ -627,8 +647,14 @@ mod tests {
             priority: "5:1".parse().unwrap(),
             cancellation: &solstone_core_generate::Cancellation::never(),
         };
+        let crate::LaneOutcome::ConfidentialEndpoint(endpoint) =
+            crate::lane::resolve_lane_with(config.as_object().unwrap(), |_| None).1
+        else {
+            panic!()
+        };
+        let route = crate::dispatch::ConfidentialRoute::for_endpoint(&endpoint);
         assert!(
-            forward_to_supervisor(journal.path(), &request, &context).is_none(),
+            forward_to_supervisor(journal.path(), &request, &context, route).is_none(),
             "with no supervisor here a call connects directly"
         );
         let broker = ConfidentialBroker::start(journal.path()).unwrap();
@@ -644,7 +670,12 @@ mod tests {
         let (sent, answered) = std::sync::mpsc::channel();
         std::thread::scope(|scope| {
             scope.spawn(|| {
-                let _ = sent.send(forward_to_supervisor(journal.path(), &request, &context));
+                let _ = sent.send(forward_to_supervisor(
+                    journal.path(),
+                    &request,
+                    &context,
+                    route,
+                ));
             });
             assert!(
                 answered
@@ -654,7 +685,7 @@ mod tests {
             );
         });
         drop(turn);
-        let forwarded = forward_to_supervisor(journal.path(), &request, &context)
+        let forwarded = forward_to_supervisor(journal.path(), &request, &context, route)
             .expect("the supervisor takes the call")
             .expect("the supervisor answers");
         assert_eq!(
@@ -662,6 +693,7 @@ mod tests {
             served + 2
         );
         let direct = crate::dispatch::respond_in_held_turn(
+            route,
             &request,
             &crate::EndpointRuntime::default(),
             journal.path(),
@@ -709,11 +741,17 @@ mod tests {
             priority: "5:1".parse().unwrap(),
             cancellation: &solstone_core_generate::Cancellation::never(),
         };
+        let route = crate::dispatch::ConfidentialRoute([0; 32]);
         // The answer comes back at once, neither end waiting on the other.
         let (sent, answered) = std::sync::mpsc::channel();
         std::thread::scope(|scope| {
             scope.spawn(|| {
-                let _ = sent.send(forward_to_supervisor(journal.path(), &request, &context));
+                let _ = sent.send(forward_to_supervisor(
+                    journal.path(),
+                    &request,
+                    &context,
+                    route,
+                ));
             });
             let answer = answered
                 .recv_timeout(std::time::Duration::from_secs(30))
