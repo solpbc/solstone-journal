@@ -1036,7 +1036,7 @@ asyncCase('successful pin toggle updates rail and dock from the returned list', 
   assert.ok(!namedApps(harness.document.querySelector('#app-rail')).includes('search'));
   assert.strictEqual(root.querySelector('[data-pin-view="map"]').getAttribute('aria-pressed'), 'false');
   assert.strictEqual(root.querySelector('[data-pin-view="entities"]').getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.strictEqual(button.hasAttribute('aria-disabled'), false);
   assert.strictEqual(harness.document.activeElement, button);
 });
@@ -1072,11 +1072,11 @@ asyncCase('a refused pin keeps the list and says so on the card that was pressed
 
   // Pressing it again takes the line away until that try has its own answer.
   root.querySelector('[data-pin-view="map"]').dispatchEvent(event('click', { bubbles: true }));
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   retry({ pinned: ['search', 'map'] });
   await settle();
   await settle();
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.strictEqual(root.querySelector('[data-pin-view="map"]').getAttribute('aria-pressed'), 'true');
 });
 
@@ -1115,7 +1115,7 @@ asyncCase('state lines skip a rejection, a hang, and an unexpected shape', async
   assert.ok(stateOf('network').classList.contains('more-state-action'));
   assert.strictEqual(stateOf('thinking').textContent, 'not set up yet');
   assert.ok(stateOf('thinking').classList.contains('more-state-action'));
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.ok(!root.innerHTML.includes("couldn't"));
 });
 
@@ -1142,7 +1142,7 @@ asyncCase('state lines show positive and zero states for curation, agents, and b
   assert.ok(stateOf('backup').classList.contains('more-state-action'));
   assert.strictEqual(stateOf('backup').hidden, false);
 
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.ok(!root.innerHTML.includes("couldn't"));
 });
 
@@ -1164,7 +1164,7 @@ asyncCase('state lines show zero or none states for curation and agents', async 
   assert.ok(!stateOf('agents').classList.contains('more-state-action'));
   assert.strictEqual(stateOf('agents').hidden, false);
 
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.ok(!root.innerHTML.includes("couldn't"));
 });
 
@@ -1186,7 +1186,7 @@ asyncCase('backup suppresses state line when enabled, failed, or beyond intro', 
     const state = root.querySelector('.more-card[data-app-name="backup"] .more-state');
     assert.strictEqual(state.hidden, true, JSON.stringify(backupBody));
     assert.strictEqual(state.textContent, '', JSON.stringify(backupBody));
-    assert.strictEqual(root.querySelector('.more-pin-error'), null);
+    assert.ok(!root.querySelector('.more-pin-error'));
     assert.ok(!root.innerHTML.includes("couldn't"));
   }
 });
@@ -1207,7 +1207,7 @@ asyncCase('curation, agents, and backup state lines skip rejection, hang, and wr
       assert.strictEqual(stateOf(name).hidden, true, name + ' rejected');
       assert.strictEqual(stateOf(name).textContent, '', name + ' rejected');
     }
-    assert.strictEqual(root.querySelector('.more-pin-error'), null);
+    assert.ok(!root.querySelector('.more-pin-error'));
     assert.ok(!root.innerHTML.includes("couldn't"));
   }
 
@@ -1228,7 +1228,7 @@ asyncCase('curation, agents, and backup state lines skip rejection, hang, and wr
       assert.strictEqual(stateOf(name).hidden, true, name + ' aborted');
       assert.strictEqual(stateOf(name).textContent, '', name + ' aborted');
     }
-    assert.strictEqual(root.querySelector('.more-pin-error'), null);
+    assert.ok(!root.querySelector('.more-pin-error'));
     assert.ok(!root.innerHTML.includes("couldn't"));
   }
 
@@ -1247,7 +1247,7 @@ asyncCase('curation, agents, and backup state lines skip rejection, hang, and wr
       assert.strictEqual(stateOf(name).hidden, true, name + ' wrong shape');
       assert.strictEqual(stateOf(name).textContent, '', name + ' wrong shape');
     }
-    assert.strictEqual(root.querySelector('.more-pin-error'), null);
+    assert.ok(!root.querySelector('.more-pin-error'));
     assert.ok(!root.innerHTML.includes("couldn't"));
   }
 });
@@ -1328,7 +1328,7 @@ asyncCase('a pin whose reply was lost is shown as saved when the journal has it'
   await settle();
   assert.strictEqual(journal.puts, 1);
   assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.ok(namedApps(harness.document.querySelector('#app-rail')).includes('map'));
   assert.strictEqual(button.hasAttribute('aria-disabled'), false);
 });
@@ -1355,7 +1355,7 @@ asyncCase('a pin whose reply was lost and isn\'t there says it can\'t tell, and 
   await settle();
   assert.strictEqual(journal.puts, 2);
   assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
 });
 
 asyncCase('coming back reads each card again, and a missed read keeps what it said', async () => {
@@ -1407,14 +1407,14 @@ asyncCase('a pin save in flight is not marked failed once more is gone', async (
   release(new Error('save failed'));
   await settle();
   await settle();
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.strictEqual(shellReads, 0, 'the failure read waits until more is mounted again');
   await paintMore(harness, { timeout: 30 });
   await settle();
   assert.strictEqual(shellReads, 1);
   assert.strictEqual(shellScope, 'shell');
   assert.strictEqual(root.querySelector('[data-pin-view="entities"]').getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.deepStrictEqual(namedApps(harness.document.querySelector('#app-rail')), ['home', 'entities', 'more', 'sources', 'import', 'agents', 'network', 'settings']);
 });
 
@@ -1439,11 +1439,11 @@ asyncCase('a pin save that lands after leaving updates the rail and not the old 
   release({ pinned: ['entities'] });
   await settle();
   await settle();
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.deepStrictEqual(namedApps(harness.document.querySelector('#app-rail')), ['home', 'entities', 'more', 'sources', 'import', 'agents', 'network', 'settings']);
   await paintMore(harness, { timeout: 30 });
   assert.strictEqual(shellReads, 0, 'an applied save does not read the shell again');
-  assert.strictEqual(root.querySelector('.more-pin-error'), null);
+  assert.ok(!root.querySelector('.more-pin-error'));
   assert.strictEqual(root.querySelector('[data-pin-view="entities"]').getAttribute('aria-pressed'), 'true');
 });
 

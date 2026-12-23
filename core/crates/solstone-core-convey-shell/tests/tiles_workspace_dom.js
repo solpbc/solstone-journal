@@ -608,7 +608,7 @@ test('raw CAR upload enforces 6 MiB pre-check, sends application/vnd.ipld.car, s
   mode = 'ok';
   env.modalRoot.querySelector('[data-action="submit-add"]').click();
   await flush(); await flush();
-  assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+  assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'));
   assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.add.receipt.pinned"]'));
 });
 
@@ -651,7 +651,7 @@ test('public address add validates URI, handles 409 duplicate jump, and imports 
   const jump = env.modalRoot.querySelector('[data-action="jump-duplicate"]');
   assert(jump);
   jump.click();
-  assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+  assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'));
   assert(env.root.querySelector(`[data-tile-details="${existing.tile_id}"]`));
 
   // Import succeeds when not duplicate.
@@ -1027,7 +1027,7 @@ test('tiles.js refreshes on visibility/focus/pageshow when idle and protects mod
   // Close modal with Escape, start a slow background refresh, remove the tile (explicit loadList),
   // then resolve the stale background refresh containing the deleted tile: it must be discarded.
   env.doc.fire('keydown', { key: 'Escape' });
-  assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+  assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'));
   nextMode = 'defer';
   clock += 1500;
   env.win.fire('focus');
@@ -1188,7 +1188,7 @@ for (const [name, press] of Object.entries(TILE_CHANGES)) {
       assert.strictEqual(journal.commits.length, 1);
       assert.strictEqual(journal.sent.length, 1);
       assert(band() && band().getAttribute('role') === 'status', 'a receipt, not an alert');
-      assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+      assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'));
       env.leave();
     });
   }
@@ -1339,7 +1339,7 @@ test('a library already on the page stays when the read after a change gets no a
   await new Promise((resolve) => setTimeout(resolve, 60));
   await flush();
   assert(env.root.querySelector('[data-tiles-installed]'));
-  assert.strictEqual(env.root.querySelector('[data-tiles-load-error]'), null);
+  assert.ok(!env.root.querySelector('[data-tiles-load-error]'));
   env.leave();
 });
 
