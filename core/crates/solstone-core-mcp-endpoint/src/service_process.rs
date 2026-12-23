@@ -332,9 +332,14 @@ async fn run_endpoint_topology(
 /// Wait for the first account-authorized tunnel.
 ///
 /// `Ok(None)` means the service was asked to stop, or the capability was turned
-/// off, while waiting. A missing subscription is held for
+/// off, while waiting. A refusal is held for
 /// `first_connect_on_carrier_error`'s delay instead of ending the process, so
 /// the supervisor does not restart it every few seconds.
+///
+/// A missing subscription is different: the owner is often paying at that
+/// moment. From the first such answer the service asks every few seconds for an
+/// hour, then at the ordinary delay, and an attempt that fails on the way does
+/// not end it.
 async fn acquire_tunnel<T, F, Fut>(
     journal_root: &Path,
     shutdown: &watch::Receiver<bool>,
@@ -344,12 +349,21 @@ where
     F: FnMut() -> Fut,
     Fut: std::future::Future<Output = Result<T, crate::bridge_carrier::McpBridgeCarrierError>>,
 {
+    // A local, so each service process gets its own hour.
+    let mut subscription_wait_since: Option<tokio::time::Instant> = None;
     loop {
         match connect().await {
             Ok(tunnel) => return Ok(Some(tunnel)),
             Err(_) if shutdown_requested(shutdown) => return Ok(None),
-            Err(ref error) => match first_connect_on_carrier_error(error) {
-                FirstConnectAction::StayAlive(hold, delay) => {
+            Err(ref error) => match first_connect_while_waiting(error, subscription_wait_since) {
+                FirstConnectAction::StayAlive(hold, mut delay) => {
+                    if hold == crate::bridge_carrier::RegistrationHold::NeedsSubscription {
+                        let since =
+                            *subscription_wait_since.get_or_insert_with(tokio::time::Instant::now);
+                        if since.elapsed() < crate::bridge_carrier::SUBSCRIPTION_PENDING_WINDOW {
+                            delay = crate::bridge_carrier::SUBSCRIPTION_PENDING_DELAY;
+                        }
+                    }
                     let next_attempt = jiff::Timestamp::now()
                         + jiff::SignedDuration::try_from(delay)
                             .unwrap_or(jiff::SignedDuration::from_secs(300));
@@ -406,6 +420,27 @@ where
 pub(crate) enum FirstConnectAction {
     StayAlive(crate::bridge_carrier::RegistrationHold, std::time::Duration),
     ExitTunnel,
+}
+
+/// `first_connect_on_carrier_error`, except that once the service is waiting on
+/// a subscription an attempt that could not get through is one more wait, not
+/// the end of the service.
+fn first_connect_while_waiting(
+    error: &crate::bridge_carrier::McpBridgeCarrierError,
+    subscription_wait_since: Option<tokio::time::Instant>,
+) -> FirstConnectAction {
+    use crate::bridge_carrier::{McpBridgeCarrierError as Failure, RegistrationHold};
+    let did_not_get_through = matches!(
+        error,
+        Failure::Account | Failure::Deadline | Failure::Connect | Failure::Tls | Failure::Io
+    );
+    if subscription_wait_since.is_some() && did_not_get_through {
+        return FirstConnectAction::StayAlive(
+            RegistrationHold::NeedsSubscription,
+            crate::bridge_carrier::REGISTRATION_HOLD_DELAY,
+        );
+    }
+    first_connect_on_carrier_error(error)
 }
 
 pub(crate) fn first_connect_on_carrier_error(
@@ -674,13 +709,130 @@ mod tests {
         assert_eq!(task.await.expect("task"), Ok(Some(())));
     }
 
+    /// Each attempt takes the next failure from `script`; past its end the
+    /// last one repeats. `None` is a success.
+    fn spawn_scripted(
+        root: PathBuf,
+        shutdown: watch::Receiver<bool>,
+        attempts: Arc<AtomicUsize>,
+        script: Vec<Option<McpBridgeCarrierError>>,
+    ) -> JoinHandle<Result<Option<()>, McpServiceError>> {
+        tokio::spawn(async move {
+            acquire_tunnel(&root, &shutdown, || {
+                let attempt = attempts.fetch_add(1, Ordering::SeqCst);
+                let outcome = script[attempt.min(script.len() - 1)];
+                async move { outcome.map_or(Ok(()), Err) }
+            })
+            .await
+        })
+    }
+
+    fn seconds_to_next_attempt(root: &std::path::Path) -> i64 {
+        let state = read_mcp_owner_state(root).expect("owner state");
+        (state.next_attempt_at.expect("next attempt") - jiff::Timestamp::now()).as_secs()
+    }
+
     #[tokio::test(start_paused = true)]
-    async fn a_missing_subscription_waits_five_minutes_before_the_next_attempt() {
-        assert_a_hold_waits_five_minutes(
-            McpBridgeCarrierError::NeedsSubscription,
-            "needs_subscription",
-        )
-        .await;
+    async fn a_missing_subscription_is_asked_about_every_few_seconds_for_an_hour() {
+        let journal = enabled_journal();
+        let (_keep, shutdown) = watch::channel(false);
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let task = spawn_scripted(
+            journal.path().to_path_buf(),
+            shutdown,
+            Arc::clone(&attempts),
+            vec![Some(McpBridgeCarrierError::NeedsSubscription)],
+        );
+        settle().await;
+        assert!(seconds_to_next_attempt(journal.path()) <= 5);
+        let state = read_mcp_owner_state(journal.path()).expect("owner state");
+        assert_eq!(state.status, "needs_subscription");
+
+        tokio::time::sleep(Duration::from_millis(3_600_500)).await;
+        let within_the_hour = attempts.load(Ordering::SeqCst);
+        assert!(
+            (700..=721).contains(&within_the_hour),
+            "{within_the_hour} attempts in the first hour"
+        );
+        assert!((294..=300).contains(&seconds_to_next_attempt(journal.path())));
+
+        tokio::time::sleep(Duration::from_secs(298)).await;
+        assert_eq!(attempts.load(Ordering::SeqCst), within_the_hour);
+        tokio::time::sleep(Duration::from_secs(3)).await;
+        assert_eq!(attempts.load(Ordering::SeqCst), within_the_hour + 1);
+        task.abort();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_subscription_that_arrives_is_picked_up_within_seconds() {
+        let journal = enabled_journal();
+        let (_keep, shutdown) = watch::channel(false);
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let task = spawn_scripted(
+            journal.path().to_path_buf(),
+            shutdown,
+            Arc::clone(&attempts),
+            vec![Some(McpBridgeCarrierError::NeedsSubscription), None],
+        );
+        let connected = tokio::time::timeout(Duration::from_secs(10), task)
+            .await
+            .expect("asked again within ten seconds");
+        assert_eq!(connected.expect("task"), Ok(Some(())));
+        assert_eq!(attempts.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_failed_attempt_while_waiting_on_a_subscription_does_not_end_the_service() {
+        let journal = enabled_journal();
+        let (_keep, shutdown) = watch::channel(false);
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let mut script = vec![Some(McpBridgeCarrierError::NeedsSubscription)];
+        script.extend(
+            [
+                McpBridgeCarrierError::Account,
+                McpBridgeCarrierError::Deadline,
+                McpBridgeCarrierError::Connect,
+                McpBridgeCarrierError::Tls,
+                McpBridgeCarrierError::Io,
+            ]
+            .map(Some),
+        );
+        script.push(None);
+        let task = spawn_scripted(
+            journal.path().to_path_buf(),
+            shutdown,
+            Arc::clone(&attempts),
+            script,
+        );
+        tokio::time::sleep(Duration::from_millis(25_500)).await;
+        assert_eq!(attempts.load(Ordering::SeqCst), 6);
+        let state = read_mcp_owner_state(journal.path()).expect("owner state");
+        assert_eq!(state.status, "needs_subscription");
+
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        assert_eq!(task.await.expect("task"), Ok(Some(())));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_local_fault_while_waiting_on_a_subscription_still_ends_the_service() {
+        for fault in [McpBridgeCarrierError::State, McpBridgeCarrierError::Pop] {
+            let journal = enabled_journal();
+            let (_keep, shutdown) = watch::channel(false);
+            let task = spawn_scripted(
+                journal.path().to_path_buf(),
+                shutdown,
+                Arc::new(AtomicUsize::new(0)),
+                vec![Some(McpBridgeCarrierError::NeedsSubscription), Some(fault)],
+            );
+            let ended = tokio::time::timeout(Duration::from_secs(10), task)
+                .await
+                .expect("ends at the second attempt");
+            assert_eq!(
+                ended.expect("task"),
+                Err(McpServiceError::Tunnel),
+                "{fault:?}"
+            );
+        }
     }
 
     #[tokio::test(start_paused = true)]
@@ -731,7 +883,7 @@ mod tests {
             journal.path().to_path_buf(),
             shutdown,
             Arc::clone(&attempts),
-            McpBridgeCarrierError::NeedsSubscription,
+            McpBridgeCarrierError::NotAccepted,
         );
         settle().await;
         crate::sme_account_replace::record_request(journal.path(), jiff::Timestamp::now())

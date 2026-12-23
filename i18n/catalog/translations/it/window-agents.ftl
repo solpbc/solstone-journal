@@ -1051,7 +1051,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni age
 
 journal.window.agents.visible.text.facets = faccette
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = finisci di attivarlo nel portale dei servizi, e il tuo diario lo rileva da solo. controlla circa ogni cinque minuti.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = finisci di attivarlo nel portale dei servizi, e il tuo diario lo rileva da solo.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = dal dispositivo su cui gira il tuo diario
 

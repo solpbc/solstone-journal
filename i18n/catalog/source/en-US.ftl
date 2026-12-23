@@ -7721,7 +7721,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = every co
 
 journal.window.agents.visible.text.facets = facets
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = finish turning it on in the services portal, and your journal picks it up on its own. it checks about every five minutes.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = finish turning it on in the services portal, and your journal picks it up on its own.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = from the device running your journal
 

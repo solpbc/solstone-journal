@@ -1366,7 +1366,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = to
 
 journal.window.agents.visible.text.facets = facetas
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = conclua a ativação no portal de serviços, e seu diário percebe por conta própria. ele verifica mais ou menos a cada cinco minutos.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = conclua a ativação no portal de serviços, e seu diário percebe por conta própria.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = a partir do dispositivo que executa seu diário
 

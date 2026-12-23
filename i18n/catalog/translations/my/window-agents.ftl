@@ -1078,7 +1078,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = ချ�
 
 journal.window.agents.visible.text.facets = ကဏ္ဍများ
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်သည့်အဆင့်များကို အပြီးလုပ်ပါ။ ဂျာနယ်က အလိုအလျောက် သိရှိမည်။ 5 မိနစ်ခန့်တစ်ကြိမ် စစ်သည်။
+journal.window.agents.visible.text.finish.turning.it.on.in.the = ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်သည့်အဆင့်များကို အပြီးလုပ်ပါ။ ဂျာနယ်က အလိုအလျောက် သိရှိမည်။
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = ဂျာနယ် ဖွင့်ထားသည့် စက်မှ
 

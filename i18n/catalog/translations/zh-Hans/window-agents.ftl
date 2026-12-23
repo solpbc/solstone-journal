@@ -1077,7 +1077,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = 每个�
 
 journal.window.agents.visible.text.facets = 分面
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = 在服务门户完成开启后，你的 journal 会自动检测到并启用。这项检查大约每五分钟运行一次。
+journal.window.agents.visible.text.finish.turning.it.on.in.the = 在服务门户完成开启后，你的 journal 会自动检测到并启用。
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = 从运行你的 journal 的设备
 

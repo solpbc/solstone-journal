@@ -1101,7 +1101,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = jeder ve
 
 journal.window.agents.visible.text.facets = Facetten
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = schließ die Aktivierung im Diensteportal ab. dein Journal erkennt sie von selbst. es prüft etwa alle fünf Minuten.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = schließ die Aktivierung im Diensteportal ab. dein Journal erkennt sie von selbst.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = vom Gerät, auf dem dein Journal läuft
 

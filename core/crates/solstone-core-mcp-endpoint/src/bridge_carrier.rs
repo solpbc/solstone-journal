@@ -207,6 +207,11 @@ pub(crate) enum RegistrationHold {
 }
 
 pub(crate) const REGISTRATION_HOLD_DELAY: Duration = Duration::from_secs(300);
+/// How often a service process asks again while its owner may be paying, and for
+/// how long after it first hears there is no subscription. See
+/// `service_process::acquire_tunnel`.
+pub(crate) const SUBSCRIPTION_PENDING_DELAY: Duration = Duration::from_secs(5);
+pub(crate) const SUBSCRIPTION_PENDING_WINDOW: Duration = Duration::from_secs(3600);
 const LONG_HOLD_DELAY: Duration = Duration::from_secs(3600);
 const SHORT_HOLD_DELAY: Duration = Duration::from_secs(60);
 

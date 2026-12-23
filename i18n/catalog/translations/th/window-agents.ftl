@@ -1077,7 +1077,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = เอ�
 
 journal.window.agents.visible.text.facets = facet
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = เปิดใช้งานให้เสร็จในหน้าบริการ แล้ว journal จะรับการตั้งค่าเอง ระบบจะตรวจสอบประมาณทุก 5 นาที
+journal.window.agents.visible.text.finish.turning.it.on.in.the = เปิดใช้งานให้เสร็จในหน้าบริการ แล้ว journal จะรับการตั้งค่าเอง
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = จากอุปกรณ์ที่เปิด journal ของคุณ
 

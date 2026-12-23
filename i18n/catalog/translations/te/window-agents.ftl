@@ -1101,7 +1101,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = కన�
 
 journal.window.agents.visible.text.facets = ఫాసెట్‌లు
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి, అప్పుడు మీ జర్నల్ దానంతట అదే దీన్ని తీసుకుంటుంది. అది సుమారు ప్రతి ఐదు నిమిషాలకు సరిచూస్తుంది.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి, అప్పుడు మీ జర్నల్ దానంతట అదే దీన్ని తీసుకుంటుంది.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = మీ జర్నల్ నడుస్తున్న పరికరం నుండి
 

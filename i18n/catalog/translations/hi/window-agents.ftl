@@ -1101,7 +1101,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = जि�
 
 journal.window.agents.visible.text.facets = पहलू
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = सेवा पोर्टल में इसे चालू करना पूरा करें। आपका जर्नल इस बदलाव को अपने आप लागू कर लेगा। वह लगभग हर 5 मिनट में जाँच करता है।
+journal.window.agents.visible.text.finish.turning.it.on.in.the = सेवा पोर्टल में इसे चालू करना पूरा करें। आपका जर्नल इस बदलाव को अपने आप लागू कर लेगा।
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = आपके जर्नल वाले डिवाइस से
 
