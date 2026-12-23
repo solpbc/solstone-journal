@@ -6,45 +6,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- you can now bring a Facebook export into your journal. on the imports view, choose Facebook and upload the ZIP you downloaded in JSON format. your posts, comments, group posts, stories and check-ins go on the days you made them, and the events you joined or hosted go on the days they happened. you review what was found before anything is added, and a later export adds only what's new. reactions, new friends and groups you joined are off unless you turn them on. small copies of the pictures on your posts come in too, unless you leave them out. a post where you tagged a place shows on the map as a check-in. this import doesn't bring in videos or Messenger chats. your journal deletes its copy of the ZIP once the import finishes. the one you downloaded can hold a saved Facebook sign-in, so delete it when you're done.
-- you can now bring your notes from Mem into your journal. on the imports view, choose Mem and upload the ZIP from Mem's "My Computer" export. each note goes on the day you created it, with its collection names and any meeting transcript it links to, and its pictures go on the same day. you review what was found before anything is added, and a later export adds only what's new. recordings, PDFs and other files don't come in yet, and the review counts what's left out. to keep your audio recordings, choose them when you export from Mem. your journal deletes its copy of the ZIP once the import finishes, so keep the one you downloaded. you can't export again after Mem closes on January 15, 2027.
-
 ### Changed
 
-- on the thinking view, the ChatGPT sign-in now says that on a personal ChatGPT plan, OpenAI may use what your journal sends to train its AI, and links ChatGPT's data controls.
-- on larger journals, opening the today view, checking paired devices on the network view, and updating navigation badges now finish faster.
-- on the map view, browsing a week or month is now faster on larger journals.
-- on the thinking view, opening setup or runs no longer slows down other open views.
-- on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
-- your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
-- on the settings view, a facet can now be any of 12 clearly different colors, including blue, teal, purple and rose. your facets keep the colors they have.
-- on the agents view, each request now says what the agent asked for. opening one lists what your journal released, with the day, time and kind where it has them, and each link opens the item or the view it's in. the raw record is under technical details.
-- on the agents view, if you finish in the services portal within an hour of turning solstone.me on, your journal now picks it up within seconds. before, it could take five minutes.
-- on the transcripts view, activity from your computer now reads as one line with the app and window title, and the folder for a terminal. the rest is under technical details.
-- on the speakers view, a segment with lines to review now opens with those lines showing. unnamed voices show eight at a time, starting with the ones heard on the most days, with a small play button beside each quote.
-- in the terminal, `solstone call speakers tag-owner` now does the same as "that's me" on the speakers view. once enough tags pass the quality check, it saves your voice, starts relabeling your past conversations and tells you so. you no longer need to run `build-from-tags` yourself.
-- you can now keep using your journal while `solstone call speakers repair --commit` runs. before, naming someone or saying who spoke could hang or fail until it finished. once it's running, it leaves anything it can't repair as it was, repairs the rest, and tells you how many it left and why. it won't start if your journal can't tell which person is you or can't read your saved voice.
-- every view now counts sizes the same way, so the same recordings show the same size. most look a little bigger than before; nothing was added. storage also shows how big your journal is, not counting the trash, which is about what a full export takes.
-- on the thinking view, days that thinking hasn't caught up with are now grouped by year, with a line that says why they're listed. the table of runs leaves out columns that have nothing in them.
-- on the year view, a day's color now shows how it compares with the rest of your year, so quiet and busy days look different even when one day has far more than the others.
-- on the today view, "ready to shape" now only lists things you can open.
-- on the activities view, a long title stops at three lines when there's a summary under it. tap "show full title" to read the rest.
-- on the today view, the summary now covers your day so far, starting with the most recent thing you did. before, it was written only from what your journal had just processed. when there's nothing new, the earlier summary stays, with its time.
-- on the map view, a day now opens on its map, then lists your visits and stays, with the readings between them folded into a line you can open.
-- on the map view, a stop that more than one of your devices reported is now one row, under the most precise place name. the week stops at now, with no days ahead.
-- in search, typing a person's or project's exact name, or another name they go by, now puts a link to their page above the results.
-- in search, a result from your journal's people and projects now shows what it says about them, without file paths. each result shows one time, on your own clock.
-- on the entities view, each possible duplicate of a person or project now has one row, with the reasons in plain words and a "review merge" button. a long list of other names takes two lines, with the rest one press away.
-- on the items view, a screenshot is now named by the first real line on it instead of the clock and battery at its top, and a note kept as a file is named by its own heading or first line. the list shows one date for each.
-- on the items view on a phone, the list now starts near the top, and the source and text filters wait behind one button.
-- on the transcripts view, the day is now named once, and deleting a stretch of time comes after the day instead of above it. the hours in view now have a plain outline, in a color no source uses.
-- on the thinking view, "runs" now uses the same day control as the other views.
-- on the network view, each choice is now one short sentence, with the detail under "how this is protected".
-- on the originals view, you can now delete or keep all the originals listed from one month and device with one answer. before you confirm, it says how many move to the trash, how many are deleted without going there, and their size. each recording now also shows a few words from it, when there are any, with a link to it in transcripts.
-- on the suggestions view, two voices that sound alike now come with what each one said, with the voices heard most listed first. the explanation for suggested facets now appears once, above them, and if an answer can't be saved, the reason shows right under the buttons.
-- the wording in Telugu and Simplified Chinese now reads more clearly on your journal's views and in the terminal, and, for Telugu, in the journal apps on windows and mac too.
 - on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.
 - on the thinking view, opening a run now shows just that run, with a link to all runs for that day.
 - on your week, the line under the dots now appears only when days are missing, and says which.
@@ -62,9 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - on the settings view, if your journal can't check which programs have reached it without a browser, closing local access now says so. before, it said none had.
-- in German, French, Italian, Thai, Burmese and Simplified Chinese, times on the activities, body, stats, items and imports views and in calendar entries now use a 24-hour clock. on the activities, items and entities views and in `solstone journal talent logs`, dates now put the day and month in the order your language uses.
 - in languages other than English, the headings and statuses in the list of runs on the thinking view are now in your language, and so is the card you see after confirming a voice your journal found.
-- in languages other than English, an event from an imported calendar file now says in your language how it repeats. this applies to files you import from now on.
 - when your journal couldn't open one of a day's folders, the map view could show that day as having no location. your journal could also forget the name you'd given a place, or that you'd hidden it, for example when the drive your recordings are on wasn't connected. now the map view says when it couldn't read part of a day, and your journal keeps those names and hidden places. any it already forgot need naming or hiding again.
 - when you deleted a stretch of time and your journal couldn't open one of the folders in it, some of that time could stay in your journal without you being told. now nothing is deleted, and the transcripts view says it couldn't check what's there.
 - if your journal couldn't open one of a day's folders, that day could look partly or wholly empty, as if nothing had been recorded. now the items view says the list may be incomplete, `solstone call transcripts read` ends with a line saying some of it couldn't be read, and an agent that can read your whole journal is told the same. `solstone journal reprocess` stops and says why, and `solstone journal segment` says why too.
@@ -80,13 +41,75 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you've had a backup since 2.0.41 or earlier, turning it off and deleting it could be refused because your journal had no record of what media offload had moved, even if you never used offload. now your journal looks in the backup first, and if it can see that offload moved nothing there, it turns the backup off and deletes it.
 - on the backup view, "last offload" now shows when offload last ran and, if it couldn't finish, why. it hadn't been updated since 2.0.42. "last restore" now also updates when you bring recordings back from your backup.
 - in the terminal, changing where your backup is stored now tells you, even with media offload off, how many days of recordings are only in the old backup.
+- if you teach your journal a voice from a line and later say someone else said it, that line no longer counts toward the first person's voice, and the voice sample saved from it is removed. before, the line still counted and the sample stayed. lines you corrected before this version may still count until you correct them again. if the line was in your own saved voice, that voice doesn't change until you update it.
+- `solstone call speakers repair --commit` now runs even if past recordings still name someone you deleted.
+- if your journal stopped suddenly at just the wrong moment while restoring older originals from your backup, it refused to delete, restore or offload anything from then on. now it clears what was left behind and does what you asked. a journal that's already stuck is fixed the same way.
+- if a restore from the terminal was cut off, running it again said the backup destination couldn't be reached. now it goes on with the backup it started from and finishes.
+- if your backup is in your own storage and restoring it during setup was cut off, entering your recovery key to continue ended with "the restore didn't complete". now setup asks for your storage credentials too, and the restore goes on from there. in the terminal, `solstone journal recovery retry` now says how to give them.
+- if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
+- media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
+- on the stats view, a recording that runs past midnight now counts for the time it ran, not almost 24 hours. days already counted are corrected in the background, which can take about a day.
+- on the stats view, the activity heatmap now counts time once when activities or devices overlap. the time shown for each facet on the today view does the same.
+- on the stats view, all 30 days of token activity now fit on a wide screen. where they don't fit, the dates follow as you scroll.
+- on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
+- on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
+- on the more view, a pin that couldn't be saved now says so on its own card.
+- on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
+- when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
+
+## [2.0.119] - 2026-12-23
+
+### Added
+
+- you can now bring a Facebook export into your journal. on the imports view, choose Facebook and upload the ZIP you downloaded in JSON format. your posts, comments, group posts, stories and check-ins go on the days you made them, and the events you joined or hosted go on the days they happened. you review what was found before anything is added, and a later export adds only what's new. reactions, new friends and groups you joined are off unless you turn them on. small copies of the pictures on your posts come in too, unless you leave them out. a post where you tagged a place shows on the map as a check-in. this import doesn't bring in videos or Messenger chats. your journal deletes its copy of the ZIP once the import finishes. the one you downloaded can hold a saved Facebook sign-in, so delete it when you're done.
+- you can now bring your notes from Mem into your journal. on the imports view, choose Mem and upload the ZIP from Mem's "My Computer" export. each note goes on the day you created it, with its collection names and any meeting transcript it links to, and its pictures go on the same day. you review what was found before anything is added, and a later export adds only what's new. recordings, PDFs and other files don't come in yet, and the review counts what's left out. to keep your recordings, make a second export with audio recordings selected, and keep that ZIP. your journal deletes its copy of the ZIP once the import finishes, so keep the one you downloaded. you can't export again after Mem closes on january 15, 2027.
+
+### Changed
+
+- on the thinking view, the ChatGPT sign-in now says that on a personal ChatGPT plan, OpenAI may use what your journal sends to train its AI, and links ChatGPT's data controls.
+- on larger journals, opening the today view, checking paired devices on the network view, and updating navigation badges now finish faster.
+- on the map view, browsing a week or month is now faster on larger journals.
+- on the thinking view, opening setup or runs no longer slows down other open views.
+- on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
+- your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low priority", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
+- on the settings view, a facet can now be any of 12 clearly different colors, including blue, teal, purple and rose. your facets keep the colors they have.
+- on the agents view, each request now says what the agent asked for. opening one lists what your journal released, with the day, time and kind where it has them. the raw record is under technical details.
+- on the agents view, if you finish in the services portal within an hour of turning solstone.me on, your journal now picks it up within seconds. before, it could take five minutes.
+- on the transcripts view, activity from your computer now reads as one line with the app and window title, and the folder for a terminal. the rest is under technical details.
+- on the speakers view, a segment with lines to review now opens with those lines showing. on a day's page, unnamed voices show eight at a time, starting with the ones heard on the most days, with a small play button beside each quote.
+- in the terminal, `solstone call speakers tag-owner` now does the same as "that's me" on the speakers view. once enough tags pass the quality check, it saves your voice, starts relabeling your past conversations and tells you so. you no longer need to run `build-from-tags` yourself.
+- you can now keep using your journal while `solstone call speakers repair --commit` runs. before, naming someone or saying who spoke could hang or fail until it finished. once it's running, it leaves anything it can't repair as it was, repairs the rest, and tells you how many it left and why. it won't start if your journal can't tell which person is you or can't read your saved voice.
+- every view now counts sizes the same way, so the same recordings show the same size. most look a little bigger than before; nothing was added. storage also shows how big your journal is, not counting the trash, which is about what a full export takes.
+- on the thinking view, days that thinking hasn't caught up with are now grouped by year, with a line that says why they're listed.
+- on the year view, a day's color now shows how it compares with the rest of your year, so quiet and busy days look different even when one day has far more than the others.
+- on the today view, "ready to shape" now only lists things you can open.
+- on the activities view, a long title stops at three lines when there's a summary under it. tap "show full title" to read the rest.
+- on the today view, the summary now covers your day so far, starting with the most recent thing you did. before, it was written only from what your journal had just processed.
+- on the map view, a day now opens on its map, then lists your visits and stays, with the readings between them folded into a line you can open.
+- on the map view, a stop that more than one of your devices reported is now one row, under the most precise place name. the week stops at now, with no days ahead.
+- in search, typing a person's or project's exact name, or another name they go by, now puts a link to their page above the results.
+- in search, a result from your journal's people and projects now shows what it says about them, without file paths.
+- on the entities view, each possible duplicate of a person or project now has one row, with the reasons in plain words and a "review merge" button. a long list of other names takes two lines, with the rest one press away.
+- on the items view, a screenshot is now named by the first real line on it instead of the clock and battery at its top, and a note kept as a file is named by its own heading or first line. the list shows one date for each.
+- on the items view on a phone, the list now starts near the top, and the source and text filters wait behind one button.
+- on the transcripts view, the day is now named once, and deleting a stretch of time comes after the day instead of above it. the hours in view now have a plain outline, in a color no source uses.
+- on the thinking view, "runs" now uses the same day control as the other views.
+- on the network view, each choice is now one short sentence, with the detail under "how this is protected".
+- on the originals view, you can now delete or keep all the originals listed from one month and device with one answer. before you confirm, it says how many move to the trash, how many are deleted without going there, and their size. each recording now also shows a few words from it, when there are any, with a link to it in transcripts.
+- on the suggestions view, two voices that sound alike now come with what each one said, with the voices heard most listed first. the explanation for suggested facets now appears once, above them, and if an answer can't be saved, the reason shows right under the buttons.
+- the wording in Telugu and Simplified Chinese now reads more clearly on your journal's views and in the terminal, and, for Telugu, in the journal apps on windows and mac too.
+
+### Fixed
+
+- on the thinking view, the text under your own Google, OpenAI or Anthropic key said your questions were stored only briefly and never used for training. the view couldn't promise that: with a free Google key outside the EEA, Switzerland and the UK, Google may use what your journal sends to improve its products and train its AI, and people may read it. the view now makes neither promise for any of the three and warns you about free Google keys, which Google's terms say not to use for personal, confidential or sensitive information. the view's OpenAI terms link now opens the terms for API use.
+- in German, French, Italian, Thai, Burmese and Simplified Chinese, times on the activities, body, stats, items and imports views and in calendar entries now use a 24-hour clock. on the activities, items and entities views and in `solstone journal talent logs`, dates now put the day and month in the order your language uses.
+- in languages other than English, calendar entries from an imported calendar file now say in your language how the event repeats, except for rules like "the first monday of each month", which are still in English. this applies to files you import from now on.
 - on the imports view, when you preview an import that has nothing new in it, the preview now says so, and "start import" looks unavailable. before, the button still looked ready but did nothing.
 - a picture attached to an email could wait an hour to be read if the local model was still starting when it arrived. your journal now tries again after a minute.
 - some terminal messages in German, Italian, Telugu, Latin American Spanish, French and Hindi now make clear when they mean the journal's owner. in German, Italian and Telugu, merge messages that could read as if an AI agent could approve the merge on your behalf now say the owner gives the approval.
-- on the thinking view, the text under your own Google, OpenAI or Anthropic key said your questions were stored only briefly and never used for training. that isn't true for a free Google key: Google may use what your journal sends to improve its products and train its AI, and people may read it. the view now makes neither promise for any of the three and warns you about free Google keys, which Google's terms say not to use for personal, confidential or sensitive information. the view's OpenAI terms link now opens the terms for API use.
-- on the notifications view, a notification now reads as done once the problem behind it is gone. it leaves the unread count, says nothing is left to do and gives the day it was settled. before, a finished security update still counted as unread and still asked for the update.
+- on the notifications view, a notification your journal raised now reads as done once the problem behind it is gone. it leaves the unread count, says nothing is left to do and gives the day it was settled. before, a finished security update still counted as unread and still asked for the update.
 - on the today and activities views, a very long word or file name no longer runs past its column.
-- on a place's page, a stay past midnight now shows both its dates, and an ended visit no longer leaves an open row behind.
+- on a place's page, a stay past midnight now shows both its dates.
 - on the entities view, the connections tab, its summary and its list now give the same count, and a few spots that called notes "moments" or "observations" now say notes.
 - on the items view, an opened transcript now shows when each line was said, where your journal knows it, on your own clock.
 - the one-time language notice on the today view now says that opening the view with `solstone journal open` uses your computer's language on linux only.
@@ -94,8 +117,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the status view, checking remaining work now finishes faster on larger journals.
 - on the map view, the month now counts photos that have a location. before, they showed on the day and week but not the month.
 - on the speakers view, "teach my voice" works again. since 2.0.102, the lines you marked there with "that's me" were named but didn't count toward your saved voice, and those earlier marks still don't count.
-- if you teach your journal a voice from a line and later say someone else said it, that line no longer counts toward the first person's voice, and the voice sample saved from it is removed. before, the line still counted and the sample stayed. lines you corrected before this version may still count until you correct them again. if the line was in your own saved voice, that voice doesn't change until you update it.
-- `solstone call speakers repair --commit` now runs even if past recordings still name someone you deleted.
 - on the speakers view, undoing a name you gave a recurring voice now also removes the voice samples your journal saved to that person from other recordings when you named it. this doesn't clear samples left by names you already undid.
 - on the status view, the line at the top no longer says work is on hold for a safety check when none is running. it now counts set-aside items only when they can be tried again.
 - on the status view, when your journal is caught up, it now says so once, with how far back and any days that couldn't be checked. set-aside items are listed by day, steps that failed on the same day share one "try again", and "open in transcripts" goes to the first file that couldn't be read. going back returns you to the same place in the list.
@@ -110,8 +131,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone call speakers bootstrap` and `solstone call speakers seed-from-imports` now say when you need to set up your voice first. before, they showed a table of `None`.
 - in the terminal, `solstone call speakers correct` now prints the person you corrected the line to. since 2.0.102, it printed `unassigned -> None` and `Voiceprint removal: None`.
 - in the terminal, when `solstone call speakers build-from-tags` can't save your voice, it now says why. before, it printed `Reason: None`.
-- the transcripts and speakers views could show your name on a line with no saved voice to back it up. if your saved voice is missing or can't be read, lines matched to it now show without a name. lines matched to a person you later merged into yourself do too, even with a saved voice, unless you named those lines yourself. on the speakers view, you can name the others, or use recent ones to teach your voice.
-- on the speakers view, lines you marked as yours can now all teach your voice, even when they came from two devices in the same minute. before, they were all counted, but some were left out when your voice was learned. a marked line whose voice data is gone is no longer counted, so the number of statements you've taught may change a little.
+- the transcripts and speakers views could show your name on a line with no saved voice to back it up. if your saved voice is missing or can't be read, lines matched to it now show without a name. lines matched to a person you later merged into yourself do too, even with a saved voice, unless you named those lines yourself. on the speakers view, you can name the lines that now have no name, or teach your voice from recent lines.
+- on the speakers view, lines you marked as yours can now teach your voice, even when they came from two devices in the same minute. before, they were all counted, but some were left out when your voice was learned. a marked line whose voice data is gone is no longer counted, so the number of statements you've taught may change a little.
 - on the today view, losing the connection to your journal for a few seconds no longer shows "service status is unavailable" warnings that clear moments later, or replaces yesterday's write-up with an error. a problem that lasts still shows.
 - once you've scrolled down the today view, the passage you're reading usually stays put when something above it changes. before, it could jump. it can still move if the passage itself is rewritten.
 - merging two people now keeps all their voice samples when two of your devices added to your journal over the same minutes. before, the merge could drop some of those samples. samples dropped by past merges don't come back.
@@ -122,26 +143,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the next-day arrow and the calendar no longer open days that haven't happened yet.
 - on the activities view, if hiding an activity doesn't work and your journal gives no reason, the view now says it's still showing and to try again. "request failed" is now a plain sentence in most views too.
 - on the experiences view, starting one from an activity now opens on the form, with that activity in view.
-- when you import a calendar, an event on the first monday of each month now says "Monthly on the first Monday", and the same goes for any other week and day. before, it said only "Monthly on Mon", though its dates were right. events you've already imported keep the old wording.
+- when you import a calendar, an event on the first monday of each month now says "Monthly on the first Monday", and the same goes for the second, third, fourth, fifth or last week, on any day. before, it said only "Monthly on Mon", though its dates were right. events you've already imported keep the old wording.
 - in languages other than English, when you connect email, the page you see after signing in is now in your language.
-- in most languages other than English, the date at the top of a view, and the dates and times on the sources view, are now written the way that language writes them. in Telugu, how long ago something happened now reads correctly.
+- in most languages other than English, the date at the top of a view, and the dates and times on the sources view, are now written the way that language writes them.
 - Day One entries without a title were all named after the export's file, such as "Journal.json". new imports no longer use that name, and on the items view each entry now goes by its opening words, including the ones you've already imported. elsewhere, such as in search or on the transcripts view, entries you imported before this update can still show "Journal.json".
-- when you open a synced folder's activity on the transcripts or memories view, each change now shows the time it happened. before, it showed a long timestamp that ran under the "added" or "edited" label. on the memories view, "details only" now marks only files that came in without their contents.
+- when you open a synced folder's activity on the transcripts or memories view, each change now shows the time it happened. before, it showed a long timestamp that ran under the "added" or "edited" label.
 - when `solstone journal service` or `solstone journal config journal` leaves alone a service your journal didn't set up, the message now names the command you ran. on a mac, when it gives you a step to run yourself, that step now works there.
 - on the export view, preparing a copy of your journal could fail if your journal was thinking at the same time. now it finishes. it still stops if a file is deleted while the copy is being made.
-- if your journal stopped suddenly at just the wrong moment while restoring older originals from your backup, it refused to delete, restore or offload anything from then on. now it clears what was left behind and does what you asked. a journal that's already stuck is fixed the same way.
-- if a restore from the terminal was cut off, running it again said the backup destination couldn't be reached. now it goes on with the backup it started from and finishes.
-- if your backup is in your own storage and restoring it during setup was cut off, entering your recovery key to continue ended with "the restore didn't complete". now setup asks for your storage credentials too, and the restore goes on from there. in the terminal, `solstone journal recovery retry` now says how to give them.
-- if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
-- media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
-- on the stats view, a recording that runs past midnight now counts for the time it ran, not almost 24 hours. days already counted are corrected in the background, which can take about a day.
-- on the stats view, the activity heatmap now counts time once when activities or devices overlap. the time shown for each facet on the today view does the same.
-- on the stats view, all 30 days of token activity now fit on a wide screen. where they don't fit, the dates follow as you scroll.
-- on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
-- on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
-- on the more view, a pin that couldn't be saved now says so on its own card.
-- on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
-- when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
 
 ## [2.0.118] - 2026-12-22
 
