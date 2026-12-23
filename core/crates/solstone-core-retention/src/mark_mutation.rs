@@ -407,6 +407,73 @@ pub(crate) fn reconcile_empty_observed(
     Ok((outcome, changed))
 }
 
+/// Take one restored file out of every offer that names its backup copy.
+///
+/// The ledger says this copy was brought back, so no offer that names it can be
+/// approved any more, and one that stays refuses every approval it is part of.
+/// An offer for a later copy of the same file names another witness and stays.
+/// The caller holds the activity lease and has read that ledger entry.
+#[cfg(any(unix, windows))]
+pub(crate) fn withdraw_restored_witness(
+    root: &JournalRoot,
+    witness_id: &str,
+) -> Result<(), BoundMutationRefusal> {
+    let refused = |error| BoundMutationRefusal::Review(ReviewRefusal::Register(error));
+    let Some(health) = open_health(root, OsStr::new("health"), root.canonical_path())
+        .map_err(|error| BoundMutationRefusal::Review(ReviewRefusal::Read(error)))?
+    else {
+        return Ok(());
+    };
+    let (lock, register) = begin_bound_optional(root, &health)?;
+    let Some(mut register) = register else {
+        return Ok(());
+    };
+    let plans = register
+        .marks
+        .values()
+        .filter_map(|mark| {
+            let files = &mark.offload.as_ref()?.proof.files;
+            files
+                .iter()
+                .any(|file| file.witness_id == witness_id)
+                .then(|| {
+                    let names = files
+                        .iter()
+                        .filter(|file| file.witness_id != witness_id)
+                        .map(|file| file.name.clone())
+                        .collect::<Vec<_>>();
+                    PlannedMarkMutation::remainder(mark, &names)
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(refused)?;
+    if plans.is_empty() {
+        return Ok(());
+    }
+    for plan in &plans {
+        if apply(&mut register, plan).map_err(refused)? != MutationStatus::Applied {
+            return Err(BoundMutationRefusal::Review(ReviewRefusal::Stale {
+                id: plan.expected().id.clone(),
+            }));
+        }
+    }
+    match publish_bound(
+        root,
+        &health,
+        &lock,
+        ConditionalResult {
+            status: MutationStatus::Applied,
+            register,
+        },
+    )? {
+        BoundMutationOutcome::Published(_) | BoundMutationOutcome::Unchanged(_) => Ok(()),
+        // The next recovery reads what was kept and carries on from there.
+        BoundMutationOutcome::PublishedUncertain { .. } => {
+            Err(BoundMutationRefusal::Review(ReviewRefusal::RootChanged))
+        }
+    }
+}
+
 /// Private final publication phase after owning archive verification. No WAN
 /// or bookkeeping runs while this retained register exclusion is held.
 #[cfg(any(unix, windows))]

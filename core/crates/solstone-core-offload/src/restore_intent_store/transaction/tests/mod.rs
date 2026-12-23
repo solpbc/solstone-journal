@@ -20,6 +20,7 @@ use std::time::Duration;
 mod cli_cleanup;
 mod legacy;
 mod settlement;
+mod stuck;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Point {

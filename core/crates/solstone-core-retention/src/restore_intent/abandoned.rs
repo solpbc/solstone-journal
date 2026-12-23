@@ -5,8 +5,10 @@
 //! published is undone: its own unpublished stage, then its intent. One whose
 //! published file matches the archive exactly is released the same way: the
 //! file is local again, and a later restore of it records the event and retires
-//! its mark as already present. Marks and the ledger are untouched either way,
-//! so nothing is counted twice. Any other published state is held. A restore
+//! its mark as already present. If the ledger already records the restore, no
+//! later one will, so its file is taken out of the offer that names it first.
+//! The ledger itself is never written, so nothing is counted twice. Any other
+//! published state is held. A restore
 //! that ended mid-download, before its intent, is recognised only by its
 //! dedicated download leaf and loses that stage the same way, as does an
 //! approval or offer readback at the journal root by its own leaf, and an
@@ -34,8 +36,9 @@ pub enum AbandonedRestoreHold {
     DestinationChanged,
     /// The recorded stage holds something other than its own unpublished copy.
     StageChanged,
-    /// The recorded outcome needs its own restore: a published file is missing,
-    /// or a recorded restore still owes its mark retirement.
+    /// The recorded outcome can't be finished here: a published file is missing,
+    /// the ledger lacks the restore it should record, or its offer couldn't be
+    /// changed.
     Recorded,
     /// A file with other content is in place. It is never touched.
     PublishedContentMismatch,
@@ -48,7 +51,8 @@ pub enum AbandonedRestoreHold {
 pub enum AbandonedRestoreRelease {
     /// Nothing was published; the media stays offloaded and restorable.
     Undone,
-    /// The exact file is local again; its restore is recorded when it is next
+    /// The exact file is local again. Either its restore was recorded and no
+    /// offer names that copy any more, or it is recorded when the file is next
     /// restored, as already present.
     PublishedExact,
 }
@@ -123,6 +127,7 @@ mod local {
     use std::path::{Component, Path, PathBuf};
 
     use solstone_core_format::segment::segment_key;
+    use solstone_core_journal_io::JournalRoot;
     use solstone_core_journal_io::journal_root::JournalEntryKind;
 
     use solstone_core_journal_io::activity_obligations::{
@@ -138,6 +143,8 @@ mod local {
     use super::super::{MarkRetirement, Obligation, RESTORE_DOWNLOAD_LEAF, selected_name};
     use super::*;
     use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
+    use crate::archive_catalog::{RestoreDisposition, read_complete_catalog};
+    use crate::mark_mutation::withdraw_restored_witness;
 
     type Hold = AbandonedRestoreHold;
 
@@ -352,14 +359,11 @@ mod local {
                 AbandonedRestoreRelease::Undone
             }
             Ok(None) => return Err(Hold::Recorded),
-            // A recorded restore already retired its witness; only its own read
-            // may retire the mark it still owes.
             Ok(Some(present)) if present.digest == intent.expected_digest() => {
-                if intent.event_recorded == Obligation::Complete
-                    && matches!(intent.retirement, MarkRetirement::Exact { .. })
+                if matches!(intent.retirement, MarkRetirement::Exact { .. })
                     && intent.register != Obligation::Complete
                 {
-                    return Err(Hold::Recorded);
+                    finish_recorded_restore(root, &intent)?;
                 }
                 AbandonedRestoreRelease::PublishedExact
             }
@@ -382,6 +386,58 @@ mod local {
         })?;
         remove_intent(activity, entry, operation_id, bytes)?;
         Ok(release)
+    }
+
+    /// The restore ended after the ledger recorded it and before its file left
+    /// the offer that was waiting on the owner. The ledger decides: it may hold
+    /// the restore although the intent never got to say so.
+    fn finish_recorded_restore(
+        root: &Arc<JournalRoot>,
+        intent: &RestoreIntent,
+    ) -> Result<(), Hold> {
+        let noted = intent.event_recorded == Obligation::Complete;
+        let operation = &intent.event.operation_id;
+        let catalog = match read_complete_catalog(root) {
+            Ok(catalog) => catalog,
+            Err(error) => {
+                log::warn!("restore {operation}: the offload ledger can't be read: {error:?}");
+                // Its file is local either way. One damaged ledger row must not
+                // keep every later deletion waiting on this restore.
+                return if noted { Err(Hold::Recorded) } else { Ok(()) };
+            }
+        };
+        let target = &intent.locator.target;
+        let recorded = catalog
+            .days
+            .iter()
+            .filter(|day| day.day == target.day)
+            .flat_map(|day| &day.segments)
+            .filter(|segment| {
+                segment.stream == target.stream && segment.segment == intent.locator.segment
+            })
+            .flat_map(|segment| &segment.restores)
+            .find(|restore| restore.operation_id == intent.event.operation_id);
+        let Some(recorded) = recorded else {
+            if noted {
+                log::warn!("restore {operation}: the offload ledger lost its record");
+                return Err(Hold::Recorded);
+            }
+            return Ok(());
+        };
+        // Any other outcome leaves the backup copy active and its offer valid.
+        if recorded.files.iter().any(|file| {
+            file.witness_id == intent.witness.witness_id
+                && matches!(
+                    file.disposition,
+                    RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
+                )
+        }) {
+            withdraw_restored_witness(root, &intent.witness.witness_id).map_err(|error| {
+                log::warn!("restore {operation}: its offer couldn't be changed: {error:?}");
+                Hold::Recorded
+            })?;
+        }
+        Ok(())
     }
 
     fn remove_intent(

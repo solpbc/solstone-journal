@@ -32,6 +32,7 @@ use solstone_core_journal_io::whole_journal_restore::{
 
 mod local_cleanup;
 use local_cleanup::{CompletedLocalCleanup, LocalCleanup};
+use solstone_core_retention::restore_intent::recover_abandoned_restores;
 
 use crate::restore::owned::{
     OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport, restore_owned_all,
@@ -358,6 +359,17 @@ fn run_captured_root(
                 ));
             }
         };
+        // A restore that ended while its file was in an offer is finished first,
+        // as every other way into the archive does. What that leaves is judged
+        // below.
+        if observed.entries().iter().any(local_cleanup::had_offer)
+            && let Err(error) = recover_abandoned_restores(&activity)
+        {
+            return not_started(with_detail(
+                base("refused", "restore_held", day),
+                error.to_string(),
+            ));
+        }
         let mut cleanup = LocalCleanup::new(activity);
         let result = catch_unwind(AssertUnwindSafe(|| {
             cleanup.prepare(&checkpoint)?;

@@ -99,6 +99,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you open a synced folder's activity on the transcripts or memories view, each change now shows the time it happened. before, it showed a long timestamp that ran under the "added" or "edited" label. on the memories view, "details only" now marks only files that came in without their contents.
 - when `solstone journal service` or `solstone journal config journal` leaves alone a service your journal didn't set up, the message now names the command you ran. on a mac, when it gives you a step to run yourself, that step now works there.
 - on the export view, preparing a copy of your journal could fail if your journal was thinking at the same time. now it finishes. it still stops if a file is deleted while the copy is being made.
+- if your journal stopped suddenly at just the wrong moment while restoring older originals from your backup, it refused to delete, restore or offload anything from then on. now it clears what was left behind and does what you asked. a journal that's already stuck is fixed the same way.
 
 ## [2.0.118] - 2026-12-22
 

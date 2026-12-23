@@ -31,6 +31,20 @@ fn refuse(reason: impl std::fmt::Display) -> io::Error {
     io::Error::other(reason.to_string())
 }
 
+/// A restore of a file that was in an offer waiting on the owner. The cleanup
+/// below finishes only restores that never had one.
+pub(super) fn had_offer(obligation: &NativeObligation) -> bool {
+    let NativeObligation::Intent {
+        contents: IntentRead::Complete { bytes, .. },
+        ..
+    } = obligation
+    else {
+        return false;
+    };
+    RestoreIntent::decode(Ok(bytes))
+        .is_ok_and(|intent| matches!(intent.retirement, MarkRetirement::Exact { .. }))
+}
+
 struct Candidate {
     relative: PathBuf,
     read: MediaRead,

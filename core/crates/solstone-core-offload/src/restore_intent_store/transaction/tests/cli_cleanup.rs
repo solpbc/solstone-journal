@@ -4,7 +4,7 @@
 use super::*;
 use crate::cli_restore::{CliRestoreSettlement, run_cli_restore};
 use solstone_core_backup::archive_admission::Clock;
-use solstone_core_journal_io::activity_obligations::observe_obligations;
+use solstone_core_journal_io::activity_obligations::{NativeObligation, observe_obligations};
 use std::path::Path;
 
 struct FixedClock;
@@ -281,36 +281,49 @@ fn ordinary_cli_cancellation_after_metadata_effect_retains_the_native_owner() {
 }
 
 #[test]
-fn ordinary_cli_does_not_adopt_an_owed_mark() {
+fn ordinary_cli_finishes_a_restore_that_stopped_beside_its_offer() {
+    // The last write before the intent goes is its note that the offer changed.
+    for offer_changed in [false, true] {
+        let f = Fixture::new(true);
+        let remainder = super::stuck::stop_before_the_offer_changes(&f);
+        if offer_changed {
+            super::stuck::note_the_offer_changed(&f, &remainder);
+        }
+        let ledger = fs::read(f.ledger()).unwrap();
+        let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
+        // The other file in the offer is still in the backup, so the run goes on
+        // past the cleanup to a backup this fixture doesn't have.
+        assert_ne!(run.settlement(), CliRestoreSettlement::Held);
+        drop(run);
+        assert!(
+            observe_obligations(&f.root)
+                .unwrap()
+                .entries()
+                .iter()
+                .all(|left| !matches!(left, NativeObligation::Intent { .. }))
+        );
+        assert_eq!(super::stuck::offers(&f), [remainder]);
+        assert_eq!(fs::read(f.ledger()).unwrap(), ledger);
+        assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
+    }
+}
+
+#[test]
+fn ordinary_cli_still_refuses_what_it_cannot_read_beside_that_restore() {
     let f = Fixture::new(true);
-    let allowed = Cell::new(true);
-    let outcome = f.staged(&allowed).commit(2, options());
-    let record = outcome.record.as_ref().unwrap();
-    assert!(matches!(
-        record.intent.retirement,
-        solstone_core_retention::restore_intent::MarkRetirement::Exact { .. }
-    ));
-    assert_eq!(record.intent.register, Obligation::Pending);
-    let path = f.temp.path().join("health/offload/restore-intents").join(
-        solstone_core_journal_io::activity_obligations::intent_filename(
-            &record.intent.event.operation_id,
-        )
-        .unwrap(),
-    );
-    let original = fs::read(&path).unwrap();
-    let register = fs::read(f.temp.path().join("health/retention-marks.json")).unwrap();
-    drop(outcome);
-    let census = observe_obligations(&f.root).unwrap().into_entries();
+    let remainder = super::stuck::stop_before_the_offer_changes(&f);
+    let unknown = f
+        .temp
+        .path()
+        .join("health/offload/restore-intents/unknown.json");
+    fs::write(&unknown, b"not an intent").unwrap();
     let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
+    assert_eq!(run.result().status, "refused");
     assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
-    assert_eq!(run.settlement(), CliRestoreSettlement::Held);
-    assert_eq!(fs::read(path).unwrap(), original);
-    assert_eq!(
-        fs::read(f.temp.path().join("health/retention-marks.json")).unwrap(),
-        register
-    );
-    assert_eq!(observe_obligations(&f.root).unwrap().into_entries(), census);
-    assert!(run.local_native_removals().is_empty());
+    // The restore it can read is finished. Only the other one is held.
+    assert_eq!(super::stuck::offers(&f), [remainder]);
+    assert_eq!(fs::read(&unknown).unwrap(), b"not an intent");
+    assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
 }
 
 #[test]
