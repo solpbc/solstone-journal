@@ -1247,6 +1247,80 @@ const shownMade = (root, choice, name) => (choice.untold
   ? itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('.curation-outcome').length === 0
   : choice.made(root));
 
+// The choices about one thing, where a later one has to ask about an earlier.
+const ABOUT_ONE = [
+  ['a facet created', 'a facet dismissed'],
+  ['a name chosen', 'none of these'],
+  ['speaker names merged', 'speaker names kept separate'],
+  ['voices combined', 'voices kept separate'],
+  ["an agent's suggestion, accept", "an agent's suggestion, dismiss"],
+];
+for (const [first, next] of ABOUT_ONE.flatMap(([a, b]) => [[a, b], [b, a]])) {
+  const open = async () => {
+    const root = await openFor({ first: async (page) => { await EVERY_CHOICE[first].first?.(page); await EVERY_CHOICE[next].first?.(page); } });
+    root.journal.mode = 'none';
+    await press(root, EVERY_CHOICE[first].button(root));
+    assert.deepStrictEqual(notes(root), unsureWords(root, EVERY_CHOICE[first]));
+    root.journal.mode = null;
+    return root;
+  };
+
+  asyncTest(`${first}, unconfirmed and never made, then ${next}: asked about once, and then made`, async () => {
+    const root = await open();
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [1, 1], 'a no sends nothing');
+    root.question.yes = true;
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [2, 2, 1]);
+    assert.ok(EVERY_CHOICE[next].made(root) && notes(root).length === 0);
+  });
+
+  asyncTest(`${first}, unconfirmed but made after all, then ${next}: a read shows it, and this one goes`, async () => {
+    const root = await open();
+    root.journal.commit(root.journal.sent[0].url, root.journal.sent[0].body);
+    root.question.yes = true;
+    await press(root, EVERY_CHOICE[next].button(root));
+    // Which way the voices went no read can say.
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [EVERY_CHOICE[first].untold ? 1 : 0, 2]);
+  });
+}
+
+for (const [name, choice] of Object.entries(EVERY_CHOICE)) {
+  asyncTest(`${name}, made after it was said to be unconfirmed: pressed again it is told as done, and so it is if it lands while that is asked`, async () => {
+    for (const meanwhile of [false, true]) {
+      const root = await openFor(choice);
+      const land = () => root.journal.commit(root.journal.sent[0].url, root.journal.sent[0].body);
+      root.journal.mode = 'none';
+      await press(root, choice.button(root));
+      root.journal.mode = null;
+      if (meanwhile) root.page.SolQuestion.ask = async () => { root.question.asked += 1; land(); return true; };
+      else land();
+      await press(root, choice.button(root));
+      if (choice.untold) {
+        assert.deepStrictEqual([root.question.asked, root.journal.sent.length], meanwhile ? [1, 2] : [1, 1], 'only asked about');
+        continue;
+      }
+      assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [meanwhile ? 1 : 0, 1, 1], String(meanwhile));
+      assert.ok(choice.made(root) && notes(root).length === 0, String(meanwhile));
+    }
+  });
+}
+
+asyncTest('a dismissal undone, unconfirmed and drawn again as open, then dismissed or made into a facet', async () => {
+  for (const next of ['a facet dismissed', 'a facet created']) {
+    const root = await openFor(CHOICES['a dismissal undone']);
+    root.journal.mode = 'none';
+    await press(root, act(root, 'facet-restore'));
+    root.journal.mode = null;
+    root.journal.commit(root.journal.sent[0].url, root.journal.sent[0].body);
+    // Another choice draws the page again.
+    await press(root, CHOICES['none of these'].button(root));
+    await press(root, CHOICES[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [0, 3], next);
+    assert.ok(CHOICES[next].made(root), next);
+  }
+});
+
 asyncTest('a lock with nothing out: the page is read once and is current, and the next choice is made', async () => {
   for (const [name, choice] of Object.entries(EVERY_CHOICE)) {
     const root = await openFor(choice);

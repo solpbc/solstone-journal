@@ -707,7 +707,8 @@
       check: async () => {
         let before = '';
         do {
-          const params = new URLSearchParams({status, limit: String(LIST_MAX)});
+          // Under any answer, since another one may be looked up in this.
+          const params = new URLSearchParams({status: 'pending,stale,accepted,dismissed,undone', limit: String(LIST_MAX)});
           if (before) params.set('before', before);
           const read = await page.read(`${API}?${params}`, LOAD);
           found = read.items.find((item) => String(item.id) === String(card.id)) || null;
@@ -715,7 +716,7 @@
         } while (!found && before);
         return found;
       },
-      shown: (read) => read !== null,
+      shown: (read) => read?.status === status,
       late: (result) => draw(settled(result))
     })));
   }

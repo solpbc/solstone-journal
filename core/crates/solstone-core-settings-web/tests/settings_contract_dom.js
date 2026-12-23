@@ -1126,7 +1126,7 @@ const CHANGES_MORE = ({ tick, picked, typed, lineOf }) => {
     'the spoken language': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-transcribe-language'), 'te'), shows: (p) => lineOf(p, 'transcribeLanguageReceipt') === p.window.JournalI18n.render('journal.window.settings.spoken.language.saved'), keeps: (p) => p.byId('field-transcribe-language').value === 'follow' },
     'leaving out other voices': { at: '#transcription', same: true, press: async (p) => { tick(p, p.byId('ownerVoiceOnly')); await settle(); p.press(p.byId('ownerVoiceConsentConfirm')); }, shows: (p) => p.byId('ownerVoiceOnly').checked && p.q('.status-saved'), keeps: (p) => !p.byId('ownerVoiceOnly').checked && !p.byId('ownerVoiceOnly').disabled },
     'faces': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('facesEnabled')), shows: (p) => !p.byId('facesEnabled').checked && p.q('.status-saved'), keeps: (p) => p.byId('facesEnabled').checked && !p.byId('facesEnabled').disabled },
-    'erasing faces': { at: '#transcription', given: (kept) => { kept.config.faces = { enabled: false }; }, press: async (p) => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); }, shows: (p) => p.byId('facesClearResult').textContent, refusal: [{ error: 'faces are on', reason_code: 'faces_enabled' }, 409], reason: own((p) => p.window.JournalI18n.render('journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so')) },
+    'erasing faces': { at: '#transcription', anew: true, given: (kept) => { kept.config.faces = { enabled: false }; }, press: async (p) => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); }, shows: (p) => p.byId('facesClearResult').textContent, refusal: [{ error: 'faces are on', reason_code: 'faces_enabled' }, 409], reason: own((p) => p.window.JournalI18n.render('journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so')) },
     'automatic speech downloads': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('speechPacksAutoDownload')), shows: (p) => !p.byId('speechPacksAutoDownload').checked && lineOf(p, 'speechPacksPolicyReceipt'), keeps: (p) => p.byId('speechPacksAutoDownload').checked },
     'a speech download': { at: '#transcription', press: (p) => p.press(pack(p, 'install')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'downloading' && packLine(p), reason: own(speechWords) },
     'a speech download stopped': { at: '#transcription', given: (kept) => Object.assign(speechPack(kept), { state: 'downloading', operation_id: 'op:1' }), press: (p) => p.press(pack(p, 'cancel')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'not_installed_manual' && packLine(p), reason: own(speechWords) },
@@ -5484,7 +5484,10 @@ module.exports = async function settingsContractCases(crateDir) {
     const p = await boot(env, address, { answers });
     p.window.solDashboardLock = {
       changes: [],
+      // How often it was told to read the policy, and ask for the PIN.
+      asks: 0,
       changed(policy) { this.changes.push(policy.revision); },
+      refresh() { this.asks += 1; },
       beforeNavigation: async () => 'open',
       beginSettingsWrite: () => ({ signal: new AbortController().signal, finish() {} }),
     };
@@ -5553,8 +5556,8 @@ module.exports = async function settingsContractCases(crateDir) {
       if (p.byId('pinEdit').hidden) p.press(p.byId('pinChange'));
       for (const [id, value] of [['pinCurrent', '1'], ['pinNew', '22'], ['pinConfirm', '22']]) p.byId(id).value = value;
       p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
-    }, shows: (p) => p.byId('pinEdit').hidden && p.window.solDashboardLock.changes.length === 1, keeps: (p) => !p.byId('pinEdit').hidden && p.byId('pinNew').value === '22' },
-    'when the PIN is asked for': { at: '#lock', same: true, press: (p) => picked(p, p.byId('pinDelay'), '60'), shows: (p) => p.window.solDashboardLock.changes.length === 1, keeps: (p) => p.byId('pinDelay').value === '300' },
+    }, shows: (p) => p.byId('pinEdit').hidden && p.window.solDashboardLock.changes.length + p.window.solDashboardLock.asks === 1, keeps: (p) => !p.byId('pinEdit').hidden && p.byId('pinNew').value === '22' },
+    'when the PIN is asked for': { at: '#lock', same: true, press: (p) => picked(p, p.byId('pinDelay'), '60'), shows: (p) => p.window.solDashboardLock.changes.length + p.window.solDashboardLock.asks === 1, keeps: (p) => p.byId('pinDelay').value === '300' },
     'a kind of screen': { at: '#vision', same: true, press: (p) => picked(p, kindRow(p, 'social').querySelector('.vision-kind-level'), 'low'), shows: (p) => kindRow(p, 'social').dataset.importance === 'low', keeps: (p) => kindRow(p, 'social').querySelector('.vision-kind-level').value === 'normal' },
     'the most to read': { at: '#vision', same: true, press: (p) => typed(p, 'field-max-extractions', '33'), shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('field-max-extractions').value === '33' },
     'a rule added': { at: '#vision', same: true, press: (p) => { p.byId('redactAddInput').value = 'third rule'; p.press(p.byId('redactAddBtn')); }, shows: (p) => p.qa('.redact-text').length === 3 && p.byId('redactAddInput').value === '', keeps: (p) => p.byId('redactAddInput').value === 'third rule' },
@@ -5602,6 +5605,25 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.strictEqual(p.journal.sent.length, change.same ? 2 : 1);
       if (change.same) assert.ok(change.shows(p), 'and shows');
       p.leave();
+    });
+
+    await test(`${name}, made after it was said to be unconfirmed: pressed again it is told as done, and so it is if it lands while that is asked`, async () => {
+      for (const meanwhile of change.same ? [false] : [false, true]) {
+        const p = await keptPage(`/app/settings/${change.at}`, change.given);
+        const land = () => p.journal.commit(p.journal.sent[0]);
+        const question = p.window.SolQuestion;
+        p.journal.mode = 'none';
+        await make(p);
+        p.journal.mode = null;
+        if (meanwhile) question.ask = async () => { question.asked += 1; land(); return true; };
+        else land();
+        await make(p);
+        // Only what erases faces goes again: more can have come since.
+        assert.deepStrictEqual([question.asked, p.journal.sent.length], [meanwhile ? 1 : 0, change.anew ? 2 : 1], String(meanwhile));
+        assert.ok(change.shows(p), `it shows: ${meanwhile}`);
+        assert.ok(!p.said().includes(change.unsure ? change.unsure(p) : p.unsettled('unconfirmed')), `and nothing says otherwise: ${meanwhile}`);
+        p.leave();
+      }
     });
 
     await test(`${name}, refused, or refused with access ended: the reason is shown`, async () => {
@@ -6716,6 +6738,65 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('a PIN whose section was left while it was out: any ending but saved is told in a notice that leads back', async () => {
+    const words = (p, name, args) => p.window.JournalI18n.render(`journal.window.settings.pin.${name}`, args);
+    const endings = {
+      wrong: [(call) => call.answer({ reason_code: 'wrong_pin' }, 401), (p) => words(p, 'wrong')],
+      cooldown: [(call) => call.answer({ reason_code: 'dashboard_lock_cooldown', retry_after: 30 }, 429), (p) => words(p, 'wait', [['seconds', 30]])],
+      changed: [(call) => call.answer({ reason_code: 'dashboard_lock_changed' }, 409), (p) => words(p, 'conflict')],
+      'no answer': [(call) => call.fail(new TypeError('Failed to fetch')), (p) => p.unsettled('unconfirmed')],
+      saved: [(call, p) => call.answer(p.journal.commit(call)), null],
+      'saved, no answer': [(call, p) => { p.journal.commit(call); call.fail(new TypeError('Failed to fetch')); }, null],
+    };
+    for (const [name, [end, said]] of Object.entries(endings)) {
+      for (const back of [false, true]) {
+        const p = await pageOf('the PIN');
+        p.journal.mode = 'late';
+        await done(p, 'the PIN');
+        await openSection(p, 'profile');
+        if (back) {
+          await openSection(p, 'lock');
+          p.press(p.byId('pinChange'));
+          p.byId('pinNew').value = 'typed since';
+        }
+        end(p.journal.sent[0], p);
+        await settle();
+        assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]),
+          said ? [[said(p), words(p, 'title'), '/app/settings/#lock']] : [], `${name}, ${back}`);
+        if (back) assert.strictEqual(p.byId('pinNew').value, 'typed since', name);
+        const { changes, asks } = p.window.solDashboardLock;
+        assert.deepStrictEqual([changes.length, asks], { saved: [1, 0], 'saved, no answer': [0, 1] }[name] || [0, 0], name);
+        p.leave();
+      }
+    }
+  });
+
+  await test("another device's PIN is never taken for this one: a conflict is said, and this tab is let in only by its own reply", async () => {
+    for (const mode of ['set', 'change']) {
+      for (const [ending, cut] of [['conflict', false], ['conflict', true], ['no answer', false]]) {
+        const p = await keptPage('/app/settings/#lock', (kept) => { kept.pin.enabled = mode === 'change'; });
+        p.journal.mode = 'late';
+        p.press(p.byId(mode === 'set' ? 'pinSet' : 'pinChange'));
+        for (const id of ['pinCurrent', 'pinNew', 'pinConfirm']) p.byId(id).value = '22';
+        p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+        await settle();
+        const about = `${mode}, ${ending}, ${cut}`;
+        p.journal.kept.pin = { enabled: true, revision: 'theirs', timeout_seconds: 300 };
+        // Hidden meanwhile, a refusal can be of a second copy.
+        if (cut) for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.hidden = state === 'hidden'; p.doc.fire({ type: 'visibilitychange' }); }
+        if (ending === 'conflict') p.journal.sent[0].answer({ reason_code: 'dashboard_lock_changed' }, 409);
+        else p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+        await settle();
+        const { changes, asks } = p.window.solDashboardLock;
+        assert.strictEqual(changes.length, 0, `${about}: not let in`);
+        const line = lineOf(p, 'pinResult');
+        if (ending === 'conflict') assert.ok([p.window.JournalI18n.render('journal.window.settings.pin.conflict'), ...(cut ? [p.unsettled('unconfirmed')] : [])].includes(line), `${about}: ${line}`);
+        else assert.deepStrictEqual([line, asks, p.byId('pinEdit').hidden], ['', 1, true], about);
+        p.leave();
+      }
+    }
+  });
+
   await test("a dashboard lock over a PIN being saved leaves the form usable, and what came of it is read once it ends", async () => {
     for (const mode of ['done', 'wrong']) {
       const p = await pageOf('the PIN');
@@ -6737,6 +6818,73 @@ module.exports = async function settingsContractCases(crateDir) {
       p.leave();
     }
   });
+
+  // ---- two kinds of change about one thing
+
+  // Where a later press has to ask about an earlier one of another kind.
+  const ABOUT_ONE = [
+    ['a recover', 'an erase'],
+    ['a clue moved', 'a clue kept out'],
+    ['a facet put in the trash', 'a facet erased'],
+    ['the PIN', 'when the PIN is asked for'],
+    ['the PIN', 'the PIN turned off'],
+    ['when the PIN is asked for', 'the PIN turned off'],
+  ];
+  const ALSO = {
+    'a facet erased': { ...CHANGES['a facet put in the trash'], press: async (p) => {
+      p.press(p.byId('facetDeleteBtn'));
+      p.clock.advance(20);
+      await settle();
+      p.press(p.byId('facetDeleteModalErase'));
+      await settle();
+      p.press(p.byId('facetDeleteModalEraseConfirm'));
+    }, shows: (p) => new URL(p.entry().url).pathname === '/app/settings/', unsure: (p) => p.window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload') },
+    'the PIN turned off': { at: '#lock', press: (p) => {
+      if (!p.byId('pinEdit').hidden) p.press(p.byId('pinCancel'));
+      p.press(p.byId('pinDisable'));
+      p.byId('pinCurrent').value = '1';
+      p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+    }, shows: (p) => !p.byId('pinSet').hidden },
+  };
+  const either = (name) => CHANGES[name] || ALSO[name];
+  for (const [first, next] of ABOUT_ONE.flatMap(([a, b]) => [[a, b], [b, a]])) {
+    const make = async (p, name) => {
+      if (name === 'the PIN' && !p.byId('pinEdit').hidden) p.press(p.byId('pinCancel'));
+      await either(name).press(p);
+      await settle();
+      await waited(p);
+    };
+    const open = async () => {
+      const p = await keptPage(`/app/settings/${either(first).at}`);
+      p.journal.mode = 'none';
+      await make(p, first);
+      assert.ok(p.said().includes(either(first).unsure ? either(first).unsure(p) : p.unsettled('unconfirmed')));
+      p.journal.mode = null;
+      p.window.SolQuestion.yes = true;
+      return p;
+    };
+
+    await test(`${first}, unconfirmed and never made, then ${next}: asked about once, and then made`, async () => {
+      const p = await open();
+      await make(p, next);
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length, p.journal.commits.length], [1, 2, 1]);
+      assert.ok(either(next).shows(p), 'it shows');
+      p.leave();
+    });
+
+    await test(`${first}, unconfirmed but made after all, then ${next}: a read shows it, and this one isn't held back`, async () => {
+      const p = await open();
+      p.journal.commit(p.journal.sent[0]);
+      p.journal.mode = 'refuse';
+      await make(p, next);
+      // The PIN's other changes are made from the policy as this page read it.
+      const pin = either(next).at === '#lock';
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [0, pin ? 1 : 2]);
+      if (pin) assert.strictEqual(lineOf(p, 'pinResult'), p.window.JournalI18n.render('journal.window.settings.pin.conflict'));
+      else assert.ok(p.said().includes('the journal says why') || !p.said().includes(p.unsettled('not_sent')));
+      p.leave();
+    });
+  }
 
   // ---- the dashboard's lock, and the one read each return makes
 
@@ -6879,18 +7027,24 @@ module.exports = async function settingsContractCases(crateDir) {
       const p = await pageOf(name);
       p.journal.mode = 'late';
       await done(p, name);
-      const from = p.calls.length;
+      let from = p.calls.length;
+      const reads = () => p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url);
       await hidden(p, true);
       await hidden(p, false);
-      assert.deepStrictEqual(p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url), [], 'not while it is out');
+      assert.deepStrictEqual(reads(), [], 'not while it is out');
       p.journal.sent[0].answer(...(change.refusal || [{ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400]));
       await settle();
-      // Its form is open again, and the policy is read once that is left.
-      if (name === 'the PIN') p.press(p.byId('pinCancel'));
+      if (name === 'the PIN') {
+        // A refusal can be of a second copy when the page was hidden meanwhile,
+        // so the change may look at the policy itself. Its form is open again,
+        // and what the return owes is read once that is left.
+        assert.ok(reads().length <= 1, `at most the change's own look: ${reads()}`);
+        from = p.calls.length;
+        p.press(p.byId('pinCancel'));
+      }
       const { asked, twice } = await since(p, from);
       assert.ok(asked.length > 0, 'read once it was answered');
-      // The PIN's own look at the policy can come before the one its form owes.
-      if (name !== 'the PIN') assert.deepStrictEqual(twice, [], 'nothing is read twice');
+      assert.deepStrictEqual(twice, [], 'nothing is read twice');
       p.leave();
     });
 
@@ -6903,7 +7057,7 @@ module.exports = async function settingsContractCases(crateDir) {
       p.leave();
     });
 
-    if (change.same && name !== 'the PIN') continue;
+    if (change.same) continue;
     await test(`${name}, sent twice by the browser: the second copy finds it made, and it is told as done`, async () => {
       const p = await pageOf(name);
       p.journal.mode = 'twice';

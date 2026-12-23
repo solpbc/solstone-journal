@@ -4881,7 +4881,8 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
     if ((result.value || result.error) && !(check && result.state === 'unconfirmed')) returned?.reads.clear();
     return twice(result) && await seen().catch(() => false) ? { state: 'saved' } : result;
   };
-  const notices = [];
+  if (!noticesOf.has(subject)) noticesOf.set(subject, []);
+  const notices = noticesOf.get(subject);
   const tell = async result => {
     unsure.delete(subject);
     takeNotices(notices);
@@ -4928,6 +4929,8 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
   let result = await settle();
   if (anew && result.earlier && !on.disposed) result = { ...await settle(), earlier: true };
   answered();
+  // What an earlier press had to say stands only as long as this one never went.
+  if (!['dropped', 'not_sent'].includes(result.state)) takeNotices(notices);
   if (result.state === 'unconfirmed' && check) lookAgain(on, subject, seen, tell);
   return { ...result, notices };
 }
@@ -4937,6 +4940,8 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
 let changesOut = 0;
 let changesMade = 0;
 const unsure = new Map();
+// The notices about each change that wasn't saved, for as long as they hold.
+const noticesOf = new Map();
 const waitingForNone = [];
 function changeOut(subject) {
   changesOut++;
@@ -6197,7 +6202,6 @@ function setupFacetCreateModal() {
     let before = null;
     let read = null;
     const names = async () => (await readNow(FACETS_URL)).facets || [];
-    const made = facet => facet.title === title && !before.includes(facet.name);
     const draw = result => {
       const here = opened === facetCreateOpened && modal.style.display === 'block';
       if (opened === facetCreateOpened) window.SolFocus.setBusy(submit, false);
@@ -6206,7 +6210,7 @@ function setupFacetCreateModal() {
         tellUnsaved(result, window.JournalI18n.render('journal.window.settings.settings.feedback.creation.failed'), here ? {} : { message: title });
         return;
       }
-      const facet = result.value?.facet || read?.find(made)?.name;
+      const facet = result.value?.facet || read?.made.name;
       if (here) modal._closeAccessible();
       if (here && facet) settingsGo(`/app/settings/facets/${encodeURIComponent(facet)}`);
       else loadFacetsList();
@@ -6218,8 +6222,12 @@ function setupFacetCreateModal() {
       kind: 'add-facet',
       refused: [400, 'retired_facet_names_unreadable'],
       first: async () => { before = (await names()).map(facet => facet.name); },
-      check: async () => (read = await names()),
-      shown: facets => Boolean(before) && facets.some(made),
+      check: async () => (read = { facets: await names() }),
+      // It can be asked about a later press's read, which then says which it was.
+      shown: now => {
+        now.made = before && now.facets.find(facet => facet.title === title && !before.includes(facet.name));
+        return Boolean(now.made);
+      },
       late: draw,
     }));
   });
@@ -9538,10 +9546,7 @@ async function deleteOneFacet(slug, erase, late) {
     }
     if (result.state === 'not_sent') return { kind: 'notSent' };
     if (result.state !== 'saved') return { kind: result.state === 'dropped' ? 'dropped' : 'noAnswer', notices: result.notices };
-    if (!result.value) {
-      const item = read.items.find(isIt);
-      return erase ? { kind: 'erased' } : { kind: 'moved', slug, trashId: item.id, eraseAt: item.erase_at };
-    }
+    if (!result.value) return erase ? { kind: 'erased' } : { kind: 'moved', slug, trashId: read.item.id, eraseAt: read.item.erase_at };
     if (data.erased === true) return { kind: 'erased', clause };
     if (data.erase_failed === true) return { kind: 'eraseFailed' };
     return { kind: 'moved', slug, trashId: data.trash && data.trash.id, eraseAt: data.trash && data.trash.erase_at };
@@ -9564,9 +9569,13 @@ async function deleteOneFacet(slug, erase, late) {
       }
       return (read = await readTrashed());
     },
-    // One still in the trash may be on its way to being erased.
-    shown: found => Boolean(before && found)
-      && (erase ? !found.items.some(isIt) && found.entries.some(erased) : found.items.some(isIt)),
+    // It can be asked about a later press's read, which then says which it was.
+    shown: found => {
+      if (!before || !found) return false;
+      found.item = found.items.find(isIt);
+      // One still in the trash may be on its way to being erased.
+      return erase ? !found.item && found.entries.some(erased) : Boolean(found.item);
+    },
     limitMs: 300000,
     late: result => late(outcomeOf(result)),
   }));
@@ -10600,7 +10609,7 @@ function speechPackShows(action, before, now, packs) {
     return Boolean(now) && (['downloading', 'verifying'].some(state => now.state === state || now.update_status === state)
       || (now.usable_now === true && (!now.update_status || now.update_status === 'none')));
   }
-  if (action === 'cancel' && before.usable_now === true) return false;
+  if (action === 'rollback' || (action === 'cancel' && before.usable_now === true)) return false;
   return Boolean(packs) && (!now || (now.usable_now !== true && /^(suppressed|not_installed)/.test(now.state)));
 }
 
@@ -14941,6 +14950,7 @@ let pinPolicy = null;
 let pinEditMode = null;
 let pinGeneration = 0;
 let pinSaving = false;
+let pinLocks = 0;
 // Stands for what is typed in the form, which nothing else may keep.
 let pinDraft = 0;
 
@@ -15065,7 +15075,9 @@ async function saveDashboardPin(mode) {
   pinNode('Cancel').disabled = true;
   pinNode('Delay').disabled = true;
   const url = '/api/dashboard-lock/' + mode;
+  const locks = pinLocks;
   let read = null;
+  let elsewhere = false;
   const draw = async result => {
     // Neither PIN is kept for a look at the policy later.
     delete data.pin;
@@ -15073,11 +15085,26 @@ async function saveDashboardPin(mode) {
     // Settings going leaves the lock's own deadline to end this.
     if (result.state !== 'dropped') write.finish();
     if (ctx.disposed) return;
+    // Only the reply says that the PIN is the one typed here, and only while
+    // nothing covered the page since. Otherwise the lock reads the policy, and asks.
+    if (result.value && locks === pinLocks) window.solDashboardLock.changed(result.value);
+    else if (result.state === 'saved') window.solDashboardLock.refresh();
+    const no = result.state === 'refused' ? result.error : null;
+    const wait = Number(no?.payload?.retry_after || 0);
+    const wrong = no?.reasonCode === 'wrong_pin';
+    const conflict = no?.status === 409;
+    const why = wait > 0
+      ? window.JournalI18n.render('journal.window.settings.pin.wait', [['seconds', wait]])
+      : conflict ? pinMessage('conflict') : settingsUnsaved(result, pinMessage(wrong ? 'wrong' : 'failed'));
     if (generation !== pinGeneration) {
-      // A lock took the form away. The policy read since may be from before this.
-      if (result.state === 'dropped' || window.location.hash !== '#lock' || pinEditMode || pinSaving || window.solContinuity.resting()) return;
-      await loadDashboardPin(true);
-      if (result.state !== 'saved' && pinPolicy) pinNode('Result').textContent = settingsUnsaved(result, pinMessage('failed'));
+      // A lock took the form away, or another section was opened. The policy
+      // read since may be from before this.
+      if (result.state === 'dropped') return;
+      const free = () => window.location.hash === '#lock' && !pinEditMode && !pinSaving && !window.solContinuity.resting();
+      if (free()) await loadDashboardPin(true);
+      if (result.state === 'saved' || ctx.disposed) return;
+      if (free() && pinPolicy) pinNode('Result').textContent = why;
+      else tellUnsaved(result, undefined, { title: why, message: pinMessage('title'), action: '/app/settings/#lock' });
       return;
     }
     pinSaving = false;
@@ -15086,22 +15113,17 @@ async function saveDashboardPin(mode) {
     if (result.state === 'saved') {
       const policy = result.value || read;
       showPinControls(policy);
-      window.solDashboardLock.changed(policy);
       pinNode(policy.enabled ? 'Change' : 'Set').focus();
       pinNode('Result').textContent = '';
       return;
     }
-    if (result.state === 'refused' && result.error?.status === 409) {
+    if (conflict) {
       await loadDashboardPin(true);
-      if (!ctx.disposed && pinPolicy) pinNode('Result').textContent = pinMessage('conflict');
+      if (!ctx.disposed && pinPolicy) pinNode('Result').textContent = why;
       return;
     }
     if (mode === 'timeout' && !pinEditMode) pinNode('Delay').value = String(pinPolicy.timeout_seconds);
-    const wait = Number(result.error?.payload?.retry_after || 0);
-    const wrong = result.error?.reasonCode === 'wrong_pin';
-    pinNode('Result').textContent = wait > 0
-      ? window.JournalI18n.render('journal.window.settings.pin.wait', [['seconds', wait]])
-      : settingsUnsaved(result, pinMessage(wrong ? 'wrong' : 'failed'));
+    pinNode('Result').textContent = why;
     if (wrong) {
       pinNode('Current').value = '';
       pinNode('Current').focus();
@@ -15119,14 +15141,18 @@ async function saveDashboardPin(mode) {
     subject: 'dashboard-pin',
     kind: 'dashboard-pin',
     repeatable: true,
-    refused: [400, 409, 429, 'wrong_pin'],
+    refused: error => {
+      // Another device changed it first, and what is read next is that.
+      if (error.status === 409) elsewhere = true;
+      return [400, 409, 429].includes(error.status) || error.reasonCode === 'wrong_pin';
+    },
     method: 'POST',
     body: data,
     request: { credentials: 'same-origin', cache: 'no-store', signal: write.signal },
     check: async () => (read = await readFresh(PIN_URL, { cache: 'no-store' })),
     // Changed elsewhere since this page read it: that isn't this change.
     first,
-    shown: policy => policy.revision !== data.revision && policy.enabled === (mode !== 'disable')
+    shown: policy => !elsewhere && policy.revision !== data.revision && policy.enabled === (mode !== 'disable')
       && (mode !== 'timeout' || policy.timeout_seconds === data.timeout_seconds),
     late: draw,
   }));
@@ -15155,7 +15181,10 @@ pinNode('Delay').addEventListener('change', () => {
   if (Number(pinNode('Delay').value) > pinPolicy.timeout_seconds) openPinForm('timeout');
   else void saveDashboardPin('timeout');
 });
-ctx.on(window, 'sol-dashboard-locked', leaveDashboardPin);
+ctx.on(window, 'sol-dashboard-locked', () => {
+  pinLocks++;
+  leaveDashboardPin();
+});
 ctx.on(window, 'sol-dashboard-unlocked', () => {
   if (window.location.hash === '#lock') void loadDashboardPin(true);
 });

@@ -1302,27 +1302,36 @@ window.CUR_COPY = CUR_COPY;
   const FACET_CANDIDATES = '/app/curation/api/facet/candidates';
   const AMBIGUITIES = '/app/entities/api/ambiguities';
 
+  // A facet suggestion is dismissed, put back or made into a facet. An earlier
+  // one of these is looked up in what a later one reads, so all read the same.
+  async function readSuggested() {
+    const [list, state] = await Promise.all([fresh(FACET_CANDIDATES), readState()]);
+    return {items: list.items, titles: state.facet_titles || {}};
+  }
   const facetAnswer = (path, kind, status) => (key) => ({
     path, kind,
     subject: `facet-suggestion:${key}`,
     body: {name_key: key},
     refused: [400],
-    check: () => fresh(FACET_CANDIDATES),
+    check: readSuggested,
     shown: (read) => read.items.some((row) => row.name_key === key && row.status === status)
   });
   const dismissFacet = facetAnswer('/app/curation/api/facet/dismiss', 'dismiss-facet', 'dismissed');
   const restoreFacet = facetAnswer('/app/curation/api/facet/restore', 'restore-facet', 'open');
   // The facet is made first and its suggestion marked after, so any answer can
   // come with the facet already there.
-  const createFacet = (key) => ({
-    subject: `facet-suggestion:${key}`,
-    kind: 'create-facet',
-    path: '/app/curation/api/facet/accept',
-    body: {name_key: key},
-    refused: ['missing_required_field'],
-    check: readState,
-    shown: (read) => Object.prototype.hasOwnProperty.call(read.facet_titles || {}, facetSlug(facetItems.get(key)?.name))
-  });
+  const createFacet = (key) => {
+    const slug = facetSlug(facetItems.get(key)?.name);
+    return {
+      subject: `facet-suggestion:${key}`,
+      kind: 'create-facet',
+      path: '/app/curation/api/facet/accept',
+      body: {name_key: key},
+      refused: ['missing_required_field'],
+      check: readSuggested,
+      shown: (read) => Object.prototype.hasOwnProperty.call(read.titles, slug)
+    };
+  };
   const clarified = (ids, answer) => (read) => ids.every((id) => read.items
     .some((row) => row.ambiguity_id === id && answer(row)));
 
@@ -1605,7 +1614,7 @@ window.CUR_COPY = CUR_COPY;
     if (action === 'ambiguity-resolve') {
       const entity = button.dataset.entityId;
       answer(button, [button.dataset.ambiguityId], (id) => ({
-        subject: `ambiguity:${id}`,
+        subject: `ambiguities:${id}`,
         kind: 'choose-name',
         path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/resolve`,
         body: {entity_id: entity},
@@ -1709,7 +1718,7 @@ window.CUR_COPY = CUR_COPY;
     // same name updates the dismissed row in place and does not reopen it.
     if (action === 'ambiguity-dismiss') {
       answer(button, [button.dataset.ambiguityId], (id) => ({
-        subject: `ambiguity:${id}`,
+        subject: `ambiguities:${id}`,
         kind: 'none-of-these',
         path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/dismiss`,
         body: {},
