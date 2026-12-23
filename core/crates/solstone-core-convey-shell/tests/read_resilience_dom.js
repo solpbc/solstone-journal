@@ -756,13 +756,20 @@ asyncCase('outcomes: a proxy\'s refusal says nothing once the change may have be
     refused(page.server.last());
     await flush();
     assert.strictEqual(page.window.writeOutcome(write.error), 'unknown', how);
+    // Nor does a refusal the caller lists: the first copy can have drawn it.
+    const second = send();
+    await flush();
+    happen(page);
+    page.server.last().respond(409, '{"reason_code":"taken"}', JSON_TYPE);
+    await flush();
+    assert.strictEqual(page.window.writeOutcome(second.error, { refused: ['taken'] }), 'unknown', how);
     // One sent after that was cut by nothing.
     const next = send();
     await flush();
     refused(page.server.last());
     await flush();
     assert.strictEqual(page.window.writeOutcome(next.error), 'not_sent', how);
-    assert.strictEqual(page.server.calls.length, 2, `${how}: nothing is sent again`);
+    assert.strictEqual(page.server.calls.length, 3, `${how}: nothing is sent again`);
   }
 });
 

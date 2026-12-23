@@ -1043,14 +1043,15 @@
   // What a failed write says about the change. Only two things can be told
   // from here. `denied`: the journal refused this page. `not_sent`: the change
   // never reached the journal, because the page held it back or the phone app's
-  // proxy refused it. A refusal says that only of a change that went out once:
-  // see `timesCut`.
+  // proxy refused it. A refusal of either kind says that only of a change that
+  // went out once: see `timesCut`.
   // `refused` needs the caller to know the endpoint: `refused` lists the
   // statuses and reason codes it answers with before it changes anything, or
   // is a function of the error. Everything else is `unknown`, a 500 included:
   // the journal can save a change and then fail, and a gateway's answer says
   // nothing about it. So a bare status from 500 up is never a refusal.
   const writeFailures = new WeakMap();
+  const cutOff = new WeakSet();
 
   function writeOutcome(error, { refused = [] } = {}) {
     if (error instanceof ApiError) {
@@ -1058,7 +1059,7 @@
         : refused.some((entry) => (typeof entry === 'number'
           ? entry === error.status && entry < 500
           : entry === error.reasonCode));
-      if (listed) return 'refused';
+      if (listed) return cutOff.has(error) ? 'unknown' : 'refused';
     }
     return writeFailures.get(error) || 'unknown';
   }
@@ -1097,10 +1098,14 @@
     const noted = (error, outcome) => {
       const holds = error !== null && typeof error === 'object';
       if (!holds || callerSignal?.aborted) return error;
-      if (method === 'GET') outcomes.set(error, outcome);
-      else if (outcome === 'denied') {
-        writeFailures.set(error, error.cause !== 'loopback_refused' ? 'denied'
-          : timesCut() === cutBefore ? 'not_sent' : 'unknown');
+      if (method === 'GET') {
+        outcomes.set(error, outcome);
+        return error;
+      }
+      const cut = timesCut() !== cutBefore;
+      if (cut) cutOff.add(error);
+      if (outcome === 'denied') {
+        writeFailures.set(error, error.cause !== 'loopback_refused' ? 'denied' : cut ? 'unknown' : 'not_sent');
       }
       return error;
     };
