@@ -882,7 +882,7 @@ fn packaged_total_owned_read_finish_entry() {
     assert!(Arc::ptr_eq(read.carrier(), finish.carrier()));
     assert!(Arc::ptr_eq(read.owned_clock(), &clock));
     assert!(Arc::ptr_eq(finish.owned_clock(), &clock));
-    assert!(Arc::ptr_eq(read.as_read().owned_clock().unwrap(), &clock));
+    assert!(Arc::ptr_eq(read.as_read().owned_clock(), &clock));
     let parent = MediaDirectory::open(Arc::clone(&root), Path::new("media")).unwrap();
     let file = ExactArchiveFile {
         repository_id: repository.into(),
@@ -1152,7 +1152,7 @@ fn packaged_owned_archive_creator_entry() {
     assert_eq!(admitted.repository_id(), repository);
     assert!(Arc::ptr_eq(admitted.carrier(), finish.carrier()));
     assert!(Arc::ptr_eq(
-        admitted.prepared_operation().owned_clock().unwrap(),
+        admitted.prepared_operation().owned_clock(),
         &clock
     ));
     assert!(Arc::ptr_eq(finish.owned_clock(), &clock));

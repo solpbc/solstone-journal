@@ -321,7 +321,7 @@ fn acquire_claims(
 /// Capture each distinct selected file once, under the existing writer protocol.
 /// The returned observation retains inputs and the original activity, not locks.
 pub fn capture_offload_offers(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     selections: &[OffloadOfferSelection],
     today: Date,
     now: Timestamp,
@@ -478,7 +478,7 @@ pub fn capture_offload_offers(
 #[cfg(any(unix, windows))]
 fn check_capture(
     observed: &ObservedOffloadOffers,
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     policy: &crate::remove_marked::ReviewedPolicy,
 ) -> Result<(), OffloadOfferRefusal> {
     if !Arc::ptr_eq(&observed.root, operation.journal_root())
@@ -509,7 +509,7 @@ fn check_capture(
 #[cfg(any(unix, windows))]
 fn candidate_marks(
     observed: &ObservedOffloadOffers,
-    read: &ReadOperation<'_>,
+    read: &ReadOperation,
     proofs: Vec<OffloadProof>,
     now: Timestamp,
 ) -> Result<Vec<Mark>, OffloadOfferRefusal> {
@@ -733,7 +733,7 @@ fn offer_metadata_bytes(marks: &[Mark]) -> Result<u64, OffloadOfferRefusal> {
 
 #[cfg(any(unix, windows))]
 fn preflight_verification(
-    read: &ReadOperation<'_>,
+    read: &ReadOperation,
     observed: &ObservedOffloadOffers,
     marks: &[Mark],
     today: Date,
@@ -920,6 +920,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     use sha2::{Digest, Sha256};
+    use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
     use solstone_core_backup::archive_admission::{ArchiveBudget, Clock};
     use solstone_core_journal_io::{LockOptions, paths::DEFAULT_STREAM};
     use solstone_core_segment::output_attempt::OutputClaims;
@@ -951,12 +952,13 @@ mod tests {
         (journal, root)
     }
 
-    pub(super) fn operation(root: &Arc<JournalRoot>) -> PreparedArchiveOperation<'static> {
-        PreparedArchiveOperation::prepare(
+    pub(super) fn operation(root: &Arc<JournalRoot>) -> OwnedPreparedArchiveOperation {
+        OwnedPreparedArchiveOperation::prepare(
             Arc::clone(root),
             ArchiveBudget::new(&FixedClock).unwrap(),
-            &FixedClock,
+            Arc::new(FixedClock),
         )
+        .ok()
         .unwrap()
     }
 
@@ -1002,7 +1004,7 @@ mod tests {
     }
 
     pub(super) fn capture(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         selections: &[OffloadOfferSelection],
     ) -> Result<ObservedOffloadOffers, OffloadOfferRefusal> {
         let (today, now) = time();
@@ -1052,14 +1054,14 @@ mod tests {
         let selected = selection(SegmentLayout::Named, &["audio.flac"]);
         seed(&root, &selected, "audio.flac", "analyzed");
         let operation = operation(&root);
-        let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+        let observed = capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
         let proof = proof(&observed);
         let (_, now) = time();
         let mut first = candidate_mark(&observed.groups()[0], proof.clone(), now).unwrap();
         first.proposal.reason = "original proposal".into();
         first.marked_at = "original time".into();
         save_mark(&root, &first);
-        let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+        let observed = capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
         assert_eq!(
             candidate_mark(&observed.groups()[0], proof.clone(), now).unwrap(),
             first
@@ -1082,7 +1084,7 @@ mod tests {
             staged: None,
         });
         save_mark(&root, &failed);
-        let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+        let observed = capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
         let renewed = candidate_mark(&observed.groups()[0], proof, now).unwrap();
         assert_ne!(
             renewed.offload.as_ref().unwrap().nonce,
@@ -1104,7 +1106,7 @@ mod tests {
         let selected = selection(SegmentLayout::Named, &["audio.flac"]);
         seed(&root, &selected, "audio.flac", "analyzed");
         let operation = operation(&root);
-        let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+        let observed = capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
         let (_, now) = time();
         let first = candidate_mark(&observed.groups()[0], proof(&observed), now).unwrap();
         fs::create_dir(root.canonical_path().join("health")).unwrap();
@@ -1149,7 +1151,8 @@ mod tests {
             let selected = selection(layout, &["audio.flac"]);
             seed(&root, &selected, "audio.flac", "analyzed");
             let operation = operation(&root);
-            let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+            let observed =
+                capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
             assert!(Arc::ptr_eq(
                 observed.journal_root(),
                 operation.journal_root()
@@ -1197,7 +1200,7 @@ mod tests {
             seed(&root, selected, &selected.names[0], "analyzed");
         }
         let operation = operation(&root);
-        let observed = capture(&operation, &[b, direct, a]).unwrap();
+        let observed = capture(operation.as_prepared(), &[b, direct, a]).unwrap();
         assert_eq!(observed.groups().len(), 3);
         assert_eq!(
             observed
@@ -1234,11 +1237,11 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            capture(&operation, &[a.clone(), both]),
+            capture(operation.as_prepared(), &[a.clone(), both]),
             Err(OffloadOfferRefusal::InvalidSelection)
         ));
         assert!(
-            matches!(capture(&operation, &[a]), Err(OffloadOfferRefusal::Io(error)) if error.kind() == std::io::ErrorKind::WouldBlock)
+            matches!(capture(operation.as_prepared(), &[a]), Err(OffloadOfferRefusal::Io(error)) if error.kind() == std::io::ErrorKind::WouldBlock)
         );
         assert!(
             !root
@@ -1258,11 +1261,11 @@ mod tests {
         seed(&root, &empty, "empty.flac", "empty");
         let operation = operation(&root);
         assert!(matches!(
-            capture(&operation, &[a]),
+            capture(operation.as_prepared(), &[a]),
             Err(OffloadOfferRefusal::Unproven)
         ));
         assert_eq!(
-            capture(&operation, &[empty]).unwrap().groups()[0].files()[0].name(),
+            capture(operation.as_prepared(), &[empty]).unwrap().groups()[0].files()[0].name(),
             "empty.flac"
         );
         assert_eq!(
@@ -1285,13 +1288,13 @@ mod tests {
             seed(&root, &empty, "empty.flac", "empty");
             seed(&root, &ordinary, "ordinary.flac", "analyzed");
             let operation = operation(&root);
-            let captured = capture(&operation, &[empty]);
+            let captured = capture(operation.as_prepared(), &[empty]);
             if preserve == json!(true) {
                 assert!(matches!(captured, Err(OffloadOfferRefusal::Kept(_))));
             } else {
                 assert!(captured.is_ok());
             }
-            assert!(capture(&operation, &[ordinary]).is_ok());
+            assert!(capture(operation.as_prepared(), &[ordinary]).is_ok());
         }
     }
 
@@ -1305,7 +1308,7 @@ mod tests {
         fs::write(&path, b"{torn").unwrap();
         let operation = operation(&root);
         assert!(matches!(
-            capture(&operation, std::slice::from_ref(&selected)),
+            capture(operation.as_prepared(), std::slice::from_ref(&selected)),
             Err(OffloadOfferRefusal::Review(_))
         ));
         assert_eq!(fs::read(&path).unwrap(), b"{torn");
@@ -1327,7 +1330,8 @@ mod tests {
             let selected = selection(SegmentLayout::Named, &["audio.flac"]);
             seed(&root, &selected, "audio.flac", "analyzed");
             let operation = operation(&root);
-            let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+            let observed =
+                capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
             let directory = root.canonical_path().join(selection_path(&selected));
             let path = if sidecar {
                 directory.join("audio.jsonl")
@@ -1362,7 +1366,8 @@ mod tests {
             let selected = selection(SegmentLayout::Named, &["audio.flac"]);
             seed(&root, &selected, "audio.flac", "analyzed");
             let operation = operation(&root);
-            let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+            let observed =
+                capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
             let journal = root.canonical_path();
             solstone_core_backup::record_backup_result(
                 journal,
@@ -1399,7 +1404,7 @@ mod tests {
             fs::write(&path, serde_json::to_vec(&config).unwrap()).unwrap();
             let policy = crate::remove_marked::ReviewedPolicy::capture(&root).unwrap();
             let (today, now) = time();
-            let captured = check_capture(&observed, &operation, &policy);
+            let captured = check_capture(&observed, operation.as_prepared(), &policy);
             let verified = check_current_metadata(&observed, &policy, today, now);
             if setting {
                 assert!(matches!(captured, Err(OffloadOfferRefusal::Changed)));
@@ -1418,7 +1423,8 @@ mod tests {
             let selected = selection(SegmentLayout::Named, &["audio.flac"]);
             seed(&root, &selected, "audio.flac", "analyzed");
             let operation = operation(&root);
-            let observed = capture(&operation, std::slice::from_ref(&selected)).unwrap();
+            let observed =
+                capture(operation.as_prepared(), std::slice::from_ref(&selected)).unwrap();
             if configuration {
                 fs::write(
                     root.canonical_path().join("config/journal.json"),
@@ -1450,7 +1456,7 @@ mod tests {
             }
             let policy = crate::remove_marked::ReviewedPolicy::capture(&root).unwrap();
             assert!(matches!(
-                check_capture(&observed, &operation, &policy),
+                check_capture(&observed, operation.as_prepared(), &policy),
                 Err(OffloadOfferRefusal::Changed)
             ));
         }

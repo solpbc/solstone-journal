@@ -205,19 +205,6 @@ impl ActivityPreparationFailure {
     }
 }
 
-pub(crate) enum ArchiveOperationClock<'a> {
-    Borrowed(&'a dyn Clock),
-    Owned(Arc<dyn Clock + Send + Sync>),
-}
-impl ArchiveOperationClock<'_> {
-    fn clock(&self) -> &dyn Clock {
-        match self {
-            Self::Borrowed(clock) => *clock,
-            Self::Owned(clock) => clock.as_ref(),
-        }
-    }
-}
-
 /// Closed original fields; this value admits no further work.
 #[must_use]
 pub struct OwnedPreparedArchiveHold {
@@ -410,116 +397,31 @@ impl OwnedUnusedArchiveRetirement {
 
 /// One unused archive admission. Its lifetime cannot be extracted or rebound.
 #[must_use = "Move the original operation through archive and read admission"]
-pub struct PreparedArchiveOperation<'a> {
+pub struct PreparedArchiveOperation {
     pub(crate) activity: ArchiveActivity,
     pub(crate) configuration: ArchiveConfiguration,
     pub(crate) budget: ArchiveBudget,
-    pub(crate) clock: ArchiveOperationClock<'a>,
+    pub(crate) clock: Arc<dyn Clock + Send + Sync>,
 }
 
-#[must_use = "An archive preparation refusal retains its original admission"]
-pub struct ArchiveOperationPreparationFailure<'a> {
-    inner: Box<ArchiveOperationPreparationFailureInner<'a>>,
-}
-
-struct ArchiveOperationPreparationFailureInner<'a> {
-    reason: AdmissionError,
-    root: Arc<JournalRoot>,
-    activity: Option<ArchiveActivity>,
-    preparation: Option<ActivityPreparationFailure>,
-    _budget: ArchiveBudget,
-    _clock: ArchiveOperationClock<'a>,
-}
-impl fmt::Debug for ArchiveOperationPreparationFailure<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ArchiveOperationPreparationFailure")
-            .field("reason", &self.inner.reason)
-            .finish_non_exhaustive()
-    }
-}
-impl fmt::Display for ArchiveOperationPreparationFailure<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.inner.reason.fmt(f)
-    }
-}
-impl std::error::Error for ArchiveOperationPreparationFailure<'_> {}
-impl ArchiveOperationPreparationFailure<'_> {
-    pub fn reason(&self) -> AdmissionError {
-        self.inner.reason
-    }
-    pub fn journal_root(&self) -> &Arc<JournalRoot> {
-        &self.inner.root
-    }
-    pub fn carrier(&self) -> Option<&Arc<RootActivityCarrier>> {
-        self.inner.activity.as_ref().map(ArchiveActivity::carrier)
-    }
-    pub fn preparation(&self) -> Option<&ActivityPreparationFailure> {
-        self.inner.preparation.as_ref()
-    }
-    pub fn owned_clock(&self) -> Option<&Arc<dyn Clock + Send + Sync>> {
-        match &self.inner._clock {
-            ArchiveOperationClock::Owned(clock) => Some(clock),
-            ArchiveOperationClock::Borrowed(_) => None,
-        }
-    }
-    pub fn into_owned_hold(self) -> Result<OwnedArchivePreparationFailure, Self> {
-        if matches!(self.inner._clock, ArchiveOperationClock::Borrowed(_)) {
-            return Err(self);
-        }
-        let ArchiveOperationPreparationFailureInner {
-            reason,
-            root,
-            activity,
-            preparation,
-            _budget,
-            _clock,
-        } = *self.inner;
-        let ArchiveOperationClock::Owned(clock) = _clock else {
-            unreachable!()
-        };
-        Ok(OwnedArchivePreparationFailure {
-            reason,
-            root,
-            activity,
-            preparation,
-            configuration: None,
-            _budget: Box::new(_budget),
-            clock,
-        })
-    }
-}
-
-impl<'a> PreparedArchiveOperation<'a> {
-    pub fn prepare(
+impl PreparedArchiveOperation {
+    /// Fresh admission using the actual clock captured before the original budget.
+    fn prepare(
         root: Arc<JournalRoot>,
         budget: ArchiveBudget,
-        clock: &'a dyn Clock,
-    ) -> Result<Self, ArchiveOperationPreparationFailure<'a>> {
-        Self::prepare_with(root, budget, ArchiveOperationClock::Borrowed(clock))
-    }
-    fn prepare_with(
-        root: Arc<JournalRoot>,
-        budget: ArchiveBudget,
-        clock: ArchiveOperationClock<'a>,
-    ) -> Result<Self, ArchiveOperationPreparationFailure<'a>> {
-        Self::prepare_with_lease(root, budget, clock, None)
-    }
-
-    fn prepare_with_lease(
-        root: Arc<JournalRoot>,
-        budget: ArchiveBudget,
-        clock: ArchiveOperationClock<'a>,
+        clock: Arc<dyn Clock + Send + Sync>,
         lease: Option<Arc<ActivityLease>>,
-    ) -> Result<Self, ArchiveOperationPreparationFailure<'a>> {
-        let mut failure = ArchiveOperationPreparationFailureInner {
+    ) -> Result<Self, OwnedArchivePreparationFailure> {
+        let mut failure = OwnedArchivePreparationFailure {
             reason: AdmissionError::JournalIdentityChanged,
             root: Arc::clone(&root),
             activity: None,
             preparation: None,
-            _budget: budget,
-            _clock: clock,
+            configuration: None,
+            _budget: Box::new(budget),
+            clock,
         };
-        if let Err(reason) = failure._budget.remaining(failure._clock.clock()) {
+        if let Err(reason) = failure._budget.remaining(failure.clock.as_ref()) {
             failure.reason = reason;
             if let Some(lease) = lease {
                 failure.preparation = Some(ActivityPreparationFailure {
@@ -532,9 +434,7 @@ impl<'a> PreparedArchiveOperation<'a> {
                     }),
                 });
             }
-            return Err(ArchiveOperationPreparationFailure {
-                inner: Box::new(failure),
-            });
+            return Err(failure);
         }
         let prepared_activity = match lease {
             Some(lease) => ArchiveActivity::prepare_acquired(root, lease),
@@ -545,9 +445,7 @@ impl<'a> PreparedArchiveOperation<'a> {
             Err(preparation) => {
                 failure.reason = preparation.reason();
                 failure.preparation = Some(preparation);
-                return Err(ArchiveOperationPreparationFailure {
-                    inner: Box::new(failure),
-                });
+                return Err(failure);
             }
         };
         let configuration = match ArchiveConfiguration::capture(activity.journal_root()) {
@@ -555,16 +453,14 @@ impl<'a> PreparedArchiveOperation<'a> {
             Err(reason) => {
                 failure.reason = reason;
                 failure.activity = Some(activity);
-                return Err(ArchiveOperationPreparationFailure {
-                    inner: Box::new(failure),
-                });
+                return Err(failure);
             }
         };
         Ok(Self {
             activity,
             configuration,
-            budget: failure._budget,
-            clock: failure._clock,
+            budget: *failure._budget,
+            clock: failure.clock,
         })
     }
     pub fn activity(&self) -> &Arc<ActivityLease> {
@@ -583,33 +479,24 @@ impl<'a> PreparedArchiveOperation<'a> {
         &self.budget
     }
     pub fn clock(&self) -> &dyn Clock {
-        self.clock.clock()
+        self.clock.as_ref()
     }
-    pub fn owned_clock(&self) -> Option<&Arc<dyn Clock + Send + Sync>> {
-        match &self.clock {
-            ArchiveOperationClock::Owned(clock) => Some(clock),
-            ArchiveOperationClock::Borrowed(_) => None,
-        }
+    pub fn owned_clock(&self) -> &Arc<dyn Clock + Send + Sync> {
+        &self.clock
     }
-    pub fn into_owned_hold(self) -> Result<OwnedPreparedArchiveHold, Box<Self>> {
-        if matches!(self.clock, ArchiveOperationClock::Borrowed(_)) {
-            return Err(Box::new(self));
-        }
+    pub(crate) fn into_owned_hold(self) -> OwnedPreparedArchiveHold {
         let Self {
             activity,
             configuration,
             budget,
             clock,
         } = self;
-        let ArchiveOperationClock::Owned(clock) = clock else {
-            unreachable!()
-        };
-        Ok(OwnedPreparedArchiveHold {
+        OwnedPreparedArchiveHold {
             activity,
             _configuration: configuration,
             _budget: budget,
             clock,
-        })
+        }
     }
     pub fn cap_credential_expiry(&mut self, expiry: i64) {
         self.budget.cap_credential_expiry(expiry);
@@ -637,22 +524,10 @@ fn revalidate_original(
     configuration.revalidate(activity.journal_root())
 }
 
-impl PreparedArchiveOperation<'static> {
-    /// Fresh admission using the actual clock captured before the original budget.
-    pub fn prepare_owned(
-        root: Arc<JournalRoot>,
-        budget: ArchiveBudget,
-        clock: Arc<dyn Clock + Send + Sync>,
-    ) -> Result<Self, ArchiveOperationPreparationFailure<'static>> {
-        Self::prepare_with(root, budget, ArchiveOperationClock::Owned(clock))
-    }
-}
-
 /// An original operation whose clock ownership was captured at preparation.
 #[must_use = "Move this original operation into admission or closed custody"]
 pub struct OwnedPreparedArchiveOperation {
-    operation: PreparedArchiveOperation<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
+    operation: PreparedArchiveOperation,
 }
 
 impl OwnedPreparedArchiveOperation {
@@ -661,45 +536,11 @@ impl OwnedPreparedArchiveOperation {
         budget: ArchiveBudget,
         clock: Arc<dyn Clock + Send + Sync>,
     ) -> Result<Self, OwnedArchivePreparationFailure> {
-        Self::from_preparation(
-            PreparedArchiveOperation::prepare_owned(root, budget, Arc::clone(&clock)),
-            clock,
-        )
+        PreparedArchiveOperation::prepare(root, budget, clock, None)
+            .map(|operation| Self { operation })
     }
 
-    fn from_preparation(
-        prepared: Result<
-            PreparedArchiveOperation<'static>,
-            ArchiveOperationPreparationFailure<'static>,
-        >,
-        clock: Arc<dyn Clock + Send + Sync>,
-    ) -> Result<Self, OwnedArchivePreparationFailure> {
-        match prepared {
-            Ok(operation) => Ok(Self { operation, clock }),
-            Err(failure) => {
-                let ArchiveOperationPreparationFailureInner {
-                    reason,
-                    root,
-                    activity,
-                    preparation,
-                    _budget,
-                    _clock,
-                } = *failure.inner;
-                drop(_clock);
-                Err(OwnedArchivePreparationFailure {
-                    reason,
-                    root,
-                    activity,
-                    preparation,
-                    configuration: None,
-                    _budget: Box::new(_budget),
-                    clock,
-                })
-            }
-        }
-    }
-
-    pub fn as_prepared(&self) -> &PreparedArchiveOperation<'static> {
+    pub fn as_prepared(&self) -> &PreparedArchiveOperation {
         &self.operation
     }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
@@ -718,10 +559,10 @@ impl OwnedPreparedArchiveOperation {
         self.operation.budget()
     }
     pub fn clock(&self) -> &dyn Clock {
-        self.clock.as_ref()
+        self.operation.clock()
     }
     pub fn owned_clock(&self) -> &Arc<dyn Clock + Send + Sync> {
-        &self.clock
+        self.operation.owned_clock()
     }
     pub fn revalidate(&self) -> Result<(), AdmissionError> {
         self.operation.revalidate()
@@ -730,17 +571,11 @@ impl OwnedPreparedArchiveOperation {
         self.operation.cap_credential_expiry(expiry);
     }
     pub fn into_owned_hold(self) -> OwnedPreparedArchiveHold {
-        let Self { operation, clock } = self;
-        close_owned_prepared(operation, clock)
+        self.operation.into_owned_hold()
     }
 
-    pub(crate) fn into_parts(
-        self,
-    ) -> (
-        PreparedArchiveOperation<'static>,
-        Arc<dyn Clock + Send + Sync>,
-    ) {
-        (self.operation, self.clock)
+    pub(crate) fn into_prepared(self) -> PreparedArchiveOperation {
+        self.operation
     }
 }
 
@@ -847,22 +682,14 @@ impl OwnedArchivePreparationInput {
             budget,
             clock,
         } = self;
-        let prepared = PreparedArchiveOperation::prepare_with_lease(
-            root,
-            budget,
-            ArchiveOperationClock::Owned(Arc::clone(&clock)),
-            Some(lease),
-        );
-        let owned = OwnedPreparedArchiveOperation::from_preparation(prepared, clock)?;
-        if let Err(reason) = owned.revalidate() {
-            let OwnedPreparedArchiveOperation { operation, clock } = owned;
+        let operation = PreparedArchiveOperation::prepare(root, budget, clock, Some(lease))?;
+        if let Err(reason) = operation.revalidate() {
             let PreparedArchiveOperation {
                 activity,
                 configuration,
                 budget,
-                clock: old_clock,
+                clock,
             } = operation;
-            drop(old_clock);
             return Err(OwnedArchivePreparationFailure {
                 reason,
                 root: Arc::clone(activity.journal_root()),
@@ -873,7 +700,7 @@ impl OwnedArchivePreparationInput {
                 clock,
             });
         }
-        Ok(owned)
+        Ok(OwnedPreparedArchiveOperation { operation })
     }
 
     pub fn into_owned_hold(self) -> OwnedArchivePreparationInputHold {
@@ -883,23 +710,3 @@ impl OwnedArchivePreparationInput {
 
 #[cfg(all(test, unix, feature = "full-tests"))]
 mod custody_tests;
-
-// Only the owned preparation/read wrappers supply their captured clock here.
-pub(crate) fn close_owned_prepared(
-    operation: PreparedArchiveOperation<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
-) -> OwnedPreparedArchiveHold {
-    let PreparedArchiveOperation {
-        activity,
-        configuration,
-        budget,
-        clock: original_clock,
-    } = operation;
-    drop(original_clock);
-    OwnedPreparedArchiveHold {
-        activity,
-        _configuration: configuration,
-        _budget: budget,
-        clock,
-    }
-}

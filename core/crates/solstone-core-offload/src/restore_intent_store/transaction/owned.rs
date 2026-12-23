@@ -49,7 +49,7 @@ struct TransactionReceipts {
 mod settlement;
 pub(crate) use settlement::{SettledTransaction, SettlementFailure};
 
-impl TransactionOutcome<'_, '_> {
+impl TransactionOutcome<'_> {
     pub(crate) fn into_owned(self) -> DetachedTransaction {
         let Self {
             owner,

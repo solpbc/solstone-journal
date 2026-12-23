@@ -78,16 +78,13 @@ fn custody_keeps_original_lease_without_blocking_carrier_unwrap_and_retirement()
         prepared.activity().as_ref()
     ));
     assert!(Arc::ptr_eq(prepared.owned_clock(), &clock));
-    let (
-        PreparedArchiveOperation {
-            activity,
-            configuration,
-            budget,
-            clock: original_clock,
-        },
-        owned_clock,
-    ) = prepared.into_parts();
-    drop((configuration, budget, original_clock, owned_clock));
+    let PreparedArchiveOperation {
+        activity,
+        configuration,
+        budget,
+        clock: original_clock,
+    } = prepared.into_prepared();
+    drop((configuration, budget, original_clock));
     let ArchiveActivity { carrier } = activity;
     let carrier = match Arc::try_unwrap(carrier) {
         Ok(carrier) => carrier,

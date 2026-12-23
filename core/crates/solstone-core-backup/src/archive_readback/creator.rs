@@ -203,7 +203,7 @@ impl ArchivePredecessorCustody {
         self.pending == 0 && self.capture.archives.is_empty()
     }
     #[cfg(any(unix, windows))]
-    pub(super) fn validate_input(&self, input: &ReadAdmission<'_>) -> Result<(), ReadbackError> {
+    pub(super) fn validate_input(&self, input: &ReadAdmission) -> Result<(), ReadbackError> {
         let capture = &self.capture;
         let configuration = input.operation.configuration();
         let binding = match (configuration.binding(), configuration.mode()) {
@@ -211,8 +211,7 @@ impl ArchivePredecessorCustody {
             (Some(binding), Some("operated")) => Some(binding),
             _ => return Err(ReadbackError::UnsupportedBackend),
         };
-        if input.operation.owned_clock().is_none()
-            || capture.broker_requested != binding.is_some()
+        if capture.broker_requested != binding.is_some()
             || capture.write_repository_requested
             || capture.read_repository_requested
             || capture.write_repository_id.is_some()
@@ -443,7 +442,7 @@ impl ArchivePredecessorCustody {
 fn validate_operated_writer(
     capture: &ArchivePredecessorCapture,
     binding: &crate::HostedBinding,
-    input: &ReadAdmission<'_>,
+    input: &ReadAdmission,
 ) -> Result<(), ReadbackError> {
     let write = &capture.write;
     let read = &capture.read;
@@ -663,7 +662,7 @@ impl OwnedPreparedArchiveOperation {
         self,
         capture: ArchivePredecessorCapture,
     ) -> OwnedArchiveCreatorAdmission {
-        let (operation, clock) = self.into_parts();
+        let operation = self.into_prepared();
         #[cfg(target_os = "ios")]
         let mut input = if capture.linked {
             match capture.repository_id.clone() {
@@ -698,7 +697,7 @@ impl OwnedPreparedArchiveOperation {
         );
         input.predecessor = Some(ArchivePredecessorCustody::requested(capture));
         OwnedArchiveCreatorAdmission {
-            input: OwnedReadAdmission { input, clock },
+            input: OwnedReadAdmission { input },
         }
     }
 }
@@ -772,7 +771,7 @@ pub struct OwnedArchiveCreator {
     read: OwnedReadOperation,
 }
 impl OwnedArchiveCreator {
-    pub fn prepared_operation(&self) -> &PreparedArchiveOperation<'static> {
+    pub fn prepared_operation(&self) -> &PreparedArchiveOperation {
         &self.read.read.operation
     }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
@@ -817,10 +816,7 @@ impl OwnedArchiveCreator {
         target_identity: &str,
     ) -> Result<super::OwnerObservation, ReadbackError> {
         self.revalidate_local()?;
-        let clock = self
-            .prepared_operation()
-            .owned_clock()
-            .ok_or(ReadbackError::Unsupported)?;
+        let clock = self.prepared_operation().owned_clock();
         let budget = self.prepared_operation().budget();
         let cancelled = budget
             .cancellation()

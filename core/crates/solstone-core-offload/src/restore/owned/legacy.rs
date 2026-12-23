@@ -130,8 +130,8 @@ fn confirmed(write: &LedgerWriteReceipt) -> bool {
 }
 
 #[must_use = "retain the original read, immutable review and all uncertain probe/write owners"]
-struct LegacyRestoreReview<R> {
-    operation: R,
+struct LegacyRestoreReview {
+    operation: OwnedReadOperation,
     selection: LegacyRestoreSelection,
     destination: Option<PreparedRestore>,
     manifest: Option<ArchiveManifest>,
@@ -145,7 +145,7 @@ struct LegacyRestoreReview<R> {
     refusal: Option<LegacyRestoreRefusal>,
 }
 
-impl<R> LegacyRestoreReview<R> {
+impl LegacyRestoreReview {
     fn candidate(&self) -> Option<&LegacyRestoreBinding> {
         self.refusal
             .is_none()
@@ -153,15 +153,12 @@ impl<R> LegacyRestoreReview<R> {
             .flatten()
     }
     /// The original subset is immutable; approval cannot supply a replacement selection.
-    fn approve_inner<'clock>(
+    fn approve_inner(
         mut self,
         adoption_id: &str,
         revision: &str,
         time: u64,
-    ) -> Result<LegacyRestoreExecution<R>, Box<Self>>
-    where
-        R: RestoreRead<'clock>,
-    {
+    ) -> Result<LegacyRestoreExecution, Box<Self>> {
         let result = (|| {
             if self.refusal.is_some() {
                 return Err(refuse("legacy_review_held"));
@@ -214,10 +211,7 @@ impl<R> LegacyRestoreReview<R> {
         Ok(self.execute(time, segment, binding))
     }
 
-    fn catalog<'clock>(&self) -> Result<JournalCatalog, LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn catalog(&self) -> Result<JournalCatalog, LegacyRestoreRefusal> {
         let catalog = read_complete_catalog(self.operation.as_read().journal_root())
             .map_err(|_| refuse("legacy_catalog_unavailable"))?;
         if catalog.degraded() {
@@ -226,20 +220,14 @@ impl<R> LegacyRestoreReview<R> {
         Ok(catalog)
     }
 
-    fn qualification<'clock>(&self) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn qualification(&self) -> Result<(), LegacyRestoreRefusal> {
         self.operation
             .as_read()
             .revalidate_admission()
             .map_err(read_refusal)
     }
 
-    fn census<'clock>(&self) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn census(&self) -> Result<(), LegacyRestoreRefusal> {
         self.qualification()?;
         let coverage = observe_with_carrier(
             self.operation.as_read().journal_root(),
@@ -252,10 +240,7 @@ impl<R> LegacyRestoreReview<R> {
         self.qualification()
     }
 
-    fn fresh<'clock>(&self, remaining: &[ArchiveWitness]) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn fresh(&self, remaining: &[ArchiveWitness]) -> Result<(), LegacyRestoreRefusal> {
         self.census()?;
         let destination = self
             .destination
@@ -290,10 +275,7 @@ impl<R> LegacyRestoreReview<R> {
             .map_err(|_| refuse("legacy_destination_changed"))
     }
 
-    fn admit_again<'clock>(&self) -> Result<PreparedRestore, LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn admit_again(&self) -> Result<PreparedRestore, LegacyRestoreRefusal> {
         let segments = discover(
             self.operation.as_read().journal_root(),
             &self.selection.target.day,
@@ -328,15 +310,12 @@ impl<R> LegacyRestoreReview<R> {
         Ok(admitted)
     }
 
-    fn execute<'clock>(
+    fn execute(
         mut self,
         time: u64,
         segment: String,
         binding: LegacyRestoreBinding,
-    ) -> LegacyRestoreExecution<R>
-    where
-        R: RestoreRead<'clock>,
-    {
+    ) -> LegacyRestoreExecution {
         let mut files: Vec<_> = self
             .selected
             .iter()
@@ -421,7 +400,7 @@ impl<R> LegacyRestoreReview<R> {
         }
         summarize(&mut report, &files);
         LegacyRestoreExecution {
-            inner: RestoreExecution {
+            inner: OwnedRestoreRunOutcome {
                 report,
                 _operation: self.operation,
                 files,
@@ -530,8 +509,8 @@ fn selected_mark<'a>(
 }
 
 #[must_use = "retain legacy review receipts alongside the complete native outcome"]
-struct LegacyRestoreExecution<R> {
-    inner: RestoreExecution<R>,
+struct LegacyRestoreExecution {
+    inner: OwnedRestoreRunOutcome,
     binding: LegacyRestoreBinding,
 }
 #[cfg(all(test, feature = "full-tests", target_os = "linux"))]

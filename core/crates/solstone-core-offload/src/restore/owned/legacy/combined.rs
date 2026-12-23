@@ -108,11 +108,11 @@ fn merge(files: &mut Vec<FileRecord>, group: &[usize], restored: Vec<FileRecord>
     files.extend(restored);
 }
 
-pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'clock>>(
-    execution: RestoreExecution<R>,
+pub(in crate::restore::owned) fn continue_with_legacy(
+    execution: OwnedRestoreRunOutcome,
     time: u64,
-) -> RestoreExecution<R> {
-    let RestoreExecution {
+) -> OwnedRestoreRunOutcome {
+    let OwnedRestoreRunOutcome {
         mut report,
         _operation: mut operation,
         mut files,
@@ -120,7 +120,7 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
     } = execution;
     let groups = manifests(&files);
     if groups.is_empty() {
-        return RestoreExecution {
+        return OwnedRestoreRunOutcome {
             report,
             _operation: operation,
             files,
@@ -197,7 +197,7 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
         }
     }
     summarize(&mut report, &files);
-    RestoreExecution {
+    OwnedRestoreRunOutcome {
         report,
         _operation: operation,
         files,

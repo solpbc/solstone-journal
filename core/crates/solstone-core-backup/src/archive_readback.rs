@@ -83,8 +83,7 @@ use solstone_core_journal_io::media::{ArchiveSource, Cleanup, OwnedMediaTarget, 
 
 use crate::Destination;
 use crate::archive_activity::{
-    ArchiveOperationClock, OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation,
-    PreparedArchiveOperation, close_owned_prepared,
+    OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation, PreparedArchiveOperation,
 };
 #[cfg(all(
     feature = "test-support",
@@ -226,8 +225,8 @@ impl AdmittedTool {
 const MAX_QUERY_BYTES: usize = 1024 * 1024;
 
 /// Captured inputs remain unverified until actual admission succeeds.
-pub struct ReadAdmission<'a> {
-    operation: PreparedArchiveOperation<'a>,
+pub struct ReadAdmission {
+    operation: PreparedArchiveOperation,
     destination: Destination,
     password: String,
     repository: RepositoryBinding,
@@ -245,9 +244,9 @@ pub struct ReadAdmission<'a> {
     ))]
     native: Option<Arc<ios::IosReadContext>>,
 }
-impl<'a> ReadAdmission<'a> {
+impl ReadAdmission {
     pub fn bind(
-        operation: PreparedArchiveOperation<'a>,
+        operation: PreparedArchiveOperation,
         destination: Destination,
         password: String,
         repository_id: String,
@@ -274,7 +273,7 @@ impl<'a> ReadAdmission<'a> {
         }
     }
     pub fn capture_current(
-        operation: PreparedArchiveOperation<'a>,
+        operation: PreparedArchiveOperation,
         destination: Destination,
         password: String,
         expected_restic_path: PathBuf,
@@ -297,6 +296,50 @@ impl<'a> ReadAdmission<'a> {
                 )
             ))]
             native: None,
+        }
+    }
+    /// Close the original admission around why it was refused.
+    fn refuse(self, reason: ReadbackError) -> OwnedReadbackAdmissionError {
+        let Self {
+            operation,
+            destination,
+            password,
+            repository,
+            expected_restic_path,
+            predecessor,
+            #[cfg(any(
+                target_os = "ios",
+                all(
+                    any(
+                        all(target_os = "linux", target_arch = "x86_64"),
+                        all(target_os = "macos", target_arch = "aarch64")
+                    ),
+                    feature = "native-archive-host-tests"
+                )
+            ))]
+            native,
+        } = self;
+        OwnedReadbackAdmissionError {
+            reason,
+            owned: ClosedAdmissionOwner::Input(Box::new(OwnedReadInput {
+                operation: operation.into_owned_hold(),
+                _destination: destination,
+                _password: password,
+                _repository: repository,
+                _expected_restic_path: expected_restic_path,
+                _predecessor: predecessor,
+                #[cfg(any(
+                    target_os = "ios",
+                    all(
+                        any(
+                            all(target_os = "linux", target_arch = "x86_64"),
+                            all(target_os = "macos", target_arch = "aarch64")
+                        ),
+                        feature = "native-archive-host-tests"
+                    )
+                ))]
+                _native: native,
+            })),
         }
     }
 }
@@ -410,43 +453,6 @@ impl fmt::Display for ReadbackError {
     }
 }
 impl std::error::Error for ReadbackError {}
-
-enum AdmissionOwner<'a> {
-    Input(Box<ReadAdmission<'a>>),
-    Admitted(Box<ReadOperation<'a>>),
-}
-#[must_use = "Retain the original archive admission after refusal"]
-pub struct ReadbackAdmissionError<'a> {
-    reason: ReadbackError,
-    owned: AdmissionOwner<'a>,
-}
-impl fmt::Debug for ReadbackAdmissionError<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ReadbackAdmissionError")
-            .field("reason", &self.reason)
-            .finish_non_exhaustive()
-    }
-}
-impl fmt::Display for ReadbackAdmissionError<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.reason.fmt(f)
-    }
-}
-impl std::error::Error for ReadbackAdmissionError<'_> {}
-impl ReadbackAdmissionError<'_> {
-    pub fn reason(&self) -> ReadbackError {
-        self.reason
-    }
-    pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        match &self.owned {
-            AdmissionOwner::Input(input) => input.operation.carrier(),
-            AdmissionOwner::Admitted(read) => read.carrier(),
-        }
-    }
-    pub fn journal_root(&self) -> &Arc<JournalRoot> {
-        self.carrier().journal_root()
-    }
-}
 
 #[cfg(unix)]
 enum QueryCompletion {
@@ -667,79 +673,6 @@ impl DirectReadCompletion {
         self.budget.remaining(self.clock.as_ref())?;
         self.configuration.revalidate(&self.root)?;
         Ok(())
-    }
-}
-
-#[must_use]
-pub struct SettledDirectRead<'a> {
-    read: ReadOperation<'a>,
-}
-impl SettledDirectRead<'_> {
-    pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        self.read.carrier()
-    }
-    pub fn owned_clock(&self) -> Option<&Arc<dyn Clock + Send + Sync>> {
-        self.read.operation.owned_clock()
-    }
-    pub fn revalidate(&self) -> Result<(), ReadbackError> {
-        self.read.revalidate_admission()
-    }
-    pub fn release(self) -> DirectReadCompletion {
-        let ReadOperation {
-            operation,
-            root,
-            execution,
-            ..
-        } = self.read;
-        let PreparedArchiveOperation {
-            activity,
-            configuration,
-            budget,
-            clock,
-        } = operation;
-        drop(activity);
-        let ArchiveOperationClock::Owned(clock) = clock else {
-            unreachable!("settled read requires an actual owned clock")
-        };
-        DirectReadCompletion {
-            _execution: execution.into_inner(),
-            root,
-            configuration,
-            budget,
-            clock,
-        }
-    }
-    pub fn into_owned_hold(self) -> Result<OwnedDirectReadHold, Box<Self>> {
-        self.read
-            .into_owned_hold()
-            .map_err(|read| Box::new(Self { read: *read }))
-    }
-}
-#[must_use]
-pub struct HeldDirectRead<'a> {
-    reason: ReadbackError,
-    read: ReadOperation<'a>,
-}
-impl HeldDirectRead<'_> {
-    pub fn reason(&self) -> ReadbackError {
-        self.reason
-    }
-    pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        self.read.carrier()
-    }
-    pub fn into_owned_hold(self) -> Result<OwnedHeldDirectRead, Box<Self>> {
-        let Self { reason, read } = self;
-        read.into_owned_hold()
-            .map(|read| OwnedHeldDirectRead {
-                reason,
-                read: Box::new(read),
-            })
-            .map_err(|read| {
-                Box::new(Self {
-                    reason,
-                    read: *read,
-                })
-            })
     }
 }
 
@@ -1032,77 +965,8 @@ impl OwnedReadbackAdmissionError {
         }
     }
 }
-impl ReadbackAdmissionError<'_> {
-    pub fn owned_clock(&self) -> Option<&Arc<dyn Clock + Send + Sync>> {
-        match &self.owned {
-            AdmissionOwner::Input(input) => input.operation.owned_clock(),
-            AdmissionOwner::Admitted(read) => read.owned_clock(),
-        }
-    }
-    pub fn into_owned_hold(self) -> Result<OwnedReadbackAdmissionError, Self> {
-        let owned_clock = match &self.owned {
-            AdmissionOwner::Input(input) => input.operation.owned_clock(),
-            AdmissionOwner::Admitted(read) => read.operation.owned_clock(),
-        };
-        if owned_clock.is_none() {
-            return Err(self);
-        }
-        let Self { reason, owned } = self;
-        let owned = match owned {
-            AdmissionOwner::Input(input) => {
-                let ReadAdmission {
-                    operation,
-                    destination,
-                    password,
-                    repository,
-                    expected_restic_path,
-                    predecessor,
-                    #[cfg(any(
-                        target_os = "ios",
-                        all(
-                            any(
-                                all(target_os = "linux", target_arch = "x86_64"),
-                                all(target_os = "macos", target_arch = "aarch64")
-                            ),
-                            feature = "native-archive-host-tests"
-                        )
-                    ))]
-                    native,
-                } = *input;
-                let operation = operation
-                    .into_owned_hold()
-                    .ok()
-                    .expect("checked owned clock");
-                ClosedAdmissionOwner::Input(Box::new(OwnedReadInput {
-                    operation,
-                    _destination: destination,
-                    _password: password,
-                    _repository: repository,
-                    _expected_restic_path: expected_restic_path,
-                    _predecessor: predecessor,
-                    #[cfg(any(
-                        target_os = "ios",
-                        all(
-                            any(
-                                all(target_os = "linux", target_arch = "x86_64"),
-                                all(target_os = "macos", target_arch = "aarch64")
-                            ),
-                            feature = "native-archive-host-tests"
-                        )
-                    ))]
-                    _native: native,
-                }))
-            }
-            AdmissionOwner::Admitted(read) => ClosedAdmissionOwner::Admitted(Box::new(
-                read.into_owned_hold().ok().expect("checked owned clock"),
-            )),
-        };
-        Ok(OwnedReadbackAdmissionError { reason, owned })
-    }
-}
-
-pub struct ReadOperation<'a> {
-    operation: PreparedArchiveOperation<'a>,
+pub struct ReadOperation {
+    operation: PreparedArchiveOperation,
     root: Arc<JournalRoot>,
     #[cfg(unix)]
     tool: AdmittedTool,
@@ -1119,8 +983,7 @@ pub struct ReadOperation<'a> {
 /// Captured owned inputs, consumed once by the same installed read admission.
 #[must_use]
 pub struct OwnedReadAdmission {
-    input: ReadAdmission<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
+    input: ReadAdmission,
 }
 impl OwnedPreparedArchiveOperation {
     pub fn bind_read(
@@ -1130,7 +993,7 @@ impl OwnedPreparedArchiveOperation {
         repository_id: String,
         expected_restic_path: PathBuf,
     ) -> OwnedReadAdmission {
-        let (operation, clock) = self.into_parts();
+        let operation = self.into_prepared();
         OwnedReadAdmission {
             input: ReadAdmission::bind(
                 operation,
@@ -1139,7 +1002,6 @@ impl OwnedPreparedArchiveOperation {
                 repository_id,
                 expected_restic_path,
             ),
-            clock,
         }
     }
 
@@ -1149,7 +1011,7 @@ impl OwnedPreparedArchiveOperation {
         password: String,
         expected_restic_path: PathBuf,
     ) -> OwnedReadAdmission {
-        let (operation, clock) = self.into_parts();
+        let operation = self.into_prepared();
         OwnedReadAdmission {
             input: ReadAdmission::capture_current(
                 operation,
@@ -1157,7 +1019,6 @@ impl OwnedPreparedArchiveOperation {
                 password,
                 expected_restic_path,
             ),
-            clock,
         }
     }
 }
@@ -1179,33 +1040,24 @@ impl OwnedReadAdmission {
 
     #[cfg(unix)]
     pub fn admit(self) -> Result<OwnedReadOperation, OwnedReadbackAdmissionError> {
-        let Self { input, clock } = self;
-        match ReadOperation::admit(input) {
-            Ok(read) => Ok(OwnedReadOperation { read, clock }),
-            Err(failure) => Err(close_owned_admission(failure, clock)),
-        }
+        ReadOperation::admit(self.input).map(|read| OwnedReadOperation { read })
     }
     #[cfg(windows)]
     pub fn admit(
         self,
         executor: Option<Arc<dyn WindowsArchiveExecutor>>,
     ) -> Result<OwnedReadOperation, OwnedReadbackAdmissionError> {
-        let Self { input, clock } = self;
-        match ReadOperation::admit(input, executor) {
-            Ok(read) => Ok(OwnedReadOperation { read, clock }),
-            Err(failure) => Err(close_owned_admission(failure, clock)),
-        }
+        ReadOperation::admit(self.input, executor).map(|read| OwnedReadOperation { read })
     }
 }
 
 /// An active read whose original owned clock cannot be replaced or extracted.
 #[must_use = "Consume this original read into settlement or closed custody"]
 pub struct OwnedReadOperation {
-    read: ReadOperation<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
+    read: ReadOperation,
 }
 impl OwnedReadOperation {
-    pub fn as_read(&self) -> &ReadOperation<'static> {
+    pub fn as_read(&self) -> &ReadOperation {
         &self.read
     }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
@@ -1221,7 +1073,7 @@ impl OwnedReadOperation {
         self.read.repository_id()
     }
     pub fn owned_clock(&self) -> &Arc<dyn Clock + Send + Sync> {
-        &self.clock
+        self.read.owned_clock()
     }
     pub fn revalidate_admission(&self) -> Result<(), ReadbackError> {
         self.read.revalidate_admission()
@@ -1256,22 +1108,10 @@ impl OwnedReadOperation {
         self.read.read_exact(file, target)
     }
     pub fn into_owned_hold(self) -> OwnedDirectReadHold {
-        close_owned_read(self.read, self.clock)
+        self.read.into_owned_hold()
     }
     pub fn settle_direct(self) -> Result<OwnedSettledDirectRead, OwnedHeldDirectRead> {
-        let Self { read, clock } = self;
-        match read.settle_direct() {
-            Ok(settled) => Ok(OwnedSettledDirectRead {
-                read: close_owned_read(settled.read, clock),
-            }),
-            Err(held) => {
-                let HeldDirectRead { reason, read } = *held;
-                Err(OwnedHeldDirectRead {
-                    reason,
-                    read: Box::new(close_owned_read(read, clock)),
-                })
-            }
-        }
+        self.read.settle_direct()
     }
 }
 
@@ -1328,93 +1168,6 @@ impl OwnedSettledDirectRead {
             clock,
         }
     }
-}
-
-fn close_owned_read(
-    read: ReadOperation<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
-) -> OwnedDirectReadHold {
-    let ReadOperation {
-        operation,
-        root,
-        #[cfg(unix)]
-        tool,
-        #[cfg(windows)]
-        restic_path,
-        #[cfg(windows)]
-        executor,
-        #[cfg(any(unix, windows))]
-        env,
-        repository,
-        execution,
-    } = read;
-    OwnedDirectReadHold {
-        operation: close_owned_prepared(operation, clock),
-        _root: root,
-        #[cfg(unix)]
-        _tool: tool,
-        #[cfg(windows)]
-        _restic_path: restic_path,
-        #[cfg(windows)]
-        _executor: executor,
-        #[cfg(any(unix, windows))]
-        _env: env,
-        _repository: repository,
-        _execution: execution.into_inner(),
-    }
-}
-
-fn close_owned_admission(
-    failure: ReadbackAdmissionError<'static>,
-    clock: Arc<dyn Clock + Send + Sync>,
-) -> OwnedReadbackAdmissionError {
-    let ReadbackAdmissionError { reason, owned } = failure;
-    let owned = match owned {
-        AdmissionOwner::Input(input) => {
-            let ReadAdmission {
-                operation,
-                destination,
-                password,
-                repository,
-                expected_restic_path,
-                predecessor,
-                #[cfg(any(
-                    target_os = "ios",
-                    all(
-                        any(
-                            all(target_os = "linux", target_arch = "x86_64"),
-                            all(target_os = "macos", target_arch = "aarch64")
-                        ),
-                        feature = "native-archive-host-tests"
-                    )
-                ))]
-                native,
-            } = *input;
-            ClosedAdmissionOwner::Input(Box::new(OwnedReadInput {
-                operation: close_owned_prepared(operation, clock),
-                _destination: destination,
-                _password: password,
-                _repository: repository,
-                _expected_restic_path: expected_restic_path,
-                _predecessor: predecessor,
-                #[cfg(any(
-                    target_os = "ios",
-                    all(
-                        any(
-                            all(target_os = "linux", target_arch = "x86_64"),
-                            all(target_os = "macos", target_arch = "aarch64")
-                        ),
-                        feature = "native-archive-host-tests"
-                    )
-                ))]
-                _native: native,
-            }))
-        }
-        AdmissionOwner::Admitted(read) => {
-            ClosedAdmissionOwner::Admitted(Box::new(close_owned_read(*read, clock)))
-        }
-    };
-    OwnedReadbackAdmissionError { reason, owned }
 }
 
 #[derive(Clone)]
@@ -1610,14 +1363,11 @@ fn direct_environment(
     Ok(env)
 }
 
-impl<'a> ReadOperation<'a> {
-    pub fn owned_clock(&self) -> Option<&Arc<dyn Clock + Send + Sync>> {
+impl ReadOperation {
+    pub fn owned_clock(&self) -> &Arc<dyn Clock + Send + Sync> {
         self.operation.owned_clock()
     }
-    pub fn into_owned_hold(self) -> Result<OwnedDirectReadHold, Box<Self>> {
-        if self.operation.owned_clock().is_none() {
-            return Err(Box::new(self));
-        }
+    pub fn into_owned_hold(self) -> OwnedDirectReadHold {
         let Self {
             operation,
             root,
@@ -1632,12 +1382,8 @@ impl<'a> ReadOperation<'a> {
             repository,
             execution,
         } = self;
-        let operation = operation
-            .into_owned_hold()
-            .ok()
-            .expect("checked owned clock");
-        Ok(OwnedDirectReadHold {
-            operation,
+        OwnedDirectReadHold {
+            operation: operation.into_owned_hold(),
             _root: root,
             #[cfg(unix)]
             _tool: tool,
@@ -1649,13 +1395,10 @@ impl<'a> ReadOperation<'a> {
             _env: env,
             _repository: repository,
             _execution: execution.into_inner(),
-        })
+        }
     }
     fn qualify_direct(&self) -> Result<(), ReadbackError> {
         self.revalidate_admission()?;
-        if self.operation.owned_clock().is_none() {
-            return Err(ReadbackError::Unsupported);
-        }
         #[cfg(any(
             all(
                 target_os = "linux",
@@ -1703,35 +1446,33 @@ impl<'a> ReadOperation<'a> {
         }
     }
 
-    pub fn settle_direct(self) -> Result<SettledDirectRead<'a>, Box<HeldDirectRead<'a>>> {
+    pub fn settle_direct(self) -> Result<OwnedSettledDirectRead, OwnedHeldDirectRead> {
         let qualify = self.qualify_direct();
+        let read = self.into_owned_hold();
         match qualify {
-            Ok(()) => Ok(SettledDirectRead { read: self }),
-            Err(reason) => Err(Box::new(HeldDirectRead { reason, read: self })),
+            Ok(()) => Ok(OwnedSettledDirectRead { read }),
+            Err(reason) => Err(OwnedHeldDirectRead {
+                reason,
+                read: Box::new(read),
+            }),
         }
     }
 }
 
-impl<'a> ReadOperation<'a> {
+impl ReadOperation {
     #[cfg(not(any(unix, windows)))]
-    pub fn admit(input: ReadAdmission<'a>) -> Result<Self, ReadbackAdmissionError<'a>> {
-        Err(ReadbackAdmissionError {
-            reason: ReadbackError::Unsupported,
-            owned: AdmissionOwner::Input(Box::new(input)),
-        })
+    pub fn admit(input: ReadAdmission) -> Result<Self, OwnedReadbackAdmissionError> {
+        Err(input.refuse(ReadbackError::Unsupported))
     }
     #[cfg(windows)]
     pub fn admit(
-        input: ReadAdmission<'a>,
+        input: ReadAdmission,
         executor: Option<Arc<dyn WindowsArchiveExecutor>>,
-    ) -> Result<Self, ReadbackAdmissionError<'a>> {
+    ) -> Result<Self, OwnedReadbackAdmissionError> {
         let executor = match executor {
             Some(executor) => executor,
             None => {
-                return Err(ReadbackAdmissionError {
-                    reason: ReadbackError::Unsupported,
-                    owned: AdmissionOwner::Input(Box::new(input)),
-                });
+                return Err(input.refuse(ReadbackError::Unsupported));
             }
         };
         let admission = (|| {
@@ -1765,10 +1506,7 @@ impl<'a> ReadOperation<'a> {
         let (env, restic_path) = match admission {
             Ok(admitted) => admitted,
             Err(reason) => {
-                return Err(ReadbackAdmissionError {
-                    reason,
-                    owned: AdmissionOwner::Input(Box::new(input)),
-                });
+                return Err(input.refuse(reason));
             }
         };
         let mut admitted = Self {
@@ -1800,15 +1538,15 @@ impl<'a> ReadOperation<'a> {
         })();
         match qualification {
             Ok(()) => Ok(admitted),
-            Err(reason) => Err(ReadbackAdmissionError {
+            Err(reason) => Err(OwnedReadbackAdmissionError {
                 reason,
-                owned: AdmissionOwner::Admitted(Box::new(admitted)),
+                owned: ClosedAdmissionOwner::Admitted(Box::new(admitted.into_owned_hold())),
             }),
         }
     }
 
     #[cfg(unix)]
-    pub fn admit(input: ReadAdmission<'a>) -> Result<Self, ReadbackAdmissionError<'a>> {
+    pub fn admit(input: ReadAdmission) -> Result<Self, OwnedReadbackAdmissionError> {
         let admission = (|| {
             input.operation.revalidate()?;
             let configuration = input.operation.configuration();
@@ -1863,10 +1601,7 @@ impl<'a> ReadOperation<'a> {
         let (env, tool) = match admission {
             Ok(admitted) => admitted,
             Err(reason) => {
-                return Err(ReadbackAdmissionError {
-                    reason,
-                    owned: AdmissionOwner::Input(Box::new(input)),
-                });
+                return Err(input.refuse(reason));
             }
         };
         let mut admitted = Self {
@@ -1897,9 +1632,9 @@ impl<'a> ReadOperation<'a> {
         })();
         match qualification {
             Ok(()) => Ok(admitted),
-            Err(reason) => Err(ReadbackAdmissionError {
+            Err(reason) => Err(OwnedReadbackAdmissionError {
                 reason,
-                owned: AdmissionOwner::Admitted(Box::new(admitted)),
+                owned: ClosedAdmissionOwner::Admitted(Box::new(admitted.into_owned_hold())),
             }),
         }
     }
@@ -2677,7 +2412,7 @@ impl<'a> ReadOperation<'a> {
 }
 
 #[cfg(unix)]
-fn admit_tool(input: &ReadAdmission<'_>) -> Result<AdmittedTool, ReadbackError> {
+fn admit_tool(input: &ReadAdmission) -> Result<AdmittedTool, ReadbackError> {
     #[cfg(all(
         any(
             all(target_os = "linux", target_arch = "x86_64"),

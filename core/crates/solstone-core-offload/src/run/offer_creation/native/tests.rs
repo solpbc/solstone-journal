@@ -90,7 +90,7 @@ fn prepare(root: &Arc<JournalRoot>) -> OwnedPreparedArchiveOperation {
 }
 
 fn capture(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     selections: &[OffloadOfferSelection],
 ) -> ObservedOffloadOffers {
     let (today, now) = time();

@@ -2192,12 +2192,12 @@ pub struct ArchiveSnapshot {
 }
 
 // Keep the existing broker protocol while bounding its request by this operation.
-struct ArchiveAdmissionHttp<'operation, 'clock> {
+struct ArchiveAdmissionHttp<'operation> {
     inner: &'operation dyn HttpTransport,
-    operation: &'operation PreparedArchiveOperation<'clock>,
+    operation: &'operation PreparedArchiveOperation,
 }
 
-impl HttpTransport for ArchiveAdmissionHttp<'_, '_> {
+impl HttpTransport for ArchiveAdmissionHttp<'_> {
     fn execute(
         &self,
         request: &crate::hosted_runtime::HttpRequest,
@@ -2372,7 +2372,7 @@ fn capture_byo_archive_pair(
 /// storage only through the append-only rclone transport, and the reader reads
 /// the same repository directly. Returns the credential expiry to cap by.
 fn capture_operated_archive_pair(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     binding: &HostedBinding,
     keys: BackupKeys,
     http: &dyn HttpTransport,
@@ -2417,7 +2417,7 @@ fn capture_operated_archive_pair(
 /// Both legs are the same hosted session. An rclone path is not required.
 #[cfg(target_os = "ios")]
 fn capture_linked_operated_pair(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     binding: &HostedBinding,
     keys: BackupKeys,
     http: &dyn HttpTransport,
@@ -2497,7 +2497,7 @@ struct CapturedArchiveRead {
 }
 
 fn capture_archive_read(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     expected_repository_id: Option<&str>,
     http: &dyn HttpTransport,
     restic_path: Option<&Path>,
@@ -2783,11 +2783,9 @@ impl DirectReadFinishOwner {
     fn validate_identity(
         &self,
         carrier: &Arc<solstone_core_journal_io::media::RootActivityCarrier>,
-        clock: Option<&Arc<dyn Clock + Send + Sync>>,
+        clock: &Arc<dyn Clock + Send + Sync>,
     ) -> Result<(), ReadbackError> {
-        if !Arc::ptr_eq(&self.carrier, carrier)
-            || !clock.is_some_and(|clock| Arc::ptr_eq(&self.clock, clock))
-        {
+        if !Arc::ptr_eq(&self.carrier, carrier) || !Arc::ptr_eq(&self.clock, clock) {
             return Err(ReadbackError::NativeFailure);
         }
         Ok(())
@@ -2795,7 +2793,7 @@ impl DirectReadFinishOwner {
 
     pub fn finish_owned(self, settled: OwnedSettledDirectRead) -> OwnedDirectReadFinish {
         let validation = self
-            .validate_identity(settled.carrier(), Some(settled.owned_clock()))
+            .validate_identity(settled.carrier(), settled.owned_clock())
             .and_then(|()| settled.revalidate());
         if let Err(reason) = validation {
             return OwnedDirectReadFinish {
@@ -3133,7 +3131,7 @@ pub struct OwnedAdmittedArchive {
     linked_authority: Option<crate::ios_callable::AdmittedIosBackupAuthority>,
 }
 impl OwnedAdmittedArchive {
-    pub fn prepared_operation(&self) -> &PreparedArchiveOperation<'static> {
+    pub fn prepared_operation(&self) -> &PreparedArchiveOperation {
         self.creator.prepared_operation()
     }
     pub fn carrier(&self) -> &Arc<solstone_core_journal_io::media::RootActivityCarrier> {

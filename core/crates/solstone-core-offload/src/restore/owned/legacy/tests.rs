@@ -51,7 +51,7 @@ fn write_event(path: &Path, event: &Event, append: bool) {
     file.sync_all().unwrap();
 }
 
-fn probes(review: &LegacyRestoreReview<OwnedReadOperation>) -> serde_json::Value {
+fn probes(review: &LegacyRestoreReview) -> serde_json::Value {
     serde_json::Value::Array(
         review
             .probes

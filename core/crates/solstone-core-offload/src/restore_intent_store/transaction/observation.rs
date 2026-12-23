@@ -7,7 +7,7 @@ use solstone_core_journal_io::activity_obligations::{
 };
 
 pub(super) fn observe_restore_obligations<'a>(
-    owner: &'a Owner<'_, '_>,
+    owner: &'a Owner<'_>,
 ) -> Result<CarrierObligations<'a>, Hold> {
     observe_bounded(
         || owner.native_check().and_then(|()| owner.admission.check()),

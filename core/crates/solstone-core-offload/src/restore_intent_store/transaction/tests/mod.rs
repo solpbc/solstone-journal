@@ -70,7 +70,7 @@ fn with_hook<T>(point: Point, hook: impl FnOnce() + 'static, operation: impl FnO
     result
 }
 
-fn marker_published(result: &TransactionOutcome<'_, '_>) -> bool {
+fn marker_published(result: &TransactionOutcome<'_>) -> bool {
     #[cfg(unix)]
     {
         result.marker.as_ref().is_some_and(Result::is_ok)
@@ -171,7 +171,7 @@ impl Fixture {
         )
     }
 
-    fn staged<'a>(&self, allowed: &'a Cell<bool>) -> StagedRestore<'a, 'static> {
+    fn staged<'a>(&self, allowed: &'a Cell<bool>) -> StagedRestore<'a> {
         let activity = ActivityLease::try_acquire(Arc::clone(&self.root)).unwrap();
         let carrier = Arc::new(
             RootActivityCarrier::prepare(Arc::clone(&activity))
@@ -184,7 +184,7 @@ impl Fixture {
         &self,
         allowed: &'a Cell<bool>,
         carrier: Arc<RootActivityCarrier>,
-    ) -> StagedRestore<'a, 'static> {
+    ) -> StagedRestore<'a> {
         let activity = Arc::clone(carrier.activity());
         let segment = iter_segments(self.root.canonical_path(), PathOrDay::Day("20261009"))
             .unwrap()
@@ -1066,7 +1066,7 @@ fn late_owner_delete_or_missing_segment_refuses_without_recreation_or_intent() {
     }
 }
 
-fn intent_path(f: &Fixture, result: &TransactionOutcome<'_, '_>) -> PathBuf {
+fn intent_path(f: &Fixture, result: &TransactionOutcome<'_>) -> PathBuf {
     f.temp
         .path()
         .join("health/offload/restore-intents")

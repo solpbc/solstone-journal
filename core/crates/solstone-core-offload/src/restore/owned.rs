@@ -29,9 +29,6 @@ use crate::restore_intent_store::transaction::{
 };
 use crate::restore_prepared::PreparedRestore;
 
-pub(crate) mod read;
-use read::RestoreRead;
-
 #[cfg(unix)]
 pub enum IntentPublication<'a> {
     Create(
@@ -199,18 +196,16 @@ impl FileRecord {
     }
 }
 
+/// Active execution remains worker-local; its consuming finish closes every normal return.
 #[must_use = "retain the original operation, every native effect and unresolved obligation"]
-pub struct RestoreExecution<R> {
+pub struct OwnedRestoreRunOutcome {
     report: RestoreResult,
-    _operation: R,
+    _operation: OwnedReadOperation,
     files: Vec<FileRecord>,
     legacy: Vec<LegacyRestoreBinding>,
 }
 
-/// Active execution remains worker-local; its consuming finish closes every normal return.
-pub type OwnedRestoreRunOutcome = RestoreExecution<OwnedReadOperation>;
-
-impl<R> RestoreExecution<R> {
+impl OwnedRestoreRunOutcome {
     pub fn report(&self) -> &RestoreResult {
         &self.report
     }
@@ -266,16 +261,16 @@ fn metadata_allowance() -> Option<u64> {
         )
 }
 
-fn run<'clock, R: RestoreRead<'clock>>(
-    operation: R,
+fn run(
+    operation: OwnedReadOperation,
     scope: &str,
     day: Option<&str>,
     time: u64,
-) -> RestoreExecution<R> {
+) -> OwnedRestoreRunOutcome {
     let (mut report, mut files) = match select(operation.as_read().journal_root(), scope, day) {
         Ok(selected) => selected,
         Err(report) => {
-            return RestoreExecution {
+            return OwnedRestoreRunOutcome {
                 report: *report,
                 _operation: operation,
                 files: Vec::new(),
@@ -284,7 +279,7 @@ fn run<'clock, R: RestoreRead<'clock>>(
         }
     };
     if files.is_empty() {
-        return RestoreExecution {
+        return OwnedRestoreRunOutcome {
             report,
             _operation: operation,
             files,
@@ -293,7 +288,7 @@ fn run<'clock, R: RestoreRead<'clock>>(
     }
     let Some(largest) = bound_maximum(&mut files) else {
         summarize(&mut report, &files);
-        return RestoreExecution {
+        return OwnedRestoreRunOutcome {
             report,
             _operation: operation,
             files,
@@ -316,7 +311,7 @@ fn run<'clock, R: RestoreRead<'clock>>(
             }
             summarize(&mut report, &files);
             report.reason_detail = Some(error);
-            RestoreExecution {
+            OwnedRestoreRunOutcome {
                 report,
                 _operation: operation,
                 files,
@@ -545,13 +540,13 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
 
 // The public entry computes this requirement through the original operation's
 // retained configuration. It is repeated on the actual stage before any WAN.
-fn execute<'clock, R: RestoreRead<'clock>>(
-    mut operation: R,
+fn execute(
+    mut operation: OwnedReadOperation,
     mut report: RestoreResult,
     mut files: Vec<FileRecord>,
     time: u64,
     required_capacity: u64,
-) -> RestoreExecution<R> {
+) -> OwnedRestoreRunOutcome {
     let root = Arc::clone(operation.as_read().journal_root());
     let mut discovered = BTreeMap::new();
     let mut stopped = false;
@@ -613,7 +608,7 @@ fn execute<'clock, R: RestoreRead<'clock>>(
         }
     }
     summarize(&mut report, &files);
-    RestoreExecution {
+    OwnedRestoreRunOutcome {
         report,
         _operation: operation,
         files,

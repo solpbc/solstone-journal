@@ -243,7 +243,7 @@ mod bound {
     type GroupKey = (String, String, String, SegmentLayout);
 
     pub(super) fn payload_capacity(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         observed: &ObservedOffloadOffers,
     ) -> Result<Arc<MediaDirectory>, OffloadCreationRefusal> {
         #[cfg(all(test, unix, feature = "full-tests"))]
@@ -426,7 +426,7 @@ mod bound {
     }
 
     pub(super) fn preflight(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         report: &mut OffloadPlanning,
         at: &ZonedDateTime,
     ) -> Result<(), OffloadCreationRefusal> {
