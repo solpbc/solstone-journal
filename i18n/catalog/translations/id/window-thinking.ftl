@@ -618,7 +618,7 @@ journal.window.speakers.copy.owner.identity.needed = tambahkan nama Anda di Peng
 
 journal.window.speakers.copy.owner.identity.needed.label = tambahkan nama saya
 
-journal.window.speakers.copy.owner.not.ready.needs.more = jurnal Anda mencari suara Anda setiap hari dan menanyakannya kepada Anda saat menemukannya. Anda juga dapat mengajarkannya sekarang.
+journal.window.speakers.copy.owner.not.ready.needs.more = jurnal Anda mencari suara Anda setiap hari dan menanyakannya kepada Anda saat menemukannya. Anda juga dapat mengajarkan jurnal mengenalinya sekarang.
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = sejauh ini ucapan Anda sebagian besar pendek atau tercampur dengan suara lain, sehingga mengajarkan jurnal mengenali suara Anda paling membantu.
 
@@ -948,7 +948,7 @@ journal.window.speakers.known.samples.error = tidak dapat memuat sampel suara.
 
 journal.window.speakers.known.samples.loading = memuat sampel suara…
 
-journal.window.speakers.known.search.empty = tidak ada suara yang dikenal yang cocok dengan "{ $query }"
+journal.window.speakers.known.search.empty = tidak ada suara dikenal yang cocok dengan "{ $query }"
 
 journal.window.speakers.known.show.all.count = { $count_quantity ->
        *[other] tampilkan semua suara ({ $count })
@@ -964,7 +964,7 @@ journal.window.speakers.option.label.assign = tetapkan…
 
 journal.window.speakers.option.label.correct = koreksi…
 
-journal.window.speakers.owner.cooldown.until.day = suara itu tidak akan ditawarkan lagi. jurnal Anda akan mencari suara Anda lagi setelah { $retry_day }, atau Anda dapat mengajarkannya sekarang.
+journal.window.speakers.owner.cooldown.until.day = suara itu tidak akan ditawarkan lagi. jurnal Anda akan mencari suara Anda lagi setelah { $retry_day }, atau Anda dapat mengajarkan jurnal mengenalinya sekarang.
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = entitas jurnal tidak dapat dibaca: { $detail }
 
@@ -1770,9 +1770,9 @@ journal.window.thinking.byo.clear.key.confirm.cancel = pertahankan kunci
 
 journal.window.thinking.byo.clear.key.confirm.title = hapus kunci { $provider } Anda?
 
-journal.window.thinking.chatgpt.account.signed.in = masuk ke ChatGPT sebagai { $account_email }
+journal.window.thinking.chatgpt.account.signed.in = sudah masuk ke ChatGPT sebagai { $account_email }
 
-journal.window.thinking.chatgpt.model.lightness = model yang lebih kecil dan lebih cepat bekerja baik untuk ringkasan jurnal harian dan memperpanjang penggunaan Anda. opsi penyetelan agar model berpikir lebih lama nonaktif secara default.
+journal.window.thinking.chatgpt.model.lightness = model yang lebih kecil dan lebih cepat bekerja dengan baik untuk ringkasan jurnal harian dan membuat jatah penggunaan Anda lebih awet. opsi penyetelan agar model berpikir lebih lama nonaktif secara default.
 
 journal.window.thinking.chatgpt.signout.confirm.action = keluar
 
@@ -1798,7 +1798,7 @@ journal.window.thinking.chatgpt.unlink.confirm.title = lepaskan kaitan akun Chat
 
 journal.window.thinking.column.heading.hour = jam
 
-journal.window.thinking.column.heading.older.days = hari sebelumnya
+journal.window.thinking.column.heading.older.days = hari-hari sebelumnya
 
 journal.window.thinking.column.heading.recent.days = hari terbaru
 
@@ -1808,11 +1808,11 @@ journal.window.thinking.confidential.attestation.checked = pemrosesan rahasia si
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
-journal.window.thinking.confidential.off.body.chatgpt.local.speech = pemikiran baru kembali ke akun ChatGPT Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = pemikiran baru kembali ke akun ChatGPT Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.chatgpt.no.speech = pemikiran baru kembali ke akun ChatGPT Anda. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.chatgpt.pause.speech = pemikiran baru kembali ke akun ChatGPT Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = pemikiran baru kembali ke akun ChatGPT Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.dynamic.chatgpt = pemikiran baru kembali ke akun ChatGPT Anda. { $speech_clause } semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
@@ -1824,29 +1824,29 @@ journal.window.thinking.confidential.off.body.dynamic.local = pemikiran baru kem
 
 journal.window.thinking.confidential.off.body.dynamic.pause = pemikiran baru dijeda sampai Anda memilih cara berpikir lain. { $speech_clause } semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.endpoint.local.speech = pemikiran baru kembali ke endpoint kustom Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.endpoint.local.speech = pemikiran baru kembali ke endpoint kustom Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.endpoint.no.speech = pemikiran baru kembali ke endpoint kustom Anda. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.endpoint.pause.speech = pemikiran baru kembali ke endpoint kustom Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = pemikiran baru kembali ke endpoint kustom Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.key.local.speech = pemikiran baru kembali ke kunci { $provider } Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.key.local.speech = pemikiran baru kembali ke kunci { $provider } Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.key.no.speech = pemikiran baru kembali ke kunci { $provider } Anda. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.key.pause.speech = pemikiran baru kembali ke kunci { $provider } Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.key.pause.speech = pemikiran baru kembali ke kunci { $provider } Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.local.local.speech = pemikiran baru kembali ke model lokal Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.local.local.speech = pemikiran baru kembali ke model lokal Anda, dan transkripsi audio kembali ke komputer jurnal Anda saat pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.local.no.speech = pemikiran baru kembali ke model lokal Anda. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.local.pause.speech = pemikiran baru kembali ke model lokal Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.local.pause.speech = pemikiran baru kembali ke model lokal Anda, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.pause.local.speech = pemikiran baru dijeda sampai Anda memilih cara berpikir lain, dan transkripsi audio kembali ke komputer jurnal Anda saat ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.pause.local.speech = pemikiran baru dijeda sampai Anda memilih cara berpikir lain, dan transkripsi audio kembali ke komputer jurnal Anda saat pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.body.pause.no.speech = pemikiran baru dijeda sampai Anda memilih cara berpikir lain. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.thinking.confidential.off.body.pause.pause.speech = pemikiran baru dijeda sampai Anda memilih model atau mengaktifkan kembali pemrosesan rahasia, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.thinking.confidential.off.body.pause.pause.speech = pemikiran baru dijeda sampai Anda memilih model atau mengaktifkan kembali pemrosesan rahasia, dan transkripsi audio dijeda sampai pemrosesan rahasia aktif kembali atau pengenalan ucapan lokal tersedia. semua yang sudah ada di jurnal Anda tetap seperti semula. menonaktifkan opsi ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.thinking.confidential.off.confirm.action.endpoint = nonaktifkan dan gunakan endpoint kustom
 
@@ -1880,7 +1880,7 @@ journal.window.thinking.confidential.off.speech.clause.ready = transkripsi audio
 
 journal.window.thinking.confidential.off.speech.clause.ready.predecessor = transkripsi audio kembali ke komputer jurnal Anda menggunakan file ucapan { $language } yang diinstal.
 
-journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = transkripsi audio kembali ke komputer jurnal Anda menggunakan file ucapan { $language } yang diinstal. pembaruan tidak dapat selesai; buka pengaturan transkripsi untuk mencoba lagi pembaruan.
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = transkripsi audio kembali ke komputer jurnal Anda menggunakan file ucapan { $language } yang diinstal. pembaruan tidak dapat selesai; buka pengaturan transkripsi untuk mencoba pembaruan lagi.
 
 journal.window.thinking.confidential.off.speech.clause.suppressed = rekaman yang disetel ke { $language } akan menunggu karena file ucapan itu dinonaktifkan untuk jurnal ini.
 
@@ -1934,7 +1934,7 @@ journal.window.thinking.copy.can.t.verify = tidak dapat memverifikasi
 
 journal.window.thinking.copy.cancel = batal
 
-journal.window.thinking.copy.changing = mengubah
+journal.window.thinking.copy.changing = sedang berubah
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT tidak lagi menerima akses masuk jurnal ini. mulai ulang dengan ChatGPT.
 
@@ -1988,7 +1988,7 @@ journal.window.thinking.copy.couldn.t.confirm.that.local.processing = tidak dapa
 
 journal.window.thinking.copy.couldn.t.find.a.supported.gpu = tidak dapat menemukan GPU yang didukung untuk pemikiran lokal.
 
-journal.window.thinking.copy.couldn.t.finish = tidak dapat menyelesaikan
+journal.window.thinking.copy.couldn.t.finish = tidak dapat selesai
 
 journal.window.thinking.copy.couldn.t.finish.the.download.for = tidak dapat menyelesaikan unduhan untuk pemikiran lokal. coba lagi.
 
@@ -1996,11 +1996,11 @@ journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = tidak dapat mem
 
 journal.window.thinking.copy.couldn.t.reach.the.endpoint = tidak dapat menjangkau endpoint
 
-journal.window.thinking.copy.couldn.t.reach.your.journal.just = tidak dapat menjangkau jurnal Anda baru saja. masih memeriksa…
+journal.window.thinking.copy.couldn.t.reach.your.journal.just = baru saja tidak dapat menjangkau jurnal Anda. masih memeriksa…
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = tidak dapat membaca memori GPU di komputer jurnal Anda. coba periksa lagi sebentar lagi.
 
-journal.window.thinking.copy.couldn.t.refresh.the.local.status = tidak dapat menyegarkan pemeriksaan status lokal. pengganti tidak akan dimulai sampai pemeriksaan kembali.
+journal.window.thinking.copy.couldn.t.refresh.the.local.status = tidak dapat menyegarkan pemeriksaan status lokal. pemeriksaan pengganti tidak akan dimulai sampai pemeriksaan itu selesai.
 
 journal.window.thinking.copy.couldn.t.save.that.choice.try = tidak dapat menyimpan pilihan itu. coba lagi sebentar lagi.
 
@@ -2030,7 +2030,7 @@ journal.window.thinking.copy.get.a.key = dapatkan kunci ↗
 
 journal.window.thinking.copy.gpt.key = kunci GPT
 
-journal.window.thinking.copy.holding = menahan
+journal.window.thinking.copy.holding = ditahan
 
 journal.window.thinking.copy.how.it.works = cara kerjanya
 
@@ -2140,13 +2140,13 @@ journal.window.thinking.copy.pick.your.provider = pilih penyedia Anda
 
 journal.window.thinking.copy.point.processing.at.your.own.endpoint = arahkan pemrosesan ke endpoint Anda sendiri
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = pemrosesan memeriksa endpoint berfungsi sebelum mengandalkannya. jika tidak dapat dijangkau, Anda akan melihatnya. pemrosesan tidak pernah beralih diam-diam ke pihak lain.
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = pemrosesan memeriksa apakah endpoint berfungsi sebelum mengandalkannya. jika tidak dapat dijangkau, Anda akan melihatnya. pemrosesan tidak pernah beralih diam-diam ke pihak lain.
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = pemrosesan berjalan di endpoint yang Anda atur. server Anda, aturan Anda
 
 journal.window.thinking.copy.processing.with = pemrosesan dengan
 
-journal.window.thinking.copy.recovering = memulihkan
+journal.window.thinking.copy.recovering = sedang pulih
 
 journal.window.thinking.copy.refresh = Segarkan
 
@@ -2156,7 +2156,7 @@ journal.window.thinking.copy.resolving = me-resolve
 
 journal.window.thinking.copy.retrying = mencoba lagi
 
-journal.window.thinking.copy.runs.right.on.your.journal.s = berjalan tepat di komputer jurnal Anda. tidak ada yang keluar darinya untuk diproses
+journal.window.thinking.copy.runs.right.on.your.journal.s = berjalan langsung di komputer jurnal Anda. tidak ada yang keluar darinya untuk diproses
 
 journal.window.thinking.copy.save.key = Simpan Kunci
 
@@ -2176,15 +2176,15 @@ journal.window.thinking.copy.sign.out = keluar
 
 journal.window.thinking.copy.signed.in = sudah masuk
 
-journal.window.thinking.copy.signed.in.to.chatgpt = masuk ke ChatGPT
+journal.window.thinking.copy.signed.in.to.chatgpt = sudah masuk ke ChatGPT
 
-journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = keluar dari ChatGPT. lanjutkan dengan ChatGPT untuk masuk lagi.
+journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = sudah keluar dari ChatGPT. lanjutkan dengan ChatGPT untuk masuk lagi.
 
-journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = keluar dari ChatGPT · masuk →
+journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = sudah keluar dari ChatGPT · masuk →
 
-journal.window.thinking.copy.signed.out.on.this.journal.to = keluar di jurnal ini. untuk menyelesaikan, putuskan koneksi solstone di pengaturan ChatGPT Anda.
+journal.window.thinking.copy.signed.out.on.this.journal.to = sudah keluar di jurnal ini. untuk menyelesaikan, putuskan koneksi solstone di pengaturan ChatGPT Anda.
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan modelnya sendiri pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = beberapa file yang diperlukan untuk pemikiran lokal hilang. perbarui jurnal dan coba penyiapan lagi.
 
@@ -2192,7 +2192,7 @@ journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = beb
 
 journal.window.thinking.copy.something.went.wrong = terjadi kesalahan
 
-journal.window.thinking.copy.speech.becomes.text.on.your.device = ucapan menjadi teks di perangkat Anda. audio Anda tidak keluar.
+journal.window.thinking.copy.speech.becomes.text.on.your.device = ucapan menjadi teks di perangkat Anda. audio Anda tidak meninggalkan perangkat.
 
 journal.window.thinking.copy.start.over.with.chatgpt = mulai ulang dengan ChatGPT
 
@@ -2236,19 +2236,19 @@ journal.window.thinking.copy.there.isn.t.enough.free.disk = ruang disk kosong ti
 
 journal.window.thinking.copy.these.are.the.models.your.chatgpt = ini adalah model yang ditawarkan akun ChatGPT Anda. Anda dapat mengubah pilihan kapan saja.
 
-journal.window.thinking.copy.they.all.work.the.same.in = semuanya bekerja sama di solstone. pilih yang kuncinya Anda miliki, atau masuk dengan ChatGPT.
+journal.window.thinking.copy.they.all.work.the.same.in = semuanya bekerja dengan cara yang sama di solstone. pilih yang kuncinya Anda miliki, atau masuk dengan ChatGPT.
 
 journal.window.thinking.copy.thinking = pemikiran
 
 journal.window.thinking.copy.thinking.budget = batas pemikiran
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it = pemikiran dapat meningkatkan hasil, dan dapat menghabiskan penggunaan ChatGPT Anda lebih cepat. pemrosesan disetel agar bekerja baik tanpanya.
+journal.window.thinking.copy.thinking.may.improve.results.and.it = pemikiran dapat meningkatkan hasil, dan dapat menghabiskan jatah penggunaan ChatGPT Anda lebih cepat. pemrosesan disetel agar bekerja dengan baik tanpanya.
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = pemikiran dapat meningkatkan hasil, dan lebih mahal di penyedia Anda. pemrosesan disetel agar bekerja baik tanpanya.
+journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = pemikiran dapat meningkatkan hasil, dan lebih mahal di penyedia Anda. pemrosesan disetel agar bekerja dengan baik tanpanya.
 
 journal.window.thinking.copy.thinking.room = ruang berpikir
 
-journal.window.thinking.copy.thinking.works.on.what.goes.into = pemikiran memproses apa yang masuk ke jurnal Anda, dan belum ada perangkat yang dipasangkan untuk menambahkannya.
+journal.window.thinking.copy.thinking.works.on.what.goes.into = pemikiran memproses apa yang masuk ke jurnal Anda, dan belum ada perangkat yang dipasangkan untuk menambah isinya.
 
 journal.window.thinking.copy.this.chatgpt.account.can.t.be = akun ChatGPT ini tidak dapat digunakan untuk pemrosesan. mulai ulang dengan ChatGPT untuk menggunakan akun lain, atau pilih penyedia lain.
 
@@ -2308,13 +2308,13 @@ journal.window.thinking.copy.what.leaves.your.device.the.text = yang keluar dari
 
 journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = yang keluar dari komputer jurnal Anda: teks dan gambar yang diperlukan model untuk diproses. audio Anda tetap di komputer jurnal Anda; ucapan menjadi teks di sana.
 
-journal.window.thinking.copy.when.you.finish.there.the.last = saat selesai di sana, halaman terakhir menyatakan tidak dapat dijangkau. itu memang sudah diharapkan. salin seluruh alamat halaman itu lalu tempel di sini.
+journal.window.thinking.copy.when.you.finish.there.the.last = saat selesai di sana, halaman terakhir menyatakan tidak dapat dijangkau. itu wajar. salin seluruh alamat halaman itu lalu tempel di sini.
 
 journal.window.thinking.copy.which.model.should.processing.use = model mana yang harus digunakan pemrosesan?
 
 journal.window.thinking.copy.which.model.should.your.key.use = model mana yang harus digunakan kunci Anda?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = selama opsi ini nonaktif, pemrosesan meminta model Anda untuk tidak berpikir, meskipun beberapa model tetap berpikir. aktifkan agar model Anda dapat berpikir, dengan ruang untuk menyelesaikannya. pemrosesan disetel agar bekerja baik tanpa berpikir.
+journal.window.thinking.copy.while.this.is.off.processing.asks = selama opsi ini nonaktif, pemrosesan meminta model Anda untuk tidak berpikir, meskipun beberapa model tetap berpikir. aktifkan agar model Anda dapat berpikir, dengan ruang untuk menyelesaikannya. pemrosesan disetel agar bekerja dengan baik tanpa berpikir.
 
 journal.window.thinking.copy.you.can.try.setup.again.when = Anda dapat mencoba penyiapan lagi saat Anda siap.
 
@@ -2328,7 +2328,7 @@ journal.window.thinking.copy.your.endpoint = endpoint Anda
 
 journal.window.thinking.copy.your.journal.can.t.read.its = jurnal Anda tidak dapat membaca akses masuk ChatGPT miliknya. mulai ulang dengan ChatGPT.
 
-journal.window.thinking.copy.your.journal.is.here.choose.how = jurnal Anda sudah ada di sini. pilih cara pemrosesan berjalan di bawah.
+journal.window.thinking.copy.your.journal.is.here.choose.how = jurnal Anda sudah ada di sini. pilih di bawah ini cara menjalankan pemrosesan.
 
 journal.window.thinking.copy.your.journal.must.verify.the.service = jurnal Anda harus memverifikasi layanan sebelum apa pun dikirim. jika tidak dapat memverifikasi, jurnal tidak mengirimnya.
 
@@ -2412,7 +2412,7 @@ journal.window.thinking.field.label.model = model
 
 journal.window.thinking.field.label.provider = penyedia
 
-journal.window.thinking.field.label.served.model = model yang dilayani
+journal.window.thinking.field.label.served.model = model yang disajikan
 
 journal.window.thinking.glance.byo.model = memakai { $model_name }. kunci yang Anda tambahkan, tetap di jurnal Anda, tidak pernah dibagikan
 
@@ -2435,7 +2435,7 @@ journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
 
 journal.window.thinking.keys.failed.legacy = kunci ini tidak berfungsi: { $failure_reason }. tempel kunci lain, atau perbaiki di { $provider_name } lalu periksa lagi.
 
-journal.window.thinking.keys.google.free.use = dengan kunci Google gratis (tanpa penagihan API aktif), Google mungkin menggunakan apa yang dikirim jurnal Anda untuk meningkatkan produknya dan melatih AI-nya, dan manusia mungkin membacanya. ketentuan Google menyatakan agar tidak menggunakan kunci gratis untuk informasi pribadi, rahasia, atau sensitif, dan jurnal Anda dapat berisi ketiganya. kami menyarankan mengaktifkan penagihan API: Google menyatakan setelah itu tidak menggunakan apa yang dikirim jurnal Anda untuk meningkatkan produknya. di EEA, Swiss, dan Inggris, Google menerapkan hal itu pada kunci gratis juga.
+journal.window.thinking.keys.google.free.use = dengan kunci Google gratis (tanpa penagihan API aktif), Google mungkin menggunakan apa yang dikirim jurnal Anda untuk meningkatkan produknya dan melatih AI-nya, dan manusia mungkin membacanya. ketentuan Google melarang penggunaan kunci gratis untuk informasi pribadi, rahasia, atau sensitif, dan jurnal Anda dapat berisi ketiganya. kami menyarankan mengaktifkan penagihan API: Google menyatakan setelah itu tidak menggunakan apa yang dikirim jurnal Anda untuk meningkatkan produknya. di EEA, Swiss, dan Inggris, Google menerapkan hal itu pada kunci gratis juga.
 
 journal.window.thinking.keys.in.use.manage = memakai kunci { $provider_name } · kelola →
 
@@ -2456,7 +2456,7 @@ journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
 
 journal.window.thinking.keys.model.provider.instructions = ketik ID model persis seperti yang dicantumkan { $provider_name }. jurnal Anda memeriksanya ke { $provider_name } sebelum menyimpan, dan Anda dapat mengubahnya kapan saja.
 
-journal.window.thinking.keys.model.restored = mengingat { $model_name }. pemrosesan rahasia tetap aktif.
+journal.window.thinking.keys.model.restored = { $model_name } sudah diingat. pemrosesan rahasia tetap aktif.
 
 journal.window.thinking.keys.model.unresponsive.legacy = kunci Anda berfungsi, tetapi { $model_name } tidak menjawab: { $failure_reason }.
 
@@ -2536,7 +2536,7 @@ journal.window.thinking.lane.languages.confidential = pemrosesan rahasia menggun
 
 journal.window.thinking.lane.languages.local = model lokal menulis paling baik dalam bahasa Inggris, Spanyol, Prancis, Italia, dan Tionghoa. dalam bahasa lain model ini lebih sering membuat kesalahan, dan dalam bahasa Thai serta Myanmar model ini sering keliru. model Anda sendiri memiliki kekuatannya sendiri.
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan modelnya sendiri pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
 
 journal.window.thinking.lane.retry.or.use.active = coba lagi, atau gunakan { $active_lane }.
 
@@ -2558,9 +2558,9 @@ journal.window.thinking.lane.switch.byo = pemrosesan akan menggunakan model Anda
 
 journal.window.thinking.lane.switch.keep.current = tetap gunakan { $current_setup }
 
-journal.window.thinking.lane.switch.local = pemrosesan akan berjalan tepat di komputer jurnal Anda. penyiapan { $current_setup } Anda tetap tersimpan. beralih kembali kapan saja.
+journal.window.thinking.lane.switch.local = pemrosesan akan berjalan langsung di komputer jurnal Anda. penyiapan { $current_setup } Anda tetap tersimpan. beralih kembali kapan saja.
 
-journal.window.thinking.lane.switch.local.from.endpoint = pemrosesan akan berjalan tepat di komputer jurnal Anda. endpoint Anda tetap tersimpan. beralih kembali kapan saja.
+journal.window.thinking.lane.switch.local.from.endpoint = pemrosesan akan berjalan langsung di komputer jurnal Anda. endpoint Anda tetap tersimpan. beralih kembali kapan saja.
 
 journal.window.thinking.lane.unsupported.keep.active = komputer jurnal Anda tidak memiliki GPU yang didukung, jadi model lokal akan terlalu lambat untuk dipakai. Anda masih dapat menggunakan { $active_lane }.
 
@@ -2572,9 +2572,9 @@ journal.window.thinking.local.hardware.gpu.required = komputer jurnal Anda belum
 
 journal.window.thinking.local.install.button.sized = instal model lokal ({ $size })
 
-journal.window.thinking.local.install.note.sized = mengunduh sekitar { $size } ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran sendiri, dan tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.sized = mengunduh sekitar { $size } ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
 
-journal.window.thinking.local.install.note.unsized = mengunduh model lokal ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran sendiri, dan tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.unsized = mengunduh model lokal ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } atau gunakan { $own_model_button }
 
@@ -2586,9 +2586,9 @@ journal.window.thinking.local.standby.battery.verdict = dijeda saat menggunakan 
 
 journal.window.thinking.local.standby.deferred.pill = di luar jam aktif
 
-journal.window.thinking.local.standby.deferred.reason = model lokal dilepaskan dari memori agar memori tetap bebas. model akan dimuat otomatis saat di luar jam aktif dimulai.
+journal.window.thinking.local.standby.deferred.reason = model lokal dilepaskan dari memori agar memori tetap bebas. model akan dimuat otomatis saat waktu di luar jam aktif dimulai.
 
-journal.window.thinking.local.standby.deferred.verdict = menunggu di luar jam aktif
+journal.window.thinking.local.standby.deferred.verdict = menunggu waktu di luar jam aktif
 
 journal.window.thinking.local.standby.idle.pill = siaga
 
@@ -2614,7 +2614,7 @@ journal.window.thinking.notice.local.thinking.will.stay.in.your = pemikiran loka
 
 journal.window.thinking.notice.try.checking.again.in.a.moment = coba periksa lagi sebentar lagi.
 
-journal.window.thinking.notice.you.re.pointed.at.your.own = Anda diarahkan ke endpoint Anda sendiri. hapus untuk menjalankan model yang disertakan
+journal.window.thinking.notice.you.re.pointed.at.your.own = pemikiran diarahkan ke endpoint Anda sendiri. hapus endpoint itu untuk menjalankan model yang disertakan
 
 journal.window.thinking.option.label.all = semua
 
@@ -2631,11 +2631,11 @@ journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantit
     }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
-       *[other] { $period }: { $day_count } pemikiran dalam jam biasa, { $thoughts_quantity ->
+       *[other] { $period }: { $day_count } pemikiran dalam satu jam pada umumnya, { $thoughts_quantity ->
            *[other] { $thoughts_count } pemikiran
         } selama { $hours_quantity ->
            *[other] { $hours_count } jam
-        } pemikiran, { $older_share } tentang hari sebelumnya
+        } berpikir, { $older_share } tentang hari-hari sebelumnya
     }
 
 journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
@@ -2643,13 +2643,13 @@ journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
     }
 
 journal.window.thinking.pace.glance.typical.thoughts = { $thoughts_quantity ->
-       *[other] { $thoughts_count } pemikiran dalam jam biasa pemikiran selama 24 jam terakhir →
+       *[other] { $thoughts_count } pemikiran dalam satu jam berpikir pada umumnya selama 24 jam terakhir →
     }
 
 journal.window.thinking.pace.hour.summary = { $thoughts_quantity ->
        *[other] { $period }: { $thoughts_count } pemikiran, { $older_quantity ->
            *[other] { $older_count }
-        } tentang hari sebelumnya
+        } tentang hari-hari sebelumnya
     }
 
 journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
@@ -2659,7 +2659,7 @@ journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
 journal.window.thinking.pace.period.none.finished = { $period }: tidak ada yang selesai
 
 journal.window.thinking.pace.thinking.hours = { $hours_quantity ->
-       *[other] dalam jam biasa pemikiran. jurnal Anda menyelesaikan pemikiran dalam { $finished_quantity ->
+       *[other] dalam satu jam berpikir pada umumnya. jurnal Anda menyelesaikan pemikiran dalam { $finished_quantity ->
            *[other] { $finished_count }
         } dari { $hours_count } jam terakhir.
     }
@@ -2718,10 +2718,10 @@ journal.window.thinking.run.read.entries = { $quantity ->
        *[other] proses ini membaca { $count } entri dari { $day }.
     }
 
-journal.window.thinking.run.read.incomplete = proses ini tidak dapat membaca semua dari hari itu.
+journal.window.thinking.run.read.incomplete = proses ini tidak dapat membaca semuanya dari hari itu.
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
-       *[other] semua { $runs_count } proses pada tanggal ini selesai.
+       *[other] semua proses pada tanggal ini selesai ({ $runs_count }).
     }
 
 journal.window.thinking.runs.answer.truncated = model mencapai batas sebelum menyelesaikan jawaban.
@@ -2747,7 +2747,7 @@ journal.window.thinking.runs.day.none.in.facet = { $runs_quantity ->
     }
 
 journal.window.thinking.runs.facet.all.completed = { $runs_quantity ->
-       *[other] semua { $runs_count } proses di { $facet_name } pada tanggal ini selesai.
+       *[other] semua proses di { $facet_name } pada tanggal ini selesai ({ $runs_count }).
     }
 
 journal.window.thinking.runs.failed.total = { $failed_quantity ->
@@ -2812,7 +2812,7 @@ journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
         } gagal
     }
 
-journal.window.thinking.runs.none.for.facet = tidak ada proses pada tanggal ini yang membawa { $facet_name }.
+journal.window.thinking.runs.none.for.facet = tidak ada proses pada tanggal ini yang mencakup { $facet_name }.
 
 journal.window.thinking.runs.show.more = { $next_quantity ->
        *[other] tampilkan { $next_count } proses lagi · { $remaining_quantity ->
@@ -2834,7 +2834,7 @@ journal.window.thinking.runs.total = { $runs_quantity ->
        *[other] { $runs_count } proses
     }
 
-journal.window.thinking.runs.updated.days.reason = sesuatu ditambahkan atau diubah pada hari-hari ini setelah pemikiran harian terakhirnya, atau belum selesai.
+journal.window.thinking.runs.updated.days.reason = sesuatu ditambahkan atau diubah pada hari-hari ini setelah pemikiran harian terakhirnya, atau pemikirannya belum selesai.
 
 journal.window.thinking.runs.updated.days.summary = { $quantity ->
        *[other] pemikiran belum mengejar ketertinggalan untuk { $count } hari
@@ -2844,11 +2844,11 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
        *[other] { $year } · { $count } hari
     }
 
-journal.window.thinking.schedule.awake.mac.desktop = jurnal Anda hanya memproses selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Energi, dan aktifkan "Cegah tidur otomatis saat layar mati". jurnal Anda menahan pekerjaan model selama bangun singkat di latar belakang.
+journal.window.thinking.schedule.awake.mac.desktop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Energi, dan aktifkan "Cegah tidur otomatis saat layar mati". jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
 
-journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya memproses selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Opsi, dan aktifkan "Cegah tidur otomatis jika adaptor daya terhubung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model selama bangun singkat di latar belakang.
+journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Opsi, dan aktifkan "Cegah tidur otomatis jika adaptor daya tersambung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
 
-journal.window.thinking.schedule.awake.other = jurnal Anda hanya memproses selama rentang waktu ini selama komputer jurnal Anda tetap aktif.
+journal.window.thinking.schedule.awake.other = jurnal Anda hanya melakukan pemrosesan dalam rentang waktu ini selama komputer jurnal Anda tetap aktif.
 
 journal.window.thinking.schedule.battery.label = jeda pemrosesan saat menggunakan baterai
 
@@ -2860,7 +2860,7 @@ journal.window.thinking.schedule.display.sub = menunggu dua menit setelah layar 
 
 journal.window.thinking.schedule.display.windows = deteksi tidur layar belum tersedia di Windows.
 
-journal.window.thinking.schedule.heading = kapan jurnal Anda memproses
+journal.window.thinking.schedule.heading = kapan jurnal Anda melakukan pemrosesan
 
 journal.window.thinking.schedule.intro = jaga komputer jurnal Anda tetap tenang di siang hari dengan memindahkan pemrosesan ke luar jam aktif atau melepaskan model lokal dari memori saat sudah terkini.
 
@@ -2882,7 +2882,7 @@ journal.window.thinking.schedule.saved = jadwal disimpan.
 
 journal.window.thinking.schedule.unload.label = lepaskan model lokal dari memori saat tidak berpikir
 
-journal.window.thinking.schedule.unload.note = membebaskan memori model lokal setelah 10 menit tanpa aktivitas atau di luar jam aktif, dan memuat ulang secara otomatis saat diperlukan.
+journal.window.thinking.schedule.unload.note = membebaskan memori model lokal setelah 10 menit tanpa aktivitas atau selama jam aktif, dan memuat ulang secara otomatis saat diperlukan.
 
 journal.window.thinking.schedule.window.from = dari
 
@@ -2900,7 +2900,7 @@ journal.window.thinking.section.heading.gpt = GPT
 
 journal.window.thinking.section.heading.local = lokal
 
-journal.window.thinking.section.heading.run.instructions = petunjuk proses
+journal.window.thinking.section.heading.run.instructions = instruksi proses
 
 journal.window.thinking.section.heading.runs = proses
 
@@ -2944,7 +2944,7 @@ journal.window.thinking.status.active = aktif
 
 journal.window.thinking.status.off = nonaktif
 
-journal.window.thinking.status.text.about.older.days = tentang hari sebelumnya
+journal.window.thinking.status.text.about.older.days = tentang hari-hari sebelumnya
 
 journal.window.thinking.status.text.add.a.key.or.endpoint = atau gunakan kunci / endpoint →
 
@@ -2966,9 +2966,9 @@ journal.window.thinking.status.text.not.in.use.while.confidential.processing = t
 
 journal.window.thinking.status.text.not.in.use.while.your.own = tidak digunakan selama endpoint Anda sendiri diatur.
 
-journal.window.thinking.status.text.of.the.thinking.was.about.older = dari pemikiran tentang hari sebelumnya
+journal.window.thinking.status.text.of.the.thinking.was.about.older = dari pemikiran tentang hari-hari sebelumnya
 
-journal.window.thinking.status.text.older.days = hari sebelumnya
+journal.window.thinking.status.text.older.days = hari-hari sebelumnya
 
 journal.window.thinking.status.text.one.at.a.time.the.one = satu per satu. yang bertitik aktif saat ini.
 
@@ -2982,7 +2982,7 @@ journal.window.thinking.status.text.recent.days = hari terbaru
 
 journal.window.thinking.status.text.right.now = sekarang
 
-journal.window.thinking.status.text.run.a.thinking.model.right.in = jalankan model pemikiran tepat di jurnal Anda.
+journal.window.thinking.status.text.run.a.thinking.model.right.in = jalankan model pemikiran langsung di jurnal Anda.
 
 journal.window.thinking.status.text.set.up = siapkan →
 
@@ -2996,7 +2996,7 @@ journal.window.thinking.status.text.turn.off.confidential.processing.first.then 
 
 journal.window.thinking.status.text.turn.on.local = aktifkan lokal →
 
-journal.window.thinking.status.text.typical.hour = jam biasa
+journal.window.thinking.status.text.typical.hour = jam pada umumnya
 
 journal.window.thinking.status.text.use.a.google.ai.studio.key = gunakan kunci Google AI Studio.
 
@@ -3004,7 +3004,7 @@ journal.window.thinking.status.text.using.endpoint.manage = memakai endpoint · 
 
 journal.window.thinking.status.text.you.can.switch.back.anytime = Anda dapat beralih kembali kapan saja.
 
-journal.window.thinking.status.text.you.re.pointed.at.your.own = Anda diarahkan ke endpoint Anda sendiri. hapus untuk menjalankan model yang disertakan
+journal.window.thinking.status.text.you.re.pointed.at.your.own = pemikiran diarahkan ke endpoint Anda sendiri. hapus endpoint itu untuk menjalankan model yang disertakan
 
 journal.window.thinking.status.text.your.journal.hasn.t.finished.any = jurnal Anda belum menyelesaikan pemikiran apa pun dalam 30 hari terakhir. setelah selesai, lajunya tampil di sini.
 
@@ -3024,7 +3024,7 @@ journal.window.thinking.sub.setting.up.a.local.model = menyiapkan model lokal…
 
 journal.window.thinking.sub.starting.the.local.model = memulai model lokal…
 
-journal.window.thinking.sub.you.re.pointed.at.your.own = Anda diarahkan ke endpoint Anda sendiri
+journal.window.thinking.sub.you.re.pointed.at.your.own = pemikiran diarahkan ke endpoint Anda sendiri
 
 journal.window.thinking.sub.your.journal.s.computer.can.run = komputer jurnal Anda dapat menjalankan model lokal
 
@@ -3082,7 +3082,7 @@ journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = belum ada yan
 
 journal.window.thinking.thinking.brain.reason.ok = ok
 
-journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt = keluar dari ChatGPT
+journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt = sudah keluar dari ChatGPT
 
 journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read = jawaban tidak dapat dibaca
 
@@ -3142,7 +3142,7 @@ journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required
 
 journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.active = endpoint lokal milik Anda sendiri aktif
 
-journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = pilih model yang akan digunakan dengan kunci Anda terlebih dahulu.
+journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = pilih terlebih dahulu model yang akan digunakan dengan kunci Anda.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = pemrosesan rahasia tidak dapat dinonaktifkan. coba lagi, dan jika terus terjadi, periksa status jurnal.
 
@@ -3236,7 +3236,7 @@ journal.window.thinking.visible.text.loading.your.processing.setup = memuat peny
 
 journal.window.thinking.visible.text.minimum.requirements = persyaratan minimum ↗
 
-journal.window.thinking.visible.text.no.failed.runs.match.this.view = tidak ada proses yang gagal yang cocok dengan tampilan ini
+journal.window.thinking.visible.text.no.failed.runs.match.this.view = tidak ada proses gagal yang cocok dengan tampilan ini
 
 journal.window.thinking.visible.text.no.request.text.was.saved.for = tidak ada teks permintaan yang disimpan untuk proses ini.
 
@@ -3250,7 +3250,7 @@ journal.window.thinking.visible.text.no.runs.on.this.day.match = tidak ada prose
 
 journal.window.thinking.visible.text.off = nonaktif
 
-journal.window.thinking.visible.text.older.days = hari sebelumnya
+journal.window.thinking.visible.text.older.days = hari-hari sebelumnya
 
 journal.window.thinking.visible.text.one.at.a.time.the.one = satu per satu. yang bertitik aktif saat ini.
 
@@ -3260,7 +3260,7 @@ journal.window.thinking.visible.text.reading.your.journal.s.thinking = membaca p
 
 journal.window.thinking.visible.text.recent.days = hari terbaru
 
-journal.window.thinking.visible.text.run.a.thinking.model.right.in = jalankan model pemikiran tepat di jurnal Anda.
+journal.window.thinking.visible.text.run.a.thinking.model.right.in = jalankan model pemikiran langsung di jurnal Anda.
 
 journal.window.thinking.visible.text.run.log = log proses
 
@@ -3280,7 +3280,7 @@ journal.window.thinking.visible.text.this.run.doesn.t.have.a = proses ini tidak 
 
 journal.window.thinking.visible.text.this.run.is.still.in.progress = proses ini masih berlangsung.
 
-journal.window.thinking.visible.text.this.uses.the.current.template.and = ini menggunakan templat dan pengaturan saat ini, bukan petunjuk lengkap yang digunakan oleh proses ini. placeholder mungkin belum terisi.
+journal.window.thinking.visible.text.this.uses.the.current.template.and = ini menggunakan templat dan pengaturan saat ini, bukan instruksi lengkap yang digunakan oleh proses ini. placeholder mungkin belum terisi.
 
 journal.window.thinking.visible.text.thoughts.per.hour = pemikiran per jam
 
@@ -3288,7 +3288,7 @@ journal.window.thinking.visible.text.thoughts.per.hour.couldn.t.be = pemikiran p
 
 journal.window.thinking.visible.text.try.again = coba lagi
 
-journal.window.thinking.visible.text.typical.hour = jam biasa
+journal.window.thinking.visible.text.typical.hour = jam pada umumnya
 
 journal.window.thinking.visible.text.use.a.google.ai.studio.key = gunakan kunci Google AI Studio.
 
@@ -3296,7 +3296,7 @@ journal.window.thinking.visible.text.use.an.anthropic.api.key = gunakan kunci AP
 
 journal.window.thinking.visible.text.use.an.openai.api.key = gunakan kunci API OpenAI.
 
-journal.window.thinking.visible.text.you.re.pointed.at.your.own = Anda diarahkan ke endpoint Anda sendiri. hapus untuk menjalankan model yang disertakan
+journal.window.thinking.visible.text.you.re.pointed.at.your.own = pemikiran diarahkan ke endpoint Anda sendiri. hapus endpoint itu untuk menjalankan model yang disertakan
 
 journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = memeriksa apakah komputer jurnal Anda dapat menjalankan model lokal.
 
@@ -3316,7 +3316,7 @@ journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = t
 
 journal.window.thinking.window.explanation.couldn.t.tell.whether.your.journal = tidak dapat memastikan apakah komputer jurnal Anda dapat menjalankan model lokal.
 
-journal.window.thinking.window.explanation.each.day.of.the.last.by = setiap hari dari 30 hari terakhir, menurut jam biasa hari itu
+journal.window.thinking.window.explanation.each.day.of.the.last.by = setiap hari dari 30 hari terakhir, menurut jam pada umumnya di hari itu
 
 journal.window.thinking.window.explanation.each.hour.of.the.last = setiap jam dari 24 jam terakhir
 
@@ -3346,7 +3346,7 @@ journal.window.thinking.window.explanation.local.setup.is.already.running.check 
 
 journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = pemikiran lokal tidak dapat diaktifkan. coba lagi sebentar lagi.
 
-journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = pemikiran lokal sedang disiapkan. jurnal Anda menyimpan semuanya sampai selesai.
+journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = pemikiran lokal sedang disiapkan. jurnal Anda menyimpan semuanya sampai pemikiran lokal siap.
 
 journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = pemikiran lokal tidak tersedia di tempat jurnal Anda berada
 
