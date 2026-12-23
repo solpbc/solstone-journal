@@ -3138,7 +3138,7 @@ journal.window.settings.settings.copy.title.reload.to.apply = recarregar para ap
 
 journal.window.settings.settings.description.face.data.erased = dados de rosto apagados.
 
-journal.window.settings.settings.description.just.now = agora mesmo
+journal.window.settings.settings.description.just.now = agora há pouco
 
 journal.window.settings.settings.description.there.was.no.face.data.to = não havia dados de rosto para apagar.
 
