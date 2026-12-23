@@ -34,6 +34,17 @@
   };
   const DISMISS_NOT_PERSON = 'not_a_person';
   const DISMISS_QUIET = 'quiet';
+  const OPERATIONS_URL = '/app/speakers/api/discovery/identify/operations';
+  // What the journal answers before it changes anything. A name or an undo it
+  // calls recoverable or in need of repair is partly made, so neither is here,
+  // nor is a busy lock, which it tells only by the words of an error. A voice or
+  // an undo it doesn't find isn't either: the browser can send one press twice
+  // by itself, and the second finds it gone.
+  const REQUEST_REFUSALS = ['missing_required_field', 'invalid_json_request', 'missing_request_body', 'invalid_request_value'];
+  const NAME_REFUSALS = [...REQUEST_REFUSALS, 'speaker_identify_conflict'];
+  const UNDO_REFUSALS = [...REQUEST_REFUSALS, 'speaker_identify_one_way'];
+  // Naming writes a voice's every line, which can take minutes.
+  const NAME_LIMIT_MS = 300000;
   const FOCUSABLE_SELECTOR = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
   const UNDO_CATEGORIES = ['labels', 'corrections', 'voiceprints', 'tracker', 'sentinel', 'entity'];
 
@@ -133,12 +144,12 @@
     };
   }
 
-  function jsonRequest(apiJson, url, payload) {
-    return apiJson(url, {
+  function jsonPost(payload) {
+    return {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    });
+    };
   }
 
   function defaultRequestId() {
@@ -164,6 +175,15 @@
       if (typeof this.apiJson !== 'function') {
         throw new Error('apiJson is required');
       }
+      // The page's side of a change: `read` sends it and reads what is saved,
+      // `settle` says what became of it, `notSavedText` puts an ending that
+      // isn't saved in words, and `notify` tells one the sheet can't show.
+      // `began` hears of each read of what the sheet shows.
+      this.read = this.options.read;
+      this.settle = this.options.settle;
+      this.began = this.options.began;
+      this.notSavedText = this.options.notSavedText;
+      this.notify = this.options.notify;
       this.logError = typeof this.options.logError === 'function'
         ? this.options.logError
         : function noop() {};
@@ -178,6 +198,11 @@
         : function noop() {};
       this.onDismissed = typeof this.options.onDismissed === 'function'
         ? this.options.onDismissed
+        : function noop() {};
+      // A change of a voice that isn't known to be made: the list of voices can
+      // have changed all the same.
+      this.onDoubt = typeof this.options.onDoubt === 'function'
+        ? this.options.onDoubt
         : function noop() {};
       this.onFullyRestoredUndo = typeof this.options.onFullyRestoredUndo === 'function'
         ? this.options.onFullyRestoredUndo
@@ -194,10 +219,12 @@
         ? this.options.requestIdFactory
         : defaultRequestId;
       this.opened = false;
+      this.visit = 0;
       this.cluster = null;
       this.clusterId = null;
       this.trigger = null;
       this.presence = null;
+      this.presenceSeq = 0;
       this.notice = '';
       this.searchSeq = 0;
       this.searchTimer = null;
@@ -253,6 +280,7 @@
       this.requestSignature = '';
       this.requestId = '';
       this.opened = true;
+      this.visit += 1;
       if (this.trigger) {
         this.trigger.setAttribute('aria-haspopup', 'dialog');
         this.trigger.setAttribute('aria-expanded', 'true');
@@ -266,6 +294,7 @@
       const restoreFocus = !options || options.restoreFocus !== false;
       const wasOpen = this.opened;
       this.opened = false;
+      this.visit += 1;
       this.presence = null;
       this.cluster = null;
       this.clusterId = null;
@@ -288,6 +317,13 @@
       if (wasOpen) this.onClosed();
     }
 
+    // Whether the sheet is still open for the voice it shows now: an answer can
+    // come after the owner has closed it, or opened it for another voice.
+    here() {
+      const { visit } = this;
+      return () => this.opened && visit === this.visit;
+    }
+
     renderLoading() {
       clear(this.dialog);
       const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
@@ -296,27 +332,56 @@
       this.dialog.focus();
     }
 
-    async loadPresence() {
+    // The page is back: what the sheet shows is read again, under what is typed
+    // in it. A voice named or dismissed here stays as it was told.
+    again() {
+      if (!this.opened) return undefined;
+      const main = this.dialog.classList.contains('spk-who-main-state');
+      if (main && this.mainState.searchError) this.runSearch(this.mainState.query);
+      return main || !this.presence ? this.loadPresence({ again: true }) : undefined;
+    }
+
+    async loadPresence(options) {
       if (!this.clusterId) {
         this.renderLoadError(() => this.loadPresence());
         return null;
       }
+      this.began('sheet');
+      const visiting = this.here();
+      this.presenceSeq += 1;
+      const seq = this.presenceSeq;
+      const here = () => visiting() && seq === this.presenceSeq;
+      const drawn = options?.again ? this.presence : null;
       try {
         const payload = await this.apiJson(`/app/speakers/api/discovery/cluster/${encodeURIComponent(this.clusterId)}/presence`);
-        if (!this.opened) return null;
+        if (!here()) return null;
         if (payload?.evidence_complete === false) {
+          if (drawn) return null;
           this.presence = null;
           this.renderLoadError(() => this.loadPresence());
           return null;
         }
         this.presence = payload || {};
-        this.renderMain();
+        if (!drawn) this.renderMain();
+        else if (JSON.stringify(drawn) !== JSON.stringify(this.presence)) this.redrawMain();
         return this.presence;
       } catch (error) {
         this.logError(error, { context: 'speakers-who-is-this:presence' });
-        if (this.opened) this.renderLoadError(() => this.loadPresence());
+        if (here() && !drawn) this.renderLoadError(() => this.loadPresence());
         return null;
       }
+    }
+
+    // Newer facts, where nothing is typed, said or playing that they would take
+    // away. The focus stays on the control it was on.
+    redrawMain() {
+      if (!this.dialog.classList.contains('spk-who-main-state') || this.mainState.query
+        || this.dialog.querySelector('.spk-who-status, .spk-who-notice')
+        || Array.from(this.dialog.querySelectorAll('audio')).some((audio) => audio.paused === false)) return;
+      const was = this.doc.activeElement;
+      this.captureMainScroll();
+      this.renderMain();
+      Array.from(this.dialog.querySelectorAll('button, input')).find((node) => node.className === was?.className && node.textContent === was.textContent)?.focus();
     }
 
     renderFrame(stateClass) {
@@ -504,12 +569,13 @@
 
     scheduleSearch(query) {
       this.mainState.query = String(query || '');
+      // An answer still out is for an earlier part of what is typed now.
+      this.searchSeq += 1;
       if (this.searchTimer) {
         clearTimeout(this.searchTimer);
         this.searchTimer = null;
       }
       if (!this.mainState.query.trim()) {
-        this.searchSeq += 1;
         this.mainState.people = [];
         this.mainState.searchComplete = false;
         this.mainState.searchError = false;
@@ -534,7 +600,6 @@
       try {
         const payload = await this.apiJson(`/app/speakers/api/people/search?q=${encodeURIComponent(q)}`);
         if (currentSeq !== this.searchSeq || !this.opened) return null;
-        this.mainState.query = String(payload?.query ?? q);
         this.mainState.people = Array.isArray(payload?.people) ? payload.people.map(normalizePerson) : [];
         this.mainState.searchComplete = true;
         this.mainState.searchError = false;
@@ -630,18 +695,22 @@
     async resolveCreateName(query) {
       const name = String(query || '').trim();
       if (!name) return;
+      const { body } = this;
+      const visiting = this.here();
+      // The owner can have gone on to something else in the sheet, too.
+      const here = () => visiting() && this.body === body;
       try {
-        const result = await jsonRequest(this.apiJson, '/app/speakers/api/discovery/identify', {
+        const result = await this.apiJson('/app/speakers/api/discovery/identify', jsonPost({
           cluster_id: this.clusterId,
           name,
           create_new: true,
           resolve_only: true,
           entity_type: 'Person',
-        });
-        this.handleResolveResult(name, result);
+        }));
+        if (here()) this.handleResolveResult(name, result);
       } catch (error) {
         this.logError(error, { context: 'speakers-who-is-this:resolve-name' });
-        this.renderCheckNameError();
+        if (here()) this.renderCheckNameError();
       }
     }
 
@@ -736,12 +805,69 @@
       this.focusInitial('keep');
     }
 
+    // Sends one change of the open voice, from `pressed`, and says what became
+    // of it. `record` finds it in what `check` reads, where a read can tell.
+    // `done` gets the reply, or that record when the reply was lost, whatever
+    // the sheet shows by then: its last argument tells whether that is still
+    // this voice. Any other ending is told where it was pressed, or in a notice
+    // that names `item`.
+    async change(pressed, item, { url, payload, check, record, done, declined, ...what }) {
+      const here = this.here();
+      const held = { clusterId: this.clusterId, cluster: this.cluster };
+      const buttons = Array.from(this.dialog.querySelectorAll(pressed));
+      let read = null;
+      const look = async () => {
+        read = await check();
+        return read;
+      };
+      const failed = (result) => {
+        const text = this.notSavedText(result);
+        if (here()) this.renderStatus(text, buttons[0]);
+        else this.notify(text, item);
+      };
+      const draw = async (result) => {
+        buttons.forEach((button) => { button.disabled = false; });
+        if (here() && this.doc.activeElement === this.dialog) buttons[0]?.focus();
+        if (result.state === 'saved') return done(result.value || record(read), { held, here, failed });
+        if (here() && declined?.(result)) return undefined;
+        this.onDoubt();
+        this.logError(result.error, { context: 'speakers-who-is-this:change' });
+        if (!here()) return false;
+        return failed(result);
+      };
+      this.renderStatus('');
+      buttons.forEach((button) => { button.disabled = true; });
+      // A disabled button holds no focus, and the sheet's keys need it inside.
+      this.dialog.focus();
+      return this.settle({
+        ...what,
+        intent: JSON.stringify(payload),
+        // The journal takes the same one twice as once.
+        repeatable: true,
+        send: () => this.read(url, { ...jsonPost(payload), noAuthRedirect: true }),
+        ...(check ? { check: look, shown: (saved) => Boolean(record(saved)) } : {}),
+        draw,
+      }, item);
+    }
+
+    // Added to what the sheet shows, which isn't drawn again: the owner can be
+    // typing in it.
+    renderStatus(text, pressed) {
+      this.dialog.querySelector('.spk-who-status')?.remove();
+      if (!text || !this.body) return;
+      const line = textEl(this.doc, 'p', 'spk-status spk-status-error spk-who-status', text);
+      line.setAttribute('role', 'alert');
+      const at = pressed && this.body.contains(pressed) ? pressed.closest('.spk-who-actions') || pressed : this.body.firstChild;
+      this.body.insertBefore(line, at);
+    }
+
     async commitPreview() {
       const target = this.previewTarget;
       if (!target) return;
+      const { requestId } = this;
       const payload = {
         cluster_id: this.clusterId,
-        request_id: this.requestId,
+        request_id: requestId,
         entity_type: 'Person',
       };
       if (target.mode === 'attach') {
@@ -751,31 +877,33 @@
         payload.create_new = true;
         payload.reviewed_near_match_entity_ids = target.reviewed_near_match_entity_ids || [];
       }
-      try {
-        const result = await jsonRequest(this.apiJson, '/app/speakers/api/discovery/identify', payload);
-        if (result?.status !== 'identified') {
-          if (this.shouldRefreshReviewedSet(result, target)) {
-            await this.refreshCreateNameGate(target.name);
+      await this.change('.spk-who-confirm', window.JournalI18n.render('journal.window.speakers.who.identify.preview.heading', [['person_name', target.name]]), {
+        subject: `name:${this.clusterId}`,
+        limitMs: NAME_LIMIT_MS,
+        url: '/app/speakers/api/discovery/identify',
+        payload,
+        refused: NAME_REFUSALS,
+        check: () => this.read(OPERATIONS_URL, { fresh: true }),
+        record: (saved) => saved?.operations?.find((one) => one.request_id === requestId && one.status === 'committed')?.result,
+        declined: ({ error }) => {
+          if (!this.shouldRefreshReviewedSet(error, target)) return false;
+          this.logError(error, { context: 'speakers-who-is-this:stale-reviewed-set' });
+          this.refreshCreateNameGate(target.name);
+          return true;
+        },
+        done: (result, { held, here, failed }) => {
+          if (result.status !== 'identified') {
+            if (here() && this.shouldRefreshReviewedSet(result, target)) {
+              this.refreshCreateNameGate(target.name);
+              return;
+            }
+            failed({ state: 'refused' });
             return;
           }
-          this.logError(new Error(`unexpected identify status: ${result?.status || ''}`), {
-            context: 'speakers-who-is-this:commit',
-            result,
-          });
-          this.renderLoadError(() => this.commitPreview());
-          return;
-        }
-        this.renderReceipt(result);
-        this.onIdentified({ clusterId: this.clusterId, cluster: this.cluster, result });
-      } catch (error) {
-        if (this.shouldRefreshReviewedSet(error, target)) {
-          this.logError(error, { context: 'speakers-who-is-this:stale-reviewed-set' });
-          await this.refreshCreateNameGate(target.name);
-          return;
-        }
-        this.logError(error, { context: 'speakers-who-is-this:commit' });
-        this.renderLoadError(() => this.commitPreview());
-      }
+          if (here()) this.renderReceipt({ ...result, entity_name: result.entity_name || result.target_entity_name || target.name });
+          this.onIdentified({ ...held, result });
+        },
+      });
     }
 
     shouldRefreshReviewedSet(result, target) {
@@ -798,8 +926,8 @@
     renderReceipt(result, partialMessage) {
       this.receiptResult = result;
       const body = this.renderFrame('spk-who-receipt-state');
-      this.dialog.querySelector('.spk-who-title').textContent = window.JournalI18n.render('journal.window.speakers.who.identify.receipt.heading', [['person_name', result?.entity_name || result?.target_entity_name || this.previewTarget?.name || '']]);
-      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', result?.entity_name || result?.target_entity_name || this.previewTarget?.name || '']])));
+      this.dialog.querySelector('.spk-who-title').textContent = window.JournalI18n.render('journal.window.speakers.who.identify.receipt.heading', [['person_name', result.entity_name]]);
+      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', result.entity_name]])));
       if (partialMessage) {
         append(body, textEl(this.doc, 'p', 'spk-status spk-status-error spk-who-undo-partial', partialMessage));
       }
@@ -808,67 +936,70 @@
     }
 
     async undoReceipt() {
-      const operationId = this.receiptResult?.operation_id;
-      if (!operationId) {
-        this.renderLoadError(() => this.undoReceipt());
-        return;
-      }
-      try {
-        const result = await jsonRequest(this.apiJson, '/app/speakers/api/discovery/identify/undo', {
-          operation_id: operationId,
-        });
-        if (!result || typeof result !== 'object' || !result.undo_report || typeof result.undo_report !== 'object') {
-          this.renderLoadError(() => this.undoReceipt());
-          return;
-        }
-        const summary = summarizeUndoReport(result);
-        if (summary.fully_restored) {
-          this.requestSignature = '';
-          this.requestId = '';
-          this.notice = copyText(this.copy, COPY.UNDO_DONE);
-          await this.refreshFullyRestoredUndo(result);
-          return;
-        }
-        this.renderReceipt(this.receiptResult, window.JournalI18n.render('journal.window.speakers.who.undo.partial.count', [...speakerCountArgs('restored', summary.restored), ...speakerCountArgs('skipped', summary.skipped)]));
-      } catch (error) {
-        this.logError(error, { context: 'speakers-who-is-this:undo' });
-        this.renderLoadError(() => this.undoReceipt());
-      }
+      const receipt = this.receiptResult;
+      const operationId = receipt.operation_id;
+      await this.change('.spk-who-undo', window.JournalI18n.render('journal.window.speakers.who.identify.receipt.heading', [['person_name', receipt.entity_name]]), {
+        subject: `undo-name:${operationId}`,
+        limitMs: NAME_LIMIT_MS,
+        url: '/app/speakers/api/discovery/identify/undo',
+        payload: { operation_id: operationId },
+        refused: UNDO_REFUSALS,
+        check: () => this.read(`${OPERATIONS_URL}/${encodeURIComponent(operationId)}`, { fresh: true }),
+        record: (saved) => (saved?.operation?.status === 'undone' ? saved.operation.undo_report : null),
+        done: async (result, { held, here, failed }) => {
+          if (!result.undo_report || typeof result.undo_report !== 'object') {
+            failed({ state: 'refused' });
+            return;
+          }
+          const summary = summarizeUndoReport(result);
+          if (!summary.fully_restored) {
+            const partial = window.JournalI18n.render('journal.window.speakers.who.undo.partial.count', [...speakerCountArgs('restored', summary.restored), ...speakerCountArgs('skipped', summary.skipped)]);
+            if (here()) this.renderReceipt(receipt, partial);
+            else this.notify(partial, receipt.entity_name);
+            return;
+          }
+          if (here()) {
+            this.requestSignature = '';
+            this.requestId = '';
+            this.notice = copyText(this.copy, COPY.UNDO_DONE);
+          }
+          await this.refreshFullyRestoredUndo(result, held, here);
+        },
+      });
     }
 
-    async refreshFullyRestoredUndo(result) {
+    async refreshFullyRestoredUndo(result, held, here) {
       try {
-        await this.onFullyRestoredUndo({
-          clusterId: this.clusterId,
-          cluster: this.cluster,
-          result,
-        });
+        await this.onFullyRestoredUndo({ ...held, result });
+        if (!here()) return;
         this.presence = null;
         this.mainState = this.emptyMainState();
         const refreshed = await this.loadPresence();
-        if (!refreshed) {
+        if (!refreshed && here()) {
           throw new Error('presence refresh failed');
         }
       } catch (error) {
         this.logError(error, { context: 'speakers-who-is-this:full-undo-refresh' });
-        if (this.opened) {
-          this.renderLoadError(() => this.refreshFullyRestoredUndo(result));
+        if (here()) {
+          this.renderLoadError(() => this.refreshFullyRestoredUndo(result, held, here));
         }
       }
     }
 
     async dismissCluster(disposition) {
-      try {
-        const result = await jsonRequest(this.apiJson, '/app/speakers/api/discovery/dismiss', {
-          cluster_id: this.clusterId,
-          disposition,
-        });
-        this.renderDismissed(disposition);
-        this.onDismissed({ clusterId: this.clusterId, cluster: this.cluster, result });
-      } catch (error) {
-        this.logError(error, { context: 'speakers-who-is-this:dismiss' });
-        this.renderLoadError(() => this.dismissCluster(disposition));
-      }
+      const { clusterId } = this;
+      await this.change('.spk-who-exit-not-person, .spk-who-exit-not-now', copyText(this.copy, disposition === DISMISS_NOT_PERSON ? COPY.EXIT_NOT_PERSON : COPY.EXIT_NOT_NOW), {
+        subject: `dismiss:${clusterId}`,
+        url: '/app/speakers/api/discovery/dismiss',
+        payload: { cluster_id: clusterId, disposition },
+        refused: REQUEST_REFUSALS,
+        // Only the reply can say so: a voice also leaves the list when it is
+        // named, and when the journal looks for voices again.
+        done: (result, { held, here }) => {
+          if (here()) this.renderDismissed(disposition);
+          this.onDismissed({ ...held, result });
+        },
+      });
     }
 
     renderDismissed(disposition) {
@@ -880,6 +1011,8 @@
 
     renderLoadError(retry) {
       const body = this.renderFrame('spk-who-load-error-state');
+      // What was done before this read still stands.
+      if (this.notice) append(body, textEl(this.doc, 'p', 'spk-status spk-status-info spk-who-notice', this.notice));
       append(body, textEl(this.doc, 'p', 'spk-status spk-status-error', copyText(this.copy, COPY.LOAD_ERROR)));
       append(body, buttonEl(this.doc, 'spk-overview-btn spk-who-retry', copyText(this.copy, COPY.ACTION_RETRY), retry));
       this.focusInitial('error');

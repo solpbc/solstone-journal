@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { Node } = require('./entities_faces_dom.js');
+const { settleChangeAlone, followChangeAlone } = require('./entities_contract_dom.js');
 
 module.exports = async function (manifestDir) {
   let cases = 0;
@@ -27,12 +28,17 @@ module.exports = async function (manifestDir) {
     document: doc,
     console: { error() {} },
     JournalFormat: { dayFull: (day) => `day<${day}>` },
-    fetch: async (url, init = {}) => {
+    apiJson: async (url, init = {}) => {
       calls.push({ url, init });
       const connection = await answer(init);
-      return { ok: connection !== undefined, json: async () => ({ connection }) };
+      if (connection === undefined) throw new Error('refused');
+      return { connection };
     },
+    followChange: followChangeAlone,
+    entitiesShowed: () => {},
+    drawnFrom: () => false,
   };
+  context.settleChange = settleChangeAlone(context.apiJson);
   Node.prototype.focus ||= function focus() {};
   journalContext(context);
   vm.runInContext(workspace.slice(workspace.indexOf('// A recording\'s key'), workspace.indexOf('function activeObservationGridDays(')), context);

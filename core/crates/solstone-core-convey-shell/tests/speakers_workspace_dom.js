@@ -5,6 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { webcrypto } = require('crypto');
 const { journalContext, readCopyTable, runWithJournalCatalog } = require('./journal_catalog_dom.js');
 
 let cases = 0;
@@ -214,7 +215,7 @@ async function teachingReachesPastDays(workspace) {
     day: '20261011',
     OWNER_TEACH_RECENT_DAYS: 14,
     OWNER_TEACH_TARGET_STATEMENTS: 40,
-    window: { logError() {} },
+    window: { crypto: webcrypto, logError() {} },
     todayDayKey: () => '20261011',
     asked: [],
   };
@@ -240,58 +241,23 @@ async function teachingReachesPastDays(workspace) {
   check(JSON.stringify(context.asked) === JSON.stringify(['20261011', '20261010', '20261009', '20261008']), 'teaching stops once it has enough');
 }
 
-// Without `teach_voice` the server only names the line, and the owner's voice never builds.
-async function teachingAsksTheJournalToLearnTheVoice(workspace) {
-  const posted = [];
-  const context = {
-    SPK_COPY: {},
-    ownerBanner: new Element(null, 'spkOwnerBanner', 'div'),
-    ownerTeachPrincipalId: 'owner',
-    ownerTeachState: {
-      active: true,
-      items: [7, 8].map(id => ({ day: '20261011', stream_layout: 'named', stream: 'mic', segment_key: '090000_300', source: 'audio', id })),
-      index: 0,
-    },
-    principalEntityId: () => 'owner',
-    apiJson: async (url, options) => {
-      posted.push([url, JSON.parse(options.body)]);
-      return posted.length === 1
-        ? { status: 'assigned', owner_bootstrap_outcome: 'too_few' }
-        : { status: 'assigned', owner_bootstrap_outcome: 'refused', owner_bootstrap_guidance: 'add more' };
-    },
-    checkOwnerStatus: async () => {},
-    renderOwnerTeachSession: () => {},
-    window: { logError() {} },
-  };
-  journalContext(context);
-  for (const name of ['decodeSegmentLayout', 'ownerTeachCurrentItem', 'classifyOwnerTeachResult', 'ownerTeachApplyResult', 'submitOwnerTeachMine']) {
-    vm.runInContext(functionSource(workspace, name), context);
-  }
-  await vm.runInContext('submitOwnerTeachMine()', context);
-  check(posted.length === 1 && posted[0][0] === '/app/speakers/api/assign-attribution', 'teaching posts the statement');
-  check(posted[0][1].teach_voice === true, 'teaching asks the journal to learn the voice');
-  check(context.ownerTeachState.items.length === 1 && context.ownerTeachState.items[0].id === 8 && !context.ownerTeachState.refusalGuidance,
-    'a mark that counts moves on to the next statement');
-  await vm.runInContext('submitOwnerTeachMine()', context);
-  check(context.ownerTeachState.items.length === 1 && context.ownerTeachState.refusalGuidance === 'add more', 'a refused voice shows why');
-}
-
 async function overviewFailuresStayUnavailable(workspace) {
   const calls = [];
   const failed = new Error('read failed');
   const context = {
     apiJson: async () => { throw failed; },
-    window: { SurfaceState: {
+    window: { crypto: webcrypto, SurfaceState: {
       error: () => 'unavailable', serverMessageFrom: () => '',
-    }, CONVEY_COPY: { RELOAD_HINT: 'reload' } },
+    }, CONVEY_COPY: { RELOAD_HINT: 'reload' }, readOutcome: () => 'transient' },
+    ctx: { began() {} },
+    overviewOwnerState: null,
+    ownerRequestSeq: 0,
+    qualityDrawn: '',
     qualityRequestSeq: 0,
     qualityPanel: { innerHTML: '' },
     COPY: { SPK_OVERVIEW_QUALITY_ERROR_HEADING: '' },
-    OWNER_STATUS_ROUTING: { candidate: 'candidate', confirmed: 'confirmed' },
     ownerStatusError: error => calls.push(['error', error]),
-    ownerNotReady: () => calls.push(['not-ready']),
-    ownerCandidate: () => calls.push(['candidate']),
-    ownerConfirmed: () => calls.push(['confirmed']),
+    drawOwner: () => calls.push(['drawn']),
     pollRelabel: () => calls.push(['poll']),
     renderQuality: () => calls.push(['quality']),
     syncOverviewSpeakersPinOffer: () => {},
@@ -392,10 +358,10 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
     loadOwner: () => {},
     loadQuality: () => {},
     fetch: () => Promise.resolve({ ok: true }),
-    window: {},
+    window: { crypto: webcrypto },
   };
   journalContext(context);
-  for (const name of ['speakerCountArgs', 'relabelHtml', 'ownerNotReady', 'ownerUndoAsk', 'renderOverviewThisIsMeGuidance']) {
+  for (const name of ['speakerCountArgs', 'relabelHtml', 'relabelLines', 'ownerUndoClearing', 'ownerNotReady', 'ownerUndoAsk', 'renderOverviewThisIsMeGuidance']) {
     vm.runInContext(functionSource(workspace, name), context);
   }
   // 1. Undo clearing holds teach button disabled (keeping its label) and omits build-from-tags.
@@ -434,10 +400,11 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
     ownerTeachStartRequested: true,
     ownerRevealShown: false,
     ownerRevealPendingSource: null,
-    apiJson: async () => redoResult,
-    checkOwnerStatus: async () => {},
+    ownerTeachRequestId: 1,
+    changeVoice: async (_action, _payload, done) => done({ state: 'saved', value: redoResult }),
+    ownerStatusAfter: async () => {},
     renderOwnerTeachSession: () => {},
-    window: { logError() {} },
+    window: { crypto: webcrypto, logError() {} },
   };
   journalContext(redoCtx);
   vm.runInContext(functionSource(workspace, 'submitOwnerRedo'), redoCtx);
@@ -466,26 +433,22 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
   const correctCtx = {
     SPK_COPY: copy,
     statusTimers: {},
-    day: '20260102',
-    selectedSegment: { key: '090000_300', stream: 'mic', stream_layout: 'named' },
-    selectedSource: 'audio',
     currentSentences: [{ id: 7, candidate: { entity_id: 'e1' }, review_revision: 'r1' }],
     document: { getElementById: (id) => (id === 'status-7' ? statusEl : null) },
     escapeHtml: (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
     segmentLayout: (segment) => segment.stream_layout,
-    loadReview: async () => {},
-    loadSegments: () => {},
     triggerOwnerStatusIfPrincipal: () => {},
     clearTimeout: () => {},
     setTimeout: () => 1,
-    window: {},
-    apiJson: async (url, init) => {
-      sent.push([url, JSON.parse(init.body)]);
-      return { success: true, status: 'corrected', speaker: 'e2', stream_layout: 'named' };
+    window: { crypto: webcrypto },
+    changeLine: async (sentence, url, { payload, done }) => {
+      sent.push([url, payload({ day: '20260102', seg: { key: '090000_300', stream: 'mic', stream_layout: 'named' }, source: 'audio', id: sentence.id })]);
+      done();
     },
   };
   journalContext(correctCtx);
   vm.runInContext(functionSource(workspace, 'showStatusBySentence'), correctCtx);
+  vm.runInContext(functionSource(workspace, 'linePayload'), correctCtx);
   vm.runInContext(functionSource(workspace, 'correctAttribution'), correctCtx);
   await vm.runInContext("correctAttribution(7, 'e2')", correctCtx);
   check(statusEl.innerHTML === `<div class="spk-status spk-status-success">${copy.SPK_CORRECT_SCOPE}</div>`,
@@ -499,7 +462,7 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
 
 // A suggested name still waits for a yes, so it isn't a named line.
 function onlyNamedLinesCountAsNamed(workspace) {
-  const ctx = { window: {} };
+  const ctx = { window: { crypto: webcrypto } };
   journalContext(ctx);
   const ids = [];
   ctx.window.JournalI18n = { ...ctx.window.JournalI18n, renderHtml: (id, args) => { ids.push([id, Object.fromEntries(args)]); return ''; } };
@@ -515,7 +478,7 @@ function onlyNamedLinesCountAsNamed(workspace) {
 function voiceQualityIsOneSentence(workspace) {
   const said = [];
   const ctx = {
-    window: {}, COPY: {}, escapeHtml: String,
+    window: { crypto: webcrypto }, COPY: {}, escapeHtml: String,
     qualityPanel: { innerHTML: '', querySelector() { return this.innerHTML.includes('<details') ? { open: this.open } : null; } },
   };
   journalContext(ctx);
@@ -552,6 +515,7 @@ async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
     const ctx = {
       day: '20261201',
       segmentsRequestSeq: 0,
+      SEGMENT_PAGE: 20,
       segments: [open],
       speakerFilter: null,
       selectedSegment: selected,
@@ -569,7 +533,8 @@ async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
       selectSegmentByHash: (value) => { selections.push(value); return true; },
       refreshOpenDetail: (seg) => { refreshed.push(seg); },
       loadUntilFound() {},
-      window: {},
+      ctx: { began() {} },
+      window: { crypto: webcrypto },
     };
     journalContext(ctx);
     for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'segmentForHash', 'loadSegments']) {
@@ -624,7 +589,7 @@ function unnamedVoicesShowAFewAtATime(workspace) {
         return { addEventListener: (_, run) => { buttons.more = run; } };
       },
     },
-    window: {},
+    window: { crypto: webcrypto },
   };
   journalContext(ctx);
   for (const name of ['speakerCountArgs', 'stopDayDiscoveryPlayback', 'renderDayDiscoveryBanner']) {
@@ -652,7 +617,7 @@ function dayDiscoveryPlaysOneQuoteAtATime(workspace) {
       play() { this.playing = true; return Promise.resolve(); }
       pause() { this.playing = false; }
     },
-    window: {},
+    window: { crypto: webcrypto },
   };
   journalContext(ctx);
   for (const name of ['setDayDiscoveryButton', 'stopDayDiscoveryPlayback', 'playDayDiscoverySample']) {
@@ -1025,7 +990,6 @@ async function main() {
   new vm.Script(dayScript, { filename: 'speakers-day.js' });
   check(true, 'the Speakers day script parses without syntax error');
   await teachingReachesPastDays(workspace);
-  await teachingAsksTheJournalToLearnTheVoice(workspace);
   await overviewFailuresStayUnavailable(workspace);
   await voiceStreamsReadAsLabels(workspace);
   await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);
@@ -1039,6 +1003,7 @@ async function main() {
   sampleFallsBackToTheLabel();
   await selectLandingCases(manifestDir);
   cases += await require('./speakers_contract_dom.js')(manifestDir);
+  cases += await require('./speakers_writes_dom.js')(manifestDir);
 
   console.log(`DOM CASES: ${cases} passed`);
 }
