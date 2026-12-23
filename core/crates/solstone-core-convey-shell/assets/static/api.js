@@ -941,10 +941,6 @@
     });
   }
 
-  function isSetupUrl(value) {
-    return new URL(value, window.location.href).pathname.startsWith('/init/');
-  }
-
   function isOwnUrl(value) {
     try {
       return new URL(value, window.location.href).origin === window.location.origin;
