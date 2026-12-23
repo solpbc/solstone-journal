@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.119 (build 172)] - 2026-12-23
+
+### Changed
+
+- updated the bundled journal to [2.0.119](https://solstone.app/releases#v2.0.119) →
+
+### Fixed
+
+- in other languages, the two setup error messages that were still in English after the last update are now translated.
+- in Telugu, some wording in settings and setup is clearer.
+
 ## [2.0.118 (build 171)] - 2026-12-22
 
 ### Changed
