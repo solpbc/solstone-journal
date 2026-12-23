@@ -16,7 +16,9 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 
 use jiff::civil::Date;
 use serde_json::Value;
-use solstone_core_callosum::{DeviceIngestEvent, DurableEvent, read_durable_events};
+use solstone_core_callosum::{
+    DeviceIngestEvent, DurableEvent, DurableEventsReport, read_durable_events,
+};
 use solstone_core_segment::{SegmentDir, StreamVisibilityIndex, list_stream_segments};
 
 use crate::listing::segment_events_with;
@@ -120,7 +122,9 @@ static REMEMBERED: LazyLock<Mutex<Remembered>> = LazyLock::new(Mutex::default);
 /// from its last accepted upload: into `day`/`segment`, at `accepted_at`.
 ///
 /// The answer is remembered until the device's next accepted upload, so asking
-/// again reads nothing. `None` when the journal's streams can't be read.
+/// again reads nothing. One that is short because something couldn't be read is
+/// not, so the next ask tries again. `None` when the journal's streams can't be
+/// read.
 pub fn recent_kinds(
     journal_root: &Path,
     lookup: &CarriedLookup,
@@ -139,11 +143,15 @@ pub fn recent_kinds(
         return Some(kinds.clone());
     }
     let streams = lookup.index.as_ref()?.visible_stream_names(cid, source);
-    let kinds = look_back(journal_root, &streams, cid, source, day, segment);
-    remembered().insert(key, (upload, kinds.clone()));
+    let (kinds, whole) = look_back(journal_root, &streams, cid, source, day, segment);
+    if whole {
+        remembered().insert(key, (upload, kinds.clone()));
+    }
     Some(kinds)
 }
 
+/// What the walk back found, and whether everything it came to could be read.
+/// A day or a log that isn't there reads as empty.
 fn look_back(
     journal_root: &Path,
     streams: &[String],
@@ -151,41 +159,47 @@ fn look_back(
     source: &str,
     day: &str,
     segment: &str,
-) -> RecentKinds {
+) -> (RecentKinds, bool) {
     let mut found = RecentKinds::new();
+    let mut whole = true;
     let mut left = RECENT_SEGMENTS;
     let last = Date::strptime("%Y%m%d", day).ok();
     for date in std::iter::successors(last, |date| date.yesterday().ok()).take(RECENT_DAYS) {
         let date = date.strftime("%Y%m%d").to_string();
         let mut segments: Vec<_> = streams
             .iter()
-            .filter_map(|stream| list_stream_segments(journal_root, &date, stream).ok())
+            .filter_map(|stream| {
+                let listed = list_stream_segments(journal_root, &date, stream);
+                whole &= listed.is_ok();
+                listed.ok()
+            })
             .flatten()
             .filter(|found| date != day || found.key() <= segment)
             .collect();
         segments.sort_by(|a, b| b.key().cmp(a.key()));
         for segment in segments {
             if left == 0 || found.len() == CarriedKind::ALL.len() {
-                return found;
+                return (found, whole);
             }
             left -= 1;
-            for (kind, at) in own_kinds(segment.path(), cid, source) {
+            let Ok(report) = read_durable_events(segment.path()) else {
+                whole = false;
+                continue;
+            };
+            for (kind, at) in own_kinds(&report, cid, source) {
                 found.entry(kind).or_insert(at);
             }
         }
     }
-    found
+    (found, whole)
 }
 
 /// What `cid` sent into one segment. A stream can hold the uploads of a device
 /// it was taken over from, so every row has to name this one. The receipts say
 /// what arrived, and the notice logged as it did says when.
-fn own_kinds(segment: &Path, cid: &str, source: &str) -> RecentKinds {
+fn own_kinds(report: &DurableEventsReport, cid: &str, source: &str) -> RecentKinds {
     let mut kinds = RecentKinds::new();
     let mut logged = RecentKinds::new();
-    let Ok(report) = read_durable_events(segment) else {
-        return kinds;
-    };
     for record in &report.records {
         match record {
             DurableEvent::DeviceIngest(event) if event.cid == cid && event.source == source => {
@@ -594,6 +608,8 @@ mod tests {
         let root = taken_over();
         let root = root.path();
         upload(root, PHONE, DAY, "090000_300", "screen.mp4", Some(AT));
+        // No log in a segment, and no earlier day: neither is a failed read.
+        std::fs::create_dir_all(root.join(format!("chronicle/{DAY}/phone/084000_300"))).unwrap();
         let lookup = CarriedLookup::load(root);
         let ask = |segment: &str, at: &str| {
             recent_kinds(root, &lookup, PHONE, SOURCE, DAY, segment, at).unwrap()
@@ -608,5 +624,48 @@ mod tests {
         std::fs::remove_dir_all(root.join("chronicle")).unwrap();
         assert_eq!(ask("090000_300", "two").len(), 2);
         assert!(ask("090500_300", "three").is_empty());
+    }
+
+    #[test]
+    fn an_answer_a_failed_read_cut_short_is_not_remembered() {
+        let root = taken_over();
+        let root = root.path();
+        upload(root, PHONE, DAY, "085500_300", "location.jsonl", Some(AT));
+        upload(root, PHONE, DAY, "090000_300", "screen.mp4", Some(AT));
+        let log = root.join(format!("chronicle/{DAY}/phone/085500_300/events.jsonl"));
+        let kept = std::fs::read(&log).unwrap();
+        // A folder in the log's place is there and can't be read.
+        std::fs::remove_file(&log).unwrap();
+        std::fs::create_dir(&log).unwrap();
+        assert_eq!(recent(root, DAY, "090000_300").len(), 1);
+        std::fs::remove_dir(&log).unwrap();
+        std::fs::write(&log, kept).unwrap();
+        assert_eq!(recent(root, DAY, "090000_300").len(), 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_answer_without_a_day_that_could_not_be_listed_is_not_remembered() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = taken_over();
+        let root = root.path();
+        upload(
+            root,
+            PHONE,
+            "20261219",
+            "090000_300",
+            "location.jsonl",
+            Some(AT),
+        );
+        upload(root, PHONE, DAY, "090000_300", "screen.mp4", Some(AT));
+        let stream = root.join("chronicle/20261219/phone");
+        let open =
+            |mode| std::fs::set_permissions(&stream, PermissionsExt::from_mode(mode)).unwrap();
+        open(0o000);
+        assert!(std::fs::read_dir(&stream).is_err(), "run without root");
+        let short = recent(root, DAY, "090000_300");
+        open(0o755);
+        assert_eq!(short.len(), 1);
+        assert_eq!(recent(root, DAY, "090000_300").len(), 2);
     }
 }
