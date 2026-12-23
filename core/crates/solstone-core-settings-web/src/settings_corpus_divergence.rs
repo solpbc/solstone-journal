@@ -456,6 +456,36 @@ pub fn apply_permanent_settings_copy_and_units_divergence(expected: &mut Value) 
     recompute_case_digests(expected);
 }
 
+/// Permanent narrow divergence introduced 2026-12-22: the memory text in the
+/// frozen `GET api/state` answers names the journal's computer, because the
+/// person reading it may be on another device. The capture says "this machine".
+/// Applies only to four `install_copy` strings in the five frozen phases.
+pub fn apply_permanent_journal_computer_copy_divergence(expected: &mut Value) {
+    const MEMORY_COPY: [&str; 4] = [
+        "STT_DETECTED_MEMORY_TEMPLATE",
+        "STT_DETECTED_MEMORY_UNKNOWN",
+        "STT_EXPLICIT_LOCAL_LOW_TEMPLATE",
+        "STT_NO_LOCAL_STT_RECOVERY",
+    ];
+    for phase in ["established", "malformed", "populated", "rich", "tokened"] {
+        for key in MEMORY_COPY {
+            let copy = expected
+                .pointer_mut(&format!(
+                    "/phases/{phase}/GET api~1state/normalized/install_copy/{key}"
+                ))
+                .unwrap_or_else(|| panic!("frozen {phase} GET api/state {key}"));
+            let captured = copy.as_str().expect("frozen memory text");
+            assert_eq!(
+                captured.matches("this machine").count(),
+                1,
+                "frozen {phase} GET api/state {key} says \"this machine\" once"
+            );
+            *copy = Value::String(captured.replace("this machine", "your journal's computer"));
+        }
+    }
+    recompute_case_digests(expected);
+}
+
 fn update_empty_journal_name_probes(value: &mut Value) {
     match value {
         Value::Object(map) => {

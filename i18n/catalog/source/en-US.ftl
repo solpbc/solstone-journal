@@ -5358,7 +5358,7 @@ journal.window.settings.granola.progress.meeting.count = { $quantity ->
 
 journal.window.settings.local.access.bookmark.address = a bookmark to{ $slot1 }{ $journal_address }{ $slot2 }shows a page asking you to open your journal from the journal app or with solstone journal open. this browser keeps access until your journal restarts; any other browser needs a new one-time link.
 
-journal.window.settings.local.access.open.address = open: anyone using this computer, and any program running on it, can open your journal at{ $slot1 }{ $journal_address }.
+journal.window.settings.local.access.open.address = open: anyone using your journal's computer, and any program running on it, can open your journal at{ $slot1 }{ $journal_address }.
 
 journal.window.settings.logs.class.awareness = background activity logs
 
@@ -12227,7 +12227,7 @@ journal.window.link.wrong.journal.detail = it may be for another journal, or the
 
 journal.window.link.wrong.journal.heading = this link can't be opened here.
 
-journal.window.local.access.consent.needed = opening local access lets any account on this computer, and any program running here, open your journal without asking. confirm to turn it on.
+journal.window.local.access.consent.needed = opening local access lets any account on your journal's computer, and any program running there, open your journal without asking. confirm to turn it on.
 
 journal.window.local.access.heading = open your journal
 
@@ -12237,7 +12237,7 @@ journal.window.local.access.link.expired = this link has already been used or ha
 
 journal.window.local.access.save.failed = your choice could not be saved. please try again.
 
-journal.window.local.access.unavailable = this choice needs your journal's private connection on this computer, which isn't running right now. local access stays open until it is.
+journal.window.local.access.unavailable = this choice needs your journal's private connection, which isn't running on your journal's computer right now. local access stays open until it is.
 
 journal.window.map.accessible.name.edit.this.place = edit this place
 
@@ -17770,13 +17770,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = close local access
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = close local access to this computer?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = close local access on your journal's computer?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = keep it closed
 
 journal.window.settings.consent.settings.feedback.keep.it.open = keep it open
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = open your journal to everyone on this computer?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = open your journal to everyone on your journal's computer?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = yes, open it
 
@@ -18142,7 +18142,7 @@ journal.window.settings.field.label.name = name
 
 journal.window.settings.field.label.older.than = older than
 
-journal.window.settings.field.label.open.to.this.computer = open to this computer
+journal.window.settings.field.label.open.to.this.computer = open to your journal's computer
 
 journal.window.settings.field.label.operational.logs = operational logs
 
@@ -18230,7 +18230,7 @@ journal.window.settings.granola.response.response = { $slot1 } sent something yo
 
 journal.window.settings.granola.response.stopped = the check stopped before it finished. your journal will pick it up on its next check.
 
-journal.window.settings.granola.response.storage = your journal couldn't save what came from { $slot1 }. check that this computer has free space.
+journal.window.settings.granola.response.storage = your journal couldn't save what came from { $slot1 }. check that your journal's computer has free space.
 
 journal.window.settings.granola.response.transcript = { $slot1 } didn't include a meeting's transcript. your journal will try again on its next check.
 
@@ -18686,17 +18686,17 @@ journal.window.settings.settings.feedback.your.journal.will.bring.in.your = your
 
 journal.window.settings.state.local.endpoint.disclosure = inference runs on the endpoint you configured; your requests, including screen content for vision, are sent there.
 
-journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } of free memory detected on this machine.
+journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } of free memory detected on your journal's computer.
 
-journal.window.settings.state.stt.detected.memory.unknown = free memory on this machine could not be detected.
+journal.window.settings.state.stt.detected.memory.unknown = free memory on your journal's computer could not be detected.
 
-journal.window.settings.state.stt.explicit.local.low.template = free memory is below { $slot1 } { $slot2 }. local transcription can still run, but this machine may be slow or unstable while it does.
+journal.window.settings.state.stt.explicit.local.low.template = free memory is below { $slot1 } { $slot2 }. local transcription can still run, but your journal's computer may be slow or unstable while it does.
 
 journal.window.settings.state.stt.local.requirements.template = local transcription needs about { $slot1 } { $slot2 } of free memory for the on-device model (transcription, speaker labels, and overlap detection).
 
 journal.window.settings.state.stt.local.unsupported = local transcription is not available on this platform.
 
-journal.window.settings.state.stt.no.local.stt.recovery = free up memory on this machine or use a supported platform to transcribe locally. with confidential processing enabled, transcription runs on the service instead.
+journal.window.settings.state.stt.no.local.stt.recovery = free up memory on your journal's computer or use a supported platform to transcribe locally. with confidential processing enabled, transcription runs on the service instead.
 
 journal.window.settings.storage.day = day
 
@@ -18752,11 +18752,11 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - local processing
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } of free memory detected on this machine.
+journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } of free memory detected on your journal's computer.
 
 journal.window.settings.transcribe.memory.requirement = local transcription needs about{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } of free memory.
 
-journal.window.settings.transcribe.memory.unknown = free memory on this machine could not be detected.
+journal.window.settings.transcribe.memory.unknown = free memory on your journal's computer could not be detected.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -18826,7 +18826,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = all default activities attached
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = anyone using this computer, and any program running on it, will be able to open your journal, read it and change it, without a link from you.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = anyone using your journal's computer, and any program running on it, will be able to open your journal, read it and change it, without a link from you.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API access comes with { $slot1 } and Enterprise. { $slot2 } doesn't include it.
 
@@ -18868,9 +18868,9 @@ journal.window.settings.visible.text.click.to.change.emoji = click to change emo
 
 journal.window.settings.visible.text.click.to.choose.a.color = click to choose a color
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = closed: only your account on this computer can open your journal. other accounts see a page that shows nothing from it. programs running as a service, as another account or inside WSL can't reach it. agents you've connected and devices you've paired keep their own access. an administrator on this computer can still reach your journal's folder.
+journal.window.settings.visible.text.closed.only.your.account.on.this = closed: only your account on your journal's computer can open your journal. other accounts see a page that shows nothing from it. programs running as a service, as another account or inside WSL can't reach it. agents you've connected and devices you've paired keep their own access. an administrator on that computer can still reach your journal's folder.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = closed: to open your journal in a browser, use a one-time link from the journal app on a mac or from solstone journal open. other accounts on this computer see a page that shows nothing from your journal.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = closed: to open your journal in a browser, use a one-time link from the journal app on a mac or from solstone journal open. other accounts on your journal's computer see a page that shows nothing from your journal.
 
 journal.window.settings.visible.text.color = color
 
@@ -18970,7 +18970,7 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = it matches a face to a person only when the face sits beside their name or alone in their video tile. a picture is theirs only once you choose it.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = it runs on this computer, on frames from your meeting recordings.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = it runs on your journal's computer, on frames from your meeting recordings.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = keeps your words in your journal and leaves out stretches where only other people speak. other voices may remain, and some of your words may be missed.
 
@@ -19044,7 +19044,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = no speech left o
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nothing new to add to the list.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nothing on this computer has reached your journal without a browser since it started.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nothing on your journal's computer has reached your journal without a browser since it started.
 
 journal.window.settings.visible.text.notifications = notifications
 
@@ -19056,9 +19056,9 @@ journal.window.settings.visible.text.optional = (optional)
 
 journal.window.settings.visible.text.overview = overview
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } and its speech model come with the journal and run on your{ $slot2 }{ $slot3 }computer's processor, so there's nothing to install. see { $slot4 }.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } and its speech model come with the journal and run on the processor in your{ $slot2 }{ $slot3 }journal's computer, so there's nothing to install. see { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } can't run on a mac. choose "{ $slot2 } - local processing" to{ $slot3 }{ $slot4 }transcribe on this mac.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } can't run on a mac. choose "{ $slot2 } - local processing" to{ $slot3 }{ $slot4 }transcribe on your journal's computer.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } ships with the journal. before it can run, your journal fetches the speech model ({ $slot2 }) from { $slot3 } into this journal's provider cache. see { $slot4 }. install with
 
@@ -19086,7 +19086,7 @@ journal.window.settings.visible.text.results = results
 
 journal.window.settings.visible.text.retry = retry
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = runtime preference for { $slot1 } on this host
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = runtime preference for { $slot1 } on your journal's computer
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = runtime preference for the { $slot1 } helper on this computer
 
@@ -19148,9 +19148,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = what the
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = when no speech is found in a piece of audio, this setting decides whether it's kept or listed for removal after processing, whatever you chose for original media, including per-stream overrides. nothing is deleted until you say so.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = whether other accounts and programs on this computer can open your journal without a link from you.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = whether other accounts and programs on your journal's computer can open your journal without a link from you.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = whether other accounts and programs on this computer can open your journal.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = whether other accounts and programs on your journal's computer can open your journal.
 
 journal.window.settings.visible.text.you.can.change.both.later = you can change both later.
 
@@ -22228,7 +22228,7 @@ journal.window.settings.plaud.response.unavailable = couldn't reach { $provider 
 
 journal.window.settings.plaud.response.download = couldn't download a recording from { $provider }. check again later, or your journal will retry if hourly sync is on.
 
-journal.window.settings.plaud.response.storage = your journal couldn't save what came from { $provider }. check that this computer has free space.
+journal.window.settings.plaud.response.storage = your journal couldn't save what came from { $provider }. check that your journal's computer has free space.
 
 journal.window.settings.plaud.response.credentials.unreadable = your journal couldn't read your saved { $provider } sign-in. sign in again, or check your journal's storage.
 
@@ -24313,7 +24313,7 @@ journal.window.settings.garmin.response.unavailable = couldn't reach { $slot1 }.
 
 journal.window.settings.garmin.response.response = { $slot1 } sent something your journal couldn't read. it will try again on its next check.
 
-journal.window.settings.garmin.response.storage = your journal couldn't save what came from { $slot1 }. check that this computer has free space.
+journal.window.settings.garmin.response.storage = your journal couldn't save what came from { $slot1 }. check that your journal's computer has free space.
 
 journal.window.settings.garmin.response.busy = your journal is already checking { $slot1 }. try again when it finishes.
 
@@ -32197,9 +32197,9 @@ journal.window.settings.request.failed.network = couldn't reach your journal rig
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = local on this device
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = local on this computer (linux and windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = local on your journal's computer (linux and windows)
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware to use for local transcription on this computer
+journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware to use for local transcription on your journal's computer
 
 journal.window.settings.section.heading.storage = storage
 
