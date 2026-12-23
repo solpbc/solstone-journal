@@ -1675,6 +1675,10 @@
         state.detail = now;
         state.detailError = null;
       }
+      // The owner's own save, while it is being written up, is not the end of that.
+      if (state.updatingKey === expKey(now) && state.updatingBaseline?.startsWith(`${now.composed_at || ''}|`)) {
+        state.updatingBaseline = `${now.composed_at || ''}|${now.updated_at || ''}`;
+      }
       if (asked) scheduleUpdatingPoll(now, hasAnyHold(now) ? 'holds' : 'plain');
     } else {
       fetchList({ fresh: true });
@@ -2486,6 +2490,8 @@
   function renderCreateHtml() {
     const d = state.createDraft;
     const unmuted = (state.facets || []).filter((f) => !f.muted);
+    // What it is made of is settled by the press. Words can still be typed.
+    const settled = d.saving ? ' disabled' : '';
     let html = renderBackButtonHtml();
     html += `<form class="exp-form" data-exp-create-form>`
       + `<h2 class="exp-detail-title">${esc(t('create.heading'))}</h2>`;
@@ -2493,12 +2499,12 @@
     // Date & primary facet
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-day">${esc(t('create.day'))}</label>`
-      + `<input id="exp-create-day" class="exp-input" type="date" data-create-day value="${esc(dayToInputDate(d.day))}">`
+      + `<input id="exp-create-day" class="exp-input" type="date" data-create-day value="${esc(dayToInputDate(d.day))}"${settled}>`
       + `</div>`;
 
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-facet">${esc(t('create.facet'))}</label>`
-      + `<select id="exp-create-facet" class="exp-select" data-create-facet>`;
+      + `<select id="exp-create-facet" class="exp-select" data-create-facet${settled}>`;
     unmuted.forEach((f) => {
       html += `<option value="${esc(f.name)}"${d.primaryFacet === f.name ? ' selected' : ''}>${esc(f.title || f.name)}</option>`;
     });
@@ -2517,7 +2523,7 @@
       const { visibleEntries, hasPrimary, hasOther } = visibleCreateActivities(d);
       if (hasOther && hasPrimary) {
         html += `<label class="exp-cross-toggle">`
-          + `<input type="checkbox" data-create-cross-facet${d.includeOtherFacets ? ' checked' : ''}>`
+          + `<input type="checkbox" data-create-cross-facet${d.includeOtherFacets ? ' checked' : ''}${settled}>`
           + `<span class="exp-cross-toggle-copy">`
           + `<span class="exp-cross-toggle-label">${esc(t('activities.cross.toggle'))}</span>`
           + `<span class="exp-helper">${esc(t('activities.cross.helper', [['facet_name', primaryTitle]]))}</span>`
@@ -2532,7 +2538,7 @@
         const time = it.start ? (clockLabel(it.start) || it.start) : '';
         const meta = [facetTitle(it.facet), time].filter(Boolean).join(' · ');
         return `<label class="exp-check-row">`
-          + `<input type="checkbox" data-create-act-idx="${origIdx}"${checked ? ' checked' : ''}>`
+          + `<input type="checkbox" data-create-act-idx="${origIdx}"${checked ? ' checked' : ''}${settled}>`
           + `<span class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(it.facet)}<span>${esc(meta)}</span></span>`
           + `<span class="exp-act-row-title">${esc(it.title || it.description || it.id)}</span></span>`
           + `</label>`;
@@ -2578,8 +2584,8 @@
     }
 
     html += `<div class="exp-form-actions">`
-      + `<button type="button" class="exp-btn" data-exp-create-cancel${d.saving ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
-      + `<button type="submit" class="exp-btn exp-btn--primary"${d.saving ? ' disabled' : ''}>${esc(t('create.submit'))}</button>`
+      + `<button type="button" class="exp-btn" data-exp-create-cancel${settled}>${esc(t('action.cancel'))}</button>`
+      + `<button type="submit" class="exp-btn exp-btn--primary"${settled}>${esc(t('create.submit'))}</button>`
       + `</div></form>`;
     return html;
   }
@@ -3410,9 +3416,7 @@
 
       // Level 1 edit controls
       if (target.closest('[data-exp-edit-cancel]')) {
-        state.mode = 'read';
-        state.editDraft = null;
-        renderDetail();
+        closeForm();
         return;
       }
       const releaseBtn = target.closest('[data-exp-release-hold]');
@@ -3508,17 +3512,13 @@
         return;
       }
       if (target.closest('[data-exp-activities-done]')) {
-        state.mode = 'read';
-        state.activitiesForm = null;
-        renderDetail();
+        closeForm();
         return;
       }
 
       // Create cancel
       if (target.closest('[data-exp-create-cancel]')) {
-        state.mode = 'read';
-        state.createDraft = null;
-        renderDetail();
+        closeForm();
         return;
       }
     });
@@ -3624,6 +3624,16 @@
         document.querySelector('[data-exp-scope-btn]')?.focus();
       }
     });
+  }
+
+  function closeForm() {
+    state.mode = 'read';
+    state.editDraft = null;
+    state.activitiesForm = null;
+    state.createDraft = null;
+    renderDetail();
+    // A return while it was open read nothing.
+    if (state.behind) readFailedAgain();
   }
 
   // What got no answer, asked again. A form in progress is never redrawn.

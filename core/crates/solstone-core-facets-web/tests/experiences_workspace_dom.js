@@ -609,6 +609,58 @@ test('what is typed after create was pressed goes on as an edit of what was made
   assert.deepStrictEqual(env.posts[1].body, { summary: 'and more' });
 });
 
+test('while an experience is being made its day, facet and activities stay as they were sent', async () => {
+  const env = await createPage();
+  const reply = env.hold(CREATE);
+  await CHANGES['a new experience'].press(env);
+  const fixed = ['[data-create-day]', '[data-create-facet]', '[data-create-act-idx]'];
+  fixed.forEach((part) => assert.ok(env.q(part).disabled, part));
+  assert.ok(!env.q('[data-create-title]').disabled && !env.q('[data-create-summary]').disabled);
+  await reply(answered(400, 'no'));
+  fixed.forEach((part) => assert.ok(!env.q(part).disabled, part));
+});
+
+test('an experience saved by the owner while it is written up is still followed', async () => {
+  const env = await createPage({ list: listOf([experience('one', { composed_at: '' })]) });
+  env.answers[CREATE] = { experience: experience('one', { composed_at: '' }), asked: true };
+  env.answers[`/app/activities/api/day/${DAY}/view`] = { items: [{ id: 'a', facet: 'work', title: 'a walk' }] };
+  await env.click('[data-exp-new]');
+  env.q('[data-create-day]').value = '2026-10-29';
+  await env.fire('[data-create-day]', 'change');
+  env.q('[data-create-act-idx]').checked = true;
+  await env.fire('[data-create-act-idx]', 'change');
+  await submit(env, '[data-exp-create-form]');
+  assert.strictEqual(env.polls.size, 1);
+  await env.click('[data-exp-edit]');
+  await env.typeInto('#exp-edit-summary', 'mine');
+  const own = experience('one', { composed_at: '', updated_at: 'by the owner', summary: 'mine' });
+  env.answers[recordUrl('one', 'update')] = { experience: own };
+  env.list = listOf([own]);
+  await submit(env, '[data-exp-edit-form]');
+  await env.poll();
+  assert.strictEqual(env.polls.size, 1, 'that was the owner\'s save');
+  env.list = listOf([experience('one', { composed_at: 'later', updated_at: 'later', summary: 'mine' })]);
+  await env.poll();
+  assert.strictEqual(env.polls.size, 0, 'now it is written up');
+});
+
+test('a form closed after a return looks for the change nobody could tell of', async () => {
+  const env = await createPage({ list: listOf([experience('standup')]) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-exp-edit]');
+  await env.typeInto('#exp-edit-title', 'renamed');
+  env.hold(recordUrl('standup', 'update'));
+  await submit(env, '[data-exp-edit-form]');
+  await env.lockAndUnlock();
+  assert.ok(unsure(env));
+  env.list = listOf([experience('standup', { title: 'renamed', revision: 9 })]);
+  await env.returned();
+  assert.strictEqual(env.q('#exp-edit-title').value, 'renamed', 'a form in progress stays');
+  await env.click('[data-exp-edit-cancel]');
+  assert.ok(env.q('.exp-detail-title').textContent.includes('renamed'));
+  assert.ok(env.q('[data-exp-card-id="standup"]').textContent.includes('renamed'));
+});
+
 test('a change nobody can tell of is looked for on the return', async () => {
   const change = CHANGES.hide;
   const env = await createPage({ list: listOf([experience('standup')]) });
@@ -1202,6 +1254,7 @@ test('sharing: someone named after a new group was asked for goes on in the grou
   await env.click('[data-share-tab="people"]');
   const reply = env.hold(`POST ${LINKS}/group`);
   await SHARING['a new group'].press(env);
+  assert.ok(env.q('[data-share-group-add]').disabled, 'who is in it was settled by the press');
   await env.typeInto('#exp-share-gadd', 'juliet.example');
   const made = { ...GROUP, members: [] };
   env.answers[LINKS] = { links: [made] };

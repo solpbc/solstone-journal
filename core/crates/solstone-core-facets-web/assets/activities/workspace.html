@@ -3836,7 +3836,8 @@
   }
 
   // How many corrections of its lines an activity has when every one sent was
-  // made. The day on the page can be from before the last of them.
+  // made. The day on the page can be from before the last of them, and nothing
+  // comes back here for one the owner has replaced or left.
   const linesSent = new Map();
 
   function submitLines(item, speaker, control) {
@@ -3848,13 +3849,13 @@
     if (control) control.disabled = true;
     const url = recordUrl(item, 'lines');
     const before = Math.max(editsOf(rowOf(item) || item, 'owner_lines'), linesSent.get(url) || 0);
+    linesSent.set(url, before + 1);
     return change(item, url, { lines, speaker }, {
       kind: 'edit-lines',
       refused: (error) => REFUSED.includes(error.reasonCode)
         || (String(error.reasonCode).startsWith('owner_line_') && error.reasonCode !== 'owner_line_unsaved'),
       shown: (row) => editsOf(row, 'owner_lines') > before,
       saved(_, onIt) {
-        linesSent.set(url, before + 1);
         if (control) control.disabled = false;
         if (onIt()) {
           sent.forEach((key) => c.ticked.delete(key));
@@ -3874,7 +3875,7 @@
         return readAgain();
       },
       failed(error) {
-        if (error.unsettled === 'unconfirmed') linesSent.set(url, before + 1);
+        if (error.unsettled !== 'unconfirmed' && linesSent.get(url) === before + 1) linesSent.set(url, before);
         c.refusal = error.unsettled || LINE_REFUSALS[error.reasonCode] || 'refusal-line-other';
         renderForm();
         focusNext(document.querySelector('[data-panel-area] .act-correct-refusal'));
