@@ -5,7 +5,13 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+/// The shape of the stored files. Readers drop a stored day or report with
+/// another version at once.
 pub const SCHEMA_VERSION: u32 = 10;
+
+/// How a day is counted. Raising it recounts every stored day in the
+/// background, a few at a time, while the last finished report stays up.
+pub(crate) const COUNTING_VERSION: u8 = 2;
 
 /// Day statistics and the fold degradation marker.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

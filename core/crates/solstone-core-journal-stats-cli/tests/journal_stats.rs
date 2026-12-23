@@ -1505,3 +1505,73 @@ fn upgrade_keeps_last_report_until_its_bounded_source_rebuild_finishes() {
         Some(due)
     );
 }
+
+#[test]
+fn days_counted_another_way_are_recounted_behind_the_last_whole_report() {
+    let (temp, system, apps) = setup();
+    let root = temp.path();
+    let last = solstone_core_time::parse_day(DAY).unwrap();
+    let days = crate::refresh::SWEEP_DAYS + 3;
+    for offset in 0..days {
+        let day = solstone_core_time::day_key(last - jiff::Span::new().days(offset as i64));
+        let segment = root.join("chronicle").join(day).join("235812_302");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(
+            segment.join("audio.jsonl"),
+            "header\n{\"start\":\"23:58:12\"}\n{\"start\":\"00:03:12\"}\n",
+        )
+        .unwrap();
+    }
+    let run = |args: &[&str], at| {
+        let result = run_cli(
+            &words(args),
+            root,
+            at,
+            &system,
+            &apps,
+            &EmptyBacklog,
+            &crate::FilesystemDocumentWriter,
+        );
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+    };
+    let read = |path: PathBuf| serde_json::from_slice::<Value>(&fs::read(path).unwrap()).unwrap();
+    let total = || read(root.join("stats.json"))["totals"]["transcript_duration"].clone();
+    let recounted = || {
+        solstone_core_journal_io::day_dirs(root)
+            .unwrap()
+            .into_values()
+            .filter(|day| read(day.join("stats.json"))["stats"]["transcript_duration"] == 300.0)
+            .count()
+    };
+    run(&[], now());
+    assert_eq!(total(), 300.0 * days as f64);
+
+    // As an earlier way of counting left them, with the report made from them.
+    for day in solstone_core_journal_io::day_dirs(root)
+        .unwrap()
+        .into_values()
+    {
+        let path = day.join("stats.json");
+        let mut cache = read(path.clone());
+        cache["input_revision"]["configuration"] = json!(1);
+        cache["stats"]["transcript_duration"] = json!(86_100.0);
+        fs::write(path, cache.to_string()).unwrap();
+    }
+    let mut report = read(root.join("stats.json"));
+    report["totals"]["transcript_duration"] = json!(86_100.0 * days as f64);
+    fs::write(root.join("stats.json"), report.to_string()).unwrap();
+    set_modified(
+        &root.join("stats.json"),
+        SystemTime::try_from(now()).unwrap(),
+    );
+
+    run(&["--daily-report"], now());
+    assert_eq!(recounted(), crate::refresh::SWEEP_DAYS);
+    assert_eq!(total(), 86_100.0 * days as f64, "no half-recounted report");
+    run(
+        &["--refresh-if-due"],
+        now() + jiff::SignedDuration::from_mins(15),
+    );
+    assert_eq!(recounted(), days);
+    assert_eq!(total(), 300.0 * days as f64);
+}

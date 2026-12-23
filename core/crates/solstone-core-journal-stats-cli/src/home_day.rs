@@ -55,6 +55,8 @@ pub(crate) fn home_day_revision_with_facets(
             return None;
         }
         let mut digest = DefaultHasher::new();
+        // Home counts a day itself until the background recount reaches it.
+        crate::model::COUNTING_VERSION.hash(&mut digest);
         entries.hash(&mut digest);
         Some(digest.finish())
     }

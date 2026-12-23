@@ -11,7 +11,10 @@ use jiff::Timestamp;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_system::daily_coverage::DailyCoveragePass;
 
-use crate::{DayScan, HomeDayRevision, JournalStatsError, cache, home_day, model::InputRevision};
+use crate::{
+    DayScan, HomeDayRevision, JournalStatsError, cache, home_day,
+    model::{COUNTING_VERSION, InputRevision},
+};
 
 pub(crate) const SWEEP_DAYS: usize = 32;
 const EVIDENCE_AGE_SECS: i64 = 24 * 3_600;
@@ -81,8 +84,8 @@ impl SourcePass {
             .identity()
             .hash(&mut digest);
         let root_id = digest.finish();
-        // Disposable cache format. Ordinary product releases preserve it.
-        (crate::SCHEMA_VERSION, 1_u8).hash(&mut digest);
+        // Ordinary product releases preserve both, and with them every stored day.
+        (crate::SCHEMA_VERSION, COUNTING_VERSION).hash(&mut digest);
         coverage
             .configuration_revision(root)
             .map_err(JournalStatsError::Validation)?
