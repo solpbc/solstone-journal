@@ -1513,7 +1513,7 @@ mod tests {
         }) else {
             unreachable!()
         };
-        append_activity_record(dir.path(), "personal", "20260304", activity).unwrap();
+        let _ = append_activity_record(dir.path(), "personal", "20260304", activity).unwrap();
         let app = super::super::routes(dir.path().to_path_buf(), Clock::owner(dir.path()));
         let mut body = json!({
             "primary_facet": "personal",

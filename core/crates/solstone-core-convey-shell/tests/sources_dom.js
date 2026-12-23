@@ -161,17 +161,13 @@ test('relative scale uses the caller clock and zone', () => {
   assert.strictEqual(sources.relative(NOW - 90 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW - 119 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW + 5 * 3600000, NOW, ZONE), 'just now');
-  assert.strictEqual(
-    sources.relative('2026-03-03T06:00:00Z', NOW, ZONE),
-    new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: ZONE }).format(new Date('2026-03-03T06:00:00Z')),
-  );
+  // An older one reads as every other date on a device's card does.
+  ['2026-03-03T06:00:00Z', '2025-03-03T18:00:00Z'].forEach((at) => {
+    assert.strictEqual(sources.relative(at, NOW, ZONE), SolDeviceCard.formatExplicitDate(at, ZONE));
+  });
   assert.notStrictEqual(sources.relative('2026-03-03T06:00:00Z', NOW, ZONE), 'yesterday');
   const evening = Date.parse('2026-03-04T06:30:00Z');
   assert.strictEqual(sources.relative('2026-03-02T19:00:00Z', evening, ZONE), 'yesterday');
-  assert.strictEqual(
-    sources.relative('2025-03-03T18:00:00Z', NOW, ZONE),
-    new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: ZONE }).format(new Date('2025-03-03T18:00:00Z')),
-  );
   assert.strictEqual(sources.relative('not-a-date', NOW, ZONE), '');
 });
 
