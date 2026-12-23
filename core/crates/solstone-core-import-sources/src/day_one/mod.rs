@@ -665,7 +665,7 @@ pub fn plan(
         .and_then(|id| solstone_core_import::read_import_metadata(journal, id).ok())
         .and_then(|m| m.get("bulk_keep_original").and_then(Value::as_bool))
         .unwrap_or(false);
-    let projection = json!({"schema":"solstone.import.size.v1","ready":entries>0 || keep_original,"recordings":files.len(),"entries":entries,"days":days.len(),"skipped":skipped,
+    let projection = json!({"schema":"solstone.import.size.v1","ready":entries>0 || keep_original,"nothing_new":entries==0 && assets.is_empty() && !keep_original,"recordings":files.len(),"entries":entries,"days":days.len(),"skipped":skipped,
         "other_units":null,"estimated_thoughts":work.estimated_thoughts(),"plan_digest":digest,"review_lines":lines,
         "bulk_choices":[{"key":"from","type":"date","label":message("journal.window.search.date.from"),"selected":selection.get("from").cloned().unwrap_or_default()},
             {"key":"through","type":"date","label":message("journal.window.search.date.through"),"selected":selection.get("through").cloned().unwrap_or_default()}]});

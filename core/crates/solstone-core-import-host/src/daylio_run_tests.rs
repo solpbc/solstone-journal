@@ -1762,11 +1762,12 @@ full_date,date,weekday,time,mood,activities,note_title,note
     let preview_val: serde_json::Value = serde_json::from_str(&preview2.stdout).unwrap();
     assert_eq!(preview_val["entries"], 1, "preview entries must be 1");
     assert_eq!(preview_val["days"], 1, "preview days must be 1");
+    assert_eq!(preview_val["nothing_new"], false);
 
     // Run second import
     let (run2, _) = run_with_seams(
         RegistryDispatch {
-            media: media2,
+            media: media2.clone(),
             source: RegistrySource::Daylio,
             timestamp: "20260420_100000".to_owned(),
             dry_run: false,
@@ -1782,6 +1783,28 @@ full_date,date,weekday,time,mood,activities,note_title,note
         &seams,
     );
     assert_eq!(run2.exit_code, 0, "run 2 failed: {}", run2.stderr);
+
+    // The same file once more has nothing left to bring in, and says so.
+    let (preview3, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2,
+            source: RegistrySource::Daylio,
+            timestamp: "20260421_100000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    let repeated: serde_json::Value = serde_json::from_str(&preview3.stdout).unwrap();
+    assert_eq!(repeated["ready"], false);
+    assert_eq!(repeated["nothing_new"], true);
 
     // Unrelated date's note_transcript.md bytes are unchanged
     assert_eq!(fs::read(&path_unrelated).unwrap(), bytes_unrelated);
@@ -2173,6 +2196,7 @@ fn test_daylio_row_failure_argument_types_and_omission_ready() {
     assert_eq!(preview.exit_code, 0, "dry-run failed: {}", preview.stderr);
     let preview_val: serde_json::Value = serde_json::from_str(&preview.stdout).unwrap();
     assert_eq!(preview_val["ready"], false);
+    assert_eq!(preview_val["nothing_new"], false, "a choice is waiting");
     let review_lines = preview_val["review_lines"].as_array().unwrap();
     assert!(!review_lines.is_empty());
     assert!(

@@ -1270,7 +1270,7 @@ mod tests {
             let resp =
                 solstone_core_generate::decode_one_shot_response(&payload.to_string()).unwrap();
             let got = classify_vision_response(Ok(resp)).unwrap_err();
-            if solstone_core_depict::local_model_starting(code) {
+            if ["local_model_loading", "local_model_not_ready"].contains(&code) {
                 assert_eq!(
                     got,
                     SenseAttachmentFailure::Unavailable,

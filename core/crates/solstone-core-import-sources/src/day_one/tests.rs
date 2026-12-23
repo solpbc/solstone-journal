@@ -73,10 +73,12 @@ fn repeated_archive_can_bring_in_a_second_range_and_preserves_distinct_authors()
     let feb = inspect(&root, &zip, &BulkSelection::new());
     assert_eq!(feb.projection["entries"], 1);
     assert_eq!(feb.projection["days"], 1);
+    assert_eq!(feb.projection["nothing_new"], false);
     install(&root, &feb);
     let same = inspect(&root, &zip, &BulkSelection::new());
     assert_eq!(same.projection["entries"], 0);
     assert_eq!(same.projection["estimated_thoughts"], 0);
+    assert_eq!(same.projection["nothing_new"], true);
 }
 #[test]
 fn conflicting_duplicate_and_ambiguous_clock_never_guess() {

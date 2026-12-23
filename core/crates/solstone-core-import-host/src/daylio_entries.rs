@@ -1469,6 +1469,7 @@ pub fn project_daylio_size(
         "recordings": recordings,
         "skipped": skipped,
         "ready": ready,
+        "nothing_new": !is_blocked && !ready,
         "plan_digest": plan_digest,
         "review_lines": review_lines,
         "bulk_choices": bulk_choices,
