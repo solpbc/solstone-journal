@@ -1219,6 +1219,51 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.writes().length === 2, 'the next press works');
   });
 
+  await test('a day the journal took is said to be worked on only until the owner is back and a read was made; a second request still asks first', async () => {
+    const p = await boot(env);
+    const text = (id) => p.window.JournalI18n.render(id);
+    const pick = (flavor = 'process-now') => p.q(`[data-backlog-day="20261110"][data-backlog-flavor="${flavor}"]`);
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    const off = () => ['process-now', 'from-scratch'].map((flavor) => pick(flavor).getAttribute('aria-disabled'));
+    // A read from before the request answers after it.
+    p.holds.push(isStats, isWrite);
+    p.back();
+    await settle();
+    p.press(pick());
+    await settle();
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    p.back();
+    answerHeld(p, isStats, statsAnswer());
+    await settle();
+    assert.ok(said() === text('journal.window.stats.backlog.queued') && off().every((is) => is === 'true'), 'a read from before says nothing about it');
+    p.back();
+    await settle();
+    answerHeld(p, isStats, {}, 500);
+    await settle();
+    assert.ok(off().every((is) => is === 'true'), 'nor does one that failed');
+    p.back();
+    await settle();
+    answerHeld(p, isStats, statsAnswer());
+    await settle();
+    assert.ok(said() === '' && off().every((is) => is === null), 'the day is still unfinished, and nothing says it is being worked on');
+    // The first one may still be running.
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers');
+    answerQuestion(p, null);
+    await settle();
+    assert.ok(p.writes().length === 1 && said() === '' && off().every((is) => is === null), 'declined: nothing');
+    p.press(pick());
+    await settle();
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    assert.ok(said() === text('journal.window.stats.backlog.queued') && off().every((is) => is === 'true'), 'taken again');
+  });
+
   await test('coming back reads the statistics again and keeps the page when that read is missed', async () => {
     const p = await boot(env);
     const card = p.q('.stat-card');

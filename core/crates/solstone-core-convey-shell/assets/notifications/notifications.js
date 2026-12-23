@@ -168,7 +168,7 @@
     let detailPhase = null;
     let stale = false;
     let host = env.host || null;
-    let connectionSeen = false;
+    let connectionUp = null;
     let connectionWasDown = false;
     let listTicket = 0;
     let detailTicket = 0;
@@ -181,10 +181,16 @@
     let hostTicket = 0;
     let navStamp = 0;
     let closed = false;
-    let writeNote = null;
+    // Answers once the view has gone. No read of its own does after that.
+    let sayGone;
+    const gone = new Promise((resolve) => { sayGone = resolve; });
+    // The owner's change of a notice that has no ending yet, by the notice.
+    const acts = new Map();
+    // What there is to say about one, by the notice: that it was refused, or that
+    // nobody could confirm it, and then with what was sent.
+    const notes = new Map();
     let batchNote = null;
-    // Read or unread changes nobody could confirm, until a list or a notice
-    // shows them.
+    // A batch's changes nobody could confirm, until something shows them.
     let unsure = [];
     // The ones a batch never got to, because the one before them had no answer.
     let unsent = [];
@@ -245,31 +251,67 @@
       return { ...result, operationId };
     }
 
-    // No answer, or an error of the journal's own: it may have kept the change.
-    function unknown(result) {
-      return !result || result.uncertain || result.status >= 500;
+    // No answer, an error of the journal's own, or a reply that broke off: it may
+    // have kept the change.
+    function unknown(result, op) {
+      return !result || result.uncertain || result.status >= 500
+        || (op === 'read' && result.status === 200 && !(result.body && result.body.item));
     }
 
-    // What a note still has to say: nothing once the list shows the change,
-    // unless the batch it stopped left some unread.
-    function noteNow(note) {
-      if (note !== 'unconfirmed') return note;
-      const shown = unsure.every((row) => {
-        const item = findItem(row.id);
-        return row.op === 'read' && (!item || item.read === row.read);
+    // Nothing about the change of a notice is in doubt any more. What was sent
+    // for it is spent too, and the next press is a change of its own.
+    function forget(id) {
+      notes.delete(id);
+      unsure = unsure.filter((row) => row.id !== id);
+      unsent = unsent.filter((row) => row.id !== id);
+      const held = noticeStore.pending();
+      if (held && held.id === id && held.op !== 'view') noticeStore.setPending(null);
+    }
+
+    // Only a row that is there shows a change: a longer list or another filter
+    // leaves out one that was never made.
+    function forgetShown() {
+      [...notes.values(), ...unsure, ...unsent].forEach((row) => {
+        if (row.note !== 'rejected' && row.op === 'read' && findItem(row.id)?.read === row.read) forget(row.id);
       });
-      if (!shown) return note;
-      return unsent.some((id) => findItem(id)?.read === false) ? 'unsent' : null;
+    }
+
+    function batchNow() {
+      if (batchNote) return batchNote;
+      if (unsure.length) return 'unconfirmed';
+      return unsent.length ? 'unsent' : null;
+    }
+
+    function noteText(note) {
+      return text(({
+        unconfirmed: 'journal.window.shared.write.unconfirmed',
+        unsent: 'journal.window.shared.write.not.sent',
+      })[note] || 'journal.window.notifications.' + note);
     }
 
     function noteHtml(note, attribute) {
-      const now = noteNow(note);
-      if (!now) return '';
-      const words = text(({
-        unconfirmed: 'journal.window.shared.write.unconfirmed',
-        unsent: 'journal.window.shared.write.not.sent',
-      })[now] || 'journal.window.notifications.' + now);
-      return '<p role="status" ' + attribute + '="' + esc(now) + '">' + esc(words) + '</p>';
+      if (!note) return '';
+      return '<p role="status" ' + attribute + '="' + esc(note) + '">' + esc(noteText(note)) + '</p>';
+    }
+
+    // For when the page has no place of its own to say it.
+    function tell(note, item) {
+      pageWin.AppServices?.notifications?.show({
+        icon: 'triangle-alert',
+        title: noteText(note),
+        message: item ? item.title : '',
+        action: '/app/notifications/' + (item ? item.id : ''),
+      });
+    }
+
+    // How a change of one notice ended: beside the notice while it is open, else
+    // in a notice of the page that names it.
+    function say(note, item, sent) {
+      const here = !closed && openId === item.id;
+      if (here || note === 'unconfirmed') notes.set(item.id, { ...sent, note });
+      // Drawing drops a doubt that the page has already settled.
+      if (!closed) paint();
+      if (!here && (note !== 'unconfirmed' || notes.has(item.id))) tell(note, item);
     }
 
     function liveText() {
@@ -421,7 +463,7 @@
         html += '<button type="button" class="notices-action" data-action="mark-shown"' + busyAttr + '>' + esc(text(markKey, [['count', shownUnread.length]])) + '</button>';
       }
       html += '</div>';
-      html += noteHtml(batchNote, 'data-notice-batch');
+      html += noteHtml(batchNow(), 'data-notice-batch');
       if (undoRows && undoRows.length) {
         html += '<p class="notices-undo" data-notice-undo="true" data-undo-count="' + esc(String(undoRows.length)) + '">'
           + '<span>' + esc(text('journal.window.notifications.undo.text', [['count', undoRows.length]])) + '</span>'
@@ -477,6 +519,7 @@
     }
 
     function paint() {
+      forgetShown();
       const active = doc.activeElement;
       const keep = active && active.getAttribute && active.getAttribute('data-notice-focus');
       const keptWeek = detachLiveWeek();
@@ -548,7 +591,7 @@
       } else if (wide && rows.length) {
         detailHtml = '<div data-notice-state="placeholder"><p class="notices-title">' + esc(text('journal.window.notifications.placeholder.title')) + '</p><p class="notices-body">' + esc(text('journal.window.notifications.placeholder.body')) + '</p></div>';
       }
-      detailHtml += noteHtml(writeNote, 'data-notice-write');
+      detailHtml += noteHtml(notes.get(openId)?.note, 'data-notice-write');
       const showList = !openId || wide;
       const showDetail = Boolean(openId) || (wide && Boolean(detailHtml));
       root.innerHTML = '<div class="notices-split' + (showDetail ? '' : ' notices-split--single') + '">'
@@ -596,9 +639,10 @@
     }
 
     // Someone read or unread it on another device. One that settled reads as
-    // done by itself.
+    // done by itself, and one in doubt may be the change made here.
     function readElsewhere(prior, row) {
-      return prior.read !== row.read && !!prior.settled === !!row.settled && !localTouch.has(row.id);
+      return prior.read !== row.read && !!prior.settled === !!row.settled && !localTouch.has(row.id)
+        && ![...notes.values(), ...unsure].some((held) => held.id === row.id);
     }
 
     function newerRow(incoming, held) {
@@ -768,6 +812,17 @@
         pagesLoaded = Math.max(1, loadedPages);
       }
       paint();
+      void askUnlisted();
+    }
+
+    // The list leaves out a row that may still be in doubt, as "unread" does with
+    // one that was read. Its own address says what became of it.
+    async function askUnlisted() {
+      for (const row of [...unsure, ...unsent].filter((held) => !findItem(held.id))) {
+        if (await landed(row.id, row.op, row.read) === 'unknown') return;
+        forget(row.id);
+        paint();
+      }
     }
 
     // The open address is not evidence. A host with no intent uses these same checks.
@@ -795,7 +850,8 @@
 
     function closeDeletedOpen(id) {
       items = items.filter((row) => row.id !== id);
-      if (openId !== id) return;
+      forget(id);
+      if (closed || openId !== id) return;
       navStamp += 1;
       weekTicket += 1;
       const intentNow = hostIntent();
@@ -810,7 +866,6 @@
       detailNeedsView = null;
       detailNeedsFocus = null;
       viewedOpen = null;
-      writeNote = null;
       pageWin.__solstoneNoticeSelection = null;
       if (locationPath() === '/app/notifications/' + id && typeof history.replace === 'function') {
         history.replace('/app/notifications/');
@@ -848,6 +903,7 @@
       if (closed || ticket !== detailTicket || openId !== id || stamp !== navStamp) return;
       if (response && response.status === 404) {
         items = items.filter((row) => row.id !== id);
+        forget(id);
         detailNeedsView = null;
         detailNeedsFocus = null;
         detailPhase = 'missing';
@@ -1021,22 +1077,25 @@
       let response = null;
       let body = null;
       try {
-        response = await fetchImpl(noticeUrl(id), { method: 'GET' });
-        body = await readJson(response);
+        response = closed ? null : await Promise.race([fetchImpl(noticeUrl(id), { method: 'GET' }), gone]);
+        body = response && await readJson(response);
       } catch (_) {
         return 'unknown';
       }
+      if (closed) return 'unknown';
       if (response.status === 404) return 'gone';
       const item = body && body.item;
       if (classify(response, item ? { protocol_version: body.protocol_version } : body) !== 'ok' || !item || item.id !== id) return 'unknown';
-      if (closed) return 'unknown';
-      acceptItem(body);
+      if (findItem(id)) acceptItem(body);
       return op === 'read' && item.read === readFlag ? 'saved' : 'unknown';
     }
 
     async function write(op, readFlag) {
       const item = findItem(openId);
       if (!item) return;
+      // The same change is on its way, and its ending is this press's too.
+      const out = acts.get(item.id);
+      if (out && out.op === op && out.read === readFlag) return;
       if (op === 'read' && readFlag === false) {
         skipAutoViewId = item.id;
         if (detailNeedsView && detailNeedsView.id === item.id) detailNeedsView = null;
@@ -1047,11 +1106,11 @@
       }
       const intent = { id: item.id, op, read: readFlag, at: Date.now() };
       ownerIntent = intent;
+      acts.set(item.id, intent);
       if (op === 'read' || op === 'delete') holdLocal(item.id);
       try {
-        writeNote = null;
-        unsure = [];
-        const held = noticeStore.pending();
+        const held = notes.get(item.id) || noticeStore.pending();
+        forget(item.id);
         const reuse = Boolean(held && held.id === item.id && held.op === op && (op !== 'read' || held.read === readFlag) && notice.hexId(held.operation_id));
         const row = {
           id: item.id,
@@ -1064,16 +1123,15 @@
         const result = await send({ ...row, operationId: reuse ? held.operation_id : null });
         // The journal takes one operation once, so the next press sends this one.
         const pending = { ...row, operation_id: result.operationId };
-        if (closed || ownerIntent !== intent) return;
+        // Another press on this notice speaks for it now.
+        if (acts.get(item.id) !== intent) return;
         let status = result.status;
-        if (unknown(result)) {
-          noticeStore.setPending(pending);
+        if (unknown(result, op)) {
+          if (!closed) noticeStore.setPending(pending);
           const now = await landed(item.id, op, readFlag);
-          if (closed || ownerIntent !== intent) return;
+          if (acts.get(item.id) !== intent) return;
           if (now === 'unknown') {
-            writeNote = 'unconfirmed';
-            unsure = [{ id: item.id, op, read: readFlag }];
-            paint();
+            say('unconfirmed', item, pending);
             return;
           }
           if (now === 'saved') {
@@ -1083,16 +1141,22 @@
           }
           status = 404;
         }
+        acts.delete(item.id);
+        if (closed) {
+          // With no read to show what stands, a conflict is in doubt as well.
+          if (status === 409) say('unconfirmed', item, pending);
+          else if (status !== 200 && status !== 404) say('rejected', item);
+          return;
+        }
         const payload = result.body;
         if (status === 403 || status === 405) {
           noticeStore.setPending(null);
-          writeNote = 'rejected';
-          paint();
+          say('rejected', item);
           return;
         }
         if (status === 409 && (op === 'read' || op === 'delete')) {
           noticeStore.setPending(null);
-          removeAsk = false;
+          if (openId === item.id) removeAsk = false;
           await loadDetail(item.id, { focus: false, view: false });
           return;
         }
@@ -1128,12 +1192,13 @@
         }
         if (status === 409) {
           noticeStore.setPending(null);
+          paint();
         } else {
           noticeStore.setPending(pending);
-          writeNote = 'rejected';
+          say('rejected', item, pending);
         }
-        paint();
       } finally {
+        if (acts.get(item.id) === intent) acts.delete(item.id);
         if (op === 'read' || op === 'delete') releaseLocal(item.id);
       }
     }
@@ -1219,6 +1284,11 @@
       if (typeof history.push === 'function') history.push(weekUrl);
     }
 
+    // A refusal is over once the owner has left its notice. A doubt isn't.
+    function leaveNote() {
+      if (notes.get(openId)?.note === 'rejected') notes.delete(openId);
+    }
+
     async function open(id, fromPath) {
       const intent = hostIntent();
       if (fromPath && openId === id && weekPhase && (boundIntent === intent || boundIntent === '')) {
@@ -1234,7 +1304,7 @@
       const stamp = ++navStamp;
       leftIntent = null;
       removeAsk = false;
-      writeNote = null;
+      leaveNote();
       openId = id;
       if (!fromPath && history.push) history.push('/app/notifications/' + id);
       detailNeedsView = null;
@@ -1265,8 +1335,8 @@
 
     function recordBatchResponse(result, row, prevRev) {
       const rowId = row.id;
-      if (unknown(result)) {
-        batchNote = 'unconfirmed';
+      forget(rowId);
+      if (unknown(result, 'read')) {
         unsure.push({ id: rowId, op: 'read', read: row.read });
         batchNeedsRefresh = true;
         // With nothing answering, the rest would only wait as long each.
@@ -1303,8 +1373,8 @@
       if (batchBusy || closed) return;
       batchBusy = true;
       batchNote = null;
-      unsure = [];
       unsent = [];
+      const before = unsure;
       batchStartRev = typeof listRevision === 'number' ? listRevision : null;
       batchOwnRevs = new Set();
       batchSseEvents = [];
@@ -1338,7 +1408,11 @@
             }
           }
         }
-        if (!closed) {
+        if (closed) {
+          if (unsure.some((row) => !before.includes(row))) tell('unconfirmed');
+          if (batchNote) tell(batchNote);
+          if (unsent.length) tell('unsent');
+        } else {
           paint();
           if (needRefresh) {
             await refreshList();
@@ -1360,7 +1434,6 @@
       if (!snapshot.length) return;
       const joined = [];
       for (const row of snapshot) {
-        if (closed) break;
         const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
         let result;
@@ -1376,10 +1449,9 @@
         } finally {
           releaseLocal(row.id);
         }
-        if (closed) break;
         const outcome = recordBatchResponse(result, { id: row.id, read: true }, prevRev);
-        if (outcome === 'silent') {
-          unsent = snapshot.slice(snapshot.indexOf(row) + 1).map((left) => left.id);
+        if (closed || outcome === 'silent') {
+          unsent = snapshot.slice(snapshot.indexOf(row) + 1).map((left) => ({ id: left.id, op: 'read', read: true }));
           break;
         }
         if (outcome !== 'ok') continue;
@@ -1409,7 +1481,6 @@
       if (!rows.length) return;
       undoRows = null;
       for (const row of rows) {
-        if (closed) break;
         const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
         let result;
@@ -1425,8 +1496,11 @@
         } finally {
           releaseLocal(row.id);
         }
-        if (closed) break;
         const outcome = recordBatchResponse(result, { id: row.id, read: false }, prevRev);
+        if (closed) {
+          unsent = rows.slice(rows.indexOf(row) + 1);
+          break;
+        }
         if (outcome === 'silent') {
           undoRows = rows.slice(rows.indexOf(row));
           break;
@@ -1510,9 +1584,9 @@
       const rowId = openId;
       const intent = hostIntent();
       if (rowId && intent) leftIntent = { id: rowId, intent };
+      leaveNote();
       openId = null;
       removeAsk = false;
-      writeNote = null;
       weekPhase = null;
       weekModel = null;
       weekDay = null;
@@ -1572,32 +1646,33 @@
       if (!closed && openId) await loadDetail(openId, { focus: false, view: false });
     }
 
-    function onConnection(state) {
-      const connected = Boolean(state && state.connected);
-      if (!connectionSeen) {
-        connectionSeen = true;
-        connectionWasDown = !connected;
+    async function onConnection(state) {
+      const wasUp = connectionUp;
+      connectionUp = Boolean(state && state.connected);
+      if (!connectionUp) {
+        // A stream that opens again after a return is no new gap.
+        if (wasUp !== false || state?.state !== 'connecting') connectionWasDown = true;
         return;
       }
-      if (!connected) {
-        connectionWasDown = true;
+      if (!connectionWasDown) return;
+      // The return from a lost link can be told in the same turn, and it reads all
+      // of this itself.
+      await null;
+      if (closed || !connectionWasDown) return;
+      connectionWasDown = false;
+      if (batchBusy) {
+        batchNeedsRefresh = true;
         return;
       }
-      if (connectionWasDown) {
-        connectionWasDown = false;
-        if (batchBusy) {
-          batchNeedsRefresh = true;
-          return;
-        }
-        refreshList();
-        if (openId) loadDetail(openId, { focus: false, view: false });
-      }
+      refreshList();
+      if (openId) loadDetail(openId, { focus: false, view: false });
     }
 
     // Back in use, after a lock too: the list and the open notice are read again,
     // and with them whatever became of a change nobody could confirm.
     function onReturn() {
       if (closed) return;
+      connectionWasDown = false;
       if (batchBusy) {
         batchNeedsRefresh = true;
         return;
@@ -1605,7 +1680,7 @@
       refreshList();
       if (!openId) return;
       if (weekPhase === 'failed' && weekDay) loadWeek(openId, navStamp, weekDay, false, true);
-      else if (!weekDay) loadDetail(openId, { focus: false, view: false });
+      else loadDetail(openId, { focus: false, view: false });
     }
 
     async function setHost(next) {
@@ -1674,6 +1749,7 @@
       if (typeof env.ctx.onDispose === 'function') {
         env.ctx.onDispose(() => {
           closed = true;
+          sayGone();
           navStamp += 1;
           pageWin.__solstoneNoticeSelection = null;
           if (!env.ctx || typeof env.ctx.global !== 'function') {
