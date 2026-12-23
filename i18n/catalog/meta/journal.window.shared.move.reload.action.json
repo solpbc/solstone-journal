@@ -1,0 +1,16 @@
+{
+  "description": "Goes ahead with journal.window.shared.move.reload.question: opens the view the owner pressed.",
+  "context": "Journal window. Button beside cancel. 'it' is the view that was pressed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2c68079178ec71970144ccbc11fbbbe71ace48ce5589ef1a36b88b7127c66c34",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

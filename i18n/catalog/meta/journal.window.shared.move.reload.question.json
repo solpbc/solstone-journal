@@ -1,0 +1,16 @@
+{
+  "description": "Asked before the owner's own move to another view loads a new page, because the journal was upgraded while this page was open and something is open or typed on it.",
+  "context": "Journal window. Title of a small dialog. Its buttons go ahead (journal.window.shared.move.reload.action) and cancel. What isn't saved can be typed text or a choice in an open dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c061dbe99695bfd1d8249db92794b06d08a9d56d8daa44f9357e51ea4ceba37",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

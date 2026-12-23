@@ -2686,11 +2686,11 @@ journal.window.shared.app.notification.title = Notificação
 
 journal.window.shared.app.request.failed = isso não funcionou. tente novamente em instantes.
 
-journal.window.shared.write.unconfirmed = não foi possível confirmar esta alteração. talvez ela já tenha sido feita, então verifique antes de tentar novamente.
+journal.window.shared.write.unconfirmed = não foi possível confirmar uma alteração que você fez. talvez ela já tenha sido feita, então verifique antes de tentar novamente.
 
-journal.window.shared.write.not.sent = esta alteração não foi enviada. tente novamente.
+journal.window.shared.write.not.sent = uma alteração que você fez não foi salva. tente novamente.
 
-journal.window.shared.write.again.question = não foi possível confirmar uma alteração anterior aqui. talvez ela já tenha sido feita ou ainda seja feita. fazer a nova alteração mesmo assim?
+journal.window.shared.write.again.question = talvez uma alteração anterior aqui já tenha sido feita ou ainda seja feita. fazer a nova alteração mesmo assim?
 
 journal.window.shared.write.again.action = fazer a nova alteração
 
@@ -3100,7 +3100,11 @@ journal.window.shared.move.failed.view = não foi possível abrir a página { $v
 
 journal.window.shared.move.failed.place = não foi possível abrir { $place }
 
-journal.window.shared.change.not.saved = sua alteração não foi salva. faça-a de novo quando seu diário se reconectar.
+journal.window.shared.move.reload.question = seu diário foi atualizado, então abrir isto recarrega a página. tudo o que não estiver salvo aqui será perdido. abrir mesmo assim?
+
+journal.window.shared.move.reload.action = abrir
+
+journal.window.shared.change.not.saved = isso não foi concluído. faça de novo quando seu diário estiver conectado.
 
 journal.window.shared.question.visible.text.cancel = cancelar
 

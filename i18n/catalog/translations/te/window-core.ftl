@@ -3517,11 +3517,11 @@ journal.window.shared.app.notification.title = నోటిఫికేషన్
 
 journal.window.shared.app.request.failed = అది పని చేయలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.shared.write.unconfirmed = ఈ మార్పును నిర్ధారించలేకపోయింది. ఇది ఇప్పటికే పూర్తయి ఉండవచ్చు, కాబట్టి మళ్ళీ ప్రయత్నించే ముందు సరిచూడండి.
+journal.window.shared.write.unconfirmed = మీరు చేసిన ఒక మార్పును నిర్ధారించలేకపోయింది. ఇది ఇప్పటికే పూర్తయి ఉండవచ్చు, కాబట్టి మళ్ళీ ప్రయత్నించే ముందు సరిచూడండి.
 
-journal.window.shared.write.not.sent = ఈ మార్పు పంపబడలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.shared.write.not.sent = మీరు చేసిన ఒక మార్పు సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.shared.write.again.question = ఇక్కడ ఇంతకుముందు చేసిన ఒక మార్పును నిర్ధారించలేకపోయింది. అది ఇప్పటికే జరిగి ఉండవచ్చు, లేదా ఇంకా జరగవచ్చు. అయినా కొత్త మార్పు చేయాలా?
+journal.window.shared.write.again.question = ఇక్కడ ఇంతకుముందు చేసిన ఒక మార్పు ఇప్పటికే జరిగి ఉండవచ్చు, లేదా ఇంకా జరగవచ్చు. అయినా కొత్త మార్పు చేయాలా?
 
 journal.window.shared.write.again.action = కొత్త మార్పు చేయండి
 
@@ -3886,7 +3886,11 @@ journal.window.shared.move.failed.view = { $view } వ్యూ తెరవల�
 
 journal.window.shared.move.failed.place = { $place } తెరవలేకపోయింది
 
-journal.window.shared.change.not.saved = మీ మార్పు సేవ్ కాలేదు. మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అయ్యాక దాన్ని మళ్ళీ చేయండి.
+journal.window.shared.move.reload.question = మీ జర్నల్ అప్‌డేట్ అయింది, కాబట్టి దీన్ని తెరిస్తే పేజీ రీలోడ్ అవుతుంది. ఇక్కడ సేవ్ కానిది ఏదైనా పోతుంది. అయినా దీన్ని తెరవాలా?
+
+journal.window.shared.move.reload.action = తెరవండి
+
+journal.window.shared.change.not.saved = అది పూర్తి కాలేదు. మీ జర్నల్‌కు కనెక్ట్ అయ్యాక దాన్ని మళ్ళీ చేయండి.
 
 
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి

@@ -1,12 +1,12 @@
 {
-  "description": "Shown beside a control in any dashboard view when the owner's change never left the page because the connection to the journal was down. Nothing was sent and it won't be sent by itself. The owner can press the control again.",
+  "description": "Shown beside a control in any dashboard view, or alone on a notification card, when the owner's change was never sent: the journal was out of reach, the phone app turned it away, or the page couldn't send it. It won't be sent by itself. The owner can press the control again.",
   "context": "Journal window, any view. A short line under a control or in a notice.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "c986062539a8151bcd2e0e39b38839663bdbce3aa756e40764179dd07f1720c9",
+  "source_revision": "7555275ebfa414e3ae23781c856ddeb906b156b8a5a29ea3fb7c3fc1803266ca",
   "max_length": 260,
   "risk": "routine",
   "auto_merge": true,

@@ -3278,11 +3278,11 @@ journal.window.shared.app.notification.title = အသိပေးချက်
 
 journal.window.shared.app.request.failed = မအောင်မြင်ပါ။ ခဏကြာလျှင် ထပ်စမ်းပါ။
 
-journal.window.shared.write.unconfirmed = ဤပြောင်းလဲမှုကို အတည်မပြုနိုင်ပါ။ ပြီးနေပြီးသား ဖြစ်နိုင်သဖြင့် ထပ်မစမ်းမီ စစ်ပါ။
+journal.window.shared.write.unconfirmed = သင်ပြုလုပ်ခဲ့သော ပြောင်းလဲမှုတစ်ခုကို အတည်မပြုနိုင်ပါ။ ပြီးနေပြီးသား ဖြစ်နိုင်သဖြင့် ထပ်မစမ်းမီ စစ်ပါ။
 
-journal.window.shared.write.not.sent = ဤပြောင်းလဲမှုကို မပို့ခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.window.shared.write.not.sent = သင်ပြုလုပ်ခဲ့သော ပြောင်းလဲမှုတစ်ခုကို မသိမ်းခဲ့ပါ။ ထပ်စမ်းပါ။
 
-journal.window.shared.write.again.question = ဤနေရာရှိ ယခင်ပြောင်းလဲမှုတစ်ခုကို အတည်မပြုနိုင်ပါ။ ပြီးနေပြီးသား ဖြစ်နိုင်သလို နောက်မှ ပြီးသွားနိုင်သည်။ ပြောင်းလဲမှုအသစ်ကို ဆက်လုပ်မလား။
+journal.window.shared.write.again.question = ဤနေရာရှိ ယခင်ပြောင်းလဲမှုတစ်ခုသည် ပြီးနေပြီးသား ဖြစ်နိုင်သလို နောက်မှ ပြီးသွားနိုင်သည်။ ပြောင်းလဲမှုအသစ်ကို ဆက်လုပ်မလား။
 
 journal.window.shared.write.again.action = ပြောင်းလဲမှုအသစ် လုပ်ရန်
 
@@ -3622,7 +3622,11 @@ journal.window.shared.move.failed.view = { $view } စာမျက်နှာ�
 
 journal.window.shared.move.failed.place = { $place } ကို ဖွင့်မရပါ
 
-journal.window.shared.change.not.saved = သင့်ပြောင်းလဲမှုကို မသိမ်းခဲ့ပါ။ သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်ပြီးသည့်အခါ ထပ်လုပ်ပါ။
+journal.window.shared.move.reload.question = သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ထားသဖြင့် ၎င်းကိုဖွင့်လျှင် စာမျက်နှာကို ပြန်ဖွင့်ပါမည်။ ဤနေရာတွင် မသိမ်းရသေးသမျှ ပျောက်သွားပါမည်။ ဆက်ဖွင့်မလား။
+
+journal.window.shared.move.reload.action = ဖွင့်ပါ
+
+journal.window.shared.change.not.saved = မအောင်မြင်ခဲ့ပါ။ သင့်ဂျာနယ်နှင့် ချိတ်ဆက်ပြီးသည့်အခါ ထပ်လုပ်ပါ။
 
 
 journal.window.shared.question.visible.text.cancel = ပယ်ဖျက်

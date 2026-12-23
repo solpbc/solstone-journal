@@ -3275,11 +3275,11 @@ journal.window.shared.app.notification.title = การแจ้งเตือ
 
 journal.window.shared.app.request.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้งในอีกสักครู่
 
-journal.window.shared.write.unconfirmed = ยืนยันการเปลี่ยนแปลงนี้ไม่ได้ อาจเสร็จแล้ว ตรวจสอบก่อนลองอีกครั้ง
+journal.window.shared.write.unconfirmed = ยืนยันการเปลี่ยนแปลงที่คุณทำไม่ได้ อาจเสร็จแล้ว ตรวจสอบก่อนลองอีกครั้ง
 
-journal.window.shared.write.not.sent = การเปลี่ยนแปลงนี้ไม่ได้ถูกส่ง ลองอีกครั้ง
+journal.window.shared.write.not.sent = การเปลี่ยนแปลงที่คุณทำไม่ได้ถูกบันทึก ลองอีกครั้ง
 
-journal.window.shared.write.again.question = ยืนยันการเปลี่ยนแปลงก่อนหน้านี้ที่นี่ไม่ได้ อาจสำเร็จไปแล้ว หรืออาจยังสำเร็จได้ภายหลัง ต้องการทำการเปลี่ยนแปลงใหม่ต่อไปไหม
+journal.window.shared.write.again.question = การเปลี่ยนแปลงก่อนหน้านี้ที่นี่อาจสำเร็จไปแล้ว หรืออาจยังสำเร็จได้ภายหลัง ต้องการทำการเปลี่ยนแปลงใหม่ต่อไปไหม
 
 journal.window.shared.write.again.action = ทำการเปลี่ยนแปลงใหม่
 
@@ -3619,7 +3619,11 @@ journal.window.shared.move.failed.view = เปิดหน้า{ $view }ไม
 
 journal.window.shared.move.failed.place = เปิด { $place } ไม่ได้
 
-journal.window.shared.change.not.saved = ไม่ได้บันทึกการเปลี่ยนแปลงของคุณ ทำอีกครั้งเมื่อเชื่อมต่อกับ journal ของคุณใหม่แล้ว
+journal.window.shared.move.reload.question = journal ของคุณอัปเดตแล้ว การเปิดหน้านี้จึงจะโหลดหน้าใหม่ สิ่งที่ยังไม่ได้บันทึกที่นี่จะหายไป ต้องการเปิดต่อไปไหม
+
+journal.window.shared.move.reload.action = เปิด
+
+journal.window.shared.change.not.saved = ดำเนินการไม่สำเร็จ ทำอีกครั้งเมื่อเชื่อมต่อกับ journal ของคุณแล้ว
 
 
 journal.window.shared.question.visible.text.cancel = ยกเลิก

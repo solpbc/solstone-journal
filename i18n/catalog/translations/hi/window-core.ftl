@@ -3485,11 +3485,11 @@ journal.window.shared.app.notification.title = सूचना
 
 journal.window.shared.app.request.failed = यह काम नहीं हुआ। थोड़ी देर में फिर कोशिश करें।
 
-journal.window.shared.write.unconfirmed = इस बदलाव की पुष्टि नहीं हो सकी। हो सकता है यह पहले ही हो चुका हो, इसलिए फिर कोशिश करने से पहले जाँचें।
+journal.window.shared.write.unconfirmed = आपके किए एक बदलाव की पुष्टि नहीं हो सकी। हो सकता है यह पहले ही हो चुका हो, इसलिए फिर कोशिश करने से पहले जाँचें।
 
-journal.window.shared.write.not.sent = यह बदलाव भेजा नहीं गया। फिर कोशिश करें।
+journal.window.shared.write.not.sent = आपका किया एक बदलाव सहेजा नहीं गया। फिर कोशिश करें।
 
-journal.window.shared.write.again.question = यहाँ किए गए एक पिछले बदलाव की पुष्टि नहीं हो सकी। हो सकता है वह पहले ही हो चुका हो, या अब भी हो जाए। क्या फिर भी नया बदलाव करना है?
+journal.window.shared.write.again.question = हो सकता है यहाँ किया गया एक पिछला बदलाव पहले ही हो चुका हो, या अब भी हो जाए। क्या फिर भी नया बदलाव करना है?
 
 journal.window.shared.write.again.action = नया बदलाव करें
 
@@ -3855,7 +3855,11 @@ journal.window.shared.move.failed.view = { $view } व्यू नहीं ख
 
 journal.window.shared.move.failed.place = { $place } नहीं खुल सका
 
-journal.window.shared.change.not.saved = आपका बदलाव सहेजा नहीं गया। जर्नल से कनेक्शन फिर बनने पर इसे दोबारा करें।
+journal.window.shared.move.reload.question = आपका जर्नल अपडेट हुआ है, इसलिए इसे खोलने पर पेज दोबारा लोड होगा। यहाँ जो भी सहेजा नहीं गया है, वह खो जाएगा। क्या फिर भी इसे खोलना है?
+
+journal.window.shared.move.reload.action = खोलें
+
+journal.window.shared.change.not.saved = यह पूरा नहीं हो सका। जर्नल कनेक्ट होने पर इसे दोबारा करें।
 
 
 journal.window.shared.question.visible.text.cancel = रद्द करें

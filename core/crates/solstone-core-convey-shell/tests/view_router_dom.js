@@ -263,6 +263,7 @@ class FakeNode extends FakeEventTarget {
   walk() { return [this, ...this.children.flatMap((child) => child.walk())]; }
   querySelectorAll(selector) { return this.walk().slice(1).filter((node) => matches(node, selector)); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  matches(selector) { return selector.split(',').some((part) => matchesSimple(this, part.trim())); }
   closest(selector) {
     let node = this;
     while (node && node.tagName !== '#fragment') {
@@ -1378,7 +1379,7 @@ asyncCase('contract: dispose leaves no listener, timer, subscription, observer, 
   const after = footprint(page);
   // The router listens on the document and window for the page's life; it
   // started with home and doesn't grow.
-  const router = { documentListeners: 3, windowListeners: 5, connections: 1 };
+  const router = { documentListeners: 4, windowListeners: 5, connections: 1 };
   assert.deepStrictEqual(after, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -1396,7 +1397,7 @@ asyncCase('contract: a mount that throws part-way takes back what it added, and 
   await page.boot('home').catch(() => {});
   await page.clock.advance(15000);
   const failed = footprint(page);
-  const router = { documentListeners: 3, windowListeners: 5, connections: 1 };
+  const router = { documentListeners: 4, windowListeners: 5, connections: 1 };
   assert.deepStrictEqual(failed, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -2337,20 +2338,122 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
 });
 
-asyncCase('move: a view whose code doesn\'t load is loaded as a page, once the journal says it is there', async () => {
+// Text typed into the view on the page, and the question that stands for it.
+function typeInto(page, text) {
+  const field = page.document.createElement('textarea');
+  Object.assign(field, { defaultValue: '', value: text });
+  page.main().appendChild(field);
+  page.document.dispatchEvent({ type: 'input', target: field });
+  return field;
+}
+
+function answering(page, ...answers) {
+  const asked = [];
+  page.window.SolQuestion = {
+    ask: async (question) => {
+      asked.push({ ...question, at: page.location.pathname });
+      return answers.shift();
+    }
+  };
+  return asked;
+}
+
+asyncCase('move: a view whose code doesn\'t load leaves the page and what is typed on it, and try again opens it here', async () => {
   const page = makePage();
   page.answerAll();
   await page.boot('home');
+  const draft = typeInto(page, 'half a thought');
+  const asked = answering(page);
+  const home = page.main().children[0];
   page.record.goneScripts.add('/b/body.js');
-  page.silent = true;
   page.click('/app/body/');
-  await page.clock.advance(400);
-  assert.deepStrictEqual(page.record.assigned, [], 'nothing answers, so home stays');
-  assert.ok(page.view('home'));
-  page.silent = false;
-  page.setLinkLost(false);
-  await page.clock.advance(400);
-  assert.deepStrictEqual(page.record.assigned, ['/app/body/']);
+  await page.clock.advance(1000);
+  for (let again = 0; again < 2; again += 1) {
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+    assert.ok(page.main().children[0] === home && draft.isConnected, 'home is the same page');
+    assert.deepStrictEqual([draft.value, page.location.pathname], ['half a thought', '/app/home/']);
+    if (!again) {
+      page.pressNotice('try again');
+      await page.clock.advance(1000);
+    }
+  }
+  assert.deepStrictEqual([page.record.assigned, page.record.reloads, asked], [[], [], []]);
+  // The same build serves it after all.
+  page.record.goneScripts.delete('/b/body.js');
+  page.pressNotice('try again');
+  await page.clock.advance(1000);
+  assert.ok(page.view('body'));
+  assert.deepStrictEqual([page.notice(), page.record.assigned, page.record.reloads, asked], [null, [], [], []]);
+});
+
+asyncCase('move: another build asks before it takes what is typed here, and only a yes loads the page', async () => {
+  const known = {
+    'the stream says so': (page) => page.setBuildChanged(true),
+    'the view\'s markup says so': (page) => {
+      page.server.answers.set('/app/body/workspace', page.server.html('<div class="bd"></div><script src="/app/body/static/0123456789abcdef/body.js"></script>'));
+    },
+    'this page doesn\'t know the view': (page) => {
+      page.window.solShellData.apps = page.window.solShellData.apps.filter((app) => app.name !== 'body');
+    }
+  };
+  for (const [how, change] of Object.entries(known)) {
+    const page = makePage();
+    page.answerAll();
+    await page.boot('home');
+    change(page);
+    const draft = typeInto(page, 'half a thought');
+    const asked = answering(page, null, true);
+    page.click('/app/body/');
+    await page.clock.advance(1000);
+    assert.strictEqual(asked.length, 1, how);
+    assert.ok(page.view('home') && draft.isConnected && draft.value === 'half a thought', `${how}: a no keeps the page`);
+    assert.deepStrictEqual([page.location.pathname, page.notice(), page.record.assigned], ['/app/home/', null, []], how);
+    page.click('/app/body/');
+    await page.clock.advance(1000);
+    assert.strictEqual(asked.length, 2, how);
+    assert.strictEqual(page.record.assigned.length, 1, `${how}: a yes loads it, once`);
+  }
+});
+
+asyncCase('move: nothing typed, or typed and cleared, is nothing to ask about', async () => {
+  for (const text of [null, '', '  ']) {
+    const page = makePage();
+    page.answerAll();
+    await page.boot('home');
+    if (text !== null) typeInto(page, text);
+    const asked = answering(page);
+    page.setBuildChanged(true);
+    await page.loads('/app/body/');
+    assert.deepStrictEqual(asked, []);
+  }
+});
+
+asyncCase('move: a back to another build\'s view asks once this page\'s address is back, so no step closes the question', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.click('/app/body/');
+  await page.clock.advance(1000);
+  assert.ok(page.view('body'));
+  typeInto(page, 'half a thought');
+  // A browser takes a step in its history a moment later, and the question
+  // closes on any step (question.js).
+  const { go } = page.history;
+  page.history.go = (delta) => { page.window.setTimeout(() => go(delta), 20); };
+  const asked = [];
+  page.window.SolQuestion = {
+    ask: () => {
+      asked.push(page.location.pathname);
+      page.window.addEventListener('popstate', () => asked.push('closed'), { once: true });
+      return Promise.resolve(null);
+    }
+  };
+  page.setBuildChanged(true);
+  page.history.back();
+  await page.clock.advance(3000);
+  assert.deepStrictEqual(asked, ['/app/body/']);
+  assert.ok(page.view('body'));
+  assert.deepStrictEqual([page.location.pathname, page.record.assigned], ['/app/body/', []]);
 });
 
 asyncCase('router: a quick second move ends the first one\'s reads, and the second view adopts its own', async () => {
@@ -3385,7 +3488,7 @@ asyncCase('new day: a journal that is another build by morning is never loaded w
   const stale = {
     'the page knows': (page) => page.setBuildChanged(true),
     'its code says so': (page) => {
-      page.window.prepareView = () => Promise.reject(Object.assign(new Error('gone'), { reason: 'stale' }));
+      page.window.prepareView = () => Promise.reject(Object.assign(new Error('gone'), { reason: 'build' }));
     }
   };
   for (const [how, change] of Object.entries(stale)) {

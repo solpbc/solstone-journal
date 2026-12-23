@@ -3513,11 +3513,11 @@ journal.window.shared.app.notification.title = Benachrichtigung
 
 journal.window.shared.app.request.failed = das hat nicht funktioniert. versuch es gleich noch einmal.
 
-journal.window.shared.write.unconfirmed = diese Änderung konnte nicht bestätigt werden. vielleicht ist sie schon erledigt. prüfe das, bevor du es erneut versuchst.
+journal.window.shared.write.unconfirmed = eine deiner Änderungen konnte nicht bestätigt werden. vielleicht ist sie schon erledigt. prüfe das, bevor du es erneut versuchst.
 
-journal.window.shared.write.not.sent = diese Änderung wurde nicht gesendet. versuche es erneut.
+journal.window.shared.write.not.sent = eine deiner Änderungen wurde nicht gespeichert. versuche es erneut.
 
-journal.window.shared.write.again.question = eine frühere Änderung hier konnte nicht bestätigt werden. vielleicht ist sie schon durchgegangen oder geht noch durch. die neue Änderung trotzdem vornehmen?
+journal.window.shared.write.again.question = eine frühere Änderung hier ist vielleicht schon durchgegangen oder geht noch durch. die neue Änderung trotzdem vornehmen?
 
 journal.window.shared.write.again.action = neue Änderung vornehmen
 
@@ -3882,7 +3882,11 @@ journal.window.shared.move.failed.view = die Ansicht { $view } konnte nicht geö
 
 journal.window.shared.move.failed.place = { $place } konnte nicht geöffnet werden
 
-journal.window.shared.change.not.saved = deine Änderung wurde nicht gespeichert. nimm sie noch einmal vor, sobald dein Journal wieder verbunden ist.
+journal.window.shared.move.reload.question = dein Journal wurde aktualisiert, deshalb wird die Seite beim Öffnen neu geladen. alles hier, was nicht gespeichert ist, geht verloren. trotzdem öffnen?
+
+journal.window.shared.move.reload.action = öffnen
+
+journal.window.shared.change.not.saved = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 
 
 journal.window.shared.question.visible.text.cancel = abbrechen

@@ -3514,11 +3514,11 @@ journal.window.shared.app.notification.title = Notification
 
 journal.window.shared.app.request.failed = ça n’a pas fonctionné. réessaie dans un instant.
 
-journal.window.shared.write.unconfirmed = impossible de confirmer ce changement. il est peut-être déjà fait, alors vérifie avant de réessayer.
+journal.window.shared.write.unconfirmed = impossible de confirmer un de tes changements. il est peut-être déjà fait, alors vérifie avant de réessayer.
 
-journal.window.shared.write.not.sent = ce changement n’a pas été envoyé. réessaie.
+journal.window.shared.write.not.sent = un de tes changements n’a pas été enregistré. réessaie.
 
-journal.window.shared.write.again.question = impossible de confirmer un changement précédent ici. il est peut-être déjà passé, ou peut encore passer. faire quand même le nouveau changement ?
+journal.window.shared.write.again.question = un changement précédent ici est peut-être déjà passé, ou peut encore passer. faire quand même le nouveau changement ?
 
 journal.window.shared.write.again.action = faire le nouveau changement
 
@@ -3914,7 +3914,11 @@ journal.window.shared.move.failed.view = impossible d’ouvrir la vue { $view }
 
 journal.window.shared.move.failed.place = impossible d’ouvrir { $place }
 
-journal.window.shared.change.not.saved = ta modification n’a pas été enregistrée. refais-la quand la connexion à ton journal sera rétablie.
+journal.window.shared.move.reload.question = ton journal a été mis à jour, alors ouvrir ceci recharge la page. tout ce qui n’est pas enregistré ici sera perdu. ouvrir quand même ?
+
+journal.window.shared.move.reload.action = ouvrir
+
+journal.window.shared.change.not.saved = ça n’a pas abouti. refais-le quand ton journal sera connecté.
 
 
 journal.window.shared.question.visible.text.cancel = annuler

@@ -162,9 +162,9 @@
           settle();
           // A view script from an older build: reload once for the new one.
           // A second failure stays on this view's error state. A move leaves
-          // the page as it is, and loads the address whole instead.
+          // the page as it is, and "try again" asks for the file again.
           if (!chain.held) window.recoverFromStaleAsset?.(clone.src);
-          reject(Object.assign(new Error(`Failed to load script ${clone.src}`), { reason: 'script' }));
+          reject(new Error(`Failed to load script ${clone.src}`));
         };
         const timer = setTimeout(() => {
           settle();
@@ -383,12 +383,13 @@
   // A view on the contract, ready to be put on the page: its markup, with its
   // code already run (which only registers it). Nothing the owner sees changes
   // here, so the view on the page goes on working while this waits.
-  // A `stale` error means the view belongs to another build of the journal. A
-  // `script` one, that a file of its code didn't load, whatever the cause.
+  // A `build` error means the view's markup is from another build of the journal,
+  // so this page can't show it. A file of its code that doesn't load says nothing
+  // about that, and can be asked for again.
   async function prepareContractView(appName, html, { path, chain, signal } = {}) {
     const fragment = parseFragment(window.JournalI18n.renderWorkspace(html));
     if (fromAnotherBuild(appName, fragment)) {
-      throw Object.assign(new Error('The view is from another build of the journal'), { reason: 'stale' });
+      throw Object.assign(new Error('The view is from another build of the journal'), { reason: 'build' });
     }
     // The scripts of the view only register it, so they run first; the view
     // draws once it is mounted into its markup.
@@ -498,7 +499,7 @@
           fragment = await prepareContractView(options.appName, html, { chain, signal: options.signal });
         } catch (error) {
           // No view is on the page yet, so one reload loses nothing.
-          if (error.reason === 'stale' && window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
+          if (error.reason === 'build' && window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
           throw error;
         }
         if (!fragment || superseded()) return;

@@ -3084,11 +3084,11 @@ journal.window.shared.app.notification.title = Notifica
 
 journal.window.shared.app.request.failed = non ha funzionato. riprova tra un momento.
 
-journal.window.shared.write.unconfirmed = non è stato possibile confermare questa modifica. forse è già stata eseguita, quindi controlla prima di riprovare.
+journal.window.shared.write.unconfirmed = non è stato possibile confermare una tua modifica. forse è già stata eseguita, quindi controlla prima di riprovare.
 
-journal.window.shared.write.not.sent = questa modifica non è stata inviata. riprova.
+journal.window.shared.write.not.sent = una tua modifica non è stata salvata. riprova.
 
-journal.window.shared.write.again.question = non è stato possibile confermare una modifica precedente qui. forse è già stata eseguita, o potrebbe ancora esserlo. fare comunque la nuova modifica?
+journal.window.shared.write.again.question = forse una modifica precedente qui è già stata eseguita, o potrebbe ancora esserlo. fare comunque la nuova modifica?
 
 journal.window.shared.write.again.action = fai la nuova modifica
 
@@ -3476,7 +3476,11 @@ journal.window.shared.move.failed.view = non è stato possibile aprire la vista 
 
 journal.window.shared.move.failed.place = non è stato possibile aprire { $place }
 
-journal.window.shared.change.not.saved = la tua modifica non è stata salvata. rifalla quando il tuo diario si sarà riconnesso.
+journal.window.shared.move.reload.question = il tuo diario è stato aggiornato, quindi aprendo qui la pagina si ricarica. tutto ciò che non è salvato qui andrà perso. aprire comunque?
+
+journal.window.shared.move.reload.action = apri
+
+journal.window.shared.change.not.saved = non è andato a buon fine. rifallo quando il tuo diario sarà connesso.
 
 
 journal.window.shared.question.visible.text.cancel = annulla

@@ -24388,7 +24388,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = dein Journal konnte deine Sicherungen gerade nicht prüfen. deshalb bleiben sie unverändert.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = deine Änderung wurde nicht gespeichert. nimm sie noch einmal vor, sobald dein Journal wieder verbunden ist.
+m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e636f6e736f6c652e6c696e6b2e6d6573736167652e636f756e74 = { $i18nCategory ->
     [one] Systemnachrichten ({ $count })
@@ -24743,6 +24743,10 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6d6f76652e6f70656e696e672e706c61636
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6d6f76652e6f70656e696e672e76696577 = die Ansicht { $view } wird geöffnet…
 
+m6a6f75726e616c2e77696e646f772e7368617265642e6d6f76652e72656c6f61642e616374696f6e = öffnen
+
+m6a6f75726e616c2e77696e646f772e7368617265642e6d6f76652e72656c6f61642e7175657374696f6e = dein Journal wurde aktualisiert, deshalb wird die Seite beim Öffnen neu geladen. alles hier, was nicht gespeichert ist, geht verloren. trotzdem öffnen?
+
 m6a6f75726e616c2e77696e646f772e7368617265642e7175657374696f6e2e76697369626c652e746578742e63616e63656c = abbrechen
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7175657374696f6e2e76697369626c652e746578742e6e616d65 = Name
@@ -25086,11 +25090,11 @@ m6a6f75726e616c2e77696e646f772e7368617265642e776562736f636b65742e7469746c652e726
 
 m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e616761696e2e616374696f6e = neue Änderung vornehmen
 
-m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e616761696e2e7175657374696f6e = eine frühere Änderung hier konnte nicht bestätigt werden. vielleicht ist sie schon durchgegangen oder geht noch durch. die neue Änderung trotzdem vornehmen?
+m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e616761696e2e7175657374696f6e = eine frühere Änderung hier ist vielleicht schon durchgegangen oder geht noch durch. die neue Änderung trotzdem vornehmen?
 
-m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e6e6f742e73656e74 = diese Änderung wurde nicht gesendet. versuche es erneut.
+m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e6e6f742e73656e74 = eine deiner Änderungen wurde nicht gespeichert. versuche es erneut.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e756e636f6e6669726d6564 = diese Änderung konnte nicht bestätigt werden. vielleicht ist sie schon erledigt. prüfe das, bevor du es erneut versuchst.
+m6a6f75726e616c2e77696e646f772e7368617265642e77726974652e756e636f6e6669726d6564 = eine deiner Änderungen konnte nicht bestätigt werden. vielleicht ist sie schon erledigt. prüfe das, bevor du es erneut versuchst.
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e62616467652e617474656e74696f6e = ({ $count } brauchen Aufmerksamkeit)
 

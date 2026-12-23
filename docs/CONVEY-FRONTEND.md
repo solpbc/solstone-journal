@@ -241,7 +241,9 @@ a hover on a rail entry, and a move with nothing fetched ahead fetches the
 view's code beside its fragment. Both use `fetch()` into the HTTP cache, never
 `<link rel=preload>`, whose failed answer the browser would hand the view's
 script. Neither happens once the page has learned the journal is another build
-(that press or move loads the page whole); data is never fetched ahead. A view whose first load ended in its
+(that press or move loads the page whole); data is never fetched ahead. If
+something is open or typed in the view on the page, the owner is asked before that load.
+A view whose first load ended in its
 error state reads again when the live stream next connects, once per connect.
 
 **A move keeps the page until the next one is ready** (`static/moves.js`). From
@@ -256,6 +258,9 @@ move ends.
 - A read that gets no answer on a link thought to work asks about the link first.
   If the journal answers, the move has failed: a notice says so over the view that
   stayed, with "try again".
+- A script of the next view that doesn't load is a failed move too, and "try again"
+  asks for it again. Only another build loads the page instead: one the stream
+  reported, or one whose hashed files the view's markup names.
 - A move that takes two seconds says where it is going, with "cancel".
 - A page load from a link or `solRouter.navigate(href)` is held the same way until
   the journal has just answered, so a dead link doesn't replace the page with the

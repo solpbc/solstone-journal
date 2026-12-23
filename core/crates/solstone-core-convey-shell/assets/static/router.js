@@ -472,6 +472,7 @@
   // A new view takes focus at its heading and is announced by name. A day
   // step keeps focus where the owner left it, on the step they pressed.
   function settleAfterMove(mode, label) {
+    typed = typed.filter((field) => field.isConnected);
     const view = window.SolViews?.current();
     window.SolViews?.whenReady(view, TRANSITION_WAIT_MS).then(() => {
       restoreScroll(mode);
@@ -597,7 +598,38 @@
       (move, target) => loadWhole(move, target, null, mode));
   }
 
-  async function go(url, mode, asked = true) {
+  // The fields of the view on the page that the owner has typed in.
+  let typed = [];
+
+  function onTyped(event) {
+    const field = event.target;
+    if (!field?.closest?.('#main-content') || !field.matches('input, textarea, [contenteditable]')) return;
+    if (!typed.includes(field)) typed.push(field);
+  }
+
+  // Something is open, or typed and not cleared since.
+  function edited() {
+    return !!document.querySelector('[data-convey-active-dialog]') || typed.some((field) => {
+      const text = field.value ?? field.textContent;
+      return field.isConnected && text.trim() !== '' && text !== (field.defaultValue ?? '');
+    });
+  }
+
+  // The journal is another build, so only a new page can show the address, and
+  // it takes what is typed here with it. That is asked about once the move has
+  // ended: a question isn't something to wait for.
+  async function askFirst(url, mode) {
+    if (restoring) await restoring.over;
+    const yes = await window.SolQuestion.ask({
+      message: window.JournalI18n.render('journal.window.shared.move.reload.question'),
+      action: window.JournalI18n.render('journal.window.shared.move.reload.action')
+    });
+    if (!yes) return 'cancelled';
+    return go(url, mode === 'pop' ? 'push' : mode, true, true);
+  }
+
+  // `agreed`: the owner has said yes to losing what is typed here.
+  async function go(url, mode, asked = true, agreed = false) {
     const name = viewOf(url.pathname);
     const app = knownApp(name);
     const current = window.SolViews.current();
@@ -605,14 +637,27 @@
     const params = current && current.name === name ? dayParams(url, name) : null;
     if (params && typeof current.handle?.update === 'function') return step(url, mode, name, params, current.staged, asked);
     let place = null;
-    return startMove({ url, mode, to: placeName(url, app), asked }, () => place?.(), async (move, target) => {
+    let ask = false;
+    const loadNewBuild = (move, target, stampKey) => {
+      ask = move.asked && !agreed && edited();
+      return ask ? undefined : loadWhole(move, target, stampKey, mode);
+    };
+    const result = await startMove({ url, mode, to: placeName(url, app), asked }, () => place?.(), async (move, target) => {
       if (!(await admitted(move))) return lockedOut(move, target, mode);
       // A page that has learned the journal is another build, or that doesn't
       // know the view's app, has the old code: it loads the new page instead.
-      if (window.appEvents?.buildChanged?.()) return loadWhole(move, target, BUILD_RELOAD_STAMP_KEY, mode);
-      if (!app || !app.workspace_url) return loadWhole(move, target, SHELL_BUILD_RELOAD_STAMP_KEY, mode);
-      return change(move, target, app, mode, (fn) => { place = fn; });
+      if (window.appEvents?.buildChanged?.()) return loadNewBuild(move, target, BUILD_RELOAD_STAMP_KEY);
+      if (!app || !app.workspace_url) return loadNewBuild(move, target, SHELL_BUILD_RELOAD_STAMP_KEY);
+      try {
+        return await change(move, target, app, mode, (fn) => { place = fn; });
+      } catch (error) {
+        // Only markup from another build says that. Anything else that can't be
+        // had leaves the view here, and "try again" asks for it again.
+        if (move.signal.aborted || error?.reason !== 'build') throw error;
+        return loadNewBuild(move, target, BUILD_RELOAD_STAMP_KEY);
+      }
     });
+    return ask ? askFirst(url, mode) : result;
   }
 
   function clearMarks() {
@@ -696,15 +741,7 @@
       const html = kept?.text ?? (await kept?.pending) ?? await move.attempt((signal) => window.readFragment(app.workspace_url, signal));
       return window.prepareView(app, { html, path, signal: move.signal });
     })();
-    let view;
-    let early;
-    try {
-      [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
-    } catch (error) {
-      if (move.signal.aborted || !['stale', 'script'].includes(error?.reason)) throw error;
-      // This page's own code can't show the view, so a new page does.
-      return loadWhole(move, target, BUILD_RELOAD_STAMP_KEY, mode);
-    }
+    const [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
     if (!view || move.signal.aborted) return;
     await swapWith(async () => {
       onPlace(() => window.installEarly(early));
@@ -931,6 +968,7 @@
     drawnHref = window.location.href;
     drawnDay = window.JournalClock.today();
     document.addEventListener('click', onClick);
+    document.addEventListener('input', onTyped);
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     if (typeof fragmentText === 'string') fragments.set(name, { text: fragmentText });
     window.addEventListener('popstate', onPopState);

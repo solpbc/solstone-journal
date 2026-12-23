@@ -3413,11 +3413,11 @@ journal.window.shared.app.notification.title = 通知
 
 journal.window.shared.app.request.failed = 刚才没有成功，稍后重试。
 
-journal.window.shared.write.unconfirmed = 未能确认这项更改。它可能已经完成，重试前先检查一下。
+journal.window.shared.write.unconfirmed = 未能确认你做的一项更改。它可能已经完成，重试前先检查一下。
 
-journal.window.shared.write.not.sent = 这项更改没有发送。重试。
+journal.window.shared.write.not.sent = 你做的一项更改没有保存。重试。
 
-journal.window.shared.write.again.question = 这里之前的一项更改未能确认。它可能已经生效，也可能稍后生效。仍要进行新的更改吗？
+journal.window.shared.write.again.question = 这里之前的一项更改可能已经生效，也可能稍后生效。仍要进行新的更改吗？
 
 journal.window.shared.write.again.action = 进行新的更改
 
@@ -3765,7 +3765,11 @@ journal.window.shared.move.failed.view = 无法打开{ $view }视图
 
 journal.window.shared.move.failed.place = 无法打开{ $place }
 
-journal.window.shared.change.not.saved = 你的更改没有保存。重新连接到你的 journal 后，请再做一次。
+journal.window.shared.move.reload.question = 你的 journal 已更新，因此打开它会重新加载页面。这里未保存的内容会丢失。仍要打开吗？
+
+journal.window.shared.move.reload.action = 打开
+
+journal.window.shared.change.not.saved = 这次操作没有完成。连接到你的 journal 后，请再做一次。
 
 
 journal.window.shared.question.visible.text.cancel = 取消
