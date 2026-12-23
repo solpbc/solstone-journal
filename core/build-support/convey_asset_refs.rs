@@ -10,6 +10,12 @@
 // `/static` (the shell), `/static/vendor/<library>` (each vendor library) and
 // `/app/<app>/static` (each view). A file at `<root>/<path>` is served for good
 // at `<root>/<hash>/<path>`, so references relative to it keep working.
+//
+// The window catalog's files sit in `/static` and are hashed apart from it, so
+// a changed message doesn't rename the shell's code, nor the other way round:
+// the complete catalog is one tree, and each message part is a tree of its own.
+// Such a tree is named `<directory>#<what>`, and its files are served under its
+// directory, at the same shape of address as every other.
 
 /// Hex digits of a tree hash in its URL.
 #[allow(dead_code)]
@@ -31,6 +37,12 @@ pub fn tree_root(path: &str) -> Option<String> {
     {
         return Some(format!("/static/vendor/{library}"));
     }
+    if path == "/static/journal-catalog.js" || path.starts_with("/static/journal-catalog/") {
+        return Some("/static#journal-catalog".to_owned());
+    }
+    if let Some(part) = path.strip_prefix("/static/messages/") {
+        return Some(format!("/static#messages/{part}"));
+    }
     if path.starts_with("/static/") {
         return Some("/static".to_owned());
     }
@@ -38,6 +50,12 @@ pub fn tree_root(path: &str) -> Option<String> {
     let (app, rest) = rest.split_once('/')?;
     let file = rest.strip_prefix("static/")?;
     (!app.is_empty() && !file.is_empty()).then(|| format!("/app/{app}/static"))
+}
+
+/// The directory a tree's files are served under.
+#[allow(dead_code)]
+pub fn tree_directory(tree: &str) -> &str {
+    tree.split_once('#').map_or(tree, |(directory, _)| directory)
 }
 
 #[allow(dead_code)]
@@ -50,7 +68,8 @@ pub fn is_tree_hash(segment: &str) -> bool {
 
 /// The address of a tree file under its tree's hash.
 #[allow(dead_code)]
-pub fn hashed_path(root: &str, hash: &str, path: &str) -> String {
+pub fn hashed_path(tree: &str, hash: &str, path: &str) -> String {
+    let root = tree_directory(tree);
     let relative = path
         .strip_prefix(root)
         .and_then(|rest| rest.strip_prefix('/'))
@@ -79,8 +98,9 @@ pub fn has_tree_hash_shape(path: &str) -> bool {
 /// A tree's hash: SHA-256 over each file's path inside the tree and the SHA-256
 /// of the bytes served for it, in path order.
 #[allow(dead_code)]
-pub fn tree_hash<'a>(root: &str, files: impl IntoIterator<Item = (&'a str, &'a [u8])>) -> String {
+pub fn tree_hash<'a>(tree: &str, files: impl IntoIterator<Item = (&'a str, &'a [u8])>) -> String {
     use sha2::{Digest, Sha256};
+    let root = tree_directory(tree);
     let mut entries: Vec<(String, String)> = files
         .into_iter()
         .map(|(path, bytes)| {

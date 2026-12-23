@@ -406,7 +406,7 @@ fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
             .map(|locale| bundle::journal_catalog_locale_route(locale)),
     ) {
         let record = assets::record(&path).unwrap_or_else(|| panic!("{path} in INVENTORY"));
-        assert_eq!(record.tree, Some("/static"), "{path}");
+        assert_eq!(record.tree, Some("/static#journal-catalog"), "{path}");
         let embedded = assets::lookup(&path).unwrap_or_else(|| panic!("{path} embedded"));
         assert!(
             matches!(embedded.payload, AssetPayload::Gzip { .. }),

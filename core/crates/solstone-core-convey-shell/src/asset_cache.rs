@@ -910,7 +910,11 @@ mod tests {
             assert_eq!(recomputed, *hash, "{tree}");
             for (path, _) in files {
                 let hashed = assets::record(path).unwrap().hashed.unwrap();
-                assert!(hashed.starts_with(&format!("{tree}/{hash}/")), "{hashed}");
+                let directory = refs::tree_directory(tree);
+                assert!(
+                    hashed.starts_with(&format!("{directory}/{hash}/")),
+                    "{hashed}"
+                );
             }
         }
     }
@@ -978,12 +982,57 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
     }
 
+    // A page is renamed only by what it holds. The catalog's files are hashed
+    // apart from the shell's, and each message part apart from every other.
+    #[test]
+    fn a_changed_message_renames_only_the_files_it_is_in() {
+        let part = |locale: &str, part: &str| {
+            assets::record(&format!("/static/messages/{locale}/{part}"))
+                .unwrap()
+                .tree
+                .unwrap()
+        };
+        let mut trees = std::collections::BTreeSet::from([
+            "/static",
+            assets::record("/static/shell.js").unwrap().tree.unwrap(),
+            assets::record("/static/messages.js").unwrap().tree.unwrap(),
+        ]);
+        assert_eq!(trees.len(), 1);
+        for tree in [
+            assets::record("/static/journal-catalog/de.js")
+                .unwrap()
+                .tree
+                .unwrap(),
+            part("en-US", "core.js"),
+            part("de", "core.js"),
+            part("de", "map.json"),
+            part("de", "rest.json"),
+        ] {
+            assert!(trees.insert(tree), "{tree} is a tree of its own");
+        }
+        // The complete catalog's texts are numbered across all its files, so
+        // they are only ever served together.
+        let whole = assets::record("/static/journal-catalog.js").unwrap().tree;
+        for locale in solstone_core_journal_config::packaged_locales() {
+            let file = format!("/static/journal-catalog/{locale}.js");
+            assert_eq!(assets::record(&file).unwrap().tree, whole, "{file}");
+        }
+        let owner = |tree: &str| {
+            crate::assets::INVENTORY
+                .iter()
+                .filter(|record| record.tree == Some(tree))
+                .count()
+        };
+        assert_eq!(owner(part("de", "map.json")), 1);
+    }
+
     #[test]
     fn hashed_shapes_are_recognised_whatever_the_hash() {
         for path in [
             "/static/0123456789abcdef/app.js",
             "/static/vendor/leaflet/0123456789abcdef/images/layers.png",
             "/app/home/static/0123456789abcdef/home.js",
+            "/static/0123456789abcdef/messages/de/map.json",
         ] {
             assert!(has_tree_hash_shape(path), "{path}");
         }
