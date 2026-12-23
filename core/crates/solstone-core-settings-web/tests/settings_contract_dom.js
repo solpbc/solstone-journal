@@ -747,6 +747,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     const call = {
       url: u.pathname + u.search,
       method: String(opts?.method || 'GET').toUpperCase(),
+      opts,
       body: opts?.body,
       keepalive: !!opts?.keepalive,
       aborted: false, settled: false,
@@ -1125,8 +1126,8 @@ const CHANGES_MORE = ({ tick, picked, typed, lineOf }) => {
     'its device': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-parakeet-device'), 'cpu'), shows: (p) => p.q('.status-saved') && p.byId('field-parakeet-device').value === 'cpu', keeps: (p) => p.byId('field-parakeet-device').value === 'auto' },
     'the spoken language': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-transcribe-language'), 'te'), shows: (p) => lineOf(p, 'transcribeLanguageReceipt') === p.window.JournalI18n.render('journal.window.settings.spoken.language.saved'), keeps: (p) => p.byId('field-transcribe-language').value === 'follow' },
     'leaving out other voices': { at: '#transcription', same: true, press: async (p) => { tick(p, p.byId('ownerVoiceOnly')); await settle(); p.press(p.byId('ownerVoiceConsentConfirm')); }, shows: (p) => p.byId('ownerVoiceOnly').checked && p.q('.status-saved'), keeps: (p) => !p.byId('ownerVoiceOnly').checked && !p.byId('ownerVoiceOnly').disabled },
-    'faces': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('facesEnabled')), shows: (p) => !p.byId('facesEnabled').checked && p.q('.status-saved'), keeps: (p) => p.byId('facesEnabled').checked && !p.byId('facesEnabled').disabled },
-    'erasing faces': { at: '#transcription', anew: true, given: (kept) => { kept.config.faces = { enabled: false }; }, press: async (p) => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); }, shows: (p) => p.byId('facesClearResult').textContent, refusal: [{ error: 'faces are on', reason_code: 'faces_enabled' }, 409], reason: own((p) => p.window.JournalI18n.render('journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so')) },
+    'faces': { at: '#vision', same: true, press: (p) => tick(p, p.byId('facesEnabled')), shows: (p) => !p.byId('facesEnabled').checked && p.q('.status-saved'), keeps: (p) => p.byId('facesEnabled').checked && !p.byId('facesEnabled').disabled },
+    'erasing faces': { at: '#vision', anew: true, given: (kept) => { kept.config.faces = { enabled: false }; }, press: async (p) => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); }, shows: (p) => p.byId('facesClearResult').textContent, refusal: [{ error: 'faces are on', reason_code: 'faces_enabled' }, 409], reason: own((p) => p.window.JournalI18n.render('journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so')) },
     'automatic speech downloads': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('speechPacksAutoDownload')), shows: (p) => !p.byId('speechPacksAutoDownload').checked && lineOf(p, 'speechPacksPolicyReceipt'), keeps: (p) => p.byId('speechPacksAutoDownload').checked },
     'a speech download': { at: '#transcription', press: (p) => p.press(pack(p, 'install')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'downloading' && packLine(p), reason: own(speechWords) },
     'a speech download stopped': { at: '#transcription', given: (kept) => Object.assign(speechPack(kept), { state: 'downloading', operation_id: 'op:1' }), press: (p) => p.press(pack(p, 'cancel')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'not_installed_manual' && packLine(p), reason: own(speechWords) },
@@ -5526,6 +5527,52 @@ module.exports = async function settingsContractCases(crateDir) {
     p.said = () => `${p.main.textContent} ${JSON.stringify(p.notices)}`;
     return p;
   }
+
+  // Here because a snapshot of the heap grows with every case before it.
+  await test('no PIN stays in memory once its change has gone, or once a lock has come before it', async () => {
+    const digits = (from) => Array.from({ length: 18 }, (_, i) => (i * 7 + from) % 10).join('');
+    const change = async (p, pin) => {
+      p.journal.mode = 'none';
+      p.press(p.byId('pinChange'));
+      p.byId('pinCurrent').value = '1';
+      for (const id of ['pinNew', 'pinConfirm']) p.byId(id).value = pin;
+      p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+      await settle();
+    };
+    const gone = await keptPage('/app/settings/#lock');
+    await change(gone, digits(1));
+    assert.strictEqual(gone.byId('pinResult').textContent, gone.unsettled('unconfirmed'));
+    gone.press(gone.byId('pinCancel'));
+
+    const locked = await keptPage('/app/settings/#lock');
+    let policy = null;
+    locked.holds.unshift((call) => call.url === '/api/dashboard-lock' && Boolean(policy = call));
+    await change(locked, digits(2));
+    locked.window.solDashboardLock.covered = true;
+    locked.window.fire({ type: 'sol-dashboard-locked' });
+    policy.answer(locked.journal.kept.pin);
+    await settle();
+    assert.deepStrictEqual([gone.journal.sent.length, locked.journal.sent.length], [1, 0]);
+
+    // The harness's own copies.
+    for (const call of gone.calls) { call.body = null; delete call.opts?.body; }
+    // Looked for as bytes, which a snapshot leaves out.
+    const pins = [1, 2, 3].map((from) => Buffer.from(digits(from)));
+    const kept = [digits(3)];
+    const found = [false, false, false];
+    global.gc();
+    await settle();
+    global.gc();
+    let rest = '';
+    for await (const part of require('v8').getHeapSnapshot()) {
+      const now = Buffer.from(rest + part);
+      pins.forEach((pin, i) => { found[i] ||= now.includes(pin); });
+      rest = now.toString('latin1', now.length - 17);
+    }
+    assert.deepStrictEqual([found, kept.length], [[false, false, true], 1]);
+    [gone, locked].forEach((p) => p.leave());
+  });
+
   const typed = (p, id, text) => {
     const field = p.byId(id);
     field.focus();
@@ -5979,6 +6026,35 @@ module.exports = async function settingsContractCases(crateDir) {
       const done = name === 'logs deleted now' ? p.journal.kept.logs === 0 : name === 'a facet added' ? p.byId('facetsList').textContent.includes('lab new') || CHANGES[name].shows(p) : CHANGES[name].shows(p);
       assert.ok(done, name);
       p.leave();
+    }
+  });
+
+  await test('what left the trash is told in the same words with its reply and without, the backups too', async () => {
+    const eraseFacet = async (p) => {
+      for (const id of ['facetDeleteBtn', 'facetDeleteModalErase', 'facetDeleteModalEraseConfirm']) { p.press(p.byId(id)); p.clock.advance(20); await settle(); }
+    };
+    for (const name of ['an erase', 'a recover', 'an empty trash', 'a facet erased']) {
+      const facet = name === 'a facet erased';
+      const at = facet ? CHANGES['a facet put in the trash'].at : CHANGES[name].at;
+      let normal = null;
+      for (const mode of [null, 'commit-500', 'commit-cut', 'commit-no-answer', 'pressed again']) {
+        const p = await keptPage(`/app/settings/${at}`);
+        for (const name of ['receipt', 'receiptIn']) p.window.BackupErase[name] = (_choice, n) => `and ${n} from the backups`;
+        const make = async () => { await (facet ? eraseFacet(p) : CHANGES[name].press(p)); await settle(); };
+        p.journal.mode = mode === 'pressed again' ? 'none' : mode;
+        await make();
+        if (mode === 'pressed again') {
+          p.journal.commit(p.journal.sent[0]);
+          p.journal.mode = null;
+          await make();
+        }
+        assert.strictEqual(p.journal.sent.length, 1);
+        const said = facet ? JSON.stringify([p.notices.at(-1)].map(({ title, message }) => [title, message])) : lineOf(p, 'trashResult');
+        normal ??= said;
+        assert.ok(said.includes('from the backups'), said);
+        assert.strictEqual(said, normal, `${name}, ${mode}`);
+        p.leave();
+      }
     }
   });
 
@@ -6620,6 +6696,186 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  // ---- the owner has moved on when the ending comes
+
+  await test('text typed after the press stays where it is, and what was sent is still drawn', async () => {
+    const addClue = async (p) => {
+      p.press(p.byId('facetCluesAddBtn'));
+      await settle();
+      p.byId('facetCluesAddInput').value = 'Dana';
+      p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+      p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
+    };
+    const TABLE = {
+      'a facet added': ['facetCreateName', CHANGES['a facet added'].press, (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetsList').textContent.includes('lab new')],
+      'an activity of their own': ['customActivityName', CHANGES['an activity of their own'].press, (p) => p.byId('customActivityModal').style.display === 'block' && CHANGES['an activity of their own'].shows(p)],
+      'a clue kept out': ['facetCluesAddInput', addClue, (p) => !p.byId('facetCluesAddPanel').hidden && p.qa('#facetCluesListed .clues-row-name').at(-1).textContent === 'Dana'],
+    };
+    for (const [name, [field, press, drawn]] of Object.entries(TABLE)) {
+      const p = await keptPage(`/app/settings/${CHANGES[name].at}`);
+      const address = () => new URL(p.entry().url).pathname;
+      const before = address();
+      p.journal.mode = 'late';
+      await press(p);
+      await settle();
+      p.byId(field).value = 'typed since';
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      assert.ok(drawn(p), field);
+      assert.deepStrictEqual([p.byId(field).value, address()], ['typed since', before]);
+      p.leave();
+    }
+  });
+
+  await test('what was picked while another change was out stays picked', async () => {
+    let p = await keptPage(`/app/settings/${CHANGES['a clue moved'].at}`);
+    const picks = () => p.qa('#facetCluesListed input[type="checkbox"]').map((box) => box.checked);
+    p.press(p.byId('facetCluesSelectBtn'));
+    await settle();
+    tick(p, p.qa('#facetCluesListed input[type="checkbox"]')[0]);
+    await settle();
+    p.journal.mode = 'late';
+    await CHANGES['a clue moved'].press(p);
+    await settle();
+    tick(p, p.qa('#facetCluesListed input[type="checkbox"]')[1]);
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.ok(CHANGES['a clue moved'].shows(p));
+    assert.deepStrictEqual(picks(), [true]);
+    p.leave();
+
+    p = await keptPage('/app/settings/#trash');
+    const box = (id) => p.qa('#trashList input[type="checkbox"]').find((el) => el.dataset.trashId === id);
+    p.journal.mode = 'late';
+    await CHANGES['a recover'].press(p);
+    await settle();
+    tick(p, box('t3'));
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([box('t2') === undefined, box('t3').checked, box('t1').checked], [true, true, false]);
+    p.leave();
+  });
+
+  await test('a second choice about clues goes after the first, and what never went when the page is left is named', async () => {
+    const pickAll = async (p) => {
+      p.press(p.byId('facetCluesSelectBtn'));
+      await settle();
+      tick(p, p.byId('facetCluesPickAll'));
+      await settle();
+    };
+    let p = await keptPage(`/app/settings/${CHANGES['a clue moved'].at}`);
+    await pickAll(p);
+    p.journal.mode = 'late';
+    await CHANGES['a clue kept out'].press(p);
+    await settle();
+    await CHANGES['a clue moved'].press(p);
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    p.journal.mode = null;
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    await settle();
+    assert.deepStrictEqual(p.journal.sent.map((call) => call.method), ['DELETE', 'DELETE', 'POST', 'POST'], 'all of the first, then the second');
+    p.leave();
+
+    p = await keptPage(`/app/settings/${CHANGES['a clue moved'].at}`);
+    await pickAll(p);
+    p.journal.mode = 'late';
+    await CHANGES['a clue kept out'].press(p);
+    await settle();
+    p.leave();
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]), [[p.unsettled('not_sent'), 'Bob', `/app/settings/facets/${SLUG}#clues`]]);
+  });
+
+  await test('logs can be deleted only as they were listed: other days picked meanwhile have to be listed first', async () => {
+    const p = await keptPage(`/app/settings/${CHANGES['logs deleted now'].at}`);
+    const confirm = p.byId('cleanupLogsConfirmBtn');
+    for (const ending of ['refused', 'saved']) {
+      p.journal.sent.length = 0;
+      p.journal.late.length = 0;
+      p.journal.kept.logs = 4;
+      p.journal.mode = null;
+      if (p.byId('cleanupLogsModal').style.display !== 'block') p.press(p.byId('cleanupLogsBtn'));
+      p.clock.advance(20);
+      p.press(p.byId('cleanupLogsPreviewBtn'));
+      await settle();
+      p.journal.mode = 'late';
+      p.press(confirm);
+      await settle();
+      p.byId('cleanupLogsDaysInput').value = '60';
+      p.doc.dispatch(p.byId('cleanupLogsDaysInput'), { type: 'input' });
+      if (ending === 'saved') p.journal.late.forEach((answer) => answer());
+      else p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_request_value' }, 400);
+      await settle();
+      assert.deepStrictEqual([confirm.disabled, confirm.getAttribute('aria-busy'), p.byId('cleanupLogsModal').style.display], [true, null, 'block'], ending);
+      assert.strictEqual(confirm.textContent, p.window.JournalI18n.render('journal.window.settings.button.label.delete.logs'));
+    }
+    p.leave();
+  });
+
+  await test('an ending takes no focus from where the owner is by then', async () => {
+    for (const [name, elsewhere] of [['a speech download', 'field-transcribe-language'], ['a text download', 'field-name']]) {
+      for (const refused of [false, true]) {
+        for (const moved of [false, true]) {
+          const p = await pageOf(name);
+          p.journal.mode = 'late';
+          CHANGES[name].press(p);
+          await settle();
+          if (moved) p.byId(elsewhere).focus();
+          if (refused) p.journal.sent[0].answer({ error: 'no', reason_code: 'read_only' }, 409);
+          else p.journal.late.forEach((answer) => answer());
+          await settle();
+          const { id, dataset } = p.doc.activeElement;
+          assert.strictEqual(moved ? id : dataset.role, moved ? elsewhere : name === 'a text download' ? 'ocr-pack-status' : 'pack-status', `${name}, ${refused}`);
+          p.leave();
+        }
+      }
+    }
+  });
+
+  await test('a changed rule that was not saved is open again with its text, also beside another being edited', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'late';
+    p.press(ruleAt(p, 0).text);
+    ruleAt(p, 0).input.value = 'first now';
+    p.doc.dispatch(ruleAt(p, 0).input, { type: 'blur', bubbles: false });
+    await settle();
+    p.press(ruleAt(p, 1).text);
+    ruleAt(p, 1).input.value = 'being typed';
+    p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.deepStrictEqual([0, 1].map((i) => [ruleAt(p, i).input.style.display, ruleAt(p, i).input.value]), [['block', 'first now'], ['block', 'being typed']]);
+    p.leave();
+  });
+
+  await test('a change that failed once another section is open is told in a notice that leads back', async () => {
+    const names = Object.keys(CHANGES).filter((name) => CHANGES[name].at.startsWith('#'));
+    for (const name of names) {
+      for (const ending of ['refused', 'unconfirmed']) {
+        const p = await pageOf(name);
+        p.journal.mode = 'late';
+        await CHANGES[name].press(p);
+        p.clock.advance(600);
+        await settle();
+        if (!p.journal.sent.length) { p.leave(); continue; }
+        await openSection(p, 'about');
+        const notices = p.notices.length;
+        if (ending === 'refused') p.journal.sent[0].answer(...(CHANGES[name].refusal || [{ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400]));
+        else p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+        await settle();
+        await waited(p);
+        const told = p.notices.slice(notices);
+        assert.strictEqual(told.length, 1, `${name}, ${ending}: ${JSON.stringify(told)}`);
+        if (ending === 'unconfirmed') assert.ok(JSON.stringify(told).includes(p.unsettled('unconfirmed')), name);
+        assert.strictEqual(new URL(told[0].action || 'x:', 'http://journal.test').hash, CHANGES[name].at, `${name}, ${ending}: ${JSON.stringify(told)}`);
+        p.leave();
+      }
+    }
+  });
+
   // ---- reads that miss
 
   await test('what a read that got no answer leaves drawn is asked for again on the return', async () => {
@@ -6773,7 +7029,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
   await test("another device's PIN is never taken for this one: a conflict is said, and this tab is let in only by its own reply", async () => {
     for (const mode of ['set', 'change']) {
-      for (const [ending, cut] of [['conflict', false], ['conflict', true], ['no answer', false]]) {
+      for (const [ending, cut] of [['conflict', ''], ['conflict', 'hidden'], ['conflict', 'link lost'], ['no answer', '']]) {
         const p = await keptPage('/app/settings/#lock', (kept) => { kept.pin.enabled = mode === 'change'; });
         p.journal.mode = 'late';
         p.press(p.byId(mode === 'set' ? 'pinSet' : 'pinChange'));
@@ -6782,15 +7038,16 @@ module.exports = async function settingsContractCases(crateDir) {
         await settle();
         const about = `${mode}, ${ending}, ${cut}`;
         p.journal.kept.pin = { enabled: true, revision: 'theirs', timeout_seconds: 300 };
-        // Hidden meanwhile, a refusal can be of a second copy.
-        if (cut) for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.hidden = state === 'hidden'; p.doc.fire({ type: 'visibilitychange' }); }
+        if (cut === 'hidden') for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.hidden = state === 'hidden'; p.doc.fire({ type: 'visibilitychange' }); }
+        // A refusal can then be of a second copy.
+        if (cut === 'link lost') for (const lost of [true, false]) p.window.appEvents.setLost(lost);
         if (ending === 'conflict') p.journal.sent[0].answer({ reason_code: 'dashboard_lock_changed' }, 409);
         else p.journal.sent[0].fail(new TypeError('Failed to fetch'));
         await settle();
         const { changes, asks } = p.window.solDashboardLock;
         assert.strictEqual(changes.length, 0, `${about}: not let in`);
         const line = lineOf(p, 'pinResult');
-        if (ending === 'conflict') assert.ok([p.window.JournalI18n.render('journal.window.settings.pin.conflict'), ...(cut ? [p.unsettled('unconfirmed')] : [])].includes(line), `${about}: ${line}`);
+        if (ending === 'conflict') assert.ok([p.window.JournalI18n.render('journal.window.settings.pin.conflict'), ...(cut === 'link lost' ? [p.unsettled('unconfirmed')] : [])].includes(line), `${about}: ${line}`);
         else assert.deepStrictEqual([line, asks, p.byId('pinEdit').hidden], ['', 1, true], about);
         p.leave();
       }
@@ -7027,7 +7284,7 @@ module.exports = async function settingsContractCases(crateDir) {
       const p = await pageOf(name);
       p.journal.mode = 'late';
       await done(p, name);
-      let from = p.calls.length;
+      const from = p.calls.length;
       const reads = () => p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url);
       await hidden(p, true);
       await hidden(p, false);
@@ -7035,11 +7292,8 @@ module.exports = async function settingsContractCases(crateDir) {
       p.journal.sent[0].answer(...(change.refusal || [{ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400]));
       await settle();
       if (name === 'the PIN') {
-        // A refusal can be of a second copy when the page was hidden meanwhile,
-        // so the change may look at the policy itself. Its form is open again,
-        // and what the return owes is read once that is left.
-        assert.ok(reads().length <= 1, `at most the change's own look: ${reads()}`);
-        from = p.calls.length;
+        // Its form is open again, and the policy is read once that is left.
+        assert.deepStrictEqual(reads(), [], 'not under the form');
         p.press(p.byId('pinCancel'));
       }
       const { asked, twice } = await since(p, from);

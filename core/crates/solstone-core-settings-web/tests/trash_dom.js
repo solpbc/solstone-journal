@@ -97,6 +97,8 @@ const sandbox = {
     (error) => ({ state: error.status === 400 ? 'refused' : 'unconfirmed', error }),
   ),
   readTrashed: async () => ({ items: [], entries: [] }),
+  // The trash is the section on screen throughout.
+  tellIfLeft: () => false,
   unread: new Set(),
   ctx: { disposed: false },
   settingsPage: null,
@@ -126,7 +128,11 @@ const mem = (id) => ({ id, kind: 'memory', day: '20261101', stream: 'agent-memor
 const imp = (id, extra = {}) => ({ id, kind: 'import', source: 'chatgpt', import_id: '20261102_161200', label: 'conversations.zip', imported_day: '20261102', segments: 12, days: ['20261005', '20261009'], erase_at: LATER, bytes: 3 * 1000 * 1000, replaces: false, ...extra });
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
+// Counted as they run, so a run that stopped short can't pass for a whole one.
+let cases = 0;
+
 // A time of day is on the clock of the page's language, not the browser's.
+cases += 1;
 {
   const page = journalContext({ document: { documentElement: { lang: 'de' } }, removalDay: (key) => key });
   for (const name of ['noticeRegisteredLabel', 'removalSegmentTime', 'stretchWall', 'stretchBounds', 'trashClock', 'trashBackupRetry']) {
@@ -141,6 +147,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 }
 
 // What erases today or tomorrow is marked as soon in every language.
+cases += 1;
 for (const lang of ['de', 'en']) {
   const page = journalContext({ document: { documentElement: { lang } }, TRASH_COPY: { erasingSoon: '', erasesOn: () => '' } });
   const shell = path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static');
@@ -159,6 +166,7 @@ for (const lang of ['de', 'en']) {
 
 (async () => {
   // Error is never the empty line.
+  cases += 1;
   answers['/app/settings/api/trash'] = new Error('down');
   assert.strictEqual(await api.loadTrash(), false);
   assert.strictEqual(byId.trashList.children[0].textContent, C.error);
@@ -166,6 +174,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(api.renderTrash({ not: 'a list' }), false);
 
   // Empty.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [] };
   await api.loadTrash();
   assert.strictEqual(byId.trashList.children[0].textContent, C.empty);
@@ -175,6 +184,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(byId.trashEraseAfterDays.disabled, false);
 
   // Rows: a segment names its stream and size, a memory does neither.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a', { replaces: true }), mem('b')] };
   await api.loadTrash();
   assert.strictEqual(byId.trashBar.hidden, false);
@@ -189,6 +199,7 @@ for (const lang of ['de', 'en']) {
 
   // An import names its source, its own file name and the day it came in, then
   // its segments and size; its returned line is its own.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [imp('i', { replaces: true }), imp('j', { label: null, source: 'not-a-source', segments: 1 })] };
   await api.loadTrash();
   const [impRow, bareRow] = byId.trashList.children;
@@ -220,12 +231,14 @@ for (const lang of ['de', 'en']) {
   await api.loadTrash();
 
   // The date: never in the past.
+  cases += 1;
   const now = new Date('2026-11-08T00:00:00Z');
   assert.deepStrictEqual({ ...api.trashEraseDate('2026-11-07T00:00:00Z', now) }, { text: C.erasingSoon, soon: true });
   assert.strictEqual(api.trashEraseDate(LATER, now).soon, false);
   assert.ok(api.trashEraseDate(LATER, now).text.includes('20991115'));
 
   // Selection swaps the strip; select all means every row.
+  cases += 1;
   byId.trashSelectAll.fire('change');
   assert.strictEqual(api.trashSelected.size, 2);
   assert.strictEqual(byId.trashBarSome.hidden, false);
@@ -234,6 +247,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(document.activeElement, byId.trashRecoverBtn, 'select all moves focus to the reversible act');
 
   // Recover with no replacing items has no confirm, and sends the selected ids.
+  cases += 1;
   answers['/app/settings/api/trash/recover'] = { done: ['a', 'b'], failed: [] };
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [] };
   byId.trashRecoverBtn.fire('click');
@@ -244,6 +258,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(byId.trashResult.hidden, false);
 
   // Every trashed row exposes a direct recover button that acts on that item alone.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a', { replaces: false }), seg('r', { replaces: true })] };
   await api.loadTrash();
   calls.length = 0;
@@ -262,6 +277,7 @@ for (const lang of ['de', 'en']) {
   byId.trashConfirmCancel.fire('click');
 
   // Erase now always confirms, and only the confirm acts.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a')] };
   await api.loadTrash();
   byId.trashSelectAll.fire('change');
@@ -280,6 +296,7 @@ for (const lang of ['de', 'en']) {
   assert.ok(calls.some((call) => call.url === '/app/settings/api/trash/erase'));
 
   // Empty confirms too, and posts no selection.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a')] };
   await api.loadTrash();
   calls.length = 0;
@@ -292,6 +309,7 @@ for (const lang of ['de', 'en']) {
 
   // One act at a time: a held erase keeps its opener busy, never disabled,
   // the other acts are off without being busy, and no press starts another.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a'), seg('c')] };
   await api.loadTrash();
   byId.trashSelectAll.fire('change');
@@ -320,6 +338,7 @@ for (const lang of ['de', 'en']) {
 
   // Where an act lands: the row after the first one it took, else the one
   // before, else the heading; nothing taken, the result line.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a'), seg('c')] };
   await api.loadTrash();
   const landing = (act, chosen, order) => api.trashLandings(act, chosen.map((id) => ({ id })), order, true).map((el) => (el ? (el.dataset.trashId || el === byId.trashHeading && 'heading' || el === byId.trashResult && 'result' || el === byId.trashEmptyBtn && 'empty') : null)).join(' ');
@@ -334,6 +353,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(api.trashLandings('erase', [{ id: 'a' }], ['a'], false).map((el) => el.id).join(' '), 'trashResult trashHeading', 'no list drawn: the result line');
 
   // Confirm wording follows count and kind.
+  cases += 1;
   const K = (act, items) => { const copy = api.trashConfirmCopy(act, items); return { title: copy.title, paragraphs: Array.from(copy.paragraphs) }; };
   // A segment's erase changes nothing more of what was made from it (that was
   // made again at its delete); a memory's line is its own.
@@ -407,6 +427,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(api.trashKindMessage('recover', [ent('a'), fac('b')], 2), 'recovered 2 things.');
 
   // Rows that stopped part way lead the list, with no box, and nothing counts them.
+  cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a')], stopped: [{ ...ent('s1'), state: 'detaching' }, { ...fac('s2'), state: 'attaching' }, { ...seg('s3'), state: 'erasing' }] };
   await api.loadTrash();
   {
@@ -427,6 +448,7 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(byId.trashBar.hidden, true, 'and there is nothing to act on');
 
   // A refused recover: the row says why, from the code and what it names.
+  cases += 1;
   {
     const items = [ent('p1'), ent('p2'), wipe('w1'), fac('f1'), ent('p3'), merge('m1', 'gone', null), fac('f9')];
     answers['/app/settings/api/trash'] = { erase_after_days: 7, items };
@@ -477,6 +499,7 @@ for (const lang of ['de', 'en']) {
 
   // Originals released from a segment: named by what was released, read as
   // their segment's row, and say what recovering does by where it stands.
+  cases += 1;
   {
     const orig = (id, extra = {}) => ({ id, kind: 'originals', day: '20261110', stream: 'desk', segment: '070000_300', modalities: ['audio', 'screen'], segment_state: 'live', trashed_at: '2026-11-10T10:00:00Z', erase_at: LATER, bytes: 5 * 1000 * 1000, surface: 'home', ...extra });
     const L = api.TRASH_KIND_LABEL;
@@ -532,6 +555,7 @@ for (const lang of ['de', 'en']) {
   // A segment its import's file still holds: the row says where that import is,
   // a refused recover's note is only for a row that doesn't, and erasing the
   // import says its waiting segments go too.
+  cases += 1;
   {
     const own = (id, state, extra = {}) => seg(id, { import: { id: '20261110_090000', label: 'standup.m4a', state }, ...extra });
     assert.deepStrictEqual(lines(await rowOf(own('i1', 'trashed')), 'trash-returned'), [C.importTrashedLabel({ label: 'standup.m4a' })]);
@@ -563,6 +587,7 @@ for (const lang of ['de', 'en']) {
   }
 
   // A facet recovered over another of its name confirms first; nothing else does.
+  cases += 1;
   {
     answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [fac('f1', { replaces: true }), ent('e1'), fac('f2')] };
     await api.loadTrash();
@@ -622,6 +647,7 @@ for (const lang of ['de', 'en']) {
   }
 
   // The erase confirm's what-stays lines follow what's picked.
+  cases += 1;
   assert.deepStrictEqual(K('erase', [ent('a')]).paragraphs, [C.bodyOne, C.mentionsOne]);
   assert.deepStrictEqual(K('erase', [fac('a')]).paragraphs, [C.bodyOne, C.mentionsOne, C.sortedOne]);
   assert.deepStrictEqual(K('erase', [fac('a'), seg('b')]).paragraphs, [C.bodyMany, C.mentionsMany, C.sortedMany]);
@@ -632,6 +658,7 @@ for (const lang of ['de', 'en']) {
   assert.deepStrictEqual(K('empty', [ent('a'), seg('b')]).paragraphs.slice(1), [C.mentionsMany]);
 
   // Results: what the answer says, checked against the reloaded list.
+  cases += 1;
   const items = [seg('a'), seg('c')];
   const line = (act, answer, listed) => api.trashResultLine(act, items, answer, listed);
   const failA = { id: 'a', reason: 'busy' };
@@ -641,14 +668,17 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(line('recover', { done: [], failed: [failA, { id: 'c' }] }, new Set(['a', 'c'])), C.recoverFailedMany);
   assert.strictEqual(line('empty', { done: [], failed: [failA] }, new Set(['a'])), C.emptyFailed);
   // A failed id no longer listed isn't "still in the trash", and no server reason shows.
+  cases += 1;
   assert.strictEqual(line('erase', { done: [], failed: [failA] }, new Set()), C.goneOne());
   assert.strictEqual(line('erase', { done: [], failed: [failA, { id: 'c' }] }, new Set()), C.goneMany());
   assert.strictEqual(line('recover', { done: ['c'], failed: [failA] }, new Set()), `recovered 1 segment. ${C.goneMoreOne()}`);
   // No answer and no list: nothing is claimed.
+  cases += 1;
   assert.strictEqual(line('erase', null, null), '');
   assert.strictEqual(line('erase', { done: [], failed: [failA] }, null), '');
 
   // The setting: out of range shows the error and saves nothing.
+  cases += 1;
   const input = byId.trashEraseAfterDays;
   for (const bad of ['0', '31', '1.5', 'x', '']) {
     input.value = bad;
@@ -661,10 +691,12 @@ for (const lang of ['de', 'en']) {
   api.saveTrashDays(input);
   assert.deepStrictEqual(saves[0], { section: 'trash', key: 'erase_after_days', value: 30 });
   // The same number saves again: a failed save can be retried.
+  cases += 1;
   api.saveTrashDays(input);
   assert.strictEqual(saves.length, 2);
 
   // History rows read by event; a timer erase reads as its own line.
+  cases += 1;
   const rows = journalContext({
     document,
     window: { JournalFormat: { day: (key) => `d${key}` } },
@@ -681,6 +713,7 @@ for (const lang of ['de', 'en']) {
     'recovered in settings, erasing what was in the way, except notes in facets no longer in your journal');
 
   // An import's line keeps its source and arrival day without its file name.
+  cases += 1;
   const historyLine = (unit) => {
     const node = rows.removalWhat(unit);
     return { what: node.all('removal-what').map((n) => n.textContent), quals: node.all('removal-qual').map((n) => n.textContent) };
@@ -702,6 +735,7 @@ for (const lang of ['de', 'en']) {
 
   // Originals released from a segment read as original media with the day and
   // time range, and a group counts segments, not files. Older rows keep theirs.
+  cases += 1;
   {
     const unit = { kind: 'originals', day: '20261110', stream: 'desk', segment: '070000_300', files: ['070000_300.flac', 'screen.webm'] };
     const one = historyLine(unit);
@@ -720,6 +754,7 @@ for (const lang of ['de', 'en']) {
   }
 
   // A merge's files have a label of their own and no name to keep.
+  cases += 1;
   const mergeLine = historyLine({ kind: 'facet_file' });
   assert.deepStrictEqual(mergeLine.what, ['files from a facet merge']);
   assert.deepStrictEqual(mergeLine.quals, [], "it isn't one of the nameless kinds");
@@ -727,6 +762,7 @@ for (const lang of ['de', 'en']) {
 
   // Mail deleted in the mailbox reads as email and attached files with only
   // the day, says the mailbox removed it, and never reads as a segment.
+  cases += 1;
   {
     const i18n = vm.runInContext('window.JournalI18n', rows);
     const key = (id) => `journal.window.settings.removal.${id}`;
@@ -755,6 +791,7 @@ for (const lang of ['de', 'en']) {
 
   // What a recover erased in its way folds into the recover's how-line and
   // leaves the group's count.
+  cases += 1;
   const fold = journalContext({});
   vm.runInContext(`
     function removalHow(entry, fold) {
@@ -793,6 +830,7 @@ for (const lang of ['de', 'en']) {
 
   // The backups line: can't finish warns; where an older backup still holds
   // it, the part words show with a plain "why", never the stays words.
+  cases += 1;
   {
     const B = C.backups;
     const line = byId.trashBackupsLine;
@@ -819,6 +857,7 @@ for (const lang of ['de', 'en']) {
   }
 
   // A row from the backup half names backups in its action, so it adds no place word.
+  cases += 1;
   {
     for (const action of ['backup_erase', 'backup_erase_shared', 'backup_erase_stays', 'backup_erase_partly']) {
       const record = rows.removalHow({ action, surface: 'web', page: 'backup' });
@@ -830,6 +869,7 @@ for (const lang of ['de', 'en']) {
   // A quarantined incoming file renders with its dedicated label, filename, day,
   // segment time, and size in Trash (using generic confirm/recover copy), and in
   // Removal History with its qualifiers, plural group count, and action line.
+  cases += 1;
   {
     const qi = (id, extra = {}) => ({
       id,
@@ -887,6 +927,7 @@ for (const lang of ['de', 'en']) {
 
   // The ZIP uploaded for a journal merge is stored as an import's. It reads as
   // the ZIP everywhere, and never as its import, which is still in the journal.
+  cases += 1;
   {
     const said = (id, args) => window.JournalI18n.render(`journal.window.settings.${id}`, args);
     const item = { id: 'z1', kind: 'merged_zip', label: 'made-up.zip', imported_day: '20261103', erase_at: LATER, bytes: 4096, replaces: false };
@@ -926,4 +967,5 @@ for (const lang of ['de', 'en']) {
     assert.strictEqual(group([zip, { ...zip, id: '20261104_120000' }]), count('removal.history.group.merged.zip.count', 2));
     assert.strictEqual(group([zip, imported]), count('removal.history.group.mixed.count', 2));
   }
+  process.stdout.write(`DOM CASES: ${cases} passed\n`);
 })().catch((error) => { console.error(error); process.exit(1); });
