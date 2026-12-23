@@ -3774,53 +3774,53 @@ journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voic
 journal.cli.sol.speakers.presence.cluster.statements.segments.conversations = { $quantity ->
     [one] { $segments_quantity ->
     [one] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversaciones
     }
     [many] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } conversaciones
     }
    *[other] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } conversaciones
     }
     }
     [many] { $segments_quantity ->
     [one] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } conversaciones
     }
     [many] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } conversaciones
     }
    *[other] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } conversaciones
     }
     }
    *[other] { $segments_quantity ->
     [one] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } conversaciones
     }
     [many] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } conversaciones
     }
    *[other] { $conversations_quantity ->
-    [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-    [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-   *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+    [one] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } conversación
+    [many] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } de conversaciones
+   *[other] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } conversaciones
     }
     }
     }
@@ -3843,19 +3843,19 @@ journal.cli.sol.speakers.presence.no.candidate.entities.found = No se encontraro
 
 journal.cli.sol.speakers.propagate.applied.applied.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-    [one] Se aplicó: { $statement_count } enunciado en { $segment_count } segmento
-    [many] Se aplicó: { $statement_count } enunciado en { $segment_count } segmentos
-   *[other] Se aplicó: { $statement_count } enunciado en { $segment_count } segmentos
+    [one] Se aplicó: { $statement_count } frase en { $segment_count } segmento
+    [many] Se aplicó: { $statement_count } frase en { $segment_count } de segmentos
+   *[other] Se aplicó: { $statement_count } frase en { $segment_count } segmentos
     }
     [many] { $segment_count_quantity ->
-    [one] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmento
-    [many] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
-   *[other] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
+    [one] Se aplicaron: { $statement_count } de frases en { $segment_count } segmento
+    [many] Se aplicaron: { $statement_count } de frases en { $segment_count } de segmentos
+   *[other] Se aplicaron: { $statement_count } de frases en { $segment_count } segmentos
     }
    *[other] { $segment_count_quantity ->
-    [one] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmento
-    [many] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
-   *[other] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
+    [one] Se aplicaron: { $statement_count } frases en { $segment_count } segmento
+    [many] Se aplicaron: { $statement_count } frases en { $segment_count } de segmentos
+   *[other] Se aplicaron: { $statement_count } frases en { $segment_count } segmentos
     }
     }
 
@@ -3867,19 +3867,19 @@ journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = Revierte 
 
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-    [one] Cambiaría: { $statement_count } enunciado en { $segment_count } segmento
-    [many] Cambiaría: { $statement_count } enunciado en { $segment_count } segmentos
-   *[other] Cambiaría: { $statement_count } enunciado en { $segment_count } segmentos
+    [one] Cambiaría: { $statement_count } frase en { $segment_count } segmento
+    [many] Cambiaría: { $statement_count } frase en { $segment_count } de segmentos
+   *[other] Cambiaría: { $statement_count } frase en { $segment_count } segmentos
     }
     [many] { $segment_count_quantity ->
-    [one] Cambiarían: { $statement_count } enunciados en { $segment_count } segmento
-    [many] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
-   *[other] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
+    [one] Cambiarían: { $statement_count } de frases en { $segment_count } segmento
+    [many] Cambiarían: { $statement_count } de frases en { $segment_count } de segmentos
+   *[other] Cambiarían: { $statement_count } de frases en { $segment_count } segmentos
     }
    *[other] { $segment_count_quantity ->
-    [one] Cambiarían: { $statement_count } enunciados en { $segment_count } segmento
-    [many] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
-   *[other] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
+    [one] Cambiarían: { $statement_count } frases en { $segment_count } segmento
+    [many] Cambiarían: { $statement_count } frases en { $segment_count } de segmentos
+   *[other] Cambiarían: { $statement_count } frases en { $segment_count } segmentos
     }
     }
 

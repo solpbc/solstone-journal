@@ -5198,7 +5198,7 @@ journal.window.transcripts.speech.wait.metered.body = il computer del tuo diario
 
 journal.window.transcripts.speech.wait.manual.heading = in attesa dei file del parlato per { $language }
 
-journal.window.transcripts.speech.wait.manual.body = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione per trascrivere questa registrazione.
+journal.window.transcripts.speech.wait.manual.body = i download automatici dei pacchetti del parlato sono disattivati per questo diario. installa { $language } nelle impostazioni di trascrizione per trascrivere questa registrazione.
 
 journal.window.transcripts.speech.wait.suppressed.heading = i file del parlato per { $language } sono disattivati per questo diario
 

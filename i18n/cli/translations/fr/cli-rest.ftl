@@ -1728,7 +1728,7 @@ journal.cli.reprocess.retry.missing = unité quotidienne manquante
 
 journal.cli.reprocess.retry.missing.evidence = éléments de preuve retenus manquants
 
-journal.cli.reprocess.retry.no.longer.held = l’unité n’est plus retenue
+journal.cli.reprocess.retry.no.longer.held = l’unité n’est plus suspendue
 
 journal.cli.reprocess.retry.not.daily = ce traitement n’est pas quotidien
 

@@ -3032,7 +3032,7 @@ journal.cli.sol.profile.cadence = Interaktionsrhythmus:
 
 journal.cli.sol.profile.description = Beschreibung: { $value }
 
-journal.cli.sol.profile.detached = losgelöste Facetten: { $detached_label }
+journal.cli.sol.profile.detached = nicht mehr zugeordnete Facetten: { $detached_label }
 
 journal.cli.sol.profile.entity.id = Entitäts-ID: { $value }
 
@@ -3271,7 +3271,7 @@ journal.cli.sol.speakers.backfill.last.seen.rows.pending = Ausstehende Zeilen:{ 
 
 journal.cli.sol.speakers.backfill.last.seen.rows.written = Geschriebene Zeilen:{ $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = Gelesene Sprecher-Label-Dateien: { $count }
+journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = Gelesene Dateien mit Sprecherbezeichnungen: { $count }
 
 journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = Gescannte Stimmabdruck-Zeilen:{ $spacing_2 }{ $count }
 

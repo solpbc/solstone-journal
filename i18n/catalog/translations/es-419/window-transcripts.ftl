@@ -2036,7 +2036,7 @@ journal.window.speakers.copy.owner.not.ready.needs.more = tu diario busca tu voz
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = hasta ahora tus frases son sobre todo cortas, o están mezcladas con otras voces, así que enseñar tu voz es lo que más ayuda.
 
-journal.window.speakers.copy.owner.redo.body = marca intervenciones más largas que hayas dicho tú y luego elige "actualizar mi voz". tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
+journal.window.speakers.copy.owner.redo.body = marca frases más largas que hayas dicho tú y luego elige "actualizar mi voz". tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
 
 journal.window.speakers.copy.owner.redo.done = tu voz está actualizada
 
@@ -2078,7 +2078,7 @@ journal.window.speakers.copy.owner.reveal.close.label = continuar
 
 journal.window.speakers.copy.owner.reveal.title = tu voz está confirmada
 
-journal.window.speakers.copy.owner.teach.body = etiqueta intervenciones más largas que hayas dicho tú. cuando pasen la revisión de calidad, tu voz se guarda automáticamente y el diario empieza a actualizar las etiquetas de conversaciones pasadas de todos los meses.
+journal.window.speakers.copy.owner.teach.body = etiqueta frases más largas que hayas dicho tú. cuando pasen la revisión de calidad, tu voz se guarda automáticamente y el diario empieza a actualizar las etiquetas de conversaciones pasadas de todos los meses.
 
 journal.window.speakers.copy.owner.teach.busy = hay una actualización de voz en curso. prueba la siguiente frase en un momento.
 
@@ -2330,9 +2330,9 @@ journal.window.speakers.owner.recordings.audio.count =
     }
 
 journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
-    [one] cuando tengas { $required } intervención más larga, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
-    [many] cuando tengas { $required } intervenciones más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
-   *[other] cuando tengas { $required } intervenciones más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+    [one] cuando tengas { $required } frase más larga, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+    [many] cuando tengas { $required } de frases más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+   *[other] cuando tengas { $required } frases más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
 }
 
 journal.window.speakers.owner.relabel.incomplete =
@@ -2390,61 +2390,61 @@ journal.window.speakers.owner.reveal.stream.count =
 journal.window.speakers.owner.status.error = no se pudo cargar el estado del propietario: { $detail }
 
 journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
-    [one] etiqueta { $required } intervención más larga que hayas pronunciado. si pasa la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
-    [many] etiqueta { $required } intervenciones más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
-   *[other] etiqueta { $required } intervenciones más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+    [one] etiqueta { $required } frase más larga que hayas pronunciado. si pasa la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+    [many] etiqueta { $required } de frases más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+   *[other] etiqueta { $required } frases más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
 }
 
 journal.window.speakers.owner.teaching.exhausted.progress =
     { $statements_quantity ->
         [one] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñado
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñada
         [many] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñados
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñadas
        *[other] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñados
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñadas
     }
 
 journal.window.speakers.owner.teaching.progress =
     { $statements_quantity ->
         [one] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
         [many] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
        *[other] { $statements } de { $required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
     }
 
 journal.window.speakers.owner.teaching.statements =
     { $statements_quantity ->
-        [one] { $statements } enunciado enseñado
-        [many] { $statements } enunciados enseñados
-       *[other] { $statements } enunciados enseñados
+        [one] { $statements } frase enseñada
+        [many] { $statements } de frases enseñadas
+       *[other] { $statements } frases enseñadas
     }
 
 journal.window.speakers.owner.voice.sample.count =
     { $statements_quantity ->
-        [one] esta voz está en { $statements } enunciado de tu diario. reproduce una muestra antes de decidir.
-        [many] esta voz está en { $statements } enunciados de tu diario. reproduce algunas muestras antes de decidir.
-       *[other] esta voz está en { $statements } enunciados de tu diario. reproduce algunas muestras antes de decidir.
+        [one] esta voz está en { $statements } frase de tu diario. reproduce una muestra antes de decidir.
+        [many] esta voz está en { $statements } de frases de tu diario. reproduce algunas muestras antes de decidir.
+       *[other] esta voz está en { $statements } frases de tu diario. reproduce algunas muestras antes de decidir.
     }
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 tiene que ser un hash hexadecimal no vacío
@@ -2515,9 +2515,9 @@ journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.
 
 journal.window.speakers.quality.progress.statements =
     { $count_quantity ->
-        [one] { $count } enunciado más largo
-        [many] { $count } enunciados más largos
-       *[other] { $count } enunciados más largos
+        [one] { $count } frase más larga
+        [many] { $count } de frases más largas
+       *[other] { $count } frases más largas
     }
 
 journal.window.speakers.sample.ordinal = muestra { $sample_number }
@@ -2725,19 +2725,19 @@ journal.window.speakers.who.keep.separate.reason = { $person_name } ya está en 
 
 journal.window.speakers.who.preview.fact.count =
     { $statements_quantity ->
-        [one] { $statements } enunciado en { $conversations_quantity ->
+        [one] { $statements } frase en { $conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
-        [many] { $statements } enunciados en { $conversations_quantity ->
+        [many] { $statements } de frases en { $conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
-       *[other] { $statements } enunciados en { $conversations_quantity ->
+       *[other] { $statements } frases en { $conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
     }
@@ -3139,7 +3139,7 @@ journal.window.transcripts.glow.label = glow
 journal.window.transcripts.glow.speaker.you = tú
 journal.window.transcripts.glow.tab.frames = fotogramas de cámara
 journal.window.transcripts.glow.typed.label = escrito
-journal.window.transcripts.glow.voice.empty = no se encontró habla en este clip
+journal.window.transcripts.glow.voice.empty = no se detectó voz en este clip
 journal.window.transcripts.glow.voice.failed = no se pudo transcribir este clip
 journal.window.transcripts.glow.voice.pending = clip de voz todavía sin transcribir
 
@@ -4664,7 +4664,7 @@ journal.window.transcripts.analysis.state.empty.no.audio = grabación vacía · 
 
 journal.window.transcripts.analysis.state.empty.no.frames = grabación de pantalla vacía · no se encontraron fotogramas
 
-journal.window.transcripts.analysis.state.empty.no.speech = no se encontró habla
+journal.window.transcripts.analysis.state.empty.no.speech = no se detectó voz
 
 journal.window.transcripts.analysis.state.empty.screen = nada que describir
 

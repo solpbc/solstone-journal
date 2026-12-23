@@ -62,13 +62,13 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e64657374696
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6d6f6465 = el modo de la copia de seguridad debe ser { "byo" } o { "operated" }
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e6279746573 = los valores en bytes del traslado de la copia de seguridad deben ser enteros positivos o null
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e6279746573 = los valores en bytes del traslado a la copia de seguridad deben ser enteros positivos o null
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e656e61626c6564 = el campo enabled del traslado de la copia debe ser booleano
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e656e61626c6564 = el campo enabled del traslado a la copia de seguridad debe ser booleano
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e7368617065 = el traslado de copia de seguridad debe incluir { "enabled" }, { "budget_bytes" }, { "floor_bytes" }
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e7368617065 = el traslado a la copia de seguridad debe incluir { "enabled" }, { "budget_bytes" }, { "floor_bytes" }
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e737461747573 = el estado del traslado de copia de seguridad debe ser { "ok" }, { "skipped" }, { "stalled" } o { "error" }
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e6f66666c6f61642e737461747573 = el estado del traslado a la copia de seguridad debe ser { "ok" }, { "skipped" }, { "stalled" } o { "error" }
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e726573746f72652e636f756e74657273 = los contadores de restauración de copia de seguridad deben ser enteros no negativos
 
@@ -248,7 +248,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = la restauración no se completó correctamente. vuelve a intentarlo más tarde.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e7374617475732e68656164696e67 = traslado de copia de seguridad:
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e7374617475732e68656164696e67 = traslado a la copia de seguridad:
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e7374617475732e696e76616c6964 = estado de traslado no válido.
 
@@ -2730,9 +2730,9 @@ m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e6572726f727
    *[other] { $count } errores de despacho de Sense desde la última sincronización correcta del manejador; el último motivo no está disponible
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v616273656e74 = no se pudo confirmar el estado del despacho de Sense: ningún proceso está escuchando
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v616273656e74 = no se pudo confirmar el estado del despacho de Sense: ningún proceso está aceptando conexiones
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v756e6b6e6f776e = no se pudo confirmar el estado del despacho de Sense: no se sabe si hay algún proceso escuchando
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v756e6b6e6f776e = no se pudo confirmar el estado del despacho de Sense: no se sabe si hay algún proceso aceptando conexiones
 
 m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v72756e74696d65 = no se pudo confirmar el estado del despacho de Sense: no respondió nada
 
@@ -2784,9 +2784,9 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e73746f707
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e69742e6661696c6564 = la unidad del servicio del diario está en fallo
 
-m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v616273656e74 = no se pudo obtener un estado — no hay nada escuchando
+m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v616273656e74 = no se pudo obtener un estado — ningún proceso está aceptando conexiones
 
-m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v756e6b6e6f776e = no se pudo obtener un estado — no se puede saber si hay algo escuchando
+m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v756e6b6e6f776e = no se pudo obtener un estado — no se puede saber si hay algún proceso aceptando conexiones
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v72756e74696d65 = no se pudo obtener un estado — no respondió nada
 
@@ -4136,13 +4136,13 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e68656c70 = uso: { "solstone journal mcp status [-h]" }{ "\u000a" }{ "\u000a" }Muestra el estado del endpoint de { "MCP" }.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }muestra este mensaje de ayuda y sale{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c616e2e64697361626c6564 = puerta lan: desactivada en el puerto { $port }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c616e2e64697361626c6564 = acceso por LAN: desactivado en el puerto { $port }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c616e2e656e61626c6564 = puerta lan: activada en el puerto { $port }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c616e2e656e61626c6564 = acceso por LAN: activado en el puerto { $port }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c6f63616c2e64697361626c6564 = puerta local: no activada en { $resource }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c6f63616c2e64697361626c6564 = acceso local: no activado en { $resource }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c6f63616c2e656e61626c6564 = puerta local: activada en { $resource }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6c6f63616c2e656e61626c6564 = acceso local: activado en { $resource }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6d63702e6361706162696c6974792e636f6e6669672e7374617475732e6f6e6c792e746869732e646f65732e6e6f742e7265706f72742e73657276696365 = solo estado de capacidad y configuración de { "MCP" }; esto no informa si el servicio está en ejecución.
 
@@ -4276,7 +4276,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70616972696e672e696e766
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70616972696e672e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e67656e65726174652e7265766f6b65 = { $command }: error: los siguientes argumentos son obligatorios: { "generate" }, { "revoke" }
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70616972696e672e756e6b6e6f776e2e646f6f722e63686f6f73652e6f6e652e6f662e6c6f63616c2e6c616e2e736f6c73746f6e652e6d652e686f73746e616d65 = { $command }: error: puerta desconocida, elige una de { "local" }, { "lan" }, { "solstone.me" }, { "hostname" }
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70616972696e672e756e6b6e6f776e2e646f6f722e63686f6f73652e6f6e652e6f662e6c6f63616c2e6c616e2e736f6c73746f6e652e6d652e686f73746e616d65 = { $command }: error: acceso desconocido, elige una de estas opciones: { "local" }, { "lan" }, { "solstone.me" }, { "hostname" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e696e76616c69642e6d63702e7065726d697373696f6e2e636f6d6d616e642e76616c7565 = { $command }: error: comando permission de { "MCP" } no válido: { $value }
 
@@ -12093,53 +12093,53 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e63616e64696
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e636c75737465722e73746174656d656e74732e7365676d656e74732e636f6e766572736174696f6e73 = { $i18nCategory ->
     [one] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmento, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversaciones
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frase, { $segments } de segmentos, { $conversations } conversaciones
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciado, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frase, { $segments } segmentos, { $conversations } conversaciones
         }
     }
     [many] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } de frases, { $segments } segmento, { $conversations } conversaciones
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } de frases, { $segments } de segmentos, { $conversations } conversaciones
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } de frases, { $segments } segmentos, { $conversations } conversaciones
         }
     }
    *[other] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmento, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frases, { $segments } segmento, { $conversations } conversaciones
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frases, { $segments } de segmentos, { $conversations } conversaciones
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversación
-            [many] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
-           *[other] Clúster { $cluster }: { $statements } enunciados, { $segments } segmentos, { $conversations } conversaciones
+            [one] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } conversación
+            [many] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } de conversaciones
+           *[other] Clúster { $cluster }: { $statements } frases, { $segments } segmentos, { $conversations } conversaciones
         }
     }
 }
@@ -12162,19 +12162,19 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e6e6f2e63616
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e6170706c6965642e6170706c6965642e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
     [one] { $i18nCategory-segment_count_quantity ->
-        [one] Se aplicó: { $statement_count } enunciado en { $segment_count } segmento
-        [many] Se aplicó: { $statement_count } enunciado en { $segment_count } segmentos
-       *[other] Se aplicó: { $statement_count } enunciado en { $segment_count } segmentos
+        [one] Se aplicó: { $statement_count } frase en { $segment_count } segmento
+        [many] Se aplicó: { $statement_count } frase en { $segment_count } de segmentos
+       *[other] Se aplicó: { $statement_count } frase en { $segment_count } segmentos
     }
     [many] { $i18nCategory-segment_count_quantity ->
-        [one] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmento
-        [many] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
-       *[other] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
+        [one] Se aplicaron: { $statement_count } de frases en { $segment_count } segmento
+        [many] Se aplicaron: { $statement_count } de frases en { $segment_count } de segmentos
+       *[other] Se aplicaron: { $statement_count } de frases en { $segment_count } segmentos
     }
    *[other] { $i18nCategory-segment_count_quantity ->
-        [one] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmento
-        [many] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
-       *[other] Se aplicaron: { $statement_count } enunciados en { $segment_count } segmentos
+        [one] Se aplicaron: { $statement_count } frases en { $segment_count } segmento
+        [many] Se aplicaron: { $statement_count } frases en { $segment_count } de segmentos
+       *[other] Se aplicaron: { $statement_count } frases en { $segment_count } segmentos
     }
 }
 
@@ -12186,19 +12186,19 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e726576657
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e776f756c642e6368616e67652e776f756c642e6368616e67652e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
     [one] { $i18nCategory-segment_count_quantity ->
-        [one] Cambiaría: { $statement_count } enunciado en { $segment_count } segmento
-        [many] Cambiaría: { $statement_count } enunciado en { $segment_count } segmentos
-       *[other] Cambiaría: { $statement_count } enunciado en { $segment_count } segmentos
+        [one] Cambiaría: { $statement_count } frase en { $segment_count } segmento
+        [many] Cambiaría: { $statement_count } frase en { $segment_count } de segmentos
+       *[other] Cambiaría: { $statement_count } frase en { $segment_count } segmentos
     }
     [many] { $i18nCategory-segment_count_quantity ->
-        [one] Cambiarían: { $statement_count } enunciados en { $segment_count } segmento
-        [many] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
-       *[other] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
+        [one] Cambiarían: { $statement_count } de frases en { $segment_count } segmento
+        [many] Cambiarían: { $statement_count } de frases en { $segment_count } de segmentos
+       *[other] Cambiarían: { $statement_count } de frases en { $segment_count } segmentos
     }
    *[other] { $i18nCategory-segment_count_quantity ->
-        [one] Cambiarían: { $statement_count } enunciados en { $segment_count } segmento
-        [many] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
-       *[other] Cambiarían: { $statement_count } enunciados en { $segment_count } segmentos
+        [one] Cambiarían: { $statement_count } frases en { $segment_count } segmento
+        [many] Cambiarían: { $statement_count } frases en { $segment_count } de segmentos
+       *[other] Cambiarían: { $statement_count } frases en { $segment_count } segmentos
     }
 }
 

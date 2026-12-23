@@ -832,8 +832,8 @@ journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet }-Hilfsprogramm 
 journal.cli.doctor.parakeet.helper.start = das { $parakeet }-Hilfsprogramm ist nicht erreichbar; starte dein Journal: { $start_command }
 
 journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
-    [absent] { $parakeet }-Hilfsprogramm nicht erreichbar: nichts lauscht
-    [unknown] { $parakeet }-Hilfsprogramm nicht erreichbar: es lässt sich nicht feststellen, ob etwas lauscht
+    [absent] { $parakeet }-Hilfsprogramm nicht erreichbar: kein Prozess wartet auf Verbindungen
+    [unknown] { $parakeet }-Hilfsprogramm nicht erreichbar: es lässt sich nicht feststellen, ob ein Prozess auf Verbindungen wartet
     [runtime] { $parakeet }-Hilfsprogramm nicht erreichbar: nichts hat geantwortet
     [timeout] { $parakeet }-Hilfsprogramm nicht erreichbar: die Antwort hat zu lange gedauert
    *[transport] { $parakeet }-Hilfsprogramm nicht erreichbar: die Verbindung ist abgebrochen
@@ -878,8 +878,8 @@ journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] Status des Sense-Dispatchs konnte nicht bestätigt werden: kein Prozess lauscht
-    [unknown] Status des Sense-Dispatchs konnte nicht bestätigt werden: es lässt sich nicht feststellen, ob ein Prozess lauscht
+    [absent] Status des Sense-Dispatchs konnte nicht bestätigt werden: kein Prozess wartet auf Verbindungen
+    [unknown] Status des Sense-Dispatchs konnte nicht bestätigt werden: es lässt sich nicht feststellen, ob ein Prozess auf Verbindungen wartet
     [runtime] Status des Sense-Dispatchs konnte nicht bestätigt werden: nichts hat geantwortet
     [timeout] Status des Sense-Dispatchs konnte nicht bestätigt werden: die Antwort hat zu lange gedauert
    *[transport] Status des Sense-Dispatchs konnte nicht bestätigt werden: die Verbindung ist abgebrochen
@@ -929,8 +929,8 @@ journal.cli.doctor.service.running.stopped = Dienst installiert, läuft aber nic
 journal.cli.doctor.service.running.unit.failed = Journal-Dienst-Unit ist fehlgeschlagen
 
 journal.cli.doctor.service.running.unreachable = { $cause ->
-    [absent] ein Status konnte nicht abgerufen werden — nichts lauscht
-    [unknown] ein Status konnte nicht abgerufen werden — es lässt sich nicht feststellen, ob etwas lauscht
+    [absent] ein Status konnte nicht abgerufen werden — kein Prozess wartet auf Verbindungen
+    [unknown] ein Status konnte nicht abgerufen werden — es lässt sich nicht feststellen, ob ein Prozess auf Verbindungen wartet
     [runtime] ein Status konnte nicht abgerufen werden — nichts hat geantwortet
     [timeout] ein Status konnte nicht abgerufen werden — die Antwort hat zu lange gedauert
    *[transport] ein Status konnte nicht abgerufen werden — die Verbindung ist abgebrochen

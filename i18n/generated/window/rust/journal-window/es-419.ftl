@@ -13524,7 +13524,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6e6f742e72656164 = todavía no se leyó, así que no hay palabras que mostrar.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6e6f7468696e672e6865617264 = no se encontró habla.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6e6f7468696e672e6865617264 = no se detectó voz.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6e6f7468696e672e73686f776e = no se encontraron palabras en la pantalla.
 
@@ -13782,7 +13782,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6e6f2e6e616d6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6e6f2e726563656e742e61637469766974792e7965742e746f646179 = todavía no hay actividad reciente hoy.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6e6f2e7370656563682e7761732e666f756e642e696e2e746865 = no se detectó habla en el segmento del
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6e6f2e7370656563682e7761732e666f756e642e696e2e746865 = no se detectó voz en el segmento del
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6e6f7468696e672e66726f6d2e7965737465726461792e746f2e77726974652e7570 = nada de ayer para redactar.
 
@@ -15248,7 +15248,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e776f726b6f757473756e6b6e6f776e2e7468652e776f726b6f7574732e69742e62726f756768742e696e = los entrenamientos que trajo
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e736f757263652e6e616d65732e617564696f2e617263686976652e617564696f2e61726368697665 = paquete de audio
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e736f757263652e6e616d65732e617564696f2e617263686976652e617564696f2e61726368697665 = colección de audio
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e736f757263652e6e616d65732e617564696f2e617564696f2e666f6c646572 = carpeta de audio
 
@@ -16126,7 +16126,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6e6f74657
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e617564696f2e617263686976652e6465736372697074696f6e = importa grabaciones { "Ogg Opus" } con la hora original de cada una
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e617564696f2e617263686976652e6e616d65 = paquete de audio
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e617564696f2e617263686976652e6e616d65 = colección de audio
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e617564696f2e617263686976652e75706c6f61642e70726f6d7074 = pega la ruta completa de tu carpeta de grabaciones
 
@@ -21214,7 +21214,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6661636574732e726573706f6e73652
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e616c6961736573 = alias
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e617564696f2e776974682e6e6f2e737065656368 = audio sin habla
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e617564696f2e776974682e6e6f2e737065656368 = audio sin voz
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e64 = motor de habla
 
@@ -21250,7 +21250,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e696e737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6a6f75726e616c2e6c616e6775616765 = idioma de tu diario
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b6565702e617564696f2e776974682e6e6f2e737065656368 = conservar el audio sin habla
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b6565702e617564696f2e776974682e6e6f2e737065656368 = conservar el audio sin voz
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b6565702e6f726967696e616c73 = conservar originales
 
@@ -23878,7 +23878,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e726573706f6e736
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e726573706f6e73652e756e7265616461626c65 = no se pudo leer tu papelera.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e736f757263652e617564696f2e617263686976652e617564696f2e61726368697665 = paquete de audio
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e736f757263652e617564696f2e617263686976652e617564696f2e61726368697665 = colección de audio
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e736f757263652e617564696f2e617564696f = audio
 
@@ -23953,15 +23953,15 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6c6f67732e6
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6f726967696e616c732e61667465722e646179732e6578636570742e73696c656e742e617564696f = { $i18nCategory ->
-    [one] actualmente: listar originales para quitarlos después de { $days } día, excepto el audio sin habla.
-    [many] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin habla.
-   *[other] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin habla.
+    [one] actualmente: listar originales para quitarlos después de { $days } día, excepto el audio sin voz.
+    [many] actualmente: listar originales para quitarlos después de { $days } de días, excepto el audio sin voz.
+   *[other] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin voz.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6f726967696e616c732e61667465722e646179732e696e636c7564652e73696c656e742e617564696f = { $i18nCategory ->
-    [one] actualmente: listar originales para quitarlos después de { $days } día, y el audio sin habla después del procesamiento.
-    [many] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin habla después del procesamiento.
-   *[other] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin habla después del procesamiento.
+    [one] actualmente: listar originales para quitarlos después de { $days } día, y el audio sin voz después del procesamiento.
+    [many] actualmente: listar originales para quitarlos después de { $days } de días, y el audio sin voz después del procesamiento.
+   *[other] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin voz después del procesamiento.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e756e6b6e6f776e2e6572726f72 = error desconocido
@@ -24052,11 +24052,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e6d6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6b6565702e65766572797468696e67 = actualmente: conservar todo.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6b6565702e65766572797468696e672e6578636570742e617564696f2e77697468 = actualmente: conservar todo excepto el audio sin habla.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6b6565702e65766572797468696e672e6578636570742e617564696f2e77697468 = actualmente: conservar todo excepto el audio sin voz.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6c6973742e6f726967696e616c732e666f722e72656d6f76616c2e6166746572 = actualmente: añadir los originales a la lista para quitarlos tras procesarlos.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6c6973742e6f726967696e616c732e666f722e72656d6f76616c2e61667465722e76617269616e7432 = actualmente: añadir los originales a la lista para quitarlos tras procesarlos, salvo el audio sin habla.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e737461747573746578742e63757272656e746c792e6c6973742e6f726967696e616c732e666f722e72656d6f76616c2e61667465722e76617269616e7432 = actualmente: añadir los originales a la lista para quitarlos tras procesarlos, salvo el audio sin voz.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73657474696e67732e636f70792e746578742e666163652e646174612e636f756c646e2e742e62652e657261736564 = no se pudieron borrar los datos faciales.
 
@@ -25244,7 +25244,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f7
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f756c646e2e742e6c6f61642e796f75722e76657273696f6e732e747279 = no se pudieron cargar tus versiones. vuelve a intentarlo.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6b6565702e617564696f2e776974682e6e6f2e737065656368 = actualmente: conservar el audio sin habla.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6b6565702e617564696f2e776974682e6e6f2e737065656368 = actualmente: conservar el audio sin voz.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6b6565702e65766572797468696e67 = actualmente: conservar todo.
 
@@ -25252,9 +25252,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6b6565702e6f7065726174696f6e616c2e6c6f67732e696e646566696e6974656c79 = actualmente: conservar los registros operativos indefinidamente.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6c6973742e617564696f2e776974682e6e6f2e737065656368 = actualmente: listar el audio sin habla para quitarlo después del procesamiento.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6c6973742e617564696f2e776974682e6e6f2e737065656368 = actualmente: listar el audio sin voz para quitarlo después del procesamiento.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6c6973742e617564696f2e776974682e6e6f2e7370656563682e76617269616e7432 = actualmente: listar el audio sin habla para quitarlo después del procesamiento.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63757272656e746c792e6c6973742e617564696f2e776974682e6e6f2e7370656563682e76617269616e7432 = actualmente: listar el audio sin voz para quitarlo después del procesamiento.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e637573746f6d697a652e686f772e746869732e66616365742e617070656172732e696e = personaliza cómo se ve esta faceta en la interfaz.
 
@@ -25520,7 +25520,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e77686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e776861742e7468652e736f6c73746f6e652e6170702e72656164732e66726f6d = qué lee de tu pantalla la app de solstone, con cuánto detalle y qué llega a tu diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7768656e2e6e6f2e7370656563682e69732e666f756e642e696e = si no se detecta habla, esta opción decide si el audio se conserva o se lista para quitarlo tras procesarlo. tiene prioridad sobre la retención de contenido multimedia original, incluidas las excepciones por flujo. nada se elimina sin tu aprobación.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7768656e2e6e6f2e7370656563682e69732e666f756e642e696e = si no se detecta voz, esta opción decide si el audio se conserva o se lista para quitarlo tras procesarlo. tiene prioridad sobre la retención de contenido multimedia original, incluidas las excepciones por flujo. nada se elimina sin tu aprobación.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e776865746865722e6f746865722e6163636f756e74732e616e642e70726f6772616d732e6f6e = si otras cuentas y otros programas en la computadora de tu diario pueden abrir tu diario sin un enlace de tu parte.
 
@@ -29778,7 +29778,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e6e6f742e7
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e6e6f742e72656164792e73686f72742e6f722e6d69786564 = hasta ahora tus frases son sobre todo cortas, o están mezcladas con otras voces, así que enseñar tu voz es lo que más ayuda.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e626f6479 = marca intervenciones más largas que hayas dicho tú y luego elige "actualizar mi voz". tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e626f6479 = marca frases más largas que hayas dicho tú y luego elige "actualizar mi voz". tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e646f6e65 = tu voz está actualizada
 
@@ -29820,7 +29820,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726576656
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72657665616c2e7469746c65 = tu voz está confirmada
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e626f6479 = etiqueta intervenciones más largas que hayas dicho tú. cuando pasen la revisión de calidad, tu voz se guarda automáticamente y el diario empieza a actualizar las etiquetas de conversaciones pasadas de todos los meses.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e626f6479 = etiqueta frases más largas que hayas dicho tú. cuando pasen la revisión de calidad, tu voz se guarda automáticamente y el diario empieza a actualizar las etiquetas de conversaciones pasadas de todos los meses.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e62757379 = hay una actualización de voz en curso. prueba la siguiente frase en un momento.
 
@@ -30185,9 +30185,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265636f7264696e677
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465 = { $i18nCategory ->
-    [one] cuando tengas { $required } intervención más larga, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
-    [many] cuando tengas { $required } intervenciones más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
-   *[other] cuando tengas { $required } intervenciones más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+    [one] cuando tengas { $required } frase más larga, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+    [many] cuando tengas { $required } de frases más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
+   *[other] cuando tengas { $required } frases más largas, elige "actualizar mi voz". tu voz guardada solo cambia si las líneas nuevas coinciden lo suficiente y pasan la verificación de calidad.
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e696e636f6d706c657465 = { $i18nCategory ->
@@ -30245,57 +30245,57 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e73747
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7374617475732e6572726f72 = no se pudo cargar el estado del propietario: { $detail }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465 = { $i18nCategory ->
-    [one] etiqueta { $required } intervención más larga que hayas pronunciado. si pasa la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
-    [many] etiqueta { $required } intervenciones más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
-   *[other] etiqueta { $required } intervenciones más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+    [one] etiqueta { $required } frase más larga que hayas pronunciado. si pasa la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+    [many] etiqueta { $required } de frases más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
+   *[other] etiqueta { $required } frases más largas que hayas pronunciado. si pasan la verificación de calidad, tu voz se guarda automáticamente y empieza a volver a etiquetar conversaciones anteriores de todos los meses.
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7465616368696e672e6578686175737465642e70726f6772657373 = { $i18nCategory ->
     [one] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñado
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñada
     [many] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñados
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñadas
    *[other] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
-    } enseñados
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
+    } enseñadas
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7465616368696e672e70726f6772657373 = { $i18nCategory ->
     [one] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
     [many] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
    *[other] { $statements } de { $i18nCategory-required_quantity ->
-        [one] { $required } enunciado más largo
-        [many] { $required } enunciados más largos
-       *[other] { $required } enunciados más largos
+        [one] { $required } frase más larga
+        [many] { $required } de frases más largas
+       *[other] { $required } frases más largas
     }
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7465616368696e672e73746174656d656e7473 = { $i18nCategory ->
-    [one] { $statements } enunciado enseñado
-    [many] { $statements } enunciados enseñados
-   *[other] { $statements } enunciados enseñados
+    [one] { $statements } frase enseñada
+    [many] { $statements } de frases enseñadas
+   *[other] { $statements } frases enseñadas
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e766f6963652e73616d706c652e636f756e74 = { $i18nCategory ->
-    [one] esta voz está en { $statements } enunciado de tu diario. reproduce una muestra antes de decidir.
-    [many] esta voz está en { $statements } enunciados de tu diario. reproduce algunas muestras antes de decidir.
-   *[other] esta voz está en { $statements } enunciados de tu diario. reproduce algunas muestras antes de decidir.
+    [one] esta voz está en { $statements } frase de tu diario. reproduce una muestra antes de decidir.
+    [many] esta voz está en { $statements } de frases de tu diario. reproduce algunas muestras antes de decidir.
+   *[other] esta voz está en { $statements } frases de tu diario. reproduce algunas muestras antes de decidir.
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e77726974652e6f776e65722e766f6963652e6572726f722e64657461696c2e617564696f2e7368613235362e6d7573742e62652e612e6e6f6e = audio_sha256 tiene que ser un hash hexadecimal no vacío
@@ -30367,9 +30367,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e77726974652e6f776e6
 m6a6f75726e616c2e77696e646f772e737065616b6572732e7175616c6974792e64657461696c73 = detalles
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e7175616c6974792e70726f67726573732e73746174656d656e7473 = { $i18nCategory ->
-    [one] { $count } enunciado más largo
-    [many] { $count } enunciados más largos
-   *[other] { $count } enunciados más largos
+    [one] { $count } frase más larga
+    [many] { $count } de frases más largas
+   *[other] { $count } frases más largas
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e7175616c6974792e7365676d656e74732e6173696465 = { $i18nCategory ->
@@ -30665,19 +30665,19 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e6b6565702e7365706172617
 m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e6b6565702e73657061726174652e726561736f6e = { $person_name } ya está en tu diario. si es otra persona, se quedará aparte y nunca se mezclará.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e707265766965772e666163742e636f756e74 = { $i18nCategory ->
-    [one] { $statements } enunciado en { $i18nCategory-conversations_quantity ->
+    [one] { $statements } frase en { $i18nCategory-conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
-    [many] { $statements } enunciados en { $i18nCategory-conversations_quantity ->
+    [many] { $statements } de frases en { $i18nCategory-conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
-   *[other] { $statements } enunciados en { $i18nCategory-conversations_quantity ->
+   *[other] { $statements } frases en { $i18nCategory-conversations_quantity ->
         [one] { $conversations } conversación
-        [many] { $conversations } conversaciones
+        [many] { $conversations } de conversaciones
        *[other] { $conversations } conversaciones
     }, todo en tu diario. puedes deshacer esto.
 }
@@ -34312,7 +34312,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e7374617
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e656d7074792e6e6f2e6672616d6573 = grabación de pantalla vacía · no se encontraron fotogramas
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e656d7074792e6e6f2e737065656368 = no se encontró habla
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e656d7074792e6e6f2e737065656368 = no se detectó voz
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e656d7074792e6f74686572 = no se encontró nada
 
@@ -35080,7 +35080,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e7461707065642e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e74797065642e6c6162656c = escrito
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e766f6963652e656d707479 = no se encontró habla en este clip
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e766f6963652e656d707479 = no se detectó voz en este clip
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e766f6963652e6661696c6564 = no se pudo transcribir este clip
 

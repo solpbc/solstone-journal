@@ -384,7 +384,7 @@ journal.window.entities.copy.faces.chosen.alt = foto del profilo di { $slot1 }
 
 journal.window.entities.copy.faces.confirmed.lede = hai scelto questa foto del profilo per { $slot1 }.
 
-journal.window.entities.copy.faces.disabled = i suggerimenti per la foto del profilo sono disattivi, quindi niente è cambiato.
+journal.window.entities.copy.faces.disabled = i suggerimenti per la foto del profilo sono disattivati, quindi niente è cambiato.
 
 journal.window.entities.copy.faces.dismissed.lede = hai scelto di lasciare { $slot1 } senza foto del profilo. altri volti che potrebbero essere { $slot2 } potrebbero apparire qui.
 

@@ -752,7 +752,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e686f73742e7265616479 = { $d
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e616374696f6e = disattiva il dominio
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e72656365697074 = il tuo dominio è disattivo. gli abbinamenti e le impostazioni degli agenti vengono conservati.
+m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e72656365697074 = il tuo dominio è disattivato. gli abbinamenti e le impostazioni degli agenti vengono conservati.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e726563656970742e756e646f = riattiva
 
@@ -1022,7 +1022,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e66756c6c2e75726c = URL 
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e73686f72742e61646472657373 = indirizzo solstone.me
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e696e76616c69642e7061697265642e636c6f736564 = il tuo diario non riconosce il valore di questa opzione nel file delle impostazioni, quindi la tiene disattiva. per sostituire quel valore, apri l'accesso alla rete locale sul computer che esegue il tuo diario e poi attiva qui l'opzione, oppure attivala direttamente su quel computer.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e696e76616c69642e7061697265642e636c6f736564 = il tuo diario non riconosce il valore di questa opzione nel file delle impostazioni, quindi la tiene disattivata. per sostituire quel valore, apri l'accesso alla rete locale sul computer che esegue il tuo diario e poi attiva qui l'opzione, oppure attivala direttamente su quel computer.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f66662e7061697265642e636c6f736564 = per consentire agli agenti su altri dispositivi della tua rete wifi o VPN di connettersi al tuo diario, apri prima l'accesso alla rete locale sul computer che esegue il tuo diario.
 
@@ -1030,7 +1030,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f6e2e636f6e6669726d2e61637
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f6e2e636f6e6669726d2e626f6479 = attivando questa opzione apri anche l'accesso alla rete locale nelle impostazioni di rete, così i tuoi dispositivi abbinati possono connettersi via wifi o VPN. agli agenti serve ancora un codice di abbinamento.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f6e2e636f6e6669726d2e63616e63656c = lascia disattivo
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f6e2e636f6e6669726d2e63616e63656c = lascia disattivato
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f6e2e636f6e6669726d2e7469746c65 = vuoi consentire agli agenti di connettersi sulla tua rete wifi o VPN?
 
@@ -1078,7 +1078,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e61637
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = gli agenti su questo dispositivo, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono al diario tramite solstone.me non potranno più farlo, e il diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me è disattivo. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me è disattivato. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e70616972696e672e637565 = per connettere un nuovo agente serve prima un codice di abbinamento monouso da "connetti un agente".
 
@@ -1312,7 +1312,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e666
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e6661636574732e6c6162656c = riepiloghi
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6465736372697074696f6e = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6465736372697074696f6e = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivato.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6c6162656c = glow
 
@@ -1440,7 +1440,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e776
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e796f75722e6167656e7473 = i tuoi agenti
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e6163636f756e742e6368616e676564 = { "solstone.me" } lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivo qui. succede quando un diario viene ripristinato o configurato di nuovo. riportalo qui, e l'altra copia smette di usarlo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e6163636f756e742e6368616e676564 = { "solstone.me" } lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivato qui. succede quando un diario viene ripristinato o configurato di nuovo. riportalo qui, e l'altra copia smette di usarlo.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e616464726573732e6e6f742e7265616479 = il tuo indirizzo { "solstone.me" } non è ancora pronto. il tuo diario continua a provare da solo.
 
@@ -1486,7 +1486,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6e6f742e72756e6e696e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6e6f742e7365742e7570 = non configurato
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f6666 = disattivato
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f66666c696e65 = non in linea
 
@@ -1532,9 +1532,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e656e7465722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6e6f7468696e672e7761732e72656c65617365642e7468652e726571756573742e776173 = non è stato rilasciato niente. la richiesta era permessa, ma senza risultati nell'ambito consentito.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6666 = disattivato
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f66662e756e74696c2e796f75722e6a6f75726e616c2e732e73657474696e6773 = disattivo finché non si correggono le impostazioni del tuo diario
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f66662e756e74696c2e796f75722e6a6f75726e616c2e732e73657474696e6773 = disattivato finché non si correggono le impostazioni del tuo diario
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e = attivo
 
@@ -1574,7 +1574,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e736f6c73746
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e736f6c73746f6e652e6d652e69736e2e742e776f726b696e672e6f6e = solstone.me non funziona su questo diario.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e736f6c73746f6e652e6d652e746965732e796f75722e616464726573732e746f = solstone.me lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivo qui.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e736f6c73746f6e652e6d652e746965732e796f75722e616464726573732e746f = solstone.me lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivato qui.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e746861742e6368616e67652e6469642e6e6f742e66696e697368 = quella modifica non è terminata
 
@@ -1592,7 +1592,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e796f75722e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e7475726e696e672e6f6e = attivazione in corso
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e6167656e742e64697361626c6564 = { $agent_name }{ " " }riceve l'avviso che i suggerimenti sono disattivi. quelli già in attesa restano perché tu li riveda.
+m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e6167656e742e64697361626c6564 = { $agent_name }{ " " }riceve l'avviso che i suggerimenti sono disattivati. quelli già in attesa restano perché tu li riveda.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e6167656e742e656e61626c6564 = { $agent_name }{ " " }può suggerire una correzione quando qualcosa nel tuo diario è sbagliato. non cambia niente finché non la accetti.
 
@@ -1618,7 +1618,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e7065726d697373696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e7065726d697373696f6e2e73756d6d617279 = leggere e suggerire riquadri
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e7065726d697373696f6e2e756e7265616461626c65 = non è stato possibile leggere il permesso per i riquadri in questo momento. l'accesso ai riquadri resta disattivo finché il tuo diario non potrà leggerlo di nuovo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e7065726d697373696f6e2e756e7265616461626c65 = non è stato possibile leggere il permesso per i riquadri in questo momento. l'accesso ai riquadri resta disattivato finché il tuo diario non potrà leggerlo di nuovo.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e746f67676c652e6c6162656c = consenti suggerimenti di riquadri
 
@@ -1680,7 +1680,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6164642e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e61646472657373 = indirizzo
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e636f6e6e65637465642e7468726f7567682e736f6c73746f6e652e6d652e63616e = gli agenti connessi tramite solstone.me non possono connettersi al tuo diario mentre solstone.me è disattivo. l'indirizzo e i tuoi agenti sono conservati: riattivarlo usa lo stesso indirizzo, senza un nuovo certificato finché quello che hai è ancora valido.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e636f6e6e65637465642e7468726f7567682e736f6c73746f6e652e6d652e63616e = gli agenti connessi tramite solstone.me non possono connettersi al tuo diario mentre solstone.me è disattivato. l'indirizzo e i tuoi agenti sono conservati: riattivarlo usa lo stesso indirizzo, senza un nuovo certificato finché quello che hai è ancora valido.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e636f6e6e65637465642e7468726f7567682e736f6c73746f6e652e6d652e73746f70 = gli agenti connessi tramite solstone.me smettono di connettersi al tuo diario alla prossima richiesta.
 
@@ -1764,7 +1764,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6c6f63616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6c6f63616c2e736f636b6574 = socket locale
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6d616b652e612e70616972696e672e636f64652e66697273742e796f7572 = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è aperto.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6d616b652e612e70616972696e672e636f64652e66697273742e796f7572 = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è attivo.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6e6f6e652e6f662e7468652e776179732e616e2e6167656e74 = nessuno dei modi in cui un agente può connettersi al tuo diario è pronto in questo momento.
 
@@ -1890,7 +1890,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e63657274696669636174652e666f722e7468657365 = il certificato del tuo diario per questi indirizzi ha questa impronta SHA-256:
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e686173 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivo. attivarlo sostituisce quel valore.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e686173 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivato. attivarlo sostituisce quel valore.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi tiene fuori gli agenti su questo dispositivo. attivarlo sostituisce quel valore.
 
@@ -2462,7 +2462,7 @@ m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = sc
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = controlla accesso pubblico
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = conferma la chiave di ripristino esistente del tuo diario nelle impostazioni di backup, poi torna qui. puoi lasciare i backup disattivi.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = conferma la chiave di ripristino esistente del tuo diario nelle impostazioni di backup, poi torna qui. puoi lasciare i backup disattivati.
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = sta richiedendo un po' più di tempo. aspetta un momento, poi controlla di nuovo.
 
@@ -2916,7 +2916,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e64657374696e6174696f6e = dove si trova il tuo backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e64697361626c6564 = disattivo
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e64697361626c6564 = disattivato
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e656e61626c6564 = attivo
 
@@ -3372,7 +3372,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6261636b75702e69732e64697361626c6564 = il backup è disabilitato
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6261636b75702e69732e6f6666 = il backup è disattivo
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6261636b75702e69732e6f6666 = il backup è disattivato
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6261636b75702e69732e706175736564 = il backup è in pausa
 
@@ -3698,9 +3698,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e617474656d70742e6561726c6965722e7365747570 = l'ultimo tentativo registrato ha usato un'altra destinazione o altre credenziali per i backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6261636b75702e6f6666 = il backup è disattivo.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6261636b75702e6f6666 = il backup è disattivato.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6261636b75702e6f66662e73757065727365646564 = il backup è disattivo. un'altra copia del tuo diario ha preso in carico il backup cifrato.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6261636b75702e6f66662e73757065727365646564 = il backup è disattivato. un'altra copia del tuo diario ha preso in carico il backup cifrato.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e726573756c742e646174652e6b6e6f776e2e6c6162656c_v636f6d706c65746564 = completato, { $recorded_at }
 
@@ -3750,7 +3750,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6e616d65 = 
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6e6f6e652e7265706f72746564 = niente segnalato
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6666 = disattivato
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6e = attivo
 
@@ -4726,7 +4726,7 @@ m6a6f75726e616c2e77696e646f772e6368726f6d652e636f6e736f6c652e68656164696e67 = me
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e636f6e736f6c652e6c696e6b2e6c6162656c = messaggi di sistema
 
-m6a6f75726e616c2e77696e646f772e6368726f6d652e636f6e736f6c652e7265706f7274696e672e6f6666 = l'invio delle segnalazioni è disattivo.
+m6a6f75726e616c2e77696e646f772e6368726f6d652e636f6e736f6c652e7265706f7274696e672e6f6666 = l'invio delle segnalazioni è disattivato.
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e636f6e736f6c652e73756d6d6172792e6c6f61642e6661696c6564 = non è stato possibile caricare una parte di questa pagina.
 
@@ -4938,7 +4938,7 @@ m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792e6669656c642e6170702e6964 = app_id: { $value }
 
-m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792e6669656c642e6361706162696c697479 = capacità: { $value }
+m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792e6669656c642e6361706162696c697479 = funzionalità: { $value }
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e6465736b746f702e61637469766974792e6669656c642e637764 = cwd: { $value }
 
@@ -5684,7 +5684,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e66616365732e63686f736
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e66616365732e636f6e6669726d65642e6c656465 = hai scelto questa foto del profilo per { "{name}" }.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e66616365732e64697361626c6564 = i suggerimenti per la foto del profilo sono disattivi, quindi niente è cambiato.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e66616365732e64697361626c6564 = i suggerimenti per la foto del profilo sono disattivati, quindi niente è cambiato.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e66616365732e6469736d69737365642e6c656465 = hai scelto di lasciare { "{name}" } senza foto del profilo. altri volti che potrebbero essere { "{name}" } potrebbero apparire qui.
 
@@ -11516,7 +11516,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = servono circa { $required } liberi sul computer del tuo diario ({ $free } liberi in questo momento). libera spazio lì, poi riprova nelle impostazioni di trascrizione.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d616e75616c = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d616e75616c = i download automatici dei pacchetti del parlato sono disattivati per questo diario. installa { $language } nelle impostazioni di trascrizione.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = i download automatici si mettono in pausa su una connessione a consumo. il computer del tuo diario scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download nelle impostazioni di trascrizione.
 
@@ -16980,7 +16980,7 @@ m6a6f75726e616c2e77696e646f772e6974656d732e656d7074792e616374696f6e2e736f7572636
 
 m6a6f75726e616c2e77696e646f772e6974656d732e656d7074792e66696c746572 = nulla qui corrisponde a quel filtro.
 
-m6a6f75726e616c2e77696e646f772e6974656d732e656d7074792e666f6c6465722e6b696e642e6f6666 = il tipo { $kind } è disattivo per { $folder }. attivalo per questa cartella nell'app di solstone su quel dispositivo.
+m6a6f75726e616c2e77696e646f772e6974656d732e656d7074792e666f6c6465722e6b696e642e6f6666 = il tipo { $kind } è disattivato per { $folder }. attivalo per questa cartella nell'app di solstone su quel dispositivo.
 
 m6a6f75726e616c2e77696e646f772e6974656d732e656d7074792e6a6f75726e616c2e626f6479 = documenti, note, trascrizioni, foto e screenshot dalle tue cartelle, importazioni e dispositivi compaiono qui una volta entrati nel tuo diario.
 
@@ -18898,7 +18898,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = vuoi disattivare la rete privata? il tuo diario resta al sicuro e i tuoi dispositivi restano abbinati, anche se gli altri dispositivi non potranno connettersi al tuo diario finché l'accesso dalla rete locale è chiuso. disattivarla interrompe la connessione da qualsiasi luogo, chiude le connessioni relay attive e interrompe il rinnovo dell'accesso al relay da parte del tuo diario. puoi riattivarla quando vuoi o aprire l'accesso dalla rete locale.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = il tuo diario continuerà a provare, oppure puoi annullare per lasciarla disattiva. l'accesso dalla rete locale e da VPN non ne risente.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = il tuo diario continuerà a provare, oppure puoi annullare per lasciarla disattivata. l'accesso dalla rete locale e da VPN non ne risente.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = l'attivazione della rete privata è al momento in pausa
 
@@ -18920,7 +18920,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = la rete privata è in pausa per questo diario.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = il tuo diario non è ancora riuscito a connettersi a { "sol pbc" } e continuerà a provare. l'accesso dalla rete locale e da VPN non ne risente. puoi annullare per lasciarla disattiva.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = il tuo diario non è ancora riuscito a connettersi a { "sol pbc" } e continuerà a provare. l'accesso dalla rete locale e da VPN non ne risente. puoi annullare per lasciarla disattivata.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = in attesa di attivare la rete privata…
 
@@ -19110,9 +19110,9 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e6469736
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e64697361626c652e6b656570 = lascia attiva
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e64697361626c652e73756363657373 = la rete privata è disattiva. i dispositivi possono ancora connettersi tramite la tua rete wifi o VPN.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e64697361626c652e73756363657373 = la rete privata è disattivata. i dispositivi possono ancora connettersi tramite la tua rete wifi o VPN.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e64697361626c652e737563636573732e636c6f736564 = la rete privata è disattiva. apri l'accesso dalla rete locale o riattiva la rete privata per far connettere gli altri dispositivi al tuo diario.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e64697361626c652e737563636573732e636c6f736564 = la rete privata è disattivata. apri l'accesso dalla rete locale o riattiva la rete privata per far connettere gli altri dispositivi al tuo diario.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e707269766174652e6c696e6b2e6e656564732e726570616972 = la tua rete privata va configurata di nuovo.
 
@@ -19308,7 +19308,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696f6e2e7573652e612e73686f727465722e6e616d652e776974686f75742e636f6e74726f6c = usa un nome più corto senza caratteri di controllo.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696f6e2e796f75722e707269766174652e6e6574776f726b2e69732e6f6666 = la tua rete privata è disattiva.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696f6e2e796f75722e707269766174652e6e6574776f726b2e69732e6f6666 = la tua rete privata è disattivata.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696f6e2e796f75722e707269766174652e6e6574776f726b2e69732e6f6e = la tua rete privata è attiva.
 
@@ -19682,7 +19682,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e617474656d707473 = troppi
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e636f6465 = questo codice di abbinamento non funziona più. creane uno nuovo nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e65787069726564 = questa richiesta è scaduta o non è più valida. connetti di nuovo dal tuo agente, con un nuovo codice dalla vista degli agenti se il tuo non è più aperto.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e65787069726564 = questa richiesta è scaduta o non è più valida. connettiti di nuovo dal tuo agente, con un nuovo codice dalla vista degli agenti se il tuo non è più attivo.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e666163657473 = non è stato possibile verificare le faccette scelte; torna al tuo diario e riprova
 
@@ -19692,7 +19692,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6c6f636b6564 = sono stati
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6c6f636b65642e68656164696e67 = questo codice di abbinamento è bloccato.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6e6f2e636f6465 = non c'è un codice di abbinamento aperto. creane uno nella vista degli agenti, poi connetti di nuovo dal tuo agente.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6e6f2e636f6465 = non c'è un codice di abbinamento attivo. creane uno nella vista degli agenti, poi connettiti di nuovo dal tuo agente.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e7374617274 = non è stato possibile avviare la richiesta di autorizzazione
 
@@ -20732,7 +20732,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e737
    *[other] e altri { $count } in attesa dopo il n. { $cap }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e6669672e64657461696c2e616c736f2e72656d6f76696e672e6572617365642e7468696e67732e66726f6d2e6261636b757073 = rimozione dai backup degli elementi cancellati: attiva o disattiva
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e6669672e64657461696c2e616c736f2e72656d6f76696e672e6572617365642e7468696e67732e66726f6d2e6261636b757073 = rimozione dai backup degli elementi cancellati: attiva o disattivata
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e6669672e64657461696c2e6261636b656e64 = Backend non valido:{ " " }{ $backend }. Deve essere uno di:{ " " }{ $allowed }
 
@@ -21594,7 +21594,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e726573706f6e736
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e73746174652e776f7264732e617474656e74696f6e2e6e656564732e617474656e74696f6e = richiede attenzione
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e73746174652e776f7264732e6f66662e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e73746174652e776f7264732e6f66662e6f6666 = disattivato
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e73746174652e776f7264732e6f6e2e6f6e = attivo
 
@@ -21846,7 +21846,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = il computer del tuo diario li scarica automaticamente in secondo piano. non viene scaricato nulla sugli altri dispositivi da cui vedi il tuo diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = i download automatici sono disattivi per questo diario. scaricali così che il nuovo testo dello schermo e i PDF scansionati per { $language } siano ricercabili.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = i download automatici sono disattivati per questo diario. scaricali così che il nuovo testo dello schermo e i PDF scansionati per { $language } siano ricercabili.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = i download automatici non li ripristineranno a meno che tu non li scarichi qui (circa { $size }). senza di essi, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
 
@@ -21858,7 +21858,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f7469636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = attribuzioni e licenze per { $language }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = download annullato. i download automatici sono disattivi per il testo dello schermo e dei PDF per { $language } in questo diario.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = download annullato. i download automatici sono disattivati per il testo dello schermo e dei PDF per { $language } in questo diario.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = avviato il download dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario.
 
@@ -21998,7 +21998,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e63757272656e74 = PIN at
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e = il PIN è attivo. in questa app, il pannello usa invece lo sblocco del dispositivo.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e6c79 = il PIN è disattivo. il tuo pannello usa lo sblocco del dispositivo in questa app. nei browser e in altre app, si apre senza PIN.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e6c79 = il PIN è disattivato. il tuo pannello usa lo sblocco del dispositivo in questa app. nei browser e in altre app, si apre senza PIN.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e64657669636573657474696e6773 = apri impostazioni di sblocco del dispositivo
 
@@ -22024,7 +22024,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6d69736d61746368 = i du
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6e6577 = nuovo PIN
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6666 = il PIN è disattivo. il pannello si apre senza PIN.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6666 = il PIN è disattivato. il pannello si apre senza PIN.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6c64746162 = se un pannello era aperto prima dell'aggiornamento che ha aggiunto i PIN, ricaricalo una volta su quel dispositivo.
 
@@ -24216,19 +24216,19 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = il computer del tuo diario non riesce a stabilire se la connessione è a consumo. disattiva i download automatici se quella connessione ha un limite di dati.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivo, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivato, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = scarica automaticamente i pacchetti del parlato
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e616374697665 = i download automatici sono disattivi. il download automatico attivo si è messo in pausa con { $saved } salvati.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e616374697665 = i download automatici sono disattivati. il download automatico attivo si è messo in pausa con { $saved } salvati.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e6163746976652e7a65726f2e7361766564 = i download automatici sono disattivi. il download automatico attivo si è messo in pausa.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e6163746976652e7a65726f2e7361766564 = i download automatici sono disattivati. il download automatico attivo si è messo in pausa.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6666 = download automatici dei pacchetti del parlato disattivati per questo diario.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6e = download automatici dei pacchetti del parlato attivati per questo diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e63616e63656c6c6564 = download annullato. i download automatici sono disattivi per { $language } in questo diario.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e63616e63656c6c6564 = download annullato. i download automatici sono disattivati per { $language } in questo diario.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = avviato il download dei file del parlato per { $language } sul computer del tuo diario.
 
@@ -24330,7 +24330,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = in pausa · non è stato possibile raggiungere updates.solstone.app (nuovo tentativo automatico)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e73757070726573736564 = disattivo per questo diario · non si scaricherà automaticamente
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e73757070726573736564 = disattivato per questo diario · non si scaricherà automaticamente
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = controllo dei file…
 
@@ -24380,7 +24380,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6c6f772e6469736b = il computer del tuo diario ha bisogno di circa { $required } liberi per installare i file del parlato per { $language } ({ $free } liberi in questo momento). libera spazio su quel computer, poi riprova sotto pacchetti del parlato qui sotto.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = i download automatici dei pacchetti del parlato sono disattivi per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = i download automatici dei pacchetti del parlato sono disattivati per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = il computer del tuo diario usa una connessione a consumo, quindi i download automatici sono in pausa. scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download sotto pacchetti del parlato qui sotto.
 
@@ -25364,7 +25364,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f63616c2e7370656563682e757365732e706172616b656574 = il riconoscimento vocale locale usa { "Parakeet" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = conservazione dei registri disattiva. i registri operativi restano a tempo indeterminato.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = conservazione dei registri disattivata. i registri operativi restano a tempo indeterminato.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6d616b652e616e2e656e637279707465642e636f70792e6f6e6c792e796f75 = crea una copia cifrata che solo tu puoi leggere
 
@@ -27284,11 +27284,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e61757468 
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e62757379 = è già in corso un controllo o una sincronizzazione della posta. aspetta un momento e riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d6170 = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivo, chiedi a chi amministra Google Workspace, poi riprova.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d6170 = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivato, chiedi a chi amministra Google Workspace, poi riprova.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e61757468 = il server di posta non ha accettato l'accesso. controlla indirizzo, nome di accesso e password o password per le app, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e64697361626c6564 = l'accesso IMAP sembra disattivo per questa casella. attivalo nelle impostazioni del fornitore di posta e riprova.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e64697361626c6564 = l'accesso IMAP sembra disattivato per questa casella. attivalo nelle impostazioni del fornitore di posta e riprova.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e6d697373696e672e656d61696c = inserisci il tuo indirizzo email.
 
@@ -28138,7 +28138,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e636
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = questa cartella ha già importato file nel tuo diario. per impostazione predefinita le foto meno recenti restano fuori finché non scegli un intervallo qui sotto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = i controlli per le foto di questa cartella non sono disponibili mentre le foto delle cartelle sono disattive. le foto già nel tuo diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = i controlli per le foto di questa cartella non sono disponibili mentre le foto delle cartelle sono disattivate. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = le foto delle cartelle sono disattivate in questo diario.
 
@@ -28276,7 +28276,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = le foto già nel tuo diario restano. per ricominciare a importare le foto da questa cartella, riattivale nell'app di solstone sul tuo dispositivo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = le foto della cartella sono disattive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = le foto della cartella sono disattivate
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = per impostazione predefinita il tuo diario salva una piccola copia di ogni foto. attiva questa opzione per salvare anche i file originali JPEG, PNG, WebP o GIF fino a 64 MB delle foto scelte. i tuoi originali restano comunque in questa cartella.
 
@@ -28436,7 +28436,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = foto
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = foto della cartella disattive · le foto già nel tuo diario restano
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = foto della cartella disattivate · le foto già nel tuo diario restano
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e6261636b66696c6c = { $i18nCategory ->
     [one] in pausa · { $done } su 1 foto
@@ -29102,11 +29102,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e73637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e766964656f73 = video
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = l'accesso alle foto su { $device } è limitato o disattivo. non arriva niente di nuovo da lì.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = l'accesso alle foto su { $device } è limitato o disattivato. non arriva niente di nuovo da lì.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = l'accesso alle foto su { $device } è disattivo. non arriva niente di nuovo da lì.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = l'accesso alle foto su { $device } è disattivato. non arriva niente di nuovo da lì.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = l'accesso alle foto è limitato o disattivo su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = l'accesso alle foto è limitato o disattivato su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616c62756d = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione. verifica se è disponibile un aggiornamento di solstone.
 
@@ -32240,7 +32240,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e62796f2e636c6561722e6b65792e636
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e6163636f756e742e7369676e65642e696e = hai effettuato l'accesso a ChatGPT come { $account_email }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e6d6f64656c2e6c696768746e657373 = un modello più piccolo e veloce funziona bene per i riepiloghi quotidiani del diario e ti permette di usarlo più a lungo. l'opzione che fa ragionare il modello più a lungo è disattiva per impostazione predefinita.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e6d6f64656c2e6c696768746e657373 = un modello più piccolo e veloce funziona bene per i riepiloghi quotidiani del diario e ti permette di usarlo più a lungo. l'opzione che fa ragionare il modello più a lungo è disattivata per impostazione predefinita.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e616374696f6e = esci
 
@@ -32328,15 +32328,15 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e636f6e6669726d2e7469746c65 = vuoi disattivare l'elaborazione confidenziale?
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e63686174677074 = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo account ChatGPT.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e63686174677074 = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo account ChatGPT.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e656e64706f696e74 = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo endpoint personalizzato.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e656e64706f696e74 = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo endpoint personalizzato.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6b6579 = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa la tua chiave { $provider }.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6b6579 = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa la tua chiave { $provider }.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6c6f63616c = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo modello in locale.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6c6f63616c = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo modello in locale.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e7061757365 = l'elaborazione confidenziale è disattiva. il ragionamento è in pausa finché non scegli un modello.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e7061757365 = l'elaborazione confidenziale è disattivata. il ragionamento è in pausa finché non scegli un modello.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6d616e75616c = la trascrizione in { $language } resterà in attesa finché non installi i file del parlato per { $language } nelle impostazioni di trascrizione.
 
@@ -32782,7 +32782,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77686963682e6d6f64656
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77686963682e6d6f64656c2e73686f756c642e796f75722e6b65792e757365 = quale modello dovrebbe usare la tua chiave?
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e7768696c652e746869732e69732e6f66662e70726f63657373696e672e61736b73 = se è disattivo, l'elaborazione chiede al modello di non ragionare, ma alcuni lo fanno comunque. attivalo per dare al modello spazio per ragionare fino in fondo. l'elaborazione è ottimizzata anche senza ragionamento.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e7768696c652e746869732e69732e6f66662e70726f63657373696e672e61736b73 = se è disattivato, l'elaborazione chiede al modello di non ragionare, ma alcuni lo fanno comunque. attivalo per dare al modello spazio per ragionare fino in fondo. l'elaborazione è ottimizzata anche senza ragionamento.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e796f752e63616e2e7472792e73657475702e616761696e2e7768656e = puoi riprovare la configurazione quando vuoi.
 
@@ -33538,7 +33538,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e73706172652e73746570332e6865616
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7374617475732e616374697665 = attivo
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7374617475732e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7374617475732e6f6666 = disattivato
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7374617475732e746578742e61626f75742e6f6c6465722e64617973 = sui giorni precedenti
 
@@ -33844,7 +33844,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6e6f2
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6e6f2e72756e732e6f6e2e746869732e6461792e6d61746368 = nessuna esecuzione del giorno corrisponde alla vista. mostra tutte le esecuzioni o cambia giorno.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6f6666 = disattivo
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6f6666 = disattivato
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e76697369626c652e746578742e6f6c6465722e64617973 = giorni precedenti
 
@@ -35978,7 +35978,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c6f772e6469736b2e68656164696e67 = spazio insufficiente sul computer del tuo diario
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e626f6479 = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione per trascrivere questa registrazione.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e626f6479 = i download automatici dei pacchetti del parlato sono disattivati per questo diario. installa { $language } nelle impostazioni di trascrizione per trascrivere questa registrazione.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e68656164696e67 = in attesa dei file del parlato per { $language }
 
@@ -36586,7 +36586,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e64657363726
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6c6162656c = notifiche
 
-m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e736f75726365 = dal tuo diario, anche quando gli avvisi sono disattivi
+m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e736f75726365 = dal tuo diario, anche quando gli avvisi sono disattivati
 
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6465736372697074696f6e = trova parole e frasi ovunque nel tuo diario
 

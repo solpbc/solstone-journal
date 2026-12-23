@@ -1160,7 +1160,7 @@ journal.cli.maintenance.description.health.prune.logs = alte Betriebsprotokolle 
 
 journal.cli.maintenance.description.retention.owner.voice.originals = das Löschen des Originaltons neuerer Aufnahmen abschließen, bei denen "andere Stimmen auslassen" eingeschaltet war.
 
-journal.cli.maintenance.description.speakers.backfill.labels = die Sprecher benennen, ohne das Modell, in Audio, das noch keine Sprecherbeschriftungen hat.
+journal.cli.maintenance.description.speakers.backfill.labels = ohne das Modell die Sprecher in Audioaufnahmen benennen, die noch keine Sprecherbezeichnungen haben.
 
 journal.cli.maintenance.description.speakers.backfill.pool = die Stimmenliste mit bereits transkribiertem Audio aktualisieren, dann nach deiner Stimme suchen.
 
@@ -1332,7 +1332,7 @@ journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = 
 
 journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = die Auffrischung der Sprecher-Kandidatenpaare ist nicht gelungen: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = das Nachtragen der Sprecherbeschriftung ist nicht gelungen: { $error }
+journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = das Nachtragen der Sprecherbezeichnungen ist nicht gelungen: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = die Auffrischung der Sprechernamensvarianten ist nicht gelungen: { $error }
 
@@ -2549,7 +2549,7 @@ journal.cli.talent.daily.output.path = ungültiger Pfad der Tagesausgabe
 
 journal.cli.talent.daily.owner.alias.claimed = Konflikt: Alias der Hochstufung wurde nach der Vorbereitung beansprucht
 
-journal.cli.talent.daily.owner.alias.target.detached = Konflikt: Alias-Ziel ist nicht mehr verknüpft
+journal.cli.talent.daily.owner.alias.target.detached = Konflikt: Alias-Ziel ist nicht mehr zugeordnet
 
 journal.cli.talent.daily.owner.identity.blocked.facet = Konflikt: Name der Hochstufung in dieser Facette verborgen
 

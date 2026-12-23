@@ -707,7 +707,7 @@ journal.window.agents.permission.kind.facets.description = descrizioni delle fac
 
 journal.window.agents.permission.kind.facets.label = riepiloghi
 
-journal.window.agents.permission.kind.glows.description = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivo.
+journal.window.agents.permission.kind.glows.description = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivato.
 journal.window.agents.permission.kind.glows.label = glow
 
 journal.window.agents.permission.kind.home.description = arrivi, partenze, zone con nome, porte, serrature, campanelli, allarmi e variazioni di alimentazione da Home Assistant.
@@ -801,7 +801,7 @@ journal.window.agents.section.heading.what.was.released = che cosa è stato rila
 
 journal.window.agents.section.heading.your.agents = i tuoi agenti
 
-journal.window.agents.service.account.changed = { $slot1 } lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivo qui. succede quando un diario viene ripristinato o configurato di nuovo. riportalo qui, e l'altra copia smette di usarlo.
+journal.window.agents.service.account.changed = { $slot1 } lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivato qui. succede quando un diario viene ripristinato o configurato di nuovo. riportalo qui, e l'altra copia smette di usarlo.
 
 journal.window.agents.service.address.not.ready = il tuo indirizzo { $slot1 } non è ancora pronto. il tuo diario continua a provare da solo.
 
@@ -847,7 +847,7 @@ journal.window.agents.status.not.running = non in esecuzione
 
 journal.window.agents.status.not.set.up = non configurato
 
-journal.window.agents.status.off = disattivo
+journal.window.agents.status.off = disattivato
 
 journal.window.agents.status.offline = non in linea
 
@@ -879,9 +879,9 @@ journal.window.agents.status.text.enter.your.journal.s.address.first = inserisci
 
 journal.window.agents.status.text.nothing.was.released.the.request.was = non è stato rilasciato niente. la richiesta era permessa, ma senza risultati nell'ambito consentito.
 
-journal.window.agents.status.text.off = disattivo
+journal.window.agents.status.text.off = disattivato
 
-journal.window.agents.status.text.off.until.your.journal.s.settings = disattivo finché non si correggono le impostazioni del tuo diario
+journal.window.agents.status.text.off.until.your.journal.s.settings = disattivato finché non si correggono le impostazioni del tuo diario
 
 journal.window.agents.status.text.on = attivo
 
@@ -921,7 +921,7 @@ journal.window.agents.status.text.solstone.me.isn.t.reachable.right = solstone.m
 
 journal.window.agents.status.text.solstone.me.isn.t.working.on = solstone.me non funziona su questo diario.
 
-journal.window.agents.status.text.solstone.me.ties.your.address.to = solstone.me lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivo qui.
+journal.window.agents.status.text.solstone.me.ties.your.address.to = solstone.me lega il tuo indirizzo a un'altra copia di questo diario, quindi l'indirizzo resta disattivato qui.
 
 journal.window.agents.status.text.that.change.did.not.finish = quella modifica non è terminata
 
@@ -939,7 +939,7 @@ journal.window.agents.status.text.your.journal.can.t.read.its = il tuo diario no
 
 journal.window.agents.status.turning.on = attivazione in corso
 
-journal.window.agents.suggestions.agent.disabled = { $agent_name }{ $slot1 }riceve l'avviso che i suggerimenti sono disattivi. quelli già in attesa restano perché tu li riveda.
+journal.window.agents.suggestions.agent.disabled = { $agent_name }{ $slot1 }riceve l'avviso che i suggerimenti sono disattivati. quelli già in attesa restano perché tu li riveda.
 
 journal.window.agents.suggestions.agent.enabled = { $agent_name }{ $slot1 }può suggerire una correzione quando qualcosa nel tuo diario è sbagliato. non cambia niente finché non la accetti.
 
@@ -999,7 +999,7 @@ journal.window.agents.visible.text.add.these.two.records.for = aggiungi questi d
 
 journal.window.agents.visible.text.address = indirizzo
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = gli agenti connessi tramite solstone.me non possono connettersi al tuo diario mentre solstone.me è disattivo. l'indirizzo e i tuoi agenti sono conservati: riattivarlo usa lo stesso indirizzo, senza un nuovo certificato finché quello che hai è ancora valido.
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = gli agenti connessi tramite solstone.me non possono connettersi al tuo diario mentre solstone.me è disattivato. l'indirizzo e i tuoi agenti sono conservati: riattivarlo usa lo stesso indirizzo, senza un nuovo certificato finché quello che hai è ancora valido.
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = gli agenti connessi tramite solstone.me smettono di connettersi al tuo diario alla prossima richiesta.
 
@@ -1083,7 +1083,7 @@ journal.window.agents.visible.text.local.address = indirizzo locale
 
 journal.window.agents.visible.text.local.socket = socket locale
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è aperto.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è attivo.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = nessuno dei modi in cui un agente può connettersi al tuo diario è pronto in questo momento.
 
@@ -1209,7 +1209,7 @@ journal.window.agents.visible.text.your.journal.s.address = indirizzo del tuo di
 
 journal.window.agents.visible.text.your.journal.s.certificate.for.these = il certificato del tuo diario per questi indirizzi ha questa impronta SHA-256:
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivo. attivarlo sostituisce quel valore.
+journal.window.agents.visible.text.your.journal.s.settings.file.has = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivato. attivarlo sostituisce quel valore.
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi tiene fuori gli agenti su questo dispositivo. attivarlo sostituisce quel valore.
 
@@ -1477,7 +1477,7 @@ journal.window.oauth.error.attempts = troppi codici errati per questa richiesta.
 
 journal.window.oauth.error.code = questo codice di abbinamento non funziona più. creane uno nuovo nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.expired = questa richiesta è scaduta o non è più valida. connetti di nuovo dal tuo agente, con un nuovo codice dalla vista degli agenti se il tuo non è più aperto.
+journal.window.oauth.error.expired = questa richiesta è scaduta o non è più valida. connettiti di nuovo dal tuo agente, con un nuovo codice dalla vista degli agenti se il tuo non è più attivo.
 
 journal.window.oauth.error.facets = non è stato possibile verificare le faccette scelte; torna al tuo diario e riprova
 
@@ -1485,7 +1485,7 @@ journal.window.oauth.error.form.size = la richiesta di autorizzazione supera il 
 
 journal.window.oauth.error.locked = sono stati inseriti troppi codici errati. crea un nuovo codice nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.no.code = non c'è un codice di abbinamento aperto. creane uno nella vista degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.no.code = non c'è un codice di abbinamento attivo. creane uno nella vista degli agenti, poi connettiti di nuovo dal tuo agente.
 
 journal.window.oauth.error.start = non è stato possibile avviare la richiesta di autorizzazione
 
@@ -2407,7 +2407,7 @@ journal.window.thinking.copy.which.model.should.processing.use = quale modello d
 
 journal.window.thinking.copy.which.model.should.your.key.use = quale modello dovrebbe usare la tua chiave?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = se è disattivo, l'elaborazione chiede al modello di non ragionare, ma alcuni lo fanno comunque. attivalo per dare al modello spazio per ragionare fino in fondo. l'elaborazione è ottimizzata anche senza ragionamento.
+journal.window.thinking.copy.while.this.is.off.processing.asks = se è disattivato, l'elaborazione chiede al modello di non ragionare, ma alcuni lo fanno comunque. attivalo per dare al modello spazio per ragionare fino in fondo. l'elaborazione è ottimizzata anche senza ragionamento.
 
 journal.window.thinking.copy.you.can.try.setup.again.when = puoi riprovare la configurazione quando vuoi.
 
@@ -2873,7 +2873,7 @@ journal.window.thinking.section.heading.your.journal.s.computer.can.t = il compu
 
 journal.window.thinking.status.active = attivo
 
-journal.window.thinking.status.off = disattivo
+journal.window.thinking.status.off = disattivato
 
 journal.window.thinking.status.text.about.older.days = sui giorni precedenti
 
@@ -3179,7 +3179,7 @@ journal.window.thinking.visible.text.no.runs.on.this.day = nessuna esecuzione in
 
 journal.window.thinking.visible.text.no.runs.on.this.day.match = nessuna esecuzione del giorno corrisponde alla vista. mostra tutte le esecuzioni o cambia giorno.
 
-journal.window.thinking.visible.text.off = disattivo
+journal.window.thinking.visible.text.off = disattivato
 
 journal.window.thinking.visible.text.older.days = giorni precedenti
 
@@ -3351,7 +3351,7 @@ journal.window.thinking.window.state.text.your.endpoint = il tuo endpoint
 
 journal.window.agents.byo.off.action = disattiva il dominio
 
-journal.window.agents.byo.off.receipt = il tuo dominio è disattivo. gli abbinamenti e le impostazioni degli agenti vengono conservati.
+journal.window.agents.byo.off.receipt = il tuo dominio è disattivato. gli abbinamenti e le impostazioni degli agenti vengono conservati.
 
 journal.window.agents.byo.off.receipt.undo = riattiva
 
@@ -3361,7 +3361,7 @@ journal.window.agents.lan.on.confirm.action = apri sulla mia rete wifi o VPN
 
 journal.window.agents.lan.on.confirm.body = attivando questa opzione apri anche l'accesso alla rete locale nelle impostazioni di rete, così i tuoi dispositivi abbinati possono connettersi via wifi o VPN. agli agenti serve ancora un codice di abbinamento.
 
-journal.window.agents.lan.on.confirm.cancel = lascia disattivo
+journal.window.agents.lan.on.confirm.cancel = lascia disattivato
 
 journal.window.agents.lan.on.confirm.title = vuoi consentire agli agenti di connettersi sulla tua rete wifi o VPN?
 
@@ -3369,7 +3369,7 @@ journal.window.agents.me.off.confirm.action = disattiva solstone.me
 
 journal.window.agents.me.off.confirm.body = gli agenti su questo dispositivo, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono al diario tramite solstone.me non potranno più farlo, e il diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
 
-journal.window.agents.me.off.receipt = solstone.me è disattivo. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
+journal.window.agents.me.off.receipt = solstone.me è disattivato. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
 
 journal.window.stats.backlog.action.contrast = "elabora ora" completa il lavoro in attesa. "rifai i resoconti" riscrive i riepiloghi del giorno.
 
@@ -3449,15 +3449,15 @@ journal.window.thinking.confidential.off.confirm.keep = lascia attiva
 
 journal.window.thinking.confidential.off.confirm.title = vuoi disattivare l'elaborazione confidenziale?
 
-journal.window.thinking.confidential.off.receipt.chatgpt = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo account ChatGPT.
+journal.window.thinking.confidential.off.receipt.chatgpt = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo account ChatGPT.
 
-journal.window.thinking.confidential.off.receipt.endpoint = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo endpoint personalizzato.
+journal.window.thinking.confidential.off.receipt.endpoint = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo endpoint personalizzato.
 
-journal.window.thinking.confidential.off.receipt.key = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa la tua chiave { $provider }.
+journal.window.thinking.confidential.off.receipt.key = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa la tua chiave { $provider }.
 
-journal.window.thinking.confidential.off.receipt.local = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo modello in locale.
+journal.window.thinking.confidential.off.receipt.local = l'elaborazione confidenziale è disattivata. il nuovo ragionamento usa il tuo modello in locale.
 
-journal.window.thinking.confidential.off.receipt.pause = l'elaborazione confidenziale è disattiva. il ragionamento è in pausa finché non scegli un modello.
+journal.window.thinking.confidential.off.receipt.pause = l'elaborazione confidenziale è disattivata. il ragionamento è in pausa finché non scegli un modello.
 
 journal.window.thinking.confidential.open.portal = apri il portale dei servizi
 
@@ -3587,7 +3587,7 @@ journal.window.thinking.lane.schedule.display = fuori orario · quando lo scherm
 
 journal.window.thinking.lane.schedule.paused = fuori orario · in pausa
 
-journal.window.thinking.chatgpt.model.lightness = un modello più piccolo e veloce funziona bene per i riepiloghi quotidiani del diario e ti permette di usarlo più a lungo. l'opzione che fa ragionare il modello più a lungo è disattiva per impostazione predefinita.
+journal.window.thinking.chatgpt.model.lightness = un modello più piccolo e veloce funziona bene per i riepiloghi quotidiani del diario e ti permette di usarlo più a lungo. l'opzione che fa ragionare il modello più a lungo è disattivata per impostazione predefinita.
 
 journal.window.thinking.local.standby.deferred.pill = fuori orario
 
@@ -3779,7 +3779,7 @@ journal.window.agents.label.full.url = URL completo
 
 journal.window.agents.label.short.address = indirizzo solstone.me
 
-journal.window.agents.lan.invalid.paired.closed = il tuo diario non riconosce il valore di questa opzione nel file delle impostazioni, quindi la tiene disattiva. per sostituire quel valore, apri l'accesso alla rete locale sul computer che esegue il tuo diario e poi attiva qui l'opzione, oppure attivala direttamente su quel computer.
+journal.window.agents.lan.invalid.paired.closed = il tuo diario non riconosce il valore di questa opzione nel file delle impostazioni, quindi la tiene disattivata. per sostituire quel valore, apri l'accesso alla rete locale sul computer che esegue il tuo diario e poi attiva qui l'opzione, oppure attivala direttamente su quel computer.
 
 journal.window.agents.lan.off.paired.closed = per consentire agli agenti su altri dispositivi della tua rete wifi o VPN di connettersi al tuo diario, apri prima l'accesso alla rete locale sul computer che esegue il tuo diario.
 
@@ -3942,7 +3942,7 @@ journal.window.agents.tiles.permission.summary = leggere e suggerire riquadri
 
 journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
 
-journal.window.agents.tiles.permission.unreadable = non è stato possibile leggere il permesso per i riquadri in questo momento. l'accesso ai riquadri resta disattivo finché il tuo diario non potrà leggerlo di nuovo.
+journal.window.agents.tiles.permission.unreadable = non è stato possibile leggere il permesso per i riquadri in questo momento. l'accesso ai riquadri resta disattivato finché il tuo diario non potrà leggerlo di nuovo.
 
 journal.window.agents.connection.permissions.heading.all = permessi per { $agent_name }
 

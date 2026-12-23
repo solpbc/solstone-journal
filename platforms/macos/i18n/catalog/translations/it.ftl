@@ -259,7 +259,7 @@ journal.mac.lock.clear = rimuovi PIN
 
 journal.mac.lock.failed = non è stato possibile rimuovere il PIN del pannello. riprova.
 
-journal.mac.lock.off = il PIN del pannello è disattivo.
+journal.mac.lock.off = il PIN del pannello è disattivato.
 
 journal.mac.lock.title = rimuovere il PIN del pannello?
 
@@ -427,7 +427,7 @@ journal.mac.setup.step.progress = passo { $step } di 7
 
 journal.mac.setup.the.solstone.app = l'app di { $product }
 
-journal.mac.setup.the.solstone.app.description = funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivi finché non li attivi.
+journal.mac.setup.the.solstone.app.description = funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivati finché non li attivi.
 
 journal.mac.setup.thinking = ragionamento
 

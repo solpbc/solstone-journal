@@ -578,7 +578,7 @@ journal.window.settings.clues.list.sub = quand ces noms apparaissent dans ta jou
 
 journal.window.settings.clues.move.dest.label = déplacer de { $from_facet } vers
 
-journal.window.settings.clues.move.effect.many.none = déplace { $entities } noms vers { $to_facet } et les exclut désormais de { $from_facet }.
+journal.window.settings.clues.move.effect.many.none = cela déplace { $entities } noms vers { $to_facet } et les exclut désormais de { $from_facet }.
 
 journal.window.settings.clues.move.effect.many.notes = { $quantity ->
         [one] déplace { $entities } noms et leur seule note de { $from_facet } vers { $to_facet }, et les exclut désormais de { $from_facet }.
@@ -586,7 +586,7 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
        *[other] déplace { $entities } noms et leurs { $notes } notes de { $from_facet } vers { $to_facet }, et les exclut désormais de { $from_facet }.
     }
 
-journal.window.settings.clues.move.effect.one.none = déplace { $entity_name } vers { $to_facet } et exclut désormais ce nom de { $from_facet }.
+journal.window.settings.clues.move.effect.one.none = cela déplace { $entity_name } vers { $to_facet } et exclut désormais ce nom de { $from_facet }.
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
         [one] déplace { $entity_name } et sa seule note de { $from_facet } vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
@@ -1140,7 +1140,7 @@ journal.window.settings.facet.mute = mettre en pause
 
 journal.window.settings.facet.mute.name = mettre en pause{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = conserve l’historique et les notes, arrête le classement des nouveaux moments dans cette facette et la masque dans les vues par défaut et dans les indices.
+journal.window.settings.facet.mute.scope.note = cela conserve l’historique et les notes, arrête le classement des nouveaux moments dans cette facette et la masque dans les vues par défaut et dans les indices.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" est en pause. son historique et ses notes restent. aucun nouveau moment n’y sera classé.
 
@@ -4025,7 +4025,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = choi
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = efface les logs de fonctionnement plus anciens que le délai fixé en jours. cela ne touche ni tes médias d’origine ni ton journal.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = efface définitivement les anciens logs de fonctionnement et leur historique sans passer par la corbeille. tes enregistrements, transcriptions, activités, résumés et historique des retraits restent intacts.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = cela efface définitivement les anciens logs de fonctionnement et leur historique sans passer par la corbeille. tes enregistrements, transcriptions, activités, résumés et historique des retraits restent intacts.
 
 journal.window.settings.visible.text.click.to.change.emoji = clique pour changer l’emoji
 
@@ -7809,12 +7809,12 @@ journal.window.settings.ocr.packs.receipt.removed.freed = fichiers de texte d’
 journal.window.settings.ocr.packs.receipt.removed.shared = texte d’écran et de PDF en { $language } désactivé pour ce journal (0 Mo libéré).
 journal.window.settings.ocr.packs.receipt.removed.shared.journal = texte d’écran et de PDF en { $language } désactivé pour ce journal (0 Mo libéré ; un autre journal sur l’ordinateur de ton journal utilise encore les fichiers partagés de { $pack_size }).
 journal.window.settings.ocr.packs.remove.confirm.commit = retirer les fichiers en { $language }
-journal.window.settings.ocr.packs.remove.confirm.frees = retire les fichiers de texte d’écran et de PDF en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
+journal.window.settings.ocr.packs.remove.confirm.frees = cela retire les fichiers de texte d’écran et de PDF en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
 journal.window.settings.ocr.packs.remove.confirm.keep = garder les fichiers en { $language }
 journal.window.settings.ocr.packs.remove.confirm.opt.out = les téléchargements automatiques ne les réinstalleront pas tant que tu n’auras pas choisi "télécharger" ici. sans eux, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 journal.window.settings.ocr.packs.remove.confirm.safe = tes écrans, tes PDF et le texte déjà interrogeable restent intacts.
-journal.window.settings.ocr.packs.remove.confirm.shared.generic = désactive le texte d’écran et de PDF en { $language } pour ce journal (0 Mo libéré).
-journal.window.settings.ocr.packs.remove.confirm.shared.journal = désactive le texte d’écran et de PDF en { $language } pour ce journal. les fichiers partagés de { $pack_size } restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = cela désactive le texte d’écran et de PDF en { $language } pour ce journal (0 Mo libéré).
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = cela désactive le texte d’écran et de PDF en { $language } pour ce journal. les fichiers partagés de { $pack_size } restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
 journal.window.settings.ocr.packs.remove.confirm.title = retirer les fichiers de texte d’écran et de PDF en { $language } ?
 journal.window.settings.ocr.packs.state.downloading = téléchargement des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal ({ $received } sur { $total }).
 journal.window.settings.ocr.packs.state.downloading.preparing = préparation des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal…

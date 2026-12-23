@@ -1311,7 +1311,7 @@ journal.window.export.breakdown.unknown = inconnu
 
 journal.window.export.breakdown.unprocessed.note = { $files } · en cours de traitement, en échec ou conservés par les vérifications de ton journal
 
-journal.window.export.breakdown.unprocessed.title = médias non traités, en échec ou retenus
+journal.window.export.breakdown.unprocessed.title = médias non traités, en échec ou suspendus
 
 journal.window.export.browser.hint = prévois environ { $size } d’espace libre là où tu enregistres cette copie.
 
@@ -2842,12 +2842,12 @@ journal.window.import.import.view.validation.failed = Échec de la validation
 journal.window.import.journal.archive.confirm.action = fusionner dans le journal
 
 journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
-    [one] ajoute { $days } jour, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
-    [many] ajoute { $days } de jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
-    *[other] ajoute { $days } jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
+    [one] cette fusion ajoute { $days } jour, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
+    [many] cette fusion ajoute { $days } de jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
+    *[other] cette fusion ajoute { $days } jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
     }
 
-journal.window.import.journal.archive.confirm.body.generic = ajoute des jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
+journal.window.import.journal.archive.confirm.body.generic = cette fusion ajoute des jours, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les paramètres, les connexions et la sauvegarde de ce journal restent tels quels.
 
 journal.window.import.journal.archive.confirm.cancel = garder à part
 
@@ -3202,15 +3202,15 @@ journal.window.import.progress.repeat.image = importer une autre image
 journal.window.import.progress.stage.saving = Enregistrement en cours…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } retenu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
-    [many] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
-   *[other] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [one] { $count } suspendu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [many] { $count } suspendus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+   *[other] { $count } suspendus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
-    [one] { $count } retenu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
-    [many] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
-    *[other] { $count } retenus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [one] { $count } suspendu · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    [many] { $count } suspendus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
+    *[other] { $count } suspendus · { $health_link_start }vérifier sur la page d’état{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready = { $total_quantity ->
@@ -4045,11 +4045,11 @@ journal.window.import.transfer.detail.progress = { $filename } · { $sent } sur 
 
 journal.window.import.transfer.discard.action = abandonner le téléversement
 
-journal.window.import.transfer.discard.body.device = abandonne les { $sent } déjà téléversés dans ton journal. tu devras recommencer le téléversement. rien ne change sur ton { $device }.
+journal.window.import.transfer.discard.body.device = cela supprime les { $sent } déjà téléversés dans ton journal. tu devras recommencer le téléversement. rien ne change sur ton { $device }.
 
-journal.window.import.transfer.discard.body.empty = arrête ce téléversement. tu devras recommencer. rien ne change sur ton appareil.
+journal.window.import.transfer.discard.body.empty = cela arrête ce téléversement. tu devras recommencer. rien ne change sur ton appareil.
 
-journal.window.import.transfer.discard.body.generic = abandonne les { $sent } déjà téléversés dans ton journal. tu devras recommencer le téléversement. rien ne change sur ton appareil.
+journal.window.import.transfer.discard.body.generic = cela supprime les { $sent } déjà téléversés dans ton journal. tu devras recommencer le téléversement. rien ne change sur ton appareil.
 
 journal.window.import.transfer.discard.keep.paused = garder le téléversement en pause
 
@@ -4505,7 +4505,7 @@ journal.window.stored.body.summary.section.couldnt.be.read = ## éléments illis
 
 journal.window.stored.body.summary.section.from.oura = ## Données Oura
 
-journal.window.stored.body.summary.section.held.back = ## Éléments retenus
+journal.window.stored.body.summary.section.held.back = ## Éléments mis de côté
 
 journal.window.stored.body.summary.section.held.back.intro = Éléments non ajoutés pour l’instant. Chacun peut déjà se trouver dans une partie illisible du journal. Le journal réessaiera à la prochaine importation.
 

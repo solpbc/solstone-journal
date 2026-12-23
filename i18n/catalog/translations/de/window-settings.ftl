@@ -1342,9 +1342,9 @@ journal.window.settings.consent.facet.delete.copy.recover.recover = wiederherste
 
 journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nach der Wiederherstellung fehlen der Facette neue Inhalte aus der Zeit im Papierkorb. ein mit einer anderen Facette geteiltes Segment kommt möglicherweise nicht zu ihr zurück.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ihr zugeordnete Segmente und verknüpfte Entitäten bleiben in deinem Journal. andere Zusammenfassungen dort bleiben erhalten und können die Facette weiter erwähnen.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ihr zugeordnete Segmente und Entitäten bleiben in deinem Journal. andere Zusammenfassungen dort bleiben erhalten und können die Facette weiter erwähnen.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ihr zugeordnete Segmente und verknüpfte Entitäten bleiben in deinem Journal. andere Zusammenfassungen bleiben, wo sie sind, und können die Facette weiter erwähnen.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ihr zugeordnete Segmente und Entitäten bleiben in deinem Journal. andere Zusammenfassungen bleiben, wo sie sind, und können die Facette weiter erwähnen.
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = das konnte nicht in den Papierkorb verschoben werden
 
@@ -1594,9 +1594,9 @@ journal.window.settings.facet.action.labels.activity.update.updated.an.activity 
 
 journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = einen weiteren Namen hinzugefügt
 
-journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = eine Entität angehängt
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = eine Entität zugeordnet
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = eine Entität von der Facette gelöst
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = die Zuordnung einer Entität zur Facette aufgehoben
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = eine Entität aktualisiert
 
@@ -3737,7 +3737,7 @@ journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspe
 
 journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. lokale Transkription kann weiterhin laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
 
-journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher für das lokale Modell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
+journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher für das lokale Modell (Transkription, Sprecherbezeichnungen und Erkennung gleichzeitiger Stimmen).
 
 journal.window.settings.state.stt.local.unsupported = lokale Transkription ist auf dieser Plattform nicht verfügbar.
 
@@ -4325,7 +4325,7 @@ journal.window.settings.visible.text.agents.you.connect.to.your.journal = Agente
 
 journal.window.settings.visible.text.ai = KI
 
-journal.window.settings.visible.text.all.default.activities.attached = alle Standardaktivitäten angehängt
+journal.window.settings.visible.text.all.default.activities.attached = alle Standardaktivitäten zugeordnet
 
 journal.window.settings.visible.text.anyone.using.this.computer.and.any = jede Person, die den Computer deines Journals benutzt, und jedes Programm, das darauf läuft, kann dein Journal öffnen, es lesen und ändern, ohne einen Link von dir.
 
@@ -4333,7 +4333,7 @@ journal.window.settings.visible.text.api.access.comes.with.granola.business = AP
 
 journal.window.settings.visible.text.apps.that.have.their.own.settings = Apps, die eigene Einstellungen haben. öffne eine, um sie einzurichten oder zu ändern, wie sie funktioniert.
 
-journal.window.settings.visible.text.attached.activities = angehängte Aktivitäten
+journal.window.settings.visible.text.attached.activities = zugeordnete Aktivitäten
 
 journal.window.settings.visible.text.audio.is.waiting.set.up.your = Audio wartet. richte deine Stimme erneut ein oder schalte diesen Modus aus, um es zu verarbeiten.
 
@@ -4555,9 +4555,9 @@ journal.window.settings.visible.text.newest.first = neueste zuerst
 
 journal.window.settings.visible.text.no.actions.logged = keine Aktionen protokolliert
 
-journal.window.settings.visible.text.no.activities.attached.yet = noch keine Aktivitäten angehängt
+journal.window.settings.visible.text.no.activities.attached.yet = noch keine Aktivitäten zugeordnet
 
-journal.window.settings.visible.text.no.activities.attached.yet.add.activities = noch keine Aktivitäten angehängt. füge unten Aktivitäten hinzu.
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = noch keine Aktivitäten zugeordnet. füge unten Aktivitäten hinzu.
 
 journal.window.settings.visible.text.no.description = keine Beschreibung
 

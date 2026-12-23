@@ -1042,7 +1042,7 @@ journal.window.chrome.console.heading = messaggi di sistema
 
 journal.window.chrome.console.link.label = messaggi di sistema
 
-journal.window.chrome.console.reporting.off = l'invio delle segnalazioni è disattivo.
+journal.window.chrome.console.reporting.off = l'invio delle segnalazioni è disattivato.
 
 journal.window.chrome.console.summary.load.failed = non è stato possibile caricare una parte di questa pagina.
 
@@ -1206,7 +1206,7 @@ journal.window.content.desktop.activity.field.app = app: { $value }
 
 journal.window.content.desktop.activity.field.app.id = app_id: { $value }
 
-journal.window.content.desktop.activity.field.capability = capacità: { $value }
+journal.window.content.desktop.activity.field.capability = funzionalità: { $value }
 
 journal.window.content.desktop.activity.field.cwd = cwd: { $value }
 
@@ -4025,7 +4025,7 @@ journal.window.view.notifications.description = leggi riflessioni settimanali, n
 
 journal.window.view.notifications.label = notifiche
 
-journal.window.view.notifications.source = dal tuo diario, anche quando gli avvisi sono disattivi
+journal.window.view.notifications.source = dal tuo diario, anche quando gli avvisi sono disattivati
 
 journal.window.view.search.description = trova parole e frasi ovunque nel tuo diario
 
@@ -4784,7 +4784,7 @@ journal.window.items.empty.action.sources = apri fonti
 
 journal.window.items.empty.filter = nulla qui corrisponde a quel filtro.
 
-journal.window.items.empty.folder.kind.off = il tipo { $kind } è disattivo per { $folder }. attivalo per questa cartella nell'app di solstone su quel dispositivo.
+journal.window.items.empty.folder.kind.off = il tipo { $kind } è disattivato per { $folder }. attivalo per questa cartella nell'app di solstone su quel dispositivo.
 
 journal.window.items.empty.journal.body = documenti, note, trascrizioni, foto e screenshot dalle tue cartelle, importazioni e dispositivi compaiono qui una volta entrati nel tuo diario.
 
@@ -5278,7 +5278,7 @@ journal.window.health.speech.packs.explanation.offline.zero.saved = il computer 
 
 journal.window.health.speech.packs.explanation.metered = i download automatici si mettono in pausa su una connessione a consumo. il computer del tuo diario scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download nelle impostazioni di trascrizione.
 
-journal.window.health.speech.packs.explanation.manual = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione.
+journal.window.health.speech.packs.explanation.manual = i download automatici dei pacchetti del parlato sono disattivati per questo diario. installa { $language } nelle impostazioni di trascrizione.
 
 journal.window.health.speech.packs.explanation.suppressed = { $language } è stato rimosso o annullato per questo diario. installalo nelle impostazioni di trascrizione, oppure cambia la lingua delle registrazioni in attesa nelle trascrizioni.
 

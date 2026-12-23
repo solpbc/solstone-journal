@@ -192,7 +192,7 @@ journal.cli.backup.pause.already = il backup è già in pausa.
 
 journal.cli.backup.pause.complete = backup in pausa. esegui `{ $command_resume }` per avviarlo di nuovo.
 
-journal.cli.backup.pause.off = il backup è disattivo, quindi non c'è niente da mettere in pausa.
+journal.cli.backup.pause.off = il backup è disattivato, quindi non c'è niente da mettere in pausa.
 
 journal.cli.backup.payload.backend = Manca il backend.
 
@@ -2044,7 +2044,7 @@ journal.cli.setup.clean.reason.service.guard.mismatch = i dati di verifica del s
 
 journal.cli.setup.clean.reason.skill.foreign = la destinazione del collegamento simbolico è estranea
 
-journal.cli.setup.clean.reason.skill.preserved = il contenuto dei tuoi skill è conservato
+journal.cli.setup.clean.reason.skill.preserved = il contenuto delle tue skill è conservato
 
 journal.cli.setup.clean.reason.skipped.after.failure = il passo non è stato eseguito dopo un fallimento precedente
 
@@ -3276,7 +3276,7 @@ journal.cli.transcribe.error.payload.parent = la destinazione della trascrizione
 
 journal.cli.transcribe.error.process.admission = avvio del processo ospitato non autorizzato: { $reason }
 
-journal.cli.transcribe.error.process.capability = la capacità dell'host non è disponibile: { $needed }
+journal.cli.transcribe.error.process.capability = la funzionalità dell'host non è disponibile: { $needed }
 
 journal.cli.transcribe.error.process.command = non è possibile avviare un comando vuoto
 

@@ -688,7 +688,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
 
 journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }Exécute les diagnostics { $brand }.{ $line_break }{ $line_break }options :{ $line_break }{ $indent }{ $help_option }{ $help_gap }afficher l’aide et quitter{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }afficher chaque résultat{ $line_break }{ $indent }{ $json_option }{ $json_gap }émettre du JSON, pas du texte{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }un évènement JSON par ligne, pas du texte{ $line_break }{ $indent }{ $port_option }{ $port_gap }port à sonder (défaut : { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }batterie de préparation de la configuration{ $line_break }{ $line_break }Si "{ $command }" est indisponible, compile le doctor natif depuis cette copie de travail :{ $line_break }{ $build_command }
 
-journal.cli.doctor.holds.partition = partition { $partition } retenue
+journal.cli.doctor.holds.partition = partition { $partition } suspendue
 
 journal.cli.doctor.holds.partition.stopped = la partition { $partition } s’exécutait à l’arrêt du journal ; au prochain démarrage, le journal la retient jusqu’à la fin de ses processus
 
@@ -1220,7 +1220,7 @@ journal.cli.doctor.task.pace.healthy = les tâches avancent dans les temps
 
 journal.cli.doctor.task.pace.status.unavailable = état du superviseur indisponible
 
-journal.cli.doctor.task.queue.holds.absent = aucun enregistrement de partition pour des tâches en cours ou retenues
+journal.cli.doctor.task.queue.holds.absent = aucun enregistrement de partition pour des tâches en cours ou suspendues
 
 journal.cli.doctor.task.queue.holds.clear = tous les enregistrements de partition des tâches sont en ordre
 
@@ -1668,7 +1668,7 @@ journal.cli.host.health.heartbeat.ok = Signal de présence : ok{ $line_break }
 
 journal.cli.host.health.heartbeat.stale = { $line_break }Signal de présence : PÉRIMÉ ({ $stale })
 
-journal.cli.host.health.held = { $space_2 }retenu { $partition } { $reason }
+journal.cli.host.health.held = { $space_2 }suspendu { $partition } { $reason }
 
 journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }Afficher l’état des services gérés par le superviseur.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }activer la sortie de débogage{ $line_break }
 
@@ -1690,7 +1690,7 @@ journal.cli.host.health.not.running = Connexion impossible : ton journal est à
 
 journal.cli.host.health.queue = { $space_2 }en file d’attente { $name } { $count }
 
-journal.cli.host.health.queue.hold = { $space_2 }retenue de la file d’attente { $reason } { $details }
+journal.cli.host.health.queue.hold = { $space_2 }suspension de la file d’attente { $reason } { $details }
 
 journal.cli.host.health.rfdetr.assets = La détection d’objets fonctionne en mode dégradé, car les ressources RF-DETR sont indisponibles. Les descriptions de l’écran continuent. Utilise "{ $command }" pour vérifier ou réparer les ressources RF-DETR.
 

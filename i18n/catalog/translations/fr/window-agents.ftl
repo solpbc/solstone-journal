@@ -3313,7 +3313,7 @@ journal.window.thinking.disclosure.label.show.the.numbers = afficher les chiffre
 
 journal.window.thinking.endpoint.clear.confirm.action = effacer le point de terminaison
 
-journal.window.thinking.endpoint.clear.confirm.body = retire les paramètres de ton point de terminaison et ramène la réflexion vers ton modèle local, ou met la réflexion en pause si le modèle local n’est pas configuré. ton journal reste intact.
+journal.window.thinking.endpoint.clear.confirm.body = cela retire les paramètres de ton point de terminaison et ramène la réflexion vers ton modèle local, ou met la réflexion en pause si le modèle local n’est pas configuré. ton journal reste intact.
 
 journal.window.thinking.endpoint.clear.confirm.cancel = garder le point de terminaison
 
@@ -3517,9 +3517,9 @@ journal.window.thinking.local.hardware.gpu.required = l’ordinateur de ton jour
 
 journal.window.thinking.local.install.button.sized = installer le modèle local ({ $size })
 
-journal.window.thinking.local.install.note.sized = télécharge environ { $size } sur l’ordinateur de ton journal. le mode de réflexion ne change pas tout seul. le modèle ne peut pas être retiré depuis ton journal.
+journal.window.thinking.local.install.note.sized = cela télécharge environ { $size } sur l’ordinateur de ton journal. le mode de réflexion ne change pas tout seul. le modèle ne peut pas être retiré depuis ton journal.
 
-journal.window.thinking.local.install.note.unsized = télécharge le modèle local sur l’ordinateur de ton journal. le mode de réflexion ne change pas tout seul. le modèle ne peut pas être retiré depuis ton journal.
+journal.window.thinking.local.install.note.unsized = cela télécharge le modèle local sur l’ordinateur de ton journal. le mode de réflexion ne change pas tout seul. le modèle ne peut pas être retiré depuis ton journal.
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } ou utilise { $own_model_button }
 

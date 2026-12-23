@@ -1588,7 +1588,7 @@ journal.cli.journal.lock.failed = non è stato possibile rimuovere il PIN del pa
 
 journal.cli.journal.lock.help = Uso: { $syntax }{ $line_break }{ $line_break }Rimuovi il PIN del pannello per questo diario.
 
-journal.cli.journal.lock.off = il PIN del pannello è disattivo.
+journal.cli.journal.lock.off = il PIN del pannello è disattivato.
 
 journal.cli.journal.notify.error.facet = { $invocation }: errore: { $option } non è più supportato. Specifica la faccetta con { $action_flag }; per esempio, { $action_flag } { $example }.
 
@@ -2802,7 +2802,7 @@ journal.cli.sol.help.desc.link = abbina questo computer come dispositivo a un di
 
 journal.cli.sol.help.desc.mcp = connetti agenti di programmazione ({ $claude_code }, { $codex }, { $gemini_cli }) al tuo diario
 
-journal.cli.sol.help.desc.skills = gestisci i file locali degli skill per gli agenti di programmazione
+journal.cli.sol.help.desc.skills = gestisci i file locali delle skill per gli agenti di programmazione
 
 journal.cli.sol.help.desc.status = mostra lo stato di rete e di abbinamento del diario
 
@@ -3282,19 +3282,19 @@ journal.cli.sol.skills.agent.required = { $skill_command }: errore: { $agent_fla
 
 journal.cli.sol.skills.argument.invalid = { $skill_command }: errore: argomento { $argument } non riconosciuto
 
-journal.cli.sol.skills.bundle.linked = lo skill incluso contiene elementi collegati o speciali
+journal.cli.sol.skills.bundle.linked = la skill inclusa contiene elementi collegati o speciali
 
-journal.cli.sol.skills.cleanup.failed = aggiornamento dei tuoi skill: installato { $path }; pulizia del vecchio skill in { $backup } non riuscita: { $error }
+journal.cli.sol.skills.cleanup.failed = aggiornamento delle tue skill: installato { $path }; pulizia della vecchia skill in { $backup } non riuscita: { $error }
 
 journal.cli.sol.skills.config.decode = errore di decodifica della configurazione del diario: { $kind }
 
 journal.cli.sol.skills.config.not.directory = { $path } non è una directory
 
-journal.cli.sol.skills.copy.special = i file speciali non sono consentiti negli alberi degli skill dell'utente
+journal.cli.sol.skills.copy.special = i file speciali non sono consentiti negli alberi delle tue skill
 
-journal.cli.sol.skills.copy.symlink = i symlink non sono consentiti negli alberi degli skill dell'utente
+journal.cli.sol.skills.copy.symlink = i symlink non sono consentiti negli alberi delle tue skill
 
-journal.cli.sol.skills.cwd.failed = { $solstone }: la directory di lavoro degli skill nativi non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
+journal.cli.sol.skills.cwd.failed = { $solstone }: la directory di lavoro delle skill native non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
 
 journal.cli.sol.skills.exe.current = non è stato possibile determinare l'eseguibile corrente: { $error }
 
@@ -3304,7 +3304,7 @@ journal.cli.sol.skills.file.utf = { $skill_file } non è un { $encoding } valido
 
 journal.cli.sol.skills.home.absolute = il percorso della directory home deve essere assoluto
 
-journal.cli.sol.skills.home.missing = { $solstone }: la directory home per gli skill nativi non è disponibile. Imposta { $home } sulla tua directory home.
+journal.cli.sol.skills.home.missing = { $solstone }: la directory home per le skill native non è disponibile. Imposta { $home } sulla tua directory home.
 
 journal.cli.sol.skills.identity.census = non è stato possibile leggere l'inventario dei diari: { $detail }
 
@@ -3348,7 +3348,7 @@ journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = il fil
 
 journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = questa installazione non può essere usata da questo profilo del computer.
 
-journal.cli.sol.skills.install.done = installato { $agent } { $skill } -> { $path }
+journal.cli.sol.skills.install.done = installata { $agent } { $skill } -> { $path }
 
 journal.cli.sol.skills.journal.absolute = il percorso del diario selezionato deve essere assoluto
 
@@ -3370,45 +3370,45 @@ journal.cli.sol.skills.path.overlap = il percorso { $path } si sovrappone al dia
 
 journal.cli.sol.skills.path.resolved.overlap = il percorso risolto della directory superiore { $path } si sovrappone al diario protetto
 
-journal.cli.sol.skills.payload.failed = { $solstone }: la radice del payload degli skill nativi non è disponibile: { $detail }. Reinstalla { $solstone } e { $core }.
+journal.cli.sol.skills.payload.failed = { $solstone }: la radice del payload delle skill native non è disponibile: { $detail }. Reinstalla { $solstone } e { $core }.
 
-journal.cli.sol.skills.payload.project = errore: atteso uno skill di progetto in { $path }
+journal.cli.sol.skills.payload.project = errore: attesa una skill di progetto in { $path }
 
-journal.cli.sol.skills.payload.umbrella = errore: atteso uno skill ombrello del pacchetto in { $skill_file } ({ $path })
+journal.cli.sol.skills.payload.umbrella = errore: attesa una skill ombrello del pacchetto in { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option } o { $claude_option }
 
 journal.cli.sol.skills.project.agent.v2 = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option }, { $claude_option } o { $agents_option }
 
-journal.cli.sol.skills.project.missing = atteso uno skill di progetto in { $path }
+journal.cli.sol.skills.project.missing = attesa una skill di progetto in { $path }
 
-journal.cli.sol.skills.publish.rollback = pubblicazione dello skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
+journal.cli.sol.skills.publish.rollback = pubblicazione della skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
 
 journal.cli.sol.skills.registry.unknown = il registry di installazione è sconosciuto
 
 journal.cli.sol.skills.remove.directory = rifiuto di rimuovere ciò che non è una directory
 
-journal.cli.sol.skills.remove.done = rimosso { $agent } { $skill } -> { $path }
+journal.cli.sol.skills.remove.done = rimossa { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.remove.retired = rimosso { $agent } { $skill } (skill di prodotto ritirato) -> { $path }
+journal.cli.sol.skills.remove.retired = rimossa { $agent } { $skill } (skill di prodotto ritirata) -> { $path }
 
-journal.cli.sol.skills.remove.stale = rimosso { $agent } { $skill } (non aggiornato) -> { $path }
+journal.cli.sol.skills.remove.stale = rimossa { $agent } { $skill } (non aggiornata) -> { $path }
 
 journal.cli.sol.skills.remove.symlink = rifiuto di rimuovere ciò che non è un symlink
 
-journal.cli.sol.skills.replace.done = sostituito { $agent } { $skill } -> { $path }
+journal.cli.sol.skills.replace.done = sostituita { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.skip.absent = saltato { $agent } { $skill } (niente da rimuovere)
+journal.cli.sol.skills.skip.absent = saltata { $agent } { $skill } (niente da rimuovere)
 
-journal.cli.sol.skills.skip.all = nessuna directory di config di agenti di programmazione IA trovata — registrazione degli skill saltata
+journal.cli.sol.skills.skip.all = nessuna directory di config di agenti di programmazione IA trovata — registrazione delle skill saltata
 
 journal.cli.sol.skills.skip.config = saltato { $agent } (directory di config assente in { $path })
 
-journal.cli.sol.skills.status.absent = { $agent } { $skill } non installato
+journal.cli.sol.skills.status.absent = { $agent } { $skill } non installata
 
 journal.cli.sol.skills.status.header = agente      skill                stato
 
-journal.cli.sol.skills.status.installed = { $agent } { $skill } installato
+journal.cli.sol.skills.status.installed = { $agent } { $skill } installata
 
 journal.cli.sol.skills.subcommand.invalid = { $skill_command }: errore: sottocomando sconosciuto { $command_name }
 
@@ -3422,19 +3422,19 @@ journal.cli.sol.skills.target.parent = la destinazione non ha una directory supe
 
 journal.cli.sol.skills.target.preserved = il percorso di destinazione si sovrappone al diario protetto o viene conservato
 
-journal.cli.sol.skills.tree.directory = l'albero degli skill richiede una directory ordinaria
+journal.cli.sol.skills.tree.directory = l'albero delle skill richiede una directory ordinaria
 
-journal.cli.sol.skills.tree.linked = gli elementi collegati non sono consentiti negli alberi degli skill dell'utente
+journal.cli.sol.skills.tree.linked = gli elementi collegati non sono consentiti negli alberi delle tue skill
 
-journal.cli.sol.skills.tree.reference = il riferimento allo skill in bundle richiede una directory con un { $skill_file } regolare
+journal.cli.sol.skills.tree.reference = il riferimento alla skill in bundle richiede una directory con un { $skill_file } regolare
 
-journal.cli.sol.skills.tree.special = gli elementi speciali non sono consentiti negli alberi degli skill dell'utente
+journal.cli.sol.skills.tree.special = gli elementi speciali non sono consentiti negli alberi delle tue skill
 
 journal.cli.sol.skills.usage = Uso: { $syntax }
 
 journal.cli.sol.skills.warning.existing = avviso { $agent } { $skill } -> { $path } (contenuto esistente alla destinazione preservato)
 
-journal.cli.sol.skills.warning.retired = avviso { $agent } { $skill } -> { $path } (non corrisponde allo skill { $retired_skill } ritirato; contenuto esistente in { $path } preservato)
+journal.cli.sol.skills.warning.retired = avviso { $agent } { $skill } -> { $path } (non corrisponde alla skill { $retired_skill } ritirata; contenuto esistente in { $path } preservato)
 
 journal.cli.sol.skills.warning.stale = avviso { $agent } { $skill } -> { $path } (contenuto esistente preservato alla destinazione non aggiornata)
 
@@ -3611,53 +3611,53 @@ journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voic
 journal.cli.sol.speakers.presence.cluster.statements.segments.conversations = { $quantity ->
     [one] { $segments_quantity ->
         [one] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } conversazioni
         }
     }
     [many] { $segments_quantity ->
         [one] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } conversazioni
         }
     }
    *[other] { $segments_quantity ->
         [one] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } conversazioni
         }
     }
 }
@@ -3680,19 +3680,19 @@ journal.cli.sol.speakers.presence.no.candidate.entities.found = Nessuna entità 
 
 journal.cli.sol.speakers.propagate.applied.applied.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-        [one] Applicata: { $statement_count } affermazione in { $segment_count } segmento
-        [many] Applicata: { $statement_count } affermazione in { $segment_count } di segmenti
-       *[other] Applicata: { $statement_count } affermazione in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } frase in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } frase in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } frase in { $segment_count } segmenti
     }
     [many] { $segment_count_quantity ->
-        [one] Applicate: { $statement_count } di affermazioni in { $segment_count } segmento
-        [many] Applicate: { $statement_count } di affermazioni in { $segment_count } di segmenti
-       *[other] Applicate: { $statement_count } di affermazioni in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } di frasi in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } di frasi in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } di frasi in { $segment_count } segmenti
     }
    *[other] { $segment_count_quantity ->
-        [one] Applicate: { $statement_count } affermazioni in { $segment_count } segmento
-        [many] Applicate: { $statement_count } affermazioni in { $segment_count } di segmenti
-       *[other] Applicate: { $statement_count } affermazioni in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } frasi in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } frasi in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } frasi in { $segment_count } segmenti
     }
 }
 
@@ -3704,19 +3704,19 @@ journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = Annulla c
 
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-        [one] Cambierebbe: { $statement_count } affermazione in { $segment_count } segmento
-        [many] Cambierebbe: { $statement_count } affermazione in { $segment_count } di segmenti
-       *[other] Cambierebbe: { $statement_count } affermazione in { $segment_count } segmenti
+        [one] Cambierebbe: { $statement_count } frase in { $segment_count } segmento
+        [many] Cambierebbe: { $statement_count } frase in { $segment_count } di segmenti
+       *[other] Cambierebbe: { $statement_count } frase in { $segment_count } segmenti
     }
     [many] { $segment_count_quantity ->
-        [one] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } segmento
-        [many] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } di segmenti
-       *[other] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } segmenti
+        [one] Cambierebbero: { $statement_count } di frasi in { $segment_count } segmento
+        [many] Cambierebbero: { $statement_count } di frasi in { $segment_count } di segmenti
+       *[other] Cambierebbero: { $statement_count } di frasi in { $segment_count } segmenti
     }
    *[other] { $segment_count_quantity ->
-        [one] Cambierebbero: { $statement_count } affermazioni in { $segment_count } segmento
-        [many] Cambierebbero: { $statement_count } affermazioni in { $segment_count } di segmenti
-       *[other] Cambierebbero: { $statement_count } affermazioni in { $segment_count } segmenti
+        [one] Cambierebbero: { $statement_count } frasi in { $segment_count } segmento
+        [many] Cambierebbero: { $statement_count } frasi in { $segment_count } di segmenti
+       *[other] Cambierebbero: { $statement_count } frasi in { $segment_count } segmenti
     }
 }
 
@@ -3892,7 +3892,7 @@ journal.cli.sol.update.automatic.ineligible.generic = questa installazione non p
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } funziona su linux.
 
-journal.cli.sol.update.automatic.off = gli aggiornamenti automatici sono disattivi. per aggiornare, esegui { $update_command }.
+journal.cli.sol.update.automatic.off = gli aggiornamenti automatici sono disattivati. per aggiornare, esegui { $update_command }.
 
 journal.cli.sol.update.automatic.on = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.
 
@@ -3903,7 +3903,7 @@ journal.cli.sol.update.automatic.prefix = il nome della directory di installazio
 journal.cli.sol.update.automatic.run = { $result ->
     [up-to-date] aggiornamento automatico: aggiornato
     [installed] aggiornamento automatico: installata una nuova versione
-    [off] aggiornamento automatico: gli aggiornamenti automatici sono disattivi
+    [off] aggiornamento automatico: gli aggiornamenti automatici sono disattivati
     [paused] aggiornamento automatico: fermato dopo due tentativi che non hanno funzionato
     [held] aggiornamento automatico: gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamento automatico: il blocco dell'aggiornamento non si può leggere
@@ -3919,52 +3919,52 @@ journal.cli.sol.update.automatic.session = controllo giornaliero degli aggiornam
 
 journal.cli.sol.update.automatic.status = { $choice ->
     [on] aggiornamenti automatici: attivi
-    [off] aggiornamenti automatici: disattivi
+    [off] aggiornamenti automatici: disattivati
     [unasked] aggiornamenti automatici: non attivati
    *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato
 }
 
 journal.cli.sol.update.automatic.status.checked = { $choice ->
     [on] aggiornamenti automatici: attivi · ultimo controllo { $date }
-    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date }
+    [off] aggiornamenti automatici: disattivati · ultimo controllo { $date }
     [unasked] aggiornamenti automatici: non attivati · ultimo controllo { $date }
    *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date }
 }
 
 journal.cli.sol.update.automatic.status.off.result = { $result ->
-    [up-to-date] aggiornamenti automatici: disattivi · aggiornato
-    [installed] aggiornamenti automatici: disattivi · installata una nuova versione
-    [off] aggiornamenti automatici: disattivi · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: disattivi · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: disattivi · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: disattivi · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: disattivi · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: disattivi · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · in attesa della prossima versione
-    [busy] aggiornamenti automatici: disattivi · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: disattivi · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: disattivi · l'aggiornamento non ha funzionato ({ $code })
+    [up-to-date] aggiornamenti automatici: disattivati · aggiornato
+    [installed] aggiornamenti automatici: disattivati · installata una nuova versione
+    [off] aggiornamenti automatici: disattivati · gli aggiornamenti automatici sono disattivati
+    [paused] aggiornamenti automatici: disattivati · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: disattivati · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: disattivati · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: disattivati · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: disattivati · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: disattivati · in attesa della prossima versione
+    [busy] aggiornamenti automatici: disattivati · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: disattivati · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: disattivati · l'aggiornamento non ha funzionato ({ $code })
 }
 
 journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] aggiornamenti automatici: disattivi · ultimo controllo { $date } · aggiornato
-    [installed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: disattivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: disattivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: disattivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa della prossima versione
-    [busy] aggiornamenti automatici: disattivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: disattivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+    [up-to-date] aggiornamenti automatici: disattivati · ultimo controllo { $date } · aggiornato
+    [installed] aggiornamenti automatici: disattivati · ultimo controllo { $date } · installata una nuova versione
+    [off] aggiornamenti automatici: disattivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
+    [paused] aggiornamenti automatici: disattivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: disattivati · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: disattivati · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: disattivati · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: disattivati · ultimo controllo { $date } · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: disattivati · ultimo controllo { $date } · in attesa della prossima versione
+    [busy] aggiornamenti automatici: disattivati · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: disattivati · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: disattivati · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
 }
 
 journal.cli.sol.update.automatic.status.on.result = { $result ->
     [up-to-date] aggiornamenti automatici: attivi · aggiornato
     [installed] aggiornamenti automatici: attivi · installata una nuova versione
-    [off] aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: attivi · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: attivi · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: attivi · il blocco dell'aggiornamento non si può leggere
@@ -3979,7 +3979,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
 journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [up-to-date] aggiornamenti automatici: attivi · ultimo controllo { $date } · aggiornato
     [installed] aggiornamenti automatici: attivi · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: attivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: attivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
@@ -3994,7 +3994,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
 journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · aggiornato
     [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · installata una nuova versione
-    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · il blocco dell'aggiornamento non si può leggere
@@ -4009,7 +4009,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
 journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · aggiornato
     [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
@@ -4024,7 +4024,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
 journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [up-to-date] aggiornamenti automatici: non attivati · aggiornato
     [installed] aggiornamenti automatici: non attivati · installata una nuova versione
-    [off] aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: non attivati · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: non attivati · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: non attivati · il blocco dell'aggiornamento non si può leggere
@@ -4039,7 +4039,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
 journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [up-to-date] aggiornamenti automatici: non attivati · ultimo controllo { $date } · aggiornato
     [installed] aggiornamenti automatici: non attivati · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [off] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
     [paused] aggiornamenti automatici: non attivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
     [held] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
     [hold-unknown] aggiornamenti automatici: non attivati · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere

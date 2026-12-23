@@ -386,7 +386,7 @@ journal.window.backup.copy.management.status.labels.backup.history.unknown = l'u
 
 journal.window.backup.copy.management.status.labels.destination = dove si trova il tuo backup
 
-journal.window.backup.copy.management.status.labels.disabled = disattivo
+journal.window.backup.copy.management.status.labels.disabled = disattivato
 
 journal.window.backup.copy.management.status.labels.enabled = attivo
 
@@ -815,7 +815,7 @@ journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = il bac
 
 journal.window.backup.response.backup.refusal.detail.backup.is.disabled = il backup è disabilitato
 
-journal.window.backup.response.backup.refusal.detail.backup.is.off = il backup è disattivo
+journal.window.backup.response.backup.refusal.detail.backup.is.off = il backup è disattivato
 
 journal.window.backup.response.backup.refusal.detail.backup.is.paused = il backup è in pausa
 
@@ -1082,9 +1082,9 @@ journal.window.backup.status.activity.subscription.sentence = { $operation_kind 
    *[approve] approvazione dell'archivio: in attesa di finire nel portale dei servizi.
 }
 
-journal.window.backup.status.backup.off = il backup è disattivo.
+journal.window.backup.status.backup.off = il backup è disattivato.
 
-journal.window.backup.status.backup.off.superseded = il backup è disattivo. un'altra copia del tuo diario ha preso in carico il backup cifrato.
+journal.window.backup.status.backup.off.superseded = il backup è disattivato. un'altra copia del tuo diario ha preso in carico il backup cifrato.
 
 journal.window.backup.status.check.result.date.known.label = { $outcome ->
     [completed] completato, { $recorded_at }
@@ -1124,7 +1124,7 @@ journal.window.backup.status.fact.name = backup
 
 journal.window.backup.status.fact.none.reported = niente segnalato
 
-journal.window.backup.status.fact.off = disattivo
+journal.window.backup.status.fact.off = disattivato
 
 journal.window.backup.status.fact.on = attivo
 

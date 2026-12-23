@@ -2094,7 +2094,7 @@ journal.window.speakers.attribution.attribution.response.detail.missing.required
 
 journal.window.speakers.attribution.attribution.response.detail.no.data.provided = Keine Daten angegeben
 
-journal.window.speakers.attribution.attribution.response.detail.no.speaker.labels.found = Keine Sprecherbeschriftungen gefunden
+journal.window.speakers.attribution.attribution.response.detail.no.speaker.labels.found = Keine Sprecherbezeichnungen gefunden
 
 journal.window.speakers.attribution.attribution.response.detail.pick.a.different.sentence.with.an = Wähle einen anderen Satz mit einer Einbettung.
 
@@ -2108,7 +2108,7 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.embeddi
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = Satz hat noch keine Sprecherzuweisung
 
-journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = Satz in den Beschriftungen nicht gefunden
+journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = Satz in den Bezeichnungen nicht gefunden
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = Quelle war keine Zeichenkette
 
@@ -2429,7 +2429,7 @@ journal.window.speakers.copy.owner.teach.title = dem Journal deine Stimme beibri
 
 journal.window.speakers.copy.owner.undo.cancel.label = gespeicherte Stimme behalten
 
-journal.window.speakers.copy.owner.undo.confirm.body = das entfernt die gespeicherte Stimme endgültig und löscht die automatischen Sprecherzuordnungen in vergangenen Gesprächen, auch die anderer Personen, bis du eine neue Stimme beibringst.
+journal.window.speakers.copy.owner.undo.confirm.body = das entfernt die gespeicherte Stimme endgültig und löscht die automatischen Sprecherbezeichnungen in vergangenen Gesprächen, auch die anderer Personen, bis du eine neue Stimme beibringst.
 
 journal.window.speakers.copy.owner.undo.confirm.label = gespeicherte Stimme entfernen
 
@@ -2509,7 +2509,7 @@ journal.window.speakers.disclosure.label.why.not.yet = warum noch nicht?
 
 journal.window.speakers.discovery.invalid.embeddings = einige Stimmproben wurden übersprungen, weil sie nicht verwendbar waren.
 
-journal.window.speakers.discovery.labels.busy = Sprecherbeschriftungen konnten nicht aktualisiert werden, weil eine andere Aktualisierung läuft.
+journal.window.speakers.discovery.labels.busy = Sprecherbezeichnungen konnten nicht aktualisiert werden, weil eine andere Aktualisierung läuft.
 
 journal.window.speakers.discovery.not.ran = es wurde noch nicht nach unbenannten Stimmen gesucht. wähle oben "nach unbenannten Stimmen suchen", um zu starten.
 
@@ -2730,11 +2730,11 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
     }
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
-        [one] automatische Sprecherzuordnungen werden gelöscht: { $completed } von { $total_quantity ->
+        [one] automatische Sprecherbezeichnungen werden gelöscht: { $completed } von { $total_quantity ->
         [one] { $total } Aufnahme aktualisiert
        *[other] { $total } Aufnahmen aktualisiert
     }
-       *[other] automatische Sprecherzuordnungen werden gelöscht: { $completed } von { $total_quantity ->
+       *[other] automatische Sprecherbezeichnungen werden gelöscht: { $completed } von { $total_quantity ->
         [one] { $total } Aufnahme aktualisiert
        *[other] { $total } Aufnahmen aktualisiert
     }
@@ -4365,9 +4365,9 @@ journal.window.transcripts.speaker.voice.only.title.counted =
 
 journal.window.transcripts.speaker.voice.only.title.uncounted = passende Zeilen mit "{ $person_name }" kennzeichnen?
 
-journal.window.transcripts.speaker.warning.ambiguous = die Quelle der Sprecherbeschriftung ist für dieses Segment mehrdeutig
+journal.window.transcripts.speaker.warning.ambiguous = die Quelle der Sprecherbezeichnung ist für dieses Segment mehrdeutig
 
-journal.window.transcripts.speaker.warning.unavailable = Sprecherbeschriftungen sind für dieses Segment nicht verfügbar
+journal.window.transcripts.speaker.warning.unavailable = Sprecherbezeichnungen sind für dieses Segment nicht verfügbar
 
 journal.window.transcripts.speaker.warning.unreadable = deine Antworten dazu, wer gesprochen hat, können nicht gelesen werden, also ist in diesem Segment niemand benannt
 

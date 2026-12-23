@@ -2087,7 +2087,7 @@ journal.window.home.visible.text.no.named.connections.yet = todavía no hay cone
 
 journal.window.home.visible.text.no.recent.activity.yet.today = todavía no hay actividad reciente hoy.
 
-journal.window.home.visible.text.no.speech.was.found.in.the = no se detectó habla en el segmento del
+journal.window.home.visible.text.no.speech.was.found.in.the = no se detectó voz en el segmento del
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nada de ayer para redactar.
 
@@ -5313,7 +5313,7 @@ journal.window.home.originals.row.says.heard = se oyó: "{ $words }"
 
 journal.window.home.originals.row.says.not.read = todavía no se leyó, así que no hay palabras que mostrar.
 
-journal.window.home.originals.row.says.nothing.heard = no se encontró habla.
+journal.window.home.originals.row.says.nothing.heard = no se detectó voz.
 
 journal.window.home.originals.row.says.nothing.shown = no se encontraron palabras en la pantalla.
 

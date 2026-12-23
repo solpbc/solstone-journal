@@ -474,9 +474,9 @@ journal.window.network.private.link.disable.cta = disattiva rete privata
 
 journal.window.network.private.link.disable.failed = non è stato possibile disattivare la tua rete privata. è ancora attiva. riprova.
 
-journal.window.network.private.link.disable.success = la rete privata è disattiva. i dispositivi possono ancora connettersi tramite la tua rete wifi o VPN.
+journal.window.network.private.link.disable.success = la rete privata è disattivata. i dispositivi possono ancora connettersi tramite la tua rete wifi o VPN.
 
-journal.window.network.private.link.disable.success.closed = la rete privata è disattiva. apri l'accesso dalla rete locale o riattiva la rete privata per far connettere gli altri dispositivi al tuo diario.
+journal.window.network.private.link.disable.success.closed = la rete privata è disattivata. apri l'accesso dalla rete locale o riattiva la rete privata per far connettere gli altri dispositivi al tuo diario.
 
 journal.window.network.private.link.needs.repair = la tua rete privata va configurata di nuovo.
 
@@ -660,7 +660,7 @@ journal.window.network.window.explanation.timed.out.waiting.for.your.private = t
 
 journal.window.network.window.explanation.use.a.shorter.name.without.control = usa un nome più corto senza caratteri di controllo.
 
-journal.window.network.window.explanation.your.private.network.is.off = la tua rete privata è disattiva.
+journal.window.network.window.explanation.your.private.network.is.off = la tua rete privata è disattivata.
 
 journal.window.network.window.explanation.your.private.network.is.on = la tua rete privata è attiva.
 
@@ -922,7 +922,7 @@ journal.window.settings.button.label.use.emoji.instead = usa invece le emoji
 
 journal.window.settings.button.label.vision = visione
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = rimozione dai backup degli elementi cancellati: attiva o disattiva
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = rimozione dai backup degli elementi cancellati: attiva o disattivata
 
 journal.window.settings.config.detail.backend = Backend non valido:{ $slot1 }{ $backend }. Deve essere uno di:{ $slot2 }{ $allowed }
 
@@ -1551,7 +1551,7 @@ journal.window.settings.granola.response.unavailable = non è stato possibile co
 
 journal.window.settings.granola.state.words.attention.needs.attention = richiede attenzione
 
-journal.window.settings.granola.state.words.off.off = disattivo
+journal.window.settings.granola.state.words.off.off = disattivato
 
 journal.window.settings.granola.state.words.on.on = attivo
 
@@ -3909,7 +3909,7 @@ journal.window.settings.visible.text.local.access.is.open = l'accesso locale è 
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = il riconoscimento vocale locale usa { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = conservazione dei registri disattiva. i registri operativi restano a tempo indeterminato.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = conservazione dei registri disattivata. i registri operativi restano a tempo indeterminato.
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = crea una copia cifrata che solo tu puoi leggere
 
@@ -5277,7 +5277,7 @@ journal.window.sources.email.connect.reassurance = durante il controllo non si s
 
 journal.window.sources.email.error.auth = Gmail non ha accettato questo indirizzo e la password per le app. controlla di aver usato una password per le app di 16 caratteri al posto della normale password Google, poi riprova.
 
-journal.window.sources.email.error.imap = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivo, chiedi a chi amministra Google Workspace, poi riprova.
+journal.window.sources.email.error.imap = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivato, chiedi a chi amministra Google Workspace, poi riprova.
 
 journal.window.sources.email.error.unreachable = al momento non è stato possibile connettersi a Gmail. controlla la connessione internet del diario e riprova.
 
@@ -5666,7 +5666,7 @@ journal.window.sources.email.error.password.expired = la password della posta è
 
 journal.window.sources.email.error.oauth.required = il server di posta accetta solo l'accesso OAuth e non consente password IMAP.
 
-journal.window.sources.email.error.imap.disabled = l'accesso IMAP sembra disattivo per questa casella. attivalo nelle impostazioni del fornitore di posta e riprova.
+journal.window.sources.email.error.imap.disabled = l'accesso IMAP sembra disattivato per questa casella. attivalo nelle impostazioni del fornitore di posta e riprova.
 
 journal.window.sources.email.error.rate.limited = il server di posta ha chiesto al diario di rallentare. aspetta qualche minuto e riprova.
 
@@ -5900,9 +5900,9 @@ journal.window.sources.photos.row.left.out.summary = esclusi: { $count }
 
 journal.window.sources.photos.row.left.out.note = delle foto lasciate fuori non viene conservato alcun contenuto.
 
-journal.window.sources.photos.row.attention.access = l'accesso alle foto su { $device } è limitato o disattivo. non arriva niente di nuovo da lì.
+journal.window.sources.photos.row.attention.access = l'accesso alle foto su { $device } è limitato o disattivato. non arriva niente di nuovo da lì.
 
-journal.window.sources.photos.row.attention.access.nodevice = l'accesso alle foto è limitato o disattivo su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
+journal.window.sources.photos.row.attention.access.nodevice = l'accesso alle foto è limitato o disattivato su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
 
 journal.window.sources.photos.row.attention.album = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione. verifica se è disponibile un aggiornamento di solstone.
 
@@ -6648,7 +6648,7 @@ journal.window.settings.pin.current = PIN attuale
 
 journal.window.settings.pin.deviceon = il PIN è attivo. in questa app, il pannello usa invece lo sblocco del dispositivo.
 
-journal.window.settings.pin.deviceonly = il PIN è disattivo. il tuo pannello usa lo sblocco del dispositivo in questa app. nei browser e in altre app, si apre senza PIN.
+journal.window.settings.pin.deviceonly = il PIN è disattivato. il tuo pannello usa lo sblocco del dispositivo in questa app. nei browser e in altre app, si apre senza PIN.
 
 journal.window.settings.pin.devicesettings = apri impostazioni di sblocco del dispositivo
 
@@ -6674,7 +6674,7 @@ journal.window.settings.pin.mismatch = i due PIN non corrispondono. riprova.
 
 journal.window.settings.pin.new = nuovo PIN
 
-journal.window.settings.pin.off = il PIN è disattivo. il pannello si apre senza PIN.
+journal.window.settings.pin.off = il PIN è disattivato. il pannello si apre senza PIN.
 
 journal.window.settings.pin.oldtab = se un pannello era aperto prima dell'aggiornamento che ha aggiunto i PIN, ricaricalo una volta su quel dispositivo.
 
@@ -7083,7 +7083,7 @@ journal.window.settings.spoken.readiness.auto.total = il computer del tuo diario
 
 journal.window.settings.spoken.readiness.auto.zero.extra = { $language } condivide i file del modello del parlato già presenti sul computer del tuo diario, quindi non serve scaricare altri modelli.
 
-journal.window.settings.spoken.readiness.manual = i download automatici dei pacchetti del parlato sono disattivi per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
+journal.window.settings.spoken.readiness.manual = i download automatici dei pacchetti del parlato sono disattivati per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
 
 journal.window.settings.spoken.readiness.downloading = download dei file del parlato per { $language } sul computer del tuo diario ({ $received } su { $total }).
 
@@ -7135,11 +7135,11 @@ journal.window.settings.speech.packs.intro = i file linguistici opzionali restan
 
 journal.window.settings.speech.packs.policy.auto.label = scarica automaticamente i pacchetti del parlato
 
-journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivo, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
+journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivato, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
 
-journal.window.settings.speech.packs.policy.auto.paused.active = i download automatici sono disattivi. il download automatico attivo si è messo in pausa con { $saved } salvati.
+journal.window.settings.speech.packs.policy.auto.paused.active = i download automatici sono disattivati. il download automatico attivo si è messo in pausa con { $saved } salvati.
 
-journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = i download automatici sono disattivi. il download automatico attivo si è messo in pausa.
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = i download automatici sono disattivati. il download automatico attivo si è messo in pausa.
 
 journal.window.settings.speech.packs.metered.active = connessione a consumo rilevata sul computer del tuo diario. i download automatici sono in pausa finché non si trova su una rete non a consumo.
 
@@ -7177,7 +7177,7 @@ journal.window.settings.speech.packs.state.metered.total = in pausa · connessio
 
 journal.window.settings.speech.packs.state.metered.zero.extra = in pausa · connessione a consumo (non serve alcun download aggiuntivo)
 
-journal.window.settings.speech.packs.state.suppressed = disattivo per questo diario · non si scaricherà automaticamente
+journal.window.settings.speech.packs.state.suppressed = disattivato per questo diario · non si scaricherà automaticamente
 
 journal.window.settings.speech.packs.state.installed = installato · { $disk_used } sul computer del tuo diario · funziona offline
 
@@ -7271,7 +7271,7 @@ journal.window.settings.speech.packs.receipt.download.started = avviato il downl
 
 journal.window.settings.speech.packs.receipt.install.ready = i file del parlato per { $language } sono pronti sul computer del tuo diario.
 
-journal.window.settings.speech.packs.receipt.download.cancelled = download annullato. i download automatici sono disattivi per { $language } in questo diario.
+journal.window.settings.speech.packs.receipt.download.cancelled = download annullato. i download automatici sono disattivati per { $language } in questo diario.
 
 journal.window.settings.speech.packs.receipt.update.started = download dell'aggiornamento per { $language } in corso. i file del parlato già installati per { $language } restano pronti sul computer del tuo diario.
 
@@ -7314,7 +7314,7 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } disattivato per questo diario (0 MB liberati; un altro diario sul computer del tuo diario usa ancora i file condivisi del modello da { $family_size }).
 
-journal.window.sources.photos.row.attention.access.mac = l'accesso alle foto su { $device } è disattivo. non arriva niente di nuovo da lì.
+journal.window.sources.photos.row.attention.access.mac = l'accesso alle foto su { $device } è disattivato. non arriva niente di nuovo da lì.
 
 journal.window.sources.photos.choose.rules.imports = le foto importate da una fotocamera o da una scheda di memoria arrivano una volta che le contrassegni (ad esempio come preferite, con una modifica o in un tuo album).
 
@@ -7366,7 +7366,7 @@ journal.window.sources.folders.photos.row.in.journal = { $quantity ->
 
 journal.window.sources.folders.photos.row.in.journal.none = 0 foto nel diario · le nuove foto corrispondenti arrivano appena compaiono
 
-journal.window.sources.folders.photos.row.off = foto della cartella disattive · le foto già nel tuo diario restano
+journal.window.sources.folders.photos.row.off = foto della cartella disattivate · le foto già nel tuo diario restano
 
 journal.window.sources.folders.photos.row.action.choose = scegli cosa arriva
 
@@ -7378,7 +7378,7 @@ journal.window.sources.folders.photos.fallback.title = foto della cartella
 
 journal.window.sources.folders.photos.disabled.lede = le foto delle cartelle sono disattivate in questo diario.
 
-journal.window.sources.folders.photos.disabled.body = i controlli per le foto di questa cartella non sono disponibili mentre le foto delle cartelle sono disattive. le foto già nel tuo diario restano.
+journal.window.sources.folders.photos.disabled.body = i controlli per le foto di questa cartella non sono disponibili mentre le foto delle cartelle sono disattivate. le foto già nel tuo diario restano.
 
 journal.window.sources.folders.photos.ambiguous.body = questo link non specifica di quale dispositivo aprire la cartella. scegli la cartella da fonti per aprirne le impostazioni delle foto.
 
@@ -7704,7 +7704,7 @@ journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = puo
 
 journal.window.sources.folders.photos.turnoff.modal.cancel = mantieni attive le foto
 
-journal.window.sources.folders.photos.off.heading = le foto della cartella sono disattive
+journal.window.sources.folders.photos.off.heading = le foto della cartella sono disattivate
 
 journal.window.sources.folders.photos.off.body = le foto già nel tuo diario restano. per ricominciare a importare le foto da questa cartella, riattivale nell'app di solstone su { $device }.
 
@@ -7822,11 +7822,11 @@ journal.window.network.free.turning.on.detail = connessione al relay di { $slot1
 
 journal.window.network.free.pending.headline = in attesa di attivare la rete privata…
 
-journal.window.network.free.pending.detail = il tuo diario non è ancora riuscito a connettersi a { $slot1 } e continuerà a provare. l'accesso dalla rete locale e da VPN non ne risente. puoi annullare per lasciarla disattiva.
+journal.window.network.free.pending.detail = il tuo diario non è ancora riuscito a connettersi a { $slot1 } e continuerà a provare. l'accesso dalla rete locale e da VPN non ne risente. puoi annullare per lasciarla disattivata.
 
 journal.window.network.free.enrollments.paused.headline = l'attivazione della rete privata è al momento in pausa
 
-journal.window.network.free.enrollments.paused.detail = il tuo diario continuerà a provare, oppure puoi annullare per lasciarla disattiva. l'accesso dalla rete locale e da VPN non ne risente.
+journal.window.network.free.enrollments.paused.detail = il tuo diario continuerà a provare, oppure puoi annullare per lasciarla disattivata. l'accesso dalla rete locale e da VPN non ne risente.
 
 journal.window.network.free.cancel.cta = annulla
 
@@ -8348,13 +8348,13 @@ journal.window.settings.ocr.packs.meta.failed = riprova per riparare il download
 journal.window.settings.ocr.packs.meta.fallback = finché questi file non saranno pronti, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
 journal.window.settings.ocr.packs.meta.low.disk = libera spazio sul computer del tuo diario, poi riprova. fino ad allora, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
 journal.window.settings.ocr.packs.meta.not.installed.auto = il computer del tuo diario li scarica automaticamente in secondo piano. non viene scaricato nulla sugli altri dispositivi da cui vedi il tuo diario.
-journal.window.settings.ocr.packs.meta.not.installed.manual = i download automatici sono disattivi per questo diario. scaricali così che il nuovo testo dello schermo e i PDF scansionati per { $language } siano ricercabili.
+journal.window.settings.ocr.packs.meta.not.installed.manual = i download automatici sono disattivati per questo diario. scaricali così che il nuovo testo dello schermo e i PDF scansionati per { $language } siano ricercabili.
 journal.window.settings.ocr.packs.meta.removed = i download automatici non li ripristineranno a meno che tu non li scarichi qui (circa { $size }). senza di essi, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
 journal.window.settings.ocr.packs.meta.shared.journal = questi file sono usati anche da un altro diario sul computer del tuo diario.
 journal.window.settings.ocr.packs.meta.waiting.metered = connettilo a una rete non a consumo e scegli scarica qui, oppure scegli scarica comunque ora. fino ad allora, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
 journal.window.settings.ocr.packs.notices.origin = questi file si scaricano da updates.solstone.app, gestito da sol pbc; quelle richieste lasciano lo stesso tipo di registri di una visita a qualsiasi sito web. schermate, PDF e identificatori del diario non vengono inviati.
 journal.window.settings.ocr.packs.notices.region.label = attribuzioni e licenze per { $language }
-journal.window.settings.ocr.packs.receipt.cancelled = download annullato. i download automatici sono disattivi per il testo dello schermo e dei PDF per { $language } in questo diario.
+journal.window.settings.ocr.packs.receipt.cancelled = download annullato. i download automatici sono disattivati per il testo dello schermo e dei PDF per { $language } in questo diario.
 journal.window.settings.ocr.packs.receipt.download.started = avviato il download dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario.
 journal.window.settings.ocr.packs.receipt.ready = i file di testo dello schermo e dei PDF per { $language } sono pronti sul computer del tuo diario.
 journal.window.settings.ocr.packs.receipt.removed.deferred = disattivato il testo dello schermo e dei PDF per { $language } in questo diario. il computer del tuo diario libererà lo spazio al prossimo riavvio del diario.
@@ -8608,7 +8608,7 @@ journal.window.atmosphere.transfer.empty = nessun codice di trasferimento in att
 journal.window.atmosphere.transfer.warning = inserisci questo codice solo se hai chiesto di trasferire il tuo ID permanente e hai controllato il nuovo host. chiunque abbia il codice e l'accesso al tuo account Atmosphere può trasferire la tua identità.
 journal.window.atmosphere.type.handle = scrivi il nome qui sotto per confermare
 journal.window.atmosphere.verify = controlla accesso pubblico
-journal.window.atmosphere.verify.key = conferma la chiave di ripristino esistente del tuo diario nelle impostazioni di backup, poi torna qui. puoi lasciare i backup disattivi.
+journal.window.atmosphere.verify.key = conferma la chiave di ripristino esistente del tuo diario nelle impostazioni di backup, poi torna qui. puoi lasciare i backup disattivati.
 journal.window.atmosphere.wait = sta richiedendo un po' più di tempo. aspetta un momento, poi controlla di nuovo.
 journal.window.atmosphere.withdraw.name.button = rinuncia a @{ $handle }
 journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc rimuove il record DNS TXT pubblico per @{ $handle } e ritira definitivamente il nome così nessuno può più reclamarlo, nemmeno tu. i precedenti record pubblici nelle directory, cache e relay di Atmosphere possono ancora persistere.

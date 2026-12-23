@@ -2658,7 +2658,7 @@ journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = tu d
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = los entrenamientos que trajo
 
-journal.window.import.import.source.names.audio.archive.audio.archive = paquete de audio
+journal.window.import.import.source.names.audio.archive.audio.archive = colección de audio
 
 journal.window.import.import.source.names.audio.audio.folder = carpeta de audio
 
@@ -2852,7 +2852,7 @@ journal.window.import.source.apple.health.upload.prompt = sube export.zip de la 
 
 journal.window.import.source.audio.archive.description = importa grabaciones { $slot1 } con la hora original de cada una
 
-journal.window.import.source.audio.archive.name = paquete de audio
+journal.window.import.source.audio.archive.name = colección de audio
 
 journal.window.import.source.audio.archive.upload.prompt = pega la ruta completa de tu carpeta de grabaciones
 

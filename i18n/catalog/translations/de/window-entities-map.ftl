@@ -12,13 +12,13 @@ journal.window.entities.accessible.name.search.entity.cards = Entitätskarten su
 
 journal.window.entities.accessible.name.sort.entities = Entitäten sortieren
 
-journal.window.entities.button.detail.reattach = wieder verknüpfen
+journal.window.entities.button.detail.reattach = wieder zuordnen
 
-journal.window.entities.button.label.attach.to.facet = mit Facette verknüpfen
+journal.window.entities.button.label.attach.to.facet = einer Facette zuordnen
 
 journal.window.entities.button.label.cancel = abbrechen
 
-journal.window.entities.button.label.detach = lösen
+journal.window.entities.button.label.detach = Zuordnung aufheben
 
 journal.window.entities.button.label.hide = ausblenden
 
@@ -281,13 +281,13 @@ journal.window.entities.copy.conn.with.you.summary.scheduled = nur in deinem Kal
 
 journal.window.entities.copy.conn.with.you.toggle = die Momente dahinter ›
 
-journal.window.entities.copy.detach.confirm = { $slot1 } von { $slot2 } lösen? die Entität bleibt in deinem Journal und du kannst sie jederzeit wieder verknüpfen.
+journal.window.entities.copy.detach.confirm = Zuordnung von { $slot1 } zu { $slot2 } aufheben? die Entität bleibt in deinem Journal und du kannst sie jederzeit wieder zuordnen.
 
-journal.window.entities.copy.detach.done = von { $slot1 } gelöst. { $slot2 } ist noch in deinem Journal.
+journal.window.entities.copy.detach.done = nicht mehr { $slot1 } zugeordnet. { $slot2 } ist noch in deinem Journal.
 
 journal.window.entities.copy.detach.find.action = in deinem Journal finden →
 
-journal.window.entities.copy.detach.reattach.action = wieder verknüpfen →
+journal.window.entities.copy.detach.reattach.action = wieder zuordnen →
 
 journal.window.entities.copy.detected.all.hidden = alles, was hier in letzter Zeit erkannt wurde, ist ausgeblendet.
 
@@ -489,7 +489,7 @@ journal.window.entities.copy.trust.merge.done = zusammengeführt.
 
 journal.window.entities.copy.trust.merge.label = zusammenführen in
 
-journal.window.entities.copy.trust.preview.counts = Stimmproben hinzu: { $slot1 } · Proben danach: { $slot2 } · Notizen zum aufgelösten Namen: { $slot3 } · Sprecherlabels geändert: { $slot4 } · Aktivitätsdatensätze geändert: { $slot5 }
+journal.window.entities.copy.trust.preview.counts = Stimmproben hinzu: { $slot1 } · Proben danach: { $slot2 } · Notizen zum aufgelösten Namen: { $slot3 } · Sprecherbezeichnungen geändert: { $slot4 } · Aktivitätsdatensätze geändert: { $slot5 }
 
 journal.window.entities.copy.trust.preview.summary = Aliasse hinzugefügt: { $slot1 } · E-Mails hinzugefügt: { $slot2 }
 
@@ -964,34 +964,34 @@ journal.window.entities.faces.unconfirmed.alt = ein Gesicht aus einer Besprechun
 
 journal.window.entities.faces.unconfirmed.alt.photos = Profilbild aus einer Besprechung oder einem Foto, das { $entity_name } zeigen könnte, unbestätigt
 
-journal.window.entities.facet.detach.confirm = { $entity_name } von { $facet_name } lösen? der Eintrag bleibt in deinem Journal, und du kannst ihn jederzeit wieder verknüpfen.
+journal.window.entities.facet.detach.confirm = Zuordnung von { $entity_name } zu { $facet_name } aufheben? der Eintrag bleibt in deinem Journal, und du kannst ihn jederzeit wieder zuordnen.
 
 journal.window.entities.facet.detach.confirm.many =
     { $total_quantity ->
-        [one] { $total } Entität von { $facet_name } lösen? sie bleibt in deinem Journal und kann jederzeit wieder verknüpft werden.
-       *[other] { $total } Entitäten von { $facet_name } lösen? sie bleiben in deinem Journal und können jederzeit wieder verknüpft werden.
+        [one] Zuordnung von { $total } Entität zu { $facet_name } aufheben? sie bleibt in deinem Journal und kann jederzeit wieder zugeordnet werden.
+       *[other] Zuordnung von { $total } Entitäten zu { $facet_name } aufheben? sie bleiben in deinem Journal und können jederzeit wieder zugeordnet werden.
     }
 
-journal.window.entities.facet.detach.done = von { $facet_name } gelöst. { $entity_name } ist noch in deinem Journal.
+journal.window.entities.facet.detach.done = nicht mehr { $facet_name } zugeordnet. { $entity_name } ist noch in deinem Journal.
 
 journal.window.entities.facet.detach.set.done =
     { $total_quantity ->
-        [one] { $total } Entität von { $facet_name } gelöst. sie ist noch in deinem Journal.
-       *[other] { $total } Entitäten von { $facet_name } gelöst. sie sind noch in deinem Journal.
+        [one] Zuordnung von { $total } Entität zu { $facet_name } aufgehoben. sie ist noch in deinem Journal.
+       *[other] Zuordnung von { $total } Entitäten zu { $facet_name } aufgehoben. sie sind noch in deinem Journal.
     }
 
-journal.window.entities.facet.detach.set.none = von { $facet_name } konnte nichts gelöst werden.
+journal.window.entities.facet.detach.set.none = bei { $facet_name } konnte keine Zuordnung aufgehoben werden.
 
 journal.window.entities.facet.detach.set.part =
     { $total_quantity ->
-        [one] { $done } von { $total } Entität von { $facet_name } gelöst.
-       *[other] { $done } von { $total } Entitäten von { $facet_name } gelöst.
+        [one] Zuordnung zu { $facet_name } für { $done } von { $total } Entität aufgehoben.
+       *[other] Zuordnung zu { $facet_name } für { $done } von { $total } Entitäten aufgehoben.
     }
 
 journal.window.entities.facet.detach.set.still =
     { $remaining_quantity ->
-        [one] { $remaining } konnte nicht gelöst werden und bleibt ausgewählt. du kannst es erneut versuchen.
-       *[other] { $remaining } konnten nicht gelöst werden und bleiben ausgewählt. du kannst es erneut versuchen.
+        [one] bei { $remaining } Entität konnte die Zuordnung nicht aufgehoben werden. sie bleibt ausgewählt, damit du es erneut versuchen kannst.
+       *[other] bei { $remaining } Entitäten konnte die Zuordnung nicht aufgehoben werden. sie bleiben ausgewählt, damit du es erneut versuchen kannst.
     }
 
 journal.window.entities.facet.empty.heading = noch nichts in { $facet_name }.
@@ -1491,7 +1491,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = die Beschreibung der Entität konnte nicht aktualisiert werden
 
-journal.window.entities.response.detail.entity.detach.failed = die Entität konnte nicht gelöst werden
+journal.window.entities.response.detail.entity.detach.failed = die Zuordnung der Entität konnte nicht aufgehoben werden
 
 journal.window.entities.response.detail.entity.hidden = Entität ausgeblendet
 
@@ -1740,7 +1740,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
    *[other] { $total } Entitäten durchsuchen
 }
 
-journal.window.entities.section.heading.detach = lösen
+journal.window.entities.section.heading.detach = Zuordnung aufheben
 
 journal.window.entities.section.heading.no.entities.yet = noch keine Entitäten
 
@@ -1790,7 +1790,7 @@ journal.window.entities.tooltip.add.to.facet = Zur Facette hinzufügen
 
 journal.window.entities.tooltip.cannot.hide.yourself = du kannst dich nicht selbst ausblenden
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = Entität ist ausgeblendet und von dieser Facette gelöst
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = Entität ist ausgeblendet und dieser Facette nicht mehr zugeordnet
 
 journal.window.entities.tooltip.entity.type = Typ: { $entity_type }
 
@@ -1842,7 +1842,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     } · Notizen zum eingehenden Namen: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
-    } · Sprecheretiketten geändert: { $speaker_labels_quantity ->
+    } · Sprecherbezeichnungen geändert: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
     } · Aktivitätsdatensätze geändert: { $activities_quantity ->
@@ -1855,7 +1855,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     } · Notizen zum eingehenden Namen: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
-    } · Sprecheretiketten geändert: { $speaker_labels_quantity ->
+    } · Sprecherbezeichnungen geändert: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
     } · Aktivitätsdatensätze geändert: { $activities_quantity ->
@@ -1885,8 +1885,8 @@ journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
     }
 
 journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
-        [one] { $speaker_labels } Sprecheretikett aktualisiert
-       *[other] { $speaker_labels } Sprecheretiketten aktualisiert
+        [one] { $speaker_labels } Sprecherbezeichnung aktualisiert
+       *[other] { $speaker_labels } Sprecherbezeichnungen aktualisiert
     }
 
 journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
@@ -1894,7 +1894,7 @@ journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quanti
        *[other] { $voice_samples } Stimmproben hinzugefügt ({ $voice_total } nach dem Zusammenführen)
     }
 
-journal.window.entities.trust.merge.preview.no.counts = keine Notizen, Stimmproben, Sprecheretiketten oder Aktivitäten zu aktualisieren.
+journal.window.entities.trust.merge.preview.no.counts = keine Notizen, Stimmproben, Sprecherbezeichnungen oder Aktivitäten zu aktualisieren.
 
 journal.window.entities.trust.merge.preview.photo.conflict = beide haben ein ausgewähltes Profilbild. Das Bild von "{ $target_name }" bleibt.
 
@@ -1913,11 +1913,11 @@ journal.window.entities.trust.merge.swap.direction = stattdessen "{ $source_name
 
 journal.window.entities.unhide.done = { $entity_name } wieder eingeblendet.
 
-journal.window.entities.visible.text.attach.to = anhängen an
+journal.window.entities.visible.text.attach.to = zuordnen zu
 
-journal.window.entities.visible.text.attach.to.facet = an Facette anhängen
+journal.window.entities.visible.text.attach.to.facet = einer Facette zuordnen
 
-journal.window.entities.visible.text.attaching = wird angehängt…
+journal.window.entities.visible.text.attaching = wird zugeordnet…
 
 journal.window.entities.visible.text.cancel = abbrechen
 
@@ -1931,9 +1931,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = diese Ergebnis
 
 journal.window.entities.visible.text.description = Beschreibung
 
-journal.window.entities.visible.text.detach = lösen
+journal.window.entities.visible.text.detach = Zuordnung aufheben
 
-journal.window.entities.visible.text.detached = gelöst
+journal.window.entities.visible.text.detached = nicht mehr zugeordnet
 
 journal.window.entities.visible.text.detected.entities = erkannte Entitäten
 
@@ -1979,9 +1979,9 @@ journal.window.entities.visible.text.no.entities.match.your.search = keine Entit
 
 journal.window.entities.visible.text.no.entity.matches.that.name = keine Entität passt zu diesem Namen.
 
-journal.window.entities.visible.text.not.attached = nicht angehängt
+journal.window.entities.visible.text.not.attached = nicht zugeordnet
 
-journal.window.entities.visible.text.not.attached.to.any.facets.yet = noch an keine Facetten angehängt.
+journal.window.entities.visible.text.not.attached.to.any.facets.yet = noch keiner Facette zugeordnet.
 
 journal.window.entities.visible.text.not.now = nicht jetzt
 
@@ -2062,25 +2062,25 @@ journal.window.entities.window.explanation.look.like.an.id = sehen wie eine ID a
 
 journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = diese Entität konnte nicht geladen werden und lässt sich daher nicht bearbeiten.
 
-journal.window.entities.window.state.text.couldn.t.attach.entity = die Entität konnte nicht angehängt werden
+journal.window.entities.window.state.text.couldn.t.attach.entity = die Entität konnte nicht zugeordnet werden
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = die Entität konnte nicht gelöst werden
+journal.window.entities.window.state.text.couldn.t.detach.entity = die Zuordnung der Entität konnte nicht aufgehoben werden
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = die Entität konnte nicht ausgeblendet werden
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = die Entität konnte nicht erneut angehängt werden
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = die Entität konnte nicht wieder zugeordnet werden
 
 journal.window.entities.window.state.text.couldn.t.save.description = die Beschreibung konnte nicht gespeichert werden
 
 journal.window.entities.window.state.text.couldn.t.unhide.entity = die Entität konnte nicht wieder eingeblendet werden
 
-journal.window.entities.window.state.text.failed.to.attach = Anhängen fehlgeschlagen
+journal.window.entities.window.state.text.failed.to.attach = Zuordnen fehlgeschlagen
 
-journal.window.entities.window.state.text.failed.to.attach.variant2 = Anhängen fehlgeschlagen
+journal.window.entities.window.state.text.failed.to.attach.variant2 = Zuordnen fehlgeschlagen
 
-journal.window.entities.window.state.text.failed.to.detach = Lösen fehlgeschlagen
+journal.window.entities.window.state.text.failed.to.detach = Aufheben der Zuordnung fehlgeschlagen
 
-journal.window.entities.window.state.text.failed.to.re.attach = Erneutes Anhängen fehlgeschlagen
+journal.window.entities.window.state.text.failed.to.re.attach = Erneutes Zuordnen fehlgeschlagen
 
 journal.window.entities.window.state.text.failed.to.save = Speichern fehlgeschlagen
 
@@ -2644,7 +2644,7 @@ journal.window.facets.curation.pair.confirm.title = diese beiden Stimmen zusamme
 
 journal.window.facets.curation.pair.listen = anhören
 
-journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = das ist ein Sprecheretikett, kein Name
+journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = das ist eine Sprecherbezeichnung, kein Name
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
     [one] Aktivitätsdatensätze geändert: { $count }
@@ -2680,16 +2680,16 @@ journal.window.facets.curation.preview.observations.count = { $quantity ->
 }
 
 journal.window.facets.curation.preview.speaker.labels.count = { $quantity ->
-    [one] Sprecheretiketten geändert: { $count }
-   *[other] Sprecheretiketten geändert: { $count }
+    [one] Sprecherbezeichnungen geändert: { $count }
+   *[other] Sprecherbezeichnungen geändert: { $count }
 }
 
 journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
-    [one] Sprecheretiketten aktualisiert: { $labels } Etikett, { $corrections_quantity ->
+    [one] Sprecherbezeichnungen aktualisiert: { $labels } Bezeichnung, { $corrections_quantity ->
         [one] { $corrections } Korrektur
        *[other] { $corrections } Korrekturen
     }
-   *[other] Sprecheretiketten aktualisiert: { $labels } Etiketten, { $corrections_quantity ->
+   *[other] Sprecherbezeichnungen aktualisiert: { $labels } Bezeichnungen, { $corrections_quantity ->
         [one] { $corrections } Korrektur
        *[other] { $corrections } Korrekturen
     }
@@ -2792,7 +2792,7 @@ journal.window.facets.curation.response.copy.preview.emails.label = E-Mail-Adres
 
 journal.window.facets.curation.response.copy.preview.facets.label = Facettenverknüpfungen
 
-journal.window.facets.curation.response.copy.preview.labels = Sprecheretiketten geändert
+journal.window.facets.curation.response.copy.preview.labels = Sprecherbezeichnungen geändert
 
 journal.window.facets.curation.response.copy.preview.notes.source = Notizen zum eingehenden Namen
 
@@ -2800,7 +2800,7 @@ journal.window.facets.curation.response.copy.preview.observations.label = Notize
 
 journal.window.facets.curation.response.copy.preview.partial = dabei werden auch Facettenverknüpfungen und Fotos zusammengeführt.
 
-journal.window.facets.curation.response.copy.preview.segments.label = Sprecheretiketten aktualisiert
+journal.window.facets.curation.response.copy.preview.segments.label = Sprecherbezeichnungen aktualisiert
 
 journal.window.facets.curation.response.copy.preview.voiceprints.label = Stimmproben verschoben
 

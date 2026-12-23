@@ -1215,15 +1215,15 @@ journal.window.settings.retention.logs.keep.days = { $quantity ->
 }
 
 journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
-    [one] actualmente: listar originales para quitarlos después de { $days } día, excepto el audio sin habla.
-    [many] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin habla.
-   *[other] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin habla.
+    [one] actualmente: listar originales para quitarlos después de { $days } día, excepto el audio sin voz.
+    [many] actualmente: listar originales para quitarlos después de { $days } de días, excepto el audio sin voz.
+   *[other] actualmente: listar originales para quitarlos después de { $days } días, excepto el audio sin voz.
 }
 
 journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
-    [one] actualmente: listar originales para quitarlos después de { $days } día, y el audio sin habla después del procesamiento.
-    [many] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin habla después del procesamiento.
-   *[other] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin habla después del procesamiento.
+    [one] actualmente: listar originales para quitarlos después de { $days } día, y el audio sin voz después del procesamiento.
+    [many] actualmente: listar originales para quitarlos después de { $days } de días, y el audio sin voz después del procesamiento.
+   *[other] actualmente: listar originales para quitarlos después de { $days } días, y el audio sin voz después del procesamiento.
 }
 
 journal.window.settings.section.heading.choose.an.icon = elegir un ícono
@@ -3313,7 +3313,7 @@ journal.window.settings.facets.response.delete.busy = no se pudo mover esa facet
 
 journal.window.settings.field.label.aliases = alias
 
-journal.window.settings.field.label.audio.with.no.speech = audio sin habla
+journal.window.settings.field.label.audio.with.no.speech = audio sin voz
 
 journal.window.settings.field.label.backend = motor de habla
 journal.window.settings.field.label.backend.european.baseline = backend para idiomas europeos
@@ -3346,7 +3346,7 @@ journal.window.settings.field.label.icon.emoji = ícono (emoji)
 
 journal.window.settings.field.label.instructions = instrucciones
 
-journal.window.settings.field.label.keep.audio.with.no.speech = conservar el audio sin habla
+journal.window.settings.field.label.keep.audio.with.no.speech = conservar el audio sin voz
 
 journal.window.settings.field.label.keep.originals = conservar originales
 
@@ -3660,7 +3660,7 @@ journal.window.settings.removal.response.unavailable = no se pudo cambiar tu pap
 
 journal.window.settings.removal.response.unreadable = no se pudo leer tu papelera.
 
-journal.window.settings.removal.source.audio.archive.audio.archive = paquete de audio
+journal.window.settings.removal.source.audio.archive.audio.archive = colección de audio
 
 journal.window.settings.removal.source.audio.audio = audio
 
@@ -3810,11 +3810,11 @@ journal.window.settings.settings.copy.message.click.to.update.facet.bar = haz cl
 
 journal.window.settings.settings.copy.statustext.currently.keep.everything = actualmente: conservar todo.
 
-journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = actualmente: conservar todo excepto el audio sin habla.
+journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = actualmente: conservar todo excepto el audio sin voz.
 
 journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = actualmente: añadir los originales a la lista para quitarlos tras procesarlos.
 
-journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = actualmente: añadir los originales a la lista para quitarlos tras procesarlos, salvo el audio sin habla.
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = actualmente: añadir los originales a la lista para quitarlos tras procesarlos, salvo el audio sin voz.
 
 journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = no se pudieron borrar los datos faciales.
 
@@ -4114,7 +4114,7 @@ journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = no se p
 
 journal.window.settings.visible.text.couldn.t.load.your.versions.try = no se pudieron cargar tus versiones. vuelve a intentarlo.
 
-journal.window.settings.visible.text.currently.keep.audio.with.no.speech = actualmente: conservar el audio sin habla.
+journal.window.settings.visible.text.currently.keep.audio.with.no.speech = actualmente: conservar el audio sin voz.
 
 journal.window.settings.visible.text.currently.keep.everything = actualmente: conservar todo.
 
@@ -4122,9 +4122,9 @@ journal.window.settings.visible.text.currently.keep.operational.logs.days = actu
 
 journal.window.settings.visible.text.currently.keep.operational.logs.indefinitely = actualmente: conservar los registros operativos indefinidamente.
 
-journal.window.settings.visible.text.currently.list.audio.with.no.speech = actualmente: listar el audio sin habla para quitarlo después del procesamiento.
+journal.window.settings.visible.text.currently.list.audio.with.no.speech = actualmente: listar el audio sin voz para quitarlo después del procesamiento.
 
-journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = actualmente: listar el audio sin habla para quitarlo después del procesamiento.
+journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = actualmente: listar el audio sin voz para quitarlo después del procesamiento.
 
 journal.window.settings.visible.text.customize.how.this.facet.appears.in = personaliza cómo se ve esta faceta en la interfaz.
 
@@ -4350,7 +4350,7 @@ journal.window.settings.visible.text.what.happens.to.the.audio = qué pasa con e
 
 journal.window.settings.visible.text.what.the.solstone.app.reads.from = qué lee de tu pantalla la app de solstone, con cuánto detalle y qué llega a tu diario.
 
-journal.window.settings.visible.text.when.no.speech.is.found.in = si no se detecta habla, esta opción decide si el audio se conserva o se lista para quitarlo tras procesarlo. tiene prioridad sobre la retención de contenido multimedia original, incluidas las excepciones por flujo. nada se elimina sin tu aprobación.
+journal.window.settings.visible.text.when.no.speech.is.found.in = si no se detecta voz, esta opción decide si el audio se conserva o se lista para quitarlo tras procesarlo. tiene prioridad sobre la retención de contenido multimedia original, incluidas las excepciones por flujo. nada se elimina sin tu aprobación.
 
 journal.window.settings.visible.text.whether.other.accounts.and.programs.on = si otras cuentas y otros programas en la computadora de tu diario pueden abrir tu diario sin un enlace de tu parte.
 

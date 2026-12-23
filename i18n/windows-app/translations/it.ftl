@@ -230,7 +230,7 @@ journal.windows.lock.clear = rimuovi PIN
 
 journal.windows.lock.failed = non è stato possibile rimuovere il PIN del pannello. riprova.
 
-journal.windows.lock.off = il PIN del pannello è disattivo.
+journal.windows.lock.off = il PIN del pannello è disattivato.
 
 journal.windows.lock.title = rimuovere il PIN del pannello?
 
@@ -364,7 +364,7 @@ journal.windows.run.state.link = stato di esecuzione →
 
 journal.windows.setup.app.term = l'app di solstone
 
-journal.windows.setup.app.text = è in esecuzione su questo PC. il tuo microfono, il tuo schermo e l'audio del tuo computer restano disattivi finché non li attivi.
+journal.windows.setup.app.text = è in esecuzione su questo PC. il tuo microfono, il tuo schermo e l'audio del tuo computer restano disattivati finché non li attivi.
 
 journal.windows.setup.band = il tuo diario
 

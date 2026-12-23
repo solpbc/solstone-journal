@@ -136,7 +136,7 @@ journal.cli.backup.offload.restore.reason.verification.failed = un archivo resta
 
 journal.cli.backup.offload.restore.unfinished = la restauración no se completó correctamente. vuelve a intentarlo más tarde.
 
-journal.cli.backup.offload.status.heading = traslado de copia de seguridad:
+journal.cli.backup.offload.status.heading = traslado a la copia de seguridad:
 
 journal.cli.backup.offload.status.invalid = estado de traslado no válido.
 
@@ -482,13 +482,13 @@ journal.cli.backup.config.invalid.destination.shape = el destino de la copia de 
 
 journal.cli.backup.config.invalid.mode = el modo de la copia de seguridad debe ser { $byo } o { $operated }
 
-journal.cli.backup.config.invalid.offload.bytes = los valores en bytes del traslado de la copia de seguridad deben ser enteros positivos o null
+journal.cli.backup.config.invalid.offload.bytes = los valores en bytes del traslado a la copia de seguridad deben ser enteros positivos o null
 
-journal.cli.backup.config.invalid.offload.enabled = el campo enabled del traslado de la copia debe ser booleano
+journal.cli.backup.config.invalid.offload.enabled = el campo enabled del traslado a la copia de seguridad debe ser booleano
 
-journal.cli.backup.config.invalid.offload.shape = el traslado de copia de seguridad debe incluir { $enabled }, { $budget_bytes }, { $floor_bytes }
+journal.cli.backup.config.invalid.offload.shape = el traslado a la copia de seguridad debe incluir { $enabled }, { $budget_bytes }, { $floor_bytes }
 
-journal.cli.backup.config.invalid.offload.status = el estado del traslado de copia de seguridad debe ser { $ok_value }, { $skipped_value }, { $stalled_value } o { $error_value }
+journal.cli.backup.config.invalid.offload.status = el estado del traslado a la copia de seguridad debe ser { $ok_value }, { $skipped_value }, { $stalled_value } o { $error_value }
 
 journal.cli.backup.config.invalid.restore.counters = los contadores de restauración de copia de seguridad deben ser enteros no negativos
 

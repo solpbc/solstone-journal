@@ -8704,7 +8704,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "il PIN del pannello è disattivo."
+            "value": "il PIN del pannello è disattivato."
           }
         },
         "my": {
@@ -14848,7 +14848,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivi finché non li attivi."
+            "value": "funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivati finché non li attivi."
           }
         },
         "my": {

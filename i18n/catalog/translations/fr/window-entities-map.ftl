@@ -598,7 +598,7 @@ journal.window.entities.curation.browse.bridge.why = voir pourquoi
 
 journal.window.entities.curation.facets.add.back = ajouter à nouveau
 
-journal.window.entities.curation.facets.add.back.tip.none = ajoute à nouveau { $entity_name } à { $facet_name }
+journal.window.entities.curation.facets.add.back.tip.none = remet { $entity_name } dans { $facet_name }
 
 journal.window.entities.curation.facets.add.back.tip.notes = { $quantity ->
         [one] rétablit { $count } note enregistrée de { $facet_name }
@@ -632,7 +632,7 @@ journal.window.entities.curation.facets.subtitle = les facettes de ton journal q
 
 journal.window.entities.curation.lifecycle.delete.button = supprimer
 
-journal.window.entities.curation.lifecycle.delete.desc = déplace { $entity_name } et ses notes dans la corbeille. tu peux les récupérer jusqu’à leur effacement. si { $entity_name } réapparaît un autre jour, ton journal peut détecter l’entité à nouveau. masque-la plutôt pour la garder hors de ton journal.
+journal.window.entities.curation.lifecycle.delete.desc = cela déplace { $entity_name } et ses notes dans la corbeille. tu peux les récupérer jusqu’à leur effacement. si { $entity_name } réapparaît un autre jour, ton journal peut détecter l’entité à nouveau. masque-la plutôt pour la garder hors de ton journal.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = masquer à la place
 
@@ -644,7 +644,7 @@ journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } figu
 
 journal.window.entities.curation.lifecycle.hide.button = masquer
 
-journal.window.entities.curation.lifecycle.hide.desc = retire { $entity_name } de toutes les facettes et de tous les indices. ses notes et ses détections dans ses facettes sortent de la recherche et deviennent inaccessibles aux agents connectés. ton journal ne rétablira pas l’entité et ne la fera pas réapparaître dans ces facettes. tu peux l’afficher à nouveau à tout moment dans les entités masquées.
+journal.window.entities.curation.lifecycle.hide.desc = cela retire { $entity_name } de toutes les facettes et de tous les indices. ses notes et ses détections dans ses facettes sortent de la recherche et deviennent inaccessibles aux agents connectés. ton journal ne rétablira pas l’entité et ne la fera pas réapparaître dans ces facettes. tu peux l’afficher à nouveau à tout moment dans les entités masquées.
 
 journal.window.entities.curation.lifecycle.hide.title = masquer de ton journal
 
@@ -696,7 +696,7 @@ journal.window.entities.curation.notes.menu.label = actions sur la note
 
 journal.window.entities.curation.notes.menu.move = déplacer vers…
 
-journal.window.entities.curation.notes.move.effect = déplace cette note dans { $to_facet }. si { $entity_name } ne figure pas encore dans { $to_facet }, l’entité y sera ajoutée.
+journal.window.entities.curation.notes.move.effect = cela déplace cette note dans { $to_facet }. si { $entity_name } ne figure pas encore dans { $to_facet }, l’entité y sera ajoutée.
 
 journal.window.entities.curation.notes.move.heading = déplacer cette note vers
 
@@ -2296,13 +2296,13 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
 
 journal.window.entities.voice.invalid.key = clé invalide d’échantillon de voix
 
-journal.window.entities.voice.remove.body = retire définitivement cet échantillon de la voix enregistrée de { $name }. les attributions de voix passées restent en place. cet échantillon ne servira plus à reconnaître { $name } dans les futurs enregistrements.
+journal.window.entities.voice.remove.body = cela retire définitivement cet échantillon de la voix enregistrée de { $name }. les attributions de voix passées restent en place. cet échantillon ne servira plus à reconnaître { $name } dans les futurs enregistrements.
 
-journal.window.entities.voice.remove.body.unnamed = retire définitivement cet échantillon de la voix enregistrée de cette personne. les attributions de voix passées restent en place. cet échantillon ne servira plus à faire correspondre cette personne dans les futurs enregistrements.
+journal.window.entities.voice.remove.body.unnamed = cela retire définitivement cet échantillon de la voix enregistrée de cette personne. les attributions de voix passées restent en place. cet échantillon ne servira plus à reconnaître cette personne dans les futurs enregistrements.
 
-journal.window.entities.voice.remove.last.body = retire définitivement le dernier échantillon de voix de { $name }. la correspondance automatique avec la voix de { $name } s’arrête jusqu’à ce que tu nommes à nouveau sa voix. les attributions de voix passées restent en place.
+journal.window.entities.voice.remove.last.body = cela retire définitivement le dernier échantillon de voix de { $name }. la correspondance automatique avec la voix de { $name } s’arrête jusqu’à ce que tu nommes à nouveau sa voix. les attributions de voix passées restent en place.
 
-journal.window.entities.voice.remove.last.body.unnamed = retire définitivement le dernier échantillon de voix de cette personne. la correspondance automatique avec sa voix s’arrête jusqu’à ce que tu nommes à nouveau sa voix. les attributions de voix passées restent en place.
+journal.window.entities.voice.remove.last.body.unnamed = cela retire définitivement le dernier échantillon de voix de cette personne. la correspondance automatique avec sa voix s’arrête jusqu’à ce que tu nommes à nouveau sa voix. les attributions de voix passées restent en place.
 
 journal.window.entities.voice.remove.last.title = retirer le dernier échantillon de voix de { $name } ?
 
@@ -4201,11 +4201,11 @@ journal.window.facets.experiences.sheet.tier = niveau de détail
 
 journal.window.facets.experiences.sheet.tier.full = vue d’ensemble, moments, photos et activités
 
-journal.window.facets.experiences.sheet.tier.full.help.times = ajoute les activités à l’origine de l’expérience, le titre de chacune et ses heures de début et de fin, ainsi que celles de ses segments. ce qu’elles disent reste dans ton journal.
+journal.window.facets.experiences.sheet.tier.full.help.times = ce niveau ajoute, pour chaque activité à l’origine de l’expérience, son titre et ses heures de début et de fin, ainsi que celles de ses segments. le contenu des activités reste dans ton journal.
 
 journal.window.facets.experiences.sheet.tier.moments = vue d’ensemble, moments et photos
 
-journal.window.facets.experiences.sheet.tier.moments.help = ajoute chaque moment et les photos que tu as choisies pour ce moment.
+journal.window.facets.experiences.sheet.tier.moments.help = ce niveau ajoute chaque moment et les photos que tu as choisies pour ce moment.
 
 journal.window.facets.experiences.sheet.tier.overview = vue d’ensemble uniquement
 
@@ -4387,7 +4387,7 @@ journal.window.map.accuracy.offered.names = avec la précision de localisation, 
 
 journal.window.map.accuracy.offered.outlines = avec la précision de localisation, une visite signalée par ton téléphone porte le nom du bâtiment, du parc ou du campus où elle a eu lieu, ainsi que celui des lieux compris dans la marge d’erreur du téléphone : "à { $slot1 }", "près de { $slot2 }".
 
-journal.window.map.accuracy.remove.effect = libère { $storage }. les lieux reprennent le nom de la ville voisine.
+journal.window.map.accuracy.remove.effect = cela libère { $storage }. les lieux reprennent le nom de la ville voisine.
 
 journal.window.map.accuracy.status.verification.unavailable = impossible de vérifier les données de précision installées
 

@@ -262,7 +262,7 @@ m6a6f75726e616c2e636c692e6261636b75702e70617573652e616c7265616479 = il backup è
 
 m6a6f75726e616c2e636c692e6261636b75702e70617573652e636f6d706c657465 = backup in pausa. esegui `{ "solstone journal backup resume" }` per avviarlo di nuovo.
 
-m6a6f75726e616c2e636c692e6261636b75702e70617573652e6f6666 = il backup è disattivo, quindi non c'è niente da mettere in pausa.
+m6a6f75726e616c2e636c692e6261636b75702e70617573652e6f6666 = il backup è disattivato, quindi non c'è niente da mettere in pausa.
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e6261636b656e64 = Manca il backend.
 
@@ -2168,11 +2168,11 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c696
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e73657474696e6773 = stato del backup non disponibile: impostazioni di backup non valide
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e737769746368 = stato del backup non disponibile: impostazione di attivo/disattivo non valida
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e737769746368 = stato del backup non disponibile: impostazione attivo/disattivato non valida
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6e6f2e617474656d7074 = backup attivo; nessun tentativo registrato
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6f6666 = backup disattivo
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6f6666 = backup disattivato
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e756e617661696c61626c652e6a6f75726e616c = stato del backup non disponibile: diario illeggibile
 
@@ -2794,9 +2794,9 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e726561636861626c65_v7472616e73706f7274 = non è stato possibile ottenere uno stato — la connessione si è interrotta
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = lo stato dello skill del router è disponibile solo da un checkout dei sorgenti
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = lo stato della skill del router è disponibile solo da un checkout dei sorgenti
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = le directory degli skill del router non sono disponibili
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = le directory delle skill del router non sono disponibili
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = esegui { "solstone skills install --project ." }
 
@@ -2804,9 +2804,9 @@ m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $skill } assente in { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = link dello skill del router non aggiornato in { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = link della skill del router non aggiornato in { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = gli skill del router { "solstone" }, journal sono installati e correnti
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = le skill del router { "solstone" }, journal sono installate e aggiornate
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = predefinita
 
@@ -4042,7 +4042,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e652e7632_v756e6b6e6f776e = { $connection }{ "\u0009" }generazione: { $generation }{ "\u0009" }stato: sconosciuto{ "\u0009" }nessun permesso di lettura
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = riquadri: disattivi
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = riquadri: disattivati
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = riquadri: attivi
 
@@ -4112,7 +4112,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573_v6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573_v756e6b6e6f776e = Stato: sconosciuto
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Riquadri: disattivi
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Riquadri: disattivati
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Riquadri: attivi (leggere e suggerire)
 
@@ -4126,13 +4126,13 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e736572766963652e6d63702e7365727669636
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e736572766963652e736572766963652e69732e6e6f742e636f6d70696c65642e696e746f2e746869732e6275696c64 = { "solstone journal mcp service" } non è compilato in questo build
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e636f6d70696c65642e696e2e74727565 = capacità inclusa nella compilazione: true
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e636f6d70696c65642e696e2e74727565 = funzionalità inclusa nella compilazione: true
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e64697361626c6564 = capacità: disattivata
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e64697361626c6564 = funzionalità: disattivata
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e656e61626c6564 = capacità: attivata
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e656e61626c6564 = funzionalità: attivata
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e6572726f72 = capacità: errore
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6361706162696c6974792e6572726f72 = funzionalità: errore
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e68656c70 = uso: { "solstone journal mcp status [-h]" }{ "\u000a" }{ "\u000a" }Mostra lo stato dell'endpoint { "MCP" }.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }mostra questo messaggio di aiuto ed esci{ "\u000a" }
 
@@ -4148,11 +4148,11 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e6d63702e6361706162696c6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e636f756c642e6e6f742e726561642e6265617265722e746f6b656e2e6c6564676572 = { "solstone journal mcp status" }: non è stato possibile leggere il registro dei token bearer: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e636f756c642e6e6f742e726561642e6d63702e6361706162696c6974792e636f6e66696775726174696f6e = { "solstone journal mcp status" }: non è stato possibile leggere la configurazione di capacità { "MCP" }: { $error }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e636f756c642e6e6f742e726561642e6d63702e6361706162696c6974792e636f6e66696775726174696f6e = { "solstone journal mcp status" }: non è stato possibile leggere la configurazione della funzionalità { "MCP" }: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e69732e6e6f742e636f6d70696c65642e696e746f2e746869732e6275696c64 = { "solstone journal mcp status" } non è compilato in questo build
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e6d63702e6361706162696c6974792e636f6e66696775726174696f6e2e69732e696e76616c6964 = { "solstone journal mcp status" }: la configurazione di capacità { "MCP" } non è valida: { $error }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e7374617475732e6d63702e6361706162696c6974792e636f6e66696775726174696f6e2e69732e696e76616c6964 = { "solstone journal mcp status" }: la configurazione della funzionalità { "MCP" } non è valida: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7374617475732e746f6b656e2e636f756e74 = conteggio dei token: { $count }
 
@@ -8352,7 +8352,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6661696c6564 = non è stato p
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e68656c70 = Uso: { "solstone journal lock reset" }{ "\u000a" }{ "\u000a" }Rimuovi il PIN del pannello per questo diario.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6f6666 = il PIN del pannello è disattivo.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6f6666 = il PIN del pannello è disattivato.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e6661636574 = { "solstone journal notify" }: errore: { $option } non è più supportato. Specifica la faccetta con { "--action" }; per esempio, { "--action" } { "/app/entities?facet=work" }.
 
@@ -9612,7 +9612,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e736572766963652e6
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e736b696c6c2e666f726569676e = la destinazione del collegamento simbolico è estranea
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e736b696c6c2e707265736572766564 = il contenuto dei tuoi skill è conservato
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e736b696c6c2e707265736572766564 = il contenuto delle tue skill è conservato
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e736b69707065642e61667465722e6661696c757265 = il passo non è stato eseguito dopo un fallimento precedente
 
@@ -11226,7 +11226,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = abbina questo co
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = connetti agenti di programmazione ({ "Claude Code" }, { "Codex" }, { "Gemini CLI" }) al tuo diario
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = gestisci i file locali degli skill per gli agenti di programmazione
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = gestisci i file locali delle skill per gli agenti di programmazione
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = mostra lo stato di rete e di abbinamento del diario
 
@@ -11764,19 +11764,19 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e7265717569726564 = { 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e617267756d656e742e696e76616c6964 = { "solstone skills" }: errore: argomento { $argument } non riconosciuto
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e62756e646c652e6c696e6b6564 = lo skill incluso contiene elementi collegati o speciali
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e62756e646c652e6c696e6b6564 = la skill inclusa contiene elementi collegati o speciali
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636c65616e75702e6661696c6564 = aggiornamento dei tuoi skill: installato { $path }; pulizia del vecchio skill in { $backup } non riuscita: { $error }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636c65616e75702e6661696c6564 = aggiornamento delle tue skill: installato { $path }; pulizia della vecchia skill in { $backup } non riuscita: { $error }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f6e6669672e6465636f6465 = errore di decodifica della configurazione del diario: { $kind }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f6e6669672e6e6f742e6469726563746f7279 = { $path } non è una directory
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f70792e7370656369616c = i file speciali non sono consentiti negli alberi degli skill dell'utente
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f70792e7370656369616c = i file speciali non sono consentiti negli alberi delle tue skill
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f70792e73796d6c696e6b = i symlink non sono consentiti negli alberi degli skill dell'utente
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f70792e73796d6c696e6b = i symlink non sono consentiti negli alberi delle tue skill
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6377642e6661696c6564 = { "solstone" }: la directory di lavoro degli skill nativi non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6377642e6661696c6564 = { "solstone" }: la directory di lavoro delle skill native non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6578652e63757272656e74 = non è stato possibile determinare l'eseguibile corrente: { $error }
 
@@ -11786,7 +11786,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e66696c652e757466 = { "SKILL.md" }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e686f6d652e6162736f6c757465 = il percorso della directory home deve essere assoluto
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e686f6d652e6d697373696e67 = { "solstone" }: la directory home per gli skill nativi non è disponibile. Imposta { "HOME" } sulla tua directory home.
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e686f6d652e6d697373696e67 = { "solstone" }: la directory home per le skill native non è disponibile. Imposta { "HOME" } sulla tua directory home.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e63656e737573 = non è stato possibile leggere l'inventario dei diari: { $detail }
 
@@ -11830,7 +11830,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = questa installazione non può essere usata da questo profilo del computer.
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e696e7374616c6c2e646f6e65 = installato { $agent } { $skill } -> { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e696e7374616c6c2e646f6e65 = installata { $agent } { $skill } -> { $path }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6a6f75726e616c2e6162736f6c757465 = il percorso del diario selezionato deve essere assoluto
 
@@ -11852,45 +11852,45 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e706174682e6f7665726c6170 = il per
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e706174682e7265736f6c7665642e6f7665726c6170 = il percorso risolto della directory superiore { $path } si sovrappone al diario protetto
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e6661696c6564 = { "solstone" }: la radice del payload degli skill nativi non è disponibile: { $detail }. Reinstalla { "solstone" } e { "solstone-core" }.
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e6661696c6564 = { "solstone" }: la radice del payload delle skill native non è disponibile: { $detail }. Reinstalla { "solstone" } e { "solstone-core" }.
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e70726f6a656374 = errore: atteso uno skill di progetto in { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e70726f6a656374 = errore: attesa una skill di progetto in { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 = errore: atteso uno skill ombrello del pacchetto in { "solstone/talent/solstone/SKILL.md" } ({ $path })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 = errore: attesa una skill ombrello del pacchetto in { "solstone/talent/solstone/SKILL.md" } ({ $path })
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = errore: { "--agent" } { $agent } non è supportato con { "--project" }; usa { "--agent all" } o { "--agent claude" }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = errore: { "--agent" } { $agent } non è supportato con { "--project" }; usa { "--agent all" }, { "--agent claude" } o { "--agent agents" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = atteso uno skill di progetto in { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = attesa una skill di progetto in { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7075626c6973682e726f6c6c6261636b = pubblicazione dello skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7075626c6973682e726f6c6c6261636b = pubblicazione della skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656769737472792e756e6b6e6f776e = il registry di installazione è sconosciuto
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e6469726563746f7279 = rifiuto di rimuovere ciò che non è una directory
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e646f6e65 = rimosso { $agent } { $skill } -> { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e646f6e65 = rimossa { $agent } { $skill } -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e72657469726564 = rimosso { $agent } { $skill } (skill di prodotto ritirato) -> { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e72657469726564 = rimossa { $agent } { $skill } (skill di prodotto ritirata) -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e7374616c65 = rimosso { $agent } { $skill } (non aggiornato) -> { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e7374616c65 = rimossa { $agent } { $skill } (non aggiornata) -> { $path }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = rifiuto di rimuovere ciò che non è un symlink
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = sostituito { $agent } { $skill } -> { $path }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = sostituita { $agent } { $skill } -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = saltato { $agent } { $skill } (niente da rimuovere)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = saltata { $agent } { $skill } (niente da rimuovere)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616c6c = nessuna directory di config di agenti di programmazione IA trovata — registrazione degli skill saltata
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616c6c = nessuna directory di config di agenti di programmazione IA trovata — registrazione delle skill saltata
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = saltato { $agent } (directory di config assente in { $path })
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } non installato
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } non installata
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = agente      skill                stato
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } installato
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } installata
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: errore: sottocomando sconosciuto { $command_name }
 
@@ -11904,19 +11904,19 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7461726765742e706172656e74 = la d
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7461726765742e707265736572766564 = il percorso di destinazione si sovrappone al diario protetto o viene conservato
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e6469726563746f7279 = l'albero degli skill richiede una directory ordinaria
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e6469726563746f7279 = l'albero delle skill richiede una directory ordinaria
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e6c696e6b6564 = gli elementi collegati non sono consentiti negli alberi degli skill dell'utente
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e6c696e6b6564 = gli elementi collegati non sono consentiti negli alberi delle tue skill
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7265666572656e6365 = il riferimento allo skill in bundle richiede una directory con un { "SKILL.md" } regolare
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7265666572656e6365 = il riferimento alla skill in bundle richiede una directory con un { "SKILL.md" } regolare
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = gli elementi speciali non sono consentiti negli alberi degli skill dell'utente
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = gli elementi speciali non sono consentiti negli alberi delle tue skill
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = Uso: { "solstone skills <install|uninstall|list> [args...]" }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = avviso { $agent } { $skill } -> { $path } (contenuto esistente alla destinazione preservato)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = avviso { $agent } { $skill } -> { $path } (non corrisponde allo skill { "sol" } ritirato; contenuto esistente in { $path } preservato)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = avviso { $agent } { $skill } -> { $path } (non corrisponde alla skill { "sol" } ritirata; contenuto esistente in { $path } preservato)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = avviso { $agent } { $skill } -> { $path } (contenuto esistente preservato alla destinazione non aggiornata)
 
@@ -12093,53 +12093,53 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e63616e64696
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e636c75737465722e73746174656d656e74732e7365676d656e74732e636f6e766572736174696f6e73 = { $i18nCategory ->
     [one] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazione, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frase, { $segments } segmenti, { $conversations } conversazioni
         }
     }
     [many] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } di affermazioni, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } di frasi, { $segments } segmenti, { $conversations } conversazioni
         }
     }
    *[other] { $i18nCategory-segments_quantity ->
         [one] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmento, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } segmento, { $conversations } conversazioni
         }
         [many] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } di segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } di segmenti, { $conversations } conversazioni
         }
        *[other] { $i18nCategory-conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } conversazione
-            [many] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } di conversazioni
-           *[other] Cluster { $cluster }: { $statements } affermazioni, { $segments } segmenti, { $conversations } conversazioni
+            [one] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } conversazione
+            [many] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } di conversazioni
+           *[other] Cluster { $cluster }: { $statements } frasi, { $segments } segmenti, { $conversations } conversazioni
         }
     }
 }
@@ -12162,19 +12162,19 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726573656e63652e6e6f2e63616
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e6170706c6965642e6170706c6965642e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
     [one] { $i18nCategory-segment_count_quantity ->
-        [one] Applicata: { $statement_count } affermazione in { $segment_count } segmento
-        [many] Applicata: { $statement_count } affermazione in { $segment_count } di segmenti
-       *[other] Applicata: { $statement_count } affermazione in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } frase in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } frase in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } frase in { $segment_count } segmenti
     }
     [many] { $i18nCategory-segment_count_quantity ->
-        [one] Applicate: { $statement_count } di affermazioni in { $segment_count } segmento
-        [many] Applicate: { $statement_count } di affermazioni in { $segment_count } di segmenti
-       *[other] Applicate: { $statement_count } di affermazioni in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } di frasi in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } di frasi in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } di frasi in { $segment_count } segmenti
     }
    *[other] { $i18nCategory-segment_count_quantity ->
-        [one] Applicate: { $statement_count } affermazioni in { $segment_count } segmento
-        [many] Applicate: { $statement_count } affermazioni in { $segment_count } di segmenti
-       *[other] Applicate: { $statement_count } affermazioni in { $segment_count } segmenti
+        [one] Modifiche applicate a { $statement_count } frasi in { $segment_count } segmento
+        [many] Modifiche applicate a { $statement_count } frasi in { $segment_count } di segmenti
+       *[other] Modifiche applicate a { $statement_count } frasi in { $segment_count } segmenti
     }
 }
 
@@ -12186,19 +12186,19 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e726576657
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70726f7061676174652e776f756c642e6368616e67652e776f756c642e6368616e67652e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
     [one] { $i18nCategory-segment_count_quantity ->
-        [one] Cambierebbe: { $statement_count } affermazione in { $segment_count } segmento
-        [many] Cambierebbe: { $statement_count } affermazione in { $segment_count } di segmenti
-       *[other] Cambierebbe: { $statement_count } affermazione in { $segment_count } segmenti
+        [one] Cambierebbe: { $statement_count } frase in { $segment_count } segmento
+        [many] Cambierebbe: { $statement_count } frase in { $segment_count } di segmenti
+       *[other] Cambierebbe: { $statement_count } frase in { $segment_count } segmenti
     }
     [many] { $i18nCategory-segment_count_quantity ->
-        [one] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } segmento
-        [many] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } di segmenti
-       *[other] Cambierebbero: { $statement_count } di affermazioni in { $segment_count } segmenti
+        [one] Cambierebbero: { $statement_count } di frasi in { $segment_count } segmento
+        [many] Cambierebbero: { $statement_count } di frasi in { $segment_count } di segmenti
+       *[other] Cambierebbero: { $statement_count } di frasi in { $segment_count } segmenti
     }
    *[other] { $i18nCategory-segment_count_quantity ->
-        [one] Cambierebbero: { $statement_count } affermazioni in { $segment_count } segmento
-        [many] Cambierebbero: { $statement_count } affermazioni in { $segment_count } di segmenti
-       *[other] Cambierebbero: { $statement_count } affermazioni in { $segment_count } segmenti
+        [one] Cambierebbero: { $statement_count } frasi in { $segment_count } segmento
+        [many] Cambierebbero: { $statement_count } frasi in { $segment_count } di segmenti
+       *[other] Cambierebbero: { $statement_count } frasi in { $segment_count } segmenti
     }
 }
 
@@ -12374,7 +12374,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c69676
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } funziona su linux.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = gli aggiornamenti automatici sono disattivi. per aggiornare, esegui { "solstone update" }.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = gli aggiornamenti automatici sono disattivati. per aggiornare, esegui { "solstone update" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.
 
@@ -12386,7 +12386,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e72756e_v75702
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e72756e_v696e7374616c6c6564 = aggiornamento automatico: installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e72756e_v6f6666 = aggiornamento automatico: gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e72756e_v6f6666 = aggiornamento automatico: gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e72756e_v706175736564 = aggiornamento automatico: fermato dopo due tentativi che non hanno funzionato
 
@@ -12410,7 +12410,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e73657373696f6
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v6f6e = aggiornamenti automatici: attivi
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v6f6666 = aggiornamenti automatici: disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v6f6666 = aggiornamenti automatici: disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v756e61736b6564 = aggiornamenti automatici: non attivati
 
@@ -12418,65 +12418,65 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6e = aggiornamenti automatici: attivi · ultimo controllo { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6666 = aggiornamenti automatici: disattivi · ultimo controllo { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6666 = aggiornamenti automatici: disattivati · ultimo controllo { $date }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v756e61736b6564 = aggiornamenti automatici: non attivati · ultimo controllo { $date }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v706175736564 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v75702d746f2d64617465 = aggiornamenti automatici: disattivi · aggiornato
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v75702d746f2d64617465 = aggiornamenti automatici: disattivati · aggiornato
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v696e7374616c6c6564 = aggiornamenti automatici: disattivi · installata una nuova versione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v696e7374616c6c6564 = aggiornamenti automatici: disattivati · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6f6666 = aggiornamenti automatici: disattivi · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6f6666 = aggiornamenti automatici: disattivati · gli aggiornamenti automatici sono disattivati
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v706175736564 = aggiornamenti automatici: disattivi · fermati dopo due tentativi che non hanno funzionato
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v706175736564 = aggiornamenti automatici: disattivati · fermati dopo due tentativi che non hanno funzionato
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v68656c64 = aggiornamenti automatici: disattivi · gli aggiornamenti sono trattenuti
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v68656c64 = aggiornamenti automatici: disattivati · gli aggiornamenti sono trattenuti
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v686f6c642d756e6b6e6f776e = aggiornamenti automatici: disattivi · il blocco dell'aggiornamento non si può leggere
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v686f6c642d756e6b6e6f776e = aggiornamenti automatici: disattivati · il blocco dell'aggiornamento non si può leggere
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6f66666c696e65 = aggiornamenti automatici: disattivi · non è stato possibile connettersi al servizio di aggiornamento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6f66666c696e65 = aggiornamenti automatici: disattivati · non è stato possibile connettersi al servizio di aggiornamento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6d657465726564 = aggiornamenti automatici: disattivi · in attesa di una connessione non a consumo
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6d657465726564 = aggiornamenti automatici: disattivati · in attesa di una connessione non a consumo
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = aggiornamenti automatici: disattivi · in attesa della prossima versione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = aggiornamenti automatici: disattivati · in attesa della prossima versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v62757379 = aggiornamenti automatici: disattivi · un altro aggiornamento era in esecuzione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v62757379 = aggiornamenti automatici: disattivati · un altro aggiornamento era in esecuzione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6e6f742d656c696769626c65 = aggiornamenti automatici: disattivi · questa installazione non può aggiornarsi da sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6e6f742d656c696769626c65 = aggiornamenti automatici: disattivati · questa installazione non può aggiornarsi da sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6661696c6564 = aggiornamenti automatici: disattivi · l'aggiornamento non ha funzionato ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6661696c6564 = aggiornamenti automatici: disattivati · l'aggiornamento non ha funzionato ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v75702d746f2d64617465 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · aggiornato
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v75702d746f2d64617465 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · aggiornato
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v696e7374616c6c6564 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · installata una nuova versione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v696e7374616c6c6564 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v68656c64 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v68656c64 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = aggiornamenti automatici: disattivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = aggiornamenti automatici: disattivati · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f66666c696e65 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f66666c696e65 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6d657465726564 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6d657465726564 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · in attesa di una connessione non a consumo
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa della prossima versione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · in attesa della prossima versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v62757379 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v62757379 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6661696c6564 = aggiornamenti automatici: disattivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6661696c6564 = aggiornamenti automatici: disattivati · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v75702d746f2d64617465 = aggiornamenti automatici: attivi · aggiornato
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v696e7374616c6c6564 = aggiornamenti automatici: attivi · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v6f6666 = aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v6f6666 = aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v706175736564 = aggiornamenti automatici: attivi · fermati dopo due tentativi che non hanno funzionato
 
@@ -12500,7 +12500,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v696e7374616c6c6564 = aggiornamenti automatici: attivi · ultimo controllo { $date } · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v706175736564 = aggiornamenti automatici: attivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
 
@@ -12524,7 +12524,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v696e7374616c6c6564 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f6666 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f6666 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v706175736564 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · fermati dopo due tentativi che non hanno funzionato
 
@@ -12548,7 +12548,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v696e7374616c6c6564 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v706175736564 = aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
 
@@ -12572,7 +12572,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v696e7374616c6c6564 = aggiornamenti automatici: non attivati · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v6f6666 = aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v6f6666 = aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v706175736564 = aggiornamenti automatici: non attivati · fermati dopo due tentativi che non hanno funzionato
 
@@ -12596,7 +12596,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v696e7374616c6c6564 = aggiornamenti automatici: non attivati · ultimo controllo { $date } · installata una nuova versione
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f6666 = aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivati
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v706175736564 = aggiornamenti automatici: non attivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
 
@@ -14684,7 +14684,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7061796c6f61642e70617
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e70726f636573732e61646d697373696f6e = avvio del processo ospitato non autorizzato: { $reason }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e70726f636573732e6361706162696c697479 = la capacità dell'host non è disponibile: { $needed }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e70726f636573732e6361706162696c697479 = la funzionalità dell'host non è disponibile: { $needed }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e70726f636573732e636f6d6d616e64 = non è possibile avviare un comando vuoto
 

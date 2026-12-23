@@ -2454,7 +2454,7 @@ m6a6f75726e616c2e636c692e646f63746f722e66616365742e756e726f75746564 = { $i18nCat
 
 m6a6f75726e616c2e636c692e646f63746f722e68656c70 = usage: { "solstone journal doctor [-h] [--verbose] [--json] [--jsonl] [--port PORT]\u000a                      [--readiness]" }{ "\u000a" }{ "\u000a" }Exécute les diagnostics { "solstone" }.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }afficher l’aide et quitter{ "\u000a" }{ "  " }{ "--verbose" }{ "          " }afficher chaque résultat{ "\u000a" }{ "  " }{ "--json" }{ "             " }émettre du JSON, pas du texte{ "\u000a" }{ "  " }{ "--jsonl" }{ "            " }un évènement JSON par ligne, pas du texte{ "\u000a" }{ "  " }{ "--port PORT" }{ "        " }port à sonder (défaut : { "5015" }){ "\u000a" }{ "  " }{ "--readiness" }{ "        " }batterie de préparation de la configuration{ "\u000a" }{ "\u000a" }Si "{ "solstone journal doctor" }" est indisponible, compile le doctor natif depuis cette copie de travail :{ "\u000a" }{ "cargo run --manifest-path core/Cargo.toml -p solstone-core-doctor --bin solstone-core-doctor" }
 
-m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e = partition { $partition } retenue
+m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e = partition { $partition } suspendue
 
 m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e2e73746f70706564 = la partition { $partition } s’exécutait à l’arrêt du journal ; au prochain démarrage, le journal la retient jusqu’à la fin de ses processus
 
@@ -2994,7 +2994,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65 = état du superviseur indisponible
 
-m6a6f75726e616c2e636c692e646f63746f722e7461736b2e71756575652e686f6c64732e616273656e74 = aucun enregistrement de partition pour des tâches en cours ou retenues
+m6a6f75726e616c2e636c692e646f63746f722e7461736b2e71756575652e686f6c64732e616273656e74 = aucun enregistrement de partition pour des tâches en cours ou suspendues
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e71756575652e686f6c64732e636c656172 = tous les enregistrements de partition des tâches sont en ordre
 
@@ -3608,7 +3608,7 @@ m6a6f75726e616c2e636c692e686f73742e6865616c74682e6865617274626561742e6f6b = Sign
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e6865617274626561742e7374616c65 = { "\u000a" }Signal de présence : PÉRIMÉ ({ $stale })
 
-m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c64 = { "  " }retenu { $partition } { $reason }
+m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c64 = { "  " }suspendu { $partition } { $reason }
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c70 = usage: { "solstone journal health [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Afficher l’état des services gérés par le superviseur.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }activer la sortie détaillée{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }activer la sortie de débogage{ "\u000a" }
 
@@ -3630,7 +3630,7 @@ m6a6f75726e616c2e636c692e686f73742e6865616c74682e6e6f742e72756e6e696e67 = Connex
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e7175657565 = { "  " }en file d’attente { $name } { $count }
 
-m6a6f75726e616c2e636c692e686f73742e6865616c74682e71756575652e686f6c64 = { "  " }retenue de la file d’attente { $reason } { $details }
+m6a6f75726e616c2e636c692e686f73742e6865616c74682e71756575652e686f6c64 = { "  " }suspension de la file d’attente { $reason } { $details }
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e7266646574722e617373657473 = La détection d’objets fonctionne en mode dégradé, car les ressources RF-DETR sont indisponibles. Les descriptions de l’écran continuent. Utilise "{ "solstone journal install-models" }" pour vérifier ou réparer les ressources RF-DETR.
 
@@ -9088,7 +9088,7 @@ m6a6f75726e616c2e636c692e726570726f636573732e72657472792e6d697373696e67 = unité
 
 m6a6f75726e616c2e636c692e726570726f636573732e72657472792e6d697373696e672e65766964656e6365 = éléments de preuve retenus manquants
 
-m6a6f75726e616c2e636c692e726570726f636573732e72657472792e6e6f2e6c6f6e6765722e68656c64 = l’unité n’est plus retenue
+m6a6f75726e616c2e636c692e726570726f636573732e72657472792e6e6f2e6c6f6e6765722e68656c64 = l’unité n’est plus suspendue
 
 m6a6f75726e616c2e636c692e726570726f636573732e72657472792e6e6f742e6461696c79 = ce traitement n’est pas quotidien
 

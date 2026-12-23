@@ -412,11 +412,11 @@ journal.cli.doctor.backup.status.invalid.pause = stato del backup non disponibil
 
 journal.cli.doctor.backup.status.invalid.settings = stato del backup non disponibile: impostazioni di backup non valide
 
-journal.cli.doctor.backup.status.invalid.switch = stato del backup non disponibile: impostazione di attivo/disattivo non valida
+journal.cli.doctor.backup.status.invalid.switch = stato del backup non disponibile: impostazione attivo/disattivato non valida
 
 journal.cli.doctor.backup.status.no.attempt = backup attivo; nessun tentativo registrato
 
-journal.cli.doctor.backup.status.off = backup disattivo
+journal.cli.doctor.backup.status.off = backup disattivato
 
 journal.cli.doctor.backup.status.unavailable.journal = stato del backup non disponibile: diario illeggibile
 
@@ -1022,9 +1022,9 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
    *[transport] non è stato possibile ottenere uno stato — la connessione si è interrotta
 }
 
-journal.cli.doctor.skill.state.checkout.required = lo stato dello skill del router è disponibile solo da un checkout dei sorgenti
+journal.cli.doctor.skill.state.checkout.required = lo stato della skill del router è disponibile solo da un checkout dei sorgenti
 
-journal.cli.doctor.skill.state.directories.missing = le directory degli skill del router non sono disponibili
+journal.cli.doctor.skill.state.directories.missing = le directory delle skill del router non sono disponibili
 
 journal.cli.doctor.skill.state.install = esegui { $skills_command }
 
@@ -1032,9 +1032,9 @@ journal.cli.doctor.skill.state.link.foreign = { $skill } punta altrove in { $pat
 
 journal.cli.doctor.skill.state.link.missing = { $skill } assente in { $path }
 
-journal.cli.doctor.skill.state.link.stale = link dello skill del router non aggiornato in { $path }
+journal.cli.doctor.skill.state.link.stale = link della skill del router non aggiornato in { $path }
 
-journal.cli.doctor.skill.state.links.ready = gli skill del router { $brand }, journal sono installati e correnti
+journal.cli.doctor.skill.state.links.ready = le skill del router { $brand }, journal sono installate e aggiornate
 
 journal.cli.doctor.source.default = predefinita
 
@@ -2158,13 +2158,13 @@ journal.cli.host.mcp.service.mcp.service.failed = servizio mcp non riuscito: { $
 
 journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } non è compilato in questo build
 
-journal.cli.host.mcp.status.capability.compiled.in.true = capacità inclusa nella compilazione: true
+journal.cli.host.mcp.status.capability.compiled.in.true = funzionalità inclusa nella compilazione: true
 
-journal.cli.host.mcp.status.capability.disabled = capacità: disattivata
+journal.cli.host.mcp.status.capability.disabled = funzionalità: disattivata
 
-journal.cli.host.mcp.status.capability.enabled = capacità: attivata
+journal.cli.host.mcp.status.capability.enabled = funzionalità: attivata
 
-journal.cli.host.mcp.status.capability.error = capacità: errore
+journal.cli.host.mcp.status.capability.error = funzionalità: errore
 
 journal.cli.host.mcp.status.help = uso: { $syntax }{ $line_break }{ $line_break }Mostra lo stato dell'endpoint { $term }.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
@@ -2180,11 +2180,11 @@ journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.repo
 
 journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: non è stato possibile leggere il registro dei token bearer: { $error }
 
-journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: non è stato possibile leggere la configurazione di capacità { $literal_mcp }: { $error }
+journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: non è stato possibile leggere la configurazione della funzionalità { $literal_mcp }: { $error }
 
 journal.cli.host.mcp.status.status.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_status } non è compilato in questo build
 
-journal.cli.host.mcp.status.status.mcp.capability.configuration.is.invalid = { $command_solstone_journal_mcp_status }: la configurazione di capacità { $literal_mcp } non è valida: { $error }
+journal.cli.host.mcp.status.status.mcp.capability.configuration.is.invalid = { $command_solstone_journal_mcp_status }: la configurazione della funzionalità { $literal_mcp } non è valida: { $error }
 
 journal.cli.host.mcp.status.token.count = conteggio dei token: { $count }
 
@@ -3597,13 +3597,13 @@ journal.cli.host.mcp.permission.set.tiles.only = permesso riquadri { $literal_mc
 
 journal.cli.host.mcp.permission.tiles.on = Riquadri: attivi (leggere e suggerire)
 
-journal.cli.host.mcp.permission.tiles.off = Riquadri: disattivi
+journal.cli.host.mcp.permission.tiles.off = Riquadri: disattivati
 
 journal.cli.host.mcp.permission.tiles.unreadable = Riquadri: illeggibili (trattati come disattivati)
 
 journal.cli.host.mcp.permission.list.tiles.on = riquadri: attivi
 
-journal.cli.host.mcp.permission.list.tiles.off = riquadri: disattivi
+journal.cli.host.mcp.permission.list.tiles.off = riquadri: disattivati
 
 journal.cli.host.mcp.permission.list.tiles.unreadable = riquadri: illeggibili
 

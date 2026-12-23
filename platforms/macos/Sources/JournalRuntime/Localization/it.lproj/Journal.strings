@@ -266,7 +266,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564</key>
 	<string>non è stato possibile rimuovere il PIN del pannello. riprova.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6f6666</key>
-	<string>il PIN del pannello è disattivo.</string>
+	<string>il PIN del pannello è disattivato.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65</key>
 	<string>rimuovere il PIN del pannello?</string>
 	<key>m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65</key>
@@ -458,7 +458,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468652e736f6c73746f6e652e617070</key>
 	<string>l'app di solstone</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468652e736f6c73746f6e652e6170702e6465736372697074696f6e</key>
-	<string>funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivi finché non li attivi.</string>
+	<string>funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivati finché non li attivi.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e67</key>
 	<string>ragionamento</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e672e6465736372697074696f6e</key>

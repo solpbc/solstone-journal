@@ -258,7 +258,7 @@ m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172 = rimuovi PIN
 
 m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564 = non è stato possibile rimuovere il PIN del pannello. riprova.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666 = il PIN del pannello è disattivo.
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666 = il PIN del pannello è disattivato.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65 = rimuovere il PIN del pannello?
 
@@ -394,7 +394,7 @@ m6a6f75726e616c2e77696e646f77732e72756e2e73746174652e6c696e6b = stato di esecuzi
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6170702e7465726d = l'app di solstone
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874 = è in esecuzione su questo PC. il tuo microfono, il tuo schermo e l'audio del tuo computer restano disattivi finché non li attivi.
+m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874 = è in esecuzione su questo PC. il tuo microfono, il tuo schermo e l'audio del tuo computer restano disattivati finché non li attivi.
 
 m6a6f75726e616c2e77696e646f77732e73657475702e62616e64 = il tuo diario
 

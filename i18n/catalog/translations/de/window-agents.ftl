@@ -705,11 +705,11 @@ journal.window.agents.pair.gemini.cli.configure = führ { $command } { $copy_but
 journal.window.agents.pair.grok.build.configure = führ { $command } { $copy_button } aus, tippe dann in Grok Build { $menu_command }, wähl { $server } und drück { $login_key } zum Authentifizieren.
 
 journal.window.agents.pair.open.code.for.route = { $route ->
-        [local] der offene Code ist für das Gerät, auf dem dein Journal läuft. erstelle einen neuen für diesen Agenten. er ersetzt den offenen.
-        [relay] der offene Code ist für solstone.me. erstelle einen neuen für diesen Agenten. er ersetzt den offenen.
-        [lan] der offene Code ist für dein Netzwerk. erstelle einen neuen für diesen Agenten. er ersetzt den offenen.
-        [byo] der offene Code ist für deine Domain. erstelle einen neuen für diesen Agenten. er ersetzt den offenen.
-       *[other] der offene Code ist für eine andere Adresse. erstelle einen neuen für diesen Agenten. er ersetzt den offenen.
+        [local] der aktive Code ist für das Gerät, auf dem dein Journal läuft. erstelle einen neuen für diesen Agenten. er ersetzt den aktiven.
+        [relay] der aktive Code ist für solstone.me. erstelle einen neuen für diesen Agenten. er ersetzt den aktiven.
+        [lan] der aktive Code ist für dein Netzwerk. erstelle einen neuen für diesen Agenten. er ersetzt den aktiven.
+        [byo] der aktive Code ist für deine Domain. erstelle einen neuen für diesen Agenten. er ersetzt den aktiven.
+       *[other] der aktive Code ist für eine andere Adresse. erstelle einen neuen für diesen Agenten. er ersetzt den aktiven.
     }
 
 journal.window.agents.pair.tiles.authenticate = mit installiertem solstone-Plugin hat Tiles die Adresse schon. tippe im Tiles-Chat { $command } { $copy_button }
@@ -1031,7 +1031,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = Zus
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = Zusammenfassungen, die anderswo in deinem Journal daraus erstellt wurden, bleiben, wo sie sind, und können die Erinnerung noch erwähnen.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = ein Code ist schon offen, aber Codes werden einmal gezeigt. erstelle einen neuen, dann starte die Verbindung erneut von deinem Agenten aus.
+journal.window.agents.visible.text.a.code.is.already.open.but = ein Code ist schon aktiv, aber Codes werden nur einmal angezeigt. erstelle einen neuen, dann starte die Verbindung erneut von deinem Agenten aus.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = eine Domain oder Subdomain, für die du im DNS einen A- und einen CAA-Eintrag hinzufügen kannst
 
@@ -1133,7 +1133,7 @@ journal.window.agents.visible.text.local.address = lokale Adresse
 
 journal.window.agents.visible.text.local.socket = lokaler Socket
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = erstelle zuerst einen Kopplungscode. ein Agent kann die Verbindung zu deinem Journal nur starten, solange ein Code offen ist.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = erstelle zuerst einen Kopplungscode. ein Agent kann die Verbindung zu deinem Journal nur starten, solange ein Code aktiv ist.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = keiner der Wege, auf denen ein Agent dein Journal erreichen kann, ist gerade bereit.
 
@@ -1175,7 +1175,7 @@ journal.window.agents.visible.text.the.last.code.was.entered.wrong = der letzte 
 
 journal.window.agents.visible.text.the.ones.you.connected.are.kept = die Agenten, die du verbunden hast, und was jeder sehen darf, bleiben für das Wiedereinschalten erhalten. ihre Aktivität bleibt in deinem Journal.
 
-journal.window.agents.visible.text.the.open.code.no.longer.works = der offene Code gilt nicht mehr. erstelle einen neuen für diesen Agenten.
+journal.window.agents.visible.text.the.open.code.no.longer.works = der bisherige Code gilt nicht mehr. erstelle einen neuen für diesen Agenten.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = der Teil deines Journals, der Anfragen von Agenten bearbeitet, läuft nicht. deshalb sind diese Adressen geschlossen.
 
@@ -1189,7 +1189,7 @@ journal.window.agents.visible.text.these.addresses.can.change.when.this = diese 
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = diese Adresse bleibt dauerhaft in öffentlichen Zertifikatsprotokollen.
 
-journal.window.agents.visible.text.this.code.is.no.longer.open = dieser Code ist nicht mehr offen. wenn du ihn eingegeben hast, schließ den Vorgang auf der Seite deines Journals in deinem Browser ab.
+journal.window.agents.visible.text.this.code.is.no.longer.open = dieser Code ist nicht mehr aktiv. wenn du ihn eingegeben hast, schließ den Vorgang auf der Seite deines Journals in deinem Browser ab.
 
 journal.window.agents.visible.text.this.device.has.no.local.network = dieses Gerät hat gerade keine lokale Netzwerk- oder VPN-Adresse, die dein Journal nutzen kann. dein Journal nutzt nur lokale Netzwerk- und VPN-Adressen, keine öffentlichen und kein Kabel direkt zwischen zwei Geräten. es öffnet seine Adressen von selbst, sobald dieses Gerät einem nutzbaren Netzwerk beitritt.
 
@@ -1499,7 +1499,7 @@ journal.window.oauth.cancel.reconnect = hast du es dir anders überlegt? schlie�
 
 journal.window.oauth.closed.heading = erstelle zuerst einen Kopplungscode.
 
-journal.window.oauth.closed.instructions = dein Journal lässt einen Agenten nur verbinden, solange ein einmaliger Kopplungscode offen ist.
+journal.window.oauth.closed.instructions = ein Agent kann sich nur mit deinem Journal verbinden, solange ein einmaliger Kopplungscode aktiv ist.
 
 journal.window.oauth.code.explanation = an deinem Journal zu sein, um den Code zu lesen, beweist, dass du es bist. kein Passwort, keine Anmeldung.
 
@@ -1529,7 +1529,7 @@ journal.window.oauth.error.form.size = die Autorisierungsanfrage überschreitet 
 
 journal.window.oauth.error.locked = es wurden zu viele falsche Codes eingegeben. erstelle in der Ansicht Agenten einen neuen Code, dann verbinde dich erneut von deinem Agenten aus.
 
-journal.window.oauth.error.no.code = es gibt keinen offenen Kopplungscode. erstelle in der Ansicht Agenten einen, dann verbinde dich erneut von deinem Agenten aus.
+journal.window.oauth.error.no.code = es gibt keinen aktiven Kopplungscode. erstelle in der Ansicht Agenten einen, dann verbinde dich erneut von deinem Agenten aus.
 
 journal.window.oauth.error.start = die Autorisierungsanfrage konnte nicht gestartet werden
 

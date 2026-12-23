@@ -130,7 +130,7 @@ journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = la
 
 journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = la source ne peut toujours pas être lue comme un média utilisable. remplace-la avant de réessayer
 
-journal.window.health.action.this.work.is.still.held.after.checking.its.source = cette tâche reste retenue après vérification de sa source
+journal.window.health.action.this.work.is.still.held.after.checking.its.source = cette tâche reste suspendue après vérification de sa source
 
 journal.window.health.action.unknown.reprocess.flavor = Type de retraitement inconnu
 
@@ -5245,9 +5245,9 @@ journal.window.transcripts.speech.retarget.source.label = source audio
 
 journal.window.transcripts.speech.retarget.language.label = langue de cet enregistrement
 
-journal.window.transcripts.speech.retarget.scope = modifie uniquement cet enregistrement. la langue par défaut de ton journal reste { $default_language }.
+journal.window.transcripts.speech.retarget.scope = cela modifie uniquement cet enregistrement. la langue par défaut de ton journal reste { $default_language }.
 
-journal.window.transcripts.speech.retarget.scope.generic = modifie uniquement cet enregistrement. la langue par défaut de ton journal ne change pas.
+journal.window.transcripts.speech.retarget.scope.generic = cela modifie uniquement cet enregistrement. la langue par défaut de ton journal ne change pas.
 
 journal.window.transcripts.speech.retarget.lane.local = la transcription audio est réglée sur l’ordinateur de ton journal. l’audio d’origine est disponible.
 

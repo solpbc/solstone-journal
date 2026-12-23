@@ -519,16 +519,16 @@ journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] no se pudo confirmar el estado del despacho de Sense: ningún proceso está escuchando
-    [unknown] no se pudo confirmar el estado del despacho de Sense: no se sabe si hay algún proceso escuchando
+    [absent] no se pudo confirmar el estado del despacho de Sense: ningún proceso está aceptando conexiones
+    [unknown] no se pudo confirmar el estado del despacho de Sense: no se sabe si hay algún proceso aceptando conexiones
     [runtime] no se pudo confirmar el estado del despacho de Sense: no respondió nada
     [timeout] no se pudo confirmar el estado del despacho de Sense: tardó demasiado en responder
    *[transport] no se pudo confirmar el estado del despacho de Sense: se cortó la conexión
 }
 
 journal.cli.doctor.service.running.unreachable = { $cause ->
-    [absent] no se pudo obtener un estado — no hay nada escuchando
-    [unknown] no se pudo obtener un estado — no se puede saber si hay algo escuchando
+    [absent] no se pudo obtener un estado — ningún proceso está aceptando conexiones
+    [unknown] no se pudo obtener un estado — no se puede saber si hay algún proceso aceptando conexiones
     [runtime] no se pudo obtener un estado — no respondió nada
     [timeout] no se pudo obtener un estado — tardó demasiado en responder
    *[transport] no se pudo obtener un estado — se cortó la conexión
@@ -2289,13 +2289,13 @@ journal.cli.host.mcp.status.capability.error = capacidad: error
 
 journal.cli.host.mcp.status.help = uso: { $syntax }{ $line_break }{ $line_break }Muestra el estado del endpoint de { $term }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
-journal.cli.host.mcp.status.lan.disabled = puerta lan: desactivada en el puerto { $port }
+journal.cli.host.mcp.status.lan.disabled = acceso por LAN: desactivado en el puerto { $port }
 
-journal.cli.host.mcp.status.lan.enabled = puerta lan: activada en el puerto { $port }
+journal.cli.host.mcp.status.lan.enabled = acceso por LAN: activado en el puerto { $port }
 
-journal.cli.host.mcp.status.local.disabled = puerta local: no activada en { $resource }
+journal.cli.host.mcp.status.local.disabled = acceso local: no activado en { $resource }
 
-journal.cli.host.mcp.status.local.enabled = puerta local: activada en { $resource }
+journal.cli.host.mcp.status.local.enabled = acceso local: activado en { $resource }
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo estado de capacidad y configuración de { $literal_mcp }; esto no informa si el servicio está en ejecución.
 
@@ -2425,7 +2425,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: error: los siguientes argumentos son obligatorios: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: error: puerta desconocida, elige una de { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: error: acceso desconocido, elige una de estas opciones: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: error: comando permission de { $term } no válido: { $value }
 
