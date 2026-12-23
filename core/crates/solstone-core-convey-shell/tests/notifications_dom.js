@@ -20,6 +20,7 @@ const staticDir = path.join(conveyDir, 'assets', 'static');
 const noticesJsPath = path.join(conveyDir, 'assets', 'notifications', 'notifications.js');
 const noticeContextPath = path.join(staticDir, 'notice_context.js');
 const statusPanePath = path.join(staticDir, 'status_pane.js');
+const writesJsPath = path.join(staticDir, 'writes.js');
 const weekJsPath = path.resolve(conveyDir, '../solstone-core-home-web/assets/week.js');
 
 const ID1 = '11111111111111111111111111111111';
@@ -126,8 +127,17 @@ function mountNotifications(opts = {}) {
   env.document.body.appendChild(root);
   if (opts.coveredAttr) env.document.documentElement.setAttribute('data-dashboard-covered', '1');
   env.runFile(noticeContextPath);
-  if (opts.loadWeek) env.runFile(weekJsPath);
   const ctx = makeCtx(env.window, { fetch: fetchImpl, appEvents, history: opts.history, storage: opts.storage });
+  if (opts.loadWeek) {
+    // What the week's own changes use of the shell.
+    env.window.solContinuity = { resting: () => false, onReturn: () => () => {} };
+    env.window.SolStore = { createAbort: () => new AbortController() };
+    Object.assign(appEvents, { linkLost: () => false, onLink: () => () => {} });
+    env.runFile(writesJsPath);
+    env.runFile(weekJsPath);
+    ctx.read = ctx.write = (url, init) => fetchImpl(url, init).then((answer) => answer.json());
+    Object.assign(ctx, { view: 'notifications', onReturn() {}, setTimeout: () => 0, clearTimeout() {} });
+  }
   let registered = null;
   env.window.SolViews = { register(_name, def) { registered = def; } };
   env.runFile(noticesJsPath);
@@ -688,7 +698,7 @@ async function main() {
 
     // Leave-out with special-char data-memory-key escapes selector safely AND preserves h2.week-title!
     env.root.querySelector('[data-action="leave-out"]').click();
-    await flush();
+    for (let i = 0; i < 5; i += 1) await flush();
     assert.strictEqual(env.root.querySelectorAll('h1').length, 1, 'h2.week-title preserved after leave-out re-render');
     assert.strictEqual(env.root.querySelector('.week-title').tagName, 'H2');
     assert.ok(env.root.querySelector('[data-action="undo"]'), 'escaped selector re-rendered undo button');
