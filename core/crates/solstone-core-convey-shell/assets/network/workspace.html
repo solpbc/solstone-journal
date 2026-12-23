@@ -1191,6 +1191,11 @@ solstone-linux setup &lt; pairing-link.txt
     let pairedAlertsFetched = false;
     let pairedAlertsInFlight = false;
     const forgetRefusedCids = new Set();
+    // Reads made once for the page that had no answer, made again with the status.
+    const unanswered = new Set();
+    // A removal that is out, or that ended with something to say, by device: a
+    // redraw or a move to another device keeps it with its own.
+    const removals = new Map();
     const statusText = document.getElementById('link-status-text');
     const statusDot = document.getElementById('link-status-dot');
     const statusSkeleton = document.getElementById('link-status-skeleton');
@@ -1382,6 +1387,7 @@ solstone-linux setup &lt; pairing-link.txt
         data = await ctx.read('/app/network/api/identity');
       } catch (err) {
         window.logError?.(err, { context: 'link: identity load failed' });
+        if (window.readOutcome(err) === 'transient') unanswered.add(loadIdentity);
         applyIdentityToAll('unavailable');
         if (idDisclosure) idDisclosure.hidden = true;
         section.hidden = false;
@@ -1610,15 +1616,11 @@ solstone-linux setup &lt; pairing-link.txt
       homeCandidatePending = address;
       setHomeCandidateRadiosBusy(true);
       try {
-        const refreshed = await submitHostAddress(address);
-        if (!refreshed) {
-          showHomeCandidateWriteError(homeCandidatesPicker?.dataset.refreshFail || '');
-          restoreHomeCandidatesFromStatus();
-        }
-      } catch (err) {
-        showHomeCandidateWriteError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
-        restoreHomeCandidatesFromStatus();
-        window.logError?.(err, { context: 'link: home candidate select failed' });
+        const { state, refreshed } = await submitHostAddress(address);
+        if (state === 'dropped') return;
+        if (state === 'saved' && !refreshed) showHomeCandidateWriteError(homeCandidatesPicker?.dataset.refreshFail || '');
+        if (state !== 'saved' && hostAddressOverride) hostAddressOverride.open = true;
+        if (state !== 'saved' || !refreshed) restoreHomeCandidatesFromStatus();
       } finally {
         homeCandidatePending = null;
         setHomeCandidateRadiosBusy(false);
@@ -1857,16 +1859,43 @@ solstone-linux setup &lt; pairing-link.txt
       renderHomeCandidates(data || {});
     }
 
+    // An address whose save couldn't be confirmed, until a status shows it.
+    let homeAddressDoubt = null;
+
+    // Saves the home address and draws what became of it. `refreshed`: the page
+    // shows the journal's status from after the save.
     async function submitHostAddress(address) {
-      await window.apiJson('/app/network/host-address', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ home_address: address }),
-      });
-      if (ctx.disposed) return true;
-      setHostAddressError('');
-      hostAddressTyped = false;
-      return await refreshStatus();
+      const body = JSON.stringify({ home_address: address });
+      const wanted = (address || '').trim();
+      const typed = hostAddressInput?.value;
+      async function draw(result) {
+        if (result.state === 'dropped') return result;
+        homeAddressDoubt = result.state === 'unconfirmed' ? { wanted, draw } : null;
+        if (result.state !== 'saved') {
+          const refused = result.state === 'refused' || result.state === 'denied';
+          setHostAddressError(refused ? result.error.serverMessage : window.SolWrites.unsettledText(result.state));
+          return result;
+        }
+        setHostAddressError('');
+        // What was typed since stays.
+        if (hostAddressInput?.value === typed) hostAddressTyped = false;
+        // The read that showed it is drawn already, but not into a field still being typed in.
+        if (!result.value) renderHomeAddress(latestStatus);
+        return { ...result, refreshed: result.value ? await refreshStatus({ fresh: true }) : true };
+      }
+      return draw(await window.SolWrites.settle(ctx, {
+        subject: 'home-address',
+        intent: body,
+        kind: 'home-address',
+        repeatable: true,
+        send: () => ctx.read('/app/network/host-address', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body, noAuthRedirect: true,
+        }),
+        check: readStatus,
+        shown: (status) => (status?.home_address || '') === wanted,
+        refused: ['invalid_config_value'],
+        late: draw,
+      }));
     }
 
     async function applyHostAddressOverride() {
@@ -1874,9 +1903,6 @@ solstone-linux setup &lt; pairing-link.txt
       setBusy(hostAddressApply, true);
       try {
         await submitHostAddress(hostAddressInput.value);
-      } catch (err) {
-        setHostAddressError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
-        window.logError?.(err, { context: 'link: host address override failed' });
       } finally {
         setBusy(hostAddressApply, false);
       }
@@ -1887,9 +1913,6 @@ solstone-linux setup &lt; pairing-link.txt
       setBusy(hostAddressClear, true);
       try {
         await submitHostAddress(null);
-      } catch (err) {
-        setHostAddressError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
-        window.logError?.(err, { context: 'link: host address clear failed' });
       } finally {
         setBusy(hostAddressClear, false);
       }
@@ -1902,15 +1925,35 @@ solstone-linux setup &lt; pairing-link.txt
       clearRefreshError('link-status-panel');
       setStatusSentence(selectStatusSentenceKey(latestStatus));
       renderReach(latestStatus);
+      if (homeAddressDoubt && (latestStatus.home_address || '') === homeAddressDoubt.wanted) {
+        window.SolWrites.settled(ctx, 'home-address');
+        homeAddressDoubt.draw({ state: 'saved' });
+      }
     }
 
-    async function refreshStatus() {
-      try {
-        const data = await ctx.read('/app/network/api/status', { headers: { accept: 'application/json' } });
+    // The last status asked for, so that an older answer never draws over a newer one.
+    let statusAsked = 0;
+    let statusDrawn = false;
+    async function readStatus({ fresh = true } = {}) {
+      const asked = ++statusAsked;
+      const data = await ctx.read('/app/network/api/status', { headers: { accept: 'application/json' }, fresh });
+      if (asked === statusAsked) {
         applyStatus(data || {});
+        statusDrawn = true;
+      }
+      return data;
+    }
+
+    async function refreshStatus({ fresh = false } = {}) {
+      const asked = statusAsked + 1;
+      try {
+        await readStatus({ fresh });
         return true;
       } catch (err) {
         window.logError(err, { context: 'link: refreshStatus failed' });
+        if (asked !== statusAsked) return false;
+        // No answer says nothing about the status on the page.
+        if (statusDrawn && window.readOutcome(err) === 'transient') return false;
         revealStatusPanel();
         window.SurfaceState.replaceLoading('link-status-panel', window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.network.heading.can.t.reach.pairing.service'),
@@ -1966,7 +2009,20 @@ solstone-linux setup &lt; pairing-link.txt
       }
     }
 
+    // A change to the private network that couldn't be confirmed. Its line stays
+    // until a read shows it was made.
+    let privateLinkDoubt = null;
+
     function renderPrivateLinkStatus(data) {
+      drawPrivateLinkStatus(data);
+      const doubt = privateLinkDoubt;
+      if (!doubt?.shown(latestPrivateLink)) return;
+      privateLinkDoubt = null;
+      window.SolWrites.settled(ctx, 'private-link');
+      doubt.done();
+    }
+
+    function drawPrivateLinkStatus(data) {
       latestPrivateLink = data || {};
       if (freePrivateNetwork) {
         const cond = freeReachCondition();
@@ -2013,7 +2069,7 @@ solstone-linux setup &lt; pairing-link.txt
             '',
             { retryAction: startPrivateLinkSetup },
           );
-        } else {
+        } else if (!privateLinkDoubt) {
           setPrivateLinkOperation('');
         }
         syncSectionOrder();
@@ -2044,10 +2100,14 @@ solstone-linux setup &lt; pairing-link.txt
       setPrivateLinkOperation(headline, detail, { portalUrl, subscribeUrl, retryAction });
     }
 
+    // Like the status: only the last one asked for is drawn, and a change's own
+    // answer takes the place of every read from before it.
+    let privateLinkAsked = 0;
     async function fetchPrivateLinkStatus() {
-      const data = await ctx.read('/app/network/api/private-link', { headers: { accept: 'application/json' } });
-      renderPrivateLinkStatus(data || {});
-      return data || {};
+      const asked = ++privateLinkAsked;
+      const data = await ctx.read('/app/network/api/private-link', { headers: { accept: 'application/json' }, fresh: true }) || {};
+      if (asked === privateLinkAsked) renderPrivateLinkStatus(data);
+      return data;
     }
 
     async function refreshPrivateLinkStatus() {
@@ -2061,11 +2121,15 @@ solstone-linux setup &lt; pairing-link.txt
     async function pollPrivateLinkUntilTerminal(afterEach = () => {}) {
       const deadline = Date.now() + PRIVATE_LINK_POLL_TIMEOUT_MS;
       while (Date.now() < deadline && !ctx.disposed) {
-        const status = await fetchPrivateLinkStatus();
-        afterEach();
-        const phase = status?.operation?.phase;
-        if (PRIVATE_LINK_TERMINAL_PHASES.has(phase)) {
-          return status;
+        if (!window.solContinuity.resting()) {
+          try {
+            const status = await fetchPrivateLinkStatus();
+            afterEach();
+            if (PRIVATE_LINK_TERMINAL_PHASES.has(status.operation?.phase)) return status;
+          } catch (err) {
+            // The setup runs in the journal, whether or not a read of it is answered.
+            if (window.readOutcome(err) === 'denied') return null;
+          }
         }
         await privateLinkSleep(1000);
       }
@@ -2084,158 +2148,178 @@ solstone-linux setup &lt; pairing-link.txt
       return () => { if (!ctx.disposed) refocus(!!from, from, privateLinkOperation, segHosted); };
     }
 
-    async function cancelPrivateLinkPending() {
+    // Turning the private network on or off, and calling off a start, are one
+    // setting. `done(answer)` draws it as made: from the journal's reply, or from
+    // the status a read has just drawn when that is what showed it.
+    async function changePrivateLink(intent, { repeatable = true, shown, refused, done, retry, failed }) {
       const keep = keepPrivateLinkFocus(pressed());
       setPrivateLinkButtonsBusy(true);
-      try {
-        const result = await window.apiJson('/app/network/private-link/cancel', { method: 'POST' });
-        if (ctx.disposed) return;
-        if (result?.status) renderPrivateLinkStatus(result.status);
-        else await refreshPrivateLinkStatus();
-        setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
-        userSelectedMode = false;
-        viewedMode = 'byo';
-        await refreshStatus();
-      } catch (err) {
+      privateLinkDoubt = null;
+      async function draw(result) {
+        const { state, value, error } = result;
+        if (state === 'dropped') return;
+        if (state === 'saved') {
+          if (value) privateLinkAsked += 1;
+          await done(value);
+          return;
+        }
+        window.logError?.(error || new Error(state), { context: `link: private link ${intent} ${state}` });
+        if (await failed?.(result)) return;
+        const answered = state === 'refused' || state === 'denied';
+        if (state === 'unconfirmed') privateLinkDoubt = { shown, done };
         setPrivateLinkOperation(
-          window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
-          window.SurfaceState.serverMessageFrom(err),
-          { retryAction: cancelPrivateLinkPending },
+          answered ? error.serverMessage : window.SolWrites.unsettledText(state),
+          '',
+          state === 'denied' ? {} : { retryAction: retry },
         );
-        window.logError?.(err, { context: 'link: private link cancel failed' });
+      }
+      try {
+        await draw(await window.SolWrites.settle(ctx, {
+          subject: 'private-link',
+          intent,
+          kind: 'private-link',
+          repeatable,
+          send: () => ctx.read(`/app/network/private-link/${intent}`, { method: 'POST', noAuthRedirect: true }),
+          check: fetchPrivateLinkStatus,
+          shown,
+          refused,
+          late: async (result) => {
+            await draw(result);
+            keep();
+          },
+        }));
       } finally {
         setPrivateLinkButtonsBusy(false);
         keep();
       }
     }
 
-    async function startPrivateLinkSetup() {
-      const keep = keepPrivateLinkFocus(pressed());
-      setPrivateLinkButtonsBusy(true);
-      if (typeof freePrivateNetwork !== 'undefined' && freePrivateNetwork) {
+    function cancelPrivateLinkPending() {
+      return changePrivateLink('cancel', {
+        shown: (data) => data?.state === 'not_enabled',
+        retry: cancelPrivateLinkPending,
+        // It was on before it could be called off, which the page now shows.
+        failed: ({ error }) => {
+          if (error?.reasonCode !== 'invalid_operation_for_state' || latestPrivateLink?.state !== 'enabled') return false;
+          setPrivateLinkOperation(error.serverMessage);
+          return refreshStatus({ fresh: true }).then(() => true);
+        },
+        done: async (answer) => {
+          if (answer?.status) renderPrivateLinkStatus(answer.status);
+          setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
+          userSelectedMode = false;
+          viewedMode = 'byo';
+          await refreshStatus({ fresh: true });
+        },
+      });
+    }
+
+    function startPrivateLinkSetup() {
+      const free = freePrivateNetwork;
+      if (free) {
         setPrivateLinkOperation(
           window.JournalI18n.render('journal.window.network.free.turning.on.status'),
           window.JournalI18n.render('journal.window.network.free.turning.on.detail'),
         );
-        try {
-          const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST', noAuthRedirect: true });
-          if (ctx.disposed) return;
-          if (!start || typeof start !== 'object' || start.ok === false || (!start.cancelled && !start.status && !start.state)) {
-            setPrivateLinkOperation(
-              window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
-              window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
-              { retryAction: startPrivateLinkSetup },
-            );
-            return;
-          }
-          if (start?.cancelled === true) {
-            if (start?.status) renderPrivateLinkStatus(start.status);
-            setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
-            viewedMode = 'byo';
-            await refreshStatus();
-            return;
-          }
-          const nextStatus = start?.status || start;
-          if (nextStatus?.state === 'pending' || start?.state === 'pending') {
-            userSelectedMode = false;
-            renderPrivateLinkStatus(nextStatus);
-            await refreshStatus();
-            return;
-          }
-          renderPrivateLinkStatus(nextStatus);
-          setPrivateLinkOperation(
-            linkCopy.PRIVATE_LINK_SETUP_SUCCESS || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.on'),
-          );
-          await refreshStatus();
-        } catch (err) {
-          const reason = err?.reasonCode || err?.payload?.reason_code || '';
-          if (reason === 'reach_paused' || reason === 'relay_suspended') {
-            await refreshPrivateLinkStatus();
-            await refreshStatus();
-            if (!['paused', 'suspended'].includes(freeReachCondition())) {
-              latestPrivateLink = { ...(latestPrivateLink || {}), reach_condition: reason === 'relay_suspended' ? 'suspended' : 'paused' };
-              renderPrivateLinkStatus(latestPrivateLink);
-            }
-          } else {
-            setPrivateLinkOperation(
-              window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
-              window.SurfaceState.serverMessageFrom(err) || window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
-              { retryAction: startPrivateLinkSetup },
-            );
-          }
-          window.logError?.(err, { context: 'link: private link free setup failed' });
-        } finally {
-          setPrivateLinkButtonsBusy(false);
-          keep();
-        }
-        return;
+      } else {
+        setPrivateLinkOperation(linkCopy.PRIVATE_LINK_SETTING_UP || window.JournalI18n.render('journal.window.network.window.state.text.setting.up.your.private.network'));
       }
-      setPrivateLinkOperation(linkCopy.PRIVATE_LINK_SETTING_UP || window.JournalI18n.render('journal.window.network.window.state.text.setting.up.your.private.network'));
+      return changePrivateLink('enable', {
+        // Turning it on starts work in the journal and at the relay.
+        repeatable: false,
+        shown: (data) => data?.state === 'enabled' || data?.state === 'pending'
+          || Boolean(data?.operation && !PRIVATE_LINK_TERMINAL_PHASES.has(data.operation.phase)),
+        refused: ['reach_paused', 'relay_suspended'],
+        retry: startPrivateLinkSetup,
+        failed: free ? drawReachPaused : null,
+        done: free ? drawFreeStart : followPrivateLinkSetup,
+      });
+    }
+
+    async function drawReachPaused({ state, error }) {
+      if (state !== 'refused') return false;
       try {
-        const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST' });
-        // The owner has left: going back shows the operation and its link.
-        if (ctx.disposed) return;
-        const consentUrl = start?.operation?.portal_url;
-        if (consentUrl) {
-          window.solstoneOutside.openDelayed(consentUrl);
-        }
-        renderPrivateLinkStatus({ operation: start?.operation || null });
-        keep();
-        await pollPrivateLinkUntilTerminal(keep);
-        await refreshStatus();
+        await fetchPrivateLinkStatus();
       } catch (err) {
+        window.logError?.(err, { context: 'link: private link status failed' });
+      }
+      await refreshStatus({ fresh: true });
+      if (!['paused', 'suspended'].includes(freeReachCondition())) {
+        renderPrivateLinkStatus({ ...(latestPrivateLink || {}), reach_condition: error.reasonCode === 'relay_suspended' ? 'suspended' : 'paused' });
+      }
+      return true;
+    }
+
+    async function drawFreeStart(answer) {
+      if (answer && (answer.ok === false || (!answer.cancelled && !answer.status && !answer.state))) {
         setPrivateLinkOperation(
-          linkCopy.PRIVATE_LINK_SETUP_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.setting.up.your'),
-          window.SurfaceState.serverMessageFrom(err),
+          window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
+          window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
           { retryAction: startPrivateLinkSetup },
         );
-        window.logError?.(err, { context: 'link: private link setup failed' });
-      } finally {
-        setPrivateLinkButtonsBusy(false);
-        keep();
+        return;
       }
-    }
-
-    async function disablePrivateLink() {
-      const keep = keepPrivateLinkFocus(pressed());
-      setPrivateLinkButtonsBusy(true);
-      try {
-        const result = await window.apiJson('/app/network/private-link/disable', { method: 'POST' });
-        if (ctx.disposed) return;
-        const status = result?.status || {};
-        latestPrivateLink = status;
-        if (status.state === 'not_enabled') {
-          setPrivateLinkOperation(
-            (localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_SUCCESS_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_SUCCESS) || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.off'),
-            '',
-            freePrivateNetwork ? {} : {
-              portalUrl: 'https://services.solstone.app/',
-              portalLabel: linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal'),
-            },
-          );
-        } else {
-          setPrivateLinkOperation(
-            linkCopy.PRIVATE_LINK_NEEDS_REPAIR || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.needs.setting.up'),
-            '',
-            { retryAction: startPrivateLinkSetup },
-          );
-        }
-        await refreshStatus();
-      } catch (err) {
+      if (answer?.cancelled === true) {
+        if (answer.status) renderPrivateLinkStatus(answer.status);
+        setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
+        viewedMode = 'byo';
+        await refreshStatus({ fresh: true });
+        return;
+      }
+      const status = answer ? (answer.status || answer) : latestPrivateLink;
+      if (status.state === 'pending' || answer?.state === 'pending') userSelectedMode = false;
+      renderPrivateLinkStatus(status);
+      if (status.state !== 'pending' && answer?.state !== 'pending') {
         setPrivateLinkOperation(
-          linkCopy.PRIVATE_LINK_DISABLE_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.turn.off.your.private'),
-          window.SurfaceState.serverMessageFrom(err),
-          { retryAction: disablePrivateLink },
+          linkCopy.PRIVATE_LINK_SETUP_SUCCESS || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.on'),
         );
-        window.logError?.(err, { context: 'link: private link disable failed' });
-      } finally {
-        setPrivateLinkButtonsBusy(false);
-        keep();
       }
+      await refreshStatus({ fresh: true });
     }
 
+    async function followPrivateLinkSetup(answer) {
+      const keep = keepPrivateLinkFocus(pressed());
+      const consentUrl = answer?.operation?.portal_url;
+      if (consentUrl) {
+        window.solstoneOutside.openDelayed(consentUrl);
+      }
+      renderPrivateLinkStatus(answer ? { operation: answer.operation || null } : latestPrivateLink);
+      keep();
+      if (!latestPrivateLink.operation) {
+        await refreshStatus({ fresh: true });
+        return;
+      }
+      await pollPrivateLinkUntilTerminal(keep);
+      await refreshStatus({ fresh: true });
+    }
 
-
+    function disablePrivateLink() {
+      return changePrivateLink('disable', {
+        shown: (data) => data?.state === 'not_enabled',
+        retry: disablePrivateLink,
+        done: async (answer) => {
+          const status = answer ? (answer.status || {}) : latestPrivateLink;
+          latestPrivateLink = status;
+          if (status.state === 'not_enabled') {
+            setPrivateLinkOperation(
+              (localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_SUCCESS_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_SUCCESS) || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.off'),
+              '',
+              freePrivateNetwork ? {} : {
+                portalUrl: 'https://services.solstone.app/',
+                portalLabel: linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal'),
+              },
+            );
+          } else {
+            setPrivateLinkOperation(
+              linkCopy.PRIVATE_LINK_NEEDS_REPAIR || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.needs.setting.up'),
+              '',
+              { retryAction: startPrivateLinkSetup },
+            );
+          }
+          await refreshStatus({ fresh: true });
+        },
+      });
+    }
 
     function selectReachMode(mode) {
       userSelectedMode = true;
@@ -2412,42 +2496,78 @@ solstone-linux setup &lt; pairing-link.txt
       if (toggle.parentElement) toggle.parentElement.hidden = hideToggle;
     }
 
+    let localNetworkAsked = 0;
+    async function readLocalNetwork() {
+      const asked = ++localNetworkAsked;
+      const data = await ctx.read('/app/network/api/local-network', { headers: { accept: 'application/json' }, fresh: true });
+      if (asked === localNetworkAsked) renderLocalNetwork(data);
+      return data;
+    }
+
     async function refreshLocalNetwork() {
       try {
-        renderLocalNetwork(await ctx.read('/app/network/api/local-network', { headers: { accept: 'application/json' } }));
+        await readLocalNetwork();
       } catch (err) {
         window.logError?.(err, { context: 'link: local network load failed' });
+        if (window.readOutcome(err) === 'transient') unanswered.add(refreshLocalNetwork);
       }
     }
 
+    // Answers true, or with the sentence that says why not; false when there is
+    // nothing to say.
     async function setLocalNetwork(open) {
       if (!localNetworkCanChange) return false;
       const toggle = document.getElementById('link-local-network-toggle');
-      const error = document.getElementById('link-local-network-error');
+      const errorEl = document.getElementById('link-local-network-error');
       // An open can hide the whole block (where Windows doesn't ask): focus
       // then goes to "your own", whose description now says it's open.
       const held = !!toggle && pressed() === toggle;
       setBusy(toggle, true);
-      if (error) error.hidden = true;
-      try {
-        const response = await fetch(`/app/network/local-network/${open ? 'open' : 'close'}`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: '{}',
-        });
-        const data = await response.json().catch(() => null);
-        if (ctx.disposed) return false;
-        if (!response.ok) {
-          if (data && typeof data.open === 'boolean') renderLocalNetwork(data);
-          throw new Error(`local network ${response.status}`);
+      if (errorEl) errorEl.hidden = true;
+      function draw({ state, value, error }) {
+        if (state === 'dropped') return false;
+        if (state === 'saved') {
+          if (value) {
+            localNetworkAsked += 1;
+            renderLocalNetwork(value);
+          }
+          if (errorEl) errorEl.hidden = true;
+          refreshStatus({ fresh: true });
+          return true;
         }
-        renderLocalNetwork(data);
-        refreshStatus();
-        return true;
-      } catch (err) {
-        window.logError?.(err, { context: 'link: local network change failed' });
-        if (error) error.hidden = false;
-        return false;
+        window.logError?.(error || new Error(state), { context: `link: local network change ${state}` });
+        // An answer that carries the whole status is certain, even where the
+        // choice was saved and something else keeps the journal open or shut.
+        const told = typeof error?.payload?.open === 'boolean' ? error.payload : null;
+        if (told) {
+          localNetworkAsked += 1;
+          renderLocalNetwork(told);
+        }
+        let text = window.SolWrites.unsettledText(state);
+        if (state === 'denied') text = error.serverMessage;
+        else if (told) text = told.detail || linkCopy.LOCAL_NETWORK_FAILED || '';
+        if (errorEl) {
+          errorEl.textContent = text;
+          errorEl.hidden = false;
+        }
+        return text;
+      }
+      try {
+        return draw(await window.SolWrites.settle(ctx, {
+          subject: 'local-network',
+          intent: open ? 'open' : 'close',
+          kind: 'local-network',
+          repeatable: true,
+          send: () => ctx.read(`/app/network/local-network/${open ? 'open' : 'close'}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: '{}',
+            noAuthRedirect: true,
+          }),
+          check: readLocalNetwork,
+          shown: (data) => data?.open === open && data.bind_failed !== true,
+          late: draw,
+        }));
       } finally {
         setBusy(toggle, false);
         if (!ctx.disposed) refocus(held, toggle, segByo);
@@ -2455,7 +2575,7 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     async function loadNetworkState() {
-      const data = await ctx.read('/app/network/api/state', { headers: { accept: 'application/json' } });
+      const data = await ctx.read(STATE_URL, { headers: { accept: 'application/json' } });
       if (!data || typeof data.posture !== 'string') {
         throw new Error('network state missing posture');
       }
@@ -2516,7 +2636,7 @@ solstone-linux setup &lt; pairing-link.txt
         setInterval: ctx.setInterval,
         clearInterval: ctx.clearInterval,
         listen: (tract, fn) => ctx.listen(tract, fn),
-        fetch: ctx.fetch,
+        page: ctx,
         clipboardWriteText,
         showToast,
         onPrivateLinkRepair: () => {
@@ -2536,7 +2656,9 @@ solstone-linux setup &lt; pairing-link.txt
         canChangeLocalNetwork: () => localNetworkCanChange,
         canPairThisComputer: () => sameComputerPairing,
         freePrivateNetwork: () => freePrivateNetwork,
+        removeDevice: (cid, late) => settleRemoval(cid, 'unpair', late),
         onDeviceRemoved: () => loadClients(),
+        onDeviceKept: (device, result) => tellRemoval(device.display_label, removalText(result)),
         onPrivateLinkDisable: async () => {
           if (!(await window.SolQuestion.ask({
             message: disableConfirmMessage(),
@@ -2570,7 +2692,12 @@ solstone-linux setup &lt; pairing-link.txt
         });
       }
       // Paused while the page is hidden, read again on return.
-      every(refreshStatus, 15000);
+      every(() => {
+        refreshStatus();
+        const again = [...unanswered];
+        unanswered.clear();
+        again.forEach((read) => read());
+      }, 15000);
       every(refreshPrivateLinkStatus, 15000);
     }
 
@@ -2638,14 +2765,7 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     function activeDeviceSlug() {
-      const pathname = String(window.location?.pathname || '').replace(/\/+$/, '');
-      const match = pathname.match(/^\/app\/network\/devices\/([^/]+)$/);
-      if (!match) return null;
-      try {
-        return decodeURIComponent(match[1]);
-      } catch (_) {
-        return match[1];
-      }
+      return deviceSlugOf(window.location?.pathname);
     }
 
     function pushSubpath(url) {
@@ -2680,15 +2800,25 @@ solstone-linux setup &lt; pairing-link.txt
     let lastClients = null;
     let clientsLoadError = null;
     const clientLabels = window.NetworkRender.createClientLabels({
-      request: async (cid, label) => {
+      request: async (cid, label, late) => {
         ++clientsEpoch;
+        const body = JSON.stringify({ label });
         try {
-          return await window.apiJson(`/app/network/api/clients/${encodeURIComponent(cid)}/label`, {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }),
-            signal: AbortSignal.timeout(15000), noAuthRedirect: true,
+          return await window.SolWrites.settle(ctx, {
+            subject: `label ${cid}`,
+            intent: body,
+            repeatable: true,
+            send: () => ctx.read(`/app/network/api/clients/${encodeURIComponent(cid)}/label`, {
+              method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, noAuthRedirect: true,
+            }),
+            check: () => readClients(),
+            shown: (clients) => clients.some((row) => row.cid === cid && (row.owner_label || null) === label),
+            refused: ['client_description_invalid', 'client_description_forbidden', 'not_found'],
+            late,
           });
         } finally { ++clientsEpoch; }
       },
+      confirmed: (cid) => window.SolWrites.settled(ctx, `label ${cid}`),
       changed: (cid) => {
         if (ctx.disposed) return;
         const state = clientLabels.editor(cid);
@@ -2799,29 +2929,19 @@ solstone-linux setup &lt; pairing-link.txt
     async function ensurePairedAlertsLoaded() {
       if (pairedAlertsFetched || pairedAlertsInFlight) return;
       pairedAlertsInFlight = true;
-      let loadedItems = false;
       try {
-        const res = await ctx.fetch('/api/push/paired-alerts', {
-          method: 'GET',
-          headers: { accept: 'application/json' },
-          credentials: 'same-origin',
-        });
-        if (ctx.disposed) return;
-        if (res && res.ok) {
-          const data = await res.json().catch(() => null);
-          if (data && Array.isArray(data.items)) {
-            pairedAlertsCache = data.items;
-            loadedItems = true;
-          }
+        const data = await ctx.read('/api/push/paired-alerts', { headers: { accept: 'application/json' }, noAuthRedirect: true });
+        pairedAlertsFetched = true;
+        if (Array.isArray(data?.items)) {
+          pairedAlertsCache = data.items;
+          if (activeDeviceSlug() && clientsLoadedOk) syncDetailAlertsRowInPlace();
         }
-      } catch (_) {
+      } catch (err) {
         // Degrade gracefully when push alerts endpoint is unavailable (e.g. 503).
+        if (window.readOutcome(err) === 'transient') unanswered.add(ensurePairedAlertsLoaded);
+        else pairedAlertsFetched = true;
       } finally {
         pairedAlertsInFlight = false;
-        pairedAlertsFetched = true;
-        if (!ctx.disposed && loadedItems && activeDeviceSlug() && clientsLoadedOk) {
-          syncDetailAlertsRowInPlace();
-        }
       }
     }
 
@@ -2941,9 +3061,8 @@ solstone-linux setup &lt; pairing-link.txt
 
       const techWasOpen = Boolean(detailBody.querySelector('.device-detail-tech')?.open);
       const forgetRowBefore = detailBody.querySelector('.client-forget');
-      const forgetWasOpen = Boolean(forgetRowBefore?.querySelector('.client-forget-confirm') && !forgetRowBefore.querySelector('.client-forget-confirm').hidden);
-      const forgetStatusElBefore = forgetRowBefore?.querySelector('.client-forget-status');
-      const forgetStatusBefore = (forgetStatusElBefore && !forgetStatusElBefore.hidden) ? forgetStatusElBefore.textContent : '';
+      const forgetWasOpen = forgetRowBefore?.dataset.forgetCid === client.cid
+        && forgetRowBefore.querySelector('.client-forget-confirm')?.hidden === false;
       const name = clientDisplayName(client);
       const kind = dc.kindWord(client);
       const kindText = dc.kindLabel(client);
@@ -3139,10 +3258,8 @@ solstone-linux setup &lt; pairing-link.txt
 
       detailBody.innerHTML = html;
       const forgetRowAfter = detailBody.querySelector('.client-forget');
-      if (forgetRowAfter) {
-        if (forgetWasOpen) setForgetAsking(forgetRowAfter, true);
-        if (forgetStatusBefore) showForgetStatus(forgetRowAfter, forgetStatusBefore);
-      }
+      if (forgetRowAfter && forgetWasOpen) setForgetAsking(forgetRowAfter, true);
+      showRemoval(client.cid);
       detailShell.setAttribute('data-device-detail-ready', 'true');
     }
 
@@ -3314,106 +3431,125 @@ solstone-linux setup &lt; pairing-link.txt
       if (checkIn) setText(checkIn, window.NetworkRender.checkInLabel(client));
     }
 
-    async function loadClients({ focusFrom = null } = {}) {
+    // Reads the devices and answers with what the journal lists, drawn unless
+    // something newer has been asked meanwhile.
+    async function readClients({ focusFrom = null } = {}) {
       const epoch = ++clientsEpoch;
-      try {
-        const payload = await ctx.read('/app/network/api/clients', { fresh: true });
-        if (!payload || typeof payload !== 'object' || !Array.isArray(payload.clients)) {
-          throw new window.ApiError({
-            status: 200,
-            statusText: 'OK',
-            serverMessage: '',
-            url: '/app/network/api/clients',
-            cause: 'parse',
-          });
-        }
-        if (epoch !== clientsEpoch) return;
-        clearRefreshError('clientsList');
-        const clients = clientLabels.receive(payload.clients);
-        hasPairedDevices = clients.length > 0;
-        const nextShape = clientStructuralShape(clients);
-        const sameShape = !focusFrom && drawnClientsKey === nextShape && Boolean(clientsList.firstElementChild);
+      const payload = await ctx.read(CLIENTS_URL, { fresh: true });
+      if (!payload || typeof payload !== 'object' || !Array.isArray(payload.clients)) {
+        throw new window.ApiError({
+          status: 200,
+          statusText: 'OK',
+          serverMessage: '',
+          url: CLIENTS_URL,
+          cause: 'parse',
+        });
+      }
+      if (epoch === clientsEpoch) drawClients(payload.clients, focusFrom);
+      return payload.clients;
+    }
 
-        lastClients = clients;
-        clientsLoadedOk = true;
-        clientsLoadError = null;
-        renderFreeAwayNotes();
-        syncSectionOrder();
+    function drawClients(listed, focusFrom) {
+      clearRefreshError('clientsList');
+      // A removal nobody could confirm, which this list shows was made.
+      for (const [cid, removal] of removals) {
+        if (removal.busy || listed.some((row) => row.cid === cid)) continue;
+        removals.delete(cid);
+        window.SolWrites.settled(ctx, `device ${cid}`);
+      }
+      const clients = clientLabels.receive(listed);
+      hasPairedDevices = clients.length > 0;
+      const nextShape = clientStructuralShape(clients);
+      const sameShape = !focusFrom && drawnClientsKey === nextShape && Boolean(clientsList.firstElementChild);
 
-        if (sameShape) {
-          refreshListTimesInPlace(clients);
-          const slug = activeDeviceSlug();
-          if (slug) {
-            const dc = deviceCardApi();
-            const current = dc ? dc.resolveDeviceBySlug(clients, slug) : null;
-            if (current && detailShell.getAttribute('data-device-detail-ready') === 'true') {
-              refreshDetailTimesInPlace(current);
-            } else {
-              renderDeviceDetailView(slug, activeDetailHighlight || {});
-            }
-          }
-          if (!accessHighlight?.isApplied()) accessHighlight?.paint();
-          return;
-        }
+      lastClients = clients;
+      clientsLoadedOk = true;
+      clientsLoadError = null;
+      renderFreeAwayNotes();
+      syncSectionOrder();
 
-        const activeEl = document.activeElement;
-        const heldInList = Boolean(activeEl && clientsList.contains(activeEl));
-        const order = [...clientsList.querySelectorAll('.client-card')].map((card) => card.dataset.cid);
-        let heldCid = focusFrom;
-        let heldSummary = activeEl?.matches?.('summary') && clientsList.contains(activeEl);
-        if (heldInList) {
-          const card = activeEl.closest('.client-card');
-          if (card) heldCid = card.dataset.cid;
-        }
-
-        renderClientsIntoList(clients);
-        drawnClientsKey = nextShape;
-
-        if (!activeDeviceSlug() && (heldInList || heldCid)) {
-          if (heldSummary) {
-            refocus(true, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
-          } else {
-            const at = order.indexOf(heldCid);
-            const near = at < 0 ? order : [heldCid, ...order.slice(at + 1), ...order.slice(0, at).reverse()];
-            const targets = near.map((cid) => clientsList.querySelector(`.client-card[data-cid="${CSS.escape(cid)}"] .sol-device-card-head`));
-            refocus(true, ...targets, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
-          }
-        }
-
-        const detailSlug = activeDeviceSlug();
-        if (detailSlug) {
+      if (sameShape) {
+        refreshListTimesInPlace(clients);
+        const slug = activeDeviceSlug();
+        if (slug) {
           const dc = deviceCardApi();
-          const currentClient = dc ? dc.resolveDeviceBySlug(clients, detailSlug) : null;
-          const editorDirty = Boolean(currentClient && clientLabels.editor(currentClient.cid)?.dirty);
-          const detailActive = detailBody && detailBody.contains(document.activeElement) ? document.activeElement : null;
-          const activeInInput = Boolean(detailActive && detailActive.matches?.('[data-label-action="input"]'));
-          if (!(activeInInput && editorDirty)) {
-            const inputSelection = activeInInput
-              ? [detailActive.selectionStart, detailActive.selectionEnd, detailActive.selectionDirection]
-              : null;
-            let restoreSelector = null;
-            if (detailActive) {
-              if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
-              else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
-              else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
-              else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
-              else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
-              else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
-            }
-            renderDeviceDetailView(detailSlug, activeDetailHighlight || {});
-            if (restoreSelector) {
-              const restored = detailBody.querySelector(restoreSelector);
-              refocus(true, restored, detailBody.querySelector('.device-detail-title'));
-              if (inputSelection && restored?.setSelectionRange) {
-                try { restored.setSelectionRange(...inputSelection); } catch (_) { /* ignore */ }
-              }
+          const current = dc ? dc.resolveDeviceBySlug(clients, slug) : null;
+          if (current && detailShell.getAttribute('data-device-detail-ready') === 'true') {
+            refreshDetailTimesInPlace(current);
+          } else {
+            renderDeviceDetailView(slug, activeDetailHighlight || {});
+          }
+        }
+        if (!accessHighlight?.isApplied()) accessHighlight?.paint();
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const heldInList = Boolean(activeEl && clientsList.contains(activeEl));
+      const order = [...clientsList.querySelectorAll('.client-card')].map((card) => card.dataset.cid);
+      let heldCid = focusFrom;
+      let heldSummary = activeEl?.matches?.('summary') && clientsList.contains(activeEl);
+      if (heldInList) {
+        const card = activeEl.closest('.client-card');
+        if (card) heldCid = card.dataset.cid;
+      }
+
+      renderClientsIntoList(clients);
+      drawnClientsKey = nextShape;
+
+      if (!activeDeviceSlug() && (heldInList || heldCid)) {
+        if (heldSummary) {
+          refocus(true, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
+        } else {
+          const at = order.indexOf(heldCid);
+          const near = at < 0 ? order : [heldCid, ...order.slice(at + 1), ...order.slice(0, at).reverse()];
+          const targets = near.map((cid) => clientsList.querySelector(`.client-card[data-cid="${CSS.escape(cid)}"] .sol-device-card-head`));
+          refocus(true, ...targets, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
+        }
+      }
+
+      const detailSlug = activeDeviceSlug();
+      if (detailSlug) {
+        const dc = deviceCardApi();
+        const currentClient = dc ? dc.resolveDeviceBySlug(clients, detailSlug) : null;
+        const editorDirty = Boolean(currentClient && clientLabels.editor(currentClient.cid)?.dirty);
+        const detailActive = detailBody && detailBody.contains(document.activeElement) ? document.activeElement : null;
+        const activeInInput = Boolean(detailActive && detailActive.matches?.('[data-label-action="input"]'));
+        if (!(activeInInput && editorDirty)) {
+          const inputSelection = activeInInput
+            ? [detailActive.selectionStart, detailActive.selectionEnd, detailActive.selectionDirection]
+            : null;
+          let restoreSelector = null;
+          if (detailActive) {
+            if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
+            else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
+            else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
+            else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
+            else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
+            else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
+          }
+          renderDeviceDetailView(detailSlug, activeDetailHighlight || {});
+          if (restoreSelector) {
+            const restored = detailBody.querySelector(restoreSelector);
+            refocus(true, restored, detailBody.querySelector('.device-detail-title'));
+            if (inputSelection && restored?.setSelectionRange) {
+              try { restored.setSelectionRange(...inputSelection); } catch (_) { /* ignore */ }
             }
           }
         }
-        accessHighlight?.invalidate();
-        accessHighlight?.paint();
+      }
+      accessHighlight?.invalidate();
+      accessHighlight?.paint();
+    }
+
+    async function loadClients({ focusFrom = null } = {}) {
+      const epoch = clientsEpoch + 1;
+      try {
+        await readClients({ focusFrom });
       } catch (err) {
         if (epoch !== clientsEpoch) return;
+        // No answer says nothing about the devices on the page.
+        if (clientsLoadedOk && window.readOutcome(err) === 'transient') return;
         clientsLoadedOk = false;
         clientsLoadError = err;
         drawnClientsKey = null;
@@ -3445,51 +3581,92 @@ solstone-linux setup &lt; pairing-link.txt
       status.hidden = !message;
     }
 
-    async function forgetDevice(row) {
-      const cid = row.dataset.forgetCid;
-      const confirmBtn = row.querySelector('[data-forget-action="confirm"]');
-      if (!cid || !confirmBtn || isBusy(confirmBtn)) return;
-      setBusy(confirmBtn, true);
-      showForgetStatus(row, window.JournalI18n.render('journal.window.network.device.forgetting'));
-      try {
-        const response = await fetch(`/app/network/api/devices/${encodeURIComponent(cid)}/forget`, {
-          method: 'POST',
-          headers: { accept: 'application/json' },
-        });
-        if (ctx.disposed) return;
-        if (!response.ok) {
-          let detail = '';
-          try {
-            const errBody = await response.json();
-            detail = (typeof errBody?.error === 'string' && errBody.error.trim()) || '';
-          } catch (_err) {
-            detail = '';
-          }
-          showForgetStatus(row, detail || window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.forgotten') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
-          setBusy(confirmBtn, false);
+    // Draws a removal on its device, where that device is on the page.
+    function showRemoval(cid) {
+      const { busy = false, status = '' } = removals.get(cid) || {};
+      const header = detailBody?.querySelector('.device-detail-header');
+      if (header?.dataset.deviceCid !== cid) return;
+      detailBody.querySelectorAll('[data-forget-action="confirm"], [data-network-action="unpair"]')
+        .forEach((button) => setBusy(button, busy));
+      const row = detailBody.querySelector('.client-forget');
+      if (row) showForgetStatus(row, status);
+    }
+
+    function setRemoval(cid, removal) {
+      if (removal) removals.set(cid, removal);
+      else removals.delete(cid);
+      showRemoval(cid);
+    }
+
+    // Ends a device's access. It counts as gone when the journal said so, or
+    // when the journal's own list no longer has it, and never otherwise.
+    function settleRemoval(cid, how, late) {
+      return window.SolWrites.settle(ctx, {
+        subject: `device ${cid}`,
+        intent: how,
+        kind: 'remove',
+        send: () => (how === 'forget'
+          ? ctx.read(`/app/network/api/devices/${encodeURIComponent(cid)}/forget`, { method: 'POST', headers: { accept: 'application/json' }, noAuthRedirect: true })
+          : ctx.read(`/app/network/api/clients/${encodeURIComponent(cid)}`, { method: 'DELETE', noAuthRedirect: true })),
+        check: () => readClients(),
+        shown: (clients) => !clients.some((row) => row.cid === cid),
+        refused: ['authorization_ledger_unreadable', 'authorization_ledger_malformed', 'authorization_ledger_duplicate_cid',
+          'missing_required_field', 'device_is_this_host', 'device_has_delivered', 'device_activity_unavailable'],
+        late,
+      });
+    }
+
+    function removalText(result) {
+      return window.NetworkRender.removalText(result,
+        window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.forgotten') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
+    }
+
+    // The owner has moved on, so it says which device it is about.
+    function tellRemoval(name, text) {
+      window.AppServices.notifications.show({
+        icon: 'triangle-alert',
+        title: name ? `${name}: ${text}` : text,
+        action: '/app/network/',
+      });
+    }
+
+    async function removeDevice(cid, how, say) {
+      if (removals.get(cid)?.busy) return;
+      const from = activeDeviceSlug();
+      const client = (lastClients || []).find((row) => row.cid === cid);
+      const name = client ? clientDisplayName(client) : '';
+      const held = Boolean(pressed());
+      setRemoval(cid, { busy: true, status: how === 'forget' ? window.JournalI18n.render('journal.window.network.device.forgetting') : '' });
+      function draw(result) {
+        if (result.state === 'dropped') return;
+        const here = activeDeviceSlug() === from;
+        if (result.state !== 'saved') {
+          const text = removalText(result);
+          setRemoval(cid, { busy: false, status: how === 'forget' ? text : '' });
           // E3: If forget is refused (409 delivered/this-host or 503), immediately expose unpair
           // so the owner is never deadlocked.
-          if (response.status === 409 || response.status === 503) {
+          if (how === 'forget' && [409, 503].includes(result.error?.status)) {
             forgetRefusedCids.add(cid);
-            const fallback = row.closest('[data-device-remove-card]')?.querySelector('[data-forget-fallback-unpair]');
+            const row = detailBody?.querySelector(`.client-forget[data-forget-cid="${CSS.escape(cid)}"]`);
+            const fallback = row?.closest('[data-device-remove-card]')?.querySelector('[data-forget-fallback-unpair]');
             if (fallback) fallback.hidden = false;
           }
+          if (here) say?.(text);
+          else tellRemoval(name, text);
           return;
         }
-        const held = row.contains(document.activeElement);
-        setForgetAsking(row, false);
-        if (activeDeviceSlug()) {
+        setRemoval(cid, null);
+        const active = document.activeElement;
+        const holds = held && here && (active === document.body || workspaceRoot.contains(active));
+        if (here && from) {
           activeDetailHighlight = null;
           replaceSubpath('/app/network/');
           accessHighlight?.sync?.();
           syncSubpathView();
         }
-        loadClients({ focusFrom: held ? cid : null });
-      } catch (err) {
-        if (ctx.disposed) return;
-        showForgetStatus(row, window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
-        setBusy(confirmBtn, false);
+        loadClients({ focusFrom: holds ? cid : null });
       }
+      draw(await settleRemoval(cid, how, draw));
     }
 
     workspaceRoot.addEventListener('click', (event) => {
@@ -3506,7 +3683,7 @@ solstone-linux setup &lt; pairing-link.txt
         setForgetAsking(row, false);
         row.querySelector('.client-forget-open')?.focus();
       } else if (action === 'confirm') {
-        forgetDevice(row);
+        removeDevice(row.dataset.forgetCid, 'forget');
       }
     });
 
@@ -3533,40 +3710,7 @@ solstone-linux setup &lt; pairing-link.txt
         return;
       }
 
-      try {
-        const response = await fetch(`/app/network/api/clients/${encodeURIComponent(cid)}`, {
-          method: 'DELETE'
-        });
-
-        if (!response.ok) {
-          let serverError = '';
-          try {
-            const data = await response.json();
-            serverError = (typeof data?.error === 'string' && data.error.trim()) || '';
-          } catch (_) {
-            serverError = '';
-          }
-          const err = new Error(serverError || window.JournalI18n.render('journal.window.network.window.state.text.failed.to.unpair'));
-          err.serverError = serverError;
-          throw err;
-        }
-
-        const held = Boolean(document.activeElement && workspaceRoot.contains(document.activeElement));
-        if (activeDeviceSlug()) {
-          activeDetailHighlight = null;
-          replaceSubpath('/app/network/');
-          accessHighlight?.sync?.();
-          syncSubpathView();
-        }
-        loadClients({ focusFrom: held ? cid : null });
-      } catch (err) {
-        if (ctx.disposed) return;
-        // E5: Preserve server-provided error (such as SPL/2 removalunknown) verbatim.
-        const msg = err?.serverError
-          ? err.serverError
-          : (window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.removed') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
-        window.showError?.(msg);
-      }
+      await removeDevice(cid, 'unpair', (text) => window.showError?.(text));
     }
 
     function landOnDevices() {
@@ -3604,7 +3748,7 @@ solstone-linux setup &lt; pairing-link.txt
     workspaceRoot.addEventListener('click', (event) => {
       const control = event.target?.closest?.('[data-network-action="unpair"]');
       if (!control || !workspaceRoot.contains(control)) return;
-      unpairClient(control.dataset.cid, control);
+      if (!isBusy(control)) unpairClient(control.dataset.cid, control);
     });
 
     let clientsDrawn = false;
@@ -3671,6 +3815,26 @@ solstone-linux setup &lt; pairing-link.txt
     initLinkWorkspace();
   }
 
-  window.SolViews.register('network', { mount: mountNetwork, ownsSubpaths: true });
+  const STATE_URL = '/app/network/api/state';
+  const CLIENTS_URL = '/app/network/api/clients';
+
+  function deviceSlugOf(address) {
+    const pathname = String(address || '').replace(/\/+$/, '');
+    const match = pathname.match(/^\/app\/network\/devices\/([^/]+)$/);
+    if (!match) return null;
+    try {
+      return decodeURIComponent(match[1]);
+    } catch (_) {
+      return match[1];
+    }
+  }
+
+  // One device's page is drawn from the list. On the list's own page only that
+  // section waits for it.
+  async function needsNetwork(route, read) {
+    await Promise.all((deviceSlugOf(route.pathname) ? [STATE_URL, CLIENTS_URL] : [STATE_URL]).map((url) => read(url)));
+  }
+
+  window.SolViews.register('network', { needs: needsNetwork, mount: mountNetwork, ownsSubpaths: true });
 })();
 </script>

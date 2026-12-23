@@ -380,6 +380,7 @@ function makeDocument(location) {
   doc.location = location;
   doc.title = 'network - journal';
   doc.readyState = 'complete';
+  doc.hidden = false;
   doc.createElement = (tag) => new Element(doc, tag);
   doc.createTextNode = (t) => new TextNode(t);
   doc.createDocumentFragment = () => {
@@ -538,11 +539,16 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   const doc = makeDocument(location);
   doc.loads = loads;
   const clock = makeClock();
+  // The page's own time moves only with that clock.
+  const startedAt = Date.now();
   const calls = [];
   const errors = [];
   const shown = [];
   const opened = [];
   const linkListeners = new Set();
+  const notices = [];
+  const linkHears = new Set();
+  let linkLost = false;
   const observers = [];
   const visible = new Set();
   let reconciles = 0;
@@ -582,6 +588,12 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   window.clearInterval = clock.clearInterval;
   window.requestAnimationFrame = (fn) => clock.setTimeout(fn, 16);
   window.matchMedia = () => ({ matches: false });
+  const kept = new Map();
+  window.sessionStorage = {
+    getItem: (key) => (kept.has(key) ? kept.get(key) : null),
+    setItem: (key, value) => { kept.set(key, String(value)); },
+    removeItem: (key) => { kept.delete(key); },
+  };
   window.CONVEY_COPY = { RELOAD_HINT: 'reload to try again.', STILL_WORKING: 'still working…', CONSOLE_SUMMARY_REQUEST_FAILED: "couldn't finish that request." };
   window.SurfaceState = {
     loading: ({ text = 'loading…' } = {}) => `<div class="surface-state surface-state--loading" role="status"><span class="surface-state-text">${text}</span></div>`,
@@ -592,15 +604,17 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   };
   window.JournalFormat = { day: (key) => `day ${key}`, timestamp: (ts) => String(ts) };
   window.relativeTime = () => '2 minutes';
+  // As the shell's own: it rests with the page, and runs once on the return.
   window.AppServices = {
     escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
     visibleInterval(fn, ms) {
-      const id = clock.setInterval(fn, ms);
+      const id = clock.setInterval(() => { if (!window.solContinuity.resting()) fn(); }, ms);
+      const stopReturn = window.solContinuity.onReturn(() => fn());
       visible.add(id);
-      return () => { clock.clearInterval(id); visible.delete(id); };
+      return () => { clock.clearInterval(id); stopReturn(); visible.delete(id); };
     },
+    notifications: { show: (notice) => { notices.push(notice); } },
   };
-  window.ApiError = class ApiError extends Error { constructor(fields) { super('api error'); Object.assign(this, fields); } };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.showError = (text) => { shown.push(text); };
   window.solstoneOutside = { openDelayed: (url) => opened.push(url) };
@@ -608,6 +622,9 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   window.appEvents = {
     buildChanged: () => false,
     onConnectionState: () => () => {},
+    linkLost: () => linkLost,
+    onLink(fn) { linkHears.add(fn); return () => linkHears.delete(fn); },
+    verify: async () => !linkLost,
     listen(tract, fn) { const entry = { tract, fn }; linkListeners.add(entry); return () => linkListeners.delete(entry); },
   };
   window.qrcode = () => ({ addData() {}, make() {}, createSvgTag() { return '<svg></svg>'; }, getModuleCount() { return 23; } });
@@ -615,23 +632,23 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   window.solShellData = { apps: [{ name: 'network', label: 'network', workspace_url: '/app/network/workspace' }] };
 
   const serve = answers || journal(env.copy);
-  const ask = (url, opts, kind) => new Promise((resolve, reject) => {
+  const ask = (url, opts = {}) => new Promise((resolve, reject) => {
     const u = new URL(url, current.href);
     const call = {
       url: u.pathname + u.search,
       method: String(opts?.method || 'GET').toUpperCase(),
       body: opts?.body,
-      kind, aborted: false, settled: false,
+      aborted: false, settled: false,
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (kind === 'fetch') {
-          resolve({ ok: status < 400, status, redirected: false, json: async () => body, text: async () => JSON.stringify(body) });
-        } else if (status >= 400) {
-          const error = new Error(`HTTP ${status}`);
-          error.status = status;
-          reject(error);
-        } else resolve(body);
+        resolve(new Response(JSON.stringify(body), { status }));
+      },
+      // The status arrived, and the link went before the body did.
+      cut(status = 200) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status }));
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
@@ -641,11 +658,11 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
       else opts.signal.addEventListener('abort', onAbort, { once: true });
     }
     calls.push(call);
-    const value = page.hold(call) ? undefined : serve(url, opts);
+    if (linkLost) { Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch'))); return; }
+    const value = page.hold(call) ? undefined : serve(url, opts, call);
     if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
+  window.fetch = ask;
 
   class ResizeObserverShim {
     constructor(fn) { this.fn = fn; this.on = false; observers.push(this); }
@@ -658,8 +675,11 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
 
   const page = {
     env, window, doc, main, clock, calls, errors, shown, opened, loads, observers,
+    notices,
     holds: [],
     statuses: [],
+    // The link goes, or comes back, as the live stream finds out.
+    setLink(lost) { linkLost = lost; [...linkHears].forEach((fn) => fn(lost)); },
     hold(call) { return page.holds.some((test) => test(call)); },
     status(call) { const hit = page.statuses.find(([test]) => test(call)); return hit ? hit[1] : 200; },
     windowKeys: () => Object.keys(window).sort(),
@@ -705,7 +725,13 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   const context = journalContext({
     window, document: doc, location, history: window.history,
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, Map, Set, Promise, TextEncoder,
-    console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
+    // The page's waits vary a little by chance; here they are always the same.
+    console, Math: Object.create(Math, { random: { value: () => 0.5 } }), Number, String, Object, Array, Boolean, Date: class extends Date {
+      constructor(...args) { super(...(args.length ? args : [startedAt + clock.now()])); }
+      static now() { return startedAt + clock.now(); }
+    }, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
+    Headers, Response, ReadableStream, TextDecoder,
+    sessionStorage: window.sessionStorage,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     performance: { mark() {}, clearMarks() {} },
@@ -717,10 +743,11 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   });
   context.self = window;
   const shell = path.join(env.manifestDir, 'assets/static');
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
-  loadMoves(context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  // Reads, changes and the view's lifetime are the shell's own.
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js']) {
+    if (name === 'views.js') loadMoves(context);
+    vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context, { filename: name });
+  }
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
@@ -741,6 +768,15 @@ function flush() {
 
 async function settle() {
   for (let i = 0; i < 12; i += 1) await flush();
+}
+
+// Time on the page, a second at a time, with what each one starts let finish:
+// a read that got no answer is asked again after a while.
+async function pass(p, ms) {
+  for (let left = ms; left > 0; left -= 1000) {
+    p.clock.advance(Math.min(1000, left));
+    await settle();
+  }
 }
 
 async function boot(env, address, options) {
@@ -795,6 +831,32 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.deepStrictEqual([p.window.listenerCount(), p.doc.listenerCount()], listeners, 'no listener at load');
     assert.ok(p.window.SolViews.registered('network') === true);
     assert.ok(p.clock.live() === 0, 'no timer at load');
+  });
+
+  await test('what the view needs before it opens is what mounting it asks for, by the address being opened', async () => {
+    for (const [address, wanted] of [
+      ['/app/network/', ['/app/network/api/state']],
+      ['/app/network/#devices', ['/app/network/api/state']],
+      ['/app/network/devices/a%20b', ['/app/network/api/state', '/app/network/api/clients']],
+      ['/app/network/devices/a%20b/', ['/app/network/api/state', '/app/network/api/clients']],
+    ]) {
+      const p = makePage(env, address);
+      let definition = null;
+      const { register } = p.window.SolViews;
+      p.window.SolViews.register = (name, given) => { definition = given; register(name, given); };
+      p.loadScript();
+      const asked = [];
+      const { pathname, search, hash } = new URL(address, ORIGIN);
+      // The page is still the old view's while this runs.
+      p.window.location.set('/app/home/');
+      await definition.needs({ view: 'network', pathname, search, hash }, async (url) => { asked.push(url); return {}; });
+      p.window.location.set(address);
+      assert.deepStrictEqual(asked, wanted, address);
+      p.place();
+      await p.mount();
+      for (const url of asked) assert.ok(p.calls.some((call) => call.method === 'GET' && call.url === url), `${address} asks for ${url}`);
+      await assert.rejects(definition.needs({ pathname, search, hash }, async () => { throw new Error('no answer'); }));
+    }
   });
 
   await test('a mount reads each address once, through the store, draws the list and reports ready once', async () => {
@@ -863,7 +925,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
   await test('view:ready once: a failed state read, then its "try again"', async () => {
     const p = makePage(env);
-    p.statuses.push([(call) => call.url === '/app/network/api/state' && p.reads('/app/network/api/state').length === 1, 503]);
+    p.statuses.push([(call) => call.url === '/app/network/api/state' && p.reads('/app/network/api/state').length === 1, 500]);
     p.loadScript();
     p.place();
     await p.mount();
@@ -902,6 +964,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(nonce && !nonce.settled, 'the nonce read is out');
     p.leave();
     assert.ok(nonce.aborted, 'the nonce read is aborted');
+    await settle();
     assert.ok(p.clock.live() === 0 && p.links() === 0, 'the tick, the expiry and the subscription are gone');
     assert.ok(p.byId('link-pairing-link-value') === null, 'no pairing link is left in the page');
   });
@@ -965,7 +1028,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     pWin.press(pWin.byId('link-local-network-toggle'));
     await settle();
     assert.strictEqual(pWin.writes().length, 0);
-    assert.strictEqual(pWin.q('.convey-question'), null, 'pressing hidden toggle opens no close confirmation');
+    assert.ok(pWin.q('.convey-question') === null, 'pressing hidden toggle opens no close confirmation');
     pWin.leave();
   });
 
@@ -1268,7 +1331,8 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
   await test('host address "apply" and "clear" keep focus while the write is out, after it, and when it fails', async () => {
     for (const which of ['apply', 'clear']) {
-      const p = await boot(env);
+      const answers = {};
+      const p = await boot(env, '/app/network/', { answers: journal(copy, answers) });
       p.byId('link-host-address-override').open = true;
       p.holds.push((call) => call.url === '/app/network/host-address');
       const button = p.byId(`link-host-address-${which}`);
@@ -1283,7 +1347,8 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       await settle();
       assert.ok(focusOn(p) === `BUTTON#link-host-address-${which}` && !busy(button), `${which}: focus stays after the redraw (on ${focusOn(p)})`);
       p.holds.length = 0;
-      p.statuses.push([(call) => call.url === '/app/network/host-address', 500]);
+      p.statuses.push([(call) => call.url === '/app/network/host-address', 400]);
+      answers['POST /app/network/host-address'] = { reason_code: 'invalid_config_value', error: 'not an address' };
       keyPress(p, button);
 
       await settle();
@@ -1714,8 +1779,8 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(tech && tech.textContent.includes('obsidian_invalid'), `technical details shows per-source reason_code (${tech?.textContent})`);
   });
 
-  async function dialogPage(nonce) {
-    const answers = journal(copy, { 'GET /app/network/api/pair/nonce-status': nonce || { present: true, used: false } });
+  async function dialogPage(nonce, more = {}) {
+    const answers = journal(copy, { 'GET /app/network/api/pair/nonce-status': nonce || { present: true, used: false }, ...more });
     const p = await boot(env, '/app/network/', { answers });
     p.press(p.q('[data-pairing-action="open"]'));
     await settle();
@@ -1727,7 +1792,8 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       [{ present: true, used: false }, 200, 'BUTTON#link-pairing-check'],
       [{ present: true, used: true, device: { cid: 'sha256:new', display_label: 'pixel' } }, 200, 'H3#link-pairing-success-heading'],
       [{ present: false, used: false }, 200, 'window closed'],
-      [{ detail: 'nope' }, 500, 'unavailable'],
+      // No answer about the code: it stays, and so does the owner's place.
+      [{ detail: 'nope' }, 500, 'BUTTON#link-pairing-check'],
     ];
     for (const [body, status, want] of runs) {
       const p = await dialogPage();
@@ -1742,14 +1808,16 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       await settle();
       const active = p.doc.activeElement;
       if (want === 'window closed') assert.ok(p.byId('link-pairing-window-closed').contains(active) && active.tagName === 'BUTTON', `the window-closed block's button (on ${focusOn(p)})`);
-      else if (want === 'unavailable') assert.ok(active.tagName === 'P' && p.byId('link-pairing-unavailable').contains(active), `the unavailable block's message (on ${focusOn(p)})`);
       else assert.ok(focusOn(p) === want, `${want} (on ${focusOn(p)})`);
     }
   });
 
   await test('"unpair this device" after pairing keeps focus while out, then the result line; a failure keeps the button', async () => {
     for (const fails of [false, true]) {
-      const p = await dialogPage({ present: true, used: true, device: { cid: 'sha256:new', display_label: 'pixel' } });
+      const p = await dialogPage({ present: true, used: true, device: { cid: 'sha256:new', display_label: 'pixel' } }, {
+        // What the journal lists decides a removal whose reply says nothing.
+        'GET /app/network/api/clients': { clients: [Object.assign({}, NEVER, { cid: 'sha256:new', cid_short: 'new', display_label: 'pixel' })] },
+      });
       p.press(p.byId('link-pairing-check'));
       await settle();
       const remove = p.byId('link-pairing-remove');
@@ -1827,7 +1895,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     p.holds.push((call) => call.method === 'POST' && call.url.endsWith('/app/network/local-network/open'));
     p.press(toggle);
     await settle();
-    assert.strictEqual(p.q('.convey-question'), null, 'no close confirmation on bind_failed retry');
+    assert.ok(p.q('.convey-question') === null, 'no close confirmation on bind_failed retry');
     assert.strictEqual(p.writes().length, 1, 'POST /open sent immediately');
     lastCall(p, 'POST', '/app/network/local-network/open').answer({ ...failedOpen, open: false }, 500);
     await settle();
@@ -2106,7 +2174,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
   await test('Network list layout puts mark -> devices -> reach by default, removes fake .link-app-onoff switch (E1), and auto-promotes reach when offline or 0 devices', async () => {
     const p = await boot(env);
-    assert.strictEqual(p.q('.link-app-onoff'), null, 'fake .link-app-onoff toggle is gone (E1)');
+    assert.ok(p.q('.link-app-onoff') === null, 'fake .link-app-onoff toggle is gone (E1)');
     const flow = p.byId('network-sections-flow');
     assert.strictEqual(flow.children[0].id, 'network-devices-section', 'healthy paired state puts devices before reach');
     assert.strictEqual(flow.children[1].id, 'link-reach-selector', 'reach selector follows devices');
@@ -2172,12 +2240,12 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     await errPage.mount();
     await settle();
     assert.strictEqual(errPage.reads('/api/push/paired-alerts').length, 1, 'paired-alerts was actually fetched');
-    assert.strictEqual(errPage.q('[data-device-alerts-row]'), null, '503 paired-alerts omits alerts row gracefully');
+    assert.ok(errPage.q('[data-device-alerts-row]') === null, '503 paired-alerts omits alerts row gracefully');
     assert.strictEqual(errPage.errors.length, 0);
 
     // Negative can_forget gating + G3-306 details contract:
     // can_forget: false -> unpair only, no .client-forget; details has last added, last check-in, .client-stat-note, zero <dt title=>
-    assert.strictEqual(errPage.q('#network-device-detail .client-forget'), null, 'can_forget: false omits forget');
+    assert.ok(errPage.q('#network-device-detail .client-forget') === null, 'can_forget: false omits forget');
     assert.ok(errPage.q('#network-device-detail [data-network-action="unpair"]'), 'can_forget: false renders unpair');
     const detailText = errPage.byId('network-device-detail').textContent;
     assert.ok(detailText.includes('last added') && detailText.includes('last check-in'), 'G3-306 labels present on Device Detail');
@@ -2264,7 +2332,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     coldPage.loadScript();
     coldPage.place();
     await coldPage.mount();
-    await settle();
+    await pass(coldPage, 6000);
     assert.strictEqual(coldPage.byId('network-device-detail').hidden, false);
     const retryBtn = coldPage.byId('device-detail-body').querySelector('.surface-state--error .surface-state-retry');
     assert.ok(retryBtn, 'cold-load 503 renders visible error with retry inside #device-detail-body');
@@ -2279,7 +2347,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     // E5: unpair preserves server removalunknown error verbatim
     const p5 = await boot(env, '/app/network/devices/delivered', {
       answers: journal(copy, {
-        'DELETE /app/network/api/clients/sha256%3Adelivered': { error: 'removalunknown: relay did not confirm revocation' },
+        'DELETE /app/network/api/clients/sha256%3Adelivered': { reason_code: 'migration_state_unavailable', error: 'removalunknown: relay did not confirm revocation' },
       }),
     });
     p5.statuses.push([(call) => call.method === 'DELETE', 503]);
@@ -2307,12 +2375,15 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(p7.byId('link-seg-hosted').getAttribute('aria-checked'), 'true', 'E7 ArrowRight selects hosted');
     const labels = p7.window.NetworkRender.createClientLabels({
       request: async (_cid, label) => ({
-        protocol_version: 1,
-        revision: 2,
-        owner_label: label,
-        display_label: label || 'suze',
-        reported: null,
-        updated_at: '2026-12-20T00:00:00Z',
+        state: 'saved',
+        value: {
+          protocol_version: 1,
+          revision: 2,
+          owner_label: label,
+          display_label: label || 'suze',
+          reported: null,
+          updated_at: '2026-12-20T00:00:00Z',
+        },
       }),
       changed: () => {},
     });
@@ -2392,6 +2463,563 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       'Enter-key rename updates Security Advisory card body',
     );
     assert.strictEqual(pSec.doc.activeElement?.dataset?.labelAction, 'input', 'input focus preserved after Enter-key rename redraw');
+  });
+
+  // ---- changes whose reply is lost
+
+  const said = (p, id, values) => p.window.JournalI18n.render(id, values);
+  const unsettled = (p, state = 'unconfirmed') => p.window.SolWrites.unsettledText(state);
+
+  // How the journal ends the change under test. `commit` makes it, and gives
+  // the body of an ordinary answer.
+  const ENDINGS = {
+    ok: (call, commit) => call.answer(commit()),
+    'commit-500': (call, commit) => { commit(); call.answer({ reason_code: 'internal_error', error: 'later work failed' }, 500); },
+    'commit-503': (call, commit) => { commit(); call.answer({ error: 'later work failed' }, 503); },
+    'commit-lost-body': (call, commit) => { commit(); call.cut(200); },
+    'commit-no-answer': (call, commit) => { commit(); call.fail(new TypeError('Failed to fetch')); },
+    never: (call) => call.fail(new TypeError('Failed to fetch')),
+    ended: (call) => call.answer({ reason_code: 'pl_revoked', error: 'journal says no' }, 403),
+    held: () => {},
+  };
+  const AFTER_COMMIT = Object.keys(ENDINGS).filter((name) => name.startsWith('commit-'));
+
+  // A journal that keeps what it is told, and counts how often it was changed.
+  function keeping(start = {}) {
+    const j = {
+      devices: [DELIVERED, NEVER].map((row) => Object.assign({ description_revision: 1 }, row)),
+      home: '192.168.1.5:7657', open: true, free: false, link: { state: 'not_enabled' },
+      ending: 'ok', commits: 0, changes: [], used: false, invitations: new Set(), codes: 0,
+      ...start,
+    };
+    const drop = (cid) => { j.devices = j.devices.filter((row) => row.cid !== cid); return { ok: true }; };
+    // Agents on the network keep it open whatever was chosen here.
+    const local = () => {
+      const open = j.open || j.agents === true;
+      return { open, can_change: true, windows_asks: true, listening_on: open ? 'local_network' : 'this_pc', agents_on_network: j.agents === true };
+    };
+    j.local = local;
+    const link = (next) => { j.link = next; return { ok: true, state: next.state, status: next, operation: next.operation }; };
+    const base = journal(copy, {
+      'GET /app/network/api/state': () => ({ posture: j.link.state === 'enabled' ? 'spl' : 'direct', link_copy: copy, free_private_network: j.free }),
+      'GET /app/network/api/status': () => ({
+        posture: j.link.state === 'enabled' ? 'spl' : 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: j.home, home_candidates: [],
+      }),
+      'GET /app/network/api/clients': () => ({ clients: j.devices }),
+      'GET /app/network/api/private-link': () => j.link,
+      'GET /app/network/api/local-network': local,
+      'GET /app/network/api/pair/nonce-status': () => ({ present: true, used: j.used, device: j.used ? { cid: DELIVERED.cid, display_label: 'suze' } : undefined }),
+    });
+    const id = (path) => decodeURIComponent(path.split('/')[5]);
+    const changes = [
+      ['DELETE', /\/api\/clients\/[^/]+$/, (path) => drop(id(path))],
+      ['POST', /\/forget$/, (path) => drop(id(path))],
+      ['PATCH', /\/label$/, (path, body) => {
+        const row = j.devices.find((at) => at.cid === id(path));
+        Object.assign(row, { owner_label: body.label, display_label: body.label || 'reported', description_revision: row.description_revision + 1 });
+        return { protocol_version: 1, revision: row.description_revision, owner_label: row.owner_label, display_label: row.display_label, reported: null, updated_at: '2026-12-20T00:00:00Z' };
+      }],
+      ['POST', /\/host-address$/, (_path, body) => { j.home = body.home_address; return { ok: true, home_address: j.home }; }],
+      ['POST', /\/local-network\/(open|close)$/, (path) => { j.open = path.endsWith('open'); return local(); }],
+      ['POST', /\/private-link\/enable$/, () => link(j.free
+        ? { state: 'enabled', reach_condition: 'ready', actions: { disable: true } }
+        : { state: 'not_enabled', operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } })],
+      ['POST', /\/private-link\/(disable|cancel)$/, () => link({ state: 'not_enabled', reach_condition: 'off' })],
+      ['POST', /\/pair-start$/, (_path, body) => {
+        if (body.invitation === 'close') { j.invitations.delete(body.window); return { present: false }; }
+        j.codes += 1;
+        if (body.invitation !== 'open') return material();
+        const key = String(j.codes).padStart(32, '0');
+        j.invitations.add(key);
+        return { ...material(), nonce: undefined, window: key, mark: {} };
+      }],
+    ];
+    j.answers = (url, opts, call) => {
+      const { pathname } = new URL(url, ORIGIN);
+      const body = opts?.body ? JSON.parse(opts.body) : {};
+      if (body.invitation === 'check') return { present: j.invitations.has(body.window), pending: false, used: false };
+      const hit = changes.find(([method, path]) => method === call.method && path.test(pathname));
+      if (!hit) return base(url, opts);
+      j.changes.push(call);
+      const commit = () => { j.commits += 1; return hit[2](pathname, body); };
+      const ending = typeof j.ending === 'function' ? j.ending : ENDINGS[j.ending];
+      ending(call, commit);
+      return undefined;
+    };
+    return j;
+  }
+
+  async function keepingPage(address, start) {
+    const j = keeping(start);
+    const p = await boot(env, address, { answers: j.answers });
+    return { p, j };
+  }
+
+  function type(p, input, text) {
+    input.focus();
+    input.value = text;
+    p.doc.dispatch(input, { type: 'input' });
+  }
+
+  const detail = (p, s) => p.q(`#network-device-detail ${s}`);
+  const headline = (p) => p.byId('link-private-link-operation-headline').textContent;
+  const HOSTED = (p) => { if (p.byId('link-seg-hosted').getAttribute('aria-checked') !== 'true') p.press(p.byId('link-seg-hosted')); };
+
+  // `done` is what the owner sees of a change that was made, `says` where the
+  // page tells what became of it, and `typed` what has to outlive a bad ending.
+  const CHANGES = {
+    unpair: {
+      address: '/app/network/devices/delivered',
+      act: (p) => { p.press(detail(p, '[data-network-action="unpair"]')); answerQuestion(p); },
+      done: (p) => p.window.location.pathname === '/app/network/' && cards(p).length === 1,
+      says: (p) => p.shown.at(-1) || '',
+      refusal: ['authorization_ledger_unreadable', 503],
+    },
+    forget: {
+      address: '/app/network/devices/never',
+      act: (p) => { p.press(detail(p, '[data-forget-action="ask"]')); p.press(detail(p, '[data-forget-action="confirm"]')); },
+      done: (p) => p.window.location.pathname === '/app/network/' && cards(p).length === 1,
+      says: (p) => detail(p, '.client-forget-status')?.textContent || '',
+      refusal: ['device_has_delivered', 409],
+    },
+    rename: {
+      address: '/app/network/devices/delivered', repeatable: true,
+      act: (p) => { type(p, detail(p, '[data-label-action="input"]'), 'desk'); p.doc.dispatch(detail(p, '[data-label-cid]'), { type: 'submit' }); },
+      done: (p) => detail(p, '.device-detail-title').textContent === 'desk'
+        && detail(p, '.client-label-status').textContent === said(p, 'journal.window.network.device.label.saved'),
+      says: (p) => detail(p, '.client-label-status').textContent,
+      typed: (p) => detail(p, '[data-label-action="input"]').getAttribute('value') === 'desk',
+      refusal: ['client_description_forbidden', 403],
+    },
+    'home address': {
+      repeatable: true,
+      act: (p) => {
+        p.byId('link-host-address-override').open = true;
+        type(p, p.byId('link-host-address-input'), '10.0.0.9:7657');
+        p.press(p.byId('link-host-address-apply'));
+      },
+      done: (p) => p.byId('link-home-address').textContent === '10.0.0.9:7657' && p.byId('link-host-address-error').hidden,
+      says: (p) => (p.byId('link-host-address-error').hidden ? '' : p.byId('link-host-address-error').textContent),
+      typed: (p) => p.byId('link-host-address-input').value === '10.0.0.9:7657',
+      refusal: ['invalid_config_value', 400],
+    },
+    'local network off': {
+      repeatable: true,
+      act: (p) => { p.press(p.byId('link-local-network-toggle')); if (p.q('.convey-question')) answerQuestion(p); },
+      done: (p, j) => !j.open && p.byId('link-local-network-toggle').textContent === copy.LOCAL_NETWORK_OPEN_CTA && p.byId('link-local-network-error').hidden,
+      says: (p) => (p.byId('link-local-network-error').hidden ? '' : p.byId('link-local-network-error').textContent),
+      refusal: null,
+    },
+    'local network on': {
+      repeatable: true, start: { open: false },
+      act: (p) => p.press(p.byId('link-local-network-toggle')),
+      done: (p, j) => j.open && p.byId('link-local-network-error').hidden && p.byId('link-local-network-toggle').textContent !== copy.LOCAL_NETWORK_OPEN_CTA,
+      says: (p) => (p.byId('link-local-network-error').hidden ? '' : p.byId('link-local-network-error').textContent),
+      refusal: null,
+    },
+    'private network on': {
+      start: { free: true, link: { state: 'not_enabled', reach_condition: 'off', actions: { enable: true } } },
+      act: (p) => { HOSTED(p); p.press(p.byId('link-private-link-setup')); },
+      done: (p) => headline(p) === copy.PRIVATE_LINK_SETUP_SUCCESS,
+      says: headline,
+      again: (p) => p.press(p.byId('link-private-link-operation-retry')),
+      refusal: null,
+    },
+    'private network on, by the older way': {
+      act: (p) => { HOSTED(p); p.press(p.byId('link-private-link-setup')); },
+      done: (p) => headline(p) === copy.PRIVATE_LINK_SETTING_UP && !p.byId('link-private-link-operation-link').hidden,
+      // Its buttons wait for the setup it started, which runs in the journal.
+      follows: true,
+      says: headline,
+      again: (p) => p.press(p.byId('link-private-link-operation-retry')),
+      refusal: null,
+    },
+    'private network off': {
+      repeatable: true, start: { free: true, link: { state: 'enabled', reach_condition: 'ready', actions: { disable: true } } },
+      act: (p) => { p.press(p.byId('link-private-link-disable')); answerQuestion(p); },
+      done: (p) => headline(p) === copy.PRIVATE_LINK_DISABLE_SUCCESS,
+      says: headline,
+      again: (p) => p.press(p.byId('link-private-link-operation-retry')),
+      refusal: null,
+    },
+    'private network called off': {
+      repeatable: true, start: { free: true, link: { state: 'pending', reach_condition: 'off', actions: { cancel: true } } },
+      act: (p) => p.press(p.byId('link-private-link-operation-cancel')),
+      done: (p) => headline(p) === said(p, 'journal.window.network.free.cancelled.headline'),
+      says: headline,
+      again: (p) => p.press(p.byId('link-private-link-operation-retry')),
+      refusal: null,
+    },
+    'unpair the device just paired': {
+      start: { used: true },
+      before: async (p, j) => {
+        p.press(p.q('[data-pairing-action="open"]'));
+        await settle();
+        p.press(p.byId('link-pairing-check'));
+        await settle();
+        j.commits = 0;
+        j.changes.length = 0;
+      },
+      act: (p) => p.press(p.byId('link-pairing-remove')),
+      done: (p) => p.byId('link-pairing-remove').hidden && p.byId('link-pairing-remove-result').textContent === copy.SUCCESS_REMOVED && cards(p).length === 1,
+      says: (p) => (p.byId('link-pairing-remove-result').hidden ? '' : p.byId('link-pairing-remove-result').textContent),
+      refusal: ['authorization_ledger_malformed', 503],
+    },
+  };
+
+  async function pressed(change, ending) {
+    const { p, j } = await keepingPage(change.address || '/app/network/', { ...change.start });
+    await change.before?.(p, j);
+    const quiet = stuck(p);
+    j.ending = ending;
+    change.act(p);
+    await settle();
+    return { p, j, busy: () => stuck(p) - quiet };
+  }
+  const stuck = (p) => p.main.querySelectorAll('[aria-busy="true"], [aria-disabled="true"], button[disabled]').length;
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    await test(`${name}: made, and the reply lost, it ends as made, sent once`, async () => {
+      for (const ending of ['ok', ...AFTER_COMMIT]) {
+        const { p, j, busy } = await pressed(change, ending);
+        await pass(p, 1000);
+        assert.ok(j.changes.length === 1 && j.commits === 1, `${ending}: ${j.changes.length} sent, ${j.commits} made`);
+        assert.ok(change.done(p, j), `${ending}: shown as made (says "${change.says(p)}")`);
+        assert.ok(change.says(p) !== unsettled(p), `${ending}: and no doubt left`);
+        assert.ok(change.follows || busy() <= 0, `${ending}: nothing stays busy`);
+      }
+    });
+
+    await test(`${name}: made while the link goes, it is shown as made on the return`, async () => {
+      const { p, j } = await keepingPage(change.address || '/app/network/', { ...change.start });
+      await change.before?.(p, j);
+      j.ending = (call, commit) => { commit(); p.setLink(true); call.fail(new TypeError('Failed to fetch')); };
+      change.act(p);
+      await settle();
+      assert.ok(!change.done(p, j), 'not shown as made before anyone knows');
+      p.setLink(false);
+      p.window.dispatchEvent?.({ type: 'online' });
+      await pass(p, 6000);
+      assert.ok(j.changes.length === 1 && j.commits === 1, `${j.changes.length} sent, ${j.commits} made`);
+      assert.ok(change.done(p, j), `shown as made (says "${change.says(p)}")`);
+    });
+
+    await test(`${name}: not made, and no answer, it says it can't tell and never shows it as made`, async () => {
+      const { p, j, busy } = await pressed(change, 'never');
+      await pass(p, 1000);
+      assert.ok(j.changes.length === 1 && j.commits === 0, 'sent once');
+      assert.ok(!change.done(p, j), 'not shown as made');
+      assert.ok(change.says(p) === unsettled(p), `the page says so (says "${change.says(p)}")`);
+      assert.ok(busy() <= 0, 'and the control works at once');
+      if (change.typed) assert.ok(change.typed(p), 'what was typed stays');
+      // The same press again.
+      j.ending = 'ok';
+      (change.again || change.act)(p);
+      await settle();
+      if (change.repeatable) {
+        await pass(p, 1000);
+        assert.ok(j.changes.length === 2 && j.commits === 1 && change.done(p, j), `it goes again and is made (${j.changes.length} sent, says "${change.says(p)}")`);
+        return;
+      }
+      assert.ok(j.changes.length === 1, 'nothing goes again by itself');
+      assert.ok(p.q('.convey-question'), 'the owner is asked first');
+      answerQuestion(p, null);
+      await settle();
+      assert.ok(j.changes.length === 1 && !change.done(p, j), 'and a no sends nothing');
+    });
+
+    await test(`${name}: made after the page gave up waiting, the late reply shows it`, async () => {
+      const { p, j, busy } = await pressed(change, 'held');
+      assert.ok(busy() > 0, 'busy while it is out');
+      await pass(p, 62000);
+      assert.ok(j.changes.length === 1 && change.says(p) === unsettled(p), `it says it can't tell (says "${change.says(p)}")`);
+      // Landing now, its answer is all the page needs.
+      let answer;
+      j.ending = (_call, commit) => { answer = commit(); };
+      const held = j.changes[0];
+      j.answers(held.url, { method: held.method, body: held.body }, { method: held.method });
+      j.changes.length = 1;
+      held.answer(answer);
+      await pass(p, 1000);
+      assert.ok(change.done(p, j), `shown as made (says "${change.says(p)}")`);
+    });
+
+    await test(`${name}: an answer that access has ended is that, and nothing was removed or changed`, async () => {
+      const { p, j } = await pressed(change, 'ended');
+      assert.ok(j.changes.length === 1 && !change.done(p, j), 'not shown as made');
+      assert.ok(change.says(p) !== unsettled(p) && change.says(p) !== '', `the journal's own words (says "${change.says(p)}")`);
+      assert.ok(p.reads('/api/shell').length === 1, 'and access is checked');
+    });
+
+    if (change.refusal) {
+      await test(`${name}: a refusal shows the journal's reason`, async () => {
+        const [reason, status] = change.refusal;
+        const { p, j, busy } = await pressed(change, (call) => call.answer({ reason_code: reason, error: 'journal says no' }, status));
+        assert.ok(j.changes.length === 1 && !change.done(p, j), 'sent once, and not shown as made');
+        assert.ok(change.says(p) === 'journal says no', `says "${change.says(p)}"`);
+        assert.ok(busy() <= 0, 'nothing stays busy');
+      });
+    }
+  }
+
+  await test('a name the journal can\'t take says so, and stays to be changed', async () => {
+    const { p, j, busy } = await pressed(CHANGES.rename, (call) => call.answer({ reason_code: 'client_description_invalid', error: 'journal says no' }, 400));
+    assert.ok(CHANGES.rename.says(p) === said(p, 'journal.window.network.window.explanation.use.a.shorter.name.without.control'), CHANGES.rename.says(p));
+    assert.ok(CHANGES.rename.typed(p) && busy() <= 0 && j.commits === 0);
+  });
+
+  await test('a removal that ends on another device\'s page leaves that page alone, and names the one it was about', async () => {
+    for (const act of [CHANGES.unpair, CHANGES.forget]) {
+      for (const ending of ['commit-500', 'never']) {
+        const { p, j } = await keepingPage(act.address);
+        j.ending = 'held';
+        act.act(p);
+        await settle();
+        const cid = decodeURIComponent(j.changes[0].url.split('/')[5]);
+        const name = cid === DELIVERED.cid ? DELIVERED.display_label : NEVER.display_label;
+        const other = cid === DELIVERED.cid ? 'never' : 'delivered';
+        // Straight to another device, with the first one's removal still out.
+        p.window.history.pushState({ solRoute: { id: 'x', owner: 'network' } }, '', `/app/network/devices/${other}`);
+        p.window.fire({ type: 'popstate', state: p.window.history.state });
+        await settle();
+        assert.ok(detail(p, '.device-detail-header').dataset.deviceCid === `sha256:${other}`, 'the other device is drawn');
+        ENDINGS[ending](j.changes[0], () => { j.commits += 1; j.devices = j.devices.filter((row) => row.cid !== cid); });
+        await pass(p, 1000);
+        assert.ok(p.window.location.pathname === `/app/network/devices/${other}`, `${ending}: the owner stays where they went`);
+        assert.ok(detail(p, '.device-detail-header').dataset.deviceCid === `sha256:${other}`);
+        assert.ok(p.shown.length === 0 && !(detail(p, '.client-forget-status')?.textContent), `${ending}: nothing is said on the other device`);
+        const told = p.notices.map((notice) => notice.title);
+        if (ending === 'never') assert.ok(told.length === 1 && told[0].includes(name) && told[0].includes(unsettled(p)), `it says which device (${told})`);
+        else assert.ok(told.length === 0, `nothing to tell (${told})`);
+      }
+    }
+  });
+
+  await test('a removal nobody could confirm is settled by the next list without the device', async () => {
+    const { p, j } = await pressed(CHANGES.forget, 'never');
+    j.devices = j.devices.filter((row) => row.cid !== NEVER.cid);
+    p.clock.advance(30000);
+    await settle();
+    assert.ok(!detail(p, '.client-forget-status'), 'the device is gone from its page');
+    // Paired again since: a new press is a new removal, and asks nothing.
+    j.devices.push(Object.assign({}, NEVER));
+    p.clock.advance(30000);
+    await settle();
+    j.ending = 'ok';
+    CHANGES.forget.act(p);
+    await settle();
+    assert.ok(!p.q('.convey-question') && j.changes.length === 2 && j.commits === 1, `sent (${j.changes.length})`);
+  });
+
+  await test('a press while a removal is out sends nothing, also after the page has been redrawn', async () => {
+    for (const act of [CHANGES.unpair, CHANGES.forget]) {
+      const { p, j } = await pressed(act, 'held');
+      const again = () => p.press(detail(p, act === CHANGES.unpair ? '[data-network-action="unpair"]' : '[data-forget-action="confirm"]'));
+      again();
+      j.devices = j.devices.map((row) => Object.assign({}, row, { last_seen_at: '2026-11-14T10:00:00Z', state: 'connected' }));
+      p.clock.advance(30000);
+      await settle();
+      again();
+      await settle();
+      assert.ok(j.changes.length === 1 && !p.q('.convey-question'), `sent once (${j.changes.length})`);
+      ENDINGS.ok(j.changes[0], () => { j.devices = []; });
+      await settle();
+      assert.ok(p.window.location.pathname === '/app/network/', 'and its end is drawn');
+    }
+  });
+
+  await test('a read with no answer leaves the devices, one device\'s page and the status as they were', async () => {
+    for (const address of ['/app/network/', '/app/network/devices/delivered']) {
+      const { p } = await keepingPage(address);
+      const before = [p.byId('clientsList').innerHTML, p.byId('device-detail-body').innerHTML, p.byId('link-home-address').textContent, p.byId('link-status-sentence')?.textContent];
+      p.statuses.push([(call) => call.method === 'GET', 503]);
+      const answered = p.calls.length;
+      await pass(p, 40000);
+      assert.ok(p.calls.length > answered, 'the polls did ask');
+      const after = [p.byId('clientsList').innerHTML, p.byId('device-detail-body').innerHTML, p.byId('link-home-address').textContent, p.byId('link-status-sentence')?.textContent];
+      assert.deepStrictEqual(after, before, address);
+      assert.ok(!p.q('#link-dashboard-content .surface-state--error'), 'no error takes their place');
+    }
+  });
+
+  await test('an older status that answers last draws nothing', async () => {
+    const { p, j } = await keepingPage('/app/network/');
+    p.holds.push((call) => call.url === '/app/network/api/status');
+    p.clock.advance(15000);
+    await settle();
+    const older = lastCall(p, 'GET', '/app/network/api/status');
+    p.holds.length = 0;
+    CHANGES['home address'].act(p);
+    await settle();
+    assert.ok(CHANGES['home address'].done(p, j));
+    older.answer({ posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [] });
+    await settle();
+    assert.ok(CHANGES['home address'].done(p, j), 'the saved address stays');
+  });
+
+  await test('an older list of devices that answers last brings no removed device back', async () => {
+    const { p } = await keepingPage('/app/network/devices/delivered');
+    p.holds.push((call) => call.url === '/app/network/api/clients');
+    p.clock.advance(30000);
+    await settle();
+    const older = lastCall(p, 'GET', '/app/network/api/clients');
+    assert.ok(Boolean(older) && !older.settled, 'a read is out');
+    p.holds.length = 0;
+    CHANGES.unpair.act(p);
+    await settle();
+    assert.ok(CHANGES.unpair.done(p), 'the device is gone');
+    older.answer({ clients: [DELIVERED, NEVER] });
+    await settle();
+    assert.ok(cards(p).length === 1, `and stays gone (${cards(p).length} listed)`);
+  });
+
+  await test('what the page reads once is read again when it had no answer', async () => {
+    const j = keeping();
+    const p = makePage(env, '/app/network/', { answers: j.answers });
+    const once = ['/app/network/api/local-network', '/app/network/api/identity'];
+    p.holds.push((call) => once.includes(call.url));
+    p.loadScript();
+    p.place();
+    await p.mount();
+    once.forEach((url) => p.reads(url).forEach((call) => call.fail(new TypeError('Failed to fetch'))));
+    p.holds.length = 0;
+    p.statuses.push([(call) => once.includes(call.url), 503]);
+    await pass(p, 10000);
+    p.statuses.length = 0;
+    const before = once.map((url) => p.reads(url).length);
+    await pass(p, 15000);
+    once.forEach((url, i) => assert.ok(p.reads(url).length === before[i] + 1, `${url} is read again`));
+    assert.ok(p.byId('link-local-network').hidden === false, 'and drawn');
+    await pass(p, 15000);
+    once.forEach((url, i) => assert.ok(p.reads(url).length === before[i] + 1, `${url} is not read once more`));
+  });
+
+  await test('a setup the journal is running is followed past a read with no answer, and rests with the page', async () => {
+    const { p, j } = await pressed(CHANGES['private network on, by the older way'], 'ok');
+    assert.deepStrictEqual(p.opened, ['https://services.example/consent']);
+    p.statuses.push([(call) => call.url === '/app/network/api/private-link', 500]);
+    await pass(p, 3000);
+    assert.ok(headline(p) === copy.PRIVATE_LINK_SETTING_UP, `still setting up (says "${headline(p)}")`);
+    p.statuses.length = 0;
+    p.setLink(true);
+    const asked = p.calls.length;
+    await pass(p, 5000);
+    assert.ok(p.calls.length === asked, `nothing is asked while the link is lost (${p.calls.length - asked})`);
+    j.link = { state: 'enabled', operation: { phase: 'enabled' } };
+    p.setLink(false);
+    await pass(p, 2000);
+    assert.ok(headline(p) === copy.PRIVATE_LINK_SETUP_SUCCESS, `and its end is shown (says "${headline(p)}")`);
+  });
+
+  await test('a private network change nobody could confirm is shown as made once a poll sees it', async () => {
+    for (const [name, next] of [
+      ['private network on', { state: 'enabled', reach_condition: 'ready', actions: { disable: true } }],
+      ['private network off', { state: 'not_enabled', reach_condition: 'off', actions: { enable: true } }],
+      ['private network called off', { state: 'not_enabled', reach_condition: 'off', actions: { enable: true } }],
+    ]) {
+      const { p, j } = await pressed(CHANGES[name], 'never');
+      await pass(p, 15000);
+      // A start that still waits is drawn as that, with its own way to call it off.
+      const stays = name === 'private network called off' ? said(p, 'journal.window.network.free.pending.headline') : unsettled(p);
+      assert.ok(headline(p) === stays, `${name}: nothing is shown as made meanwhile (says "${headline(p)}")`);
+      j.link = next;
+      await pass(p, 15000);
+      assert.ok(CHANGES[name].done(p, j), `${name}: shown as made (says "${headline(p)}")`);
+    }
+  });
+
+  await test('an answer about the local network that carries its state is drawn, and is not a success', async () => {
+    const { p, j } = await keepingPage('/app/network/');
+    j.ending = (call, commit) => {
+      commit();
+      j.agents = true;
+      call.answer({ ...j.local(), reason_code: 'agents_on_network', detail: 'agents keep it open' }, 409);
+    };
+    CHANGES['local network off'].act(p);
+    await settle();
+    assert.ok(j.changes.length === 1 && p.byId('link-local-network-error').textContent === 'agents keep it open');
+    assert.ok(p.byId('link-local-network-state').textContent === copy.LOCAL_NETWORK_OPEN, 'still open');
+  });
+
+  // ---- pairing codes
+
+  const openCode = async (start) => {
+    const at = await keepingPage('/app/network/', start);
+    at.dialog = (id) => at.p.byId(`link-pairing-${id}`);
+    at.open = async () => { at.p.press(at.p.q('[data-pairing-action="open"]')); await settle(); };
+    at.reason = () => at.dialog('unavailable').querySelector('p').textContent;
+    return at;
+  };
+
+  await test('a code whose reply is lost is never followed by a second one by itself', async () => {
+    for (const ending of AFTER_COMMIT.concat('never')) {
+      const { p, j, dialog, open, reason } = await openCode({ ending });
+      await open();
+      await pass(p, 70000);
+      assert.ok(j.changes.length === 1, `${ending}: asked once (${j.changes.length})`);
+      assert.ok(!dialog('unavailable').hidden && reason() === unsettled(p), `${ending}: it can't tell (says "${reason()}")`);
+      j.ending = 'ok';
+      p.press(dialog('unavailable').querySelector('[data-pairing-action="regenerate"]'));
+      await settle();
+      assert.ok(j.changes.length === 1, `${ending}: the owner is asked first`);
+      answerQuestion(p, null);
+      await settle();
+      assert.ok(j.changes.length === 1 && reason() === unsettled(p), `${ending}: a no makes none`);
+      p.press(dialog('unavailable').querySelector('[data-pairing-action="regenerate"]'));
+      await settle();
+      answerQuestion(p);
+      await settle();
+      assert.ok(j.changes.length === 2 && !dialog('material').hidden, `${ending}: a yes makes one more`);
+    }
+  });
+
+  await test('a code whose reply only took too long is shown when it comes', async () => {
+    const { p, j, dialog, open, reason } = await openCode({ ending: 'held' });
+    await open();
+    await pass(p, 62000);
+    assert.ok(reason() === unsettled(p), `says "${reason()}"`);
+    j.changes[0].answer(material());
+    await settle();
+    assert.ok(!dialog('material').hidden && dialog('link-value').textContent === material().pair_link, 'the code is shown');
+    assert.ok(j.changes.length === 1);
+  });
+
+  await test('a check with no answer keeps the code, which the page has the only copy of', async () => {
+    const { p, dialog, open } = await openCode();
+    await open();
+    for (const status of [500, 503]) {
+      p.statuses.push([(call) => call.url.startsWith('/app/network/api/pair/nonce-status'), status]);
+      p.press(dialog('check'));
+      await pass(p, 6000);
+      assert.ok(!dialog('material').hidden && dialog('link-value').textContent === material().pair_link, `${status}: the code stays`);
+      p.statuses.length = 0;
+    }
+  });
+
+  await test('a code that ran out while the computer slept ends on the return, and one that was used says so', async () => {
+    for (const used of [false, true]) {
+      const { p, j, dialog, open } = await openCode();
+      await open();
+      p.setLink(true);
+      j.used = used;
+      await pass(p, 126000);
+      p.setLink(false);
+      await pass(p, 5000);
+      assert.ok(dialog('material').hidden && dialog('link-value').textContent === '', 'no code past its time');
+      assert.ok(dialog('complete').hidden === !used && dialog('expired').hidden === used, used ? 'paired' : 'expired');
+    }
+  });
+
+  await test('a device that paired while the page could not hear it is shown on the return', async () => {
+    const { p, j, dialog, open } = await openCode();
+    await open();
+    p.setLink(true);
+    j.used = true;
+    await pass(p, 3000);
+    p.setLink(false);
+    await pass(p, 5000);
+    assert.ok(!dialog('complete').hidden, 'paired');
+    assert.ok(p.reads('/app/network/api/pair/nonce-status').length === 1, 'asked once');
   });
 
   return cases;
