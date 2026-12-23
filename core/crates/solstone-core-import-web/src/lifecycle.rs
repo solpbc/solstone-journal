@@ -4840,10 +4840,56 @@ mod tests {
             let refused = answers.iter().find(|answer| answer.0 != StatusCode::OK);
             assert_eq!(
                 refused.unwrap().1["kind"],
-                ImportErrorKind::ClientItemConflict.as_wire(),
+                crate::mobile_import_contract::ImportErrorKind::ClientItemConflict.as_wire(),
                 "{item}"
             );
         });
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_save_and_a_finished_upload_wait_for_their_items_turn() {
+        let root = TempDir::new().unwrap();
+        let item = "waits-for-its-turn";
+        let save = || multipart_save(upload_body("turn", item, "note.txt", "owner bytes"), "turn");
+        let commit = finished_upload(root.path(), item, "owner bytes").await;
+        let spawn = |request| {
+            let routes = crate::routes(root.path().to_path_buf());
+            tokio::spawn(async move { response_json(routes.oneshot(request).await.unwrap()).await })
+        };
+        let kept = || {
+            let imports = fs::read_dir(root.path().join("imports"));
+            imports
+                .into_iter()
+                .flatten()
+                .flatten()
+                .filter_map(|entry| entry.file_name().into_string().ok())
+                .filter_map(|id| read_import_metadata(root.path(), &id).ok())
+                .filter(|metadata| metadata["client_item_id"] == item)
+                .count()
+        };
+
+        let turn = crate::start_lock::item_turn(root.path(), item).lock().await;
+        let mut commit = spawn(commit);
+        let mut gone = spawn(save());
+        let wait = Duration::from_millis(400);
+        assert!(tokio::time::timeout(wait, &mut commit).await.is_err());
+        assert!(tokio::time::timeout(wait, &mut gone).await.is_err());
+        assert_eq!(kept(), 0);
+
+        // One of the two gives up while it waits. The turn still passes on.
+        gone.abort();
+        assert!(gone.await.unwrap_err().is_cancelled());
+        drop(turn);
+        let answer = tokio::time::timeout(Duration::from_secs(20), commit).await;
+        assert_eq!(answer.unwrap().unwrap().0, StatusCode::OK);
+        let again = tokio::time::timeout(Duration::from_secs(20), spawn(save())).await;
+        let again = again.unwrap().unwrap();
+        assert_eq!(
+            (again.0, &again.1["replay"]),
+            (StatusCode::OK, &json!(true))
+        );
+        assert_eq!(kept(), 1);
     }
 
     #[cfg(all(test, feature = "full-tests"))]
