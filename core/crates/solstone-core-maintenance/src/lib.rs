@@ -21,7 +21,6 @@ use solstone_core_backup_runtime::{
     SystemToolRunner, ToolRunner, UreqHttpTransport, prepare, resolve_operational_tools,
     resolve_tools,
 };
-use solstone_core_offload::{OffloadResult, format_offload_result};
 
 pub use parser::USAGE;
 
@@ -545,20 +544,6 @@ fn format_backup_resolution_error(
             "journal.cli.maintenance.backup.verify.error.detail",
             [("reason", &outer), ("detail", &detail)],
         ),
-        Some("backup:offload") => format_offload_result(&OffloadResult {
-            status: "stalled".into(),
-            reason: Some(outer),
-            files_marked: 0,
-            bytes_marked: 0,
-            files_already_marked: 0,
-            bytes_already_marked: 0,
-            ran_out_of_markable_media: false,
-            dry_run: false,
-            reason_detail: Some(detail.to_owned()),
-            details: vec![],
-            audit_recording_failure: None,
-            recording_failure: None,
-        }),
         _ => copy.message(
             "journal.cli.maintenance.backup.error.detail",
             [("reason", &outer), ("detail", &detail)],
@@ -799,7 +784,7 @@ mod composed_tests {
                     &error,
                 );
                 assert_eq!(result.exit_code, 1);
-                assert!(result.stdout.starts_with("backup offload: stalled"));
+                assert!(result.stdout.starts_with("backup: error "));
                 assert!(result.stdout.contains(error.detail()));
                 assert!(result.stderr.is_empty());
             }

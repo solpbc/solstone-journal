@@ -6898,6 +6898,7 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
+ "solstone-core-offload",
  "solstone-core-removals",
  "solstone-core-retention",
  "solstone-core-segment",

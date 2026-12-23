@@ -88,7 +88,9 @@ pub enum RemovalClass {
     /// The narrower "raw release doesn't need approval" reading from decision
     /// approved retention-marks decision record
     /// is a one-field edit from [`Approval::Required`] to [`Approval::NotRequired`].
-    /// Produced by the retention CLI's `mark-offload` verb.
+    /// An offload run makes these with a backup proof ([`Mark::offload`]). One
+    /// without a proof was left by an older release's offload run or by its
+    /// `mark-offload` command, and is never offered or carried out.
     OffloadRawRelease,
 }
 
@@ -234,60 +236,6 @@ impl PreflightMarks {
     pub fn new_for_test(marks: Vec<(MarkId, Mark)>) -> Self {
         Self(marks)
     }
-}
-
-/// Construct and upsert an offload proposal after the caller has scanned and
-/// validated owner-media names. This is the importable half of the retention
-/// CLI's `mark-offload` body.
-pub fn upsert_offload(
-    journal: &Path,
-    target: &Target,
-    names: Vec<String>,
-    bytes: u64,
-    reason: String,
-    now: Timestamp,
-) -> Result<Register, StoreError> {
-    upsert(
-        journal,
-        RemovalClass::OffloadRawRelease,
-        target,
-        Proposal {
-            bytes,
-            reason,
-            names,
-        },
-        now,
-    )
-}
-
-/// Resolve the current offload proposal for the target's exact file names.
-pub fn resolve_offload(
-    journal: &Path,
-    target: &Target,
-    names: &[String],
-) -> Result<Register, StoreError> {
-    resolve(
-        journal,
-        &MarkId::derive(RemovalClass::OffloadRawRelease, target, names),
-    )
-}
-
-/// Withdraw a pending offload proposal for the target's exact file names, e.g.
-/// because current retention policy no longer agrees with it.
-///
-/// Unlike [`reconcile`], this touches exactly one mark by its derived id and never
-/// treats a caller's view of the register as authoritative for the whole class —
-/// safe to call from a writer (`run_offload_body`) that is not this class's only
-/// source of new marks, without risking a phantom mark or a lost concurrent insert.
-pub fn decline_offload(
-    journal: &Path,
-    target: &Target,
-    names: &[String],
-) -> Result<Register, PreflightRefusal> {
-    decline(
-        journal,
-        &MarkId::derive(RemovalClass::OffloadRawRelease, target, names),
-    )
 }
 
 impl Register {
@@ -519,8 +467,7 @@ pub fn reconcile_checked(
 /// Insert or update a single mark's proposal without touching any other mark.
 ///
 /// Unlike [`reconcile`], this does not treat its input as the authoritative full
-/// state for the class. `mark-offload` mints one mark per segment, so its updates
-/// must leave marks from earlier segments and prior runs in place.
+/// state for the class: marks from other segments and earlier runs stay in place.
 pub fn upsert(
     journal: &Path,
     class: RemovalClass,
@@ -605,11 +552,6 @@ pub fn record_failure(
         }
         Ok(true)
     })
-}
-
-/// Resolve a mark after its failure has been handled. Missing IDs are a no-op.
-pub fn resolve(journal: &Path, id: &MarkId) -> Result<Register, StoreError> {
-    mutate(journal, |register| Ok(register.marks.remove(id).is_some()))
 }
 
 /// Clear failed marks whose staged directory has been recovered or removed.

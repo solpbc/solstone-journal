@@ -1240,7 +1240,7 @@ mod tests {
         journal.write("imports/20261125_120000/original.pdf", &vec![b'D'; 1000]);
 
         // 5. Already offloaded recording on another day (only in backup).
-        solstone_core_offload::ledger::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20261120",
             "mic",

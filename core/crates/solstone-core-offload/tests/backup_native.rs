@@ -401,7 +401,7 @@ fn backup_native_round_trip() {
     assert_eq!(prune.status, "ok", "{prune:?}");
     // Synthetic legacy history supports only this held-route control. This is
     // neither an owned archive witness nor production media-removal evidence.
-    solstone_core_offload::append_offload_event(
+    solstone_core_offload::ledger::v1_sample::append_v1_archive(
         &journal,
         "20260101",
         "default",

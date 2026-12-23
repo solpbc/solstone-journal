@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "marks": {
+    "c969e63308d75b6960fb46353defade11ca4cf3ae3a1be82520d568801af5948": {
+      "id": "c969e63308d75b6960fb46353defade11ca4cf3ae3a1be82520d568801af5948",
+      "class": "offload_raw_release",
+      "target": {
+        "day": "20260701",
+        "stream": "field.audio",
+        "dir": "070000_17"
+      },
+      "marked_at": "2026-08-06T00:00:00Z",
+      "proposal": {
+        "bytes": 21,
+        "reason": "archive://audio",
+        "names": [
+          "audio.flac"
+        ]
+      },
+      "state": "marked"
+    }
+  }
+}

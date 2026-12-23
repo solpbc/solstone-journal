@@ -8,7 +8,6 @@ pub mod cli_restore;
 pub mod cli_run;
 pub mod creator_recovery;
 pub mod ledger;
-pub mod marks;
 pub mod measurement;
 pub mod pruning_audit;
 pub mod recovery;
@@ -26,12 +25,7 @@ pub mod teardown;
 #[cfg(all(test, feature = "full-tests"))]
 mod test_restore_intent;
 
-pub use ledger::{
-    append_offload_event, append_restore_event, ledger_path_for_day, summarize_day,
-    summarize_journal, summarize_segment,
-};
-pub use marks::OffloadMarkIndex;
+pub use ledger::{ledger_path_for_day, summarize_journal};
 pub use measurement::suggest_offload_defaults;
 pub use restore::{RestoreResult, restore_all_offload, restore_offload_day};
-pub use run::{OffloadResult, format_offload_result};
 pub use status::OffloadStatus;

@@ -3036,7 +3036,7 @@ async fn hosted_enable_hides_persisted_binding_until_done_while_credentials_are_
 
             // Media recorded only in this backup must stop teardown before any request.
             std::fs::create_dir_all(journal_path.join("chronicle/20260101/010000_001")).unwrap();
-            solstone_core_offload::append_offload_event(
+            solstone_core_offload::ledger::v1_sample::append_v1_archive(
                 journal_path.as_path(),
                 "20260101",
                 "_default",
@@ -3246,7 +3246,7 @@ async fn offload_status_preserves_checked_coverage_across_distinct_ledgers() {
     let second = crate::test_support::root("healthy");
     let first_seg = second.path().join("chronicle/20260303/030000_001");
     fs::create_dir_all(&first_seg).unwrap();
-    solstone_core_offload::append_offload_event(
+    solstone_core_offload::ledger::v1_sample::append_v1_archive(
         second.path(),
         "20260303",
         "_default",
@@ -3355,7 +3355,7 @@ mod held_restore_tests {
             fs::create_dir_all(ledger.parent().unwrap()).unwrap();
             fs::write(ledger, format!("{event}\n")).unwrap();
         } else {
-            solstone_core_offload::append_offload_event(
+            solstone_core_offload::ledger::v1_sample::append_v1_archive(
                 root,
                 "20260101",
                 "_default",

@@ -348,7 +348,7 @@ mod tests {
     #[test]
     fn offload_keeps_actual_media_and_cached_geometry_when_catalog_is_uncertain() {
         use serde_json::json;
-        use solstone_core_offload::append_offload_event;
+        use solstone_core_offload::ledger::v1_sample::append_v1_archive;
         use solstone_core_retention::archive_catalog::OffloadFile;
         use std::fs;
 
@@ -363,7 +363,7 @@ mod tests {
         ] {
             fs::write(segment.join(name), vec![0; bytes]).unwrap();
         }
-        append_offload_event(
+        append_v1_archive(
             root.path(),
             "20260101",
             "_default",

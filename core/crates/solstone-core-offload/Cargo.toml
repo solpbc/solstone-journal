@@ -12,6 +12,8 @@ publish = false
 [features]
 full-tests = []
 test-hooks = []
+# Makes old offload records for tests; no shipped build turns it on.
+test-support = []
 
 [lints]
 workspace = true
@@ -44,6 +46,7 @@ solstone-core-system.workspace = true
 nix = { workspace = true, features = ["fs", "resource"] }
 
 [dev-dependencies]
+solstone-core-offload = { path = ".", features = ["test-support"] }
 ureq.workspace = true
 solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }
 solstone-core-backup-runtime = { workspace = true, features = ["test-support"] }

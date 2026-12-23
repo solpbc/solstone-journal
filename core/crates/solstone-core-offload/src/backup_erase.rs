@@ -1209,7 +1209,7 @@ mod tests {
     fn a_witness_without_its_archive_path_leaves_its_archive_alone() {
         let temp = tempfile::tempdir().unwrap();
         let journal = temp.path();
-        crate::ledger::append_offload_event(
+        crate::ledger::v1_sample::append_v1_archive(
             journal,
             "20261101",
             "macbook",

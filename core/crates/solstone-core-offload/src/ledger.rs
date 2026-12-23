@@ -13,14 +13,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use solstone_core_backup::EarlierOffload;
-use solstone_core_journal_io::append_jsonl;
 use solstone_core_retention::archive_catalog::{
     DayCatalog, JournalCatalog, OffloadFile, SegmentCatalog,
-    codec::{component, fold_lines, valid_day, valid_file},
+    codec::{fold_lines, valid_day},
 };
 
-// Additive recording leaves stay uncalled until orchestration is qualified.
-#[allow(dead_code)]
+#[cfg(any(test, feature = "test-support"))]
+pub mod v1_sample;
 pub(crate) mod writer;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -155,40 +154,6 @@ pub fn ledger_path_for_day(journal: &Path, day: &str) -> Result<PathBuf, String>
         return Err("day must be in YYYYMMDD format".into());
     }
     Ok(path(journal, day))
-}
-pub fn append_offload_event(
-    journal: &Path,
-    day: &str,
-    stream: &str,
-    segment: &str,
-    snapshot_id: &str,
-    files: &[OffloadFile],
-    time: u64,
-) -> Result<(), String> {
-    if !valid_day(day)
-        || !component(stream)
-        || !component(segment)
-        || snapshot_id.is_empty()
-        || files.is_empty()
-        || files.iter().any(|file| !valid_file(file))
-        || files.iter().map(|f| &f.name).collect::<BTreeSet<_>>().len() != files.len()
-    {
-        return Err("invalid offload ledger event".into());
-    }
-    let record = serde_json::json!({"event_kind":"offload","time":time,"day":day,"stream":stream,"segment":segment,"snapshot_id":snapshot_id,"files":files});
-    append_jsonl(path(journal, day), &record).map_err(|error| error.to_string())
-}
-pub fn append_restore_event(
-    journal: &Path,
-    day: &str,
-    stream: &str,
-    segment: &str,
-    time: u64,
-) -> Result<(), String> {
-    if !valid_day(day) || !component(stream) || !component(segment) {
-        return Err("invalid restore ledger event".into());
-    }
-    append_jsonl(path(journal,day),&serde_json::json!({"event_kind":"restore","time":time,"day":day,"stream":stream,"segment":segment})).map_err(|error|error.to_string())
 }
 
 // A missing optional store is empty; a non-directory, symlink or IO failure is unknown.
@@ -350,14 +315,6 @@ fn summary(catalog: SegmentCatalog) -> SegmentOffloadSummary {
         unreadable_ledgers: catalog.unreadable_ledgers,
     }
 }
-pub fn summarize_segment(
-    journal: &Path,
-    day: &str,
-    stream: &str,
-    segment: &str,
-) -> Result<SegmentOffloadSummary, String> {
-    catalog_segment(journal, day, stream, segment).map(summary)
-}
 fn day_summary(catalog: DayCatalog) -> DayOffloadSummary {
     let segments = catalog
         .segments
@@ -380,9 +337,6 @@ fn day_summary(catalog: DayCatalog) -> DayOffloadSummary {
         unreadable_ledgers: catalog.unreadable_ledgers,
         segments,
     }
-}
-pub fn summarize_day(journal: &Path, day: &str) -> Result<DayOffloadSummary, String> {
-    catalog_day(journal, day).map(day_summary)
 }
 pub fn summarize_journal(journal: &Path) -> JournalOffloadSummary {
     let catalog = catalog_journal(journal);
@@ -753,6 +707,7 @@ mod catalog_tests {
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use super::*;
+    use serde_json::{Value, json};
 
     #[test]
     fn damaged_ledger_bytes_are_preserved_and_directory_failures_are_unknown() {
@@ -777,68 +732,55 @@ mod tests {
         assert!(catalog_journal(journal.path()).degraded());
     }
 
+    fn old_offload(day: &str, segment: &str, snapshot: &str, time: u64) -> Value {
+        json!({"event_kind":"offload", "time":time, "day":day, "stream":"_default", "segment":segment,
+            "snapshot_id":snapshot, "files":[{"name":"raw.webm", "bytes":7, "sha256":"b".repeat(64)}]})
+    }
+    fn old_restore(day: &str, segment: &str, time: u64) -> Value {
+        json!({"event_kind":"restore", "time":time, "day":day, "stream":"_default", "segment":segment})
+    }
+    fn write_ledger(journal: &Path, day: &str, records: &[Value]) -> Vec<u8> {
+        let bytes = records.iter().map(|r| format!("{r}\n")).collect::<String>();
+        fs::create_dir_all(journal.join("health/offload")).unwrap();
+        fs::write(path(journal, day), &bytes).unwrap();
+        bytes.into_bytes()
+    }
+
     #[test]
     fn append_order_beats_timestamp_and_read_is_read_only() {
         let journal = tempfile::tempdir().unwrap();
-        let file = OffloadFile {
-            name: "raw.webm".into(),
-            bytes: 3,
-            sha256: "a".repeat(64),
-        };
-        append_offload_event(
+        let day = "20260101";
+        let before = write_ledger(
             journal.path(),
-            "20260101",
-            "_default",
-            "010000",
-            "snapshot",
-            &[file],
-            20,
-        )
-        .unwrap();
-        append_restore_event(journal.path(), "20260101", "_default", "010000", 10).unwrap();
-        let before = fs::read(path(journal.path(), "20260101")).unwrap();
-        assert!(
-            !summarize_segment(journal.path(), "20260101", "_default", "010000")
-                .unwrap()
-                .currently_offloaded
+            day,
+            &[
+                old_offload(day, "010000", "snapshot", 20),
+                old_restore(day, "010000", 10),
+            ],
         );
-        assert_eq!(before, fs::read(path(journal.path(), "20260101")).unwrap());
+        let segment = summary(catalog_segment(journal.path(), day, "_default", "010000").unwrap());
+        assert!(!segment.currently_offloaded);
+        assert!(!segment.degraded());
+        assert_eq!(before, fs::read(path(journal.path(), day)).unwrap());
     }
 
     #[test]
     fn duplicate_and_reordered_events_fold_in_append_order() {
         let journal = tempfile::tempdir().unwrap();
-        let file = OffloadFile {
-            name: "raw.webm".into(),
-            bytes: 7,
-            sha256: "b".repeat(64),
-        };
-        append_restore_event(journal.path(), "20260102", "_default", "020000_001", 99).unwrap();
-        append_offload_event(
+        let day = "20260102";
+        write_ledger(
             journal.path(),
-            "20260102",
-            "_default",
-            "020000_001",
-            "first",
-            std::slice::from_ref(&file),
-            1,
-        )
-        .unwrap();
-        append_offload_event(
-            journal.path(),
-            "20260102",
-            "_default",
-            "020000_001",
-            "last",
-            &[file],
-            2,
-        )
-        .unwrap();
-
-        let summary =
-            summarize_segment(journal.path(), "20260102", "_default", "020000_001").unwrap();
-        assert!(summary.currently_offloaded);
-        assert_eq!(summary.snapshot_id.as_deref(), Some("last"));
+            day,
+            &[
+                old_restore(day, "020000_001", 99),
+                old_offload(day, "020000_001", "first", 1),
+                old_offload(day, "020000_001", "last", 2),
+            ],
+        );
+        let segment =
+            summary(catalog_segment(journal.path(), day, "_default", "020000_001").unwrap());
+        assert!(segment.currently_offloaded);
+        assert_eq!(segment.snapshot_id.as_deref(), Some("last"));
     }
 
     #[test]
@@ -858,7 +800,7 @@ mod tests {
         .unwrap();
 
         let summary =
-            summarize_segment(journal.path(), "20260103", "_default", "030000_001").unwrap();
+            summary(catalog_segment(journal.path(), "20260103", "_default", "030000_001").unwrap());
         assert!(summary.currently_offloaded);
         assert_eq!(summary.skipped_records, 3);
         assert!(summary.degraded());

@@ -211,7 +211,7 @@ fn restore_this_day_takes_only_what_the_owner_kept_out_of_a_shared_archive() {
                 .join(key),
         )
         .unwrap();
-        crate::ledger::append_offload_event(
+        crate::ledger::v1_sample::append_v1_archive(
             journal,
             day,
             "macbook",

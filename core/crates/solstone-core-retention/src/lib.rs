@@ -87,10 +87,7 @@ pub use class::{MediaClass, classify};
 pub use content::{ContentName, HandlerRegistry, MediaClassifier};
 pub use door::{EvidenceTally, release_raw, remove_planned_oplogs};
 pub use eligibility::{Blocker, Evidence, FoundContent, ProvenRaw, RawRelease, SidecarFacts};
-pub use marks::{
-    Failure, Mark, MarkId, MarkState, Proposal, Register, RemovalClass, resolve_offload,
-    upsert_offload,
-};
+pub use marks::{Failure, Mark, MarkId, MarkState, Proposal, Register, RemovalClass};
 pub use notify::{IndexNotify, NoIndex, NotifyError, PruneCounts};
 pub use oplog_retention::{
     OplogRetentionKept, OplogRetentionPlan, OplogRetentionTarget, RetainedOplog,

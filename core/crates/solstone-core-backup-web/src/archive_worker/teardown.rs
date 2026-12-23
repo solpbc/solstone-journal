@@ -547,7 +547,7 @@ mod tests {
         )
         .unwrap();
         fs::create_dir_all(root.path().join("chronicle/20260101/010000_001")).unwrap();
-        solstone_core_offload::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             root.path(),
             "20260101",
             "_default",

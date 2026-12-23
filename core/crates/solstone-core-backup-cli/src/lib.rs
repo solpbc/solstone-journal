@@ -31,8 +31,7 @@ use solstone_core_backup_runtime::{
 use solstone_core_cli_copy as copy;
 use solstone_core_offload::cli_run::{OwnedOffloadCliRun, run_cli_offload};
 use solstone_core_offload::{
-    OffloadResult, RestoreResult as OffloadRestoreResult, format_offload_result,
-    restore_all_offload, restore_offload_day,
+    RestoreResult as OffloadRestoreResult, restore_all_offload, restore_offload_day,
 };
 use solstone_core_offload::{
     measurement::{device_free_bytes, device_total_bytes, suggest_offload_defaults},
@@ -363,20 +362,6 @@ fn format_resolution_error(
             recovery_key_display: None,
         }),
         Some("offload") => match args.get(1).map(String::as_str) {
-            Some("run") => offload_run_result(OffloadResult {
-                status: "stalled".into(),
-                reason: Some(reason),
-                files_marked: 0,
-                bytes_marked: 0,
-                files_already_marked: 0,
-                bytes_already_marked: 0,
-                ran_out_of_markable_media: false,
-                dry_run: false,
-                reason_detail: Some(detail.to_owned()),
-                details: vec![],
-                audit_recording_failure: None,
-                recording_failure: None,
-            }),
             Some("restore") => offload_restore_result(
                 OffloadRestoreResult {
                     status: "error".into(),
@@ -1595,13 +1580,6 @@ fn offload_run(args: &[String], _journal: &Path, _services: &BackupServices<'_>)
     }
 }
 
-fn offload_run_result(result: OffloadResult) -> CliRun {
-    CliRun {
-        exit_code: i32::from(!matches!(result.status.as_str(), "ok" | "skipped")),
-        ..success(format!("{}\n", format_offload_result(&result)))
-    }
-}
-
 fn offload_restore(args: &[String], journal: &Path, services: &BackupServices<'_>) -> CliRun {
     let (options, positionals) = split_terminator(args);
     let mut json_output = false;
@@ -2499,7 +2477,7 @@ mod tests {
         fs::write(first.join("pending.webm"), b"abc").unwrap();
         fs::write(first.join("other.webm"), b"0123456789").unwrap();
         fs::write(second.join("raw.webm"), b"01234567890123456789").unwrap();
-        solstone_core_offload::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20260101",
             "_default",
@@ -2513,7 +2491,7 @@ mod tests {
             1,
         )
         .unwrap();
-        solstone_core_offload::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20260102",
             "_default",
@@ -3267,61 +3245,6 @@ mod tests {
         assert!(value["device"].get("total_bytes").is_some());
         assert_eq!(fs::read(ledger).unwrap(), before, "status is read-only");
         assert!(!config.exists(), "status must not create journal config");
-    }
-
-    #[test]
-    fn offload_result_preserves_effects_and_recording_diagnostics() {
-        for (status, expected_exit) in [
-            ("ok", 0),
-            ("skipped", 0),
-            ("stalled", 1),
-            ("partial", 1),
-            ("error", 1),
-            ("unfamiliar", 1),
-        ] {
-            for dry_run in [false, true] {
-                for (state_failure, audit_failure) in
-                    [(false, false), (true, false), (false, true), (true, true)]
-                {
-                    let result = OffloadResult {
-                        status: status.into(),
-                        reason: Some("confirm_failed".into()),
-                        files_marked: 3,
-                        bytes_marked: 42,
-                        files_already_marked: 2,
-                        bytes_already_marked: 12,
-                        ran_out_of_markable_media: false,
-                        dry_run,
-                        reason_detail: Some("earlier effects retained".into()),
-                        details: Vec::new(),
-                        recording_failure: state_failure.then(|| "state unavailable".into()),
-                        audit_recording_failure: audit_failure.then(|| "audit unavailable".into()),
-                    };
-                    let expected = format!("{}\n", format_offload_result(&result));
-                    let mapped = offload_run_result(result);
-                    assert_eq!(
-                        mapped.exit_code, expected_exit,
-                        "{status}, dry_run={dry_run}"
-                    );
-                    assert_eq!(mapped.stdout, expected);
-                    assert!(mapped.stderr.is_empty());
-                    assert_eq!(
-                        mapped.stdout.contains("recording_failed=state unavailable"),
-                        state_failure
-                    );
-                    assert_eq!(
-                        mapped
-                            .stdout
-                            .contains("audit_recording_failed=audit unavailable"),
-                        audit_failure
-                    );
-                    if status == "stalled" && !dry_run {
-                        assert!(mapped.stdout.contains("files_marked=3 bytes_marked=42"));
-                        assert!(mapped.stdout.contains("detail=earlier effects retained"));
-                    }
-                }
-            }
-        }
     }
 
     #[test]
@@ -5910,7 +5833,7 @@ mod resolution_tests {
         let executable = package_dir.path().join("missing-package/bin/solstone-core");
         let journal = byo_journal();
         configure_offload(journal.path());
-        solstone_core_offload::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20260101",
             "_default",

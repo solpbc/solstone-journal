@@ -119,7 +119,7 @@ mod native {
 
     use super::super::unix::{self, Hooks, Point, SyncPoint};
     use super::*;
-    use crate::ledger::append_offload_event;
+    use crate::ledger::v1_sample::append_v1_archive;
     use solstone_core_retention::archive_catalog::{
         LegacyRestoreFileBinding, OffloadFile, RestoreDisposition, RestoreFileV2, codec::Event,
         read_complete_catalog,
@@ -810,7 +810,7 @@ mod native {
     fn legacy_unbound_restore_and_degraded_unrelated_history_refuse() {
         let f = Fixture::new();
         let proof = f.proof("one", SegmentLayout::Direct);
-        append_offload_event(
+        append_v1_archive(
             f.temp.path(),
             &proof.target.day,
             &proof.target.stream,
@@ -1036,7 +1036,7 @@ mod native {
         let mut hooks = Faults {
             at: Box::new(|point| {
                 if point == Point::AfterWrite {
-                    append_offload_event(
+                    append_v1_archive(
                         f.temp.path(),
                         &proof.target.day,
                         &proof.target.stream,

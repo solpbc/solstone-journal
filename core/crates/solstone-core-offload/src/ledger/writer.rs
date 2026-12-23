@@ -21,6 +21,7 @@ pub(crate) enum LedgerWriteRefusal {
     Collision,
     Changed,
     Io(String),
+    #[cfg(not(any(unix, windows)))]
     Unsupported,
 }
 

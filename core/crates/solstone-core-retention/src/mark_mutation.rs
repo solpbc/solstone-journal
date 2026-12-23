@@ -1535,10 +1535,6 @@ mod tests {
             Err(StoreError::WriterHeld)
         ));
         assert!(matches!(
-            resolve(journal.path(), &mark.id),
-            Err(StoreError::WriterHeld)
-        ));
-        assert!(matches!(
             reconcile_recovered(journal.path()),
             Err(StoreError::WriterHeld)
         ));

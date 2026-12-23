@@ -654,4 +654,64 @@ mod tests {
             assert!(!output.contains("archives="));
         }
     }
+
+    #[test]
+    fn a_run_that_stops_still_prints_what_it_already_did() {
+        let mut output = String::new();
+        CliObservedEffects {
+            creation: Some(CliCreationFacts {
+                publication: Some(CliMutationFact {
+                    status: MutationStatus::Applied,
+                    published: true,
+                    durability_uncertain: false,
+                    observation_uncertain: false,
+                    binding_refusals: 0,
+                    lock_uncertain: false,
+                }),
+                archives: vec![CliArchiveFact::Refused {
+                    error: ArchiveError::DeadlineExceeded,
+                    effects: ArchiveRemoteEffects::Attempted {
+                        returncode: Some(1),
+                        observed_snapshot_id: None,
+                    },
+                }],
+                ledger: vec![CliLedgerFact::Recorded {
+                    effect: OffloadLedgerEffect::Appended { bytes: 83 },
+                    durability: [OffloadLedgerSync::Confirmed; 4],
+                    confirmation: OffloadLedgerSync::Uncertain,
+                    failure_count: 1,
+                }],
+                source_copies: vec![CliCopyFact {
+                    digest: MediaDigest {
+                        size: 47,
+                        sha256: "0".repeat(64),
+                    },
+                    identity: MediaIdentity::Unix {
+                        device: 1,
+                        inode: 2,
+                    },
+                    cleanup: Some(Cleanup::Pending),
+                }],
+                source_cleanups: vec![crate::run::OffloadSourceCleanup {
+                    index: 0,
+                    cleanup: Cleanup::Pending,
+                }],
+                ..CliCreationFacts::default()
+            }),
+            ..CliObservedEffects::default()
+        }
+        .render(&mut output);
+        let printed = |key: &str| {
+            output
+                .lines()
+                .find_map(|line| line.strip_prefix(key))
+                .unwrap_or_else(|| panic!("{key} is missing from {output}"))
+        };
+        assert!(printed("archives=").starts_with("1 source_copies=1 "));
+        assert!(printed("offer_publication=").contains("Applied"));
+        assert!(printed("archive[0]=refused ").contains("Attempted"));
+        assert!(printed("ledger[0]=").contains("83"));
+        assert!(printed("source_copy[0].bytes=").starts_with("47 "));
+        assert!(printed("source_cleanup[0]=").contains("Pending"));
+    }
 }

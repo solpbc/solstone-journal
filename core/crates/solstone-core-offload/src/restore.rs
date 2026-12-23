@@ -282,7 +282,7 @@ mod tests {
     use std::io;
     use std::path::PathBuf;
 
-    use crate::ledger::append_offload_event;
+    use crate::ledger::v1_sample::append_v1_archive;
     use serde_json::json;
     use solstone_core_backup_runtime::hosted_runtime::HttpError;
     use solstone_core_backup_runtime::{
@@ -290,7 +290,10 @@ mod tests {
         JournalMaintenanceError, ToolOutput, ToolRequest, ToolRunner,
     };
     use solstone_core_retention::archive_catalog::OffloadFile;
-    use solstone_core_retention::{Target, upsert_offload};
+    use solstone_core_retention::{
+        Target,
+        marks::{Proposal, RemovalClass, upsert},
+    };
 
     #[derive(Default)]
     struct Harness {
@@ -354,7 +357,7 @@ mod tests {
     fn legacy(journal: &Path, day: &str, dir: &str) -> PathBuf {
         let segment = journal.join("chronicle").join(day).join(dir);
         fs::create_dir_all(&segment).unwrap();
-        append_offload_event(
+        append_v1_archive(
             journal,
             day,
             "_default",
@@ -368,16 +371,19 @@ mod tests {
             1,
         )
         .unwrap();
-        upsert_offload(
+        upsert(
             journal,
+            RemovalClass::OffloadRawRelease,
             &Target {
                 day: day.into(),
                 stream: "_default".into(),
                 dir: dir.into(),
             },
-            vec!["raw.webm".into()],
-            8,
-            "legacy archive".into(),
+            Proposal {
+                bytes: 8,
+                reason: "legacy archive".into(),
+                names: vec!["raw.webm".into()],
+            },
             jiff::Timestamp::new(1, 0).unwrap(),
         )
         .unwrap();

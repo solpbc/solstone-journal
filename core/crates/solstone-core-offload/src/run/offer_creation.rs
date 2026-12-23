@@ -252,6 +252,7 @@ fn ledger_writes(
                 LedgerWriteRefusal::Collision => ("collision", None),
                 LedgerWriteRefusal::Changed => ("changed", None),
                 LedgerWriteRefusal::Io(detail) => ("io", Some(detail.as_str())),
+                #[cfg(not(any(unix, windows)))]
                 LedgerWriteRefusal::Unsupported => ("unsupported", None),
             };
             OffloadLedgerWrite::Refused { reason, detail }

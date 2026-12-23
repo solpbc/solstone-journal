@@ -606,7 +606,7 @@ mod catalog_tests {
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use super::*;
-    use crate::ledger::append_offload_event;
+    use crate::ledger::v1_sample::append_v1_archive;
     use solstone_core_retention::archive_catalog::OffloadFile;
     use std::fs;
 
@@ -623,7 +623,7 @@ mod tests {
         ] {
             fs::write(segment.join(name), vec![0; bytes]).unwrap();
         }
-        append_offload_event(
+        append_v1_archive(
             journal.path(),
             "20260101",
             "_default",
@@ -664,7 +664,7 @@ mod tests {
         fs::write(first.join("pending.webm"), b"abc").unwrap();
         fs::write(first.join("other.webm"), b"0123456789").unwrap();
         fs::write(second.join("raw.webm"), b"01234567890123456789").unwrap();
-        append_offload_event(
+        append_v1_archive(
             journal.path(),
             "20260101",
             "_default",
@@ -678,7 +678,7 @@ mod tests {
             1,
         )
         .unwrap();
-        append_offload_event(
+        append_v1_archive(
             journal.path(),
             "20260102",
             "_default",
@@ -723,7 +723,7 @@ mod tests {
         let second = journal.path().join("chronicle/20260101/other/010000_001_b");
         fs::create_dir_all(&first).unwrap();
         fs::create_dir_all(&second).unwrap();
-        append_offload_event(
+        append_v1_archive(
             journal.path(),
             "20260101",
             "other",
@@ -898,7 +898,7 @@ mod segment_state_tests {
         let segment_path = journal.path().join("chronicle/20260101/010000_001");
         fs::create_dir_all(&segment_path).unwrap();
         fs::write(segment_path.join("tombstone.json"), b"{}").unwrap();
-        crate::ledger::append_offload_event(
+        crate::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20260101",
             "_default",

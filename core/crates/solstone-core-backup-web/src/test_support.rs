@@ -1,6 +1,6 @@
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{HostedBinding, save_hosted_binding, set_mode};
-use solstone_core_offload::{append_offload_event, ledger_path_for_day};
+use solstone_core_offload::{ledger::v1_sample::append_v1_archive, ledger_path_for_day};
 use solstone_core_retention::archive_catalog::OffloadFile;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -132,7 +132,7 @@ pub fn offload_inventory_root() -> TempDir {
     fs::write(first.join("pending.webm"), b"abc").expect("pending");
     fs::write(first.join("other.webm"), b"0123456789").expect("other");
     fs::write(second.join("raw.webm"), b"01234567890123456789").expect("raw");
-    append_offload_event(
+    append_v1_archive(
         root.path(),
         "20260101",
         "_default",
@@ -146,7 +146,7 @@ pub fn offload_inventory_root() -> TempDir {
         1,
     )
     .expect("first ledger");
-    append_offload_event(
+    append_v1_archive(
         root.path(),
         "20260102",
         "_default",

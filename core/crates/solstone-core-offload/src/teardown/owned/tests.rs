@@ -192,7 +192,7 @@ impl OperatedJournal {
             fs::create_dir_all(ledger.parent().unwrap()).unwrap();
             fs::write(ledger, event).unwrap();
         } else {
-            crate::ledger::append_offload_event(
+            crate::ledger::v1_sample::append_v1_archive(
                 self.temp.path(),
                 "20260101",
                 "_default",

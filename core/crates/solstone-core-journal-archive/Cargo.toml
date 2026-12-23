@@ -40,6 +40,7 @@ path = "tests/archive_fault_boundaries.rs"
 required-features = ["test-hooks"]
 
 [dev-dependencies]
+solstone-core-offload = { path = "../solstone-core-offload", features = ["test-support"] }
 serde_json.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 

@@ -32,8 +32,7 @@ use solstone_core_journal_io::{LockOptions, hold_lock};
 use solstone_core_retention::Target;
 use solstone_core_retention::marks::{
     Failure, MarkId, MarkState, PreflightRefusal, Proposal, Register, RemovalClass, StoreError,
-    decline_offload, load, preflight, reconcile, reconcile_recovered, record_failure, resolve,
-    upsert, upsert_offload,
+    decline, load, preflight, reconcile, reconcile_recovered, record_failure, upsert,
 };
 
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
@@ -417,23 +416,6 @@ fn record_failure_converts_a_marked_entry_and_creates_a_missing_one() {
 }
 
 #[test]
-fn resolve_removes_an_existing_mark_and_persists_the_result() {
-    let bed = Bed::new();
-    let held = target("20260805", "field.audio", "070000_17");
-    let id = mark_id(RemovalClass::PolicyRawRelease, &held);
-    reconcile(
-        bed.path(),
-        RemovalClass::PolicyRawRelease,
-        &[(held, proposal("current"))],
-        mark_at("first"),
-    )
-    .unwrap();
-    let after = resolve(bed.path(), &id).unwrap();
-    assert!(!after.marks.contains_key(&id));
-    assert_eq!(load(bed.path()).unwrap(), after);
-}
-
-#[test]
 fn reconcile_recovered_removes_only_failed_marks_whose_staging_is_gone() {
     let bed = Bed::new();
     let present = target("20260805", "field.audio", "070000_17");
@@ -464,25 +446,6 @@ fn reconcile_recovered_removes_only_failed_marks_whose_staging_is_gone() {
     assert!(after.marks.contains_key(&present_id));
     assert!(!after.marks.contains_key(&gone_id));
     assert_eq!(load(bed.path()).unwrap(), after);
-}
-
-#[test]
-fn resolving_a_missing_mark_is_a_non_writing_noop() {
-    let bed = Bed::new();
-    let missing = mark_id(
-        RemovalClass::PolicyRawRelease,
-        &target("20260805", "field.audio", "070000_17"),
-    );
-    let before = load(bed.path()).unwrap();
-    let after = resolve(bed.path(), &missing).unwrap();
-    assert_eq!(before, Register::empty());
-    assert_eq!(after, before);
-    assert!(
-        !bed.path()
-            .join("health")
-            .join("retention-marks.json")
-            .exists()
-    );
 }
 
 #[test]
@@ -581,23 +544,21 @@ fn every_reconcile_branch_is_exercised_in_one_fixture() {
     assert_eq!(after.marks[&new_id].marked_at, "2026-08-06T12:00:01Z");
 }
 
-// The next two tests guard the reconciliation `run_offload_body` performs when
-// retention policy no longer agrees with a pending `OffloadRawRelease` mark
-// (journal-reliability-trio, media-lifecycle candidate 2). Unlike
-// `reconcile`, `decline_offload` touches exactly one mark by its derived id and
-// never treats its caller's view of the register as the authoritative full state
-// for the class — these prove that design choice actually holds, not just that it
-// was intended.
+// Unlike `reconcile`, `decline` touches exactly one mark and never treats its
+// caller's view of the register as the whole state for the class.
 
 #[test]
-fn decline_offload_on_a_never_marked_target_creates_no_phantom_mark() {
+fn decline_on_a_never_marked_target_creates_no_phantom_mark() {
     let bed = Bed::new();
     let never_marked = target("20260805", "field.audio", "070000_17");
     let names = proposal("test").names;
 
     assert!(load(bed.path()).unwrap().marks.is_empty());
 
-    let outcome = decline_offload(bed.path(), &never_marked, &names);
+    let outcome = decline(
+        bed.path(),
+        &MarkId::derive(RemovalClass::OffloadRawRelease, &never_marked, &names),
+    );
 
     assert!(matches!(outcome, Err(PreflightRefusal::Missing { .. })));
     assert!(
@@ -607,36 +568,33 @@ fn decline_offload_on_a_never_marked_target_creates_no_phantom_mark() {
 }
 
 #[test]
-fn decline_offload_does_not_disturb_a_concurrently_inserted_mark() {
+fn decline_does_not_disturb_a_concurrently_inserted_mark() {
     let bed = Bed::new();
     let stale = target("20260805", "field.audio", "070000_17");
     let survivor = target("20260806", "field.audio", "070100_18");
     let stale_id = mark_id(RemovalClass::OffloadRawRelease, &stale);
     let survivor_id = mark_id(RemovalClass::OffloadRawRelease, &survivor);
 
-    upsert_offload(
+    upsert(
         bed.path(),
+        RemovalClass::OffloadRawRelease,
         &stale,
-        proposal("stale").names,
-        proposal("stale").bytes,
-        "stale".to_owned(),
+        proposal("stale"),
         mark_at("first"),
     )
     .unwrap();
-    // Models a mark landing from run_offload_body's own concurrent writer between
-    // the reconciliation's view of the register and its decline call — the
-    // survivor's target/id is entirely independent of the one being declined.
-    let survivor_after_insert = upsert_offload(
+    // Models a mark another writer lands between the caller's view of the register
+    // and its decline call. The survivor's id is independent of the declined one.
+    let survivor_after_insert = upsert(
         bed.path(),
+        RemovalClass::OffloadRawRelease,
         &survivor,
-        proposal("survivor").names,
-        proposal("survivor").bytes,
-        "survivor".to_owned(),
+        proposal("survivor"),
         mark_at("second"),
     )
     .unwrap();
 
-    let after_decline = decline_offload(bed.path(), &stale, &proposal("stale").names).unwrap();
+    let after_decline = decline(bed.path(), &stale_id).unwrap();
 
     assert!(
         !after_decline.marks.contains_key(&stale_id),
@@ -647,4 +605,29 @@ fn decline_offload_does_not_disturb_a_concurrently_inserted_mark() {
         "the concurrently-inserted legitimate mark must survive byte-for-byte"
     );
     assert_eq!(after_decline.marks.len(), 1);
+}
+
+/// A register written by the `mark-offload` command older releases marked
+/// archived files with. Its mark carries no backup proof.
+#[test]
+fn an_offload_mark_an_older_release_left_still_reads_and_has_no_proof() {
+    let bed = Bed::new();
+    let saved = include_str!("fixtures/unbound-offload-mark.json");
+    fs::create_dir_all(bed.path().join("health")).unwrap();
+    fs::write(bed.path().join("health/retention-marks.json"), saved).unwrap();
+
+    let register = load(bed.path()).unwrap();
+    let left = target("20260701", "field.audio", "070000_17");
+    let id = MarkId::derive(
+        RemovalClass::OffloadRawRelease,
+        &left,
+        &["audio.flac".to_owned()],
+    );
+    assert_eq!(register.marks.len(), 1);
+    let mark = &register.marks[&id];
+    assert_eq!(mark.target, left);
+    assert_eq!(mark.class, RemovalClass::OffloadRawRelease);
+    assert_eq!(mark.state, MarkState::Marked);
+    assert_eq!(mark.proposal.bytes, 21);
+    assert!(mark.offload.is_none());
 }

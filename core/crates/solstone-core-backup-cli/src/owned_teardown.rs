@@ -309,7 +309,7 @@ mod tests {
             },
         )
         .unwrap();
-        solstone_core_offload::ledger::append_offload_event(
+        solstone_core_offload::ledger::v1_sample::append_v1_archive(
             journal.path(),
             "20260101",
             "_default",

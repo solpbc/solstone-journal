@@ -1,0 +1,3 @@
+{"event_kind":"offload","time":1767225600,"day":"20260101","stream":"_default","segment":"010000_300","snapshot_id":"1111111111111111111111111111111111111111111111111111111111111111","files":[{"name":"audio.flac","bytes":7,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"name":"center_DP-3_screen.webm","bytes":4096,"sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}
+{"event_kind":"offload","time":1767229200,"day":"20260101","stream":"field.audio","segment":"020000_300","snapshot_id":"0123abcd","files":[{"name":"audio.flac","bytes":11,"sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}]}
+{"event_kind":"restore","time":1767232800,"day":"20260101","stream":"_default","segment":"010000_300"}

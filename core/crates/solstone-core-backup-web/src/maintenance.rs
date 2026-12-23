@@ -266,7 +266,7 @@ mod tests {
 
     #[test]
     fn a_phone_run_records_earlier_runs_and_why_it_stopped() {
-        use solstone_core_offload::ledger::append_offload_event;
+        use solstone_core_offload::ledger::v1_sample::append_v1_archive;
         use solstone_core_retention::archive_catalog::OffloadFile;
         // The stand-in tools are a Unix payload.
         for (enabled, tools) in [(false, false), (true, false), (true, cfg!(unix))] {
@@ -284,7 +284,7 @@ mod tests {
                 .to_string(),
             )
             .unwrap();
-            append_offload_event(
+            append_v1_archive(
                 directory.path(),
                 "20260101",
                 "_default",

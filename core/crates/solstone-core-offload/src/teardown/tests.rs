@@ -14,7 +14,7 @@ mod unix {
     use solstone_core_retention::archive_catalog::{OffloadFile, RestoreDisposition};
 
     use super::super::*;
-    use crate::ledger::{append_offload_event, ledger_path_for_day};
+    use crate::ledger::{ledger_path_for_day, v1_sample::append_v1_archive};
     use crate::recovery::{IntentObservation, RecoveryObligation, observe_obligations};
     use solstone_core_journal_io::activity_obligations::RecoveryObservationFailure;
     use solstone_core_retention::restore_intent::{ConfirmedContent, Obligation};
@@ -92,7 +92,7 @@ mod unix {
                 fs::create_dir_all(ledger.parent().unwrap()).unwrap();
                 fs::write(ledger, format!("{event}\n")).unwrap();
             } else {
-                append_offload_event(
+                append_v1_archive(
                     self.temp.path(),
                     "20260101",
                     "_default",
@@ -330,7 +330,7 @@ mod unix {
         // Media that can still be restored is named first.
         let restorable = f.path("chronicle/20260101/010000_001");
         fs::create_dir(&restorable).unwrap();
-        append_offload_event(
+        append_v1_archive(
             f.temp.path(),
             "20260101",
             "_default",

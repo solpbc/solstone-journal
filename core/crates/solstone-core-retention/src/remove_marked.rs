@@ -2919,12 +2919,15 @@ mod tests {
         let target = target();
         let segment = seed_empty_audio(journal.path(), &target);
         let now = "2026-08-06T00:00:00Z".parse::<Timestamp>().unwrap();
-        let register = crate::marks::upsert_offload(
+        let register = crate::marks::upsert(
             journal.path(),
+            RemovalClass::OffloadRawRelease,
             &target,
-            vec!["audio.flac".to_owned()],
-            100,
-            "backup offloaded".to_owned(),
+            crate::marks::Proposal {
+                bytes: 100,
+                reason: "backup offloaded".to_owned(),
+                names: vec!["audio.flac".to_owned()],
+            },
             now,
         )
         .unwrap();

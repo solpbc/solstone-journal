@@ -14,7 +14,7 @@ use solstone_core_retention::marks::{MarkId, MarkState, Proposal, Register, Remo
 use solstone_core_retention::receipt::Target;
 
 use super::*;
-use crate::ledger::append_offload_event;
+use crate::ledger::v1_sample::append_v1_archive;
 use crate::teardown::offload_recorded;
 
 const NOW: i64 = 1_800_000_000;
@@ -69,7 +69,7 @@ impl Journal {
     }
 
     fn archived(&self, segment: &str, bytes: u64, time: u64) {
-        append_offload_event(
+        append_v1_archive(
             self.path(),
             "20260101",
             "_default",
@@ -458,20 +458,22 @@ fn a_bring_back_that_did_not_finish_is_not_recorded_as_ok() {
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+struct Fixed;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+impl solstone_core_backup::archive_admission::Clock for Fixed {
+    fn now_unix(&self) -> i64 {
+        NOW
+    }
+    fn iso_week(&self) -> u8 {
+        1
+    }
+}
+
 /// The terminal's whole run, with nothing it could reach.
 #[test]
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn a_run_from_the_terminal_records_earlier_runs_and_its_own_end() {
-    use solstone_core_backup::archive_admission::Clock;
-    struct Fixed;
-    impl Clock for Fixed {
-        fn now_unix(&self) -> i64 {
-            NOW
-        }
-        fn iso_week(&self) -> u8 {
-            1
-        }
-    }
     let run = |journal: &Journal, dry_run| {
         crate::cli_run::run_cli_offload(journal.path(), std::sync::Arc::new(Fixed), dry_run)
     };
@@ -503,4 +505,30 @@ fn a_run_from_the_terminal_records_earlier_runs_and_its_own_end() {
             assert_eq!(last["time"], 7);
         }
     }
+}
+
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn a_run_from_the_terminal_says_when_its_record_could_not_be_written() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = Journal::new(json!({"offload":
+        {"enabled":true, "budget_bytes":1, "floor_bytes":1}}));
+    fs::create_dir(journal.path().join("chronicle")).unwrap();
+    let settings = journal.settings();
+    let config = journal.path().join("config");
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o500)).unwrap();
+    let ended = crate::cli_run::run_cli_offload(journal.path(), std::sync::Arc::new(Fixed), false);
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o700)).unwrap();
+    let said = ended
+        .output()
+        .0
+        .lines()
+        .filter_map(|line| line.strip_prefix("record_failed="))
+        .collect::<Vec<_>>();
+    assert!(
+        said.len() == 1 && !said[0].is_empty(),
+        "{:?}",
+        ended.output()
+    );
+    assert_eq!(journal.settings(), settings);
 }

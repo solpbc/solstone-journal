@@ -576,7 +576,7 @@ fn public_restore_preselection_uses_complete_unique_bound_catalog() {
 
 fn historical(journal: &std::path::Path, dir: &str) {
     fs::create_dir_all(journal.join("chronicle/20261009").join(dir)).unwrap();
-    solstone_core_offload::append_offload_event(
+    solstone_core_offload::ledger::v1_sample::append_v1_archive(
         journal,
         "20261009",
         "_default",
