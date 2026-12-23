@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
+const sourceShell = require('./source_shell.js');
 
 const NOW = Date.parse('2026-11-25T22:10:00Z');
 const ZONE = 'America/Denver';
@@ -154,39 +155,14 @@ function makeHarness(manifestDir, routes, opts) {
   doc.body.appendChild(root);
 
   const requests = [];
-  const timers = new Map();
-  let nextTimer = 1;
-  const listeners = [];
   const readyStates = [];
 
-  const ctx = {
-    disposed: false,
-    timeZone: (opts && opts.timeZone) || ZONE,
-    now: () => NOW,
-    ready: (s) => readyStates.push(s),
-    setTimeout(fn, ms) {
-      const id = nextTimer++;
-      timers.set(id, { fn, ms });
-      return id;
-    },
-    clearTimeout(id) { timers.delete(id); },
-    on(target, type, fn) {
-      target.addEventListener(type, fn);
-      const entry = { target, type, fn };
-      listeners.push(entry);
-      return () => target.removeEventListener(type, fn);
-    },
-    async fetch(url, init) {
-      const method = (init && init.method) || 'GET';
-      const body = init && init.body ? JSON.parse(init.body) : null;
-      requests.push({ method, url, body });
-      const handler = routes[`${method} ${url}`] || routes[`${method} ${url.split('?')[0]}`];
-      if (!handler) return { ok: false, status: 404, json: async () => ({ code: 'not_found' }) };
-      const out = typeof handler === 'function' ? await handler(body, url) : handler;
-      const status = out.status || 200;
-      return { ok: status >= 200 && status < 300, status, json: async () => out.body };
-    },
-  };
+  async function answer({ url, method, body }) {
+    requests.push({ method, url, body });
+    const handler = routes[`${method} ${url}`] || routes[`${method} ${url.split('?')[0]}`];
+    if (!handler) return { status: 404, body: { code: 'not_found' } };
+    return typeof handler === 'function' ? handler(body, url) : handler;
+  }
 
   const sandbox = journalContext({
     document: doc,
@@ -209,30 +185,28 @@ function makeHarness(manifestDir, routes, opts) {
   });
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  const shell = sourceShell(manifestDir, {
+    context: sandbox, window: sandbox, document: doc, answer,
+    extras: { now: () => NOW, timeZone: (opts && opts.timeZone) || ZONE },
+  });
 
   const frameSrc = fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8');
   const photosSrc = fs.readFileSync(path.join(manifestDir, 'assets/sources/photos_source.js'), 'utf8');
   vm.runInContext(frameSrc, sandbox, { filename: 'selective_sync_frame.js' });
   vm.runInContext(photosSrc, sandbox, { filename: 'photos_source.js' });
-
-  const frame = sandbox.SolSelectiveSync;
-  const detail = frame.getDetail('photos');
-  const dispose = detail.mount(ctx, root, frame);
+  const mounted = shell.mount('photos', root, (kind) => readyStates.push(kind));
 
   return {
     doc,
     root,
-    ctx,
+    shell,
+    ctx: mounted.ctx,
     requests,
-    timers,
+    timers: shell.timers,
     readyStates,
-    frame,
+    frame: sandbox.SolSelectiveSync,
     i18n: sandbox.JournalI18n,
-    dispose() {
-      ctx.disposed = true;
-      if (typeof dispose === 'function') dispose();
-      listeners.forEach((l) => l.target.removeEventListener(l.type, l.fn));
-    },
+    dispose: shell.dispose,
   };
 }
 
@@ -427,7 +401,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     // Facts & chosen-set picker rendered; strictly no select-all button
     assert.ok(h.root.querySelector('[data-fact="trashed"]') !== null, 'trashed fact shown when > 0');
     assert.strictEqual(h.root.querySelectorAll('[data-photo-checkbox]').length, 2, 'two individual checkboxes');
-    assert.strictEqual(h.root.querySelector('[data-action="select-all"]'), null, 'no select-all control');
+    assert.ok(h.root.querySelector('[data-action="select-all"]') === null, 'no select-all control');
 
     // Select one photo and trash via confirmation modal
     const chk = h.root.querySelector('[data-photo-checkbox="20261120/photos/091500_0"]');
@@ -435,7 +409,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     chk.fire({ type: 'change', target: chk });
     h.root.querySelector('[data-action="picker-trash"]').click();
     const modal = h.root.querySelector('[data-modal="trash-chosen-photos"]');
-    assert.notStrictEqual(modal, null, 'trash confirm modal opened');
+    assert.ok(modal !== null, 'trash confirm modal opened');
     modal.querySelector('[data-modal-confirm="true"]').click();
     await settle();
 
@@ -445,7 +419,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     // Open widen panel -> covered ranges disabled, `all` selectable
     h.root.querySelector('[data-action="open-widen"]').click();
     const widenPanel = h.root.querySelector('[data-widen-panel="true"]');
-    assert.notStrictEqual(widenPanel, null, 'widen panel opened');
+    assert.ok(widenPanel !== null, 'widen panel opened');
     assert.strictEqual(widenPanel.querySelector('[data-range="1y"] input').disabled, true, 'covered range disabled');
     assert.strictEqual(widenPanel.querySelector('[data-range="all"] input').disabled, false, 'wider range enabled');
     widenPanel.querySelector('[data-action="widen-confirm"]').click();
@@ -468,7 +442,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
     h.root.querySelector('[data-action="turn-off"]').click();
     const modal = h.root.querySelector('[data-modal="turn-off-photos"]');
-    assert.notStrictEqual(modal, null, 'turn-off modal opened');
+    assert.ok(modal !== null, 'turn-off modal opened');
     modal.querySelector('[data-modal-confirm="true"]').click();
     await settle();
 
@@ -703,9 +677,9 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     await settle();
     assert.strictEqual(hMid.timers.size, 1, 'poll timer active during bringing_in');
     const turnOffBtn = hMid.root.querySelector('[data-action="turn-off"]');
-    assert.notStrictEqual(turnOffBtn, null);
+    assert.ok(turnOffBtn !== null);
     turnOffBtn.click();
-    assert.notStrictEqual(hMid.root.querySelector('[data-modal="turn-off-photos"]'), null, 'confirm modal opened');
+    assert.ok(hMid.root.querySelector('[data-modal="turn-off-photos"]') !== null, 'confirm modal opened');
 
     disabledNow = true;
     const pollEntries = [...hMid.timers.values()];
@@ -714,7 +688,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     await settle();
 
     assert.strictEqual(hMid.timers.size, 0, 'poll timer cleared on mid-session disable');
-    assert.strictEqual(hMid.root.querySelector('[data-modal="turn-off-photos"]'), null, 'confirm modal closed on mid-session disable');
+    assert.ok(hMid.root.querySelector('[data-modal="turn-off-photos"]') === null, 'confirm modal closed on mid-session disable');
     assert.strictEqual(hMid.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
     assert.strictEqual(hMid.root.querySelectorAll('button').length, 0);
     hMid.dispose();
@@ -725,11 +699,10 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       { status: 404, body: { reason_code: 'not_found' } },
       { status: 503, body: null },
     ]) {
-      let attempts = 0;
+      let down = true;
       const h = makeHarness(manifestDir, {
         'GET /app/sources/photos/api/state': () => {
-          attempts += 1;
-          if (attempts === 1) return firstReply;
+          if (down) return firstReply;
           return {
             status: 200,
             body: baseState({
@@ -749,14 +722,15 @@ module.exports = async function photosSourceDomCases(manifestDir) {
         h.i18n.render('journal.window.sources.photos.error.load')
       );
       const retry = h.root.querySelector('[data-action="retry-load"]');
-      assert.notStrictEqual(retry, null);
+      assert.ok(retry !== null);
       assert.deepStrictEqual(h.readyStates, ['error']);
 
+      down = false;
       retry.click();
       await settle();
-      assert.strictEqual(attempts, 2);
+      assert.deepStrictEqual(h.readyStates, ['error', 'content']);
       assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
-      assert.strictEqual(h.root.querySelector('[data-action="retry-load"]'), null);
+      assert.ok(h.root.querySelector('[data-action="retry-load"]') === null);
       h.dispose();
     }
   });
@@ -1002,7 +976,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     // Open widen chooser to confirm shared WIDEN_ORDER + rangeLabel + firstUncoveredRange.
     hDenver.root.querySelector('[data-action="open-widen"]').click();
     await flush();
-    assert.notStrictEqual(hDenver.root.querySelector('[data-widen-panel]'), null);
+    assert.ok(hDenver.root.querySelector('[data-widen-panel]') !== null);
     assert.strictEqual(hDenver.root.querySelector('input[name="photos-widen-range"][value="6m"]').checked, true);
     assert.ok(hDenver.root.querySelector('[data-widen-panel]').textContent.includes(
       hDenver.i18n.render('journal.window.sources.selective.range.six.months')
@@ -1011,10 +985,10 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     // Escape closes turn-off confirmation modal.
     hDenver.root.querySelector('[data-action="turn-off"]').click();
     await flush();
-    assert.notStrictEqual(hDenver.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.ok(hDenver.root.querySelector('[data-modal="turn-off-photos"]') !== null);
     hDenver.doc.fire({ type: 'keydown', key: 'Escape' });
     await flush();
-    assert.strictEqual(hDenver.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.ok(hDenver.root.querySelector('[data-modal="turn-off-photos"]') === null);
     hDenver.dispose();
 
     // Same snapshot under UTC renders March 1, 2024 for range_start_at and March 2024 for month filter.
@@ -1067,11 +1041,11 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       await settle();
 
       const btn = h.root.querySelector('.ss-act-row [data-action="turn-off"]');
-      assert.notStrictEqual(btn, null, `${substate}: renders turn-off inside ss-act-row`);
+      assert.ok(btn !== null, `${substate}: renders turn-off inside ss-act-row`);
       btn.click();
       await flush();
       const modal = h.root.querySelector('[data-modal="turn-off-photos"]');
-      assert.notStrictEqual(modal, null, `${substate}: opens turn-off confirm modal`);
+      assert.ok(modal !== null, `${substate}: opens turn-off confirm modal`);
       modal.querySelector('[data-modal-confirm]').click();
       await settle();
 
@@ -1136,7 +1110,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h.root.querySelector('[data-action="turn-off"]').click();
     await flush();
     const modalBefore = h.root.querySelector('[data-modal="turn-off-photos"]');
-    assert.notStrictEqual(modalBefore, null);
+    assert.ok(modalBefore !== null);
 
     assert.strictEqual(h.timers.size, 1);
     const [firstId, firstTimer] = [...h.timers.entries()][0];
@@ -1145,12 +1119,12 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     await settle();
 
     // Modal must still be mounted (not wiped by poll repaint).
-    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), modalBefore);
+    assert.ok(h.root.querySelector('[data-modal="turn-off-photos"]') === modalBefore);
 
     // Cancelling flushes the deferred repaint with the updated checked count (1,200).
     modalBefore.querySelector('[data-modal-cancel]').click();
     await flush();
-    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.ok(h.root.querySelector('[data-modal="turn-off-photos"]') === null);
     assert.ok(h.root.textContent.includes('1,200'));
 
     // Re-open modal, start a 3rd poll (in-flight), confirm turn-off, then resolve the stale poll.
@@ -1160,7 +1134,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h.timers.delete(secondId);
     secondTimer.fn();
     await flush();
-    assert.notStrictEqual(resolveStalePoll, null, 'stale poll is in flight');
+    assert.ok(resolveStalePoll !== null, 'stale poll is in flight');
 
     h.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
     await settle();
@@ -1176,12 +1150,11 @@ module.exports = async function photosSourceDomCases(manifestDir) {
   });
 
   await test('failed POST during bringing_in keeps 2s poll scheduled and fetchPhotosPage does not close modal', async () => {
-    let pollStep = 0;
+    let arriving = true;
     let resolvePhotosFetch = null;
     const h = makeHarness(manifestDir, {
       'GET /app/sources/photos/api/state': () => {
-        pollStep += 1;
-        if (pollStep === 1) {
+        if (arriving) {
           return {
             status: 200,
             body: baseState({
@@ -1219,31 +1192,32 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     // Failed pause POST during bringing_in must keep polling alive.
     h.root.querySelector('[data-action="pause"]').click();
     await settle();
-    assert.notStrictEqual(h.root.querySelector('.ss-notice.err'), null);
+    assert.ok(h.root.querySelector('.ss-notice.err') !== null);
     assert.strictEqual(h.timers.size, 1, 'poll timer restored after POST failure');
 
     // Open turn-off modal, then fire poll transitioning bringing_in -> steady (triggers fetchPhotosPage).
     h.root.querySelector('[data-action="turn-off"]').click();
     await flush();
     const modal = h.root.querySelector('[data-modal="turn-off-photos"]');
-    assert.notStrictEqual(modal, null);
+    assert.ok(modal !== null);
 
+    arriving = false;
     const [tid, timer] = [...h.timers.entries()][0];
     h.timers.delete(tid);
     timer.fn();
     await settle();
-    assert.notStrictEqual(resolvePhotosFetch, null, 'steady poll triggered fetchPhotosPage');
+    assert.ok(resolvePhotosFetch !== null, 'steady poll triggered fetchPhotosPage');
 
     // Resolving fetchPhotosPage while modal is open must keep modal mounted.
     resolvePhotosFetch();
     await settle();
-    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), modal);
+    assert.ok(h.root.querySelector('[data-modal="turn-off-photos"]') === modal);
 
     // Dismissing flushes deferred paint and shows the loaded picker card.
     modal.querySelector('[data-modal-cancel]').click();
     await flush();
-    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), null);
-    assert.notStrictEqual(h.root.querySelector('.ph-pick-card'), null);
+    assert.ok(h.root.querySelector('[data-modal="turn-off-photos"]') === null);
+    assert.ok(h.root.querySelector('.ph-pick-card') !== null);
     h.dispose();
   });
 
@@ -1282,7 +1256,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h400.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
     await settle();
     assert.strictEqual(h400.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
-    assert.strictEqual(h400.root.querySelector('.ss-notice.err'), null, 'no error banner when already turned off');
+    assert.ok(h400.root.querySelector('.ss-notice.err') === null, 'no error banner when already turned off');
     h400.dispose();
 
     // Negative twin: HTTP 500 during scanning after a deferred poll renders updated state + error,
@@ -1316,13 +1290,13 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h500.timers.delete(pollId500);
     pollTimer500.fn();
     await settle();
-    assert.notStrictEqual(h500.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.ok(h500.root.querySelector('[data-modal="turn-off-photos"]') !== null);
 
     h500.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
     await settle();
     assert.strictEqual(h500.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
     assert.ok(h500.root.textContent.includes('900'), 'renders deferred scanning count on error paint');
-    assert.notStrictEqual(h500.root.querySelector('.ss-notice.err'), null);
+    assert.ok(h500.root.querySelector('.ss-notice.err') !== null);
     assert.strictEqual(h500.timers.size, 1, 'restores 2s poll timer after turn-off HTTP 500');
 
     const cardBefore = h500.root.querySelector('[data-photos-substate]');
@@ -1330,11 +1304,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     await flush();
     h500.root.querySelector('[data-modal="turn-off-photos"] [data-modal-cancel]').click();
     await flush();
-    assert.strictEqual(
-      h500.root.querySelector('[data-photos-substate]'),
-      cardBefore,
-      'paintDeferred was cleared by paint() so cancel does not spuriously repaint'
-    );
+    assert.ok(h500.root.querySelector('[data-photos-substate]') === cardBefore, 'paintDeferred was cleared by paint() so cancel does not spuriously repaint');
     h500.dispose();
   });
 
@@ -1355,7 +1325,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.strictEqual(h1.root.querySelectorAll('a[href="/app/health/"]').length, 0, 'choose must not link to /app/health/');
     assert.ok(h1.root.textContent.includes(h1.i18n.render('journal.window.sources.photos.estimate.gloss2')), 'non-zero choose renders plain gloss2');
     const chooseFold = h1.root.querySelector('[data-fold-id="choose-left-out"]');
-    assert.notStrictEqual(chooseFold, null);
+    assert.ok(chooseFold !== null);
     chooseFold.open = true;
     chooseFold.fire({ type: 'toggle', target: chooseFold });
     const sixRadio = h1.root.querySelector('[data-range="6m"] input');
@@ -1405,7 +1375,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     hBring.timers.delete(tid1);
     t1.fn();
     await settle();
-    assert.strictEqual(hBring.root.querySelector('[data-photos-substate]'), cardBefore, 'unchanged bringing_in poll skips DOM rebuild');
+    assert.ok(hBring.root.querySelector('[data-photos-substate]') === cardBefore, 'unchanged bringing_in poll skips DOM rebuild');
 
     // Changed poll repaints with updated count.
     const [tid2, t2] = [...hBring.timers.entries()][0];
@@ -1420,8 +1390,413 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.strictEqual(hBring.timers.size, 0, 'hidden tab pauses polling');
     hBring.doc.visibilityState = 'visible';
     hBring.doc.fire({ type: 'visibilitychange' });
+    await settle();
     assert.strictEqual(hBring.timers.size, 1, 'visible tab re-arms polling');
     hBring.dispose();
+  });
+
+  const PHOTO = (day, segment) => ({ day, stream: 'photos', segment, captured_at: null, thumb_url: '/t.jpg', caption: '' });
+  const UNSURE = 'journal.window.shared.write.unconfirmed';
+  const FAILED = 'journal.window.sources.photos.error.action';
+
+  // A journal in memory. `fate` is what becomes of the next change: carried out
+  // and answered (null), carried out with its reply lost ('500', 'cut',
+  // 'silent'), not carried out and not answered ('gone'), carried out only when
+  // `land()` is called ('late'), or an answer of its own.
+  function journal({ snap, photos = [] }) {
+    const j = { snap: baseState(snap), photos, fate: null, made: 0, sent: [], land: null, readFails: null, listFails: null, stuck: [] };
+    const set = (patch) => { j.snap = { ...j.snap, ...patch }; };
+    const make = (name, body) => {
+      j.made += 1;
+      if (name === 'choose-range' || name === 'widen-range') {
+        set({ state: 'on', substate: 'bringing_in', choice: { range: body.range, range_start_at: null, can_widen: body.range !== 'all' } });
+      }
+      if (name === 'pause') set({ state: 'paused', substate: 'paused' });
+      if (name === 'resume') set({ state: 'on', substate: 'steady' });
+      if (name === 'turn-off') set({ state: 'off', substate: 'off' });
+      if (name !== 'trash') return j.snap;
+      const chosen = body.segments.map((one) => one.day + one.segment);
+      const goes = (one) => chosen.includes(one.day + one.segment) && !j.stuck.includes(one.segment);
+      const moved = j.photos.filter(goes).length;
+      j.photos = j.photos.filter((one) => !goes(one));
+      return { moved, failed: chosen.length - moved, trash_ids: [] };
+    };
+    const routes = {
+      'GET /app/sources/photos/api/state': () => j.readFails || { status: 200, body: j.snap },
+      'GET /app/sources/photos/api/photos': (_body, url) => {
+        if (j.listFails) return j.listFails;
+        const query = new URL(url, 'http://journal.test').searchParams;
+        const month = (query.get('month') || '').replace('-', '');
+        const all = j.photos.filter((one) => one.day.startsWith(month))
+          .sort((a, b) => (b.day + b.segment).localeCompare(a.day + a.segment));
+        const from = Number(query.get('cursor') || 0);
+        const items = all.slice(from, from + Number(query.get('limit')));
+        const end = from + items.length;
+        return { status: 200, body: { months: ['2026-11', '2026-10'], items, next_cursor: end < all.length ? String(end) : null } };
+      },
+    };
+    for (const name of ['choose-range', 'widen-range', 'pause', 'resume', 'turn-off', 'trash']) {
+      routes[`POST /app/sources/photos/api/${name}`] = (body) => {
+        const { fate } = j;
+        j.sent.push({ name, body });
+        if (fate === 'gone') return sourceShell.LOST;
+        if (fate === 'late') {
+          j.land = () => make(name, body);
+          return sourceShell.LOST;
+        }
+        if (fate && typeof fate === 'object') return fate;
+        const out = make(name, body);
+        if (fate === '500') return { status: 500, body: { error: 'Internal Server Error', reason_code: 'photos_library_error' } };
+        if (fate === 'cut') return { cut: true };
+        if (fate === 'silent') return sourceShell.LOST;
+        return { status: 200, body: out };
+      };
+    }
+    return { j, routes };
+  }
+  const STEADY = { progress: { chosen_total: 20, arrived: 20, in_journal: 20, waiting_on_phone: 0, moved_to_trash_by_owner: 0 }, state: 'on', substate: 'steady', choice: { range: '30d', range_start_at: null, can_widen: true } };
+  const press = async (h, selector) => {
+    const button = h.root.querySelector(selector);
+    assert.ok(button, selector);
+    button.click();
+    await settle();
+  };
+  const says = (h, key) => h.root.querySelectorAll('.ss-notice.err').some((one) => one.textContent === h.i18n.render(key));
+  const pick = (h, key) => {
+    const box = h.root.querySelector(`[data-photo-checkbox="${key}"]`);
+    box.checked = !box.checked;
+    box.fire({ type: 'change', target: box });
+  };
+  const status = (h) => h.root.querySelector('[data-photos-substate]').getAttribute('data-photos-substate');
+
+  const CHANGES = {
+    choose: {
+      snap: { state: 'setting_up', substate: 'choose' },
+      press: async (h) => {
+        const pickRange = h.root.querySelector('[data-range="6m"]').querySelector('input');
+        pickRange.checked = true;
+        pickRange.fire({ type: 'change', target: pickRange });
+        await press(h, '[data-action="choose-confirm"]');
+      },
+      made: (h, j) => status(h) === 'bringing_in' && j.snap.choice.range === '6m',
+      kept: (h) => h.root.querySelector('[data-range="6m"]').querySelector('input').checked,
+    },
+    widen: {
+      snap: STEADY,
+      press: async (h) => {
+        if (!h.root.querySelector('[data-action="widen-confirm"]')) {
+          await press(h, '[data-action="open-widen"]');
+          const pickRange = h.root.querySelector('[data-range="1y"]').querySelector('input');
+          pickRange.checked = true;
+          pickRange.fire({ type: 'change', target: pickRange });
+        }
+        await press(h, '[data-action="widen-confirm"]');
+      },
+      made: (h, j) => status(h) === 'bringing_in' && j.snap.choice.range === '1y',
+      kept: (h) => h.root.querySelector('[data-range="1y"]').querySelector('input').checked,
+    },
+    pause: { snap: STEADY, press: (h) => press(h, '[data-action="pause"]'), made: (h) => status(h) === 'paused', again: true },
+    resume: { snap: { ...STEADY, state: 'paused', substate: 'paused' }, press: (h) => press(h, '[data-action="resume"]'), made: (h) => status(h) === 'steady', again: true },
+    turnOff: {
+      snap: STEADY,
+      press: async (h) => {
+        await press(h, '[data-action="turn-off"]');
+        await press(h, '[data-modal-confirm]');
+      },
+      made: (h) => status(h) === 'off',
+    },
+    trash: {
+      snap: STEADY,
+      photos: [PHOTO('20261120', 'a'), PHOTO('20261119', 'b'), PHOTO('20261118', 'c')],
+      press: async (h) => {
+        if (!h.root.querySelector('[data-picker-bar]')) {
+          pick(h, '20261120/photos/a');
+          pick(h, '20261118/photos/c');
+        }
+        await press(h, '[data-action="picker-trash"]');
+        await press(h, '[data-modal-confirm]');
+      },
+      made: (h) => h.root.querySelectorAll('.ph-pick-card').length === 1 && !h.root.querySelector('[data-picker-bar]')
+        && h.root.querySelectorAll('.ss-notice.ok').some((one) => one.textContent.includes(h.i18n.render('journal.window.sources.photos.trash.receipt', [['quantity', 2], ['count', '2']]))),
+      kept: (h) => h.root.querySelectorAll('.ph-pick-card.picked').length === 2,
+    },
+  };
+  const open = async (change) => {
+    const { j, routes } = journal(change);
+    const h = makeHarness(manifestDir, routes, change.opts);
+    await settle();
+    return { h, j };
+  };
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    for (const fate of ['500', 'cut', 'silent']) {
+      await test(`${name}: made, and its reply lost (${fate}), it is shown as made`, async () => {
+        const { h, j } = await open(change);
+        j.fate = fate;
+        await change.press(h);
+        assert.ok(change.made(h, j), h.root.textContent.slice(0, 300));
+        assert.ok(!says(h, UNSURE) && !says(h, FAILED));
+        assert.deepStrictEqual([j.sent.length, j.made], [1, 1]);
+        h.dispose();
+      });
+    }
+
+    await test(`${name}: with no answer and nothing made, it says so, keeps the choice, and asks before it goes again`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'gone';
+      await change.press(h);
+      assert.ok(says(h, UNSURE));
+      assert.ok(!change.made(h, j));
+      if (change.kept) assert.ok(change.kept(h));
+      assert.strictEqual(h.root.querySelectorAll('button').filter((button) => button.disabled).length, 0);
+      j.fate = null;
+      await change.press(h);
+      if (!change.again) {
+        assert.strictEqual(h.shell.questions.length, 1);
+        assert.strictEqual(j.sent.length, 1, 'nothing goes without a yes');
+        h.shell.say(true);
+        await change.press(h);
+      }
+      assert.deepStrictEqual([j.sent.length, j.made], [2, 1]);
+      assert.ok(change.made(h, j));
+      assert.ok(!says(h, UNSURE));
+      h.dispose();
+    });
+
+    await test(`${name}: one that lands later is shown on return, or when its answer comes`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'late';
+      await change.press(h);
+      assert.ok(says(h, UNSURE));
+      j.land();
+      await h.shell.show(false);
+      await h.shell.show(true);
+      assert.ok(change.made(h, j));
+      assert.ok(!says(h, UNSURE));
+      h.dispose();
+    });
+
+    await test(`${name}: refused, it says why`, async () => {
+      const { h, j } = await open(change);
+      j.fate = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+      await change.press(h);
+      assert.ok(h.root.textContent.includes('access has ended here'));
+      assert.ok(!says(h, UNSURE));
+      j.fate = { status: 400, body: { error: 'Bad Request', reason_code: 'invalid_request', detail: 'no photo range is chosen yet' } };
+      await change.press(h);
+      // A set of photos can be begun and still be answered this way.
+      assert.ok(says(h, name === 'trash' ? UNSURE : FAILED));
+      assert.strictEqual(j.sent.length, 2);
+      j.fate = { status: 404, body: { error: 'Not Found', reason_code: 'photos_library_disabled' } };
+      h.shell.say(true);
+      await change.press(h);
+      assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+      assert.ok(!h.root.querySelector('[data-photos-substate]') && !h.root.querySelector('[data-modal-confirm]'), 'the source is off on this journal');
+      h.dispose();
+    });
+  }
+
+  await test('a choice that another window has made already is shown as made', async () => {
+    const { h, j } = await open(CHANGES.turnOff);
+    j.snap = { ...j.snap, state: 'off', substate: 'off' };
+    j.fate = { status: 400, body: { error: 'Bad Request', reason_code: 'invalid_request' } };
+    await CHANGES.turnOff.press(h);
+    assert.strictEqual(status(h), 'off');
+    assert.ok(!says(h, FAILED));
+    h.dispose();
+  });
+
+  await test('a first choice sent after another window chose and widened gives way to the range that is saved', async () => {
+    const drafts = new Map();
+    const sessionStorage = {
+      getItem: (key) => (drafts.has(key) ? drafts.get(key) : null),
+      setItem: (key, value) => { drafts.set(key, String(value)); },
+      removeItem: (key) => { drafts.delete(key); },
+    };
+    const errors = (h) => h.root.querySelectorAll('.ss-notice.err').length;
+    const old = async () => {
+      const page = await open({ ...CHANGES.choose, opts: { sessionStorage } });
+      // Chosen in another window, then widened there.
+      page.j.snap = { ...page.j.snap, ...STEADY, choice: { range: '1y', range_start_at: null, can_widen: true } };
+      page.j.fate = { status: 400, body: { error: 'Bad Request', reason_code: 'choice_already_saved', detail: 'x' } };
+      return page;
+    };
+    const drawn = (h) => {
+      assert.strictEqual(status(h), 'steady');
+      assert.ok(!h.root.querySelector('[data-action="choose-confirm"]'), 'the chooser is gone');
+      assert.ok(h.root.textContent.includes(h.i18n.render('journal.window.sources.selective.range.one.year')));
+      assert.strictEqual(errors(h), 0);
+      assert.strictEqual(drafts.size, 0);
+    };
+
+    const { h, j } = await old();
+    await CHANGES.choose.press(h);
+    drawn(h);
+    assert.deepStrictEqual([j.sent.length, j.made], [1, 0]);
+    h.dispose();
+
+    // The saved range can't be read just then.
+    const later = await old();
+    later.j.readFails = { status: 500, body: {} };
+    await CHANGES.choose.press(later.h);
+    assert.ok(CHANGES.choose.kept(later.h));
+    assert.ok(says(later.h, 'journal.window.sources.photos.error.load'));
+    later.j.readFails = null;
+    await later.h.shell.show(false);
+    await later.h.shell.show(true);
+    await settle();
+    drawn(later.h);
+    later.h.dispose();
+  });
+
+  await test('a late answer to one change leaves the next one its turn', async () => {
+    const { h, j } = await open(CHANGES.pause);
+    const held = () => {
+      let answer = null;
+      const fate = new Promise((resolve) => { answer = resolve; });
+      return { fate, answer };
+    };
+    const first = held();
+    j.fate = first.fate;
+    await press(h, '[data-action="pause"]');
+    await h.shell.wait(61000);
+    assert.ok(says(h, UNSURE));
+    const second = held();
+    j.fate = second.fate;
+    await CHANGES.widen.press(h);
+    first.answer({ status: 200, body: { ...j.snap, state: 'paused', substate: 'paused' } });
+    await settle();
+    assert.strictEqual(status(h), 'paused');
+    assert.ok(h.root.querySelector('[data-action="turn-off"]').disabled, 'the other change is still on its way');
+    second.answer({ status: 400, body: { error: 'Bad Request', reason_code: 'invalid_request' } });
+    await settle();
+    assert.ok(!h.root.querySelector('[data-action="turn-off"]').disabled);
+    h.dispose();
+  });
+
+  await test('photos that couldn’t be moved stay picked, and the move isn’t called done', async () => {
+    const { h, j } = await open(CHANGES.trash);
+    j.stuck = ['c'];
+    await CHANGES.trash.press(h);
+    assert.ok(says(h, FAILED));
+    assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card').map((one) => one.getAttribute('data-photo-key')), ['20261119/photos/b', '20261118/photos/c']);
+    assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card.picked').map((one) => one.getAttribute('data-photo-key')), ['20261118/photos/c']);
+
+    // One that is gone already is no failure.
+    j.stuck = [];
+    j.photos = j.photos.filter((one) => one.segment !== 'c');
+    await press(h, '[data-action="picker-trash"]');
+    await press(h, '[data-modal-confirm]');
+    assert.ok(!says(h, FAILED));
+    assert.strictEqual(h.root.querySelectorAll('.ph-pick-card').length, 1);
+    h.dispose();
+  });
+
+  await test('a move whose reply was lost is looked for as far down the list as its photos go', async () => {
+    const many = Array.from({ length: 260 }, (_, at) => PHOTO('20261120', String(1000 - at)));
+    const { h, j } = await open({ snap: STEADY, photos: many });
+    for (let i = 0; i < 5; i += 1) await press(h, '[data-action="picker-load-more"]');
+    pick(h, '20261120/photos/745');
+    j.fate = 'gone';
+    await press(h, '[data-action="picker-trash"]');
+    await press(h, '[data-modal-confirm]');
+    assert.ok(says(h, UNSURE), 'it is still there, on the second page');
+    h.dispose();
+  });
+
+  await test('a new month takes over from a page on its way, and one that fails to load isn’t called empty', async () => {
+    const photos = [PHOTO('20261120', 'a'), PHOTO('20261019', 'b')];
+    const { h, j } = await open({ snap: STEADY, photos });
+    const real = j.listFails;
+    const chooseMonth = (value) => {
+      const select = h.root.querySelector('#ph-month-filter');
+      select.value = value;
+      select.fire({ type: 'change', target: select });
+    };
+    let release = null;
+    j.listFails = new Promise((resolve) => { release = resolve; });
+    chooseMonth('2026-11');
+    await settle();
+    j.listFails = real;
+    chooseMonth('2026-10');
+    await settle();
+    release({ status: 200, body: { months: ['2026-11', '2026-10'], items: [photos[0]], next_cursor: null } });
+    await settle();
+    assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card').map((one) => one.getAttribute('data-photo-key')), ['20261019/photos/b']);
+
+    j.listFails = sourceShell.LOST;
+    chooseMonth('2026-11');
+    await settle();
+    assert.ok(!h.root.textContent.includes(h.i18n.render('journal.window.sources.photos.picker.empty')));
+    assert.ok(says(h, 'journal.window.sources.photos.error.load'));
+    j.listFails = null;
+    await press(h, '[data-action="picker-retry"]');
+    assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card').map((one) => one.getAttribute('data-photo-key')), ['20261120/photos/a']);
+    h.dispose();
+  });
+
+  await test('on a link slower than the poll there is one read at a time, and its answer is drawn', async () => {
+    const { h, j } = await open({ snap: { ...STEADY, substate: 'bringing_in' } });
+    let release = null;
+    let asked = 0;
+    Object.defineProperty(j, 'readFails', {
+      get() {
+        asked += 1;
+        return new Promise((resolve) => { release = resolve; });
+      },
+    });
+    for (let i = 0; i < 5; i += 1) await h.shell.tick();
+    assert.strictEqual(asked, 1);
+    release({ status: 200, body: { ...STEADY, substate: 'scanning' } });
+    await settle();
+    assert.strictEqual(status(h), 'scanning');
+    await h.shell.tick();
+    assert.strictEqual(asked, 2, 'and the next one follows');
+    h.dispose();
+  });
+
+  await test('missed reads leave the page and its poll alone; a refused one says so; idle, it reads on return', async () => {
+    const { h, j } = await open({ snap: { ...STEADY, substate: 'bringing_in' } });
+    j.readFails = sourceShell.LOST;
+    for (let i = 0; i < 3; i += 1) await h.shell.tick();
+    assert.strictEqual(status(h), 'bringing_in');
+    j.readFails = null;
+    j.snap = { ...j.snap, substate: 'steady' };
+    await h.shell.tick();
+    assert.strictEqual(status(h), 'steady');
+    assert.strictEqual(h.timers.size, 0);
+    await h.shell.show(false);
+    j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
+    await h.shell.show(true);
+    assert.strictEqual(status(h), 'paused');
+    j.readFails = { status: 403, body: { error: 'Forbidden', reason_code: 'owner_required' } };
+    await h.shell.show(false);
+    await h.shell.show(true);
+    assert.ok(!h.root.querySelector('[data-photos-substate]') && says(h, 'journal.window.sources.photos.error.load'));
+    h.dispose();
+  });
+
+  await test('a read already under way never draws over a change, and a redraw keeps focus', async () => {
+    const { h, j } = await open({ snap: { ...STEADY, substate: 'bringing_in' } });
+    const old = j.snap;
+    let release = null;
+    j.readFails = new Promise((resolve) => { release = () => resolve({ status: 200, body: old }); });
+    await h.shell.tick();
+    j.readFails = null;
+    await press(h, '[data-action="pause"]');
+    release();
+    await settle();
+    assert.strictEqual(status(h), 'paused');
+    h.dispose();
+
+    const poll = await open({ snap: { ...STEADY, substate: 'bringing_in' } });
+    const button = poll.h.root.querySelector('[data-action="pause"]');
+    button.focus();
+    poll.j.snap = { ...poll.j.snap, progress: { ...poll.j.snap.progress, arrived: 7 } };
+    await poll.h.shell.tick();
+    const again = poll.h.root.querySelector('[data-action="pause"]');
+    assert.ok(again !== button && poll.h.doc.activeElement === again);
+    poll.h.dispose();
   });
 
   return cases;

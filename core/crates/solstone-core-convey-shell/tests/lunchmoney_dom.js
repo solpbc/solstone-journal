@@ -6,29 +6,78 @@
 const assert = require('assert');
 const harness = require('./source_detail_harness.js');
 
-function installFakeTimers(win) {
-  let nextId = 1;
-  const tasks = new Map();
-  win.setTimeout = (fn) => {
-    const id = nextId++;
-    tasks.set(id, fn);
-    return id;
-  };
-  win.clearTimeout = (id) => {
-    tasks.delete(id);
-  };
-  return {
-    pending: () => tasks.size,
-    async flushNext(settle) {
-      const first = tasks.entries().next();
-      if (first.done) return false;
-      const [id, fn] = first.value;
-      tasks.delete(id);
-      fn();
-      await settle();
-      return true;
-    },
-  };
+let cases = 0;
+async function test(name, fn) {
+  try {
+    await fn();
+    cases += 1;
+  } catch (error) {
+    error.message = `lunchmoney_dom: ${name}: ${error.message}`;
+    throw error;
+  }
+}
+
+// What the page asks by itself in the next `ms`.
+async function asked(h, ms) {
+  const before = h.calls.length;
+  await h.advance(ms);
+  return h.calls.length - before;
+}
+const ESTIMATE_MS = 400;
+const SYNC_MS = 1500;
+
+const ITEMS = [
+  { key: 'manual.7', name: 'First', kind: 'manual', active: true },
+  { key: 'synced.7', name: 'Cedar', kind: 'synced', active: true },
+];
+const NAMES = Object.fromEntries(ITEMS.map((item) => [item.key, item.name]));
+const ESTIMATE = { segments: 4, days: 3, thoughts: 5, transactions: 12, oldest_date: '2025-01-01', newest_date: '2026-12-20', approximate: false, unknown: false, paused: false };
+const BUDGET = {
+  id: 123, name: 'Budget', accounts: { 'manual.7': 'First' }, connected: true, paused: false, checked: 1700000000,
+  error: null, backfill_incomplete: false, syncing: false, progress: null,
+};
+const SETUP = { attempt: 'att-0', id: 123, name: 'Budget', account_items: ITEMS, expected_id: null, selected: [], state: 'idle', job_id: 0 };
+
+// A journal that keeps its budgets and one setup.
+async function budgetPage(dir, { budgets = [], setup = null } = {}) {
+  const h = harness(dir, (url, method, body) => {
+    const status = () => ({ body: { budgets: h.budgets, ...(h.setup ? { pending_setup: h.setup } : {}) } });
+    if (method === 'GET') return status();
+    const change = (values) => {
+      h.budgets = h.budgets.map((one) => (one.id === body.id ? { ...one, ...values } : one));
+      return status();
+    };
+    if (body.action === 'preview') {
+      if (body.token === 'bad') return { status: 400, body: { reason_code: 'token' } };
+      h.setup = { ...SETUP, attempt: `att-${h.sent.length}`, expected_id: body.expected_id || null };
+      return { body: { attempt: h.setup.attempt, id: 123, name: 'Budget', account_items: ITEMS } };
+    }
+    if (body.action === 'pause' || body.action === 'resume') return change({ paused: body.action === 'pause', syncing: false });
+    if (body.action === 'disconnect') return change({ connected: false, accounts: {}, syncing: false });
+    if (body.action === 'sync') return change({ syncing: true });
+    if (!h.setup || h.setup.attempt !== body.attempt) {
+      return body.action === 'estimate_status' ? { body: { state: 'expired' } } : { status: 410, body: { reason_code: 'expired' } };
+    }
+    if (body.action === 'estimate_status') return { body: h.setup };
+    if (body.action === 'estimate_start') {
+      h.jobs = (h.jobs || 0) + 1;
+      h.setup = { ...h.setup, state: 'running', job_id: h.jobs, selected: body.selected };
+      return { body: { state: 'running', attempt: h.setup.attempt, job_id: h.setup.job_id } };
+    }
+    if (body.action === 'estimate_cancel') h.setup = { ...h.setup, state: 'cancelled', job_id: h.setup.job_id + 1 };
+    if (body.action === 'setup_cancel') h.setup = null;
+    if (body.action === 'connect') {
+      const connected = { ...BUDGET, accounts: Object.fromEntries(body.selected.map((key) => [key, NAMES[key]])), checked: null, syncing: true, ...h.first };
+      h.budgets = [...h.budgets.filter((one) => one.id !== 123), connected];
+      h.setup = null;
+      return status();
+    }
+    return { body: { state: 'cancelled' } };
+  }, 'lunchmoney', 'lunchmoney.js', { polls: ['estimate_status'] });
+  h.budgets = budgets;
+  h.setup = setup;
+  await h.settle();
+  return h;
 }
 
 module.exports = async function lunchMoneyCases(dir) {
@@ -100,12 +149,11 @@ module.exports = async function lunchMoneyCases(dir) {
       return { body: { budgets: budgets.map(b => ({ ...b })) } };
     }
     if (body.action === 'sync') {
-      return { status: 504, body: { reason_code: 'timeout' } };
+      return { status: 400, body: { reason_code: 'selection' } };
     }
     return { status: 409, body: { reason_code: 'busy' } };
   }, 'lunchmoney', 'lunchmoney.js');
 
-  const timers = installFakeTimers(h.win);
   await h.settle();
 
   // 1. Setup form: developers link, show/hide toggle, submit token once on preview only.
@@ -144,8 +192,7 @@ module.exports = async function lunchMoneyCases(dir) {
   await h.settle();
   assert.deepStrictEqual(calls.at(-1), { action: 'estimate_start', attempt: 'attempt-tok-1', selected: ['manual.7'] });
   assert.ok(!JSON.stringify(calls.at(-1)).includes('synthetic-secret'));
-  assert.strictEqual(timers.pending(), 1, 'estimate poll scheduled');
-  await timers.flushNext(h.settle);
+  assert.strictEqual(await asked(h, ESTIMATE_MS), 1, 'estimate poll scheduled');
   assert.ok(h.root.querySelector('[data-lm-progress="true"]').textContent.includes('2025'));
 
   // Cancel mid-flight stays enabled, calls estimate_cancel, stops polling, and restores checkboxes!
@@ -154,7 +201,7 @@ module.exports = async function lunchMoneyCases(dir) {
   cancelEstBtn.click();
   await h.settle();
   assert.deepStrictEqual(calls.at(-1), { action: 'estimate_cancel', attempt: 'attempt-tok-1', job_id: 1 });
-  assert.strictEqual(timers.pending(), 0, 'estimate poll cleared on cancel');
+  assert.strictEqual(await asked(h, 5000), 0, 'estimate poll cleared on cancel');
   assert.strictEqual(h.root.querySelector('input[value="manual.7"]').checked, true, 'checkbox selection preserved');
 
   // 3. Complete 3-unit estimate band, date span, approximate, unknown, zero, and Back button.
@@ -162,11 +209,11 @@ module.exports = async function lunchMoneyCases(dir) {
     estimateMode = mode;
     h.root.querySelector('.pri').click();
     await h.settle();
-    await timers.flushNext(h.settle); // running progress
-    await timers.flushNext(h.settle); // terminal state
+    await h.advance(ESTIMATE_MS); // running progress
+    await h.advance(ESTIMATE_MS); // terminal state
     if (mode === 'zero') {
       assert.ok(h.root.querySelector('.ss-est-zero'), 'zero-work line rendered');
-      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'zero review has no trap status link');
+      assert.ok(!h.root.querySelector('a[href="/app/health/"]'), 'zero review has no trap status link');
       assert.strictEqual(
         h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')),
         false,
@@ -177,7 +224,7 @@ module.exports = async function lunchMoneyCases(dir) {
       assert.strictEqual(h.root.querySelector('input[value="manual.7"]').checked, true);
     } else if (mode === 'approx') {
       assert.strictEqual(h.root.querySelectorAll('.ss-est-unit').length, 3, '3-unit estimate band');
-      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'approx review has no trap status link');
+      assert.ok(!h.root.querySelector('a[href="/app/health/"]'), 'approx review has no trap status link');
       assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'approx review renders plain-text pause gloss');
       assert.ok(h.root.querySelector('[data-lm-approx="true"]'), 'approximate qualifier rendered');
       assert.ok(h.root.querySelector('[data-lm-span="true"]'), 'date span rendered');
@@ -185,16 +232,16 @@ module.exports = async function lunchMoneyCases(dir) {
       await h.settle();
     } else if (mode === 'unknown') {
       assert.ok(h.root.querySelector('.ss-est-zero'), 'unknown sample notice rendered');
-      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'unknown review has no trap status link');
+      assert.ok(!h.root.querySelector('a[href="/app/health/"]'), 'unknown review has no trap status link');
       assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'unknown review renders plain-text pause gloss');
-      assert.strictEqual(h.root.querySelector('[data-lm-approx="true"]'), null, 'approx qualifier hidden when unknown');
+      assert.ok(!h.root.querySelector('[data-lm-approx="true"]'), 'approx qualifier hidden when unknown');
       h.root.querySelector('[data-lm-back="true"]').click();
       await h.settle();
     } else if (mode === 'failed') {
       assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.lunchmoney.error.timeout')));
     } else if (mode === 'exact') {
       assert.strictEqual(h.root.querySelectorAll('.ss-est-unit').length, 3, 'exact 3-unit estimate band');
-      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'exact review has no trap status link');
+      assert.ok(!h.root.querySelector('a[href="/app/health/"]'), 'exact review has no trap status link');
       assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'exact review renders plain-text pause gloss');
       assert.ok(h.root.textContent.includes(h.t('journal.window.import.bulk.paused')));
       assert.ok(!h.root.textContent.includes('Cedar Savings'));
@@ -207,12 +254,12 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.deepStrictEqual(calls.at(-1), { action: 'connect', attempt: 'attempt-tok-1', selected: ['manual.7'] });
   assert.ok(h.root.querySelector('[data-lm-syncing="true"]'), 'syncing status rendered');
   assert.strictEqual(h.root.querySelector('[data-lm-check="123"]').disabled, true, 'check button disabled while syncing');
-  assert.strictEqual(timers.pending(), 1, 'sync poll scheduled');
+  assert.strictEqual(await asked(h, SYNC_MS), 1, 'sync poll scheduled');
 
   // Opening add/reconnect sub-view pauses sync polling so open forms are never wiped.
   h.root.querySelector('[data-lm-reconnect="123"]').click();
   await h.settle();
-  assert.strictEqual(timers.pending(), 0, 'sync poll paused on reconnect sub-view');
+  assert.strictEqual(await asked(h, 5000), 0, 'sync poll paused on reconnect sub-view');
   assert.ok(h.root.querySelector('#lunchmoney-token'), 'reconnect form open');
   h.root.querySelector('#lunchmoney-token').value = 'synthetic-secret';
   h.root.querySelector('form').dispatchEvent({ type: 'submit', preventDefault() {} });
@@ -228,10 +275,10 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.ok(h.root.querySelector('[data-lm-incomplete="true"]'), 'incomplete backfill notice shown');
   assert.strictEqual(h.root.querySelector('[data-state="setting_up"]') !== null, true, 'setting_up state pill shown while backfill incomplete');
 
-  // Manual sync timeout error renders timeout message.
+  // A manual check that is refused renders the reason.
   h.root.querySelector('[data-lm-check="123"]').click();
   await h.settle();
-  assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.lunchmoney.error.timeout')));
+  assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.lunchmoney.error.selection')));
 
   // 5. Disposing while estimating clears local poll timers WITHOUT sending setup_cancel so setup survives navigation.
   h.root.querySelector('[data-lm-add="true"]').click();
@@ -242,10 +289,10 @@ module.exports = async function lunchMoneyCases(dir) {
   h.root.querySelector('input[value="manual.7"]').checked = true;
   h.root.querySelector('.pri').click();
   await h.settle();
-  assert.strictEqual(timers.pending(), 1);
+  assert.strictEqual(await asked(h, ESTIMATE_MS), 1);
   const callsBeforeDispose = calls.length;
   h.dispose();
-  assert.strictEqual(timers.pending(), 0, 'dispose clears active pollers');
+  assert.strictEqual(await asked(h, 5000), 0, 'dispose clears active pollers');
   assert.strictEqual(calls.length, callsBeforeDispose, 'dispose leaves pending setup intact on the server');
 
   // 6. Expired estimate_status surfaces expired error, returns to token setup, and retrying does not stack alerts.
@@ -261,7 +308,6 @@ module.exports = async function lunchMoneyCases(dir) {
     if (body.action === 'estimate_status') return { body: { state: 'expired' } };
     return { body: {} };
   }, 'lunchmoney', 'lunchmoney.js');
-  const t2 = installFakeTimers(h2.win);
   await h2.settle();
   h2.root.querySelector('#lunchmoney-token').value = 'synthetic-secret';
   h2.root.querySelector('form').dispatchEvent({ type: 'submit', preventDefault() {} });
@@ -269,7 +315,7 @@ module.exports = async function lunchMoneyCases(dir) {
   h2.root.querySelector('input[value="manual.7"]').checked = true;
   h2.root.querySelector('.pri').click();
   await h2.settle();
-  await t2.flushNext(h2.settle);
+  await h2.advance(ESTIMATE_MS);
   assert.ok(h2.root.querySelector('[role="alert"]').textContent.includes(h2.t('journal.window.sources.lunchmoney.error.expired')));
   assert.ok(h2.root.querySelector('#lunchmoney-token'), 'expired estimate returns to token form');
   // Retrying with a bad token replaces the expired alert rather than stacking two alerts.
@@ -305,7 +351,6 @@ module.exports = async function lunchMoneyCases(dir) {
     }
     return { body: {} };
   }, 'lunchmoney', 'lunchmoney.js');
-  const t3 = installFakeTimers(h3.win);
   await h3.settle();
   h3.root.querySelector('[data-lm-add="true"]').click();
   await h3.settle();
@@ -325,7 +370,7 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.ok(h3.root.querySelector('[data-lm-add="true"]'), 'stale preview does not hijack back into account picker');
   assert.strictEqual(h3.root.querySelectorAll('input[type="checkbox"]').length, 0);
   h3.dispose();
-  assert.strictEqual(t3.pending(), 0);
+  assert.strictEqual(await asked(h3, 5000), 0);
 
   // 8. Rapid cancel-and-restart estimate: stale in-flight estimate_status from Job #1 cannot abort or overwrite Job #2.
   let resolveStaleJob1Status;
@@ -352,7 +397,6 @@ module.exports = async function lunchMoneyCases(dir) {
     }
     return { body: {} };
   }, 'lunchmoney', 'lunchmoney.js');
-  const t4 = installFakeTimers(h4.win);
   await h4.settle();
   h4.root.querySelector('#lunchmoney-token').value = 'synthetic-secret';
   h4.root.querySelector('form').dispatchEvent({ type: 'submit', preventDefault() {} });
@@ -361,7 +405,7 @@ module.exports = async function lunchMoneyCases(dir) {
   // Start Job #1 and kick off its poll (remains pending).
   h4.root.querySelector('.pri').click();
   await h4.settle();
-  await t4.flushNext(h4.settle);
+  await h4.advance(ESTIMATE_MS);
   // Cancel Job #1 while its status poll is still in flight, then immediately start Job #2.
   h4.root.querySelector('[data-lm-cancel-estimate="true"]').click();
   await h4.settle();
@@ -373,7 +417,7 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.ok(h4.root.querySelector('[data-lm-progress="true"]'), 'still estimating Job #2');
   assert.ok(!h4.root.textContent.includes('999'), 'stale Job #1 estimate ignored');
   // Now flush Job #2's poll and confirm Job #2's real estimate (5 segments) renders.
-  await t4.flushNext(h4.settle);
+  await h4.advance(ESTIMATE_MS);
   assert.strictEqual(h4.root.querySelectorAll('.ss-est-unit').length, 3);
   assert.ok(h4.root.textContent.includes('5'));
   assert.ok(!h4.root.textContent.includes('999'));
@@ -411,10 +455,9 @@ module.exports = async function lunchMoneyCases(dir) {
     }
     return { body: {} };
   }, 'lunchmoney', 'lunchmoney.js');
-  const t5 = installFakeTimers(h5.win);
   await h5.settle();
   // Fire sync poll timer so its GET is in flight.
-  await t5.flushNext(h5.settle);
+  await h5.advance(SYNC_MS);
   // Click Pause while poll GET is pending, then resolve stale GET first.
   const pauseBtn = h5.root.querySelectorAll('button').find(b => b.textContent === h5.t('journal.window.sources.photos.action.pause'));
   pauseBtn.click();
@@ -454,18 +497,16 @@ module.exports = async function lunchMoneyCases(dir) {
       return { body: { state: 'ready', attempt: body.attempt, job_id: 2, estimate: resumePending.estimate } };
     }
     if (body.action === 'setup_cancel') {
-      if (failSetupCancel) return { status: 503, body: { reason_code: 'unavailable' } };
+      if (failSetupCancel) return { status: 503, body: { reason_code: 'storage' } };
       resumePending = null;
       return { body: { state: 'cancelled' } };
     }
     return { body: {} };
   }, 'lunchmoney', 'lunchmoney.js');
-  const t6 = installFakeTimers(h6.win);
   await h6.settle();
   assert.strictEqual(h6.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'resumed estimating shows setting_up');
   assert.ok(h6.root.querySelector('[data-lm-progress="true"]'), 'resumed estimating shows progress line');
-  assert.strictEqual(t6.pending(), 1, 'resumed estimating schedules poll');
-  await t6.flushNext(h6.settle);
+  assert.strictEqual(await asked(h6, ESTIMATE_MS), 1, 'resumed estimating schedules poll');
   assert.strictEqual(h6.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'review shows setting_up pill');
   assert.strictEqual(h6.root.querySelectorAll('.ss-est-unit').length, 3, 'resumed estimate transitions to 3-unit review');
 
@@ -473,71 +514,367 @@ module.exports = async function lunchMoneyCases(dir) {
   h6.root.querySelectorAll('button').find(b => b.textContent === h6.t('journal.window.sources.selective.action.cancel')).click();
   await h6.settle();
   assert.strictEqual(h6.root.querySelectorAll('.ss-est-unit').length, 3, 'failed setup_cancel preserves review screen');
-  assert.notStrictEqual(h6.root.querySelector('[role="alert"]'), null, 'failed setup_cancel renders error alert');
+  assert.ok(h6.root.querySelector('[role="alert"]'), 'failed setup_cancel renders error alert');
   failSetupCancel = false;
   h6.root.querySelectorAll('button').find(b => b.textContent === h6.t('journal.window.sources.selective.action.cancel')).click();
   await h6.settle();
   assert.ok(h6.root.querySelector('#lunchmoney-token'), 'successful setup_cancel clears pending setup and returns to token setup');
   h6.dispose();
 
-  // 11. visibilitychange never starts polling on an idle list or load error, and pauses/resumes only when syncing.
-  let idleGetCount = 0;
-  const h7 = harness(dir, (_url, method) => {
-    if (method === 'GET') {
-      idleGetCount += 1;
-      return {
-        body: {
-          budgets: [{ id: 123, name: 'Budget', accounts: { cash: '' }, connected: true, paused: false, checked: '2026-12-20T00:00:00Z', error: null, backfill_incomplete: false, syncing: false }],
-        },
-      };
+  cases += 3;
+
+  const button = (h, key) => h.root.querySelectorAll('button').find((one) => one.textContent === h.t(key));
+  const press = (key) => (h) => button(h, key)?.click();
+  const primary = (h) => h.root.querySelector('.pri')?.click();
+  const say = (h, key) => h.t('journal.window.sources.lunchmoney.' + key);
+  const CANCEL = 'journal.window.sources.selective.action.cancel';
+  const DISCONNECT = 'journal.window.sources.selective.action.disconnect';
+  const PAUSE = 'journal.window.sources.photos.action.pause';
+  const RESUME = 'journal.window.sources.photos.action.resume';
+  const shownState = (h) => h.root.querySelector('.ss-pill').getAttribute('data-state');
+  const token = (h) => h.root.querySelector('#lunchmoney-token');
+  const box = (h, key) => h.root.querySelector(`input[value="${key}"]`);
+  const estimating = (h) => Boolean(h.root.querySelector('[data-lm-progress="true"]'));
+  const reviewing = (h) => h.root.querySelectorAll('.ss-est-unit').length === 3;
+  const actions = (h) => h.sent.map((call) => call.body.action);
+  const page = (journal) => () => budgetPage(dir, journal);
+  const ready = { ...SETUP, state: 'ready', job_id: 1, estimate: ESTIMATE, selected: ['synced.7'] };
+  const tick = (h, key) => {
+    if (!box(h, key)) return;
+    box(h, key).checked = true;
+    box(h, key).fire({ type: 'change' });
+  };
+  // A reply without the journal's own body is no reply.
+  const EMPTY = { status: 200, body: {} };
+
+  const CHANGES = {
+    'look up a budget': {
+      open: page({}),
+      press(h) {
+        if (!token(h)) return;
+        h.type('#lunchmoney-token', 'tok-1');
+        primary(h);
+      },
+      done: (h) => Boolean(box(h, 'synced.7')),
+      kept: (h) => assert.strictEqual(token(h).value, 'tok-1'),
+      after: [EMPTY],
+    },
+    estimate: {
+      open: page({ setup: SETUP }),
+      press(h) {
+        if (!box(h, 'synced.7')) return;
+        tick(h, 'synced.7');
+        primary(h);
+      },
+      done: (h) => estimating(h),
+      kept: (h) => assert.strictEqual(box(h, 'synced.7').checked, true),
+      after: [EMPTY],
+    },
+    connect: {
+      open: page({ setup: ready }),
+      press: (h) => reviewing(h) && primary(h),
+      done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.textContent.includes('Cedar'),
+      kept: (h) => assert.ok(reviewing(h)),
+      // The setup is over once it is connected, and the check begins after that.
+      after: [EMPTY, { status: 410, body: { reason_code: 'expired' } }, { status: 503, body: { reason_code: 'storage' } }],
+    },
+    'connect again with other accounts': {
+      open: page({ budgets: [BUDGET], setup: { ...ready, expected_id: 123 } }),
+      press: (h) => reviewing(h) && primary(h),
+      done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.textContent.includes('Cedar'),
+      kept: (h) => assert.ok(reviewing(h)),
+    },
+    'connect again with the same accounts': {
+      open: page({ budgets: [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' } }], setup: { ...ready, expected_id: 123 } }),
+      press: (h) => reviewing(h) && primary(h),
+      done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.budgets[0].checked === null,
+      kept: (h) => assert.ok(reviewing(h)),
+    },
+    'connect again over a token that failed, checked by the time it is read': {
+      async open() {
+        const h = await budgetPage(dir, { budgets: [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' }, error: 'token' }], setup: { ...ready, expected_id: 123 } });
+        h.first = { checked: BUDGET.checked + 60, syncing: false };
+        return h;
+      },
+      press: (h) => reviewing(h) && primary(h),
+      done: (h) => shownState(h) === 'on',
+      kept: (h) => assert.ok(reviewing(h)),
+    },
+    'cancel a setup': {
+      open: page({ setup: SETUP }),
+      press: press(CANCEL),
+      done: (h) => Boolean(token(h)),
+      repeatable: true,
+      after: [{ status: 410, body: { reason_code: 'expired' } }],
+    },
+    'check now': {
+      open: page({ budgets: [BUDGET] }),
+      press: (h) => h.root.querySelector('[data-lm-check="123"]').click(),
+      done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.querySelector('[data-lm-check="123"]').disabled,
+      after: [EMPTY, { status: 409, body: { reason_code: 'busy' } }, { status: 503, body: { reason_code: 'storage' } }],
+    },
+    pause: {
+      open: page({ budgets: [BUDGET] }),
+      press: press(PAUSE),
+      done: (h) => Boolean(button(h, RESUME)) && shownState(h) === 'paused',
+      repeatable: true,
+      after: [EMPTY, { status: 503, body: { reason_code: 'storage' } }],
+    },
+    resume: {
+      open: page({ budgets: [{ ...BUDGET, paused: true }] }),
+      press: press(RESUME),
+      done: (h) => Boolean(button(h, PAUSE)) && shownState(h) === 'on',
+      repeatable: true,
+    },
+    disconnect: {
+      open: page({ budgets: [BUDGET] }),
+      press(h) {
+        h.root.querySelector('[data-lm-disconnect="123"]')?.click();
+        press(DISCONNECT)(h);
+      },
+      done: (h) => shownState(h) === 'ready_to_set_up' && !h.root.querySelector('[data-lm-check="123"]'),
+      after: [EMPTY, { status: 503, body: { reason_code: 'storage' } }],
+    },
+  };
+  await harness.lostReplies(test, CHANGES);
+
+  await test('a connect the journal calls expired goes back to the token, also when the budget was connected already', async () => {
+    for (const budgets of [[], [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' }, error: 'token' }]]) {
+      const h = await budgetPage(dir, { budgets, setup: { ...ready, expected_id: budgets.length ? 123 : null } });
+      h.mode = { refuse: true, status: 410, body: { reason_code: 'expired' } };
+      primary(h);
+      h.setup = null;
+      await h.settle();
+      assert.ok(token(h));
+      assert.strictEqual(h.alerts(), say(h, 'error.expired'));
+      h.mode = 'ok';
+      CHANGES['look up a budget'].press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.strictEqual(h.sent.at(-1).body.expected_id, budgets.length ? 123 : undefined);
+      h.dispose();
     }
-    return { body: {} };
-  }, 'lunchmoney', 'lunchmoney.js');
-  const t7 = installFakeTimers(h7.win);
-  await h7.settle();
-  assert.strictEqual(t7.pending(), 0, 'idle connected list schedules zero sync timers');
-  const getsBeforeVis = idleGetCount;
-  h7.doc.visibilityState = 'hidden';
-  h7.doc.dispatchEvent({ type: 'visibilitychange' });
-  h7.doc.visibilityState = 'visible';
-  h7.doc.dispatchEvent({ type: 'visibilitychange' });
-  await h7.settle();
-  assert.strictEqual(t7.pending(), 0, 'returning to idle connected list schedules zero sync timers');
-  assert.strictEqual(idleGetCount, getsBeforeVis, 'returning to idle connected list triggers no extra GET');
-  h7.dispose();
+  });
 
-  const h8 = harness(dir, () => ({ status: 503, body: { reason_code: 'timeout' } }), 'lunchmoney', 'lunchmoney.js');
-  const t8 = installFakeTimers(h8.win);
-  await h8.settle();
-  assert.strictEqual(t8.pending(), 0, 'load error screen schedules zero sync timers');
-  h8.doc.visibilityState = 'hidden';
-  h8.doc.dispatchEvent({ type: 'visibilitychange' });
-  h8.doc.visibilityState = 'visible';
-  h8.doc.dispatchEvent({ type: 'visibilitychange' });
-  await h8.settle();
-  assert.strictEqual(t8.pending(), 0, 'returning to load error screen schedules zero sync timers');
-  h8.dispose();
-
-  const h9 = harness(dir, (_url, method) => {
-    if (method === 'GET') {
-      return {
-        body: {
-          budgets: [{ id: 123, name: 'Budget', accounts: { cash: '' }, connected: true, paused: false, checked: null, error: null, backfill_incomplete: true, syncing: true }],
-        },
-      };
+  await test('a connect or a token that is refused gives the reason where it was pressed, and asks nothing next time', async () => {
+    for (const [name, code] of [['connect', 'token'], ['look up a budget', 'token'], ['look up a budget', 'timeout']]) {
+      const h = await CHANGES[name].open();
+      h.mode = { refuse: true, status: code === 'timeout' ? 504 : 400, body: { reason_code: code } };
+      CHANGES[name].press(h);
+      await h.settle();
+      assert.strictEqual(h.alerts(), say(h, 'error.' + code));
+      CHANGES[name].kept(h);
+      h.mode = 'ok';
+      CHANGES[name].press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.ok(CHANGES[name].done(h));
+      h.dispose();
     }
-    return { body: {} };
-  }, 'lunchmoney', 'lunchmoney.js');
-  const t9 = installFakeTimers(h9.win);
-  await h9.settle();
-  assert.strictEqual(t9.pending(), 1, 'syncing list schedules one poll timer');
-  h9.doc.visibilityState = 'hidden';
-  h9.doc.dispatchEvent({ type: 'visibilitychange' });
-  assert.strictEqual(t9.pending(), 0, 'hiding syncing list cancels poll timer');
-  h9.doc.visibilityState = 'visible';
-  h9.doc.dispatchEvent({ type: 'visibilitychange' });
-  assert.strictEqual(t9.pending(), 1, 'showing syncing list resumes poll timer');
-  h9.dispose();
+  });
 
-  return 3;
+  await test('an estimate goes on through reads that miss, rests while hidden, asks once on return, and ends on a reason', async () => {
+    const h = await budgetPage(dir, { setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } });
+    for (const fails of [true, 503, 500]) {
+      h.readFails = fails;
+      await h.advance(20000);
+      assert.ok(estimating(h));
+      assert.strictEqual(h.alerts(), '');
+    }
+    h.readFails = false;
+    await h.advance(1000);
+    h.setHidden(true);
+    assert.strictEqual(await asked(h, 20000), 0);
+    const before = h.calls.length;
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(h.calls.length, before + 1);
+    h.setup = { ...h.setup, state: 'failed', reason_code: 'limited' };
+    await h.advance(ESTIMATE_MS);
+    assert.strictEqual(h.alerts(), say(h, 'error.limited'));
+    assert.strictEqual(box(h, 'synced.7').checked, true);
+    assert.strictEqual(await asked(h, 5000), 0);
+    h.dispose();
+  });
+
+  await test('an estimate cancelled before its start was answered is stopped, and one asked for again is the same one', async () => {
+    for (const again of [false, true]) {
+      const h = await CHANGES.estimate.open();
+      h.mode = 'hold';
+      CHANGES.estimate.press(h);
+      await h.settle();
+      h.root.querySelector('[data-lm-cancel-estimate="true"]').click();
+      h.mode = 'ok';
+      if (again) CHANGES.estimate.press(h);
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(actions(h), again ? ['estimate_start'] : ['estimate_start', 'estimate_cancel']);
+      if (!again) assert.strictEqual(h.sent[1].body.job_id, 1);
+      assert.strictEqual(h.questions.length, 0);
+      h.setup = { ...h.setup, state: 'ready', estimate: ESTIMATE };
+      await h.advance(ESTIMATE_MS);
+      assert.strictEqual(reviewing(h), again);
+      h.dispose();
+    }
+  });
+
+  await test('an estimate after a cancelled one is found when its reply is lost, also on a page opened since', async () => {
+    const h = await budgetPage(dir, { setup: { ...SETUP, state: 'cancelled', job_id: 2 } });
+    h.jobs = 1;
+    h.mode = 'commit-no-answer';
+    CHANGES.estimate.press(h);
+    await h.advance(3000);
+    assert.ok(estimating(h));
+    h.mode = 'never';
+    h.root.querySelector('[data-lm-cancel-estimate="true"]').click();
+    await h.advance(8000);
+    assert.strictEqual(h.alerts(), '');
+    h.mode = 'ok';
+    CHANGES.estimate.press(h);
+    await h.settle();
+    assert.deepStrictEqual(actions(h), ['estimate_start', 'estimate_cancel', 'estimate_start']);
+    assert.strictEqual(h.questions.length, 0);
+    h.dispose();
+  });
+
+  await test('reads slower than the poll are drawn, and never pile up', async () => {
+    for (const journal of [{ setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } }, { budgets: [{ ...BUDGET, syncing: true }] }]) {
+      const h = await budgetPage(dir, journal);
+      h.readTakes = 4000;
+      await h.advance(6000);
+      if (h.setup) h.setup = { ...h.setup, state: 'ready', estimate: ESTIMATE };
+      h.budgets = h.budgets.map((one) => ({ ...one, paused: true, syncing: false }));
+      await h.advance(12000);
+      assert.ok(h.setup ? reviewing(h) : shownState(h) === 'paused');
+      assert.strictEqual(h.atOnce, 1);
+      h.dispose();
+    }
+  });
+
+  await test('a pause answered after a form was opened leaves the token typed there, and tells a bad end in a notice', async () => {
+    for (const mode of ['hold', 'never']) {
+      const h = await budgetPage(dir, { budgets: [BUDGET] });
+      h.mode = mode;
+      press(PAUSE)(h);
+      h.root.querySelector('[data-lm-add="true"]').click();
+      h.type('#lunchmoney-token', 'tok-half');
+      await h.settle();
+      h.held.splice(0).forEach((answer) => answer());
+      await h.advance(8000);
+      assert.strictEqual(token(h).value, 'tok-half');
+      assert.strictEqual(h.alerts(), '');
+      assert.deepStrictEqual(h.notices.map((one) => one.title), mode === 'never' ? [h.unsettled('unconfirmed')] : []);
+      h.dispose();
+    }
+  });
+
+  await test('a check refused because one is running shows that one, and gives the reason when none is', async () => {
+    for (const syncing of [true, false]) {
+      const h = await budgetPage(dir, { budgets: [BUDGET] });
+      h.budgets = [{ ...BUDGET, syncing }];
+      h.mode = { refuse: true, status: 409, body: { reason_code: 'busy' } };
+      CHANGES['check now'].press(h);
+      await h.settle();
+      assert.strictEqual(CHANGES['check now'].done(h), syncing);
+      assert.strictEqual(h.alerts(), syncing ? '' : say(h, 'error.failed'));
+      h.dispose();
+    }
+  });
+
+  await test('what became of a change stays said while the list goes on', async () => {
+    const h = await budgetPage(dir, { budgets: [{ ...BUDGET, syncing: true }] });
+    h.mode = 'never';
+    press(PAUSE)(h);
+    await h.settle();
+    h.budgets = [{ ...BUDGET, syncing: true, progress: { phase: 'landing', transactions: 12, current_year: 2026 } }];
+    await h.advance(3000);
+    assert.ok(h.root.textContent.includes('2026'));
+    assert.strictEqual(h.alerts(), h.unsettled('unconfirmed'));
+    h.budgets = [{ ...BUDGET, paused: true }];
+    await h.advance(3000);
+    assert.strictEqual(h.alerts(), '');
+    h.dispose();
+  });
+
+  await test('a read from before a pause isn\'t kept either: with no answer later the budget is still paused', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET] });
+    h.readTakes = 9000;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    h.readTakes = 0;
+    press(PAUSE)(h);
+    await h.advance(10000);
+    h.readFails = true;
+    h.root.querySelector('[data-lm-add="true"]').click();
+    press(CANCEL)(h);
+    await h.advance(30000);
+    assert.strictEqual(shownState(h), 'paused');
+    h.dispose();
+  });
+
+  await test('an idle list asks nothing by itself, once on return, and a read without an answer leaves it', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET] });
+    assert.strictEqual(await asked(h, 60000), 0);
+    h.setHidden(true);
+    h.budgets = [{ ...BUDGET, paused: true }];
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(h.reads().length, 2);
+    assert.strictEqual(shownState(h), 'paused');
+    h.readFails = true;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.advance(30000);
+    assert.strictEqual(shownState(h), 'paused');
+    assert.strictEqual(h.alerts(), '');
+    h.dispose();
+  });
+
+  await test('a token half typed stays through a return', async () => {
+    const h = await budgetPage(dir);
+    h.type('#lunchmoney-token', 'tok-half');
+    h.budgets = [{ ...BUDGET, connected: false }];
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(token(h).value, 'tok-half');
+    h.dispose();
+  });
+
+  await test('a list that is syncing polls through misses, rests while hidden, and asks once on return', async () => {
+    const h = await budgetPage(dir, { budgets: [{ ...BUDGET, syncing: true }] });
+    h.readFails = true;
+    await h.advance(60000);
+    assert.ok(h.root.querySelector('[data-lm-syncing="true"]'));
+    h.readFails = false;
+    await h.advance(10000);
+    assert.strictEqual(await asked(h, 3000), 2);
+    h.setHidden(true);
+    assert.strictEqual(await asked(h, 20000), 0);
+    const before = h.calls.length;
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(h.calls.length, before + 1);
+    h.budgets = [BUDGET];
+    await h.advance(SYNC_MS);
+    assert.ok(!h.root.querySelector('[data-lm-syncing="true"]'));
+    assert.strictEqual(await asked(h, 20000), 0);
+    h.dispose();
+  });
+
+  await test('a first load that failed asks nothing by itself, and once it was tried again counts as loaded', async () => {
+    const h = harness(dir, () => ({ body: { budgets: [BUDGET] } }), 'lunchmoney', 'lunchmoney.js');
+    h.readFails = 500;
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'error');
+    assert.strictEqual(await asked(h, 60000), 0);
+    h.readFails = false;
+    press('journal.window.sources.selective.action.try.again')(h);
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'content');
+    h.dispose();
+  });
+
+  return cases;
 };

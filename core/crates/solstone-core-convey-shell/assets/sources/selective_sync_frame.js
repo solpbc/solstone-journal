@@ -578,39 +578,188 @@
       }
     }
 
-    cancelBtn.addEventListener('click', () => {
+    // Once the owner has confirmed, there is nothing left to call off until the
+    // request has ended.
+    let sending = false;
+    function hold(button, on) {
+      if (on) button.setAttribute('disabled', 'disabled');
+      else button.removeAttribute('disabled');
+      button.disabled = on;
+    }
+    function dismiss() {
+      if (sending) return;
       close(true);
       if (typeof opts.onCancel === 'function') opts.onCancel();
-    });
+    }
+
+    cancelBtn.addEventListener('click', dismiss);
     confirmBtn.addEventListener('click', () => {
-      confirmBtn.setAttribute('disabled', 'disabled');
-      confirmBtn.disabled = true;
+      if (sending) return;
+      hold(confirmBtn, true);
       if (typeof opts.onConfirm === 'function') {
-        Promise.resolve(opts.onConfirm(close)).catch(() => {
-          confirmBtn.removeAttribute('disabled');
-          confirmBtn.disabled = false;
+        sending = true;
+        hold(cancelBtn, true);
+        Promise.resolve(opts.onConfirm(close)).catch(() => hold(confirmBtn, false)).then(() => {
+          sending = false;
+          hold(cancelBtn, false);
         });
       } else {
         close(false);
       }
     });
     wrap.addEventListener('click', (event) => {
-      if (event.target === wrap) {
-        close(true);
-        if (typeof opts.onCancel === 'function') opts.onCancel();
-      }
+      if (event.target === wrap) dismiss();
     });
     if (ctx && typeof ctx.on === 'function') {
       offKey = ctx.on(doc, 'keydown', (event) => {
-        if (event.key === 'Escape') {
-          close(true);
-          if (typeof opts.onCancel === 'function') opts.onCancel();
-        }
+        if (event.key === 'Escape') dismiss();
       });
     }
     mountTarget.appendChild(wrap);
     if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
     return { close, wrap, bodyContainer, confirmBtn, cancelBtn };
+  }
+
+  // Runs `read` again and again while the page is in use, and never a second
+  // time while the first is still out: on a slow link they would pile up, and
+  // each answer would arrive with a newer one already asked for.
+  function pollWith(ctx, read, ms) {
+    let out = false;
+    return ctx.visibleInterval(async () => {
+      if (out) return;
+      out = true;
+      try {
+        await read();
+      } finally {
+        out = false;
+      }
+    }, ms);
+  }
+
+  // The changes a source's page makes. The journal can make one and then lose
+  // the reply, or answer with an error, so none is called failed before the
+  // saved state has been read. `readSaved` reads what the page draws from.
+  // `words` has the owner's words for an answer that brings none of its own.
+  function sourceChanges(ctx, { readSaved, words: pageWords }) {
+    // Those nothing has confirmed yet, by subject. A later read can.
+    const open = new Map();
+
+    function confirmBy(read, change, subject) {
+      if (!change.shown(read)) return;
+      open.delete(subject);
+      global.SolWrites.settled(ctx, subject);
+      change.saved(read);
+    }
+
+    // `shown` tells whether what `check` read shows this change; it has to be
+    // false for what was there before. `take` keeps the state a reply brings.
+    // `ends` lets go of the page's controls. `saved` draws it as done, from the
+    // reply or from that read, and `failed` that it isn't. `already` are refusals
+    // that say it was so before.
+    async function send({
+      subject, kind, repeatable, url, method = 'POST', body, refused, already = () => false,
+      check = readSaved, shown, take, saved, failed, words = pageWords,
+      limitMs, ends = () => {},
+    }) {
+      // Once, before anything is drawn: a late answer must not end the turn of
+      // the change the owner has made since.
+      let over = false;
+      function end() {
+        if (over) return;
+        over = true;
+        ends();
+      }
+
+      let read = null;
+      const look = async () => {
+        read = await check();
+        return read;
+      };
+      async function draw({ state, value, error }) {
+        if (ctx.disposed || state === 'dropped') return;
+        open.delete(subject);
+        if (state === 'saved') {
+          end();
+          if (value && take) take(value);
+          await saved(value || read);
+          return;
+        }
+        if (state === 'refused') {
+          // What the owner asked for may be so already, from another window.
+          const there = already(error) || (Boolean(shown) && await look().then(shown, () => false));
+          if (ctx.disposed) return;
+          if (there) {
+            end();
+            global.SolWrites.settled(ctx, subject);
+            await saved(read);
+            return;
+          }
+        }
+        end();
+        if (state === 'unconfirmed' && shown) open.set(subject, { check, shown, saved });
+        failed(global.SolWrites.unsettledText(state) || error.serverMessage, error, state);
+      }
+
+      const request = { method, noAuthRedirect: true };
+      if (body !== undefined) {
+        request.headers = { 'Content-Type': 'application/json' };
+        request.body = JSON.stringify(body);
+      }
+      await draw(await global.SolWrites.settle(ctx, {
+        subject,
+        intent: JSON.stringify([method, url, body]),
+        kind,
+        repeatable,
+        refused,
+        limitMs,
+        ...(shown ? { check: look, shown } : {}),
+        send: () => ctx.read(url, request).catch((error) => {
+          const text = error && error.payload ? words(error) : '';
+          if (text) error.serverMessage = text;
+          throw error;
+        }),
+        late: draw,
+      }));
+    }
+
+    return {
+      send,
+      // Told what the page's own read shows.
+      seen(read) {
+        open.forEach((change, subject) => {
+          if (change.check === readSaved) confirmBy(read, change, subject);
+        });
+      },
+      // For those the page's own read can't show.
+      lookAgain: () => Promise.all(Array.from(open, ([subject, change]) => (change.check === readSaved
+        ? undefined
+        : change.check().then((read) => { if (!ctx.disposed && open.get(subject) === change) confirmBy(read, change, subject); }, () => {})))),
+    };
+  }
+
+  // Redrawing replaces the control the owner is on. Called before it, this
+  // answers with a function that puts focus and caret back on the same control
+  // afterwards, if it is still there.
+  function holdFocus(doc, root) {
+    const active = doc.activeElement;
+    if (!active || typeof active.getAttribute !== 'function') return () => {};
+    const marks = (node) => ['id', 'name', 'type', 'data-action', 'data-email-action']
+      .map((name) => node.getAttribute(name))
+      .concat(node.getAttribute('type') === 'radio' || node.getAttribute('type') === 'checkbox' ? node.getAttribute('value') : '')
+      .join('\n');
+    const mark = marks(active);
+    const alike = () => Array.from(root.querySelectorAll(active.tagName.toLowerCase())).filter((node) => marks(node) === mark);
+    const at = alike().indexOf(active);
+    if (at < 0) return () => {};
+    const { selectionStart, selectionEnd } = active;
+    return () => {
+      const again = alike()[at];
+      if (!again || again === doc.activeElement) return;
+      again.focus({ preventScroll: true });
+      if (typeof selectionStart === 'number' && typeof again.setSelectionRange === 'function') {
+        try { again.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
+      }
+    };
   }
 
   function formatDayKey(raw, timeZone) {
@@ -715,6 +864,9 @@
     renderEstimateBand,
     renderFactsList,
     openConfirmModal,
+    holdFocus,
+    pollWith,
+    sourceChanges,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = frameApi;

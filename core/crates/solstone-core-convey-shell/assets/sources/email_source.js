@@ -599,6 +599,12 @@
       .join(' \u00b7 ');
   }
 
+  function codeOf(body) {
+    const code = body && typeof body === 'object' ? body.reason_code || body.code : '';
+    return typeof code === 'string' ? code : '';
+  }
+  const refusedFor = (codes) => (error) => codes.includes(codeOf(error.payload));
+
   function providerLabel(provider) {
     if (!provider || String(provider).toLowerCase() === 'gmail') {
       return t('journal.window.sources.email.provider.gmail');
@@ -642,7 +648,7 @@
       paintDeferred: false,
       gmailSwitchReceiptAccount: '',
       loadFailed: false,
-      reported: false,
+      reported: '',
       busy: '',
       errorMsg: '',
       errorFocusPw: false,
@@ -710,21 +716,21 @@
       runReceipt: null, // { messages, trashIds, recovered, recoverError }
       openFolds: new Set(),
       // Polling handle
-      pollTimer: 0,
+      stopPoll: null,
+      pollMs: 0,
       activeModal: null,
     };
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if ((state.reported && state.reported !== 'error') || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
     }
 
     function clearOAuthPoll() {
@@ -867,20 +873,20 @@
     }
 
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.status) return;
-      if (doc && doc.visibilityState === 'hidden') return;
-      const phase = state.status.phase;
-      const recovering = state.status.attention_reason === 'keyring_locked'
-        || Boolean(state.status.sign_in_custody && (state.status.sign_in_custody.unavailable
-          || state.status.sign_in_custody.keyring_locked || state.status.sign_in_custody.temporary_active));
-      const working = phase === 'scanning' || phase === 'fetching' || isSyncing(state.status);
-      if (working || recovering) {
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
-          fetchStatus(true);
-        }, working ? POLL_MS : 15000);
+      const snap = state.status;
+      const working = snap && (snap.phase === 'scanning' || snap.phase === 'fetching' || isSyncing(snap));
+      const recovering = snap && (snap.attention_reason === 'keyring_locked'
+        || Boolean(snap.sign_in_custody && (snap.sign_in_custody.unavailable
+          || snap.sign_in_custody.keyring_locked || snap.sign_in_custody.temporary_active)));
+      if (ended() || state.busy || (!working && !recovering)) {
+        clearPoll();
+        return;
       }
+      const ms = working ? POLL_MS : 15000;
+      if (state.stopPoll && state.pollMs === ms) return;
+      clearPoll();
+      state.pollMs = ms;
+      state.stopPoll = frame.pollWith(ctx, () => (state.oauthWaiting ? undefined : fetchStatus(true)), ms);
     }
 
     async function apiRequest(url, method, bodyObj) {
@@ -1004,39 +1010,112 @@
           frame.notifyBadgesRefresh();
         }
       }
-      const modalOrFlowOpen = Boolean(state.activeModal || state.switchMode || state.oauthWaiting);
+      const modalOrFlowOpen = Boolean(state.switchMode || state.oauthWaiting);
       const inlineFormOpen = Boolean(state.widenMode || state.replacePwOpen);
       const sameScreenState = Boolean(snap && snap.phase === prevPhase && snap.state === prevState);
-      const deferPaint = fromPoll && (modalOrFlowOpen || (inlineFormOpen && sameScreenState));
-      if (!fromPoll || (changed && !deferPaint)) {
-        paint();
-      } else if (fromPoll && changed && deferPaint) {
-        state.paintDeferred = true;
+      const deferPaint = Boolean(state.activeModal)
+        || (fromPoll && (modalOrFlowOpen || (inlineFormOpen && sameScreenState)));
+      if (!fromPoll || changed) {
+        if (deferPaint) state.paintDeferred = true;
+        else paint();
       }
       if (fromPoll && !changed && !state.paintDeferred) acknowledgeVisibleLock();
       schedulePollIfNeeded();
     }
 
-    async function fetchStatus(fromPoll) {
-      const seq = ++state.statusSeq;
-      const res = await apiRequest(EMAIL_API, 'GET');
-      if (ended() || !res) return;
-      if (seq !== state.statusSeq) return;
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.phase !== 'string') {
-        if (!fromPoll) {
-          state.loadFailed = true;
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
-        }
-        return;
-      }
-      applyStatus(res.body, fromPoll);
+    // Reads the mailbox into the page, unless a newer answer is there already.
+    // Rejects as `ctx.read` does.
+    async function readStatus(fromPoll) {
+      state.statusSeq += 1;
+      const seq = state.statusSeq;
+      const snap = await ctx.read(EMAIL_API, { fresh: true, noAuthRedirect: true });
+      if (!snap || typeof snap.phase !== 'string') throw new Error('email status');
+      if (ended() || seq !== state.statusSeq) return snap;
+      applyStatus(snap, fromPoll);
       reportReady('content');
+      changes.seen(snap);
+      return snap;
+    }
+
+    async function fetchStatus(fromPoll) {
+      const seq = state.statusSeq + 1;
+      try {
+        await readStatus(fromPoll);
+      } catch (error) {
+        if (ended() || seq !== state.statusSeq) return;
+        // No answer says nothing about what is already on the page.
+        if (state.status && global.readOutcome(error) !== 'denied') {
+          repaint();
+          schedulePollIfNeeded();
+          return;
+        }
+        clearPoll();
+        state.loadFailed = true;
+        paint();
+        reportReady('error');
+      }
     }
 
     // ---- Actions ----
+
+    const changes = frame.sourceChanges(ctx, { readSaved: () => readStatus(true) });
+
+    function repaint() {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint();
+    }
+
+    // Whose mailbox a change is about.
+    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account].join(' ');
+
+    // Takes the page's one turn. Answers what ends it.
+    function begin(busy, close) {
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = busy;
+      state.errorMsg = '';
+      if (!close) paint();
+      return () => {
+        state.busy = '';
+        if (!close) return;
+        close(false);
+        if (state.activeModal && state.activeModal.close === close) state.activeModal = null;
+      };
+    }
+
+    // Sends one change to the mailbox. `done` is what else to draw once it is
+    // made.
+    async function change({ busy, close = null, shown, done = () => {}, ...rest }) {
+      const mode = isMicrosoftMailbox(state.status) ? 'microsoft' : isImapProvider(state.status && state.status.provider);
+      function fail(text) {
+        state.errorMsg = text;
+        repaint();
+        schedulePollIfNeeded();
+      }
+      await changes.send({
+        ends: begin(busy, close),
+        words: (error) => (error.payload.code ? mapErrorCode(error.payload.code, mode) : ''),
+        shown,
+        async saved(answer) {
+          let snap = answer.phase ? answer : answer.status;
+          if (!snap) {
+            // It was stopped part-way, and answers with that.
+            snap = await readStatus(true).catch(() => null);
+            if (ended()) return;
+            if (!snap || !shown(snap)) {
+              fail(mapErrorCode(answer.code, mode));
+              return;
+            }
+          }
+          state.statusSeq += 1;
+          state.errorMsg = '';
+          done();
+          applyStatus(snap, false);
+        },
+        failed: fail,
+        ...rest,
+      });
+    }
 
     function applyImapSuggestion(imap) {
       if (!imap || typeof imap !== 'object') return;
@@ -2031,98 +2110,80 @@
     }
 
     async function cancelScan() {
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'scan';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(SCAN_CANCEL_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      if (state.busy) return;
+      await change({
+        busy: 'scan',
+        subject: 'email scan ' + mailboxOf(state.status),
+        kind: 'email-scan',
+        repeatable: true,
+        url: SCAN_CANCEL_API,
+        body: {},
+        refused: [],
+        shown: (snap) => snap.phase !== 'scanning',
+      });
     }
 
+    // Nothing has begun when one of these is answered with a reason of its own.
+    const notBegun = (error) => error.status < 500 && codeOf(error.payload) !== '';
+
     async function resumeScan() {
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'scan';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(SCAN_RESUME_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      if (state.busy) return;
+      await change({
+        busy: 'scan',
+        subject: 'email scan ' + mailboxOf(state.status),
+        kind: 'start',
+        url: SCAN_RESUME_API,
+        body: {},
+        refused: notBegun,
+        shown: (snap) => snap.phase !== 'scan_paused',
+      });
     }
 
     async function submitChoice() {
-      if (state.selectedTypes.length === 0) return;
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'choice';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(CHOICE_API, 'POST', {
+      if (state.busy || state.selectedTypes.length === 0) return;
+      const choice = {
         range: state.selectedRange,
-        types: state.selectedTypes,
+        types: state.selectedTypes.slice(),
         attachments: state.selectedFiles,
         keep_originals: state.keepOriginals,
+      };
+      const before = state.status && state.status.choice && state.status.choice.updated_at;
+      const listed = (types) => (Array.isArray(types) ? types.slice().sort().join() : '');
+      await change({
+        busy: 'choice',
+        subject: 'email choice ' + mailboxOf(state.status),
+        kind: 'choose',
+        url: CHOICE_API,
+        body: choice,
+        refused: refusedFor(['invalid_input', 'not_connected', 'busy']),
+        shown: ({ choice: saved }) => Boolean(saved)
+          && saved.updated_at !== before
+          && saved.range === choice.range
+          && listed(saved.types) === listed(choice.types)
+          && normalizeFiles(saved.attachments) === normalizeFiles(choice.attachments)
+          && Boolean(saved.keep_originals) === choice.keep_originals,
+        done() {
+          state.widenMode = false;
+          state.noticeTone = '';
+          state.noticeText = '';
+        },
       });
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        state.widenMode = false;
-        state.noticeTone = '';
-        state.noticeText = '';
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
     }
 
     async function triggerSync() {
       if (state.busy || isSyncing(state.status)) return;
-      const snap = state.status || {};
-      const imapMode = isImapProvider(snap.provider);
-      const msMode = isMicrosoftMailbox(snap);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'check';
-      state.errorMsg = '';
+      const checkedAt = (snap) => snap && snap.sync && snap.sync.last_checked_at;
+      const before = checkedAt(state.status);
       state.noticeText = '';
-      paint();
-      const res = await apiRequest(SYNC_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      await change({
+        busy: 'check',
+        subject: 'email check ' + mailboxOf(state.status),
+        kind: 'start',
+        url: SYNC_API,
+        body: {},
+        refused: notBegun,
+        shown: (snap) => isSyncing(snap) || checkedAt(snap) !== before,
+      });
     }
 
     // opts.gmailRecovery: saving an app password to resume a mailbox whose
@@ -2210,32 +2271,25 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.statusSeq += 1;
-          clearPoll();
-          state.busy = 'disconnect';
-          const res = await apiRequest(EMAIL_API, 'DELETE');
-          if (ended() || !res) {
-            state.busy = '';
-            return;
-          }
-          state.busy = '';
-          close(false);
-          state.activeModal = null;
-          if (res.ok && res.body && res.body.status) {
-            cancelEmailOAuth(true);
-            state.widenMode = false;
-            state.replacePwOpen = false;
-            state.reconnectMode = false;
-            state.switchMode = false;
-            state.microsoftReplaceExisting = false;
-            state.errorMsg = '';
-            state.noticeText = '';
-            applyStatus(res.body.status, false);
-          } else {
-            state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
-            paint();
-            schedulePollIfNeeded();
-          }
+          await change({
+            busy: 'disconnect',
+            close,
+            subject: 'email mailbox',
+            kind: 'disconnect',
+            url: EMAIL_API,
+            method: 'DELETE',
+            refused: [],
+            shown: (status) => status.connected === false,
+            done() {
+              cancelEmailOAuth(true);
+              state.widenMode = false;
+              state.replacePwOpen = false;
+              state.reconnectMode = false;
+              state.switchMode = false;
+              state.microsoftReplaceExisting = false;
+              state.noticeText = '';
+            },
+          });
         },
       };
       if (msMode) {
@@ -2296,57 +2350,72 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.statusSeq += 1;
-          clearPoll();
-          state.busy = 'trash';
-          const delRes = await apiRequest(
-            EMAIL_API + '/runs/' + encodeURIComponent(run.id),
-            'DELETE',
-            { erase: false, backups: false }
-          );
-          if (ended() || !delRes) {
-            state.busy = '';
-            return;
-          }
-          state.busy = '';
-          close(false);
-          state.activeModal = null;
-          if (delRes.ok && delRes.body) {
-            const moved = Number(delRes.body.moved_messages || msgCount);
-            state.runReceipt = {
-              messages: moved,
-              trashIds: Array.isArray(delRes.body.trash_ids) ? delRes.body.trash_ids : [],
-              recovered: false,
-              recoverError: false,
-            };
-            await fetchStatus(false);
-          } else {
-            state.errorMsg = t('journal.window.sources.email.error.action');
-            paint();
-            schedulePollIfNeeded();
-          }
+          await changes.send({
+            ends: begin('trash', close),
+            subject: 'email run ' + run.id,
+            kind: 'trash',
+            url: EMAIL_API + '/runs/' + encodeURIComponent(run.id),
+            method: 'DELETE',
+            body: { erase: false, backups: false },
+            refused: refusedFor(['invalid_input', 'not_found']),
+            words: (error) => (error.payload.code ? t('journal.window.sources.email.error.action') : ''),
+            shown: (status) => !hasRun(status, run.id),
+            async saved(answer) {
+              state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
+              if (answer.moved_segments !== 0) {
+                const moved = Number(answer.moved_messages || msgCount);
+                state.runReceipt = {
+                  messages: moved,
+                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids : [],
+                  runId: run.id,
+                  recovered: false,
+                  recoverError: false,
+                };
+              }
+              await fetchStatus(false);
+            },
+            failed(text) {
+              state.errorMsg = text;
+              repaint();
+              schedulePollIfNeeded();
+            },
+          });
         },
       });
     }
 
+    const hasRun = (snap, id) => Array.isArray(snap.runs) && snap.runs.some((one) => one.id === id);
+
     async function recoverRunReceipt() {
-      if (!state.runReceipt || !state.runReceipt.trashIds.length) return;
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'recover';
-      paint();
-      const res = await apiRequest(TRASH_RECOVER_API, 'POST', { ids: state.runReceipt.trashIds });
-      if (ended() || !res) return;
-      state.busy = '';
-      const failedCount = res.body && Array.isArray(res.body.failed) ? res.body.failed.length : 0;
-      if (res.ok && failedCount === 0) {
-        state.runReceipt = Object.assign({}, state.runReceipt, { recovered: true, recoverError: false });
-        await fetchStatus(false);
-      } else {
-        state.runReceipt = Object.assign({}, state.runReceipt, { recoverError: true });
-        paint();
-        schedulePollIfNeeded();
-      }
+      const receipt = state.runReceipt;
+      if (state.busy || !receipt || !receipt.trashIds.length) return;
+      // Another run may have gone to trash since.
+      const draw = (patch) => {
+        if (state.runReceipt && state.runReceipt.runId === receipt.runId) {
+          state.runReceipt = Object.assign({}, state.runReceipt, patch);
+        }
+      };
+      await changes.send({
+        ends: begin('recover'),
+        subject: 'email run ' + receipt.runId,
+        kind: 'recover',
+        url: TRASH_RECOVER_API,
+        body: { ids: receipt.trashIds },
+        refused: [],
+        words: () => '',
+        shown: (status) => hasRun(status, receipt.runId),
+        async saved(answer) {
+          state.errorMsg = '';
+          const missed = Array.isArray(answer.failed) && answer.failed.length > 0;
+          draw(missed ? { recoverError: true } : { recovered: true, recoverError: false });
+          await fetchStatus(false);
+        },
+        failed(text) {
+          state.errorMsg = text;
+          repaint();
+          schedulePollIfNeeded();
+        },
+      });
     }
 
     // ---- Shared sub-renderers ----
@@ -4896,6 +4965,12 @@
       if (ended()) return;
       state.paintDeferred = false;
       closeModal();
+      const focusAgain = frame.holdFocus(doc, root);
+      draw();
+      focusAgain();
+    }
+
+    function draw() {
       root.textContent = '';
 
       if (state.loadFailed) {
@@ -4961,20 +5036,12 @@
       acknowledgeVisibleLock();
     }
 
-    let unsubVisibility = null;
-    if (ctx && typeof ctx.on === 'function' && doc) {
-      unsubVisibility = ctx.on(doc, 'visibilitychange', () => {
-        if (ended()) return;
-        if (doc.visibilityState === 'visible') {
-          if (!state.busy && !state.oauthWaiting && state.status) {
-            clearPoll();
-            fetchStatus(true);
-          }
-        } else {
-          clearPoll();
-        }
-      });
-    }
+    // While a poll runs it reads on return by itself.
+    ctx.onReturn(async () => {
+      if (state.busy || state.oauthWaiting || state.loadFailed || !state.status) return;
+      acknowledgeVisibleLock();
+      if (!state.stopPoll) await fetchStatus(true);
+    });
 
     fetchStatus(false).catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-email' });
@@ -4983,10 +5050,6 @@
     return {
       dispose() {
         disposed = true;
-        if (typeof unsubVisibility === 'function') {
-          unsubVisibility();
-          unsubVisibility = null;
-        }
         clearPoll();
         cancelEmailOAuth(true);
         closeModal();

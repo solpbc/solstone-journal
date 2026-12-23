@@ -17,6 +17,12 @@
   const KEEP_ORIGINALS_API = '/app/import/api/keep-originals';
   const POLL_SYNCING_MS = 2000;
   const POLL_ATTEMPT_MS = 1500;
+  const MAX_POLL_ERRORS = 12;
+  // The journal exchanges the address with Plaud, then waits its turn to save.
+  const FINISH_LIMIT_MS = 120000;
+  const JSON_TYPE = { 'Content-Type': 'application/json' };
+  // Another device's attempt, or a caller with none: nothing is touched.
+  const NOT_YOURS = ['attempt_owner_mismatch', 'owner_required'];
 
   const BROKER_PREFERENCES = [
     { mode: 'loopback', host: '127.0.0.1', path: '/auth/callback', port: 0 },
@@ -33,10 +39,7 @@
       : Number(n);
   }
 
-  function parseJsonSafe(res) {
-    if (!res || typeof res.json !== 'function') return Promise.resolve(null);
-    return res.json().catch(() => null);
-  }
+  const codeOf = (error) => (error.payload && error.payload.code) || '';
 
   function modeFor(data, signingIn) {
     if (signingIn) return 'setting_up';
@@ -45,7 +48,8 @@
     return data.enabled ? 'on' : 'paused';
   }
 
-  function snapshotKey(data, keepOriginals, keepLoaded, syncLoaded) {
+  function snapshotKey(state) {
+    const data = state.data;
     if (!data) return '';
     return JSON.stringify([
       Boolean(data.connected),
@@ -57,9 +61,12 @@
       data.last_added || null,
       data.attention || null,
       data.attention_code || null,
-      Boolean(keepOriginals),
-      Boolean(keepLoaded),
-      Boolean(syncLoaded),
+      state.syncLoaded,
+      state.syncEnabled,
+      state.syncFailed,
+      state.keepOriginalsLoaded,
+      state.keepOriginals,
+      state.originalsFailed,
     ]);
   }
 
@@ -73,16 +80,17 @@
       data: null,
       lastKey: '',
       loadFailed: false,
-      reported: false,
+      reported: '',
       syncLoaded: false,
-      syncAvailable: false,
       syncEnabled: false,
+      syncFailed: false,
       keepOriginalsLoaded: false,
       keepOriginals: false,
-      prefsLoadFailed: false,
+      originalsFailed: false,
       busy: false,
-      savingSync: false,
-      savingOriginals: false,
+      // What a switch is being set to, while it is.
+      savingSync: null,
+      savingOriginals: null,
       syncFeedback: '',
       syncFeedbackErr: false,
       originalsFeedback: '',
@@ -95,21 +103,25 @@
       pasteError: '',
       signInError: '',
       actionError: '',
-      pollTimer: 0,
+      stopPoll: null,
+      statusSeq: 0,
+      syncSeq: 0,
+      originalsSeq: 0,
       activeModal: null,
     };
+    // Changes nothing has confirmed yet, by subject. A later read can.
+    const unconfirmed = new Map();
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if (state.reported === 'content' || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
     }
 
     function closeModal() {
@@ -120,33 +132,127 @@
     }
 
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.data || state.signingIn) return;
-      if (state.data.syncing && doc.visibilityState !== 'hidden') {
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
-          fetchPlaudStatus(true);
-        }, POLL_SYNCING_MS);
+      if (ended() || !state.data || state.signingIn || !state.data.syncing) clearPoll();
+      else if (!state.stopPoll) state.stopPoll = ctx.visibleInterval(() => fetchPlaudStatus(true), POLL_SYNCING_MS);
+    }
+
+    // Reads the status and keeps it, unless a newer read has been asked for.
+    async function readStatus(fresh) {
+      state.statusSeq += 1;
+      const asked = state.statusSeq;
+      const read = await ctx.read(PLAUD_API, { fresh });
+      if (!read || typeof read.connected !== 'boolean') throw new TypeError('unreadable status');
+      if (asked !== state.statusSeq) return read;
+      const prev = state.data;
+      state.data = read;
+      state.loadFailed = false;
+      if (read.connected && state.syncLoaded) state.syncEnabled = Boolean(read.enabled);
+      if (prev && !prev.connected && read.connected) state.signInError = '';
+      if (prev && ((prev.syncing && !read.syncing) || prev.connected !== read.connected
+          || (prev.attention_code || '') !== (read.attention_code || ''))) {
+        frame.notifyBadgesRefresh();
+      }
+      confirmFrom(readStatus, read);
+      return read;
+    }
+
+    // A setting that was read stays as it is when a later read gets no answer.
+    async function readSync() {
+      state.syncSeq += 1;
+      const asked = state.syncSeq;
+      try {
+        const read = await ctx.read(SYNC_PREFS_API, { fresh: true });
+        if (asked !== state.syncSeq) return read;
+        const plaud = read.plaud || {};
+        state.syncLoaded = true;
+        state.syncFailed = false;
+        state.syncEnabled = plaud.available ? Boolean(plaud.enabled) : false;
+        confirmFrom(readSync, read);
+        return read;
+      } catch (error) {
+        if (!state.syncLoaded || global.readOutcome(error) !== 'transient') state.syncFailed = true;
+        throw error;
       }
     }
 
-    async function apiRequest(url, method, bodyObj) {
-      const init = { method: method || 'GET', credentials: 'same-origin' };
-      if (!method || method === 'GET') init.cache = 'no-store';
-      if (bodyObj !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(bodyObj);
-      }
+    async function readOriginals() {
+      state.originalsSeq += 1;
+      const asked = state.originalsSeq;
       try {
-        const res = await ctx.fetch(url, init);
-        if (ended()) return null;
-        const body = await parseJsonSafe(res);
-        if (ended()) return null;
-        return { ok: !!(res && res.ok), status: res ? res.status : 0, body };
-      } catch (_) {
-        if (ended()) return null;
-        return { ok: false, status: 0, body: null };
+        const read = await ctx.read(KEEP_ORIGINALS_API, { fresh: true });
+        if (asked !== state.originalsSeq) return read;
+        state.keepOriginalsLoaded = true;
+        state.originalsFailed = false;
+        state.keepOriginals = read.keep_originals?.plaud === true;
+        confirmFrom(readOriginals, read);
+        return read;
+      } catch (error) {
+        if (!state.keepOriginalsLoaded || global.readOutcome(error) !== 'transient') state.originalsFailed = true;
+        throw error;
       }
+    }
+
+    const attemptUrl = (attemptId) => SIGN_IN_API + '/' + encodeURIComponent(attemptId);
+    // Another device's attempt is an ordinary 403 here.
+    const readAttempt = (attemptId) => ctx.read(attemptUrl(attemptId), { fresh: true, noAuthRedirect: true });
+
+    function confirmFrom(source, read) {
+      unconfirmed.forEach((change, subject) => {
+        if (change.read !== source || !change.shown(read)) return;
+        unconfirmed.delete(subject);
+        global.SolWrites.settled(ctx, subject);
+        state.lastKey = '';
+        change.saved();
+      });
+    }
+
+    // Sends one change. The journal can make it and then lose the reply or
+    // answer with an error, so a read tells.
+    async function send(change) {
+      const { subject, shown, read } = change;
+      async function take(result) {
+        if (ended() || result.state === 'dropped') return;
+        let saved = result.state === 'saved';
+        // An answer that it is already so.
+        if (result.state === 'refused' && change.already && change.already(result.error)) {
+          saved = await read(true).then(shown, () => false);
+        }
+        if (result.state === 'unconfirmed') unconfirmed.set(subject, change);
+        else if (result.state !== 'not_sent') unconfirmed.delete(subject);
+        if (saved) {
+          change.saved();
+          if (read === readStatus && !shown(state.data)) {
+            state.statusSeq += 1;
+            state.data = { ...state.data, ...change.becomes };
+            // It is made, whatever becomes of this read.
+            await readStatus(true).catch(() => {});
+          }
+        } else {
+          const reason = result.error && result.error.payload && result.error.payload.error;
+          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
+        }
+        repaint();
+        schedulePollIfNeeded();
+      }
+      const result = await global.SolWrites.settle(ctx, {
+        subject,
+        intent: change.intent,
+        kind: change.kind,
+        repeatable: change.repeatable,
+        refused: change.refused,
+        send: () => ctx.read(change.url, { ...change.request, noAuthRedirect: true }),
+        check: () => read(true),
+        shown,
+        late: take,
+      });
+      if (ended()) return;
+      change.release();
+      await take(result);
+    }
+
+    function released() {
+      state.busy = false;
+      closeModal();
     }
 
     function captureFocus() {
@@ -178,27 +284,6 @@
       }
     }
 
-    function applyPrefs(syncRes, origRes) {
-      let failed = false;
-      if (syncRes && syncRes.ok && syncRes.body && typeof syncRes.body === 'object') {
-        const p = syncRes.body.plaud || {};
-        state.syncLoaded = true;
-        state.syncAvailable = Boolean(p.available);
-        state.syncEnabled = p.available ? Boolean(p.enabled) : false;
-      } else {
-        state.syncLoaded = false;
-        failed = true;
-      }
-      if (origRes && origRes.ok && origRes.body && typeof origRes.body === 'object') {
-        state.keepOriginalsLoaded = true;
-        state.keepOriginals = origRes.body.keep_originals?.plaud === true;
-      } else {
-        state.keepOriginalsLoaded = false;
-        failed = true;
-      }
-      state.prefsLoadFailed = failed;
-    }
-
     function openAuthorizeUrl(url) {
       if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') {
         if (global.solstoneOutside.openDelayed(url)) return;
@@ -208,293 +293,323 @@
       }
     }
 
+    // Sends the address the sign-in came back to. Answers with how the attempt
+    // ended, or, while it goes on, with what to say.
+    async function finishAttempt(attemptId, callbackUrl) {
+      let seen = null;
+      const look = async () => {
+        seen = await readAttempt(attemptId);
+        return seen;
+      };
+      const result = await global.SolWrites.settle(ctx, {
+        subject: `plaud attempt ${attemptId}`,
+        intent: callbackUrl,
+        kind: 'plaud-finish',
+        // Its other answers can follow an attempt that is over: a read tells.
+        refused: (error) => codeOf(error) === 'callback_invalid' || NOT_YOURS.includes(codeOf(error)),
+        send: () => ctx.read(attemptUrl(attemptId) + '/finish', {
+          method: 'POST', headers: JSON_TYPE, body: JSON.stringify({ callback_url: callbackUrl }), noAuthRedirect: true,
+        }),
+        check: look,
+        shown: (read) => read.state === 'signed_in',
+        limitMs: FINISH_LIMIT_MS,
+      });
+      if (result.state === 'saved') return { ...result.value, state: 'signed_in' };
+      if (result.state === 'refused') await look().catch(() => {});
+      if (seen && seen.state && seen.state !== 'pending') return seen;
+      const reason = result.error && result.error.payload && result.error.payload.error;
+      return {
+        state: 'pending',
+        lost: result.state === 'unconfirmed',
+        error: global.SolWrites.unsettledText(result.state) || reason
+          || t('journal.window.settings.plaud.response.callback.invalid'),
+      };
+    }
+
+    // Shows an attempt and waits for its end: by the address pasted here, or
+    // somewhere else, which `follow` reads for.
+    function awaitAttempt({ mode, attemptId, authorizeUrl, showPaste, signal }) {
+      return new Promise((resolve) => {
+        let settled = false;
+        let stopFollowing = null;
+        let failures = 0;
+        const done = (outcome) => {
+          if (settled) return;
+          settled = true;
+          if (stopFollowing) stopFollowing();
+          if (signal) signal.removeEventListener('abort', cancel);
+          resolve(outcome);
+        };
+        const cancel = () => done({ state: 'cancelled' });
+        let looking = false;
+        const look = async () => {
+          if (looking) return;
+          looking = true;
+          try {
+            const read = await readAttempt(attemptId);
+            failures = 0;
+            if (read.state && read.state !== 'pending') done(read);
+          } catch (error) {
+            // A read without an answer says nothing about the attempt.
+            if (global.readOutcome(error) === 'transient') return;
+            failures += 1;
+            if (codeOf(error) || failures >= MAX_POLL_ERRORS) {
+              done({ state: 'failed', error: error.payload && error.payload.error });
+            }
+          } finally {
+            looking = false;
+          }
+        };
+        const follow = () => {
+          if (!stopFollowing && !settled) stopFollowing = ctx.visibleInterval(look, POLL_ATTEMPT_MS);
+        };
+        if (signal && signal.aborted) {
+          cancel();
+          return;
+        }
+        if (signal) signal.addEventListener('abort', cancel, { once: true });
+
+        state.pending = {
+          mode,
+          attemptId,
+          authorizeUrl,
+          showPaste,
+          submitting: false,
+          openUrl: openAuthorizeUrl,
+          cancel,
+          follow,
+          submitPaste: async (callbackUrl) => {
+            state.pending.submitting = true;
+            state.pasteError = '';
+            paint();
+            const outcome = await finishAttempt(attemptId, callbackUrl);
+            if (ended() || settled) return;
+            if (outcome.state !== 'pending') {
+              done(outcome);
+              return;
+            }
+            // It may still be signed in.
+            if (outcome.lost) follow();
+            state.pending.submitting = false;
+            state.pasteError = outcome.error;
+            paint(['plaud-paste-url']);
+          },
+        };
+        if (mode === 'loopback') follow();
+      });
+    }
+
+    async function afterSignIn(outcome) {
+      const attemptId = state.pending && state.pending.attemptId;
+      // An attempt that is over answers for whatever was sent to it.
+      if (attemptId && outcome.state !== 'pending' && !ended()) {
+        global.SolWrites.settled(ctx, `plaud attempt ${attemptId}`);
+        global.SolWrites.settled(ctx, `plaud cancel ${attemptId}`);
+        state.actionError = '';
+      }
+      state.signingIn = false;
+      state.busy = false;
+      state.pending = null;
+      if (ended()) return;
+      const cancelled = outcome.state === 'cancelled';
+      if (outcome.state === 'signed_in') {
+        state.signInError = '';
+        state.statusSeq += 1;
+        state.data = { ...state.data, connected: true, attention: null, attention_code: null };
+        if (outcome.account_label) state.data.account_label = outcome.account_label;
+        frame.notifyBadgesRefresh();
+      } else if (!cancelled) {
+        state.signInError = outcome.error || t('journal.window.settings.plaud.signin.failed');
+      }
+      await Promise.allSettled([readStatus(true), readSync(), readOriginals()]);
+      if (ended()) return;
+      paint(cancelled ? ['plaud-sign-in', 'plaud-sign-in-again', 'plaud-check'] : undefined);
+      schedulePollIfNeeded();
+    }
+
     function hydratePending(ps) {
-      if (!ps || typeof ps !== 'object' || !ps.attempt_id) return;
-      const attemptId = ps.attempt_id;
+      if (!ps || !ps.attempt_id || state.signingIn) return;
       const mode = ps.mode === 'paste' ? 'paste' : 'loopback';
-      let settled = false;
-      let pollTimer = 0;
-      let consecutiveErrors = 0;
-      const MAX_POLL_ERRORS = 12;
-      let offVis = null;
-
-      const stopLocal = () => {
-        if (settled) return;
-        settled = true;
-        if (pollTimer) {
-          ctx.clearTimeout(pollTimer);
-          pollTimer = 0;
-        }
-        if (typeof offVis === 'function') {
-          offVis();
-          offVis = null;
-        }
-      };
-
-      const finishResumed = async (outcome) => {
-        stopLocal();
-        state.signingIn = false;
-        state.busy = false;
-        state.pending = null;
-        if (ended()) return;
-        const cancelled = outcome && outcome.state === 'cancelled';
-        const failed = outcome && (outcome.state === 'failed' || outcome.state === 'expired');
-        if (failed) {
-          state.signInError = outcome.error || t('journal.window.settings.plaud.signin.failed');
-        } else if (!cancelled) {
-          state.signInError = '';
-          frame.notifyBadgesRefresh();
-        }
-        await Promise.all([fetchPlaudStatus(false), reloadPrefs()]);
-        if (cancelled) paint(['plaud-sign-in', 'plaud-sign-in-again', 'plaud-check']);
-      };
-
       state.signingIn = true;
       state.busy = 'sign-in';
       state.signInError = '';
       state.pasteError = '';
-      state.pending = {
-        mode,
-        attemptId,
-        authorizeUrl: ps.authorize_url || '',
-        showPaste: mode === 'paste',
-        submitting: false,
-        resumed: true,
-        openUrl: openAuthorizeUrl,
-        submitPaste: async (callbackUrl) => {
-          if (settled || !state.pending) return;
-          state.pending.submitting = true;
-          state.pasteError = '';
-          paint();
-          const res = await apiRequest(
-            SIGN_IN_API + '/' + encodeURIComponent(attemptId) + '/finish',
-            'POST',
-            { callback_url: callbackUrl },
-          );
-          if (ended() || settled) return;
-          if (res && res.ok && res.body) {
-            await finishResumed({ state: 'signed_in', account_label: res.body.account_label || null });
-          } else if (state.pending) {
-            state.pending.submitting = false;
-            state.pasteError = (res && res.body && res.body.error)
-              || t('journal.window.settings.plaud.response.callback.invalid');
-            paint(['plaud-paste-url']);
-          }
-        },
-        cancel: () => {
-          stopLocal();
-        },
-      };
-
-      if (mode === 'loopback') {
-        const scheduleAttemptPoll = () => {
-          if (settled || ended() || doc.visibilityState === 'hidden') return;
-          if (pollTimer) ctx.clearTimeout(pollTimer);
-          pollTimer = ctx.setTimeout(pollStatus, POLL_ATTEMPT_MS);
-        };
-        const pollStatus = async () => {
-          pollTimer = 0;
-          if (settled || ended() || doc.visibilityState === 'hidden') return;
-          const res = await apiRequest(SIGN_IN_API + '/' + encodeURIComponent(attemptId), 'GET');
-          if (settled || ended()) return;
-          if (res && res.ok && res.body) {
-            consecutiveErrors = 0;
-            if (res.body.state && res.body.state !== 'pending') {
-              await finishResumed(res.body);
-              return;
-            }
-          } else {
-            consecutiveErrors += 1;
-            if (consecutiveErrors >= MAX_POLL_ERRORS) {
-              await finishResumed({ state: 'failed', error: t('journal.window.settings.plaud.signin.failed') });
-              return;
-            }
-          }
-          scheduleAttemptPoll();
-        };
-        if (ctx && typeof ctx.on === 'function') {
-          offVis = ctx.on(doc, 'visibilitychange', () => {
-            if (settled || ended()) return;
-            if (doc.visibilityState === 'hidden') {
-              if (pollTimer) {
-                ctx.clearTimeout(pollTimer);
-                pollTimer = 0;
-              }
-            } else {
-              consecutiveErrors = 0;
-              pollStatus();
-            }
-          });
-        }
-        scheduleAttemptPoll();
-      }
+      awaitAttempt({
+        mode, attemptId: ps.attempt_id, authorizeUrl: ps.authorize_url || '', showPaste: mode === 'paste',
+      }).then(afterSignIn);
     }
 
     async function loadInitial() {
-      // Fetch all 3 declared first-reads in parallel so early reads are adopted once.
-      const [plaudRes, syncRes, origRes] = await Promise.all([
-        apiRequest(PLAUD_API, 'GET'),
-        apiRequest(SYNC_PREFS_API, 'GET'),
-        apiRequest(KEEP_ORIGINALS_API, 'GET'),
-      ]);
-      if (ended() || !plaudRes) return;
-      if (!plaudRes.ok || !plaudRes.body || typeof plaudRes.body !== 'object' || typeof plaudRes.body.connected !== 'boolean') {
+      const prefs = reloadPrefs();
+      try {
+        await readStatus(false);
+      } catch (_) {
+        if (ended()) return;
         state.loadFailed = true;
         paint();
         reportReady('error');
         return;
       }
-      state.data = plaudRes.body;
-      state.loadFailed = false;
-      applyPrefs(syncRes, origRes);
-      if (plaudRes.body.pending_setup && plaudRes.body.pending_setup.attempt_id) {
-        hydratePending(plaudRes.body.pending_setup);
-      }
-      state.lastKey = snapshotKey(state.data, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
+      if (ended()) return;
+      hydratePending(state.data.pending_setup);
       paint();
       schedulePollIfNeeded();
       reportReady('content');
+      await prefs;
     }
 
-    async function reloadPrefs() {
-      const [syncRes, origRes] = await Promise.all([
-        apiRequest(SYNC_PREFS_API, 'GET'),
-        apiRequest(KEEP_ORIGINALS_API, 'GET'),
-      ]);
-      if (ended()) return;
-      applyPrefs(syncRes, origRes);
-      state.lastKey = snapshotKey(state.data, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
-      paint();
+    function reloadPrefs() {
+      // Each is drawn as it comes; what failed is told by its own state.
+      return Promise.all([readSync, readOriginals].map((read) => read().catch(() => {}).then(repaintChanged)));
     }
 
     async function fetchPlaudStatus(fromPoll) {
-      const prevSyncing = Boolean(state.data && state.data.syncing);
-      const prevConnected = Boolean(state.data && state.data.connected);
-      const prevAttn = state.data ? (state.data.attention_code || '') : '';
-      const res = await apiRequest(PLAUD_API, 'GET');
-      if (ended() || !res) return;
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.connected !== 'boolean') {
-        if (!fromPoll) {
-          state.loadFailed = true;
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
-        }
-        return;
-      }
-      const nextKey = snapshotKey(res.body, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
-      const changed = nextKey !== state.lastKey || state.loadFailed;
-      const nextAttn = res.body.attention_code || '';
-      state.data = res.body;
-      state.loadFailed = false;
-      if (res.body.connected && state.syncLoaded) {
-        state.syncAvailable = true;
-        state.syncEnabled = Boolean(res.body.enabled);
-      }
-      state.lastKey = snapshotKey(state.data, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
-      if ((prevSyncing && !res.body.syncing) || prevConnected !== Boolean(res.body.connected) || prevAttn !== nextAttn) {
-        frame.notifyBadgesRefresh();
-      }
-      if (!fromPoll || changed) {
-        if (fromPoll && state.activeModal) {
-          state.paintDeferred = true;
-        } else {
-          paint();
-        }
-      }
+      await readStatus(!fromPoll).catch(() => {});
+      repaintChanged();
       schedulePollIfNeeded();
-      reportReady('content');
+    }
+
+    // A dialog on the page isn't drawn over; closing it draws what it held back.
+    function repaint() {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint();
+    }
+
+    function repaintChanged() {
+      if (!ended() && state.data && snapshotKey(state) !== state.lastKey) repaint();
     }
 
     async function toggleHourlySync(nextEnabled) {
-      if (state.savingSync || !state.syncLoaded || !state.data || !state.data.connected) return;
-      const prev = state.syncEnabled;
-      state.savingSync = true;
-      state.syncEnabled = nextEnabled;
+      if (state.savingSync !== null || !state.syncLoaded || !state.data || !state.data.connected) return;
+      state.savingSync = nextEnabled;
       state.syncFeedback = '';
       state.syncFeedbackErr = false;
       paint();
-      const res = await apiRequest(SYNC_PREFS_API, 'PUT', { plaud: { enabled: nextEnabled } });
-      if (ended() || !res) return;
-      state.savingSync = false;
-      if (res.ok) {
-        state.data = Object.assign({}, state.data, { enabled: nextEnabled });
-        state.syncFeedback = t('journal.window.sources.plaud.toggle.saved');
-        state.syncFeedbackErr = false;
-      } else {
-        state.syncEnabled = prev;
-        state.syncFeedback = (res.body && res.body.error) || t('journal.window.sources.plaud.toggle.failed');
-        state.syncFeedbackErr = true;
-      }
-      state.lastKey = snapshotKey(state.data, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
-      paint();
+      await send({
+        subject: 'plaud hourly',
+        intent: String(nextEnabled),
+        kind: 'plaud-hourly',
+        repeatable: true,
+        url: SYNC_PREFS_API,
+        request: { method: 'PUT', headers: JSON_TYPE, body: JSON.stringify({ plaud: { enabled: nextEnabled } }) },
+        refused: [400],
+        read: readSync,
+        shown: (read) => Boolean(read.plaud && read.plaud.enabled) === nextEnabled,
+        release() { state.savingSync = null; },
+        saved() {
+          // Reads asked for before it don't know of it.
+          state.syncSeq += 1;
+          state.statusSeq += 1;
+          state.syncEnabled = nextEnabled;
+          state.data = { ...state.data, enabled: nextEnabled };
+          state.syncFeedback = t('journal.window.sources.plaud.toggle.saved');
+          state.syncFeedbackErr = false;
+        },
+        failure: t('journal.window.sources.plaud.toggle.failed'),
+        say(text) {
+          state.syncFeedback = text;
+          state.syncFeedbackErr = true;
+        },
+      });
     }
 
     async function toggleKeepOriginals(nextKeep) {
-      if (state.savingOriginals || !state.keepOriginalsLoaded || !state.data || !state.data.connected) return;
-      const prev = state.keepOriginals;
-      state.savingOriginals = true;
-      state.keepOriginals = nextKeep;
+      if (state.savingOriginals !== null || !state.keepOriginalsLoaded || !state.data || !state.data.connected) return;
+      state.savingOriginals = nextKeep;
       state.originalsFeedback = '';
       state.originalsFeedbackErr = false;
       paint();
-      const res = await apiRequest(KEEP_ORIGINALS_API, 'PUT', { source: 'plaud', keep: nextKeep });
-      if (ended() || !res) return;
-      state.savingOriginals = false;
-      if (res.ok) {
-        state.originalsFeedback = t('journal.window.sources.plaud.toggle.saved');
-        state.originalsFeedbackErr = false;
-      } else {
-        state.keepOriginals = prev;
-        state.originalsFeedback = (res.body && res.body.error) || t('journal.window.sources.plaud.toggle.failed');
-        state.originalsFeedbackErr = true;
+      await send({
+        subject: 'plaud originals',
+        intent: String(nextKeep),
+        kind: 'plaud-originals',
+        repeatable: true,
+        url: KEEP_ORIGINALS_API,
+        request: { method: 'PUT', headers: JSON_TYPE, body: JSON.stringify({ source: 'plaud', keep: nextKeep }) },
+        refused: [400],
+        read: readOriginals,
+        shown: (read) => (read.keep_originals?.plaud === true) === nextKeep,
+        release() { state.savingOriginals = null; },
+        saved() {
+          state.originalsSeq += 1;
+          state.keepOriginals = nextKeep;
+          state.originalsFeedback = t('journal.window.sources.plaud.toggle.saved');
+          state.originalsFeedbackErr = false;
+        },
+        failure: t('journal.window.sources.plaud.toggle.failed'),
+        say(text) {
+          state.originalsFeedback = text;
+          state.originalsFeedbackErr = true;
+        },
+      });
+    }
+
+    // Lets go of the attempt on this page. The journal keeps it.
+    function leaveSignIn() {
+      const { pending, signInController } = state;
+      if (pending && pending.cancel) pending.cancel();
+      if (signInController) signInController.abort();
+    }
+
+    async function cancelSignIn() {
+      if (!state.pending || state.signInCancellation) return;
+      const { attemptId } = state.pending;
+      state.actionError = '';
+      state.signInCancellation = global.SolWrites.settle(ctx, {
+        subject: `plaud cancel ${attemptId}`,
+        intent: 'cancel',
+        kind: 'plaud-cancel',
+        refused: (error) => NOT_YOURS.includes(codeOf(error)),
+        send: () => ctx.read(SIGN_IN_API, { method: 'DELETE', noAuthRedirect: true }),
+        check: () => readAttempt(attemptId),
+        shown: (read) => Boolean(read.state) && read.state !== 'pending',
+      });
+      paint();
+      const result = await state.signInCancellation;
+      state.signInCancellation = null;
+      // The attempt can have ended meanwhile.
+      if (ended() || result.state === 'dropped' || !state.pending) return;
+      if (result.state === 'saved') {
+        leaveSignIn();
+        return;
       }
-      state.lastKey = snapshotKey(state.data, state.keepOriginals, state.keepOriginalsLoaded, state.syncLoaded);
+      // It may still be cancelled.
+      if (result.state === 'unconfirmed') state.pending.follow();
+      state.actionError = global.SolWrites.unsettledText(result.state)
+        || (result.error && result.error.payload && result.error.payload.error)
+        || t('journal.window.settings.plaud.signin.failed');
       paint();
     }
 
-    async function cancelSignIn(notifyServer) {
-      clearPoll();
-      const controller = state.signInController;
-      if (!notifyServer) {
-        if (state.pending && typeof state.pending.cancel === 'function') {
-          state.pending.cancel();
-        }
-        if (controller && !controller.signal.aborted) {
-          controller.abort();
-        }
-        return;
+    // Starts an attempt. A lost reply is made good by the status, which names
+    // the attempt this device has open.
+    async function beginAttempt(payload) {
+      const before = state.data.pending_setup && state.data.pending_setup.attempt_id;
+      const subject = 'plaud sign-in';
+      const shown = (read) => Boolean(read.pending_setup) && read.pending_setup.attempt_id !== before
+        && (!payload.redirect_uri || read.pending_setup.redirect_uri === payload.redirect_uri);
+      const result = await global.SolWrites.settle(ctx, {
+        subject,
+        intent: JSON.stringify(payload),
+        kind: 'plaud-sign-in',
+        refused: (error) => ['invalid_redirect_uri', 'busy', 'signin_unavailable', ...NOT_YOURS].includes(codeOf(error)),
+        send: () => ctx.read(SIGN_IN_API, {
+          method: 'POST', headers: JSON_TYPE, body: JSON.stringify(payload), noAuthRedirect: true,
+        }),
+        check: () => readStatus(true),
+        shown,
+      });
+      if (result.state === 'saved') {
+        unconfirmed.delete(subject);
+        return result.value || state.data.pending_setup;
       }
-      if (!state.pending && (!controller || controller.signal.aborted)) return;
-      if (state.signInCancellation) return;
-      state.actionError = '';
-      const cancelPromise = apiRequest(SIGN_IN_API, 'DELETE');
-      state.signInCancellation = cancelPromise;
-      if (!ended()) paint();
-      const res = await cancelPromise;
-      state.signInCancellation = null;
-      if (ended()) return;
-      if (!res || (!res.ok && res.status !== 404 && res.status !== 410)) {
-        state.actionError = (res && res.body && res.body.error)
-          || t('journal.window.settings.plaud.signin.failed');
-        paint();
-        return;
+      if (result.state === 'unconfirmed') {
+        unconfirmed.set(subject, { read: readStatus, shown, saved: () => hydratePending(state.data.pending_setup) });
       }
-      const wasResumed = Boolean(state.pending && state.pending.resumed);
-      if (state.pending && typeof state.pending.cancel === 'function') {
-        state.pending.cancel();
-      }
-      if (controller && !controller.signal.aborted) {
-        controller.abort();
-      } else if (wasResumed) {
-        state.signingIn = false;
-        state.busy = false;
-        state.pending = null;
-        frame.notifyBadgesRefresh();
-        await Promise.all([fetchPlaudStatus(false), reloadPrefs()]);
-        paint(['plaud-sign-in', 'plaud-sign-in-again', 'plaud-check']);
-      }
+      const error = new Error(result.state);
+      error.serverMessage = global.SolWrites.unsettledText(result.state)
+        || (result.error && result.error.payload && result.error.payload.error);
+      throw error;
     }
 
     async function startSignIn() {
@@ -514,239 +629,55 @@
       state.signInError = '';
       state.pasteError = '';
       state.pasteDraft = '';
+      clearPoll();
       paint();
 
-      let runResult = null;
-      let caughtError = null;
+      let outcome = null;
       try {
-        runResult = await broker.run({
+        const run = await broker.run({
           service: 'plaud',
           preferences: BROKER_PREFERENCES,
           signal: controller.signal,
           start: async ({ strategy, redirectUri }) => {
-            const payload = strategy === broker.STRATEGIES.NATIVE_BROKER && redirectUri
-              ? { redirect_uri: redirectUri }
-              : {};
-            const res = await apiRequest(SIGN_IN_API, 'POST', payload);
-            if (!res || !res.ok || !res.body) {
-              const err = new Error((res && res.body && res.body.error) || t('journal.window.settings.plaud.signin.failed'));
-              err.serverMessage = res && res.body && res.body.error;
-              throw err;
-            }
-            if (strategy === broker.STRATEGIES.NATIVE_BROKER) {
-              state.pending = { mode: 'native' };
+            const native = strategy === broker.STRATEGIES.NATIVE_BROKER;
+            const attempt = await beginAttempt(native && redirectUri ? { redirect_uri: redirectUri } : {});
+            if (native) {
+              state.pending = { mode: 'native', attemptId: attempt.attempt_id };
               paint();
             }
             return {
-              attemptId: res.body.attempt_id,
-              authorizeUrl: res.body.authorize_url,
-              expectedState: res.body.expected_state,
-              redirectUri: res.body.redirect_uri,
+              attemptId: attempt.attempt_id,
+              authorizeUrl: attempt.authorize_url,
+              expectedState: attempt.expected_state || new URL(attempt.authorize_url).searchParams.get('state'),
+              redirectUri: attempt.redirect_uri,
             };
           },
           finish: async ({ attemptId, callbackUrl }) => {
-            const res = await apiRequest(
-              SIGN_IN_API + '/' + encodeURIComponent(attemptId) + '/finish',
-              'POST',
-              { callback_url: callbackUrl },
-            );
-            if (!res || !res.ok || !res.body) {
-              const err = new Error((res && res.body && res.body.error) || t('journal.window.settings.plaud.response.callback.invalid'));
-              err.serverMessage = res && res.body && res.body.error;
-              throw err;
-            }
-            return res.body;
+            outcome = await finishAttempt(attemptId, callbackUrl);
+            return outcome;
           },
-          waitForCompletion: ({ attemptId, started, opened, signal }) => new Promise((resolve) => {
-            let settled = false;
-            let pollTimer = 0;
-            let consecutiveErrors = 0;
-            const MAX_POLL_ERRORS = 12;
-            let offVis = null;
-            const done = (value) => {
-              if (settled) return;
-              settled = true;
-              if (pollTimer) {
-                ctx.clearTimeout(pollTimer);
-                pollTimer = 0;
-              }
-              if (typeof offVis === 'function') {
-                offVis();
-                offVis = null;
-              }
-              if (signal && typeof signal.removeEventListener === 'function') {
-                signal.removeEventListener('abort', onAbort);
-              }
-              resolve(value);
-            };
-            const onAbort = () => done({ state: 'cancelled' });
-            if (signal && typeof signal.addEventListener === 'function') {
-              if (signal.aborted) {
-                onAbort();
-                return;
-              }
-              signal.addEventListener('abort', onAbort, { once: true });
-            }
-
-            const openAgain = (url) => {
-              if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') {
-                if (global.solstoneOutside.openDelayed(url)) return;
-              }
-              if (typeof global.open === 'function') {
-                global.open(url, '_blank', 'noopener,noreferrer');
-              }
-            };
-
-            state.pending = {
-              mode: 'loopback',
-              attemptId,
-              authorizeUrl: started.authorizeUrl,
-              showPaste: !opened,
-              submitting: false,
-              openUrl: openAgain,
-              submitPaste: async (callbackUrl) => {
-                if (settled) return;
-                state.pending.submitting = true;
-                state.pasteError = '';
-                paint();
-                const res = await apiRequest(
-                  SIGN_IN_API + '/' + encodeURIComponent(attemptId) + '/finish',
-                  'POST',
-                  { callback_url: callbackUrl },
-                );
-                if (ended() || settled) return;
-                if (res && res.ok && res.body) {
-                  done({ state: 'signed_in', account_label: res.body.account_label || null });
-                } else if (state.pending) {
-                  state.pending.submitting = false;
-                  state.pasteError = (res && res.body && res.body.error)
-                    || t('journal.window.settings.plaud.response.callback.invalid');
-                  paint(['plaud-paste-url']);
-                }
-              },
-              cancel: () => done({ state: 'cancelled' }),
-            };
+          waitForCompletion: async ({ attemptId, started, opened, signal }) => {
+            const waiting = awaitAttempt({
+              mode: 'loopback', attemptId, authorizeUrl: started.authorizeUrl, showPaste: !opened, signal,
+            });
             paint();
-
-            const scheduleAttemptPoll = () => {
-              if (settled || ended() || doc.visibilityState === 'hidden') return;
-              if (pollTimer) ctx.clearTimeout(pollTimer);
-              pollTimer = ctx.setTimeout(pollStatus, POLL_ATTEMPT_MS);
-            };
-            const pollStatus = async () => {
-              pollTimer = 0;
-              if (settled || ended() || doc.visibilityState === 'hidden') return;
-              const res = await apiRequest(SIGN_IN_API + '/' + encodeURIComponent(attemptId), 'GET');
-              if (settled || ended()) return;
-              if (res && res.ok && res.body) {
-                consecutiveErrors = 0;
-                if (res.body.state && res.body.state !== 'pending') {
-                  done(res.body);
-                  return;
-                }
-              } else {
-                consecutiveErrors += 1;
-                if (consecutiveErrors >= MAX_POLL_ERRORS) {
-                  done({ state: 'failed', error: t('journal.window.settings.plaud.signin.failed') });
-                  return;
-                }
-              }
-              scheduleAttemptPoll();
-            };
-            if (ctx && typeof ctx.on === 'function') {
-              offVis = ctx.on(doc, 'visibilitychange', () => {
-                if (settled || ended()) return;
-                if (doc.visibilityState === 'hidden') {
-                  if (pollTimer) {
-                    ctx.clearTimeout(pollTimer);
-                    pollTimer = 0;
-                  }
-                } else {
-                  consecutiveErrors = 0;
-                  pollStatus();
-                }
-              });
-            }
-            scheduleAttemptPoll();
-          }),
-          onPasteFallback: ({ attemptId, authorizeUrl, submitCallbackUrl, openUrl, signal }) => new Promise((resolve) => {
-            let settled = false;
-            const done = (value) => {
-              if (settled) return;
-              settled = true;
-              if (signal && typeof signal.removeEventListener === 'function') {
-                signal.removeEventListener('abort', onAbort);
-              }
-              resolve(value);
-            };
-            const onAbort = () => done({ outcome: 'cancelled' });
-            if (signal && typeof signal.addEventListener === 'function') {
-              if (signal.aborted) {
-                onAbort();
-                return;
-              }
-              signal.addEventListener('abort', onAbort, { once: true });
-            }
-
-            state.pending = {
-              mode: 'paste',
-              attemptId,
-              authorizeUrl,
-              showPaste: true,
-              submitting: false,
-              openUrl,
-              submitPaste: async (callbackUrl) => {
-                if (settled) return;
-                state.pending.submitting = true;
-                state.pasteError = '';
-                paint();
-                try {
-                  const out = await submitCallbackUrl(callbackUrl);
-                  done({ outcome: 'signed_in', result: out });
-                } catch (err) {
-                  if (!settled && state.pending) {
-                    state.pending.submitting = false;
-                    state.pasteError = err?.serverMessage
-                      || t('journal.window.settings.plaud.response.callback.invalid');
-                    paint(['plaud-paste-url']);
-                  }
-                }
-              },
-              cancel: () => done({ outcome: 'cancelled' }),
-            };
+            outcome = await waiting;
+            return outcome;
+          },
+          onPasteFallback: async ({ attemptId, authorizeUrl, signal }) => {
+            const waiting = awaitAttempt({ mode: 'paste', attemptId, authorizeUrl, showPaste: true, signal });
             paint(['plaud-paste-url']);
-          }),
+            outcome = await waiting;
+            return { outcome: outcome.state };
+          },
         });
-      } catch (err) {
-        caughtError = err;
-      } finally {
-        if (state.signInCancellation) await state.signInCancellation;
-        state.signInCancellation = null;
-        state.signingIn = false;
-        state.busy = false;
-        state.pending = null;
-        state.signInController = null;
+        if (!outcome) outcome = { state: run.outcome === 'cancelled' ? 'cancelled' : 'failed' };
+      } catch (error) {
+        outcome = { state: 'failed', error: error.serverMessage };
       }
-
-      if (ended()) return;
-
-      const cancelled = controller.signal.aborted
-        || runResult?.outcome === 'cancelled'
-        || runResult?.result?.state === 'cancelled';
-      const innerFailed = runResult?.result?.state === 'failed'
-        || runResult?.result?.state === 'expired';
-      if (!cancelled && caughtError) {
-        state.signInError = caughtError?.serverMessage
-          || t('journal.window.settings.plaud.signin.failed');
-      } else if (!cancelled && (!runResult?.ok || innerFailed)) {
-        state.signInError = runResult?.result?.error
-          || t('journal.window.settings.plaud.signin.failed');
-      } else if (!cancelled) {
-        state.signInError = '';
-        frame.notifyBadgesRefresh();
-      }
-      await Promise.all([fetchPlaudStatus(false), reloadPrefs()]);
-      if (cancelled) paint(['plaud-sign-in', 'plaud-sign-in-again', 'plaud-check']);
+      if (state.signInCancellation) await state.signInCancellation;
+      state.signInController = null;
+      await afterSignIn(controller.signal.aborted ? { state: 'cancelled' } : outcome);
     }
 
     async function submitPaste() {
@@ -762,17 +693,27 @@
 
     async function checkNow() {
       if (state.busy || (state.data && state.data.syncing)) return;
+      const checkedBefore = state.data && state.data.last_sync;
       state.busy = 'check';
       state.actionError = '';
       paint();
-      const res = await apiRequest(SYNC_NOW_API, 'POST');
-      if (ended() || !res) return;
-      state.busy = false;
-      if (!res.ok) {
-        state.actionError = (res.body && res.body.error)
-          || t('journal.window.settings.plaud.check.failed');
-      }
-      await fetchPlaudStatus(false);
+      await send({
+        subject: 'plaud check',
+        intent: 'check',
+        kind: 'plaud-check',
+        url: SYNC_NOW_API,
+        request: { method: 'POST' },
+        // Every error it answers with comes before the check starts.
+        refused: (error) => Boolean(codeOf(error)),
+        already: (error) => codeOf(error) === 'busy',
+        read: readStatus,
+        shown: (read) => Boolean(read.syncing) || read.last_sync !== checkedBefore,
+        becomes: { syncing: true },
+        release: released,
+        saved() { state.actionError = ''; },
+        failure: t('journal.window.settings.plaud.check.failed'),
+        say(text) { state.actionError = text; },
+      });
     }
 
     function askDisconnect() {
@@ -792,21 +733,29 @@
             paint();
           }
         },
-        onConfirm: async (close) => {
+        onConfirm: () => {
           state.busy = 'disconnect';
           state.actionError = '';
-          const res = await apiRequest(PLAUD_API, 'DELETE');
-          if (ended() || !res) return;
-          close(false);
-          state.activeModal = null;
-          state.busy = false;
-          if (!res.ok) {
-            state.actionError = (res.body && res.body.error)
-              || t('journal.window.settings.plaud.disconnect.failed');
-          } else {
-            frame.notifyBadgesRefresh();
-          }
-          await Promise.all([fetchPlaudStatus(false), reloadPrefs()]);
+          return send({
+            subject: 'plaud',
+            intent: 'disconnect',
+            kind: 'plaud-disconnect',
+            url: PLAUD_API,
+            request: { method: 'DELETE' },
+            // The sign-in goes first, so its other errors can follow that.
+            refused: (error) => codeOf(error) === 'owner_required',
+            read: readStatus,
+            shown: (read) => !read.connected,
+            becomes: { connected: false, enabled: false, syncing: false, account_label: null, attention: null, attention_code: null },
+            release: released,
+            saved() {
+              state.actionError = '';
+              frame.notifyBadgesRefresh();
+              reloadPrefs();
+            },
+            failure: t('journal.window.settings.plaud.disconnect.failed'),
+            say(text) { state.actionError = text; },
+          });
         },
       });
     }
@@ -816,6 +765,7 @@
       const held = explicitFocusIds ? null : captureFocus();
       closeModal();
       state.paintDeferred = false;
+      state.lastKey = snapshotKey(state);
       root.textContent = '';
 
       const title = t('journal.window.sources.syncs.provider.plaud');
@@ -835,7 +785,6 @@
           'data-focus-id': 'plaud-retry',
         });
         retryBtn.addEventListener('click', () => {
-          state.loadFailed = false;
           loadInitial();
         });
         actions.appendChild(retryBtn);
@@ -971,7 +920,7 @@
           cancelBtn.setAttribute('aria-busy', 'true');
           cancelBtn.setAttribute('aria-disabled', 'true');
         }
-        cancelBtn.addEventListener('click', () => cancelSignIn(true));
+        cancelBtn.addEventListener('click', cancelSignIn);
         waitActions.appendChild(cancelBtn);
         panel.appendChild(waitActions);
 
@@ -1051,7 +1000,7 @@
 
       // Connected controls + hourly sync + keep originals toggles
       if (data.connected && !showPending) {
-        if (state.prefsLoadFailed) {
+        if (state.syncFailed || state.originalsFailed) {
           const retryNotice = frame.el(doc, 'div', 'ss-notice warn', { role: 'status', 'aria-live': 'polite' });
           retryNotice.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.plaud.settings.load.failed')));
           const retryPrefsBtn = frame.text(doc, 'button', 'ss-btn ss-btn-inline', t('journal.window.sources.selective.action.try.again'), {
@@ -1075,11 +1024,11 @@
           'data-plaud-control': 'hourly-sync',
           'data-focus-id': 'plaud-sync-enabled',
         });
-        syncInput.checked = state.syncLoaded ? Boolean(state.syncEnabled) : false;
-        const syncDisabled = !state.syncLoaded || !data.connected || state.busy === 'disconnect' || state.savingSync;
+        syncInput.checked = state.savingSync ?? state.syncEnabled;
+        const syncDisabled = !state.syncLoaded || !data.connected || state.busy === 'disconnect' || state.savingSync !== null;
         syncInput.disabled = syncDisabled;
         if (syncDisabled) syncInput.setAttribute('disabled', 'disabled');
-        if (state.savingSync) syncInput.setAttribute('aria-busy', 'true');
+        if (state.savingSync !== null) syncInput.setAttribute('aria-busy', 'true');
         syncInput.addEventListener('change', () => toggleHourlySync(Boolean(syncInput.checked)));
         syncLabel.appendChild(syncInput);
         const syncCopy = frame.el(doc, 'span', 'ss-toggle-copy');
@@ -1107,11 +1056,11 @@
           'data-plaud-control': 'keep-originals',
           'data-focus-id': 'plaud-keep-originals',
         });
-        origInput.checked = state.keepOriginalsLoaded ? Boolean(state.keepOriginals) : false;
-        const origDisabled = !state.keepOriginalsLoaded || !data.connected || state.busy === 'disconnect' || state.savingOriginals;
+        origInput.checked = state.savingOriginals ?? state.keepOriginals;
+        const origDisabled = !state.keepOriginalsLoaded || !data.connected || state.busy === 'disconnect' || state.savingOriginals !== null;
         origInput.disabled = origDisabled;
         if (origDisabled) origInput.setAttribute('disabled', 'disabled');
-        if (state.savingOriginals) origInput.setAttribute('aria-busy', 'true');
+        if (state.savingOriginals !== null) origInput.setAttribute('aria-busy', 'true');
         origInput.addEventListener('change', () => toggleKeepOriginals(Boolean(origInput.checked)));
         origLabel.appendChild(origInput);
         const origCopy = frame.el(doc, 'span', 'ss-toggle-copy');
@@ -1200,15 +1149,11 @@
       restoreFocus(held, explicitFocusIds);
     }
 
-    if (ctx && typeof ctx.on === 'function') {
-      ctx.on(doc, 'visibilitychange', () => {
-        if (doc.visibilityState === 'visible') {
-          fetchPlaudStatus(true);
-        } else {
-          clearPoll();
-        }
-      });
-    }
+    // A poll reads on return by itself, and so does the wait for a sign-in.
+    ctx.onReturn(() => {
+      if (state.signingIn) return undefined;
+      return Promise.all([state.stopPoll ? null : fetchPlaudStatus(true), reloadPrefs()]);
+    });
 
     loadInitial().catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-plaud' });
@@ -1217,7 +1162,7 @@
     return {
       dispose() {
         clearPoll();
-        cancelSignIn(false);
+        leaveSignIn();
         closeModal();
       },
     };

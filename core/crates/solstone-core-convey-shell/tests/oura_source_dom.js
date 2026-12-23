@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('assert');
+const harness = require('./source_detail_harness.js');
 
 let cases = 0;
 async function test(name, fn) {
@@ -11,13 +12,57 @@ async function test(name, fn) {
     await fn();
     cases += 1;
   } catch (err) {
-    console.error('FAIL [oura_source]:', name);
+    err.message = `oura_source_dom: ${name}: ${err.message}`;
     throw err;
   }
 }
 
 function makeHarness(dir, handler) {
-  return require('./source_detail_harness.js')(dir, handler, 'oura', 'oura_source.js');
+  return harness(dir, handler, 'oura', 'oura_source.js');
+}
+
+const OURA = '/app/settings/api/oura';
+const NOTHING = { has_app: false, connected: false, attention_code: null };
+const CONNECTED = { has_app: true, connected: true, attention_code: null };
+const PENDING = { attemptId: 'att-0', authorizeUrl: 'https://cloud.ouraring.com/oauth/authorize?state=st', expectedState: 'st', redirectUri: 'http://localhost:8765/callback' };
+const CALLBACK = 'http://localhost:8765/callback?code=ok&state=st';
+const AUTH = {
+  version: 2, capability: 'solstoneJournalHost',
+  prepare: 'auth.prepare', prepared: 'auth.prepared', authorize: 'auth.authorize',
+  result: 'auth.result', cancel: 'auth.cancel', unsupported: 'auth.unsupported',
+};
+
+// A journal that keeps the connection and one sign-in attempt, with the
+// shell's own sign-in broker.
+async function ouraPage(dir, status, { pending = null, journalHost = null } = {}) {
+  const h = harness(dir, (url, method, body) => {
+    if (url === OURA) {
+      if (method === 'DELETE') {
+        h.pending = null;
+        h.status = { ...h.status, connected: false, attention_code: null };
+      }
+      return { body: { ...h.status, ...(h.pending ? { pending_setup: h.pending } : {}) } };
+    }
+    if (url === OURA + '/sign-in') {
+      h.pending = { ...PENDING, attemptId: `att-${h.sent.length}`, redirectUri: body.redirect_uri };
+      return { body: h.pending };
+    }
+    if (!h.pending || !url.endsWith('/' + h.pending.attemptId)) return { status: 404, body: { error: 'attempt_gone' } };
+    if (method === 'POST') {
+      if (!body.callback_url.includes('state=st')) return { status: 400, body: { error: 'invalid_callback' } };
+      h.status = { ...CONNECTED };
+    }
+    h.pending = null;
+    return { body: method === 'POST' ? { connected: true } : {} };
+  }, 'oura', 'oura_source.js', {
+    origin: 'https://remote.journal.example',
+    scripts: ['external-navigation.js', 'oauth-broker.js'],
+    window: { solstoneAuthContract: AUTH, ...(journalHost ? { solstoneJournalHost: journalHost } : {}) },
+  });
+  h.status = status;
+  h.pending = pending;
+  await h.settle();
+  return h;
 }
 
 module.exports = async function ouraSourceCases(manifestDir) {
@@ -49,7 +94,7 @@ module.exports = async function ouraSourceCases(manifestDir) {
     const notice = h.root.querySelector('.ss-notice.err');
     assert.notStrictEqual(notice, null);
     assert.ok(notice.textContent.includes(h.t('journal.window.sources.oura.attention.membership')));
-    assert.strictEqual(h.root.querySelector('.ss-btn.pri'), null, 'membership lapse does not misdirect to re-sign-in as primary');
+    assert.ok(!h.root.querySelector('.ss-btn.pri'), 'membership lapse does not misdirect to re-sign-in as primary');
     h.dispose();
   });
 
@@ -64,15 +109,15 @@ module.exports = async function ouraSourceCases(manifestDir) {
     });
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
-    assert.strictEqual(h.root.querySelector('.ss-notice.err'), null);
-    assert.notStrictEqual(h.root.querySelector('.ss-act-row'), null, 'connected Oura actions sit inside .ss-act-row');
+    assert.ok(!h.root.querySelector('.ss-notice.err'));
+    assert.ok(h.root.querySelector('.ss-act-row'), 'connected Oura actions sit inside .ss-act-row');
 
     const discBtn = h.root.querySelectorAll('button').find(
       (b) => b.textContent === h.t('journal.window.sources.selective.action.disconnect'),
     );
     discBtn.click();
     await h.settle();
-    assert.notStrictEqual(h.root.querySelector('.ss-act-row'), null, 'disconnect confirmation actions sit inside .ss-act-row');
+    assert.ok(h.root.querySelector('.ss-act-row'), 'disconnect confirmation actions sit inside .ss-act-row');
     const confirmBtn = h.root.querySelectorAll('button').find(
       (b) => b.textContent === h.t('journal.window.sources.selective.action.disconnect'),
     );
@@ -116,7 +161,7 @@ module.exports = async function ouraSourceCases(manifestDir) {
     });
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
-    assert.notStrictEqual(h.root.querySelector('#oura-return'), null, 'resumes paste input');
+    assert.ok(h.root.querySelector('#oura-return'), 'resumes paste input');
 
     // Failed cancel surfaces alert without wiping paste input.
     const cancelBtn = h.root.querySelectorAll('button').find(
@@ -124,7 +169,7 @@ module.exports = async function ouraSourceCases(manifestDir) {
     );
     cancelBtn.click();
     await h.settle();
-    assert.notStrictEqual(h.root.querySelector('#oura-return'), null, 'failed cancel keeps paste screen open');
+    assert.ok(h.root.querySelector('#oura-return'), 'failed cancel keeps paste screen open');
     assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.oura.load')));
 
     // Invalid callback keeps paste screen with inline invalid feedback; valid callback connects and refreshes badges.
@@ -187,7 +232,7 @@ module.exports = async function ouraSourceCases(manifestDir) {
     );
     connectBtn.click();
     await h.settle();
-    assert.notStrictEqual(h.root.querySelector('#oura-return'), null, 'paste fallback mounted');
+    assert.ok(h.root.querySelector('#oura-return'), 'paste fallback mounted');
 
     // Dispose in real views.js order (handle.dispose() before ctx.disposed = true) preserves pending setup.
     h.dispose();
@@ -229,6 +274,256 @@ module.exports = async function ouraSourceCases(manifestDir) {
     await h2.settle();
     assert.deepStrictEqual(cancelDeletes, ['/app/settings/api/oura/sign-in/oura-live-2'], 'explicit cancel deletes pending attempt');
     h2.dispose();
+  });
+
+  const say = (h, key) => h.t('journal.window.sources.oura.' + key);
+  const button = (h, key) => h.root.querySelectorAll('button').find((one) => one.textContent === h.t(key));
+  const CONNECT = 'journal.window.sources.oura.connect';
+  const AGAIN = 'journal.window.settings.plaud.action.sign.in.again';
+  const FINISH = 'journal.window.settings.plaud.action.finish';
+  const CANCEL = 'journal.window.sources.selective.action.cancel';
+  const DISCONNECT = 'journal.window.sources.selective.action.disconnect';
+  const shownState = (h) => h.root.querySelector('.ss-pill').getAttribute('data-state');
+  const value = (h, id) => h.root.querySelector(id).value;
+  const waiting = (h) => Boolean(h.root.querySelector('#oura-return'));
+  const page = (status, opts) => () => ouraPage(manifestDir, { ...status }, opts);
+  const routes = (h) => h.sent.map((call) => `${call.method} ${call.url.slice(OURA.length)}`);
+  const typeApp = (h) => {
+    h.type('#oura-client', 'client-1');
+    h.type('#oura-secret', 'secret-1');
+  };
+  const paste = (h, url = CALLBACK) => {
+    if (!waiting(h)) return;
+    h.type('#oura-return', url);
+    button(h, FINISH).click();
+  };
+
+  const CHANGES = {
+    'start a sign-in': {
+      open: page(NOTHING),
+      press(h) {
+        if (!button(h, CONNECT)) return;
+        typeApp(h);
+        button(h, CONNECT).click();
+      },
+      done: (h) => waiting(h) && shownState(h) === 'setting_up',
+      kept(h) {
+        assert.strictEqual(value(h, '#oura-client'), 'client-1');
+        assert.strictEqual(value(h, '#oura-secret'), 'secret-1');
+      },
+    },
+    'finish a sign-in': {
+      open: page({ ...NOTHING, has_app: true }, { pending: PENDING }),
+      press: (h) => paste(h),
+      done: (h) => shownState(h) === 'on',
+      kept: (h) => assert.strictEqual(value(h, '#oura-return'), CALLBACK),
+      // Used up on its first receipt, and saved before a last step that fails.
+      after: [{ status: 404, body: { error: 'attempt_gone' } }, { status: 502, body: { error: 'journal_config' } }],
+    },
+    'sign in again': {
+      open: page({ ...CONNECTED, attention_code: 'auth' }, { pending: PENDING }),
+      press: (h) => paste(h),
+      done: (h) => shownState(h) === 'on',
+      kept: (h) => assert.strictEqual(value(h, '#oura-return'), CALLBACK),
+    },
+    'cancel a sign-in': {
+      open: page({ ...NOTHING, has_app: true }, { pending: PENDING }),
+      press: (h) => button(h, CANCEL)?.click(),
+      done: (h) => !waiting(h) && shownState(h) === 'ready_to_set_up',
+      repeatable: true,
+    },
+    disconnect: {
+      open: page(CONNECTED),
+      press(h) {
+        button(h, DISCONNECT)?.click();
+        if (button(h, CANCEL)) button(h, DISCONNECT).click();
+      },
+      done: (h) => shownState(h) === 'ready_to_set_up',
+      // The tokens are gone by then.
+      after: [{ status: 503, body: { error: 'storage' } }],
+    },
+  };
+  await harness.lostReplies(test, CHANGES);
+
+  await test('a start the journal refuses keeps the app\'s id and secret, in the form they were typed in', async () => {
+    for (const status of [NOTHING, CONNECTED]) {
+      const h = await ouraPage(manifestDir, status);
+      if (status === CONNECTED) button(h, 'journal.window.settings.button.label.change').click();
+      await h.settle();
+      h.mode = { refuse: true, status: 409, body: { error: 'busy' } };
+      typeApp(h);
+      button(h, CONNECT).click();
+      await h.settle();
+      assert.ok(h.root.textContent.includes(say(h, 'busy')));
+      CHANGES['start a sign-in'].kept(h);
+      h.mode = 'ok';
+      button(h, CONNECT).click();
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.ok(waiting(h));
+      h.dispose();
+    }
+  });
+
+  await test('an address of another sign-in says so, stays typed, and the attempt goes on', async () => {
+    const h = await CHANGES['finish a sign-in'].open();
+    paste(h, 'http://localhost:8765/callback?code=x&state=other');
+    await h.settle();
+    assert.strictEqual(h.alerts(), say(h, 'invalid'));
+    assert.ok(value(h, '#oura-return').includes('state=other'));
+    paste(h);
+    await h.settle();
+    assert.strictEqual(h.questions.length, 0);
+    assert.strictEqual(shownState(h), 'on');
+    h.dispose();
+  });
+
+  await test('a sign-in that ended without connecting is told with its reason, and nothing is asked next time', async () => {
+    for (const [status, error, key] of [[400, 'authorization_declined', 'declined'], [502, 'token_exchange', 'failed']]) {
+      const h = await CHANGES['finish a sign-in'].open();
+      h.mode = { refuse: true, status, body: { error } };
+      const { pending } = h;
+      h.pending = null;
+      paste(h);
+      h.pending = null;
+      await h.settle();
+      assert.ok(pending && !waiting(h));
+      assert.ok(h.root.textContent.includes(say(h, key)));
+      h.mode = 'ok';
+      button(h, CONNECT).click();
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.ok(waiting(h));
+      h.dispose();
+    }
+  });
+
+  await test('signing in again while still connected can\'t be read back: unconfirmed, and its attempt is left alone', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED, { pending: PENDING });
+    h.mode = 'commit-no-answer';
+    paste(h);
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    assert.deepStrictEqual(routes(h), ['POST /sign-in/att-0']);
+    h.dispose();
+  });
+
+  const host = {
+    version: 2,
+    types: ['auth.prepare', 'auth.authorize', 'auth.cancel'],
+    async send(msg) {
+      if (msg.type === 'auth.prepare') return { type: 'auth.prepared', id: msg.id, outcome: 'ready', session_id: 's', mode: 'loopback', redirect_uri: 'http://localhost:8765/callback' };
+      if (msg.type === 'auth.authorize') return { type: 'auth.result', id: msg.id, outcome: 'callback', callback_url: CALLBACK };
+      return { type: 'auth.cancelled', id: msg.id };
+    },
+  };
+  for (const mode of ['ok', 'commit-500', 'commit-lost-body', 'commit-no-answer']) {
+    await test(`a sign-in in the app, both replies ${mode}: connected, each sent once, and the attempt isn't deleted`, async () => {
+      const h = await ouraPage(manifestDir, { ...NOTHING, has_app: true }, { journalHost: host });
+      h.mode = mode;
+      button(h, CONNECT).click();
+      await h.advance(8000);
+      assert.strictEqual(shownState(h), 'on');
+      assert.strictEqual(h.root.querySelectorAll('.err').length, 0);
+      assert.deepStrictEqual(routes(h), ['POST /sign-in', `POST /sign-in/att-1`]);
+      h.dispose();
+    });
+  }
+
+  await test('a sign-in the owner ends in the app frees its attempt', async () => {
+    const h = await ouraPage(manifestDir, { ...NOTHING, has_app: true }, {
+      journalHost: { ...host, send: (msg) => (msg.type === 'auth.authorize' ? Promise.resolve({ type: 'auth.result', id: msg.id, outcome: 'cancelled' }) : host.send(msg)) },
+    });
+    button(h, CONNECT).click();
+    await h.settle();
+    assert.deepStrictEqual(routes(h), ['POST /sign-in', 'DELETE /sign-in/att-1']);
+    assert.strictEqual(shownState(h), 'ready_to_set_up');
+    h.dispose();
+  });
+
+  await test('a sign-in goes on for as long as the journal has it, through reads that miss, and is told as expired when it is gone', async () => {
+    const h = await ouraPage(manifestDir, { ...NOTHING, has_app: true });
+    button(h, CONNECT).click();
+    await h.settle();
+    h.readFails = true;
+    await h.advance(400000);
+    assert.ok(waiting(h));
+    assert.ok(!h.root.textContent.includes(say(h, 'expired')));
+    h.readFails = false;
+    h.type('#oura-return', 'http://localhost:8765/cal');
+    await h.advance(60000);
+    assert.strictEqual(value(h, '#oura-return'), 'http://localhost:8765/cal');
+    assert.deepStrictEqual(routes(h), ['POST /sign-in']);
+    h.setHidden(true);
+    const before = h.reads().length;
+    await h.advance(60000);
+    assert.strictEqual(h.reads().length, before);
+    h.pending = null;
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(!waiting(h));
+    assert.ok(h.root.textContent.includes(say(h, 'expired')));
+    assert.deepStrictEqual(routes(h), ['POST /sign-in']);
+    h.dispose();
+  });
+
+  await test('a read without an answer leaves the page, and one on return shows what changed', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.readFails = true;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.advance(30000);
+    assert.strictEqual(shownState(h), 'on');
+    h.readFails = false;
+    h.status = { ...CONNECTED, attention_code: 'auth' };
+    const before = h.reads().length;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(h.reads().length, before + 1);
+    assert.strictEqual(shownState(h), 'needs_attention');
+    h.dispose();
+  });
+
+  await test('a read from before a disconnect isn\'t kept either: with no answer later it is still off', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.readTakes = 9000;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    h.readTakes = 0;
+    CHANGES.disconnect.press(h);
+    await h.advance(10000);
+    h.readFails = true;
+    button(h, 'journal.window.settings.button.label.change').click();
+    await h.advance(30000);
+    button(h, CANCEL).click();
+    await h.advance(30000);
+    assert.strictEqual(shownState(h), 'ready_to_set_up');
+    h.dispose();
+  });
+
+  await test('an app half typed stays through a return', async () => {
+    const h = await ouraPage(manifestDir, NOTHING);
+    typeApp(h);
+    h.status = { ...NOTHING, has_app: true };
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    CHANGES['start a sign-in'].kept(h);
+    h.dispose();
+  });
+
+  await test('a first load that failed and was tried again counts as loaded', async () => {
+    const h = makeHarness(manifestDir, () => ({ body: CONNECTED }));
+    h.readFails = 500;
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'error');
+    h.readFails = false;
+    button(h, 'journal.window.sources.selective.action.try.again').click();
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'content');
+    h.dispose();
   });
 
   return cases;

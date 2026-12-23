@@ -8,7 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
+const sourceShell = require('./source_shell.js');
 
+const { LOST } = sourceShell;
 const API = '/app/settings/api/bluesky';
 
 let cases = 0;
@@ -124,6 +126,7 @@ class Element extends Target {
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   focus() { this.ownerDocument.activeElement = this; }
+  setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
   click() {
     if (this.disabled) return;
     this.fire({ type: 'click', target: this, preventDefault() {} });
@@ -176,66 +179,39 @@ function makeEnv(manifestDir) {
   vm.runInContext(bskyScript, context, { filename: 'bluesky_source.js' });
   const t = (key, args) => win.JournalI18n.render(key, args || []);
 
-  const timers = new Map();
-  let nextTimer = 1;
   const requests = [];
   const responders = [];
   let nowVal = Date.parse('2026-12-11T16:00:00Z');
 
-  function makeCtx() {
-    const ready = [];
-    const ctx = {
-      disposed: false,
-      now: () => nowVal,
-      timeZone: 'UTC',
-      ready: (kind) => ready.push(kind),
-      setTimeout: (fn) => {
-        const id = nextTimer++;
-        timers.set(id, fn);
-        return id;
-      },
-      clearTimeout: (id) => { timers.delete(id); },
-      on: (target, type, fn) => {
-        target.addEventListener(type, fn);
-        return () => target.removeEventListener(type, fn);
-      },
-      fetch: async (url, init = {}) => {
-        const method = String(init.method || 'GET').toUpperCase();
-        const bodyObj = init.body ? JSON.parse(init.body) : null;
-        requests.push({ url: String(url), method, body: bodyObj });
-        for (let i = responders.length - 1; i >= 0; i -= 1) {
-          const r = responders[i](String(url), method, bodyObj);
-          if (r !== undefined) {
-            return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.body };
-          }
-        }
-        return { ok: true, status: 200, json: async () => ({ accounts: [] }) };
-      },
-    };
-    return { ctx, ready };
-  }
-
-  async function settle() {
-    for (let i = 0; i < 8; i += 1) {
-      await new Promise((r) => setImmediate(r));
+  async function answer({ url, method, body }) {
+    requests.push({ url, method, body });
+    for (let i = responders.length - 1; i >= 0; i -= 1) {
+      const r = responders[i](url, method, body);
+      if (r !== undefined) return r;
     }
+    return { status: 200, body: { accounts: [] } };
   }
+  const shell = sourceShell(manifestDir, {
+    context, window: win, document: doc, answer, extras: { now: () => nowVal, timeZone: 'UTC' },
+  });
+  const { timers, flush: settle } = shell;
 
   async function flushOneTimer() {
     const first = timers.entries().next();
     if (first.done) return false;
-    const [id, fn] = first.value;
+    const [id, entry] = first.value;
     timers.delete(id);
-    await fn();
+    entry.fn();
     await settle();
     return true;
   }
 
   return {
-    win, doc, root, t, requests, responders, openedUrls, badgeEvents, timers,
-    makeCtx, settle, flushOneTimer,
-    mount(ctx) {
-      return win.SolSelectiveSync.getDetail('bluesky').mount(ctx, root, win.SolSelectiveSync);
+    win, doc, root, t, shell, requests, responders, openedUrls, badgeEvents, timers,
+    settle, flushOneTimer,
+    mount(ready = []) {
+      shell.mount('bluesky', root, (kind) => ready.push(kind));
+      return { dispose: shell.dispose };
     },
     setNow(ms) { nowVal = ms; },
   };
@@ -282,7 +258,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
       }
       return undefined;
     });
-    const view = env.mount(env.makeCtx().ctx);
+    const view = env.mount();
     await env.settle();
     const input = env.root.querySelector('#bsky-handle-input');
     input.value = 'owner.example';
@@ -296,7 +272,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     verified = true;
     env.doc.visibilityState = 'visible';
     env.doc.fire({ type: 'visibilitychange' });
-    await env.flushOneTimer();
+    await env.settle();
     assert.ok(env.root.querySelector('[data-action="confirm-account"]'));
     view.dispose();
   });
@@ -322,8 +298,8 @@ module.exports = async function blueskySourceCases(manifestDir) {
       return undefined;
     });
 
-    const { ctx, ready } = env.makeCtx();
-    const view = env.mount(ctx);
+    const ready = [];
+    const view = env.mount(ready);
     await env.settle();
 
     assert.deepStrictEqual(ready, ['empty']);
@@ -339,7 +315,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     const signinReq = env.requests.find((r) => r.url === API + '/signin' && r.method === 'POST');
     assert.deepStrictEqual(signinReq.body, { handle: 'alice.bsky.social' });
     assert.strictEqual(env.openedUrls[0], 'https://bsky.social/oauth/authorize?req=1');
-    assert.notStrictEqual(env.root.querySelector('[data-section="waiting"]'), null);
+    assert.ok(env.root.querySelector('[data-section="waiting"]') !== null);
 
     env.root.querySelector('[data-action="cancel-signin"]').click();
     await env.settle();
@@ -398,8 +374,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
       return undefined;
     });
 
-    const { ctx } = env.makeCtx();
-    const view = env.mount(ctx);
+    const view = env.mount();
     await env.settle();
 
     const input = env.root.querySelector('#bsky-handle-input');
@@ -414,7 +389,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     env.root.querySelector('[data-action="submit-callback"]').click();
     await env.settle();
 
-    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null);
+    assert.ok(env.root.querySelector('[data-section="confirm"]') !== null);
     assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.count.unknown')));
     assert.ok(env.root.textContent.includes('app.bsky.graph.follow'));
     const confirmBtn = env.root.querySelector('[data-action="confirm-account"]');
@@ -497,8 +472,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
       return undefined;
     });
 
-    const { ctx } = env.makeCtx();
-    const view = env.mount(ctx);
+    const view = env.mount();
     await env.settle();
 
     const cards = env.root.querySelectorAll('.bsky-account-card');
@@ -507,7 +481,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.prog.col.post')));
     assert.strictEqual(cards[0].textContent.includes('app.bsky.feed.post'), false, 'raw NSID not shown directly in progress line');
     const healthLink = cards[0].querySelector('a[href="/app/health/"]');
-    assert.notStrictEqual(healthLink, null, 'links to /app/health/ for older processing pause');
+    assert.ok(healthLink !== null, 'links to /app/health/ for older processing pause');
     assert.ok(healthLink.textContent.trim(), 'the link has its words');
     assert.ok(
       cards[0].textContent.includes(env.t('journal.window.sources.bluesky.prog.separate', [['status_start', ''], ['status_end', '']])),
@@ -525,7 +499,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     // Open inline widen panel on second account and save
     env.root.querySelectorAll('.bsky-account-card')[1].querySelector('[data-action="change-selection"]').click();
-    assert.notStrictEqual(env.root.querySelector('[data-section="widen"]'), null);
+    assert.ok(env.root.querySelector('[data-section="widen"]') !== null);
     env.root.querySelector('[data-action="save-selection"]').click();
     await env.settle();
     assert.ok(env.requests.some((r) => r.url === API + '/selection' && r.method === 'POST'));
@@ -533,7 +507,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     // Disconnect first account while 2 are connected -> uses disc.safe.many copy
     env.root.querySelectorAll('.bsky-account-card')[0].querySelector('[data-action="disconnect"]').click();
     const modal = env.root.querySelector('[data-modal="bluesky-disconnect"]');
-    assert.notStrictEqual(modal, null);
+    assert.ok(modal !== null);
     assert.ok(modal.textContent.includes(env.t('journal.window.sources.bluesky.disc.safe.many', [['account', '@alice.bsky.social']])));
     modal.querySelector('[data-modal-confirm="true"]').click();
     await env.settle();
@@ -545,7 +519,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.ok(modal2.textContent.includes(env.t('journal.window.sources.bluesky.disc.safe.one', [['account', 'did:web:bob.example']])));
 
     view.dispose();
-    assert.strictEqual(env.root.querySelector('[data-modal="bluesky-disconnect"]'), null, 'dispose closes open modal');
+    assert.ok(env.root.querySelector('[data-modal="bluesky-disconnect"]') === null, 'dispose closes open modal');
   });
 
   await test('needs_attention classifies storage vs account vs host cleanly, promotes check-now, formats retry clock, and surfaces checkAccountNow errors', async () => {
@@ -593,13 +567,12 @@ module.exports = async function blueskySourceCases(manifestDir) {
         };
       }
       if (url === API + '/sync' && method === 'POST') {
-        return { status: 503, body: { error_code: 'network' } };
+        return { status: 404, body: { error_code: 'account' } };
       }
       return undefined;
     });
 
-    const { ctx } = env.makeCtx();
-    const view = env.mount(ctx);
+    const view = env.mount();
     await env.settle();
 
     const cards = env.root.querySelectorAll('.bsky-account-card');
@@ -607,16 +580,16 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     // Storage card: storage copy, NO verify-again button, primary check-now button.
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.storage', [['account', '@disk.example']])));
-    assert.strictEqual(cards[0].querySelector('[data-action="verify-again"]'), null);
+    assert.ok(cards[0].querySelector('[data-action="verify-again"]') === null);
     assert.ok(cards[0].querySelector('[data-action="check-now"]').className.includes('pri'));
 
     // Account unavailable card: account copy + primary verify-again button.
     assert.ok(cards[1].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.account', [['account', '@gone.example']])));
-    assert.notStrictEqual(cards[1].querySelector('[data-action="verify-again"]'), null);
+    assert.ok(cards[1].querySelector('[data-action="verify-again"]') !== null);
 
     // Host fault card: host copy, NO verify-again button, primary check-now button.
     assert.ok(cards[2].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.host', [['pds', 'https://pds.host.example']])));
-    assert.strictEqual(cards[2].querySelector('[data-action="verify-again"]'), null);
+    assert.ok(cards[2].querySelector('[data-action="verify-again"]') === null);
     assert.ok(cards[2].querySelector('[data-action="check-now"]').className.includes('pri'));
 
     // Rate-limited card uses clock time from formatRetryTime (not bare calendar date).
@@ -669,21 +642,21 @@ module.exports = async function blueskySourceCases(manifestDir) {
       return undefined;
     });
 
-    const { ctx, ready } = env.makeCtx();
-    const view = env.mount(ctx);
+    const ready = [];
+    const view = env.mount(ready);
     await env.settle();
 
     assert.deepStrictEqual(ready, ['content'], 'pending_setup reports content readiness');
-    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null);
+    assert.ok(env.root.querySelector('[data-section="confirm"]') !== null);
 
     // Unknown-estimate branch: zero /app/health/ links, plain-text gloss present.
-    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'confirm step never links to /app/health/');
+    assert.ok(env.root.querySelector('a[href="/app/health/"]') === null, 'confirm step never links to /app/health/');
     assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.unknown.gloss')));
 
     // Expand the unsupported-collections fold and trust fold.
     const unsupBefore = env.root.querySelector('[data-fold-id="confirm-unsupported"]');
     const trustBefore = env.root.querySelector('[data-fold-id="trust"]');
-    assert.notStrictEqual(unsupBefore, null);
+    assert.ok(unsupBefore !== null);
     unsupBefore.open = true;
     unsupBefore.setAttribute('open', '');
     unsupBefore.fire({ type: 'toggle' });
@@ -693,7 +666,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     // Poll 1 returns unchanged data: DOM node identity is preserved (no rebuild).
     assert.strictEqual(await env.flushOneTimer(), true);
-    assert.strictEqual(env.root.querySelector('[data-fold-id="confirm-unsupported"]'), unsupBefore, 'unchanged preview poll does not rebuild DOM');
+    assert.ok(env.root.querySelector('[data-fold-id="confirm-unsupported"]') === unsupBefore, 'unchanged preview poll does not rebuild DOM');
     assert.strictEqual(unsupBefore.open, true);
 
     // Poll 2 returns updated counts + estimate + preview_done: true.
@@ -706,7 +679,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.strictEqual(trustAfterUpdate.open, true, 'trust fold stays open after updated poll');
 
     // Known-estimate branch: zero /app/health/ links, plain-text gloss present.
-    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'known-estimate confirm has no /app/health/ link');
+    assert.ok(env.root.querySelector('a[href="/app/health/"]') === null, 'known-estimate confirm has no /app/health/ link');
     assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.gloss')));
 
     // Negative twin: closing a fold keeps it closed across checkbox/radio re-renders.
@@ -722,7 +695,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.strictEqual(env.root.querySelector('[data-fold-id="trust"]').open, true);
 
     // Future-only branch: zero /app/health/ links and no older-history gloss.
-    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'future-only confirm has no /app/health/ link');
+    assert.ok(env.root.querySelector('a[href="/app/health/"]') === null, 'future-only confirm has no /app/health/ link');
     assert.strictEqual(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.gloss')), false);
 
     view.dispose();
@@ -757,6 +730,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
       if (url === API && method === 'GET') {
         return { status: 200, body: { accounts: [], pending_setup: verifiedSetup } };
       }
+      if (url === API + '/signin/att-resume' && method === 'GET') return { status: 200, body: verifiedSetup };
       if (url === API + '/signin/att-resume' && method === 'DELETE') {
         return deleteResponses.shift() || { status: 200, body: { state: 'expired' } };
       }
@@ -764,7 +738,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     });
 
     // Mount 1: tweak kinds and range -> saved in sessionStorage.
-    const view1 = env.mount(env.makeCtx().ctx);
+    const view1 = env.mount();
     await env.settle();
     const likeCb = env.root.querySelector('[data-kind="like"]').querySelector('input');
     likeCb.checked = false;
@@ -775,27 +749,29 @@ module.exports = async function blueskySourceCases(manifestDir) {
     view1.dispose();
 
     // Mount 2 (navigated away and returned): restores confirm step + draft kinds/range.
-    const view2 = env.mount(env.makeCtx().ctx);
+    const view2 = env.mount();
     await env.settle();
-    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null);
+    assert.ok(env.root.querySelector('[data-section="confirm"]') !== null);
     assert.strictEqual(env.root.querySelector('[data-kind="like"]').querySelector('input').checked, false, 'draft kinds restored');
     assert.strictEqual(env.root.querySelector('[data-range="30d"]').querySelector('input').checked, true, 'draft range restored');
 
-    // Failed DELETE (503 storage) keeps confirm step open, surfaces err.storage, and keeps draft.
+    // A DELETE the journal may not have carried out (503 storage, the setup still there) keeps
+    // the confirm step open, says so, and keeps the draft.
     const badgesBeforeFail = env.badgeEvents.length;
     env.root.querySelector('[data-action="cancel-confirm"]').click();
     await env.settle();
-    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null, 'failed cancel keeps confirm open');
-    assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.err.storage')), 'failed cancel surfaces storage error');
-    assert.strictEqual(storeMap.size, 1, 'failed cancel preserves sessionStorage draft');
+    assert.ok(env.root.querySelector('[data-section="confirm"]') !== null, 'failed cancel keeps confirm open');
+    assert.ok(env.root.textContent.includes(env.t('journal.window.shared.write.unconfirmed')), 'failed cancel says it could not be confirmed');
+    const drafts = () => [...storeMap.keys()].filter((key) => key.startsWith('solstone.bluesky.confirmDraft.')).length;
+    assert.strictEqual(drafts(), 1, 'failed cancel preserves sessionStorage draft');
     assert.strictEqual(env.badgeEvents.length, badgesBeforeFail, 'failed cancel does not refresh badges as cleared');
 
     // Subsequent 410 (already expired/cleared) exits confirm, clears draft, and notifies badges refresh.
     const badgesBefore = env.badgeEvents.length;
     env.root.querySelector('[data-action="cancel-confirm"]').click();
     await env.settle();
-    assert.strictEqual(env.root.querySelector('[data-section="confirm"]'), null, '410 cancel exits confirm');
-    assert.strictEqual(storeMap.size, 0, 'cancel clears sessionStorage draft');
+    assert.ok(env.root.querySelector('[data-section="confirm"]') === null, '410 cancel exits confirm');
+    assert.strictEqual(storeMap.size, 0, 'cancel clears the draft and leaves no change open');
     assert.ok(env.badgeEvents.length > badgesBefore, 'cancel refreshes shell badges');
     view2.dispose();
 
@@ -821,11 +797,14 @@ module.exports = async function blueskySourceCases(manifestDir) {
       if (url === API + '/callback' && method === 'POST') {
         return { status: 503, body: { error_code: 'storage' } };
       }
+      if (url === API + '/signin/att-wait') {
+        return { status: 200, body: { attempt_id: 'att-wait', state: 'failed', error_code: 'storage' } };
+      }
       return undefined;
     });
-    const viewWait = envWait.mount(envWait.makeCtx().ctx);
+    const viewWait = envWait.mount();
     await envWait.settle();
-    assert.notStrictEqual(envWait.root.querySelector('[data-section="waiting"]'), null);
+    assert.ok(envWait.root.querySelector('[data-section="waiting"]') !== null);
     const pasteInput = envWait.root.querySelector('#bsky-redirect-paste');
     pasteInput.value = 'http://127.0.0.1:9999/callback?state=s&code=1';
     pasteInput.fire({ type: 'input' });
@@ -848,19 +827,15 @@ module.exports = async function blueskySourceCases(manifestDir) {
       if (url === API && method === 'GET') return { status: 200, body: { accounts: [syncingAcct] } };
       return undefined;
     });
-    const viewSync = envSync.mount(envSync.makeCtx().ctx);
+    const viewSync = envSync.mount();
     await envSync.settle();
     const acctFold = envSync.root.querySelector('[data-fold-id="acct-details:did:plc:syncfold"]');
-    assert.notStrictEqual(acctFold, null);
+    assert.ok(acctFold !== null);
     acctFold.open = true;
     acctFold.setAttribute('open', '');
     acctFold.fire({ type: 'toggle' });
     assert.strictEqual(await envSync.flushOneTimer(), true);
-    assert.strictEqual(
-      envSync.root.querySelector('[data-fold-id="acct-details:did:plc:syncfold"]'),
-      acctFold,
-      'unchanged active-sync poll keeps DOM node and open fold',
-    );
+    assert.ok(envSync.root.querySelector('[data-fold-id="acct-details:did:plc:syncfold"]') === acctFold, 'unchanged active-sync poll keeps DOM node and open fold');
     assert.strictEqual(acctFold.open, true);
     viewSync.dispose();
 
@@ -868,10 +843,501 @@ module.exports = async function blueskySourceCases(manifestDir) {
     const envFew = makeEnv(manifestDir);
     const fewAcct = mkAccount({ did: 'did:plc:few', handle: 'few.example', phase: 'syncing', progress: { active: true, fetched: 1, target: 2, collection: 'app.bsky.feed.post' } });
     envFew.responders.push((url, method) => url === API && method === 'GET' ? { status: 200, body: { accounts: [fewAcct] } } : undefined);
-    const viewFew = envFew.mount(envFew.makeCtx().ctx);
+    const viewFew = envFew.mount();
     await envFew.settle();
     assert.ok(envFew.root.textContent.includes(envFew.t('journal.window.sources.bluesky.prog.of.count', [['quantity', 2], ['fetched', '1'], ['target', '2']])));
     viewFew.dispose();
+  });
+
+  // A journal in memory. `fate` is what becomes of the next change: carried out
+  // and answered (null), carried out with its reply lost ('500', 'cut',
+  // 'silent'), not carried out and not answered ('gone'), carried out only when
+  // `land()` is called ('late'), or an answer of its own.
+  function journal(env, { accounts = [mkAccount({})], pending = null } = {}) {
+    const j = { accounts, pending, fate: null, made: 0, sent: [], land: null, readFails: null };
+    const edit = (did, patch) => {
+      j.accounts = j.accounts.map((a) => (a.did === did ? { ...a, ...patch } : a));
+    };
+    const make = (url, method, body) => {
+      j.made += 1;
+      if (url === API + '/disconnect') edit(body.did, { connected: false, state: 'off', phase: 'disconnected' });
+      if (url === API + '/pause') edit(body.did, { paused: body.paused, state: body.paused ? 'paused' : 'on', phase: body.paused ? 'paused' : 'steady' });
+      if (url === API + '/selection') edit(body.did, { selection: { cutoff_at: null, ...body.selection } });
+      if (url === API + '/sync') {
+        edit(body.did, { last_checked: '2026-12-11T16:00:00Z' });
+        return { accepted: true };
+      }
+      if (url === API + '/signin') {
+        j.pending = {
+          attempt_id: `att-${j.made}`, state: 'pending', handle: body.handle, authorize_url: 'https://bsky.social/auth',
+          expected_state: 's', redirect_uri: 'http://127.0.0.1:9/callback',
+        };
+        const { state, handle, ...started } = j.pending;
+        return started;
+      }
+      if (url === API + '/callback') {
+        j.pending = VERIFIED(j.pending.attempt_id);
+        return j.pending;
+      }
+      if (url === API + '/confirm') {
+        j.accounts = j.accounts.filter((a) => a.did !== j.pending.did)
+          .concat(mkAccount({ did: j.pending.did, handle: j.pending.handle, selection: { cutoff_at: null, ...body.selection } }));
+        j.pending = null;
+      }
+      if (method === 'DELETE') {
+        j.pending = null;
+        return { state: 'expired' };
+      }
+      return { accounts: j.accounts };
+    };
+    env.responders.push((url, method, body) => {
+      if (method === 'GET') {
+        if (j.readFails) return j.readFails;
+        if (url === API) return { body: { accounts: j.accounts, ...(j.pending ? { pending_setup: j.pending } : {}) } };
+        const id = url.split('/').pop();
+        return { body: j.pending && j.pending.attempt_id === id ? j.pending : { state: 'expired' } };
+      }
+      const { fate } = j;
+      j.sent.push({ url, body });
+      if (fate === 'gone') return LOST;
+      if (fate === 'late') {
+        j.land = () => make(url, method, body);
+        return LOST;
+      }
+      if (fate && typeof fate === 'object') return fate;
+      const answer = make(url, method, body);
+      if (fate === '500') return { status: 503, body: { error: 'storage', error_code: 'storage' } };
+      if (fate === 'cut') return { cut: true };
+      if (fate === 'silent') return LOST;
+      return { body: answer };
+    });
+    return j;
+  }
+  const VERIFIED = (id) => ({
+    attempt_id: id, state: 'signed_in', did: 'did:plc:new1', handle: 'new.example', pds: 'https://pds.example',
+    granted_scope: 'atproto', already_connected: false, counts: { post: 1, article: 1, repost: 1, like: 1 },
+    unsupported_collections: [], estimate: { segments: 1, days: 1, thoughts: 1 }, preview_done: true,
+  });
+  const press = async (env, action, at = 0) => {
+    env.root.querySelectorAll(`[data-action="${action}"]`)[at].click();
+    await env.settle();
+  };
+  const type = (env, id, value) => {
+    const input = env.root.querySelector('#' + id);
+    input.value = value;
+    input.fire({ type: 'input' });
+  };
+  const says = (env, key, args) => env.root.textContent.includes(env.t(key, args));
+  const unsure = (env) => says(env, 'journal.window.shared.write.unconfirmed');
+  const ALICE = [['account', '@alice.bsky.social']];
+
+  // Each change of an account: how it is pressed, and what shows that it is made.
+  const CHANGES = {
+    disconnect: {
+      async press(env) {
+        await press(env, 'disconnect');
+        env.root.querySelector('[data-modal-confirm="true"]').click();
+        await env.settle();
+      },
+      made: (env) => says(env, 'journal.window.sources.bluesky.disc.receipt', ALICE)
+        && env.root.querySelector('[data-action="reconnect"]') !== null,
+    },
+    pause: {
+      press: (env) => press(env, 'pause'),
+      made: (env) => env.root.querySelector('[data-action="resume"]') !== null,
+      again: true,
+    },
+    resume: {
+      accounts: [mkAccount({ paused: true, state: 'paused', phase: 'paused' })],
+      press: (env) => press(env, 'resume'),
+      made: (env) => env.root.querySelector('[data-action="pause"]') !== null,
+    },
+    selection: {
+      async press(env) {
+        if (!env.root.querySelector('[data-section="widen"]')) {
+          await press(env, 'change-selection');
+          const like = env.root.querySelector('[data-section="widen"]').querySelector('[data-kind="like"]').querySelector('input');
+          like.checked = false;
+          like.fire({ type: 'change' });
+        }
+        await press(env, 'save-selection');
+      },
+      made: (env) => env.root.querySelector('[data-section="widen"]') === null,
+      kept: (env) => env.root.querySelector('[data-section="widen"]').querySelector('[data-kind="like"]').querySelector('input').checked === false,
+    },
+    check: {
+      press: (env) => press(env, 'check-now'),
+      made: (env) => env.root.querySelector('[data-action="check-now"]').disabled === false && !env.root.querySelector('.ss-notice.err'),
+    },
+    signIn: {
+      accounts: [],
+      async press(env) {
+        type(env, 'bsky-handle-input', 'new.example');
+        await press(env, 'start-signin');
+      },
+      made: (env) => env.root.querySelector('[data-section="waiting"]') !== null,
+      kept: (env) => env.root.querySelector('#bsky-handle-input').value === 'new.example',
+    },
+    callback: {
+      accounts: [],
+      pending: { attempt_id: 'att-0', state: 'pending', handle: 'new.example', authorize_url: 'https://bsky.social/auth' },
+      async press(env) {
+        type(env, 'bsky-redirect-paste', 'http://127.0.0.1:9/callback?code=1');
+        await press(env, 'submit-callback');
+      },
+      made: (env) => env.root.querySelector('[data-section="confirm"]') !== null,
+      kept: (env) => env.root.querySelector('#bsky-redirect-paste').value === 'http://127.0.0.1:9/callback?code=1',
+    },
+    confirm: {
+      accounts: [],
+      pending: VERIFIED('att-0'),
+      press: (env) => press(env, 'confirm-account'),
+      made: (env) => env.root.querySelector('.bsky-account-card') !== null,
+    },
+    cancel: {
+      accounts: [],
+      pending: VERIFIED('att-0'),
+      press: (env) => press(env, 'cancel-confirm'),
+      made: (env) => env.root.querySelector('[data-section="connect"]') !== null,
+      again: true,
+    },
+  };
+  const open = async (change) => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: change.accounts, pending: change.pending });
+    env.mount();
+    await env.settle();
+    return { env, j };
+  };
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    for (const fate of ['500', 'cut', 'silent']) {
+      await test(`${name}: made, and its reply lost (${fate}), it is shown as made`, async () => {
+        const { env, j } = await open(change);
+        j.fate = fate;
+        await change.press(env);
+        assert.ok(change.made(env), env.root.textContent.slice(0, 400));
+        assert.ok(!unsure(env));
+        assert.deepStrictEqual([j.sent.length, j.made], [1, 1]);
+        env.shell.dispose();
+      });
+    }
+
+    await test(`${name}: with no answer and nothing made, it says so, keeps the work, and asks before it goes again`, async () => {
+      const { env, j } = await open(change);
+      j.fate = 'gone';
+      await change.press(env);
+      assert.ok(unsure(env), env.root.textContent.slice(0, 400));
+      assert.ok(!change.made(env) || name === 'check');
+      if (change.kept) assert.ok(change.kept(env), 'the work stays');
+      assert.strictEqual(env.root.querySelectorAll('button').filter((button) => button.disabled).length, 0, 'every control works at once');
+      j.fate = null;
+      await change.press(env);
+      if (!change.again) {
+        assert.strictEqual(env.shell.questions.length, 1);
+        assert.strictEqual(j.sent.length, 1, 'nothing goes without a yes');
+        env.shell.say(true);
+        await change.press(env);
+      }
+      assert.deepStrictEqual([j.sent.length, j.made], [2, 1]);
+      assert.ok(change.made(env));
+      assert.ok(!unsure(env));
+      env.shell.dispose();
+    });
+
+    await test(`${name}: refused for ended access, it gives that reason`, async () => {
+      const { env, j } = await open(change);
+      j.fate = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+      await change.press(env);
+      assert.ok(env.root.textContent.includes('access has ended here'));
+      assert.ok(!unsure(env));
+      env.shell.dispose();
+    });
+  }
+
+  await test('a change that lands after its own check is shown by the next read of the accounts', async () => {
+    for (const name of ['disconnect', 'pause', 'selection', 'confirm', 'signIn']) {
+      const change = CHANGES[name];
+      const { env, j } = await open(change);
+      j.fate = 'late';
+      await change.press(env);
+      assert.ok(unsure(env), name);
+      j.land();
+      await env.shell.show(false);
+      await env.shell.show(true);
+      assert.ok(change.made(env), name);
+      assert.ok(!unsure(env), name);
+      env.shell.dispose();
+    }
+  });
+
+  await test('a listed refusal gives its reason, unless what was asked for is already so', async () => {
+    const refusals = [
+      ['pause', { status: 409, body: { error: 'changed', error_code: 'changed' } }, 'journal.window.sources.bluesky.err.network'],
+      ['selection', { status: 409, body: { error: 'changed', error_code: 'changed' } }, 'journal.window.sources.bluesky.err.network'],
+      ['check', { status: 503, body: { error: 'storage', error_code: 'storage' } }, 'journal.window.sources.bluesky.err.storage'],
+      ['signIn', { status: 409, body: { error: 'busy', error_code: 'busy' } }, 'journal.window.sources.bluesky.err.busy'],
+      ['signIn', { status: 400, body: { error: 'host_unsupported', error_code: 'host_unsupported' } }, 'journal.window.sources.bluesky.err.unsupported'],
+      ['callback', { status: 400, body: { error: 'callback', error_code: 'callback' } }, 'journal.window.sources.bluesky.err.callback'],
+      ['callback', { status: 410, body: { error: 'expired', error_code: 'expired' } }, 'journal.window.sources.bluesky.err.expired'],
+      ['confirm', { status: 409, body: { error: 'proof_required', error_code: 'proof_required' } }, 'journal.window.sources.bluesky.err.expired'],
+      ['confirm', { status: 400, body: { error: 'invalid', error_code: 'invalid' } }, 'journal.window.sources.bluesky.err.network'],
+    ];
+    // Called off in another window: gone, and no account came of it.
+    const gone = await open(CHANGES.confirm);
+    gone.j.pending = null;
+    gone.j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+    await press(gone.env, 'confirm-account');
+    assert.ok(says(gone.env, 'journal.window.sources.bluesky.err.expired'));
+    gone.env.shell.dispose();
+
+    for (const [name, answer, key] of refusals) {
+      const { env, j } = await open(CHANGES[name]);
+      j.fate = answer;
+      await CHANGES[name].press(env);
+      assert.ok(says(env, key), `${name} ${answer.body.error}`);
+      assert.ok(!unsure(env), name);
+      assert.strictEqual(j.sent.length, 1, name);
+      j.fate = null;
+      if (env.root.querySelector('[data-section="confirm"], .bsky-account-card')) {
+        await CHANGES[name].press(env);
+        assert.strictEqual(env.shell.questions.length, 0, 'nothing is open, so nothing is asked');
+        assert.strictEqual(j.sent.length, 2, name);
+      }
+      env.shell.dispose();
+    }
+
+    // The setup is gone because another window confirmed it.
+    const { env, j } = await open(CHANGES.confirm);
+    j.accounts = [mkAccount({ did: 'did:plc:new1', handle: 'new.example', selection: { kinds: ['post', 'article', 'repost', 'like'], since: null, future_only: false } })];
+    j.pending = null;
+    j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+    await press(env, 'confirm-account');
+    assert.ok(CHANGES.confirm.made(env));
+    assert.ok(!says(env, 'journal.window.sources.bluesky.err.expired'));
+    env.shell.dispose();
+  });
+
+  await test('a sign-in that was there before the press doesn’t pass for a new one', async () => {
+    const { env, j } = await open({ accounts: [mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } })] });
+    j.pending = { attempt_id: 'att-other', state: 'pending', handle: 'new.example', authorize_url: 'https://bsky.social/auth' };
+    await env.shell.tick();
+    await press(env, 'show-add-another');
+    j.fate = 'gone';
+    await CHANGES.signIn.press(env);
+    assert.ok(unsure(env));
+    assert.ok(!CHANGES.signIn.made(env));
+    env.shell.dispose();
+  });
+
+  await test('two presses are one request, and Enter while a sign-in starts is none', async () => {
+    const { env, j } = await open(CHANGES.signIn);
+    type(env, 'bsky-handle-input', 'new.example');
+    const input = env.root.querySelector('#bsky-handle-input');
+    env.root.querySelector('[data-action="start-signin"]').click();
+    input.fire({ type: 'keydown', key: 'Enter', preventDefault() {} });
+    type(env, 'bsky-handle-input', 'other.example');
+    env.root.querySelector('#bsky-handle-input').fire({ type: 'keydown', key: 'Enter', preventDefault() {} });
+    await env.settle();
+    assert.strictEqual(j.sent.length, 1);
+    env.shell.dispose();
+  });
+
+  await test('a choice for one account leaves a newer choice, and another account’s, as they are', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [mkAccount({}), mkAccount({ did: 'did:plc:bob', handle: 'bob.example' })] });
+    let release = null;
+    env.responders.push((url, method, body) => (url === API + '/selection'
+      ? new Promise((resolve) => { release = () => { j.made += 1; resolve({ body: { accounts: j.accounts.map((a) => (a.did === body.did ? { ...a, selection: body.selection } : a)) } }); }; })
+      : undefined));
+    env.mount();
+    await env.settle();
+    await press(env, 'change-selection', 0);
+    env.root.querySelector('[data-action="save-selection"]').click();
+    await env.settle();
+    await press(env, 'change-selection', 1);
+    release();
+    await env.settle();
+    const cards = env.root.querySelectorAll('.bsky-account-card');
+    assert.ok(cards[0].querySelector('[data-section="widen"]') === null);
+    assert.ok(cards[1].querySelector('[data-section="widen"]'), 'the other account’s stays open');
+
+    env.root.querySelector('[data-action="save-selection"]').click();
+    await env.settle();
+    const like = env.root.querySelector('[data-section="widen"]').querySelector('[data-kind="like"]').querySelector('input');
+    like.checked = false;
+    like.fire({ type: 'change' });
+    release();
+    await env.settle();
+    const panel = env.root.querySelector('[data-section="widen"]');
+    assert.ok(panel, 'a choice made while the last one was being saved stays open');
+    assert.strictEqual(panel.querySelector('[data-kind="like"]').querySelector('input').checked, false);
+    env.shell.dispose();
+  });
+
+  await test('a read already under way never draws over a change', async () => {
+    const { env, j } = await open({ accounts: [mkAccount({ progress: { active: true, fetched: 1, target: null, collection: null } })] });
+    let release = null;
+    const old = j.accounts;
+    env.responders.push((url, method) => (url === API && method === 'GET' && !release
+      ? new Promise((resolve) => { release = () => resolve({ body: { accounts: old } }); })
+      : undefined));
+    await env.shell.tick();
+    assert.ok(release, 'the poll is out');
+    await press(env, 'pause');
+    assert.ok(CHANGES.pause.made(env));
+    release();
+    await env.settle();
+    await press(env, 'show-add-another');
+    assert.ok(CHANGES.pause.made(env), 'the older read is dropped');
+    env.shell.dispose();
+  });
+
+  await test('on a link slower than the poll there is one read at a time, and its answer is drawn', async () => {
+    const busy = mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
+    const { env, j } = await open({ accounts: [busy] });
+    let release = null;
+    const before = env.requests.length;
+    const asked = () => env.requests.length - before;
+    j.readFails = new Promise((resolve) => { release = resolve; });
+    for (let i = 0; i < 5; i += 1) await env.shell.tick();
+    assert.strictEqual(asked(), 1);
+    release({ body: { accounts: [{ ...busy, phase: 'partial' }] } });
+    await env.settle();
+    assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'partial');
+    await env.shell.tick();
+    assert.strictEqual(asked(), 2, 'and the next one follows');
+    env.shell.dispose();
+  });
+
+  await test('missed reads leave the accounts alone and the poll running; a refused one says so', async () => {
+    const busy = mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
+    const { env, j } = await open({ accounts: [busy] });
+    j.readFails = LOST;
+    for (let i = 0; i < 3; i += 1) await env.shell.tick();
+    assert.strictEqual(env.root.querySelectorAll('.bsky-account-card').length, 1);
+    assert.ok(!says(env, 'journal.window.sources.bluesky.err.load'));
+    j.readFails = null;
+    j.accounts = [{ ...busy, phase: 'steady', progress: { active: false } }];
+    await env.shell.tick();
+    assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'steady', 'the poll went on');
+    assert.strictEqual(env.timers.size, 0, 'and stops when there is nothing to follow');
+
+    // Idle, it reads once on return.
+    const before = env.requests.length;
+    await env.shell.show(false);
+    j.accounts = [{ ...busy, phase: 'partial', progress: { active: false } }];
+    await env.shell.show(true);
+    assert.strictEqual(env.requests.length, before + 1);
+    assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'partial');
+
+    j.readFails = { status: 403, body: { error: 'owner_required', error_code: 'owner_required' } };
+    await env.shell.show(false);
+    await env.shell.show(true);
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.load'));
+    assert.ok(env.root.querySelector('.bsky-account-card') === null);
+    env.shell.dispose();
+  });
+
+  await test('a poll that redraws keeps the typed handle, focus and caret, and an open question', async () => {
+    const busy = mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
+    const { env, j } = await open({ accounts: [busy] });
+    await press(env, 'show-add-another');
+    type(env, 'bsky-handle-input', 'someone.example');
+    const input = env.root.querySelector('#bsky-handle-input');
+    input.focus();
+    input.setSelectionRange(3, 5);
+    j.accounts = [{ ...busy, progress: { active: true, fetched: 2, target: null, collection: null } }];
+    await env.shell.tick();
+    const again = env.root.querySelector('#bsky-handle-input');
+    assert.ok(again !== input, 'the page was redrawn');
+    assert.ok(env.doc.activeElement === again);
+    assert.deepStrictEqual([again.value, again.selectionStart, again.selectionEnd], ['someone.example', 3, 5]);
+
+    await press(env, 'disconnect');
+    j.accounts = [{ ...busy, progress: { active: true, fetched: 3, target: null, collection: null } }];
+    await env.shell.tick();
+    assert.ok(env.root.querySelector('[data-modal="bluesky-disconnect"]'), 'the question stays open');
+    env.root.querySelector('[data-modal-confirm="true"]').click();
+    await env.settle();
+    assert.ok(CHANGES.disconnect.made(env));
+    env.shell.dispose();
+  });
+
+  await test('a disconnect on its way can’t be called off from its dialog', async () => {
+    const { env, j } = await open({});
+    let release = null;
+    env.responders.push((url) => (url === API + '/disconnect'
+      ? new Promise((resolve) => { release = () => { j.accounts = [{ ...j.accounts[0], connected: false, phase: 'disconnected' }]; resolve({ body: { accounts: j.accounts } }); }; })
+      : undefined));
+    await press(env, 'disconnect');
+    const modal = env.root.querySelector('[data-modal="bluesky-disconnect"]');
+    modal.querySelector('[data-modal-confirm="true"]').click();
+    modal.querySelector('[data-modal-cancel="true"]').click();
+    env.doc.fire({ type: 'keydown', key: 'Escape' });
+    modal.fire({ type: 'click', target: modal });
+    await env.settle();
+    assert.ok(env.root.querySelector('[data-modal="bluesky-disconnect"]'));
+    release();
+    await env.settle();
+    assert.ok(CHANGES.disconnect.made(env));
+    assert.ok(env.root.querySelector('[data-modal="bluesky-disconnect"]') === null);
+    env.shell.dispose();
+  });
+
+  await test('a sign-in outlives a lost callback in the app, and time away from the page', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [] });
+    const kept = new Map();
+    env.win.sessionStorage = {
+      getItem: (key) => (kept.has(key) ? kept.get(key) : null),
+      setItem: (key, value) => { kept.set(key, value); },
+      removeItem: (key) => { kept.delete(key); },
+    };
+    env.win.solstoneOAuthBroker = {
+      supportsNativeBroker: () => true,
+      async run({ start, finish }) {
+        await start({ redirectUri: 'app.solstone:/callback' });
+        j.fate = 'late';
+        return { ok: true, result: await finish({ callbackUrl: 'app.solstone:/callback?code=1' }) };
+      },
+    };
+    env.mount();
+    await env.settle();
+    await CHANGES.signIn.press(env);
+    assert.ok(env.root.querySelector('[data-section="waiting"]'), 'the sign-in goes on being watched');
+    assert.ok(unsure(env));
+    // Long past the time a sign-in is given, the journal still has it finished.
+    env.setNow(Date.parse('2026-12-11T19:00:00Z'));
+    await env.shell.show(false);
+    j.land();
+    await env.shell.show(true);
+    assert.ok(env.root.querySelector('[data-section="confirm"]'));
+    assert.strictEqual(kept.size, 0, 'no change is left open');
+    env.shell.dispose();
+
+    const late = await open(CHANGES.callback);
+    late.env.setNow(Date.parse('2026-12-11T19:00:00Z'));
+    late.j.pending = null;
+    await late.env.shell.tick();
+    assert.ok(says(late.env, 'journal.window.sources.bluesky.err.expired'), 'and says when a sign-in has expired');
+    late.env.shell.dispose();
+  });
+
+  await test('content after a first load that failed is reported', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, {});
+    j.readFails = { status: 500, body: {} };
+    const ready = [];
+    env.mount(ready);
+    await env.settle();
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.load'));
+    j.readFails = null;
+    env.root.querySelector('button').click();
+    await env.settle();
+    assert.strictEqual(env.root.querySelectorAll('.bsky-account-card').length, 1);
+    assert.deepStrictEqual(ready, ['error', 'content']);
+    env.shell.dispose();
   });
 
   return cases;

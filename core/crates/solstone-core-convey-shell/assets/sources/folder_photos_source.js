@@ -69,11 +69,6 @@
     }
   }
 
-  function parseJsonSafe(response) {
-    if (!response || typeof response.json !== 'function') return Promise.resolve(null);
-    return response.json().catch(() => null);
-  }
-
   function dashboardOf(snap) {
     return (snap && snap.dashboard && typeof snap.dashboard === 'object') ? snap.dashboard : {};
   }
@@ -221,7 +216,6 @@
         ambiguous: false,
         loadFailed: false,
         busy: false,
-        busyGen: 0,
         updatingInterpretation: false,
         interpGen: 0,
         errorMsg: '',
@@ -240,6 +234,7 @@
         reviewVisibleCount: REVIEW_PAGE_SIZE,
         reviewLoadedTab: '',
         reviewLoading: false,
+        reviewFailed: false,
         reviewCollapsedOpen: false,
         reviewFeedback: '',
         reviewBusyId: '',
@@ -247,7 +242,8 @@
         // Request generation, polling, folds & modal
         reqGen: 0,
         reviewReqGen: 0,
-        pollTimer: 0,
+        behind: false,
+        stopPoll: null,
         lastSnapKey: '',
         paintDeferred: false,
         activeModal: null,
@@ -293,20 +289,22 @@
       } catch (_) {}
     }
 
-    let reported = false;
+    let reported = '';
     let state = createCollectionState(readRouteFromWindow(routeInfo));
 
+    // Two of these can be of one folder: the owner can leave it and come back.
+    const folderKey = (s) => (s.deviceCid || s.routeDeviceCid) + '/' + s.folderId;
+
     function reportReady(kind) {
-      if (reported || typeof ctx.ready !== 'function') return;
-      reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if ((reported && reported !== 'error') || reported === kind || typeof ctx.ready !== 'function') return;
+      reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
     }
 
     function closeModal() {
@@ -323,63 +321,38 @@
       }
     }
 
+    function repaint() {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint();
+    }
+
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.snap || doc.visibilityState === 'hidden') return;
-      const sub = state.snap.substate;
-      if (sub === 'scanning' || sub === 'bringing_in') {
-        const s = state;
-        s.pollTimer = ctx.setTimeout(() => {
-          s.pollTimer = 0;
-          if (ended() || state !== s) return;
-          fetchStatus(true);
-        }, POLL_MS);
-      }
+      const sub = state.snap && state.snap.substate;
+      if (ended() || (sub !== 'scanning' && sub !== 'bringing_in')) clearPoll();
+      else state.stopPoll ||= frame.pollWith(ctx, () => fetchStatus(true), POLL_MS);
     }
 
-    function statusUrl() {
-      const base = '/app/sources/api/folders/' + encodeURIComponent(state.folderId) + '/photos/status';
-      return state.deviceCid ? base + '?device_cid=' + encodeURIComponent(state.deviceCid) : base;
+    function statusUrl(s) {
+      const base = '/app/sources/api/folders/' + encodeURIComponent(s.folderId) + '/photos/status';
+      return s.deviceCid ? base + '?device_cid=' + encodeURIComponent(s.deviceCid) : base;
     }
 
-    function configureUrl() {
-      return '/app/sources/api/folders/' + encodeURIComponent(state.folderId) + '/photos/configure';
+    function configureUrl(s) {
+      return '/app/sources/api/folders/' + encodeURIComponent(s.folderId) + '/photos/configure';
     }
 
-    function reviewUrl(bucket) {
-      const base = '/app/sources/api/folders/' + encodeURIComponent(state.folderId) + '/photos/review';
+    function reviewUrl(s, bucket) {
+      const base = '/app/sources/api/folders/' + encodeURIComponent(s.folderId) + '/photos/review';
       const params = [];
-      const cid = resolvedDeviceCid(state.snap, state.deviceCid);
+      const cid = resolvedDeviceCid(s.snap, s.deviceCid);
       if (cid) params.push('device_cid=' + encodeURIComponent(cid));
       if (bucket) params.push('bucket=' + encodeURIComponent(bucket));
       return params.length > 0 ? base + '?' + params.join('&') : base;
     }
 
-    async function apiRequest(url, method, bodyObj) {
-      const init = { method: method || 'GET', credentials: 'same-origin' };
-      if (!method || method === 'GET') init.cache = 'no-store';
-      if (bodyObj !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(bodyObj);
-      }
-      try {
-        const res = await ctx.fetch(url, init);
-        if (ended()) return null;
-        const body = await parseJsonSafe(res);
-        if (ended()) return null;
-        return { ok: !!(res && res.ok), status: res ? res.status : 0, body: body };
-      } catch (_) {
-        if (ended()) return null;
-        return { ok: false, status: 0, body: null };
-      }
-    }
+    const readFresh = (url) => ctx.read(url, { fresh: true, noAuthRedirect: true });
 
-    function isDisabledResponse(res) {
-      return Boolean(
-        res && res.status === 404 && res.body && typeof res.body === 'object'
-        && res.body.reason_code === 'folder_photos_disabled'
-      );
-    }
+    const isDisabled = (error) => error.status === 404 && error.reasonCode === 'folder_photos_disabled';
 
     function enterDisabledState() {
       clearPoll();
@@ -453,20 +426,20 @@
       if (!bucket || !s.snap) return;
       const gen = ++s.reviewReqGen;
       s.reviewLoading = true;
+      s.reviewFailed = false;
+      if (s.reviewLoadedTab !== bucket) s.reviewItems = [];
       if (resetLimit) s.reviewVisibleCount = REVIEW_PAGE_SIZE;
-      if (s.activeModal) s.paintDeferred = true;
-      else paint();
-      const res = await apiRequest(reviewUrl(bucket), 'GET');
-      if (ended() || state !== s || !res || gen !== s.reviewReqGen) return;
+      repaint();
+      const body = await readFresh(reviewUrl(s, bucket)).catch(() => null);
+      if (ended() || state !== s || gen !== s.reviewReqGen) return;
       s.reviewLoading = false;
-      if (res.ok && res.body && Array.isArray(res.body.candidates)) {
-        s.reviewItems = res.body.candidates;
+      if (body && Array.isArray(body.candidates)) {
+        s.reviewItems = body.candidates;
         s.reviewLoadedTab = bucket;
       } else {
-        s.reviewItems = [];
+        s.reviewFailed = true;
       }
-      if (s.activeModal) s.paintDeferred = true;
-      else paint();
+      repaint();
     }
 
     function syncReviewState(snap, forceReload) {
@@ -486,7 +459,7 @@
       }
       const collapsed = reviewCardStartsCollapsed(snap) && !state.reviewCollapsedOpen;
       if (!collapsed && (forceReload || state.reviewLoadedTab !== state.reviewTab)) {
-        fetchReview(state.reviewTab, forceReload);
+        fetchReview(state.reviewTab, false);
       }
     }
 
@@ -532,13 +505,7 @@
           state.widenRange = frame.firstUncoveredRange(snap.history_estimates);
         }
       }
-      if (!fromPoll || changed) {
-        if (fromPoll && state.activeModal) {
-          state.paintDeferred = true;
-        } else {
-          paint();
-        }
-      }
+      if (!fromPoll || changed) repaint();
       schedulePollIfNeeded();
       const revChanged = Boolean(opts && opts.forceReviewReload)
         || (snap && snap.selection_revision !== prevRev);
@@ -561,97 +528,149 @@
         enterAmbiguousState();
         return;
       }
-      if (fromPoll && (s.busy || s.updatingInterpretation)) {
-        schedulePollIfNeeded();
-        return;
-      }
-      const gen = ++s.reqGen;
-      const res = await apiRequest(statusUrl(), 'GET');
-      if (ended() || state !== s || !res || gen !== s.reqGen) return;
-      if (isDisabledResponse(res)) {
-        enterDisabledState();
-        return;
-      }
-      if (res.status === 400) {
-        enterAmbiguousState();
-        return;
-      }
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
-        if (!fromPoll) {
-          s.loadFailed = true;
-          s.lastSnapKey = '';
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
+      if (fromPoll && (s.busy || s.updatingInterpretation)) return;
+      const gen = s.reqGen + 1;
+      try {
+        await readStatus(s, { forceReviewReload: !fromPoll, fromPoll });
+      } catch (error) {
+        if (ended() || state !== s || gen !== s.reqGen || s.disabled) return;
+        if (error.status === 400) {
+          enterAmbiguousState();
+          return;
         }
-        return;
+        // No answer says nothing about what is already on the page.
+        if (s.snap && global.readOutcome(error) !== 'denied') return;
+        clearPoll();
+        closeModal();
+        s.snap = null;
+        s.loadFailed = true;
+        s.lastSnapKey = '';
+        paint();
+        reportReady('error');
       }
-      applyStatus(res.body, { forceReviewReload: !fromPoll, fromPoll: fromPoll });
+    }
+
+    // Reads a folder's status, and draws it if that folder is on the page and
+    // nothing newer is. Rejects as `ctx.read` does.
+    async function readStatus(s, opts) {
+      const gen = ++s.reqGen;
+      const newest = () => !ended() && state === s && gen === s.reqGen;
+      let snap;
+      try {
+        snap = await readFresh(statusUrl(s));
+      } catch (error) {
+        if (isDisabled(error) && newest()) enterDisabledState();
+        throw error;
+      }
+      if (!snap || typeof snap.state !== 'string') throw new Error('folder photos status');
+      if (!newest()) return snap;
+      applyStatus(snap, opts);
       reportReady('content');
+      changesOf(s).seen(snap);
+      return snap;
     }
 
-    function setErrorFromResponse(res) {
-      if (res && res.status === 405) {
-        state.errorTone = 'warn';
-        state.errorMsg = t('journal.window.sources.folders.photos.error.readonly');
-      } else if (res && res.status === 409) {
-        state.errorTone = 'warn';
-        state.errorMsg = t('journal.window.sources.folders.photos.error.restore');
-      } else {
-        state.errorTone = 'err';
-        state.errorMsg = t('journal.window.sources.folders.photos.error.action');
+    // What the page has of the folder that `s` is of.
+    const onPage = (s) => (folderKey(s) === folderKey(state) ? state : s);
+
+    const changesByFolder = new Map();
+    function changesOf(s) {
+      const key = folderKey(s);
+      if (!changesByFolder.has(key)) {
+        changesByFolder.set(key, frame.sourceChanges(ctx, {
+          readSaved: () => readStatus(onPage(s), { fromPoll: true }),
+          words(error) {
+            if (error.status === 405) return t('journal.window.sources.folders.photos.error.readonly');
+            if (error.status === 409) return t('journal.window.sources.folders.photos.error.restore');
+            return error.status === 400 || error.reasonCode === 'owner_required'
+              ? t('journal.window.sources.folders.photos.error.action')
+              : '';
+          },
+        }));
       }
+      return changesByFolder.get(key);
     }
 
-    async function postConfigure(payload, opts) {
+    // A reply that something newer had overtaken wasn't drawn: read what is
+    // saved by now, once no other change is out.
+    function catchUp(s) {
+      if (state !== s || !s.behind || s.busy || s.updatingInterpretation) return;
+      s.behind = false;
+      fetchStatus(true);
+    }
+
+    // Sends one change of the folder that is on the page. `done` is what else
+    // to draw once it is made, `ends` lets go of a control of its own.
+    async function configure(payload, {
+      setting, live = false, keepSavedReceipt = false, close = null, ends = () => {}, done = () => {}, ...rest
+    }) {
       const s = state;
-      const options = opts || {};
-      clearPoll();
+      const name = (s.snap && s.snap.display_name) || s.folderId;
+      const where = global.location.pathname + global.location.search;
       const gen = ++s.reqGen;
       const body = Object.assign({}, payload);
       const cid = resolvedDeviceCid(s.snap, s.deviceCid);
       if (cid) body.device_cid = cid;
 
-      if (options.isInterpretationLive) {
-        s.updatingInterpretation = true;
+      if (live) {
         s.interpGen = gen;
+        s.updatingInterpretation = true;
       } else {
         s.busy = true;
-        s.busyGen = gen;
-        s.updatingInterpretation = false;
       }
       s.errorMsg = '';
-      if (!options.keepSavedReceipt) s.originalsSaved = false;
-      paint();
+      if (!keepSavedReceipt) s.originalsSaved = false;
+      if (!close) paint();
 
-      const res = await apiRequest(configureUrl(), 'POST', body);
-      if (ended() || state !== s || !res || gen !== s.reqGen) return null;
-
-      if (options.isInterpretationLive) {
-        if (s.interpGen === gen) s.updatingInterpretation = false;
-      } else if (s.busyGen === gen) {
-        s.busy = false;
-      }
-
-      if (isDisabledResponse(res)) {
-        enterDisabledState();
-        return null;
-      }
-      if (res.ok && res.body && typeof res.body === 'object' && typeof res.body.state === 'string') {
-        if (typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
-        if (typeof options.onSuccess === 'function') {
-          options.onSuccess(res.body);
-        } else {
-          applyStatus(res.body, { forceReviewReload: true });
-        }
-        return res.body;
-      }
-      setErrorFromResponse(res);
-      state.lastSnapKey = '';
-      if (typeof options.onError === 'function') options.onError(res);
-      paint();
-      return null;
+      await changesOf(s).send({
+        subject: 'folder photos ' + folderKey(s) + ' ' + setting,
+        url: configureUrl(s),
+        body,
+        refused: [400, 405, 'journal_write_failed', 'folder_photos_disabled'],
+        ends() {
+          if (!live) s.busy = false;
+          else if (s.interpGen === gen) s.updatingInterpretation = false;
+          ends();
+          if (!close) return;
+          close(false);
+          if (s.activeModal && s.activeModal.close === close) s.activeModal = null;
+        },
+        saved(answer) {
+          if (typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+          const now = onPage(s);
+          if (now !== state) return;
+          now.errorMsg = '';
+          if (now === s) done();
+          if (answer === now.snap || (now === s && gen === s.reqGen && typeof answer.state === 'string')) {
+            applyStatus(answer, { forceReviewReload: true });
+          } else {
+            now.behind = true;
+            repaint();
+            catchUp(now);
+          }
+        },
+        failed(text, error, how) {
+          const now = onPage(s);
+          if (now !== state) {
+            global.AppServices.notifications.show({ icon: 'triangle-alert', title: text, message: name, action: where });
+            return;
+          }
+          if (error && isDisabled(error)) {
+            enterDisabledState();
+            return;
+          }
+          now.errorTone = how === 'refused' && (error.status === 405 || error.status === 409) ? 'warn' : 'err';
+          now.errorMsg = text;
+          now.lastSnapKey = '';
+          if (live && !now.updatingInterpretation) {
+            now.selectedInterpretation = (now.snap && now.snap.interpretation) || 'mixed';
+          }
+          repaint();
+          schedulePollIfNeeded();
+        },
+        ...rest,
+      });
+      catchUp(s);
     }
 
     // ---- User Actions ----
@@ -662,69 +681,68 @@
         return;
       }
       state.selectedInterpretation = nextKind;
-      postConfigure(
-        { interpretation: nextKind },
-        {
-          isInterpretationLive: true,
-          onSuccess: (body) => {
-            applyStatus(body, { forceReviewReload: true });
-          },
-          onError: () => {
-            state.selectedInterpretation = (state.snap && state.snap.interpretation) || 'mixed';
-          },
-        },
-      );
+      configure({ interpretation: nextKind }, {
+        setting: 'interpretation',
+        repeatable: true,
+        live: true,
+        shown: (snap) => snap.interpretation === nextKind,
+      });
     }
 
     function submitChoose() {
       if (state.busy || state.updatingInterpretation) return;
-      postConfigure(
-        {
-          interpretation: state.selectedInterpretation,
-          keep_originals: state.chooseKeepOriginals,
-          range: state.selectedRange,
+      const s = state;
+      const range = s.selectedRange;
+      const keep = s.chooseKeepOriginals;
+      const kind = s.selectedInterpretation;
+      configure({ interpretation: kind, keep_originals: keep, range }, {
+        setting: 'range',
+        kind: 'folder-choose',
+        shown: (snap) => snap.substate !== 'choose'
+          && dashboardOf(snap).chosen_range === range
+          && snap.interpretation === kind
+          && Boolean(snap.keep_originals) === keep,
+        done() {
+          clearChooseDraft(s);
+          s.widenOpen = false;
+          s.reviewFeedback = '';
         },
-        {
-          onSuccess: (body) => {
-            clearChooseDraft(state);
-            state.widenOpen = false;
-            state.reviewFeedback = '';
-            applyStatus(body, { forceReviewReload: true });
-          },
-        },
-      );
+      });
     }
 
     function submitWiden() {
       if (state.busy) return;
-      postConfigure(
-        { widen_range: state.widenRange },
-        {
-          onSuccess: (body) => {
-            state.widenOpen = false;
-            applyStatus(body, { forceReviewReload: true });
-          },
+      const s = state;
+      const range = s.widenRange;
+      configure({ widen_range: range }, {
+        setting: 'range',
+        kind: 'folder-widen',
+        shown: dashboardOf(s.snap).chosen_range === range ? undefined : (snap) => dashboardOf(snap).chosen_range === range,
+        done() {
+          if (s.widenRange === range) s.widenOpen = false;
         },
-      );
+      });
     }
 
     function togglePause(paused) {
       if (state.busy) return;
-      postConfigure({ paused: paused });
+      configure({ paused }, {
+        setting: 'paused',
+        repeatable: true,
+        shown: (snap) => (snap.state === 'paused') === paused,
+      });
     }
 
     function toggleKeepOriginalsSteady(checked) {
       if (state.busy) return;
-      postConfigure(
-        { keep_originals: checked },
-        {
-          keepSavedReceipt: true,
-          onSuccess: (body) => {
-            state.originalsSaved = true;
-            applyStatus(body, { forceReviewReload: false });
-          },
-        },
-      );
+      const s = state;
+      configure({ keep_originals: checked }, {
+        setting: 'originals',
+        repeatable: true,
+        keepSavedReceipt: true,
+        shown: (snap) => Boolean(snap.keep_originals) === checked,
+        done() { s.originalsSaved = true; },
+      });
     }
 
     function askChangeInterpretationSteady(nextKind) {
@@ -758,14 +776,12 @@
             close(false);
             return;
           }
-          const okBody = await postConfigure({ interpretation: nextKind });
-          if (ended() || state !== s) {
-            close(false);
-            return;
-          }
-          close(false);
-          if (s.activeModal === modal) s.activeModal = null;
-          if (!okBody) paint();
+          await configure({ interpretation: nextKind }, {
+            setting: 'interpretation',
+            repeatable: true,
+            close,
+            shown: (snap) => snap.interpretation === nextKind,
+          });
         },
       });
       s.activeModal = modal;
@@ -811,24 +827,16 @@
             close(false);
             return;
           }
-          const okBody = await postConfigure(
-            { turn_off: true },
-            {
-              onSuccess: (body) => {
-                if (ended() || state !== s) return;
-                s.widenOpen = false;
-                s.reviewFeedback = '';
-                applyStatus(body, { forceReviewReload: false });
-              },
+          await configure({ turn_off: true }, {
+            setting: 'on',
+            kind: 'folder-turn-off',
+            close,
+            shown: (snap) => snap.state === 'off' || snap.state === 'ready_to_set_up',
+            done() {
+              s.widenOpen = false;
+              s.reviewFeedback = '';
             },
-          );
-          if (ended() || state !== s) {
-            close(false);
-            return;
-          }
-          close(false);
-          if (s.activeModal === modal) s.activeModal = null;
-          if (!okBody) paint();
+          });
         },
       });
       s.activeModal = modal;
@@ -839,32 +847,28 @@
       if (!candId || s.busy || s.reviewBusyId) return;
       s.reviewBusyId = candId;
       s.reviewFeedback = '';
-      paint();
       const curState = s.snap && s.snap.state;
       const curSub = s.snap && s.snap.substate;
-      const okBody = await postConfigure(
-        { keep_candidate_ids: [candId] },
-        {
-          onSuccess: (body) => {
-            if (ended() || state !== s) return;
-            s.reviewBusyId = '';
-            if (curSub === 'choose') {
-              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.choose');
-            } else if (curState === 'paused') {
-              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.paused');
-            } else {
-              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.active');
-            }
-            applyStatus(body, { forceReviewReload: true });
-          },
-          onError: () => {
-            if (ended() || state !== s) return;
-            s.reviewBusyId = '';
-          },
+      await configure({ keep_candidate_ids: [candId] }, {
+        setting: 'photo ' + candId,
+        kind: 'folder-photo-keep',
+        // It is on this list until it is taken in.
+        check: () => readFresh(reviewUrl(s, 'left_out')),
+        shown: (body) => Array.isArray(body.candidates) && !body.candidates.some((one) => one.candidate_id === candId),
+        ends() {
+          if (s.reviewBusyId === candId) s.reviewBusyId = '';
         },
-      );
-      if (ended() || state !== s) return;
-      if (!okBody && s.reviewBusyId === candId) s.reviewBusyId = '';
+        done() {
+          s.reviewItems = s.reviewItems.filter((one) => one.candidate_id !== candId);
+          if (curSub === 'choose') {
+            s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.choose');
+          } else if (curState === 'paused') {
+            s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.paused');
+          } else {
+            s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.active');
+          }
+        },
+      });
     }
 
     // ---- Shared Sub-Renderers ----
@@ -1349,7 +1353,15 @@
       }
 
       const panel = frame.el(doc, 'div', 'fp-review-panel', { role: 'tabpanel' });
-      if (state.reviewLoading) {
+      if (state.reviewFailed && state.reviewItems.length === 0) {
+        panel.appendChild(frame.renderNotice(doc, { tone: 'err', text: t('journal.window.sources.folders.photos.error.load') }));
+        const retryBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), {
+          type: 'button',
+          'data-action': 'review-retry',
+        });
+        retryBtn.addEventListener('click', () => fetchReview(state.reviewTab, false));
+        panel.appendChild(retryBtn);
+      } else if (state.reviewLoading && state.reviewItems.length === 0) {
         panel.appendChild(frame.text(doc, 'p', 'ss-detail-lede', t('journal.window.sources.folders.photos.review.loading')));
       } else if (state.reviewItems.length === 0) {
         panel.appendChild(frame.text(doc, 'p', 'ss-detail-lede', t('journal.window.sources.folders.photos.review.empty')));
@@ -1464,6 +1476,12 @@
       if (ended()) return;
       closeModal();
       state.paintDeferred = false;
+      const focusAgain = frame.holdFocus(doc, root);
+      draw();
+      focusAgain();
+    }
+
+    function draw() {
       root.textContent = '';
 
       if (state.disabled) {
@@ -1986,14 +2004,6 @@
     }
 
     if (typeof ctx.on === 'function') {
-      ctx.on(doc, 'visibilitychange', () => {
-        if (ended()) return;
-        if (doc.visibilityState === 'hidden') {
-          clearPoll();
-        } else {
-          schedulePollIfNeeded();
-        }
-      });
       ctx.on(global, 'popstate', () => {
         if (ended()) return;
         const livePath = (global.location && global.location.pathname) || '';
@@ -2015,6 +2025,13 @@
         }
       });
     }
+
+    // While a poll runs it reads on return by itself.
+    ctx.onReturn(async () => {
+      if (!state.snap || state.busy || state.updatingInterpretation) return;
+      await changesOf(state).lookAgain();
+      if (!state.stopPoll) await fetchStatus(true);
+    });
 
     paint();
     fetchStatus(false);

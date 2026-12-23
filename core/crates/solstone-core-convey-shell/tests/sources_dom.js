@@ -1951,7 +1951,7 @@ test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus
 
   // Focus restoration on a link carrying a sha256:... device_cid re-focuses the exact control without CSS selector errors.
   linkB.focus();
-  assert.strictEqual(doc.activeElement, linkB);
+  assert.ok(doc.activeElement === linkB);
   sources.render(doc, root, payload, { now: NOW, timeZone: ZONE, layout: 'wide' });
   assert.strictEqual(doc.activeElement.getAttribute('data-focus-key'), 'folder-photos|sha256:2222bbbb|f-shared');
 });
@@ -2345,12 +2345,12 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
 
 test('the open Sources list refreshes only a locked email row and stops when it recovers', async () => {
   const { doc, root } = documentFor();
-  const pending = [];
+  let look = null;
   const calls = [];
   let locked = true;
   const opts = {
     now: NOW, timeZone: ZONE, layout: 'wide',
-    later: (fn) => pending.push(fn),
+    every: (fn) => { look = fn; return () => { look = null; }; },
     fetch: async (url) => {
       calls.push(url);
       if (url !== '/app/sources/api/email') return { status: 404, json: async () => ({}) };
@@ -2366,10 +2366,10 @@ test('the open Sources list refreshes only a locked email row and stops when it 
   assert.ok(root.textContent.includes(label));
   calls.length = 0;
   locked = false;
-  await pending.shift()();
+  await look();
   assert.deepStrictEqual(calls, ['/app/sources/api/email']);
   assert.ok(!root.textContent.includes(label));
-  assert.strictEqual(pending.length, 0);
+  assert.strictEqual(look, null);
 });
 
 test('sources email row renders Microsoft stopped, needed, and unreachable attention copy by offer and custody tier', () => {

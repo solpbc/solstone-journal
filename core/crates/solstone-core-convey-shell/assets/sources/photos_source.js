@@ -21,6 +21,7 @@
   const TRASH_HREF = '/app/settings/#trash';
   const POLL_MS = 2000;
   const PAGE_LIMIT = 48;
+  const CHECK_LIMIT = 200;
 
   const REASON_SPECS = [
     ['near_duplicates', 'journal.window.sources.photos.reason.near.duplicates'],
@@ -166,10 +167,13 @@
     return String(item.day) + '/' + String(item.stream || 'photos') + '/' + String(item.segment);
   }
 
-  function parseJsonSafe(response) {
-    if (!response || typeof response.json !== 'function') return Promise.resolve(null);
-    return response.json().catch(() => null);
+  // Where the journal's list, newest first, has a photo.
+  function listPlace(item) {
+    const day = String(item.day);
+    return [item.captured_at || [day.slice(0, 4), day.slice(4, 6), day.slice(6, 8)].join('-'), day, item.segment].join('|');
   }
+
+  const isDisabled = (error) => Boolean(error) && error.status === 404 && error.reasonCode === 'photos_library_disabled';
 
   function mount(ctx, root, frame) {
     const doc = global.document;
@@ -181,7 +185,7 @@
       snap: null,
       disabled: false,
       loadFailed: false,
-      reported: false,
+      reported: '',
       busy: false,
       errorMsg: '',
       // Range selection (default `1y` = the last year)
@@ -191,6 +195,8 @@
       // Landed photos picker (strictly chosen-set; no select-all)
       photosLoaded: false,
       photosLoading: false,
+      photosFailed: false,
+      photosSeq: 0,
       photosMonths: [],
       photosItems: [],
       photosNextCursor: null,
@@ -198,7 +204,7 @@
       picked: new Map(), // key -> { day, stream, segment }
       trashReceiptCount: 0,
       // Polling, folds & modal handles
-      pollTimer: 0,
+      stopPoll: null,
       stateSeq: 0,
       lastSnapKey: '',
       paintDeferred: false,
@@ -258,16 +264,15 @@
     }
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if ((state.reported && state.reported !== 'error') || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
     }
 
     function closeModal() {
@@ -285,34 +290,9 @@
     }
 
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.snap || doc.visibilityState === 'hidden') return;
-      const sub = state.snap.substate;
-      if (sub === 'scanning' || sub === 'bringing_in') {
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
-          fetchState(true);
-        }, POLL_MS);
-      }
-    }
-
-    async function apiRequest(url, method, bodyObj) {
-      const init = { method: method || 'GET', credentials: 'same-origin' };
-      if (!method || method === 'GET') init.cache = 'no-store';
-      if (bodyObj !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(bodyObj);
-      }
-      try {
-        const res = await ctx.fetch(url, init);
-        if (ended()) return null;
-        const body = await parseJsonSafe(res);
-        if (ended()) return null;
-        return { ok: !!(res && res.ok), status: res ? res.status : 0, body: body };
-      } catch (_) {
-        if (ended()) return null;
-        return { ok: false, status: 0, body: null };
-      }
+      const sub = state.snap && state.snap.substate;
+      if (ended() || (sub !== 'scanning' && sub !== 'bringing_in')) clearPoll();
+      else state.stopPoll ||= frame.pollWith(ctx, () => fetchState(true), POLL_MS);
     }
 
     function shouldShowPicker(snap) {
@@ -325,36 +305,45 @@
         || snap.state === 'off';
     }
 
-    async function fetchPhotosPage(append) {
-      if (state.photosLoading) return;
-      state.photosLoading = true;
-      const params = ['limit=' + String(PAGE_LIMIT)];
-      if (state.photosMonth && state.photosMonth !== 'all') {
-        params.push('month=' + encodeURIComponent(state.photosMonth));
-      }
-      if (append && state.photosNextCursor) {
-        params.push('cursor=' + encodeURIComponent(state.photosNextCursor));
-      }
-      const res = await apiRequest(PHOTOS_API + '?' + params.join('&'), 'GET');
-      if (ended() || !res) return;
-      state.photosLoading = false;
-      if (res.ok && res.body && typeof res.body === 'object') {
-        state.photosLoaded = true;
-        if (Array.isArray(res.body.months)) state.photosMonths = res.body.months;
-        const incoming = Array.isArray(res.body.items) ? res.body.items : [];
-        state.photosItems = append ? state.photosItems.concat(incoming) : incoming;
-        state.photosNextCursor = typeof res.body.next_cursor === 'string' && res.body.next_cursor
-          ? res.body.next_cursor
-          : null;
-      }
-      if (state.activeModal) {
-        state.paintDeferred = true;
-      } else {
-        paint();
-      }
+    const readPhotos = (month, cursor, limit, fresh) => {
+      const params = ['limit=' + String(limit)];
+      if (month && month !== 'all') params.push('month=' + encodeURIComponent(month));
+      if (cursor) params.push('cursor=' + encodeURIComponent(cursor));
+      return ctx.read(PHOTOS_API + '?' + params.join('&'), fresh ? { fresh: true, noAuthRedirect: true } : { noAuthRedirect: true });
+    };
+
+    function repaint() {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint();
     }
 
-    function applyState(snap, fromPoll) {
+    async function fetchPhotosPage(append) {
+      if (append && state.photosLoading) return;
+      // Another month takes over from a page still on its way.
+      state.photosSeq += 1;
+      const seq = state.photosSeq;
+      state.photosLoading = true;
+      state.photosFailed = false;
+      let page = null;
+      try {
+        page = await readPhotos(state.photosMonth, append ? state.photosNextCursor : null, PAGE_LIMIT);
+      } catch (_) {}
+      if (ended() || seq !== state.photosSeq) return;
+      state.photosLoading = false;
+      if (page && Array.isArray(page.items)) {
+        state.photosLoaded = true;
+        if (Array.isArray(page.months)) state.photosMonths = page.months;
+        state.photosItems = append ? state.photosItems.concat(page.items) : page.items;
+        state.photosNextCursor = typeof page.next_cursor === 'string' && page.next_cursor
+          ? page.next_cursor
+          : null;
+      } else {
+        state.photosFailed = true;
+      }
+      repaint();
+    }
+
+    function applyState(snap, force) {
       const prevSub = state.snap ? state.snap.substate : null;
       const nextKey = JSON.stringify(snap);
       const changed = nextKey !== state.lastSnapKey || state.loadFailed || state.disabled;
@@ -367,28 +356,16 @@
         state.widenOpen = false;
       } else if (snap && snap.substate !== 'choose') {
         clearDraftRange();
+        if (prevSub === 'choose') state.errorMsg = '';
       }
       if (snap && (snap.state === 'off' || snap.substate === 'bringing_in' || snap.substate === 'scanning')) {
         state.widenOpen = false;
       }
-      if (!fromPoll || changed) {
-        if (fromPoll && state.activeModal) {
-          state.paintDeferred = true;
-        } else {
-          paint();
-        }
-      }
+      if (force || changed) repaint();
       schedulePollIfNeeded();
-      if (shouldShowPicker(snap) && !state.photosLoaded && !state.photosLoading) {
+      if (shouldShowPicker(snap) && !state.photosLoaded && !state.photosLoading && !state.photosFailed) {
         fetchPhotosPage(false);
       }
-    }
-
-    function isDisabledResponse(res) {
-      return Boolean(
-        res && res.status === 404 && res.body && typeof res.body === 'object'
-        && res.body.reason_code === 'photos_library_disabled'
-      );
     }
 
     function enterDisabledState() {
@@ -404,78 +381,153 @@
       reportReady('empty');
     }
 
-    async function fetchState(fromPoll) {
-      const seq = ++state.stateSeq;
-      const res = await apiRequest(STATE_API, 'GET');
-      if (ended() || !res || seq !== state.stateSeq) return;
-      if (isDisabledResponse(res)) {
-        enterDisabledState();
-        return;
+    // Reads the state into the page, unless a newer answer is there already.
+    // Rejects as `ctx.read` does.
+    async function readState(force) {
+      state.stateSeq += 1;
+      const seq = state.stateSeq;
+      let snap;
+      try {
+        snap = await ctx.read(STATE_API, { fresh: true, noAuthRedirect: true });
+      } catch (error) {
+        if (isDisabled(error) && seq === state.stateSeq) enterDisabledState();
+        throw error;
       }
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
-        if (!fromPoll) {
-          state.loadFailed = true;
-          state.lastSnapKey = '';
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
-        }
-        return;
-      }
-      applyState(res.body, fromPoll);
+      if (!snap || typeof snap.state !== 'string') throw new Error('photos state');
+      if (seq !== state.stateSeq) return snap;
+      applyState(snap, force);
       reportReady('content');
+      changes.seen(snap);
+      return snap;
+    }
+
+    async function fetchState(fromPoll) {
+      try {
+        await readState(!fromPoll);
+      } catch (error) {
+        if (ended() || state.disabled) return;
+        // No answer says nothing about what is already on the page.
+        if (state.snap && global.readOutcome(error) !== 'denied') return;
+        clearPoll();
+        closeModal();
+        state.snap = null;
+        state.loadFailed = true;
+        state.lastSnapKey = '';
+        paint();
+        reportReady('error');
+      }
     }
 
     // ---- Actions ----
 
-    async function runPostAction(url, bodyObj, afterOk) {
-      if (state.busy) return;
+    const changes = frame.sourceChanges(ctx, {
+      readSaved: () => readState(),
+      // Its own answers bring a word for a log, not one for the owner.
+      words: (error) => (['invalid_request', 'owner_required', 'photos_library_error'].includes(error.reasonCode)
+        ? t('journal.window.sources.photos.error.action') : ''),
+    });
+
+    // Takes the page's one turn. Answers what ends it.
+    function begin(close) {
       state.busy = true;
-      state.stateSeq += 1;
-      clearPoll();
       state.errorMsg = '';
-      paint();
-      const res = await apiRequest(url, 'POST', bodyObj);
-      if (ended() || !res) return;
-      state.busy = false;
-      if (isDisabledResponse(res)) {
-        enterDisabledState();
-        return;
-      }
-      if (res.ok && res.body && typeof res.body === 'object') {
-        if (typeof afterOk === 'function') afterOk(res.body);
-        else applyState(res.body, false);
-      } else {
-        state.errorMsg = t('journal.window.sources.photos.error.action');
-        state.lastSnapKey = '';
-        paint();
-        schedulePollIfNeeded();
-      }
+      if (!close) paint();
+      return () => {
+        state.busy = false;
+        if (!close) return;
+        close(false);
+        if (state.activeModal && state.activeModal.close === close) state.activeModal = null;
+      };
+    }
+
+    // Sends one change of the source. `done` is what else to draw once it is
+    // made.
+    async function change({ done = () => {}, close = null, ...rest }) {
+      await changes.send({
+        ends: begin(close),
+        refused: [400, 'photos_library_disabled'],
+        take(snap) {
+          if (typeof snap.state !== 'string') return;
+          state.stateSeq += 1;
+          applyState(snap);
+        },
+        saved(answer) {
+          state.errorMsg = '';
+          done(answer);
+          repaint();
+        },
+        failed(text, error) {
+          if (isDisabled(error)) {
+            enterDisabledState();
+            return;
+          }
+          state.errorMsg = text;
+          if (error && error.reasonCode === 'choice_already_saved') {
+            // What another window saved is on the page by now, unless it couldn't be read.
+            const unread = state.snap.substate === 'choose';
+            state.errorMsg = unread ? t('journal.window.sources.photos.error.load') : '';
+          }
+          repaint();
+        },
+        ...rest,
+      });
     }
 
     function submitChooseRange() {
-      runPostAction(CHOOSE_API, { range: state.selectedRange }, (body) => {
-        clearDraftRange();
-        state.widenOpen = false;
-        state.trashReceiptCount = 0;
-        applyState(body);
+      if (state.busy) return;
+      const range = state.selectedRange;
+      change({
+        subject: 'photos range',
+        kind: 'photos-choose',
+        url: CHOOSE_API,
+        body: { range },
+        shown: (snap) => Boolean(snap.choice) && snap.choice.range === range,
+        done() {
+          clearDraftRange();
+          state.widenOpen = false;
+          state.trashReceiptCount = 0;
+        },
       });
     }
 
     function submitWidenRange() {
-      runPostAction(WIDEN_API, { range: state.widenRange }, (body) => {
-        state.widenOpen = false;
-        applyState(body);
+      if (state.busy) return;
+      const range = state.widenRange;
+      const before = state.snap && state.snap.choice && state.snap.choice.range;
+      change({
+        subject: 'photos range',
+        kind: 'photos-widen',
+        url: WIDEN_API,
+        body: { range },
+        shown: before === range ? null : (snap) => Boolean(snap.choice) && snap.choice.range === range,
+        done() {
+          if (state.widenRange === range) state.widenOpen = false;
+        },
       });
     }
 
     function pausePhotos() {
-      runPostAction(PAUSE_API, {});
+      if (state.busy) return;
+      change({
+        subject: 'photos paused',
+        kind: 'photos-pause',
+        repeatable: true,
+        url: PAUSE_API,
+        body: {},
+        shown: (snap) => snap.state === 'paused',
+      });
     }
 
     function resumePhotos() {
-      runPostAction(RESUME_API, {});
+      if (state.busy) return;
+      change({
+        subject: 'photos paused',
+        kind: 'photos-pause',
+        repeatable: true,
+        url: RESUME_API,
+        body: {},
+        shown: (snap) => snap.state === 'on',
+      });
     }
 
     function askTurnOff() {
@@ -499,51 +551,38 @@
         },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.busy = true;
-          state.stateSeq += 1;
-          clearPoll();
-          const res = await apiRequest(TURN_OFF_API, 'POST', {});
-          if (ended() || !res) return;
-          close(false);
-          state.activeModal = null;
-          if (isDisabledResponse(res)) {
-            state.busy = false;
-            enterDisabledState();
-            return;
-          }
-          if (res.ok && res.body && typeof res.body === 'object') {
-            state.busy = false;
-            state.widenOpen = false;
-            state.errorMsg = '';
-            applyState(res.body, false);
-          } else if (res.status === 400) {
-            state.errorMsg = '';
-            const seq = ++state.stateSeq;
-            const stateRes = await apiRequest(STATE_API, 'GET');
-            if (ended() || !stateRes || seq !== state.stateSeq) return;
-            state.busy = false;
-            if (isDisabledResponse(stateRes)) {
-              enterDisabledState();
-              return;
-            }
-            if (stateRes.ok && stateRes.body && typeof stateRes.body === 'object' && typeof stateRes.body.state === 'string') {
-              if (stateRes.body.state !== 'off' && stateRes.body.state !== 'ready_to_set_up') {
-                state.errorMsg = t('journal.window.sources.photos.error.action');
-              }
-              applyState(stateRes.body, false);
-            } else {
-              state.errorMsg = t('journal.window.sources.photos.error.action');
-              paint();
-              schedulePollIfNeeded();
-            }
-          } else {
-            state.busy = false;
-            state.errorMsg = t('journal.window.sources.photos.error.action');
-            paint();
-            schedulePollIfNeeded();
-          }
+          await change({
+            close,
+            subject: 'photos source',
+            kind: 'photos-turn-off',
+            url: TURN_OFF_API,
+            body: {},
+            shown: (snap) => snap.state === 'off' || snap.state === 'ready_to_set_up',
+            done() { state.widenOpen = false; },
+          });
         },
       });
+    }
+
+    // Which of the chosen photos the journal still lists.
+    async function readChosen(items, month) {
+      const oldest = items.map(listPlace).sort()[0];
+      const chosen = new Set(items.map(photoKey));
+      const left = [];
+      let cursor = null;
+      do {
+        const page = await readPhotos(month, cursor, CHECK_LIMIT, true);
+        if (!page || !Array.isArray(page.items)) throw new Error('photos list');
+        page.items.forEach((item) => { if (chosen.has(photoKey(item))) left.push(photoKey(item)); });
+        const last = page.items[page.items.length - 1];
+        cursor = last && listPlace(last) > oldest ? page.next_cursor : null;
+      } while (cursor);
+      return { left };
+    }
+
+    function dropPhotos(gone) {
+      gone.forEach((key) => state.picked.delete(key));
+      state.photosItems = state.photosItems.filter((item) => !gone.includes(photoKey(item)));
     }
 
     function askTrashSelected() {
@@ -551,6 +590,9 @@
       const segments = Array.from(state.picked.values());
       if (segments.length === 0) return;
       closeModal();
+      const items = state.photosItems.filter((item) => state.picked.has(photoKey(item)));
+      const month = state.photosMonth;
+      const keys = segments.map(photoKey);
       const count = segments.length;
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-chosen-photos',
@@ -569,46 +611,46 @@
         },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.busy = true;
-          state.stateSeq += 1;
-          clearPoll();
-          const res = await apiRequest(TRASH_API, 'POST', { segments: segments });
-          if (ended() || !res) return;
-          close(false);
-          state.activeModal = null;
-          if (isDisabledResponse(res)) {
-            state.busy = false;
-            enterDisabledState();
-            return;
-          }
-          if (res.ok && res.body && typeof res.body === 'object') {
-            const moved = Number(res.body.moved || 0);
-            state.picked.clear();
-            state.trashReceiptCount = moved;
-            state.errorMsg = '';
-            state.photosLoaded = false;
-            state.photosItems = [];
-            state.photosNextCursor = null;
-            const seq = ++state.stateSeq;
-            const stateRes = await apiRequest(STATE_API, 'GET');
-            if (ended() || !stateRes || seq !== state.stateSeq) return;
-            state.busy = false;
-            if (isDisabledResponse(stateRes)) {
-              enterDisabledState();
-              return;
-            }
-            if (stateRes.ok && stateRes.body && typeof stateRes.body === 'object' && typeof stateRes.body.state === 'string') {
-              applyState(stateRes.body, false);
-            } else {
-              paint();
-              schedulePollIfNeeded();
-            }
-          } else {
-            state.busy = false;
-            state.errorMsg = t('journal.window.sources.photos.error.action');
-            paint();
-            schedulePollIfNeeded();
-          }
+          let left = null;
+          const check = async () => {
+            const read = await readChosen(items, month);
+            left = read.left;
+            return read;
+          };
+          await changes.send({
+            ends: begin(close),
+            subject: 'photos trash ' + keys.join(' '),
+            kind: 'photos-trash',
+            url: TRASH_API,
+            body: { segments: segments },
+            // It can answer 400 for a set the journal has begun to work through.
+            refused: ['photos_library_disabled'],
+            check,
+            shown: (read) => read.left.length === 0,
+            async saved(answer) {
+              // It can have moved only some, or none.
+              const kept = Number(answer.failed || 0) > 0
+                ? await check().then((read) => read.left, () => keys)
+                : [];
+              if (ended()) return;
+              state.trashReceiptCount = answer.moved === undefined ? count : Number(answer.moved || 0);
+              state.errorMsg = kept.length > 0 ? t('journal.window.sources.photos.error.action') : '';
+              dropPhotos(keys.filter((key) => !kept.includes(key)));
+              repaint();
+              fetchPhotosPage(false);
+              // They are gone, whatever becomes of this read.
+              await readState().catch(() => {});
+            },
+            failed(text, error) {
+              if (isDisabled(error)) {
+                enterDisabledState();
+                return;
+              }
+              if (left) dropPhotos(keys.filter((key) => !left.includes(key)));
+              state.errorMsg = text;
+              repaint();
+            },
+          });
         },
       });
     }
@@ -782,6 +824,7 @@
         state.photosMonth = nextMonth;
         state.picked.clear();
         state.photosItems = [];
+        state.photosLoaded = false;
         state.photosNextCursor = null;
         fetchPhotosPage(false);
       });
@@ -833,6 +876,17 @@
         card.appendChild(bar);
       }
 
+      if (state.photosFailed) {
+        card.appendChild(frame.renderNotice(doc, { tone: 'err', text: t('journal.window.sources.photos.error.load') }));
+        if (state.photosItems.length === 0) {
+          const retryBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), {
+            type: 'button',
+            'data-action': 'picker-retry',
+          });
+          retryBtn.addEventListener('click', () => fetchPhotosPage(false));
+          card.appendChild(retryBtn);
+        }
+      }
       if (state.photosItems.length === 0) {
         if (state.photosLoaded) {
           card.appendChild(frame.text(doc, 'p', 'ss-detail-lede', t('journal.window.sources.photos.picker.empty')));
@@ -1642,6 +1696,12 @@
       if (ended()) return;
       closeModal();
       state.paintDeferred = false;
+      const focusAgain = frame.holdFocus(doc, root);
+      draw();
+      focusAgain();
+    }
+
+    function draw() {
       root.textContent = '';
 
       if (state.disabled) {
@@ -1714,16 +1774,12 @@
       }
     }
 
-    if (ctx && typeof ctx.on === 'function') {
-      ctx.on(doc, 'visibilitychange', () => {
-        if (ended()) return;
-        if (doc.visibilityState === 'hidden') {
-          clearPoll();
-        } else {
-          schedulePollIfNeeded();
-        }
-      });
-    }
+    // While a poll runs it reads on return by itself.
+    ctx.onReturn(async () => {
+      if (state.busy || state.disabled || state.loadFailed) return;
+      await changes.lookAgain();
+      if (!state.stopPoll) await fetchState(true);
+    });
 
     fetchState(false);
 
