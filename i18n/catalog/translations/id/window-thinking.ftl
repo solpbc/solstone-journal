@@ -236,7 +236,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [agents] sematkan agen ke bilah samping
         [activities] sematkan aktivitas ke bilah samping
         [backup] sematkan cadangan ke bilah samping
-        [body] sematkan tampilan tubuh ke bilah samping
+        [body] sematkan tampilan data tubuh ke bilah samping
         [curation] sematkan saran ke bilah samping
         [entities] sematkan entitas ke bilah samping
         [health] sematkan status ke bilah samping
@@ -261,7 +261,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [agents] lepas sematan agen dari bilah samping
         [activities] lepas sematan aktivitas dari bilah samping
         [backup] lepas sematan cadangan dari bilah samping
-        [body] lepas sematan tampilan tubuh dari bilah samping
+        [body] lepas sematan tampilan data tubuh dari bilah samping
         [curation] lepas sematan saran dari bilah samping
         [entities] lepas sematan entitas dari bilah samping
         [health] lepas sematan status dari bilah samping
