@@ -48,7 +48,9 @@
 //                was the unconfirmed one before, and this press sent nothing
 //   refused      an answer the caller lists as given before any change
 //   denied       access was refused; if it has ended, the page is on its way out
-//   not_sent     it never left this page; the control must not look saved
+//   not_sent     it never left this page; the control must not look saved. Not
+//                said of one that was on its way when the link was lost or the
+//                page was hidden
 //   unconfirmed  none of these; it may be saved, now or later. If its answer
 //                still comes while the view is there, `late` is called with it
 //   dropped      a newer act took over, or the view went: draw nothing. What
@@ -330,7 +332,10 @@
           else unsettled.delete(key);
           store();
           if (tell) tell(answer);
-          else if (untold && answer.state === 'refused') notice(answer.error?.serverMessage, act.where);
+          else if (untold) {
+            notice(answer.state === 'refused' ? answer.error?.serverMessage
+              : answer.state === 'not_sent' ? unsettledText('not_sent') : '', act.where);
+          }
         }
         return answer;
       });

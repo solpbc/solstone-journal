@@ -1426,6 +1426,52 @@ test('one the phone app\'s own proxy turned away never left, and is not_sent', a
   assert.strictEqual(page.journal.reads, 0);
 });
 
+for (const cut of ['the link was lost', 'the page was hidden']) {
+  for (const made of [true, false]) {
+    test(`turned away after ${cut} while it was on its way, and ${made ? 'made' : 'not seen to be made'}: that isn't proof it never left`, async () => {
+      const page = await makePage();
+      page.journal.next = made ? 'commit-hold' : 'hold';
+      const press = page.add('one');
+      await page.clock.advance(100);
+      const away = (on) => (cut === 'the link was lost' ? page.setLink(!on) : page.setHidden(on));
+      away(true);
+      page.journal.waiting.shift()('proxy-refused');
+      await page.clock.advance(1000);
+      away(false);
+      await page.clock.advance(1000);
+      assert.strictEqual(press.state, made ? 'saved' : 'unconfirmed');
+      assert.strictEqual(page.journal.writes, 1);
+    });
+  }
+}
+
+test('a cut before the press says nothing about it: turned away, it is not_sent', async () => {
+  const page = await makePage();
+  page.press('old');
+  await flush();
+  page.setLink(false);
+  page.setHidden(true);
+  page.setHidden(false);
+  page.setLink(true);
+  await page.clock.advance(1000);
+  page.journal.next = 'proxy-refused';
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'not_sent');
+});
+
+test('one turned away after its view went is told as a notice', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('new');
+  await flush();
+  page.leave();
+  page.journal.waiting.shift()('proxy-refused');
+  await flush();
+  assert.deepStrictEqual(page.notices.map((notice) => notice.title), [page.window.SolWrites.unsettledText('not_sent')]);
+  assert.strictEqual(page.journal.writes, 1);
+});
+
 test('a lock ends every open question at once', async () => {
   const page = await makePage();
   page.journal.next = 'hold';
