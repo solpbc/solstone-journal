@@ -11,7 +11,8 @@
 //!
 //! This layer runs inside the two gates that decide who may ask: the browser's
 //! access on the local port, and a device's authorization on the paired door. A
-//! caller they turn away takes no name. It runs outside everything else, so a
+//! caller they turn away takes no name. The owner's socket has no gate, and shares
+//! its names with the local port. It runs outside everything else, so a
 //! name is taken before anything is changed. That includes `session_gate`: a
 //! change sent before setup is done, or during a restore, is refused with its
 //! name taken.

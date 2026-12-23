@@ -1279,6 +1279,8 @@ pub async fn bind_with_authorization(
                 live_record.clone(),
             ))
             .merge(browser_access::setting_routes(access.clone()));
+        // Before the two ways in part, so that they share the names.
+        let router = change_once::apply(router);
         // Minting a link is the socket's alone: only the owner's account reaches it.
         let socket_router = router
             .clone()
@@ -1306,7 +1308,7 @@ pub async fn bind_with_authorization(
                 .socket_path = PathBuf::new();
         }
         (
-            change_once::apply(router)
+            router
                 .layer(axum::middleware::from_fn_with_state(
                     access,
                     browser_access::gate,

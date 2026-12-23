@@ -857,10 +857,9 @@ fn authorized_router_over(fixture: &Fixture, routes: axum::Router) -> axum::Rout
     .into_inner()
 }
 
-async fn loopback_change(address: std::net::SocketAddr) -> String {
-    let mut stream = tokio::net::TcpStream::connect(address)
-        .await
-        .expect("loopback connects");
+async fn change_over(
+    mut stream: impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+) -> String {
     let request = format!(
         "POST /__test/add HTTP/1.1\r\nhost: localhost\r\nx-solstone-change: {CHANGE_NAME}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
     );
@@ -877,7 +876,7 @@ async fn loopback_change(address: std::net::SocketAddr) -> String {
 }
 
 #[tokio::test]
-async fn the_browsers_listener_makes_a_repeated_change_once() {
+async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_between_them() {
     let fixture = Fixture::established(0);
     let (authorization_sender, authorization) = watch::channel(posture(&fixture));
     let (routes, made) = counted(&fixture.root);
@@ -898,7 +897,22 @@ async fn the_browsers_listener_makes_a_repeated_change_once() {
     .await
     .expect("serve");
     let address = handle.loopback_ipv4_addr();
-    let (one, other) = tokio::join!(loopback_change(address), loopback_change(address));
+    let over_port = || async {
+        let stream = tokio::net::TcpStream::connect(address).await;
+        change_over(stream.expect("loopback connects")).await
+    };
+    let socket = solstone_core_local_endpoint::socket_for_journal(&fixture.root)
+        .expect("socket path")
+        .expect("this journal has a socket");
+    let over_socket = || async {
+        let stream = tokio::net::UnixStream::connect(&socket).await;
+        change_over(stream.expect("socket connects")).await
+    };
+    let (one, other) = tokio::join!(over_port(), over_port());
+    for _ in 0..2 {
+        let copy = over_socket().await;
+        assert!(copy.starts_with("HTTP/1.1 500"), "{copy}");
+    }
     let mut answers = [one, other];
     answers.sort();
     assert!(answers[0].starts_with("HTTP/1.1 204"), "{}", answers[0]);

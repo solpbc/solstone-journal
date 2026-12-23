@@ -468,9 +468,10 @@ view needs nothing for it.
   is over. A restart forgets them. A change without a name goes on as if this
   weren't there: other clients, and pages without `api.js` (setup, and the PIN
   screen before the PIN).
-- A caller that the browser gate or a device's authorization turns away takes no
-  name. `session_gate` runs inside this layer, so a change it refuses keeps its
-  name taken.
+- It covers the local port, the owner's socket and the paired door. A caller that
+  the browser gate or a device's authorization turns away takes no name.
+  `session_gate` runs inside this layer, so a change it refuses keeps its name
+  taken.
 
 **A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
 does a PIN grant that runs out. Behind it nothing is sent, read or told, and the
