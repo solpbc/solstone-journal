@@ -32,6 +32,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use axum::extract::{Request, State};
+use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -41,8 +42,9 @@ use solstone_core_convey_http::identity::AccessBasis;
 
 /// The page's name for one change: 32 lowercase hex digits.
 const NAME: HeaderName = HeaderName::from_static("x-solstone-change");
-/// On the answer to every copy but the first.
-const TAKEN: HeaderName = HeaderName::from_static("x-solstone-change-taken");
+/// The type of the answer to every copy but the first. A phone's private link
+/// passes on only the headers it knows, and the type is one of them.
+const TAKEN: &str = "application/json; solstone-change=taken";
 
 /// How long a name stays taken once its request is over. A browser repeats a
 /// request at once.
@@ -133,8 +135,8 @@ async fn once(State(names): State<Shared>, request: Request, next: Next) -> Resp
     if !lock(&names).take(key, Instant::now()) {
         return (
             StatusCode::INTERNAL_SERVER_ERROR,
-            [(TAKEN, HeaderValue::from_static("1"))],
-            Json(serde_json::json!({ "reason_code": "change_already_taken" })),
+            [(CONTENT_TYPE, HeaderValue::from_static(TAKEN))],
+            r#"{"reason_code":"change_already_taken"}"#,
         )
             .into_response();
     }
@@ -244,7 +246,7 @@ mod tests {
 
     async fn assert_taken(response: Response) {
         assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
-        assert_eq!(response.headers()[TAKEN], "1");
+        assert_eq!(response.headers()[CONTENT_TYPE], TAKEN);
         let body = axum::body::to_bytes(response.into_body(), 1024)
             .await
             .unwrap();
@@ -258,7 +260,12 @@ mod tests {
             let app = app(&journal);
             let first = send(&app, change(method.clone(), "/add?a=1", Some(ONE))).await;
             assert_eq!(first.status(), StatusCode::OK);
-            assert!(!first.headers().contains_key(TAKEN));
+            assert!(
+                first
+                    .headers()
+                    .get(CONTENT_TYPE)
+                    .is_none_or(|kind| kind != TAKEN)
+            );
             for _ in 0..5 {
                 assert_taken(send(&app, change(method.clone(), "/add?a=1", Some(ONE))).await).await;
             }

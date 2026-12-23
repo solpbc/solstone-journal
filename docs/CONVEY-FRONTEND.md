@@ -460,9 +460,9 @@ connection cut before any reply sends the same request again by itself, and the
 page isn't told. So `api.js` puts a new random name in `X-Solstone-Change` on
 every change it sends to the journal, through `apiJson` or `fetch`, and only the
 first request with that name reaches a handler. Any other copy is answered with a
-`500` and `X-Solstone-Change-Taken`, which `api.js` hands on as a lost reply: the
-first copy may have been carried out, so the outcome is `unknown`. A new handler or
-view needs nothing for it.
+`500` of the type `application/json; solstone-change=taken`, which `api.js` hands on
+as a lost reply: the first copy may have been carried out, so the outcome is
+`unknown`. A new handler or view needs nothing for it.
 - Pressing again sends another name, so it is another change.
 - The names are kept in memory only, as hashes, for ten minutes after the request
   is over. A restart forgets them. A change without a name goes on as if this
@@ -530,15 +530,21 @@ that says nothing, `onScreen` is always true and nothing here happens.
   or the clock. Without one the page says `unverified`, and goes on asking.
 - **Journal unavailable:** while the app says so, the page asks for no policy and
   answers `unverified` once. If there is a PIN, the page closes, as it does when a
-  read fails. The app's next word that the journal is back starts one read. A
-  heartbeat, the answer to a PIN, and the owner's "try again" still start one too.
+  read fails. The app's next word that the journal is back starts one read. The
+  stream opening and the owner's "try again" still start one too. Once the journal
+  itself has answered, the app's older word no longer counts, until a read gets no
+  answer.
 - **A refusal by the phone's proxy** asks the app once to restore access, however
   many requests were refused together. Each read is then asked once more. If the
   app can't restore it, the page reloads once. A refused change isn't sent again
   and never reloads the page, because the owner may still be typing.
-- Every form of the dashboard's document carries
-  `X-Solstone-Dashboard-Continuity: 1`. An app prepares a page only if its
-  document has it, and cancels one that doesn't before it runs.
+- Every form of the dashboard's document has the type
+  `text/html; charset=utf-8; solstone-continuity=1`. An app prepares a page only
+  if its document says so, and cancels one that doesn't before it runs. A `304`
+  has no type, and the kept copy's own stands.
+- **What an answer has to tell a page goes in `Content-Type` or the body.** A
+  phone's private link passes on only the headers on its own list, so one of the
+  journal's own never gets there.
 
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.

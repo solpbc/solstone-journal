@@ -27,7 +27,7 @@ use axum::body::{Body, Bytes};
 use axum::extract::Request;
 use axum::http::header::{
     ACCEPT_ENCODING, ACCEPT_RANGES, CACHE_CONTROL, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_RANGE,
-    CONTENT_TYPE, ETAG, HeaderName, HeaderValue, IF_NONE_MATCH, VARY,
+    CONTENT_TYPE, ETAG, HeaderValue, IF_NONE_MATCH, VARY,
 };
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::middleware::Next;
@@ -60,12 +60,11 @@ pub(crate) enum CacheClass {
 
 /// Names a dashboard document whose page can be prepared out of sight. A host
 /// that opens one early stops when the answer lacks it, so a page from an older
-/// build never runs unseen. It goes on every form of the document, a `304`
-/// included (`contracts/journal-web-host/continuity.json`).
-const DOCUMENT_CONTINUITY: (HeaderName, HeaderValue) = (
-    HeaderName::from_static("x-solstone-dashboard-continuity"),
-    HeaderValue::from_static("1"),
-);
+/// build never runs unseen. It is a parameter of the document's type because a
+/// phone's private link passes on only the headers it knows. A `304` carries no
+/// type, and the type of the kept copy stands
+/// (`contracts/journal-web-host/continuity.json`).
+const DOCUMENT_TYPE: &str = "text/html; charset=utf-8; solstone-continuity=1";
 
 /// The one policy table.
 pub(crate) fn cache_control(class: CacheClass) -> &'static str {
@@ -458,8 +457,9 @@ async fn shell_page(
 }
 
 fn document(mut response: Response) -> Response {
-    let (name, value) = DOCUMENT_CONTINUITY;
-    response.headers_mut().insert(name, value);
+    response
+        .headers_mut()
+        .insert(CONTENT_TYPE, HeaderValue::from_static(DOCUMENT_TYPE));
     response
 }
 

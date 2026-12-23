@@ -17,8 +17,8 @@
     "locked",
     "unverified"
   ],
-  "shellHeader": "X-Solstone-Dashboard-Continuity",
-  "shellHeaderValue": "1",
+  "shellParameter": "solstone-continuity",
+  "shellParameterValue": "1",
   "statusCapability": "dashboard_continuity",
   "topFrameOnly": true,
   "unsupported": "unsupported",

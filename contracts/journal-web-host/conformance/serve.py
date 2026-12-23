@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 
 class Fixtures(http.server.SimpleHTTPRequestHandler):
     bootstrap_page = "index.html"
-    # What the journal says of its own document, or None for an older journal.
-    document_header = None
+    # What the journal calls its own document. An older journal says less.
+    document_type = "text/html; charset=utf-8"
     acknowledged = 0
     requested = []
 
@@ -41,11 +41,9 @@ class Fixtures(http.server.SimpleHTTPRequestHandler):
         if path.startswith("/app/"):
             body = (Path(self.directory) / "conformance/continuity.html").read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", Fixtures.document_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-cache")
-            if Fixtures.document_header is not None:
-                self.send_header(*Fixtures.document_header)
             self.end_headers()
             self.wfile.write(body)
             return
@@ -69,13 +67,13 @@ def main():
     parser.add_argument(
         "--older-journal",
         action="store_true",
-        help="serve /app/ documents without the continuity header, as a journal rolled back would",
+        help="serve /app/ documents without the continuity mark, as a journal rolled back would",
     )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     contract = json.loads((root / "continuity.json").read_text())
     if not args.older_journal:
-        Fixtures.document_header = (contract["shellHeader"], contract["shellHeaderValue"])
+        Fixtures.document_type += f"; {contract['shellParameter']}={contract['shellParameterValue']}"
     Fixtures.bootstrap_page = args.page
     handler = functools.partial(Fixtures, directory=str(root))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:

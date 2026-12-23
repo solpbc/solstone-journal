@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode};
+use axum::http::{Request, StatusCode, header};
 use nix::sys::stat::Mode;
 use nix::unistd::mkfifo;
 use serde_json::{Value, json};
@@ -798,7 +798,10 @@ async fn send_change(app: &axum::Router, path: &str, basis: AccessBasis) -> (Sta
         .body(Body::empty())
         .expect("request builds");
     let response = app.clone().oneshot(request).await.expect("router responds");
-    let taken = response.headers().contains_key("x-solstone-change-taken");
+    let taken = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|kind| kind == "application/json; solstone-change=taken");
     (response.status(), taken)
 }
 
@@ -932,7 +935,7 @@ async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_betwee
     answers.sort();
     assert!(answers[0].starts_with("HTTP/1.1 204"), "{}", answers[0]);
     assert!(answers[1].starts_with("HTTP/1.1 500"), "{}", answers[1]);
-    assert!(answers[1].contains("x-solstone-change-taken: 1"));
+    assert!(answers[1].contains("application/json; solstone-change=taken"));
     assert_eq!(made.load(Ordering::SeqCst), 1);
     handle.shutdown();
 }

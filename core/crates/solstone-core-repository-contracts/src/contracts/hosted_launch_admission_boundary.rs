@@ -352,6 +352,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "change_once",
+        include_str!("../../../solstone-core-convey-shell/src/change_once.rs"),
+    ),
+    (
+        "convey",
         "clients",
         include_str!("../../../solstone-core-convey-shell/src/clients.rs"),
     ),
@@ -419,6 +424,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
         "convey",
         "loopback_guard",
         include_str!("../../../solstone-core-convey-shell/src/loopback_guard.rs"),
+    ),
+    (
+        "convey",
+        "message_parts_tests",
+        include_str!("../../../solstone-core-convey-shell/src/message_parts_tests.rs"),
     ),
     (
         "convey",
