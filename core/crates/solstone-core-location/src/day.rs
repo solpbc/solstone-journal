@@ -32,7 +32,9 @@ use solstone_core_journal_io::{
 
 use crate::accuracy::{Packs, StopWords};
 use crate::area::{AreaName, AreaTier};
-use crate::record::{Platform, Precision, SegmentFile, Visit, parse_segment_file};
+use crate::record::{
+    Platform, Precision, SegmentFile, Visit, parse_segment_file, parse_segment_visits,
+};
 use crate::stay::{Sample, find_stays};
 
 /// The file a phone writes into a segment.
@@ -479,6 +481,51 @@ pub fn read_segment_text(
     ))
 }
 
+/// The visits kept under one day, as its own segments tell them.
+pub(crate) fn read_day_visits(
+    journal: &Path,
+    day: &str,
+    tier: &AreaTier,
+    packs: Option<&Packs>,
+    directory: &dyn DeviceDirectory,
+    owner: &TimeZone,
+) -> DayLocation {
+    let (located_segments, files, unread) =
+        read_segments(journal, day, directory, parse_segment_visits);
+    let mut view = assemble(
+        day,
+        located_segments,
+        files,
+        tier,
+        packs,
+        directory,
+        owner,
+        false,
+        #[cfg(test)]
+        None,
+    );
+    view.unread = unread;
+    view
+}
+
+/// The words for a stop: its area, and what the location-accuracy download says
+/// about it when the owner has it and the margin is within the cap.
+pub(crate) fn name_stop(
+    tier: &AreaTier,
+    packs: Option<&Packs>,
+    point: &Point,
+) -> (AreaName, Option<StopWords>) {
+    let mut area = tier.name_point(point.latitude, point.longitude);
+    let mut place = None;
+    if let Some((within, words)) =
+        packs.and_then(|packs| packs.stop(point.latitude, point.longitude, point.accuracy_m))
+    {
+        area.within = within;
+        place = Some(words).filter(|words| !words.is_empty());
+    }
+    (area, place)
+}
+
 /// Assemble several days, each read once. A day still holding an arrival-only
 /// visit is completed from the day after it: the one listed next when it is
 /// the following day, else that day read on its own.
@@ -491,7 +538,8 @@ pub fn read_days(
     owner: &TimeZone,
 ) -> Vec<DayLocation> {
     let read = |day: &str| {
-        let (located_segments, files, unread) = read_segments(journal, day, directory);
+        let (located_segments, files, unread) =
+            read_segments(journal, day, directory, parse_segment_file);
         let mut view = assemble(
             day,
             located_segments,
@@ -508,7 +556,9 @@ pub fn read_days(
         view
     };
     let mut views: Vec<DayLocation> = days.iter().map(|day| read(day)).collect();
-    complete_window_visits(&mut views, read);
+    complete_window_visits(&mut views, |day| {
+        read_day_visits(journal, day, tier, packs, directory, owner)
+    });
     views
 }
 
@@ -549,7 +599,8 @@ fn read_days_parallel_inner<D: DeviceDirectory + Sync>(
     #[cfg(test)] reading_name_calls: Option<&AtomicUsize>,
 ) -> Vec<DayLocation> {
     let read_one = |day: &str| {
-        let (located_segments, files, unread) = read_segments(journal, day, directory);
+        let (located_segments, files, unread) =
+            read_segments(journal, day, directory, parse_segment_file);
         let mut view = assemble(
             day,
             located_segments,
@@ -613,10 +664,13 @@ fn read_days_parallel_inner<D: DeviceDirectory + Sync>(
             .map(|slot| slot.expect("every day slot populated"))
             .collect()
     };
-    complete_window_visits(&mut views, read_one);
+    complete_window_visits(&mut views, |day| {
+        read_day_visits(journal, day, tier, packs, directory, owner)
+    });
     views
 }
 
+/// `read` gives the visits kept under a day that isn't one of `views`.
 fn complete_window_visits(views: &mut [DayLocation], read: impl Fn(&str) -> DayLocation) {
     for index in 0..views.len() {
         if !views[index]
@@ -751,7 +805,7 @@ fn complete_from(view: &mut DayLocation, later: &DayLocation) {
     }
 }
 
-fn sort_entries(entries: &mut [Entry]) {
+pub(crate) fn sort_entries(entries: &mut [Entry]) {
     entries.sort_by(|a, b| match (a.sort_time(), b.sort_time()) {
         (Some(left), Some(right)) => left.cmp(&right),
         (None, Some(_)) => std::cmp::Ordering::Less,
@@ -779,6 +833,7 @@ fn read_segments(
     journal: &Path,
     day: &str,
     directory: &dyn DeviceDirectory,
+    parse: fn(&[u8]) -> SegmentFile,
 ) -> (
     Vec<LocatedSegment>,
     Vec<(SegmentFile, SegmentContext)>,
@@ -821,7 +876,7 @@ fn read_segments(
             continue;
         }
         located_segments.push(segment);
-        files.push((parse_segment_file(&bytes), context));
+        files.push((parse(&bytes), context));
     }
     (located_segments, files, unread)
 }
@@ -1012,16 +1067,12 @@ fn assemble(
                     observation.visit.line,
                 );
                 order.push(key);
-                let (latitude, longitude) =
-                    (observation.visit.latitude, observation.visit.longitude);
-                let mut area = tier.name_point(latitude, longitude);
-                let mut place = None;
-                if let Some((within, words)) = packs
-                    .and_then(|packs| packs.stop(latitude, longitude, observation.visit.accuracy_m))
-                {
-                    area.within = within;
-                    place = Some(words).filter(|words| !words.is_empty());
-                }
+                let point = Point {
+                    latitude: observation.visit.latitude,
+                    longitude: observation.visit.longitude,
+                    accuracy_m: observation.visit.accuracy_m,
+                };
+                let (area, place) = name_stop(tier, packs, &point);
                 merged.insert(
                     key,
                     Entry::Visit {
@@ -1030,11 +1081,7 @@ fn assemble(
                         place,
                         arrival: observation.arrival,
                         departure: observation.departure,
-                        point: Point {
-                            latitude: observation.visit.latitude,
-                            longitude: observation.visit.longitude,
-                            accuracy_m: observation.visit.accuracy_m,
-                        },
+                        point,
                         sources,
                     },
                 );
@@ -1130,14 +1177,12 @@ fn assemble(
                     kept[member].line,
                 );
             }
-            let mut area = tier.name_point(found.latitude, found.longitude);
-            let mut place = None;
-            if let Some((within, words)) = packs
-                .and_then(|packs| packs.stop(found.latitude, found.longitude, Some(found.margin_m)))
-            {
-                area.within = within;
-                place = Some(words).filter(|words| !words.is_empty());
-            }
+            let point = Point {
+                latitude: found.latitude,
+                longitude: found.longitude,
+                accuracy_m: Some(found.margin_m),
+            };
+            let (area, place) = name_stop(tier, packs, &point);
             stay_entries.push(Entry::Stay {
                 device: device_index,
                 area,
@@ -1145,11 +1190,7 @@ fn assemble(
                 first,
                 last,
                 count: members.len(),
-                point: Point {
-                    latitude: found.latitude,
-                    longitude: found.longitude,
-                    accuracy_m: Some(found.margin_m),
-                },
+                point,
                 sources,
             });
         }
@@ -2273,10 +2314,10 @@ pub(crate) mod tests {
             true,
             Some(&named_calls),
         );
-        assert!(
-            named_calls.load(Ordering::Relaxed) >= 3,
-            "named path must name readings across window + lookahead (saw {})",
-            named_calls.load(Ordering::Relaxed)
+        assert_eq!(
+            named_calls.load(Ordering::Relaxed),
+            2,
+            "named path must name the window's readings and none of the lookahead day's"
         );
         let named_reading = named[0]
             .entries

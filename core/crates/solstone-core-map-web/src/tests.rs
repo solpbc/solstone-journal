@@ -864,7 +864,7 @@ async fn an_overnight_stay_two_devices_reported_is_one_row_with_both_its_dates()
         place["stays"],
         json!([{
             "day": "20261003",
-            "start": {"day": "20261001", "clock": "21:00"},
+            "start": {"day": "20261001", "clock": "21:01"},
             "end": {"day": "20261003", "clock": "07:00"},
             "kind": "reported",
         }])
@@ -932,16 +932,16 @@ const HOME: (f64, f64) = (39.7527, -105.0001);
 /// 800 m from it.
 const DOWN_THE_ROAD: (f64, f64) = (39.7599, -105.0001);
 
-/// When the stop that began at 18:00 on October 1 ended, by the day, the week,
-/// the month and the place's page, as of `now`.
+/// When the stop that began at 18:00 on October 1, or at 18:01 by the phone's
+/// complete report, ended, by the day, the week, the month and the place's page,
+/// as of `now`.
 fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
     let now: jiff::Timestamp = now.parse().unwrap();
     let lately = Lately::new(root, now);
     let store = PlaceStore::read(root);
     let tier = solstone_core_location::area_tier().unwrap();
-    let views = |keys: &[String]| {
-        solstone_core_location::read_journal_days_with_unnamed_readings(root, keys).unwrap()
-    };
+    let views =
+        |keys: &[String]| solstone_core_location::read_map_days(root, keys, &store).unwrap();
     let only = |items: &Value| {
         assert_eq!(departures(items).len(), 1, "{items}");
         let visit = items.as_array().unwrap().iter();
@@ -953,7 +953,7 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
         ))
     };
 
-    let view = solstone_core_location::read_journal_day(root, "20261001").unwrap();
+    let view = solstone_core_location::read_map_day(root, "20261001", &store).unwrap();
     let day = day_payload(&view, tier, &[], &store, &lately, ENGLISH);
 
     let monday = solstone_core_time::parse_day("20260928").unwrap();
@@ -997,7 +997,7 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
         .iter()
         .find(|stay| {
             stay.start.as_ref().is_some_and(|start| {
-                (start.day.as_str(), start.clock.as_str()) == ("20261001", "18:00")
+                start.day == "20261001" && ["18:00", "18:01"].contains(&start.clock.as_str())
             })
         })
         .unwrap();
@@ -1086,23 +1086,29 @@ fn a_stop_ends_when_the_phone_said_days_later_that_it_left() {
     for now in ["2026-10-03T14:00:00Z", "2026-12-01T00:00:00Z"] {
         assert_eq!(end_on_each_page(root.path(), now), left("20261003 07:00"));
     }
-    // The phone's own line says so too.
-    let view = solstone_core_location::read_journal_day(root.path(), "20261001").unwrap();
-    let lately = Lately::new(root.path(), "2026-12-01T00:00:00Z".parse().unwrap());
-    let store = PlaceStore::read(root.path());
-    let line = line_json(&day_lines(&view, &store, &lately)[0], &store, ENGLISH);
-    let phone = &line["reports"][0];
-    assert_eq!(phone["departure"], Value::Null);
-    assert_eq!(phone["left"]["day"], "20261003");
-    assert_eq!(phone["left"]["clock"], "07:00");
+    // The phone's own line says so too, by its complete report.
+    let phone_line = |root: &Path| {
+        let store = PlaceStore::read(root);
+        let view = solstone_core_location::read_map_day(root, "20261001", &store).unwrap();
+        let lately = Lately::new(root, "2026-12-01T00:00:00Z".parse().unwrap());
+        let line = line_json(&day_lines(&view, &store, &lately)[0], &store, ENGLISH);
+        line["reports"][0].clone()
+    };
+    assert_eq!(phone_line(root.path())["departure"]["day"], "20261003");
+    assert_eq!(phone_line(root.path())["departure"]["clock"], "07:00");
 
-    // The clocks went back an hour on November 1, while it was there.
+    // Too long ago for a day to look for it, and the clocks went back an hour
+    // on November 1, while it was there: the phone's line still says when.
     let report = full("2026-10-02T00:01:00Z", "2026-11-02T14:00:00Z");
     let root = arrived_with_a_tablet(&[("20261102", report)]);
     assert_eq!(
         end_on_each_page(root.path(), "2026-11-02T15:00:00Z"),
         left("20261102 07:00")
     );
+    let phone = phone_line(root.path());
+    assert_eq!(phone["departure"], Value::Null);
+    assert_eq!(phone["left"]["day"], "20261102");
+    assert_eq!(phone["left"]["clock"], "07:00");
 
     // A full report of another arrival doesn't say when this one ended.
     let report = full("2026-10-03T00:00:00Z", "2026-10-03T13:00:00Z");
@@ -1111,6 +1117,303 @@ fn a_stop_ends_when_the_phone_said_days_later_that_it_left() {
         end_on_each_page(root.path(), "2026-10-03T14:00:00Z"),
         left("20261001 20:00")
     );
+}
+
+/// A journal in Denver's zone holding one line for each day given, in the
+/// phone's stream, with every day's record built.
+fn phone_journal(lines: &[(&str, &str, String)]) -> tempfile::TempDir {
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir_all(root.path().join("config")).unwrap();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+    for (day, segment, line) in lines {
+        write(
+            root.path(),
+            day,
+            "phone_location",
+            segment,
+            &format!("{IPHONE_HEADER}\n{line}\n"),
+        );
+    }
+    let mut reconciler = Reconciler::default();
+    solstone_core_location::reconcile_journal(root.path(), &mut reconciler).unwrap();
+    root
+}
+
+/// Every visit a page lists, by day: its two ends and where it was.
+fn visits_of(items: &Value) -> Vec<(String, Option<String>, String)> {
+    let time = |time: &Value| {
+        Some(format!(
+            "{} {}",
+            time["day"].as_str()?,
+            time["clock"].as_str()?
+        ))
+    };
+    (items.as_array().unwrap().iter())
+        .filter(|item| item["kind"] == "visit")
+        .map(|item| {
+            (
+                time(&item["arrival"]).unwrap(),
+                time(&item["departure"]),
+                item["point"].to_string(),
+            )
+        })
+        .collect()
+}
+
+async fn visits_on(root: &Path, day: &str) -> Vec<(String, Option<String>, String)> {
+    let (status, _, page) = get(root, &format!("/app/map/api/day/{day}")).await;
+    assert_eq!(status, StatusCode::OK);
+    visits_of(&page["entries"])
+}
+
+/// The visits the week and the month around October 1 list on a day.
+async fn visits_in_week_and_month(
+    root: &Path,
+    day: &str,
+) -> [Vec<(String, Option<String>, String)>; 2] {
+    let mut found = Vec::new();
+    for uri in [
+        format!("/app/map/api/week/{day}"),
+        format!("/app/map/api/month/{}", &day[..6]),
+    ] {
+        let (status, _, page) = get(root, &uri).await;
+        assert_eq!(status, StatusCode::OK);
+        let days = page["days"].as_array().unwrap();
+        let day = days.iter().find(|entry| entry["day"] == *day).unwrap();
+        found.push(visits_of(&day["items"]));
+    }
+    found.try_into().unwrap()
+}
+
+/// Two reports of a stay from 18:00 on October 2 to 08:00 on October 5, about
+/// 90 m apart, the one made on arriving the closer of the two.
+fn weekend_away() -> [(&'static str, &'static str, String); 2] {
+    let arrived = visit("2026-10-03T00:00:00Z", None, 39.7527, -105.0001);
+    let left = Some("2026-10-05T14:00:00Z");
+    let whole = visit("2026-10-03T00:01:00Z", left, 39.7535, -105.0001);
+    [
+        (
+            "20261002",
+            "180000_300",
+            arrived.replace("\"h_acc\":40", "\"h_acc\":25"),
+        ),
+        ("20261005", "080000_300", whole),
+    ]
+}
+
+#[tokio::test]
+async fn a_stay_over_several_midnights_is_the_same_on_every_day_it_covers() {
+    let root = phone_journal(&weekend_away());
+    let stay = (
+        "20261002 18:01".to_owned(),
+        Some("20261005 08:00".to_owned()),
+        "[39.7527,-105.0001,25.0]".to_owned(),
+    );
+    for day in ["20261002", "20261003", "20261004", "20261005"] {
+        assert_eq!(
+            visits_on(root.path(), day).await,
+            std::slice::from_ref(&stay),
+            "{day}"
+        );
+        let pages = visits_in_week_and_month(root.path(), day).await;
+        assert_eq!(pages, [vec![stay.clone()], vec![stay.clone()]], "{day}");
+    }
+    for day in ["20261001", "20261006"] {
+        assert_eq!(visits_on(root.path(), day).await, [], "{day}");
+    }
+    // The device is named on a day it sent nothing else on, with one visit.
+    let (_, _, page) = get(root.path(), "/app/map/api/day/20261003").await;
+    assert_eq!(page["devices"].as_array().unwrap().len(), 1);
+    assert_eq!(page["devices"][0]["visits"], 1);
+    assert_eq!(page["devices"][0]["readings"], 0);
+    let (_, _, page) = get(root.path(), "/app/map/api/day/20261002").await;
+    assert_eq!(page["devices"][0]["visits"], 1);
+
+    // Once the complete report is deleted, nothing says when it ended.
+    fs::remove_dir_all(root.path().join("chronicle/20261005/phone_location")).unwrap();
+    let open = visits_on(root.path(), "20261002").await;
+    assert_eq!(open.len(), 1);
+    assert_eq!(open[0].1, None);
+    assert_eq!(visits_on(root.path(), "20261003").await, []);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_stay_kept_where_it_cant_be_read_leaves_no_day_looking_empty() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = phone_journal(&weekend_away());
+    let folder = root.path().join("chronicle/20261005/phone_location");
+    let lock = |mode| fs::set_permissions(&folder, fs::Permissions::from_mode(mode)).unwrap();
+    for (locked, mode) in [(true, 0o000), (false, 0o755)] {
+        lock(mode);
+        assert_eq!(fs::read_dir(&folder).is_err(), locked, "run without root");
+        let mut found = Vec::new();
+        for day in ["20261001", "20261002", "20261003", "20261004"] {
+            let (_, _, page) = get(root.path(), &format!("/app/map/api/day/{day}")).await;
+            found.push((day, "day", page));
+            for uri in ["/app/map/api/week/20261002", "/app/map/api/month/202610"] {
+                let (_, _, page) = get(root.path(), uri).await;
+                let days = page["days"].as_array().unwrap();
+                let entry = days.iter().find(|entry| entry["day"] == *day).unwrap();
+                found.push((day, uri, entry.clone()));
+            }
+        }
+        lock(0o755);
+        for (day, page, body) in found {
+            let unread = locked && day != "20261001";
+            assert_eq!(
+                body.get("unread"),
+                unread.then_some(&Value::Bool(true)),
+                "{day} {page}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_arrival_no_report_ever_closes_keeps_no_end() {
+    let (lat, lon) = HOME;
+    let arrived = visit("2026-10-03T00:00:00Z", None, lat, lon);
+    let another = |arrival: &str, (lat, lon): (f64, f64)| {
+        visit(arrival, Some("2026-10-05T14:00:00Z"), lat, lon)
+    };
+    for (later, on_the_fourth) in [
+        // Nothing at all, a later visit there, and one elsewhere that began
+        // as this one did.
+        (None, 0),
+        (Some(another("2026-10-04T23:00:00Z", HOME)), 1),
+        (Some(another("2026-10-03T00:01:00Z", DOWN_THE_ROAD)), 1),
+    ] {
+        let mut lines = vec![("20261002", "180000_300", arrived.clone())];
+        lines.extend(later.map(|line| ("20261005", "080000_300", line)));
+        let root = phone_journal(&lines);
+        let open = |visits: Vec<(String, Option<String>, String)>| {
+            visits.iter().filter(|(_, end, _)| end.is_none()).count()
+        };
+        for day in ["20261002", "20261003", "20261004", "20261005"] {
+            let expected = usize::from(day == "20261002");
+            assert_eq!(open(visits_on(root.path(), day).await), expected, "{day}");
+            for page in visits_in_week_and_month(root.path(), day).await {
+                assert_eq!(open(page), expected, "{day}");
+            }
+        }
+        let fourth = visits_on(root.path(), "20261004").await;
+        assert_eq!(fourth.len(), on_the_fourth);
+    }
+}
+
+#[tokio::test]
+async fn a_stay_longer_than_a_page_looks_ahead_is_left_as_reported() {
+    let (lat, lon) = HOME;
+    let journal = |left_on: &'static str, left: &str| {
+        phone_journal(&[
+            (
+                "20261002",
+                "180000_300",
+                visit("2026-10-03T00:00:00Z", None, lat, lon),
+            ),
+            (
+                left_on,
+                "070000_300",
+                visit("2026-10-03T00:01:00Z", Some(left), lat, lon),
+            ),
+        ])
+    };
+    // 31 days after it began, and 32.
+    let root = journal("20261102", "2026-11-02T14:00:00Z");
+    for day in ["20261002", "20261017", "20261102"] {
+        let end = visits_on(root.path(), day).await.remove(0).1;
+        assert_eq!(end.as_deref(), Some("20261102 07:00"), "{day}");
+    }
+    let root = journal("20261103", "2026-11-03T14:00:00Z");
+    assert_eq!(visits_on(root.path(), "20261002").await[0].1, None);
+    assert_eq!(visits_on(root.path(), "20261017").await, []);
+    assert_eq!(visits_on(root.path(), "20261103").await.len(), 1);
+}
+
+#[tokio::test]
+async fn a_stay_shown_on_each_day_takes_in_what_the_day_says_of_it() {
+    // On the day between, the phone's readings make a stay at the spot, it
+    // went out for an hour, and a second complete report ends the stay later.
+    let mut lines = weekend_away().to_vec();
+    let readings: Vec<String> = (0..12)
+        .map(|n| {
+            fix(
+                &format!("2026-10-03T20:{:02}:00Z", n * 5),
+                39.7527,
+                -105.0001,
+            )
+        })
+        .collect();
+    lines.push(("20261003", "140000_300", readings.join("\n")));
+    let (lat, lon) = DOWN_THE_ROAD;
+    let left = Some("2026-10-04T17:00:00Z");
+    lines.push((
+        "20261004",
+        "110000_300",
+        visit("2026-10-04T16:00:00Z", left, lat, lon),
+    ));
+    let left = Some("2026-10-05T15:00:00Z");
+    lines.push((
+        "20261005",
+        "090000_300",
+        visit("2026-10-03T00:01:00Z", left, 39.7535, -105.0002),
+    ));
+    let root = phone_journal(&lines);
+    for (day, others) in [
+        ("20261002", 0),
+        ("20261003", 0),
+        ("20261004", 1),
+        ("20261005", 0),
+    ] {
+        let visits = visits_on(root.path(), day).await;
+        assert_eq!(visits.len(), 1 + others, "{day}: {visits:?}");
+        assert_eq!(visits[0].0, "20261002 18:01", "{day}");
+        assert_eq!(visits[0].1.as_deref(), Some("20261005 09:00"), "{day}");
+        let (_, _, page) = get(root.path(), &format!("/app/map/api/day/{day}")).await;
+        let entries = page["entries"].as_array().unwrap();
+        assert!(
+            !entries.iter().any(|entry| entry["kind"] == "stay"),
+            "{day}"
+        );
+    }
+}
+
+/// Reports of one stay can fall in two places: it is counted at one.
+#[tokio::test]
+async fn a_stay_reported_in_two_places_counts_at_the_one_the_days_show() {
+    let mut lines = weekend_away().to_vec();
+    // Two dates at each spot, so each is a place of its own.
+    for (day, date, lat) in [
+        ("20260901", "2026-09-01", 39.7527),
+        ("20260903", "2026-09-03", 39.7527),
+        ("20260905", "2026-09-05", 39.7538),
+        ("20260907", "2026-09-07", 39.7538),
+    ] {
+        let (from, to) = (format!("{date}T16:00:00Z"), format!("{date}T17:00:00Z"));
+        lines.push((day, "100000_300", visit(&from, Some(&to), lat, -105.0001)));
+    }
+    let root = phone_journal(&lines);
+    let (_, _, list) = get(root.path(), "/app/map/api/places").await;
+    let places = list["places"].as_array().unwrap();
+    assert_eq!(places.len(), 2, "{list}");
+    let dates: Vec<&Value> = places.iter().map(|place| &place["dates"]).collect();
+    assert_eq!(dates, [&json!(6), &json!(2)], "{list}");
+    assert_eq!(places[0]["night_dates"], 3);
+    assert_eq!(places[1]["last"], "20260907");
+    // The day links to the place that counts it.
+    let (_, _, day) = get(root.path(), "/app/map/api/day/20261003").await;
+    assert_eq!(day["entries"][0]["place_ref"]["id"], places[0]["id"]);
+    let uri = format!("/app/map/api/place/{}", places[0]["id"].as_str().unwrap());
+    let (_, _, place) = get(root.path(), &uri).await;
+    let stays = place["stays"].as_array().unwrap();
+    assert_eq!(stays.len(), 3, "{place}");
+    assert_eq!(stays[2]["start"]["clock"], "18:01");
+    assert_eq!(stays[2]["end"]["day"], "20261005");
 }
 
 #[test]

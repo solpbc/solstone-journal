@@ -14,6 +14,7 @@
 //! The captured `location.jsonl` in each segment is never written here.
 
 pub mod accuracy;
+mod across;
 pub mod area;
 pub mod asset;
 pub mod beside;
@@ -189,6 +190,65 @@ pub fn read_journal_days_with_unnamed_readings(
         &solstone_core_journal_config::owner_zone(journal),
         false,
     ))
+}
+
+/// Read one day as the map shows it: [`read_journal_day`], with every stay that
+/// runs over midnight on each day it covers ([`across`]).
+pub fn read_map_day(
+    journal: &Path,
+    day: &str,
+    store: &places::PlaceStore,
+) -> Result<DayLocation, area::AreaTierError> {
+    let views = read_map_views(journal, &[day.to_owned()], store, true)?;
+    Ok(views.into_iter().next().unwrap_or_default())
+}
+
+/// Read days in a row, in order, as the map shows them:
+/// [`read_journal_days_with_unnamed_readings`], with every stay that runs over
+/// midnight on each day it covers ([`across`]).
+pub fn read_map_days(
+    journal: &Path,
+    days: &[String],
+    store: &places::PlaceStore,
+) -> Result<Vec<DayLocation>, area::AreaTierError> {
+    read_map_views(journal, days, store, false)
+}
+
+fn read_map_views(
+    journal: &Path,
+    days: &[String],
+    store: &places::PlaceStore,
+    name_readings: bool,
+) -> Result<Vec<DayLocation>, area::AreaTierError> {
+    let tier = area_tier()?;
+    let packs = accuracy::installed_packs(journal);
+    let packs = packs.as_deref();
+    let directory = JournalDirectory::read(journal);
+    let owner = solstone_core_journal_config::owner_zone(journal);
+    let mut views = day::read_days_parallel(
+        journal,
+        days,
+        tier,
+        packs,
+        &directory,
+        &owner,
+        name_readings,
+    );
+    across::show_on_every_day(
+        &mut views,
+        &across::Journal {
+            store,
+            owner: &owner,
+            recorded: &|day| {
+                projection::read_build_record(journal, day)
+                    .map(|record| record.stays)
+                    .unwrap_or_default()
+            },
+            visits: &|day| day::read_day_visits(journal, day, tier, packs, &directory, &owner),
+            name: &|point| day::name_stop(tier, packs, point),
+        },
+    );
+    Ok(views)
 }
 
 /// One reconcile pass over the whole journal with its own device names.
@@ -386,14 +446,17 @@ pub fn read_places(
     let tier = area_tier()?;
     let packs = accuracy::installed_packs(journal);
     let store = places::PlaceStore::read(journal);
-    let stays = projection::all_stays(journal);
+    let stays = across::settled(projection::all_stays(journal), &store);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let lately = lately::Lately::new(journal, now);
-    let mut views: Vec<PlaceView> =
-        in_spatial_order(members_by_place(&store, &stays), |place, members| {
-            let away = places::seen_away(&stays, &store, place);
-            place_view(place, members, away, &lately, tier, packs.as_deref(), &zone)
-        });
+    let mut members = members_by_place(&store, &stays);
+    // A place left with no stay once each is counted where it was isn't one,
+    // unless the owner has said something about it.
+    members.retain(|(place, members)| !members.is_empty() || place.owner_touched());
+    let mut views: Vec<PlaceView> = in_spatial_order(members, |place, members| {
+        let away = places::seen_away(&stays, &store, place);
+        place_view(place, members, away, &lately, tier, packs.as_deref(), &zone)
+    });
     views.sort_by(|a, b| {
         (b.description.days.last())
             .cmp(&a.description.days.last())
@@ -419,7 +482,7 @@ pub fn read_place(
         return Ok(None);
     }
     let packs = accuracy::installed_packs(journal);
-    let stays = projection::all_stays(journal);
+    let stays = across::settled(projection::all_stays(journal), &store);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let lately = lately::Lately::new(journal, now);
     Ok(members_by_place(&store, &stays)
@@ -470,6 +533,7 @@ pub fn read_place_days_between_in(
     } else {
         projection::stays_through(journal, from, to)
     };
+    let stays = across::settled(stays, &store);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let offset = owner_offset(&zone);
     Ok(

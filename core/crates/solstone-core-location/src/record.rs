@@ -214,6 +214,16 @@ fn read_header(object: &Map<String, Value>) -> Header {
 
 /// Parse one `location.jsonl`. Never fails: what cannot be read is counted.
 pub fn parse_segment_file(bytes: &[u8]) -> SegmentFile {
+    parse_lines(bytes, |_| true)
+}
+
+/// [`parse_segment_file`] without its readings, which are nearly all of a
+/// phone's file, for a caller that only wants the visits.
+pub(crate) fn parse_segment_visits(bytes: &[u8]) -> SegmentFile {
+    parse_lines(bytes, |line| !line.contains(FIX_SCHEMA))
+}
+
+fn parse_lines(bytes: &[u8], wanted: impl Fn(&str) -> bool) -> SegmentFile {
     let Ok(text) = std::str::from_utf8(bytes) else {
         return SegmentFile {
             unreadable_file: true,
@@ -223,7 +233,7 @@ pub fn parse_segment_file(bytes: &[u8]) -> SegmentFile {
     let mut file = SegmentFile::default();
     for (index, line) in text.lines().enumerate() {
         let line_number = u32::try_from(index).unwrap_or(u32::MAX);
-        if line.trim().is_empty() {
+        if line.trim().is_empty() || !wanted(line) {
             continue;
         }
         let Ok(Value::Object(object)) = serde_json::from_str::<Value>(line) else {
