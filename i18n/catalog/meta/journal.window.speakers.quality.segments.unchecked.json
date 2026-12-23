@@ -1,6 +1,6 @@
 {
-  "description": "Journal view. speakers quality statement denominator.",
-  "context": "Journal window. Journal view. speakers quality statement denominator.",
+  "description": "Speakers view, voice quality details. Segments with voices that no name check has read yet.",
+  "context": "Journal window. Speakers view, voice quality details. Segments with voices that no name check has read yet.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "9113671adc9a7c85f680ee4792c750e1489816b3e2611ea3479641db9256a324",
+  "source_revision": "aeb7f337a47f52f084c4c3b7bcc69e642cb6919f08bdbd74e5320ce0898fe1d8",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

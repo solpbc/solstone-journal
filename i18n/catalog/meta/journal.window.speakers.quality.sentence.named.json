@@ -1,0 +1,48 @@
+{
+  "description": "Speakers view, voice quality. How many spoken lines have a name, when no suggested name is waiting for the owner to look at.",
+  "context": "Journal window. Speakers view, voice quality. How many spoken lines have a name, when no suggested name is waiting for the owner to look at.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "named_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "named",
+      "type": "string"
+    },
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0975165d23e65b0e9dd93076d532ea29c1727ffb5dcbd1bf621c7f79678911c1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "named_quantity",
+    "type": "cardinal"
+  }
+}

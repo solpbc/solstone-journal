@@ -1,0 +1,30 @@
+{
+  "description": "Speakers view, voice quality details. Segments whose name check was skipped, for example because the owner's own voice wasn't set up yet.",
+  "context": "Journal window. Speakers view, voice quality details. Segments whose name check was skipped, for example because the owner's own voice wasn't set up yet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "47e4e11d36f99a6382f2804b4e0b2eea6337ca82a73313edaf1046a0b7d72bb6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "description": "Speakers view. quality window days.",
-  "context": "Journal window. Speakers view. quality window days.",
+  "description": "Speakers view, voice quality. Shown when no spoken line was checked for a name in these days.",
+  "context": "Journal window. Speakers view, voice quality. Shown when no spoken line was checked for a name in these days.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "3227d80ad2318c36d2314d42459461d20dde30501c349b8513be45a3f09a123e",
+  "source_revision": "931e807e7e6de6ddf62c167f19bbe9de23aa4f1553f831b79216e566a1efad18",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

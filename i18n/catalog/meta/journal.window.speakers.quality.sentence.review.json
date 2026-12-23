@@ -1,0 +1,57 @@
+{
+  "description": "Speakers view, voice quality. How many spoken lines have a name, and how many carry a suggested name the owner should look at. The two counts don't overlap.",
+  "context": "Journal window. Speakers view, voice quality. How many spoken lines have a name, and how many carry a suggested name the owner should look at. The two counts don't overlap.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "named_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "named",
+      "type": "string"
+    },
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "review_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "review",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c4a59e13c76570f30832563f32003a142d0c96340616f350f7dcea93c5daa2b1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "named_quantity",
+    "type": "cardinal"
+  }
+}

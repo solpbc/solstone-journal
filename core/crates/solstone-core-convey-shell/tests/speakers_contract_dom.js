@@ -660,6 +660,11 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   // An inline handler attribute runs as the browser runs it, with `this`.
   doc.compileHandler = (code) => vm.runInContext(`(function (event) {\n${code}\n})`, context);
   const shell = path.join(env.manifestDir, 'assets/static');
+  // Times and lengths come from the shared formatters. A day is named by its
+  // key, so a case can tell which one is on the page.
+  const named = window.JournalFormat;
+  vm.runInContext(fs.readFileSync(path.join(shell, 'date_format.js'), 'utf8'), context);
+  window.JournalFormat = { ...window.JournalFormat, ...named };
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
@@ -761,6 +766,35 @@ module.exports = async function speakersContractCases(manifestDir) {
       assert.strictEqual(card.hidden, true);
       assert.ok(!host.hasAttribute('aria-busy'));
     }
+  });
+
+  await test('a segment reads on the shared clock in its row, its name and its heading, past midnight too', async () => {
+    const base = journal(env.copy);
+    const rows = [
+      { ...segment(0), key: '092000_303', start: '09:20', end: '09:25', duration: 303 },
+      { ...segment(0), key: '140000_60', start: '14:00', end: '14:01', duration: 60, sources: ['p0001_0123456789abcdef'] },
+      { ...segment(0), key: '235812_302', start: '23:58', end: '00:03', duration: 302, sources: ['audio', 'mic_audio'] },
+    ];
+    const p = await boot(env, `/app/speakers/${DAY}`, {
+      answers: (url, opts) => (new URL(url, ORIGIN).pathname.startsWith('/app/speakers/api/segments/')
+        ? { segments: rows, total: rows.length }
+        : base(url, opts)),
+    });
+    const { segmentTimeOfDay, duration } = p.window.JournalFormat;
+    const items = segmentItems(p);
+    [['092000', '092500'], ['140000', '140100'], ['235800', '000300']].forEach(([start, end], i) => {
+      for (const clock of [segmentTimeOfDay(start), segmentTimeOfDay(end)]) {
+        assert.ok(items[i].textContent.includes(clock), `row ${i} says ${clock}: ${items[i].textContent}`);
+        assert.ok(items[i].getAttribute('aria-label').includes(clock), `row ${i} is named ${clock}`);
+      }
+      assert.ok(items[i].textContent.includes(duration(rows[i].duration)), `row ${i} says how long it is`);
+    });
+    assert.deepStrictEqual(items.map((item) => item.querySelectorAll('.spk-source-badge').length), [0, 0, 1],
+      'only a source that says more than audio gets a tag');
+    p.doc.dispatch(items[2], { type: 'click' });
+    await settle();
+    const heading = p.q('.spk-detail-title').textContent;
+    assert.ok(heading.includes(segmentTimeOfDay('235800')) && heading.includes(segmentTimeOfDay('000300')), heading);
   });
 
   // ---- AC 1: a contract view, in both modes

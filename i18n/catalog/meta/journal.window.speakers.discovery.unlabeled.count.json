@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "c2ceac95c4066e37b8b09f26ba484ffc3bc7c61447b05c01812aacc898181779",
+  "source_revision": "1bedff34bc961f98c072bdb9303ce67a10ba184197d766c08441e5398c689d36",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

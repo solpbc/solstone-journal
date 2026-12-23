@@ -2531,17 +2531,9 @@ journal.window.speakers.copy.overview.quality.header = qualité de la voix
 
 journal.window.speakers.copy.overview.quality.high.label = confiance élevée
 
-journal.window.speakers.copy.overview.quality.margin.label = voix très proches
-
 journal.window.speakers.copy.overview.quality.medium.label = à vérifier
 
-journal.window.speakers.copy.overview.quality.missing.label = segments non traités
-
 journal.window.speakers.copy.overview.quality.prebootstrap = apprentissage de ta voix en cours
-
-journal.window.speakers.copy.overview.quality.skipped.label = mis de côté pour l’instant
-
-journal.window.speakers.copy.overview.quality.teaching.zero = aucune correction récente de l’apprentissage
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = sans nom pour l’instant
 
@@ -3118,30 +3110,16 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = il n’y a pas de voix enregistrée à retirer.
 
-journal.window.speakers.quality.buckets.empty = aucun pour l’instant : { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     [one] { $count } réplique plus longue
     [many] { $count } de répliques plus longues
    *[other] { $count } répliques plus longues
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-    [one] sur { $count } réplique
-    [many] sur { $count } de répliques
-   *[other] sur { $count } répliques
-    }
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
     [one] { $count } correction de l’apprentissage
     [many] { $count } de corrections de l’apprentissage
    *[other] { $count } corrections de l’apprentissage
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-    [one] attributions sur { $days } jour écoulé
-    [many] attributions sur la période écoulée ({ $days } jours)
-   *[other] attributions sur les { $days } derniers jours
     }
 
 journal.window.speakers.sample.ordinal = échantillon { $sample_number }
@@ -3273,8 +3251,6 @@ journal.window.speakers.tooltip.playback.speed = vitesse de lecture
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = impossible de charger l’audio. le fichier est peut-être absent ou dans un format incompatible
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = impossible de charger cet audio
-
-journal.window.speakers.visible.text.counted.in.segments = compté dans les segments
 
 journal.window.speakers.visible.text.failed.to.load.speakers = Impossible de charger les intervenants
 

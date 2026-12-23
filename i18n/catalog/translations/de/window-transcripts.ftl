@@ -2315,17 +2315,9 @@ journal.window.speakers.copy.overview.quality.header = Stimmqualität
 
 journal.window.speakers.copy.overview.quality.high.label = hohe Konfidenz
 
-journal.window.speakers.copy.overview.quality.margin.label = sehr ähnliche Stimmen
-
 journal.window.speakers.copy.overview.quality.medium.label = noch zu prüfen
 
-journal.window.speakers.copy.overview.quality.missing.label = Segmente nicht verarbeitet
-
 journal.window.speakers.copy.overview.quality.prebootstrap = dein Journal lernt noch, deine Stimme zu erkennen
-
-journal.window.speakers.copy.overview.quality.skipped.label = vorerst zurückgestellt
-
-journal.window.speakers.copy.overview.quality.teaching.zero = keine neuen Änderungen durchs Anlernen
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = noch nicht benannt
 
@@ -2859,26 +2851,14 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = es gibt keine gespeicherte Stimme, die entfernt werden kann.
 
-journal.window.speakers.quality.buckets.empty = derzeit keine: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } längere Äußerung
        *[other] { $count } längere Äußerungen
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-        [one] von { $count } Äußerung
-       *[other] von { $count } Äußerungen
-    }
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
         [one] { $count } Änderung beim Beibringen
        *[other] { $count } Änderungen beim Beibringen
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-        [one] Sprecherbeschriftungen, letzter { $days } Tag
-       *[other] Sprecherbeschriftungen, letzte { $days } Tage
     }
 
 journal.window.speakers.sample.ordinal = Probe { $sample_number }
@@ -2978,8 +2958,6 @@ journal.window.speakers.tooltip.playback.speed = Wiedergabegeschwindigkeit
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = Audio konnte nicht geladen werden. die Datei fehlt vielleicht oder hat ein nicht unterstütztes Format
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = dieses Audio konnte nicht geladen werden
-
-journal.window.speakers.visible.text.counted.in.segments = in Segmenten gezählt
 
 journal.window.speakers.visible.text.failed.to.load.speakers = Sprecher konnten nicht geladen werden
 

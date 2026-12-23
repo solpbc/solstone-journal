@@ -2084,17 +2084,9 @@ journal.window.speakers.copy.overview.quality.header = 声音质量
 
 journal.window.speakers.copy.overview.quality.high.label = 高置信度
 
-journal.window.speakers.copy.overview.quality.margin.label = 相近的声音匹配
-
 journal.window.speakers.copy.overview.quality.medium.label = 需要看一眼
 
-journal.window.speakers.copy.overview.quality.missing.label = 未处理的段
-
 journal.window.speakers.copy.overview.quality.prebootstrap = journal 还在学习识别你的声音
-
-journal.window.speakers.copy.overview.quality.skipped.label = 暂时搁置
-
-journal.window.speakers.copy.overview.quality.teaching.zero = 近期没有声音学习记录
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = 尚未命名
 
@@ -2589,22 +2581,12 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 没有可撤销的已保存声音。
 
-journal.window.speakers.quality.buckets.empty = 目前没有：{ $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     *[other] { $count } 句较长发言
 }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-    *[other] 涉及 { $count } 句发言
-}
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
     *[other] { $count } 次声音学习变更
-}
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-    *[other] 说话人标签，过去 { $days } 天
 }
 
 journal.window.speakers.sample.ordinal = 样本 { $sample_number }
@@ -2680,8 +2662,6 @@ journal.window.speakers.tooltip.playback.speed = 播放速度
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = 无法加载音频。文件可能缺失或格式不受支持
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = 无法加载这段音频
-
-journal.window.speakers.visible.text.counted.in.segments = 按段计数
 
 journal.window.speakers.visible.text.failed.to.load.speakers = 加载说话人失败
 

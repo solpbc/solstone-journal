@@ -616,17 +616,9 @@ journal.window.speakers.copy.overview.quality.header = qualidade da voz
 
 journal.window.speakers.copy.overview.quality.high.label = confiança alta
 
-journal.window.speakers.copy.overview.quality.margin.label = correspondências de voz próximas
-
 journal.window.speakers.copy.overview.quality.medium.label = a verificar
 
-journal.window.speakers.copy.overview.quality.missing.label = segmentos não processados
-
 journal.window.speakers.copy.overview.quality.prebootstrap = o aprendizado da sua voz ainda está em andamento
-
-journal.window.speakers.copy.overview.quality.skipped.label = deixados de lado por enquanto
-
-journal.window.speakers.copy.overview.quality.teaching.zero = nenhuma alteração recente de ensino
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ainda sem nome
 
@@ -1242,30 +1234,16 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = não há voz salva para desfazer.
 
-journal.window.speakers.quality.buckets.empty = nenhum agora: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     [one] { $count } fala mais longa
     [many] { $count } de falas mais longas
    *[other] { $count } falas mais longas
 }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-    [one] em { $count } fala
-    [many] em { $count } de falas
-   *[other] em { $count } falas
-}
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
     [one] { $count } alteração de ensino
     [many] { $count } de alterações de ensino
    *[other] { $count } alterações de ensino
-}
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-    [one] rótulos de quem falou, último { $days } dia
-    [many] rótulos de quem falou, últimos { $days } de dias
-   *[other] rótulos de quem falou, últimos { $days } dias
 }
 
 journal.window.speakers.sample.ordinal = amostra { $sample_number }
@@ -1403,8 +1381,6 @@ journal.window.speakers.tooltip.playback.speed = velocidade de reprodução
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = não foi possível carregar o áudio. o arquivo pode estar faltando ou em um formato não aceito
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = não foi possível carregar este áudio
-
-journal.window.speakers.visible.text.counted.in.segments = contados em segmentos
 
 journal.window.speakers.visible.text.failed.to.load.speakers = Falha ao carregar quem falou
 

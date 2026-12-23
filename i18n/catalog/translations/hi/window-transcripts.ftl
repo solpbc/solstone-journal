@@ -2352,17 +2352,9 @@ journal.window.speakers.copy.overview.quality.header = आवाज़ की �
 
 journal.window.speakers.copy.overview.quality.high.label = ज़्यादा भरोसा
 
-journal.window.speakers.copy.overview.quality.margin.label = काफ़ी मिलती-जुलती आवाज़ें
-
 journal.window.speakers.copy.overview.quality.medium.label = एक बार देख लें
 
-journal.window.speakers.copy.overview.quality.missing.label = खंड जिनकी प्रोसेसिंग नहीं हुई
-
 journal.window.speakers.copy.overview.quality.prebootstrap = आपकी आवाज़ की पहचान अभी सीखी जा रही है
-
-journal.window.speakers.copy.overview.quality.skipped.label = अभी के लिए अलग रखे गए
-
-journal.window.speakers.copy.overview.quality.teaching.zero = हाल में सिखाने से कोई बदलाव नहीं हुआ
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = अभी नाम नहीं दिया गया
 
@@ -2915,30 +2907,16 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = पहले जैसा करने के लिए सहेजी गई कोई आवाज़ नहीं है।
 
-journal.window.speakers.quality.buckets.empty = अभी कोई नहीं: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements =
     { $count_quantity ->
         [one] { $count } लंबी बात
        *[other] { $count } लंबी बातें
     }
 
-journal.window.speakers.quality.statement.denominator =
-    { $count_quantity ->
-        [one] { $count } बात में
-       *[other] { $count } बातों में
-    }
-
 journal.window.speakers.quality.teaching.count =
     { $count_quantity ->
         [one] सिखाने से { $count } बदलाव
        *[other] सिखाने से { $count } बदलाव
-    }
-
-journal.window.speakers.quality.window.days =
-    { $days_quantity ->
-        [one] वक्ताओं के लेबल, पिछले { $days } दिन
-       *[other] वक्ताओं के लेबल, पिछले { $days } दिन
     }
 
 journal.window.speakers.sample.ordinal = नमूना { $sample_number }
@@ -3046,8 +3024,6 @@ journal.window.speakers.tooltip.playback.speed = चलाने की गत�
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ऑडियो लोड नहीं हो सका। फ़ाइल गुम हो सकती है या उसका फ़ॉर्मैट समर्थित नहीं है
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = यह ऑडियो लोड नहीं हो सका
-
-journal.window.speakers.visible.text.counted.in.segments = गिनती खंडों में है
 
 journal.window.speakers.visible.text.failed.to.load.speakers = वक्ता लोड नहीं हो सके
 

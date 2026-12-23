@@ -2000,17 +2000,9 @@ journal.window.speakers.copy.overview.quality.header = calidad de la voz
 
 journal.window.speakers.copy.overview.quality.high.label = confianza alta
 
-journal.window.speakers.copy.overview.quality.margin.label = voces muy parecidas
-
 journal.window.speakers.copy.overview.quality.medium.label = por revisar
 
-journal.window.speakers.copy.overview.quality.missing.label = segmentos sin procesar
-
 journal.window.speakers.copy.overview.quality.prebootstrap = tu diario todavía está aprendiendo tu voz
-
-journal.window.speakers.copy.overview.quality.skipped.label = aparte por ahora
-
-journal.window.speakers.copy.overview.quality.teaching.zero = sin cambios recientes al enseñar voces
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = todavía sin nombre
 
@@ -2524,8 +2516,6 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = no hay una voz guardada que quitar.
 
-journal.window.speakers.quality.buckets.empty = nada ahora: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements =
     { $count_quantity ->
         [one] { $count } enunciado más largo
@@ -2533,25 +2523,11 @@ journal.window.speakers.quality.progress.statements =
        *[other] { $count } enunciados más largos
     }
 
-journal.window.speakers.quality.statement.denominator =
-    { $count_quantity ->
-        [one] de { $count } enunciado
-        [many] de { $count } enunciados
-       *[other] de { $count } enunciados
-    }
-
 journal.window.speakers.quality.teaching.count =
     { $count_quantity ->
         [one] { $count } cambio de enseñanza
         [many] { $count } cambios de enseñanza
        *[other] { $count } cambios de enseñanza
-    }
-
-journal.window.speakers.quality.window.days =
-    { $days_quantity ->
-        [one] etiquetas de hablante, último { $days } día
-        [many] etiquetas de hablante, últimos { $days } días
-       *[other] etiquetas de hablante, últimos { $days } días
     }
 
 journal.window.speakers.sample.ordinal = muestra { $sample_number }
@@ -2691,8 +2667,6 @@ journal.window.speakers.tooltip.playback.speed = velocidad de reproducción
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = no se pudo cargar el audio. el archivo puede faltar o tener un formato que no se admite
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = no se pudo cargar este audio
-
-journal.window.speakers.visible.text.counted.in.segments = se cuentan en segmentos
 
 journal.window.speakers.visible.text.failed.to.load.speakers = No se pudieron cargar los hablantes
 

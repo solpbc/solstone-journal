@@ -2090,17 +2090,9 @@ journal.window.speakers.copy.overview.quality.header = အသံ အရည်အ
 
 journal.window.speakers.copy.overview.quality.high.label = ယုံကြည်ရမှု မြင့်
 
-journal.window.speakers.copy.overview.quality.margin.label = နီးစပ်သည့် အသံ ကိုက်ညီမှုများ
-
 journal.window.speakers.copy.overview.quality.medium.label = ကြည့်ရန်လိုသည်
 
-journal.window.speakers.copy.overview.quality.missing.label = စီမံမလုပ်ဆောင်ရသေးသည့် အပိုင်းများ
-
 journal.window.speakers.copy.overview.quality.prebootstrap = မိမိအသံကို မှတ်မိအောင် သင်ယူနေဆဲဖြစ်သည်
-
-journal.window.speakers.copy.overview.quality.skipped.label = ယခုအတွက် သီးသန့်ထားသည်
-
-journal.window.speakers.copy.overview.quality.teaching.zero = မကြာသေးမီက သင်ပေးမှု ပြောင်းလဲချက် မရှိပါ
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = အမည် မတပ်ရသေးပါ
 
@@ -2595,22 +2587,12 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ပြန်ဖယ်ရှားရန် သိမ်းထားသည့် အသံ မရှိပါ။
 
-journal.window.speakers.quality.buckets.empty = ယခု မရှိပါ: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ပိုရှည်သော စကား { $count } ခု
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-       *[other] စကား { $count } ခုမှ
-    }
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
        *[other] သင်ပေးမှု ပြောင်းလဲချက် { $count } ခု
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-       *[other] လွန်ခဲ့သည့် { $days } ရက်အတွင်းက ပြောသူ အညွှန်းများ
     }
 
 journal.window.speakers.sample.ordinal = နမူနာ { $sample_number }
@@ -2686,8 +2668,6 @@ journal.window.speakers.tooltip.playback.speed = ဖွင့်နှုန်�
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = အသံကို ဖွင့်၍မရပါ။ ဖိုင် မရှိခြင်း သို့မဟုတ် ပံ့ပိုးမထားသည့် ဖိုင်ပုံစံ ဖြစ်နိုင်သည်
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = ဤအသံကို ဖွင့်၍မရပါ
-
-journal.window.speakers.visible.text.counted.in.segments = အပိုင်းအလိုက် ရေတွက်ထားသည်
 
 journal.window.speakers.visible.text.failed.to.load.speakers = ပြောသူများကို ဖွင့်၍မရပါ
 

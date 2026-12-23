@@ -478,12 +478,12 @@ pub(crate) fn parse_segment(key: &str) -> Option<(String, String, u64)> {
     }
     let length = length.parse::<u64>().ok()?;
     let start = hour * 3_600 + minute * 60 + second;
-    let end = start.checked_add(length)?;
-    let end = if end >= 86_400 { 86_399 } else { end };
+    // One that runs past midnight ends on the next day's clock, at full length.
+    let end = start.checked_add(length)? % 86_400;
     Some((
         format!("{hour:02}:{minute:02}"),
         format!("{:02}:{:02}", end / 3_600, (end % 3_600) / 60),
-        end - start,
+        length,
     ))
 }
 
@@ -849,7 +849,20 @@ mod tests {
 
     use serde_json::json;
 
-    use super::{VoiceNames, add_attribution_counts, speaker_sentence_needs_review};
+    use super::{VoiceNames, add_attribution_counts, parse_segment, speaker_sentence_needs_review};
+
+    #[test]
+    fn a_segment_past_midnight_keeps_its_length_and_ends_the_next_day() {
+        let times = |key: &str| parse_segment(key).expect("segment key parses");
+        assert_eq!(
+            times("235812_302"),
+            ("23:58".to_owned(), "00:03".to_owned(), 302)
+        );
+        assert_eq!(
+            times("092000_303"),
+            ("09:20".to_owned(), "09:25".to_owned(), 303)
+        );
+    }
 
     #[test]
     fn invalid_speakers_are_unassigned_for_review_and_attribution_counts() {

@@ -744,7 +744,7 @@
         "body_sha256_basis": "normalized-json",
         "content_type": "application/json",
         "json": {
-          "not_in_new_voices_copy": "this voice isn't in new voices yet. it needs to show up a few more times.",
+          "not_in_new_voices_copy": "this voice isn't in unnamed voices yet. it needs to show up a few more times.",
           "owner_min_statements": 30,
           "owner_status_routing_tokens": {
             "candidate": "candidate",

@@ -93,17 +93,14 @@
 }
 
 .spk-segment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint-paper);
   margin-top: 6px;
-}
-
-.spk-segment-sources {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-  flex-wrap: wrap;
 }
 
 .spk-source-badge {
@@ -585,7 +582,6 @@
 
 .spk-review-badge {
   display: inline-block;
-  margin-top: 8px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--cream-bright);
@@ -1662,6 +1658,9 @@ summary.spk-discovery-title {
 .spk-discovery-clusters > details { grid-column: 1 / -1; }
 .spk-discovery-clusters > details > summary { cursor: pointer; padding: 12px 0; }
 .spk-discovery-clusters > details > .spk-discovery-card { margin-top: 12px; }
+
+.spk-quality-sentence { margin: 0; }
+.spk-quality-details > summary { cursor: pointer; padding: 12px 0; min-height: 44px; box-sizing: border-box; }
 
 /* Same treatment for placeholder-named ("Speaker 1") known-voice cards. */
 .spk-known-grid > details { grid-column: 1 / -1; }
@@ -3386,7 +3385,7 @@ function runDay(ctx, page) {
       const meta = [
         ownerSampleWhen(current),
         formatSource(current.source || ''),
-        formatDuration(current.duration_s || 0),
+        window.JournalFormat.duration(current.duration_s || 0),
       ].filter(Boolean).join(' · ');
       body = `
         ${ownerTeachState.notice ? `<div class="spk-owner-notice">${escapeHtml(ownerTeachState.notice)}</div>` : ''}
@@ -3785,7 +3784,7 @@ function runDay(ctx, page) {
   }
 
   // X-11 sibling (S-9): opening a day used to chain a discovery scan POST off
-  // this cache read, so a read started a write. Looking for new voices is an
+  // this cache read, so a read started a write. Looking for unnamed voices is an
   // owner action and it lives on the overview, which carries the control; the
   // day view reads the cached result and points at that action.
   function checkDiscovery(options) {
@@ -3913,7 +3912,7 @@ function runDay(ctx, page) {
   }
 
   // Both quiet sentences are claims about the cache, so neither may be made
-  // when the read never landed: "no new voices are waiting." under a failed
+  // when the read never landed: "no unnamed voices are waiting." under a failed
   // read is wrong, and dismissing the error notice used to leave that claim
   // standing on its own. Until a read lands the banner carries the link and
   // nothing else. Fresh-eyes 3 #1.
@@ -4235,7 +4234,7 @@ function runDay(ctx, page) {
 
     function segmentAriaLabel(segment) {
       const args = [
-        ['start_time', String(segment.start)], ['end_time', String(segment.end)],
+        ...segmentTimeArgs(segment),
         ['speakers_quantity', window.JournalI18n.cardinalQuantity(segment.speaker_count)], ['speakers', String(segment.speaker_count)]
       ];
       if (segment.attribution_needs_review > 0) {
@@ -4256,14 +4255,14 @@ function runDay(ctx, page) {
           aria-selected="${sameSegment(selectedSegment, seg)}"
           aria-label="${segmentAriaLabel(seg)}">
         <div class="spk-segment-time">
-          ${seg.start} - ${seg.end}
+          ${segmentTimesHtml(seg)}
           ${seg.speaker_count > 0 ? `<span class="spk-speaker-count">${window.JournalI18n.renderHtml('journal.window.speakers.segment.speaker.count', [...speakerCountArgs('count', seg.speaker_count)])}</span>` : ''}
         </div>
-        <div class="spk-segment-meta">${formatDuration(seg.duration)}</div>
-        <div class="spk-segment-sources">
-          ${seg.sources.map(s => `<span class="spk-source-badge">${formatSource(s)}</span>`).join('')}
+        <div class="spk-segment-meta">
+          <span>${escapeHtml(window.JournalFormat.duration(seg.duration))}</span>
+          ${seg.attribution_needs_review > 0 ? `<span class="spk-review-badge">${window.JournalI18n.renderHtml('journal.window.speakers.segment.review.badge', [['quantity', window.JournalI18n.cardinalQuantity(seg.attribution_needs_review)], ['count', String(seg.attribution_needs_review)]])}</span>` : ''}
+          ${seg.sources.some(namesMoreThanAudio) ? `<span class="spk-source-badge">${escapeHtml(seg.sources.filter(namesMoreThanAudio).map(formatSource).join(', '))}</span>` : ''}
         </div>
-        ${seg.attribution_needs_review > 0 ? `<div class="spk-review-badge">${window.JournalI18n.renderHtml('journal.window.speakers.segment.review.badge', [['quantity', window.JournalI18n.cardinalQuantity(seg.attribution_needs_review)], ['count', String(seg.attribution_needs_review)]])}</div>` : ''}
       </li>
     `).join('');
 
@@ -4358,7 +4357,7 @@ function runDay(ctx, page) {
     const summary = detailSummaryHtml(seg);
     let html = `
       <div class="spk-detail-header">
-        <h2 class="spk-detail-title">${seg.start} - ${seg.end}</h2>
+        <h2 class="spk-detail-title">${segmentTimesHtml(seg)}</h2>
         <div class="spk-detail-summary" id="spkDetailSummary"${summary ? '' : ' hidden'}>${summary}</div>
       </div>
     `;
@@ -5040,18 +5039,27 @@ function runDay(ctx, page) {
     }
   }
 
-  function formatDuration(seconds) {
-    const whole = Math.round(Number(seconds) || 0);
-    const mins = Math.floor(whole / 60);
-    const secs = whole % 60;
-    if (mins === 0) return `${secs}s`;
-    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+  // A segment's start and end as the journal sends them, "23:58" and "00:03",
+  // on the page's own clock.
+  function segmentTimeArgs(seg) {
+    const clock = (value) => window.JournalFormat.segmentTimeOfDay(`${String(value || '').replace(':', '')}00`);
+    return [['start_time', clock(seg.start)], ['end_time', clock(seg.end)]];
+  }
+
+  function segmentTimesHtml(seg) {
+    return window.JournalI18n.renderHtml('journal.window.speakers.segment.times', segmentTimeArgs(seg));
   }
 
   function formatOffset(seconds) {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  // Every row here is audio, so a row says only what adds to that, such as
+  // "microphone". A numbered part of one recording adds nothing.
+  function namesMoreThanAudio(source) {
+    return source !== 'audio' && !/^p\d{4}_[0-9a-f]{16}$/i.test(source);
   }
 
   function formatSource(source) {
@@ -5073,7 +5081,7 @@ function runDay(ctx, page) {
   startSpeakersDay();
 }
 
-// The overview: your voice, quality, known and new voices, and the day grid.
+// The overview: your voice, quality, known and unnamed voices, and the day grid.
 function runOverview(ctx, page) {
   // This run's timers, reads and writes: each ends with it, and an answer
   // that arrives after it has ended draws nothing.
@@ -5626,58 +5634,58 @@ function runOverview(ctx, page) {
   }
 
   function qualityLine(label, value, total) {
-    return `<p class="spk-card-line">${escapeHtml(label)}: ${escapeHtml(value.toLocaleString())}${qualityShare(value, total)}</p>`;
+    return `<p class="spk-card-line">${escapeHtml(label)}: ${escapeHtml(qualityNumber(value))}${qualityShare(value, total)}</p>`;
   }
 
-  // G1-207: the card listed six figures of which two were zero, and none of the
-  // live ones carried a proportion -- "needs a look: 13,643" says nothing
-  // without the population it is part of. The four statement buckets share one
-  // population and get a share of it; the two segment buckets are a different
-  // population and stay bare counts; the empty buckets collapse into one line
-  // that reads as an all-clear rather than as data to scan.
-  function qualityRows(data) {
+  function qualityNumber(value) {
+    return value.toLocaleString(window.JournalI18n.formatLocale);
+  }
+
+  // The lines that have a name, only a suggested one, or none. A name turned
+  // down because two voices were too close counts as none.
+  function qualityLines(data) {
     const buckets = data.tier_histogram || {};
-    const statements = [
-      [COPY.SPK_OVERVIEW_QUALITY_HIGH_LABEL, qualityCount(buckets.high_statements)],
-      [COPY.SPK_OVERVIEW_QUALITY_MEDIUM_LABEL, qualityCount(buckets.medium_statements)],
-      [COPY.SPK_OVERVIEW_QUALITY_MARGIN_LABEL, qualityCount(buckets.margin_declined_statements)],
-      [COPY.SPK_OVERVIEW_QUALITY_UNLABELED_LABEL, qualityCount(buckets.unlabeled_sentence_statements)],
-    ];
-    const segments = [
-      [COPY.SPK_OVERVIEW_QUALITY_MISSING_LABEL, qualityCount(buckets.no_labels_file_segments)],
-      [COPY.SPK_OVERVIEW_QUALITY_SKIPPED_LABEL, qualityCount(buckets.skipped_stub_segments)],
-    ];
-    const total = statements.reduce((sum, [, value]) => sum + value, 0);
-    const lines = [];
-    if (total > 0) {
-      lines.push(`<p class="spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.quality.statement.denominator', [...speakerCountArgs('count', total, total.toLocaleString())])}</p>`);
-    }
-    statements.filter(([, value]) => value > 0).forEach(([label, value]) => {
-      lines.push(qualityLine(label, value, total));
-    });
-    // The "across N statements" line above is the statement buckets' own
-    // denominator; without a lead-in of their own the two segment buckets read
-    // as sharing it, and they count a different thing. S-12.
-    const liveSegments = segments.filter(([, value]) => value > 0);
-    if (liveSegments.length) {
-      lines.push(`<p class="spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.counted.in.segments')}</p>`);
-    }
-    liveSegments.forEach(([label, value]) => {
-      lines.push(qualityLine(label, value, 0));
-    });
-    const empty = statements.concat(segments).filter(([, value]) => value === 0);
-    if (empty.length) {
-      lines.push(`<p class="spk-card-line spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.quality.buckets.empty', [['empty_categories', empty.map(([label]) => label).join(', ')]])}</p>`);
-    }
-    return lines.join('');
+    const named = qualityCount(buckets.high_statements);
+    const review = qualityCount(buckets.medium_statements);
+    const unnamed = qualityCount(buckets.margin_declined_statements)
+      + qualityCount(buckets.unlabeled_sentence_statements);
+    return { named, review, unnamed, total: named + review + unnamed };
   }
 
-  function qualityTeachingLine(data) {
-    const count = qualityCount(data.corrections_window_count);
-    if (count === 0) {
-      return `<p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_QUALITY_TEACHING_ZERO)}</p>`;
-    }
-    return `<p class="spk-card-line">${window.JournalI18n.renderHtml('journal.window.speakers.quality.teaching.count', [...speakerCountArgs('count', count)])}</p>`;
+  // The one sentence on the card: how many lines have a name and how many need
+  // a look.
+  function qualitySentence(data) {
+    const { named, review, total } = qualityLines(data);
+    const days = speakerCountArgs('days', qualityCount(data.quality_window_days) || 30);
+    if (!total) return window.JournalI18n.render('journal.window.speakers.quality.sentence.none', days);
+    const args = [
+      ...speakerCountArgs('named', named, qualityNumber(named)),
+      ...speakerCountArgs('total', total, qualityNumber(total)),
+      ...days,
+    ];
+    return review
+      ? window.JournalI18n.render('journal.window.speakers.quality.sentence.review', [...args, ...speakerCountArgs('review', review, qualityNumber(review))])
+      : window.JournalI18n.render('journal.window.speakers.quality.sentence.named', args);
+  }
+
+  // Everything else the card knows, one plain line each. A zero says nothing,
+  // so it has no line.
+  function qualityDetailLines(data) {
+    const { named, review, unnamed, total } = qualityLines(data);
+    const buckets = data.tier_histogram || {};
+    const lines = [
+      [COPY.SPK_OVERVIEW_QUALITY_HIGH_LABEL, named],
+      [COPY.SPK_OVERVIEW_QUALITY_MEDIUM_LABEL, review],
+      [COPY.SPK_OVERVIEW_QUALITY_UNLABELED_LABEL, unnamed],
+    ].filter(([, value]) => value > 0).map(([label, value]) => qualityLine(label, value, total));
+    [
+      ['journal.window.speakers.quality.segments.unchecked', qualityCount(buckets.no_labels_file_segments)],
+      ['journal.window.speakers.quality.segments.aside', qualityCount(buckets.skipped_stub_segments)],
+      ['journal.window.speakers.quality.teaching.count', qualityCount(data.corrections_window_count)],
+    ].filter(([, value]) => value > 0).forEach(([id, value]) => {
+      lines.push(`<p class="spk-card-line">${window.JournalI18n.renderHtml(id, speakerCountArgs('count', value, qualityNumber(value)))}</p>`);
+    });
+    return lines;
   }
 
   function qualityWarning(data) {
@@ -5698,17 +5706,16 @@ function runOverview(ctx, page) {
     `;
   }
 
-  function qualityReadyHeading(data) {
-    const days = qualityCount(data.quality_window_days) || 30;
-    return window.JournalI18n.render('journal.window.speakers.quality.window.days', speakerCountArgs('days', days));
-  }
-
   function renderQualityReady(data) {
+    const wasOpen = qualityPanel.querySelector('details')?.open || false;
+    const details = qualityDetailLines(data);
     qualityPanel.innerHTML = `
-      <strong>${escapeHtml(qualityReadyHeading(data))}</strong>
+      <p class="spk-quality-sentence">${escapeHtml(qualitySentence(data))}</p>
       ${qualityWarning(data)}
-      ${qualityRows(data)}
-      ${qualityTeachingLine(data)}
+      ${details.length ? `<details class="spk-quality-details"${wasOpen ? ' open' : ''}>
+        <summary>${window.JournalI18n.renderHtml('journal.window.speakers.quality.details')}</summary>
+        ${details.join('')}
+      </details>` : ''}
     `;
   }
 
@@ -6166,9 +6173,8 @@ function runOverview(ctx, page) {
         ? `<div class="spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.known.search.empty', [['query', knownFilter.value.trim()]])}</div>`
         : `<div class="spk-overview-muted">${escapeHtml(COPY.SPK_OVERVIEW_KNOWN_VOICES_EMPTY)}</div>`;
     }
-    // G1-206: this disclosure and the one under "new voices" both read
-    // "unlabeled voices (N)" one section apart, with counts that differed by a
-    // factor of 48 and nothing to tell them apart. Each now says what it holds.
+    // These already carry a placeholder name. The voices under "unnamed voices"
+    // carry none, so the two lists never share a label.
     const unnamedBlock = unnamed.length
       ? `<details ${wasOpen ? 'open' : ''}><summary>${window.JournalI18n.renderHtml('journal.window.speakers.known.placeholder.count', [...speakerCountArgs('count', unnamed.length)])}</summary>${unnamed.map(renderCard).join('')}</details>`
       : '';
@@ -6443,7 +6449,7 @@ function runOverview(ctx, page) {
     };
   }
 
-  // X-11: this is the "couldn't look for new voices right now." line, and it
+  // X-11: this is the "couldn't look for unnamed voices right now." line, and it
   // may only appear once the owner has actually asked to look.
   function overviewDiscoveryErrorNotice() {
     return {
@@ -6508,7 +6514,7 @@ function runOverview(ctx, page) {
     renderOverviewDiscoveryNotice();
     discoveryClustersById = new Map(clusters.map((cluster) => [String(cluster.cluster_id), cluster]));
     // X-11: the section stays on the page whether or not anything is waiting,
-    // because it now carries the only control that looks for new voices.
+    // because it now carries the only control that looks for unnamed voices.
     discoverySection.hidden = false;
     if (!clusters.length) {
       // The cache reports its own absence, and it is not the same answer as an
@@ -6650,7 +6656,7 @@ function runOverview(ctx, page) {
 
   // The handoff arrives in the URL and used to be read once, at load: the
   // latch below only ever went true and the context kept the params forever,
-  // so "looking for new voices waits until you finish…" stayed true for the
+  // so "looking for unnamed voices waits until you finish…" stayed true for the
   // rest of the page's life and the scan button never worked again. Clearing
   // both, and the params, makes hasOverviewHandoff() an answer about now
   // (X-11 / L10, fresh-eyes 2 #5).
@@ -6707,7 +6713,7 @@ function runOverview(ctx, page) {
     const opened = await openOverviewHandoff();
     // A handoff that could not open its sheet has nothing left to finish, and
     // the guard must not go on saying it has. The statement notice already
-    // says the voice is not in new voices; the scan control works again.
+    // says the voice is not in unnamed voices; the scan control works again.
     if (!opened) clearOverviewHandoff();
     return opened;
   }

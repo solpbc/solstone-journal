@@ -2084,17 +2084,9 @@ journal.window.speakers.copy.overview.quality.header = คุณภาพเส�
 
 journal.window.speakers.copy.overview.quality.high.label = ความมั่นใจสูง
 
-journal.window.speakers.copy.overview.quality.margin.label = เสียงที่คล้ายกันมาก
-
 journal.window.speakers.copy.overview.quality.medium.label = ต้องตรวจดู
 
-journal.window.speakers.copy.overview.quality.missing.label = ช่วงที่ยังไม่ได้ประมวลผล
-
 journal.window.speakers.copy.overview.quality.prebootstrap = ระบบยังกำลังเรียนรู้เสียงของคุณ
-
-journal.window.speakers.copy.overview.quality.skipped.label = พักไว้ก่อน
-
-journal.window.speakers.copy.overview.quality.teaching.zero = ช่วงนี้ไม่มีการเปลี่ยนแปลงจากการสอน
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ยังไม่ได้ตั้งชื่อ
 
@@ -2589,22 +2581,12 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ไม่มีเสียงที่บันทึกไว้ให้เลิกทำ
 
-journal.window.speakers.quality.buckets.empty = ตอนนี้ไม่มี: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ข้อความยาว ๆ { $count } ข้อความ
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-       *[other] ในข้อความ { $count } ข้อความ
-    }
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
        *[other] การเปลี่ยนแปลงจากการสอน { $count } ครั้ง
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-       *[other] ป้ายกำกับผู้พูดใน { $days } วันที่ผ่านมา
     }
 
 journal.window.speakers.sample.ordinal = ตัวอย่างที่ { $sample_number }
@@ -2680,8 +2662,6 @@ journal.window.speakers.tooltip.playback.speed = ความเร็วกา�
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = โหลดเสียงไม่ได้ ไฟล์อาจหายไปหรืออยู่ในรูปแบบที่ไม่รองรับ
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = โหลดเสียงนี้ไม่ได้
-
-journal.window.speakers.visible.text.counted.in.segments = นับเป็นช่วง
 
 journal.window.speakers.visible.text.failed.to.load.speakers = โหลดผู้พูดไม่ได้
 

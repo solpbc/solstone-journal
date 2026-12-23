@@ -13744,7 +13744,7 @@ journal.window.speakers.button.label.corrections = corrections
 
 journal.window.speakers.button.label.load.more.segments = load more segments
 
-journal.window.speakers.button.label.look.for.new.voices = look for new voices
+journal.window.speakers.button.label.look.for.new.voices = look for unnamed voices
 
 journal.window.speakers.button.label.needs.review = needs review
 
@@ -13776,7 +13776,7 @@ journal.window.speakers.copy.check.name.error = couldn't check this name. try ag
 
 journal.window.speakers.copy.correct.scope = this line is fixed.
 
-journal.window.speakers.copy.discovery.error = couldn't look for new voices right now.
+journal.window.speakers.copy.discovery.error = couldn't look for unnamed voices right now.
 
 journal.window.speakers.copy.exit.not.now = not now
 
@@ -13786,19 +13786,19 @@ journal.window.speakers.copy.filter.by.prefix = filtering by:
 
 journal.window.speakers.copy.filter.no.segments.today = no segments attributed to this speaker today
 
-journal.window.speakers.copy.grid.activity.one = segment, all named
+journal.window.speakers.copy.grid.activity.one = segment, nothing to review
 
-journal.window.speakers.copy.grid.activity.other = segments, all named
+journal.window.speakers.copy.grid.activity.other = segments, nothing to review
 
-journal.window.speakers.copy.grid.body = days with segments still needing names
+journal.window.speakers.copy.grid.body = days when some lines still need a name or a look
 
-journal.window.speakers.copy.grid.title = voices to name
+journal.window.speakers.copy.grid.title = segments to review
 
 journal.window.speakers.copy.grid.unit.none = quiet day
 
-journal.window.speakers.copy.grid.unit.one = segment to name
+journal.window.speakers.copy.grid.unit.one = segment to review
 
-journal.window.speakers.copy.grid.unit.other = segments to name
+journal.window.speakers.copy.grid.unit.other = segments to review
 
 journal.window.speakers.copy.keep.separate.confirm = yes, someone new
 
@@ -13806,7 +13806,7 @@ journal.window.speakers.copy.load.error = couldn't load this voice. try again.
 
 journal.window.speakers.copy.near.match.band = already in your journal?
 
-journal.window.speakers.copy.not.now.done = no rush. it waits quietly in new voices.
+journal.window.speakers.copy.not.now.done = no rush. it waits quietly in unnamed voices.
 
 journal.window.speakers.copy.not.person.done = got it, not a person. this one will be left alone and will not be asked about again.
 
@@ -13844,7 +13844,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = most samples
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = alphabetical
 
-journal.window.speakers.copy.overview.new.voices.header = new voices
+journal.window.speakers.copy.overview.new.voices.header = unnamed voices
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = save my voice
 
@@ -13874,21 +13874,13 @@ journal.window.speakers.copy.overview.quality.error.heading = couldn't load voic
 
 journal.window.speakers.copy.overview.quality.header = voice quality
 
-journal.window.speakers.copy.overview.quality.high.label = high confidence
+journal.window.speakers.copy.overview.quality.high.label = named
 
-journal.window.speakers.copy.overview.quality.margin.label = close voice matches
-
-journal.window.speakers.copy.overview.quality.medium.label = needs a look
-
-journal.window.speakers.copy.overview.quality.missing.label = segments not processed
+journal.window.speakers.copy.overview.quality.medium.label = suggested name, needs a look
 
 journal.window.speakers.copy.overview.quality.prebootstrap = your voice is still learning
 
-journal.window.speakers.copy.overview.quality.skipped.label = set aside for now
-
-journal.window.speakers.copy.overview.quality.teaching.zero = no recent teaching changes
-
-journal.window.speakers.copy.overview.quality.unlabeled.label = not yet named
+journal.window.speakers.copy.overview.quality.unlabeled.label = no name yet
 
 journal.window.speakers.copy.overview.quality.unreadable.warning = some local speaker files could not be read
 
@@ -14058,9 +14050,9 @@ journal.window.speakers.copy.this.is.me.guidance = your voice is taught in the "
 
 journal.window.speakers.copy.this.is.me.jump = go to your voice
 
-journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't in new voices yet. it needs to show up a few more times.
+journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't in unnamed voices yet. it needs to show up a few more times.
 
-journal.window.speakers.copy.undo.done = undone. this voice is back in new voices.
+journal.window.speakers.copy.undo.done = undone. this voice is back in unnamed voices.
 
 journal.window.speakers.copy.view.voice.samples = view voice samples
 
@@ -14086,7 +14078,7 @@ journal.window.speakers.segment.lines.named = { $total_quantity ->
 
 journal.window.speakers.disclosure.label.why.not.yet = why not yet?
 
-journal.window.speakers.discovery.not.ran = nothing has looked for new voices yet. use "look for new voices" above to start.
+journal.window.speakers.discovery.not.ran = nothing has looked for unnamed voices yet. use "look for unnamed voices" above to start.
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
         [one] { $count } sample
@@ -14099,8 +14091,8 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-        [one] voices without a name yet ({ $count })
-       *[other] voices without a name yet ({ $count })
+        [one] { $count } voice
+       *[other] { $count } voices
     }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
@@ -14149,13 +14141,13 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 journal.window.speakers.field.placeholder.find.a.voice.by.name = find a voice by name
 
 journal.window.speakers.grid.all.named.count = { $quantity ->
-        [one] 1 segment, all named
-       *[other] { $count } segments, all named
+        [one] 1 segment, nothing to review
+       *[other] { $count } segments, nothing to review
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
-        [one] 1 segment to name
-       *[other] { $count } segments to name
+        [one] 1 segment to review
+       *[other] { $count } segments to review
     }
 
 journal.window.speakers.heading.couldn.t.load.review = couldn't load review
@@ -14349,26 +14341,71 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = there's no saved voice to undo.
 
-journal.window.speakers.quality.buckets.empty = none right now: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } longer statement
        *[other] { $count } longer statements
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-        [one] across { $count } statement
-       *[other] across { $count } statements
+journal.window.speakers.quality.details = details
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+        [one] in the last { $days_quantity ->
+            [one] { $days } day
+           *[other] { $days } days
+        }, { $named } of { $total_quantity ->
+            [one] { $total } line
+           *[other] { $total } lines
+        } has a name and { $review_quantity ->
+            [one] { $review } needs a look
+           *[other] { $review } need a look
+        }.
+       *[other] in the last { $days_quantity ->
+            [one] { $days } day
+           *[other] { $days } days
+        }, { $named } of { $total_quantity ->
+            [one] { $total } line
+           *[other] { $total } lines
+        } have a name and { $review_quantity ->
+            [one] { $review } needs a look
+           *[other] { $review } need a look
+        }.
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+        [one] in the last { $days_quantity ->
+            [one] { $days } day
+           *[other] { $days } days
+        }, { $named } of { $total_quantity ->
+            [one] { $total } line
+           *[other] { $total } lines
+        } has a name. none need a look.
+       *[other] in the last { $days_quantity ->
+            [one] { $days } day
+           *[other] { $days } days
+        }, { $named } of { $total_quantity ->
+            [one] { $total } line
+           *[other] { $total } lines
+        } have a name. none need a look.
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+        [one] no lines to name in the last { $days } day.
+       *[other] no lines to name in the last { $days } days.
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+        [one] { $count } segment hasn't been checked for names yet.
+       *[other] { $count } segments haven't been checked for names yet.
+    }
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+        [one] { $count } segment is set aside for now.
+       *[other] { $count } segments are set aside for now.
     }
 
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
-        [one] { $count } teaching change
-       *[other] { $count } teaching changes
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-        [one] speaker labels, last { $days } day
-       *[other] speaker labels, last { $days } days
+        [one] you made { $count } change to names.
+       *[other] you made { $count } changes to names.
     }
 
 journal.window.speakers.sample.ordinal = sample { $sample_number }
@@ -14391,20 +14428,22 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-        [one] { $start_time } - { $end_time }, { $speakers } speaker
-       *[other] { $start_time } - { $end_time }, { $speakers } speakers
+        [one] { $start_time } to { $end_time }, { $speakers } speaker
+       *[other] { $start_time } to { $end_time }, { $speakers } speakers
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-        [one] { $start_time } - { $end_time }, { $speakers } speaker, { $review_quantity ->
+        [one] { $start_time } to { $end_time }, { $speakers } speaker, { $review_quantity ->
         [one] { $needs_review } to review
        *[other] { $needs_review } to review
     }
-       *[other] { $start_time } - { $end_time }, { $speakers } speakers, { $review_quantity ->
+       *[other] { $start_time } to { $end_time }, { $speakers } speakers, { $review_quantity ->
         [one] { $needs_review } to review
        *[other] { $needs_review } to review
     }
     }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
 
 journal.window.speakers.segment.visible.total = { $visible_quantity ->
         [one] { $visible } of { $total_quantity ->
@@ -14443,7 +14482,7 @@ journal.window.speakers.status.text.no.name.yet = no name yet
 
 journal.window.speakers.status.text.no.transcript = (no transcript)
 
-journal.window.speakers.status.text.not.yet.named = not yet named
+journal.window.speakers.status.text.not.yet.named = unnamed voice
 
 journal.window.speakers.status.text.play.from.here = play from here
 
@@ -14469,13 +14508,11 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = couldn't loa
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = couldn't load this audio
 
-journal.window.speakers.visible.text.counted.in.segments = counted in segments
-
 journal.window.speakers.visible.text.failed.to.load.speakers = Failed to load speakers
 
 journal.window.speakers.visible.text.loading = loading…
 
-journal.window.speakers.visible.text.loading.new.voices = loading new voices…
+journal.window.speakers.visible.text.loading.new.voices = loading unnamed voices…
 
 journal.window.speakers.visible.text.loading.speakers = loading speakers…
 
@@ -14495,7 +14532,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = spea
 
 journal.window.speakers.visible.text.unassigned = unassigned
 
-journal.window.speakers.visible.text.unknown.speaker = Unknown speaker
+journal.window.speakers.visible.text.unknown.speaker = unnamed voice
 
 journal.window.speakers.voice.analysis.error = couldn't analyze voice patterns: { $detail }
 
@@ -14560,19 +14597,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = couldn't
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = couldn't load more segments
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = couldn't load new voices right now.
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = couldn't load unnamed voices right now.
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = couldn't refresh review. showing last known state.
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = couldn't reload segments. showing the last loaded segments.
 
-journal.window.speakers.window.explanation.look.for.new.voices = look for new voices
+journal.window.speakers.window.explanation.look.for.new.voices = look for unnamed voices
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = looking for new voices waits until you finish with the voice you came here for.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = looking for unnamed voices waits until you finish with the voice you came here for.
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = no new voices are waiting.
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = no unnamed voices are waiting.
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = no new voices are waiting. check again any time.
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = no unnamed voices are waiting. check again any time.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = no speaker segments found for this day yet
 
@@ -14580,7 +14617,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = no speakers discovered today
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = nothing has looked for new voices yet.
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = nothing has looked for unnamed voices yet.
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = something went wrong. try again
 
@@ -14596,7 +14633,7 @@ journal.window.speakers.window.state.text.context.match = context match
 
 journal.window.speakers.window.state.text.just.now = just now
 
-journal.window.speakers.window.state.text.looking.for.new.voices = looking for new voices…
+journal.window.speakers.window.state.text.looking.for.new.voices = looking for unnamed voices…
 
 journal.window.speakers.window.state.text.only.speaker = only speaker
 
@@ -22919,11 +22956,11 @@ journal.window.speakers.cli.suggest.candidate.pair = Speaker candidate pair: sim
 
 journal.window.speakers.cli.suggest.low.confidence = Low confidence review: { $day }/{ $segment_key } — { $medium } of { $total } labels are medium/unresolved
 
-journal.window.speakers.discovery.owner.voice.unavailable = your voice needs to be set up before the search for new voices can start.
+journal.window.speakers.discovery.owner.voice.unavailable = your voice needs to be set up before the search for unnamed voices can start.
 
 journal.window.speakers.discovery.invalid.embeddings = some voice samples were skipped because they weren't usable.
 
-journal.window.speakers.discovery.owner.identity.invalid = the search for new voices couldn't start because your configured owner identity needs attention.
+journal.window.speakers.discovery.owner.identity.invalid = the search for unnamed voices couldn't start because your configured owner identity needs attention.
 
 journal.window.speakers.discovery.labels.busy = speaker labels couldn't be updated because another update is running.
 
@@ -24462,7 +24499,7 @@ journal.window.pin.offer.map.text = your journal now has places in map.
 
 journal.window.pin.offer.map.location.text = your journal now has location in map.
 
-journal.window.pin.offer.speakers.text = your journal now has voices to name in speakers.
+journal.window.pin.offer.speakers.text = your journal now has unnamed voices in speakers.
 
 journal.window.pin.offer.speakers.named.text = your journal now has voices in speakers.
 

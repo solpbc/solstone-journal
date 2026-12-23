@@ -510,6 +510,38 @@ function onlyNamedLinesCountAsNamed(workspace) {
   check(ids.length === 1 && ids[0][1].named === '4', 'only lines with a name count as named');
 }
 
+// Voice quality is one sentence: the lines with a name, and the suggested
+// names to look at. Zeros have no line, and what the owner opened stays open.
+function voiceQualityIsOneSentence(workspace) {
+  const said = [];
+  const ctx = {
+    window: {}, COPY: {}, escapeHtml: String,
+    qualityPanel: { innerHTML: '', querySelector() { return this.innerHTML.includes('<details') ? { open: this.open } : null; } },
+  };
+  journalContext(ctx);
+  const say = (id, args) => { said.push({ id, ...Object.fromEntries(args || []) }); return id; };
+  ctx.window.JournalI18n = { ...ctx.window.JournalI18n, render: say, renderHtml: say };
+  for (const name of ['speakerCountArgs', 'qualityCount', 'qualityShare', 'qualityLine', 'qualityNumber', 'qualityLines', 'qualitySentence', 'qualityDetailLines', 'qualityWarning', 'renderQualityReady']) {
+    vm.runInContext(functionSource(workspace, name), ctx);
+  }
+  const draw = (tiers, rest = {}) => {
+    said.length = 0;
+    ctx.data = { quality_window_days: 30, tier_histogram: tiers, ...rest };
+    vm.runInContext('renderQualityReady(data)', ctx);
+    return { html: ctx.qualityPanel.innerHTML, sentence: said[0], ids: said.map((entry) => entry.id) };
+  };
+  const both = draw({ high_statements: 6, medium_statements: 2, unlabeled_sentence_statements: 3, margin_declined_statements: 1 });
+  check(both.sentence.named === '6' && both.sentence.review === '2' && both.sentence.total === '12',
+    'the sentence counts named lines, suggested names and every line');
+  check((both.html.match(/spk-card-line/g) || []).length === 3, 'the details list each kind of line and no zero');
+  check(!/<details[^>]* open/.test(both.html), 'the details start closed');
+  ctx.qualityPanel.open = true;
+  check(/<details[^>]* open/.test(draw({ high_statements: 6 }).html), 'open details stay open when the counts are read again');
+  check(!('review' in draw({ high_statements: 6 }).sentence), 'nothing to look at is its own sentence');
+  const none = draw({}, { unreadable_files: { total_window_count: 2 } });
+  check(!none.html.includes('<details') && none.html.includes('spk-status'), 'no counts, no details; unreadable files still say so');
+}
+
 // Refreshing the list after a change on the open recording keeps its panel,
 // so a notice shown on one of its lines stays up.
 async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
@@ -1001,6 +1033,7 @@ async function main() {
   linesToReviewOpenAtOnce(workspace);
   dayDiscoveryPlaysOneQuoteAtATime(workspace);
   onlyNamedLinesCountAsNamed(workspace);
+  voiceQualityIsOneSentence(workspace);
   unnamedVoicesShowAFewAtATime(workspace);
   await statementHandoffResolvesFromThePageContext(workspace);
   sampleFallsBackToTheLabel();

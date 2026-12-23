@@ -2313,17 +2313,9 @@ journal.window.speakers.copy.overview.quality.header = గొంతు నాణ
 
 journal.window.speakers.copy.overview.quality.high.label = ఎక్కువ నమ్మకం
 
-journal.window.speakers.copy.overview.quality.margin.label = ఒకదానికొకటి దగ్గరగా సరిపోలిన గొంతులు
-
 journal.window.speakers.copy.overview.quality.medium.label = ఒకసారి చూడాలి
 
-journal.window.speakers.copy.overview.quality.missing.label = ప్రాసెస్ కాని సెగ్మెంట్‌లు
-
 journal.window.speakers.copy.overview.quality.prebootstrap = మీ గొంతును గుర్తించడం జర్నల్ ఇంకా నేర్చుకుంటోంది
-
-journal.window.speakers.copy.overview.quality.skipped.label = ఇప్పటికి పక్కన పెట్టబడింది
-
-journal.window.speakers.copy.overview.quality.teaching.zero = గొంతు నేర్పడంలో ఇటీవలి మార్పులేవీ లేవు
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ఇంకా పేరు లేదు
 
@@ -2857,26 +2849,14 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = తీసివేయడానికి సేవ్ చేసిన గొంతు లేదు.
 
-journal.window.speakers.quality.buckets.empty = ఇప్పుడు ఏమీ లేదు: { $empty_categories }
-
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } పొడవైన మాట
        *[other] { $count } పొడవైన మాటలు
     }
 
-journal.window.speakers.quality.statement.denominator = { $count_quantity ->
-        [one] { $count } మాటలో
-       *[other] { $count } మాటల్లో
-    }
-
 journal.window.speakers.quality.teaching.count = { $count_quantity ->
         [one] { $count } నేర్పు మార్పు
        *[other] { $count } నేర్పు మార్పులు
-    }
-
-journal.window.speakers.quality.window.days = { $days_quantity ->
-        [one] మాట్లాడిన వారి లేబుల్‌లు, గత { $days } రోజు
-       *[other] మాట్లాడిన వారి లేబుల్‌లు, గత { $days } రోజులు
     }
 
 journal.window.speakers.sample.ordinal = నమూనా { $sample_number }
@@ -2976,8 +2956,6 @@ journal.window.speakers.tooltip.playback.speed = ప్లేబ్యాక్ 
 journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ఆడియో లోడ్ చేయలేకపోయింది. ఫైల్ లేకపోవచ్చు, లేదా మద్దతు లేని ఆకృతిలో ఉండవచ్చు
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = ఈ ఆడియో లోడ్ చేయలేకపోయింది
-
-journal.window.speakers.visible.text.counted.in.segments = సెగ్మెంట్‌ల వారీగా లెక్క
 
 journal.window.speakers.visible.text.failed.to.load.speakers = మాట్లాడిన వారి జాబితాను లోడ్ చేయడం సాధ్యం కాలేదు
 
