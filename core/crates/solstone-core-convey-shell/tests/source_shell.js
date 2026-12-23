@@ -83,7 +83,7 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
         pull(controller) { controller.error(new Error('cut off')); },
       }), { status });
     }
-    return new Response(out.body === undefined ? '' : JSON.stringify(out.body), { status });
+    return new Response(out.body === undefined ? '' : JSON.stringify(out.body), { status, headers: out.headers });
   }
 
   const both = {

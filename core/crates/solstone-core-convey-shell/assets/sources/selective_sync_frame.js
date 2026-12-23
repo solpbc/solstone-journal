@@ -664,7 +664,8 @@
     // false for what was there before. `take` keeps the state a reply brings.
     // `ends` lets go of the page's controls. `saved` draws it as done, from the
     // reply or from that read, and `failed` that it isn't. `already` are refusals
-    // that say it was so before.
+    // that say it was so before, and `sure` those that can't follow a change that
+    // was made: they are told without another read.
     //
     // `saved` is also told how things stand by then:
     //   newest  no other change has gone from this page since: the words on it
@@ -681,7 +682,7 @@
     // `intent` stands for a body that mustn't be kept.
     async function send({
       subject, kind, repeatable, url, method = 'POST', body, intent = JSON.stringify([method, url, body]),
-      refused, already = () => false, first = null, again = false,
+      refused, already = () => false, sure = () => false, first = null, again = false,
       check = readSaved, shown, take, saved, failed, words = pageWords,
       limitMs, ends = () => {},
     }) {
@@ -726,7 +727,7 @@
         }
         if (state === 'refused') {
           // What the owner asked for may be so already, from another window.
-          const there = already(error) || (Boolean(shown) && await look().then(holds, () => false));
+          const there = already(error) || (Boolean(shown) && !sure(error) && await look().then(holds, () => false));
           if (ctx.disposed) return;
           if (there) {
             end();
