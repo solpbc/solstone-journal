@@ -956,7 +956,7 @@ journal.cli.grab.error.decoder.init = échec de l’initialisation du décodeur 
 
 journal.cli.grab.error.force.requires.out = { $force_flag } exige { $out_flag }
 
-journal.cli.grab.error.frame.id.positive = les identifiants d’image doivent être des entiers strictement positifs. Valeur reçue : "{ $token }"
+journal.cli.grab.error.frame.id.positive = les identifiants d’image doivent être des entiers strictement positifs. valeur reçue : "{ $token }"
 
 journal.cli.grab.error.frame.id.unique = les identifiants d’image doivent être uniques : { $frame_id }
 
@@ -2580,7 +2580,7 @@ journal.cli.talent.compose.schema.file.not.found.cause = talent { $talent } : f
 
 journal.cli.talent.compose.schema.file.not.found.path = talent { $talent } : fichier de schéma introuvable : { $path }
 
-journal.cli.talent.compose.schema.must.be.a.string.got = talent { $talent } : le schéma doit être une chaîne de caractères. Type reçu : { $type_name }, valeur : { $value }
+journal.cli.talent.compose.schema.must.be.a.string.got = talent { $talent } : le schéma doit être une chaîne de caractères. type reçu : { $type_name }, valeur : { $value }
 
 journal.cli.talent.compose.schema.path.escapes.talent.directory = talent { $talent } : le chemin du schéma sort du répertoire du talent : { $path }
 
@@ -2896,7 +2896,7 @@ journal.cli.talent.hook.lookup.empty = composant de chemin "{ $candidate }" non 
 
 journal.cli.talent.hook.lookup.kind = { $path } n’est pas un répertoire ({ $kind })
 
-journal.cli.talent.hook.lookup.layout = la structure directe exige le flux "{ $default_stream }". Flux reçu : { $stream }
+journal.cli.talent.hook.lookup.layout = la structure directe exige le flux "{ $default_stream }". flux reçu : { $stream }
 
 journal.cli.talent.hook.lookup.rootorprefix = composant de chemin "{ $candidate }" non valide : le nom doit être un seul composant relatif
 
@@ -2910,7 +2910,7 @@ journal.cli.talent.hook.resolution.hidden = la correspondance incertaine résolu
 
 journal.cli.talent.hook.review.changed = les entrées de la vérification ont changé pendant la préparation
 
-journal.cli.talent.hook.stream.layout = la structure directe exige le flux "{ $default_stream }". Flux reçu : "{ $stream }"
+journal.cli.talent.hook.stream.layout = la structure directe exige le flux "{ $default_stream }". flux reçu : "{ $stream }"
 
 journal.cli.talent.hook.suggest.size = le contexte des suggestions d’entité compte { $count } caractères ; le maximum est { $maximum }
 

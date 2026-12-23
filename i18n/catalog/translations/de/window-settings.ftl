@@ -1857,7 +1857,7 @@ journal.window.settings.garmin.guide.intro = bei { $garmin } kannst du pro Konto
 
 journal.window.settings.garmin.guide.link.label = Personal-API-Einstellungen von { $garmin_connect }
 
-journal.window.settings.garmin.guide.scope.note = die Personal API von { $garmin } enthält weder Trainingsbereitschaft noch Trainingsstatus noch Hauttemperatur. dein Journal lädt auch keine FIT-Rohdateien herunter. diese Daten kommen daher nicht in dein Journal.
+journal.window.settings.garmin.guide.scope.note = die Personal API von { $garmin } enthält weder Trainingsbereitschaft noch Trainingszustand noch Hauttemperatur. dein Journal lädt auch keine FIT-Rohdateien herunter. diese Daten kommen daher nicht in dein Journal.
 
 journal.window.settings.garmin.guide.step.create = akzeptiere die Bedingungen für die Personal API von { $garmin }, wähle eine Laufzeit bis zu einem Jahr und erstelle deinen Schlüssel.
 
@@ -2471,7 +2471,7 @@ journal.window.settings.removal.backup.own.your.own.storage = dein eigener Speic
 
 journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = seit dein Journal angefangen hat, diesen Verlauf zu behalten, wurde nichts entfernt. was davor entfernt wurde, ist nicht aufgeführt.
 
-journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = der Entfernungsverlauf ließ sich nicht laden. lade die Seite neu, um es erneut zu versuchen.
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = der Verlauf der entfernten Inhalte ließ sich nicht laden. lade die Seite neu, um es erneut zu versuchen.
 
 journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = was entfernt wurde, bevor dein Journal angefangen hat, diesen Verlauf zu behalten, ist nicht aufgeführt.
 
@@ -3361,8 +3361,8 @@ journal.window.settings.removal.history.group.memory.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.mixed.count = { $quantity ->
-        [one] { $count } Sache
-       *[other] { $count } Sachen
+        [one] { $count } Element
+       *[other] { $count } Elemente
     }
 
 journal.window.settings.removal.history.group.original.count = { $quantity ->
@@ -3392,8 +3392,8 @@ journal.window.settings.removal.history.group.speakers.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
-        [one] { $count } andere Sache
-       *[other] { $count } andere Sachen
+        [one] { $count } anderes Element
+       *[other] { $count } andere Elemente
     }
 
 journal.window.settings.removal.history.group.workout.count = { $quantity ->
@@ -3574,7 +3574,7 @@ journal.window.settings.section.heading.local.access = lokaler Zugriff
 
 journal.window.settings.section.heading.profile = Profil
 
-journal.window.settings.section.heading.removal.history = Entfernungsverlauf
+journal.window.settings.section.heading.removal.history = Verlauf der entfernten Inhalte
 
 journal.window.settings.section.heading.storage = Speicher
 
@@ -3747,7 +3747,7 @@ journal.window.settings.storage.day = Tag
 
 journal.window.settings.storage.days = Tage
 
-journal.window.settings.storage.history.read = der Entfernungsverlauf konnte nicht gelesen werden.
+journal.window.settings.storage.history.read = der Verlauf der entfernten Inhalte konnte nicht gelesen werden.
 
 journal.window.settings.storage.mark.blocked.count = { $quantity ->
         [one] { $count } Segment blockiert.
@@ -4363,7 +4363,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = wäh
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = Betriebsprotokolle aufräumen, die älter als die angegebene Anzahl von Tagen sind. das betrifft weder deine Originalmedien noch dein Journal.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = löscht ältere Betriebsprotokolle und den Verlauf endgültig, ohne sie in den Papierkorb zu verschieben. deine Aufnahmen, Transkripte, Aktivitäten und Zusammenfassungen sowie der Entfernungsverlauf bleiben unangetastet.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = löscht ältere Betriebsprotokolle und älteren Verlauf endgültig, ohne sie in den Papierkorb zu verschieben. deine Aufnahmen, Transkripte, Aktivitäten und Zusammenfassungen sowie der Verlauf der entfernten Inhalte bleiben unangetastet.
 
 journal.window.settings.visible.text.click.to.change.emoji = zum Ändern des Emojis klicken
 
@@ -5973,7 +5973,7 @@ journal.window.sources.ha.since = Prüfung ab
 
 journal.window.sources.ha.through = geprüft bis
 
-journal.window.sources.ha.trust = ich vertraue diesem Heimnetzwerk. bei HTTP könnte jemand, der den Datenverkehr lesen kann, sich als ich anmelden und meine Geräte steuern.
+journal.window.sources.ha.trust = ich vertraue diesem Heimnetzwerk. bei HTTP könnte sich jemand, der den Datenverkehr lesen kann, mit meinem Konto anmelden und meine Geräte steuern.
 
 journal.window.sources.ha.unavailable = dein Journal konnte Home Assistant nicht erreichen. prüfe die Adresse und das Heimnetzwerk.
 
@@ -6105,7 +6105,7 @@ journal.window.sources.photos.bringing.offline.nodevice =
 
 journal.window.sources.photos.bringing.pause.caption = während der Pause werden von { $device } keine Fotos angefordert. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = durch Pausieren fordert dein Journal keine Fotos mehr von deinen Geräten an, bis du fortsetzt. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.bringing.pause.caption.nodevice = durch Pausieren fordert dein Journal bis zum Fortsetzen keine Fotos mehr von deinen Geräten an. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
@@ -6263,8 +6263,8 @@ journal.window.sources.photos.off.reentry.nodevice = um Fotos wieder einzuschalt
 
 journal.window.sources.photos.paused.backfill =
     { $quantity ->
-        [one] pausiert bei { $done } von 1 Foto geprüft. erst wenn du fortsetzt, werden weitere Fotos übernommen.
-       *[other] pausiert bei { $done } von { $total } Fotos geprüft. erst wenn du fortsetzt, werden weitere Fotos übernommen.
+        [one] pausiert bei { $done } von 1 Foto geprüft. erst nach dem Fortsetzen werden weitere Fotos übernommen.
+       *[other] pausiert bei { $done } von { $total } Fotos geprüft. erst nach dem Fortsetzen werden weitere Fotos übernommen.
     }
 
 journal.window.sources.photos.paused.heading = Fotoabgleich pausiert
@@ -7385,8 +7385,8 @@ journal.window.sources.folders.photos.bringing.status.paused.link = Status öffn
 journal.window.sources.folders.photos.paused.heading = Ordnerfotos sind pausiert
 
 journal.window.sources.folders.photos.paused.backfill = { $quantity ->
-    [one] pausiert ({ $done } von 1 Foto erhalten). erst wenn du fortsetzt, werden weitere Fotos übernommen.
-    *[other] pausiert ({ $done } von { $total } Fotos erhalten). erst wenn du fortsetzt, werden weitere Fotos übernommen.
+    [one] pausiert ({ $done } von 1 Foto erhalten). erst nach dem Fortsetzen werden weitere Fotos übernommen.
+    *[other] pausiert ({ $done } von { $total } Fotos erhalten). erst nach dem Fortsetzen werden weitere Fotos übernommen.
     }
 
 journal.window.sources.folders.photos.paused.steady = während der Pause kommen keine Fotos aus diesem Ordner herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
@@ -7583,7 +7583,7 @@ journal.window.sources.folders.photos.review.included.choose = in deine Auswahl 
 
 journal.window.sources.folders.photos.review.included.active = deiner Auswahl hinzugefügt.
 
-journal.window.sources.folders.photos.review.included.paused = deiner Auswahl hinzugefügt. es wird übernommen, sobald du fortsetzt.
+journal.window.sources.folders.photos.review.included.paused = deiner Auswahl hinzugefügt. es wird nach dem Fortsetzen übernommen.
 
 journal.window.sources.folders.photos.review.empty = in diesem Tab sind keine Fotos mehr zum Prüfen übrig.
 

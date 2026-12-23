@@ -3203,7 +3203,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = riconoscimento vocale sul dispositivo tramite l'ausiliario { $slot1 } (mudler/{ $slot2 }), incluso su linux e windows. `{ $slot3 }` scarica il modello del parlato su linux; su windows il modello arriva con il diario.
 
-journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } è in esecuzione su questo dispositivo con il modello vocale incluso nell'app.
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } funziona su questo dispositivo con il modello del parlato incluso nell'app.
 
 journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = in locale sul computer del tuo diario (linux e windows)
 
@@ -3753,7 +3753,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = sceg
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = pulisci i registri operativi più vecchi del numero di giorni indicato. questo non ha effetto sui tuoi contenuti multimediali originali né sul tuo diario.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = cancella definitivamente i registri operativi più vecchi e la cronologia, senza passare dal cestino. le tue registrazioni, trascrizioni, attività e riepiloghi e la cronologia delle rimozioni restano intatti.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = cancella definitivamente i registri operativi più vecchi e la cronologia più vecchia, senza passare dal cestino. le tue registrazioni, trascrizioni, attività e riepiloghi e la cronologia delle rimozioni restano intatti.
 
 journal.window.settings.visible.text.click.to.change.emoji = clicca per cambiare l'emoji
 
@@ -4778,7 +4778,7 @@ journal.window.settings.garmin.progress.earlier = importazione della cronologia 
 
 journal.window.settings.garmin.facts.data.label = nel tuo diario
 
-journal.window.settings.garmin.facts.data.none = ancora nessuno
+journal.window.settings.garmin.facts.data.none = ancora niente
 
 journal.window.settings.garmin.facts.days = { $quantity ->
     [one] { $days } giorno
@@ -5065,7 +5065,7 @@ journal.window.sources.email.gmail.trust.surface = il diario chiede a Google sol
 
 journal.window.sources.email.gmail.fold.scan = il diario controlla la casella tramite l'interfaccia di posta di Google per indicizzare prima le intestazioni. salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
 
-journal.window.sources.email.gmail.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+journal.window.sources.email.gmail.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 journal.window.sources.email.gmail.fold.storage.hardware = l'accesso Google viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email già nel diario.
 
@@ -5097,7 +5097,7 @@ journal.window.sources.email.gmail.password.fold.summary = come funziona una pas
 
 journal.window.sources.email.gmail.password.fold.scan = il diario usa comandi IMAP di sola lettura per esaminare prima le intestazioni, poi legge solo i messaggi che scegli.
 
-journal.window.sources.email.gmail.password.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+journal.window.sources.email.gmail.password.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 journal.window.sources.email.gmail.password.fold.revoke = disconnettere rimuove la password per le app e ferma la sincronizzazione. puoi anche revocare la password per le app in qualsiasi momento nell'account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -5127,7 +5127,7 @@ journal.window.sources.email.gmail.switch.error.failed = non è stato possibile 
 
 journal.window.sources.email.gmail.switch.receipt = passaggio all'accesso con Google completato. la password per le app è stata rimossa dal diario. la posta e la scelta sono rimaste come prima. puoi eliminare la vecchia password per le app in Google se non ti serve più.
 
-journal.window.sources.email.gmail.disconnect.modal.body = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+journal.window.sources.email.gmail.disconnect.modal.body = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 journal.window.sources.email.gmail.stopped.row = questo accesso Google non funziona più. non arriva nulla di nuovo e i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
 
@@ -5181,16 +5181,16 @@ journal.window.sources.email.row.ready = connetti una casella per importare i me
 
 journal.window.sources.email.row.connect = connetti l'email
 
-journal.window.sources.email.row.scanning = controllo delle intestazioni: { $checked } messaggi su { $total }. non è ancora stato letto il contenuto di alcun messaggio.
+journal.window.sources.email.row.scanning = scansione delle intestazioni: { $checked } messaggi su { $total }. non è ancora stato letto il contenuto di alcun messaggio.
 
-journal.window.sources.email.row.scanning.empty = controllo delle intestazioni. non è ancora stato letto il contenuto di alcun messaggio.
+journal.window.sources.email.row.scanning.empty = scansione delle intestazioni. non è ancora stato letto il contenuto di alcun messaggio.
 
 journal.window.sources.email.row.open = apri email
 
 journal.window.sources.email.row.scan.done = { $quantity ->
-    [one] controllo completato. puoi scegliere 1 messaggio inviato.
-    [many] controllo completato. puoi scegliere tra { $count } messaggi inviati.
-   *[other] controllo completato. puoi scegliere tra { $count } messaggi inviati.
+    [one] scansione completata. puoi scegliere 1 messaggio inviato.
+    [many] scansione completata. puoi scegliere tra { $count } messaggi inviati.
+   *[other] scansione completata. puoi scegliere tra { $count } messaggi inviati.
     }
 
 journal.window.sources.email.row.choose = scegli cosa arriva
@@ -5243,7 +5243,7 @@ journal.window.sources.email.connect.trust.bullet1 = il diario usa comandi IMAP 
 
 journal.window.sources.email.connect.trust.bullet2 = conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un inoltro (ciascuno entro un limite di dimensione), i nomi degli allegati e ciò che legge nei file allegati scelti (gli originali solo se attivi questa opzione). non conserva messaggi grezzi, intestazioni complete né HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. disconnettere la posta ferma la sincronizzazione e rimuove la password per le app e l'indice delle intestazioni. i messaggi già nel diario restano.
+journal.window.sources.email.connect.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. disconnettere la posta ferma la sincronizzazione e rimuove la password per le app e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 journal.window.sources.email.connect.trust.bullet4 = puoi revocare la password per le app quando vuoi nel tuo account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -5273,7 +5273,7 @@ journal.window.sources.email.connect.submit = connetti ed esamina le intestazion
 
 journal.window.sources.email.connect.submitting = connessione in corso…
 
-journal.window.sources.email.connect.reassurance = durante il controllo non si sincronizza nulla. rivedrai ciò che è stato trovato prima che arrivi un messaggio.
+journal.window.sources.email.connect.reassurance = durante la scansione non si sincronizza nulla. rivedrai ciò che è stato trovato prima che arrivi un messaggio.
 
 journal.window.sources.email.error.auth = Gmail non ha accettato questo indirizzo e la password per le app. controlla di aver usato una password per le app di 16 caratteri al posto della normale password Google, poi riprova.
 
@@ -5291,9 +5291,9 @@ journal.window.sources.email.error.preview = non è stato possibile aggiornare i
 
 journal.window.sources.email.error.action = al momento non è stato possibile completare l'operazione. riprova.
 
-journal.window.sources.email.error.busy = è già in corso un controllo o una sincronizzazione della posta. aspetta un momento e riprova.
+journal.window.sources.email.error.busy = è già in corso una scansione o una sincronizzazione della posta. aspetta un momento e riprova.
 
-journal.window.sources.email.scan.heading = controllo delle intestazioni della tua casella di posta
+journal.window.sources.email.scan.heading = scansione delle intestazioni della tua casella di posta
 
 journal.window.sources.email.scan.progress = { $checked } messaggi su { $total } controllati
 
@@ -5303,21 +5303,21 @@ journal.window.sources.email.scan.stat.earliest = messaggio inviato più vecchio
 
 journal.window.sources.email.scan.stat.bodies = corpi dei messaggi letti
 
-journal.window.sources.email.scan.reassurance = puoi lasciare la pagina durante il controllo. non si sincronizzerà nulla finché non torni e scegli.
+journal.window.sources.email.scan.reassurance = puoi lasciare la pagina durante la scansione. non si sincronizzerà nulla finché non torni e scegli.
 
-journal.window.sources.email.scan.cancel = annulla il controllo
+journal.window.sources.email.scan.cancel = annulla la scansione
 
-journal.window.sources.email.scan.paused.notice = controllo in pausa a { $checked } messaggi su { $total }. ciò che è stato controllato è salvato.
+journal.window.sources.email.scan.paused.notice = scansione in pausa a { $checked } messaggi su { $total }. ciò che è stato scansionato è salvato.
 
 journal.window.sources.email.scan.resume = riprendi la scansione
 
 journal.window.sources.email.choose.heading = scegli cosa arriva
 
-journal.window.sources.email.choose.summary = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi; { $left_out } sono esclusi.
+journal.window.sources.email.choose.summary = scansionati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi; esclusi: { $left_out }.
 
-journal.window.sources.email.choose.summary.no.leftout = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi.
+journal.window.sources.email.choose.summary.no.leftout = scansionati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi.
 
-journal.window.sources.email.choose.summary.no.sent = controllati { $scanned } messaggi nella casella di posta. nessun messaggio inviato da importare.
+journal.window.sources.email.choose.summary.no.sent = scansionati { $scanned } messaggi nella casella di posta. nessun messaggio inviato da importare.
 
 journal.window.sources.email.choose.folder.cap = Gmail ha restituito un numero tondo che potrebbe dipendere da un limite della cartella IMAP. se mancano email inviate meno recenti, controlla le impostazioni Gmail in Inoltro e POP/IMAP.
 
@@ -5582,7 +5582,7 @@ journal.window.sources.email.attention.password.saved = nuova password per le ap
 
 journal.window.sources.email.disconnect.modal.title = vuoi disconnettere Gmail?
 
-journal.window.sources.email.disconnect.modal.body = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+journal.window.sources.email.disconnect.modal.body = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 journal.window.sources.email.disconnected.note = { $quantity ->
     [one] Gmail è disconnesso. resta 1 messaggio già nel diario.
@@ -5592,7 +5592,7 @@ journal.window.sources.email.disconnected.note = { $quantity ->
 
 journal.window.sources.email.disconnected.note.none = Gmail è disconnesso.
 
-journal.window.sources.email.disconnected.rescan = quando riconnetti la posta, il diario controlla di nuovo la casella e scegli cosa importare.
+journal.window.sources.email.disconnected.rescan = quando riconnetti la posta, il diario scansiona di nuovo la casella e scegli cosa importare.
 
 journal.window.sources.email.disconnected.reconnect = riconnetti Gmail
 
@@ -5606,7 +5606,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = il diario usa comandi 
 
 journal.window.sources.email.connect.imap.trust.bullet2 = ignora automaticamente bozze, cestino e posta indesiderata. conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un messaggio che hai inoltrato (ciascuno entro un limite di dimensione) e i nomi degli allegati. conserva anche ciò che legge nei file allegati che scegli di importare, e gli originali solo se attivi questa opzione.
 
-journal.window.sources.email.connect.imap.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se disconnetti la posta, il diario interrompe la sincronizzazione e rimuove la password salvata e l'indice delle intestazioni. i messaggi già nel diario restano.
+journal.window.sources.email.connect.imap.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. se disconnetti la posta, il diario interrompe la sincronizzazione e rimuove la password salvata e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = se il fornitore supporta le password per le app, creane una per il diario. potrai revocarla quando vuoi dalle impostazioni del tuo account di posta.
 
@@ -5698,7 +5698,7 @@ journal.window.sources.email.imap.attention.password.saved = nuova password salv
 
 journal.window.sources.email.imap.disconnect.modal.title = vuoi disconnettere l'email?
 
-journal.window.sources.email.imap.disconnect.modal.body = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+journal.window.sources.email.imap.disconnect.modal.body = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 journal.window.sources.email.imap.disconnected.note = { $quantity ->
     [one] l'email è disconnessa. resta 1 messaggio già nel diario.
@@ -5842,7 +5842,7 @@ journal.window.sources.email.oauth.attention.alert = l'accesso alla posta va rin
 
 journal.window.sources.email.oauth.attention.signin = accedi di nuovo
 
-journal.window.sources.email.oauth.disconnect.modal.body = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+journal.window.sources.email.oauth.disconnect.modal.body = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 journal.window.sources.email.imap.row.attention.oauth = l'accesso alla posta va rinnovato. non arriva nulla di nuovo.
 
@@ -6844,7 +6844,7 @@ journal.window.sources.discovery.group.devices = sui tuoi dispositivi
 
 journal.window.sources.discovery.group.devices.note = attiva queste fonti nell'app di solstone su ogni dispositivo o nell'estensione di solstone per browser desktop.
 
-journal.window.sources.discovery.group.importers = importatori singoli
+journal.window.sources.discovery.group.importers = importazioni una tantum
 
 journal.window.sources.discovery.group.syncs = sincronizzazioni diario
 
@@ -6854,7 +6854,7 @@ journal.window.sources.discovery.importers.show.all = mostra tutti gli importato
 
 journal.window.sources.discovery.importers.show.fewer = mostra gli importatori popolari
 
-journal.window.sources.discovery.lede = connetti una sincronizzazione del diario, rilascia un file o sfoglia gli importatori singoli.
+journal.window.sources.discovery.lede = connetti una sincronizzazione del diario, rilascia un file o sfoglia le importazioni una tantum.
 
 journal.window.sources.discovery.load.failed = non è stato possibile caricare l'intero catalogo delle fonti ora.
 
@@ -7069,7 +7069,7 @@ journal.window.settings.spoken.language.saved.follow = salvato. le nuove registr
 
 journal.window.settings.spoken.readiness.ready = pronto sul computer del tuo diario.
 
-journal.window.settings.spoken.readiness.ready.shared = pronto sul computer del tuo diario. usa i file del parlato già installati lì, senza download aggiuntivi.
+journal.window.settings.spoken.readiness.ready.shared = pronto sul computer del tuo diario. si usano i file del parlato già installati lì, senza download aggiuntivi.
 
 journal.window.settings.spoken.readiness.ready.update.failed = pronto sul computer del tuo diario (usando i file del parlato già installati per { $language }). un aggiornamento non è riuscito a completarsi; riprova sotto pacchetti del parlato qui sotto.
 
@@ -7151,13 +7151,13 @@ journal.window.settings.speech.packs.state.not.installed.auto.model.only = non i
 
 journal.window.settings.speech.packs.state.not.installed.auto.total = non installato · si scarica automaticamente quando serve (circa { $total_size })
 
-journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installato · usa i file del parlato già presenti sul computer del tuo diario quando serve (nessun download aggiuntivo)
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installato · si usano i file del parlato già presenti sul computer del tuo diario quando serve (nessun download aggiuntivo)
 
 journal.window.settings.speech.packs.state.not.installed.manual.model.only = non installato · circa { $model_size } di file del modello + ausiliario del parlato
 
 journal.window.settings.speech.packs.state.not.installed.manual.total = non installato · circa { $total_size }
 
-journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installato · usa i file del parlato già presenti sul computer del tuo diario (nessun download aggiuntivo)
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installato · si usano i file del parlato già presenti sul computer del tuo diario (nessun download aggiuntivo)
 
 journal.window.settings.speech.packs.state.downloading = download in corso · { $received } su { $total }
 
@@ -8158,7 +8158,7 @@ journal.window.sources.email.microsoft.trust.surface = il diario chiede a Micros
 
 journal.window.sources.email.microsoft.fold.scan = il diario legge prima le intestazioni tramite l'interfaccia di posta di Microsoft, poi legge e salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
 
-journal.window.sources.email.microsoft.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+journal.window.sources.email.microsoft.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 journal.window.sources.email.microsoft.fold.services = se attivi servizi facoltativi gestiti da sol pbc, la posta che importi segue le regole di ciascun servizio. il backup cifrato conserva una copia cifrata che solo tu puoi leggere. l'elaborazione confidenziale usa hardware confidenziale gestito da sol pbc; il servizio non conserva alcun contenuto, nessuna persona lo esamina e nulla viene usato per l'addestramento. la rete privata connette i tuoi dispositivi e il tuo diario tramite un relay cieco. solstone.me è un indirizzo e un relay cieco per gli agenti a cui dai accesso nell'app degli agenti.
 
@@ -8208,7 +8208,7 @@ journal.window.sources.email.microsoft.code.expired = quel codice di accesso è 
 
 journal.window.sources.email.microsoft.code.new = ottieni un nuovo codice
 
-journal.window.sources.email.microsoft.switch.disconnected.note = i messaggi già nel diario restano. se riconnetti { $account } in seguito, il diario controlla di nuovo la casella e scegli cosa importare.
+journal.window.sources.email.microsoft.switch.disconnected.note = i messaggi già nel diario restano. se riconnetti { $account } in seguito, il diario scansiona di nuovo la casella e scegli cosa importare.
 
 journal.window.sources.email.microsoft.switch.modal.title = vuoi passare da { $current } a Outlook?
 
@@ -8250,7 +8250,7 @@ journal.window.sources.email.microsoft.stopped.hint = i messaggi e la tua scelta
 
 journal.window.sources.email.microsoft.disconnect.modal.title = vuoi disconnettere Outlook?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
+journal.window.sources.email.microsoft.disconnect.modal.body = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
 
 journal.window.sources.email.microsoft.consent.manage.link = apri i permessi delle app di Microsoft
 

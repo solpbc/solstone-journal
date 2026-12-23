@@ -3194,9 +3194,9 @@ journal.window.transcripts.consent.trash.selection.erase.title = { $segments_qua
 }
 
 journal.window.transcripts.consent.trash.selection.more = { $segments_quantity ->
-[one] e { $segments } in più
-[many] e { $segments } in più
-*[other] e { $segments } in più
+    [one] e { $segments } altro
+    [many] e altri { $segments }
+    *[other] e altri { $segments }
 }
 
 journal.window.transcripts.consent.trash.selection.move.title = { $segments_quantity ->
@@ -3533,7 +3533,7 @@ journal.window.transcripts.owner.heading.nothing.here = qui non c'è niente
 
 journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded = non è stato possibile caricare le trascrizioni.
 
-journal.window.transcripts.owner.heading.your.day.at.a.glance = il tuo giorno a colpo d'occhio
+journal.window.transcripts.owner.heading.your.day.at.a.glance = la tua giornata a colpo d'occhio
 
 journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id = non è stato possibile copiare l'id del flusso
 

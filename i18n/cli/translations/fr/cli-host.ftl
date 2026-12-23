@@ -512,7 +512,7 @@ journal.cli.doctor.context.failed = le diagnostic n’a pas pu déterminer le co
 
 journal.cli.doctor.default.stt.ready.backend = le moteur configuré est { $backend } ; vérification de parakeet sans objet
 
-journal.cli.doctor.default.stt.ready.download = le modèle parakeet { $coreml } n’a pas été téléchargé. Récupère-le avec : { $models_command }
+journal.cli.doctor.default.stt.ready.download = le modèle parakeet { $coreml } n’a pas été téléchargé. récupère-le avec : { $models_command }
 
 journal.cli.doctor.default.stt.ready.other.model.ready = modèle parakeet prêt dans { $path }
 
@@ -642,9 +642,9 @@ journal.cli.doctor.durability.outstanding = { $quantity ->
    *[other] il reste { $launches } lancements pour la dernière exécution (génération { $generation })
 }
 
-journal.cli.doctor.durability.refusal.restart = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
+journal.cli.doctor.durability.refusal.restart = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
 
-journal.cli.doctor.durability.refusal.support = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer. Cela ne s’efface pas tout seul et il faut l’aide de l’assistance
+journal.cli.doctor.durability.refusal.support = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. le journal refuse de démarrer. cela ne s’efface pas tout seul et il faut l’aide de l’assistance
 
 journal.cli.doctor.durability.unresolved = génération { $generation } : { $reason }
 
@@ -788,7 +788,7 @@ journal.cli.doctor.journal.dir.writable.writable = écriture possible dans le r�
 
 journal.cli.doctor.journal.sources.readable.healthy = le dernier examen n’a trouvé aucun jour illisible
 
-journal.cli.doctor.journal.sources.readable.inspect.folders = vérifie les répertoires des jours indiqués plus haut. Le journal ne peut traiter que ceux dont le nom correspond à une date du calendrier
+journal.cli.doctor.journal.sources.readable.inspect.folders = vérifie les répertoires des jours indiqués plus haut. le journal ne peut traiter que ceux dont le nom correspond à une date du calendrier
 
 journal.cli.doctor.journal.sources.readable.repair.files = répare le fichier indiqué plus haut, puis exécute { $reprocess_command } pour chaque jour de la liste déjà terminé
 
@@ -3155,9 +3155,9 @@ journal.cli.install.backend.metal = le moteur doit être "metal" s’il est indi
 
 journal.cli.install.backend.unavailable = le moteur local demandé est indisponible sur cette plateforme
 
-journal.cli.install.component.packaged = défaut de construction : ce composant est livré dans le paquet. Réessayer ne résoudra rien
+journal.cli.install.component.packaged = défaut de construction : ce composant est livré dans le paquet. réessayer ne résoudra rien
 
-journal.cli.install.component.unfetched = défaut de construction : cette version ne télécharge pas ce composant. Réessayer ne résoudra rien
+journal.cli.install.component.unfetched = défaut de construction : cette version ne télécharge pas ce composant. réessayer ne résoudra rien
 
 journal.cli.install.coreml.asset.digest = empreinte de la ressource parakeet { $coreml } incorrecte pour { $file } : { $expected } attendu, { $found } trouvé
 
@@ -3545,39 +3545,39 @@ journal.cli.install.windows.package.root = le répertoire bin n’a pas de racin
 
 journal.cli.install.windows.package.runtime = la vérification du paquet Windows de réflexion locale exige un environnement d’exécution Windows
 
-journal.cli.install.windows.payload.bytes = bytes{ $line_break }  { $detail }
+journal.cli.install.windows.payload.bytes = octets{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.case.collision = case-collision{ $line_break }  { $detail }
+journal.cli.install.windows.payload.case.collision = collision de casse{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.digest = digest{ $line_break }  { $detail }
+journal.cli.install.windows.payload.digest = empreinte{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.empty = empty{ $line_break }  { $detail }
+journal.cli.install.windows.payload.empty = vide{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.manifest = manifest{ $line_break }  { $detail }
+journal.cli.install.windows.payload.manifest = manifeste{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.missing = missing{ $line_break }  { $detail }
+journal.cli.install.windows.payload.missing = manquant{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.missing.member = missing-member{ $line_break }  { $detail }
+journal.cli.install.windows.payload.missing.member = membre manquant{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.not.regular = not-regular{ $line_break }  { $detail }
+journal.cli.install.windows.payload.not.regular = n’est pas un fichier ordinaire{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.reparse.or.symlink = reparse-or-symlink{ $line_break }  { $detail }
+journal.cli.install.windows.payload.reparse.or.symlink = point d’analyse ou lien symbolique{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
+journal.cli.install.windows.payload.schema = schéma{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.signature = signature{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.source.commit = source-commit{ $line_break }  { $detail }
+journal.cli.install.windows.payload.source.commit = commit source{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.target = target{ $line_break }  { $detail }
+journal.cli.install.windows.payload.target = cible{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.unexpected.member = unexpected-member{ $line_break }  { $detail }
+journal.cli.install.windows.payload.unexpected.member = membre inattendu{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.unsafe.path = unsafe-path{ $line_break }  { $detail }
+journal.cli.install.windows.payload.unsafe.path = chemin non sûr{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.unsorted.or.duplicate = unsorted-or-duplicate{ $line_break }  { $detail }
+journal.cli.install.windows.payload.unsorted.or.duplicate = non trié ou en double{ $line_break }  { $detail }
 
 journal.cli.install.windows.platform = plateforme Windows non prise en charge : { $key }
 

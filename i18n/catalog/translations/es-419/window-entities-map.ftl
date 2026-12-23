@@ -5227,7 +5227,7 @@ journal.window.entities.curation.browse.bridge.empty = todavía no hay nombres e
 
 journal.window.entities.curation.browse.bridge.add = agregar pistas
 
-journal.window.entities.curation.facets.subtitle = dónde pertenece { $entity_name } en tu diario. si una faceta usa { $entity_name } entre sus 20 pistas principales, aparece marcada abajo.
+journal.window.entities.curation.facets.subtitle = en qué parte de tu diario está { $entity_name }. si una faceta usa { $entity_name } entre sus 20 pistas principales, aparece marcada abajo.
 
 journal.window.entities.curation.facets.clue.pill = pista para { $facet_name }
 

@@ -142,7 +142,7 @@ journal.cli.backup.offload.restore.reason.ledger.degraded = il registro di ciò 
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = non è stato possibile leggere la copia di backup dei contenuti multimediali trasferiti da una versione precedente del tuo diario, quindi non è stata ripristinata
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = non è stato possibile controllare i contenuti multimediali trasferiti da una versione precedente del tuo diario rispetto al tuo backup, quindi non sono stati ripristinati
+journal.cli.backup.offload.restore.reason.legacy.review.held = non è stato possibile confrontare con il tuo backup i contenuti multimediali trasferiti da una versione precedente del tuo diario, quindi non sono stati ripristinati
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copia di backup dei contenuti multimediali trasferiti da una versione precedente del tuo diario non corrispondeva al suo registro, quindi non è stata ripristinata
 
@@ -2192,7 +2192,7 @@ journal.cli.setup.narrate.prior.incomplete.hint = Una nuova esecuzione verifiche
 
 journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (non riuscito)
 
-journal.cli.setup.narrate.sol.keeps.journal = solstone su questo Mac si occupa già di questo diario, quindi la configurazione iniziale non ha installato un lanciatore in secondo piano.{ $line_break }Esegui solstone journal doctor se qualcosa non va.
+journal.cli.setup.narrate.sol.keeps.journal = solstone su questo Mac si occupa già di questo diario, quindi la configurazione iniziale non ha installato un programma di avvio in secondo piano.{ $line_break }Esegui solstone journal doctor se qualcosa non va.
 
 journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } non riuscito: { $message }
 
@@ -2286,7 +2286,7 @@ journal.cli.setup.retarget.rollback.failed = la configurazione iniziale non è r
 
 journal.cli.setup.service.restart.exited = il riavvio del servizio è terminato con codice { $code }
 
-journal.cli.setup.warning.launcher.ownership = avviso: non è stato possibile esaminare la proprietà del lanciatore di solstone: { $error }
+journal.cli.setup.warning.launcher.ownership = avviso: non è stato possibile esaminare la proprietà del programma di avvio di solstone: { $error }
 
 journal.cli.setup.warning.manifest = avviso: non è stato possibile scrivere il manifest della configurazione iniziale: { $error }
 
@@ -3658,7 +3658,7 @@ journal.cli.transcribe.file.failed = { $file }: la trascrizione non è riuscita 
 
 journal.cli.transcribe.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }Trascrivi i file audio con { $stt } intercambiabile e analisi nativa dei parlanti{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $input }            Percorso dell'audio in un segmento del diario, ad es.{ $line_break }                        { $sample }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra l'aiuto ed esci{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }Trascrivi in batch l'audio del diario ancora{ $line_break }                        da elaborare{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }Rielabora il file e sovrascrivi l'output{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        Backend { $stt } (sostituisce la configurazione e la scelta{ $line_break }                        automatica in base alle risorse){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Attiva l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Attiva il registro di debug
 
-journal.cli.transcribe.installation.capability.mismatch = la capacità di generazione non corrisponde all'installazione attuale
+journal.cli.transcribe.installation.capability.mismatch = l'autorizzazione di generazione non corrisponde all'installazione attuale
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
@@ -3680,7 +3680,7 @@ journal.cli.transcribe.installation.metadata.partial = metadati di generazione i
 
 journal.cli.transcribe.installation.metadata.required = mancano i metadati di generazione
 
-journal.cli.transcribe.installation.metadata.unverified = i metadati di generazione non hanno una capacità di avvio autenticata
+journal.cli.transcribe.installation.metadata.unverified = i metadati di generazione non hanno un'autorizzazione di avvio autenticata
 
 journal.cli.transcribe.installation.obsolete = marcatore obsoleto del descrittore di generazione { $windows }
 

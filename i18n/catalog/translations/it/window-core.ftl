@@ -142,7 +142,7 @@ journal.setup.installer.control.unavailable = controllo del programma di install
 
 journal.setup.installer.directory.unavailable = directory del programma di installazione non disponibile
 
-journal.setup.installer.exited = il programma di installazione è uscito prima dell'ammissione ({ $code })
+journal.setup.installer.exited = il programma di installazione è terminato prima dell'ammissione ({ $code })
 
 journal.setup.installer.identity.unavailable = identità del programma di installazione non disponibile
 
@@ -451,9 +451,9 @@ journal.window.body.document.tally.count.plain.count = { $quantity ->
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
-    [one] { $name }: { $count } intervallo, { $start } a { $end }
-    [many] { $name }: { $count } di intervalli, { $start } a { $end }
-   *[other] { $name }: { $count } intervalli, { $start } a { $end }
+    [one] { $name }: { $count } intervallo, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } intervalli, dalle { $start } alle { $end }
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
@@ -469,9 +469,9 @@ journal.window.body.document.tally.count.recorder.count = { $quantity ->
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
-    [one] { $name }: { $count } intervallo, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di intervalli, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } intervalli, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
@@ -487,9 +487,9 @@ journal.window.body.document.tally.logged.owner.count = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (inserito da chi possiede il diario)
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (inserito da chi possiede il diario)
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (inserito da chi possiede il diario)
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (inserito da chi possiede il diario)
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (inserito da chi possiede il diario)
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (inserito da chi possiede il diario)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
@@ -505,9 +505,9 @@ journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
@@ -523,9 +523,9 @@ journal.window.body.document.tally.logged.plain.count = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.plain.range = { $quantity ->
-    [one] { $name }: { $count } elemento, { $start } a { $end }
-    [many] { $name }: { $count } di elementi, { $start } a { $end }
-   *[other] { $name }: { $count } elementi, { $start } a { $end }
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end }
 }
 
 journal.window.body.document.tally.logged.recorder.at = { $quantity ->
@@ -541,9 +541,9 @@ journal.window.body.document.tally.logged.recorder.count = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.recorder.range = { $quantity ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (registrato da { $recorder })
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (registrato da { $recorder })
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (registrato da { $recorder })
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (registrato da { $recorder })
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (registrato da { $recorder })
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (registrato da { $recorder })
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
@@ -559,9 +559,9 @@ journal.window.body.document.tally.reading.plain.count = { $quantity ->
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
-    [one] { $name }: { $count } misurazione, { $start } a { $end }
-    [many] { $name }: { $count } di misurazioni, { $start } a { $end }
-   *[other] { $name }: { $count } misurazioni, { $start } a { $end }
+    [one] { $name }: { $count } misurazione, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di misurazioni, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } misurazioni, dalle { $start } alle { $end }
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
@@ -577,9 +577,9 @@ journal.window.body.document.tally.reading.recorder.count = { $quantity ->
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
-    [one] { $name }: { $count } misurazione, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di misurazioni, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } misurazioni, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } misurazione, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, dalle { $start } alle { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
@@ -595,9 +595,9 @@ journal.window.body.document.tally.stage.plain.count = { $quantity ->
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
-    [one] fase del sonno { $name }: { $count } intervallo, { $start } a { $end }
-    [many] fase del sonno { $name }: { $count } di intervalli, { $start } a { $end }
-   *[other] fase del sonno { $name }: { $count } intervalli, { $start } a { $end }
+    [one] fase del sonno { $name }: { $count } intervallo, dalle { $start } alle { $end }
+    [many] fase del sonno { $name }: { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] fase del sonno { $name }: { $count } intervalli, dalle { $start } alle { $end }
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
@@ -613,9 +613,9 @@ journal.window.body.document.tally.stage.recorder.count = { $quantity ->
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
-    [one] fase del sonno { $name }: { $count } intervallo, { $start } a { $end } ({ $recorder })
-    [many] fase del sonno { $name }: { $count } di intervalli, { $start } a { $end } ({ $recorder })
-   *[other] fase del sonno { $name }: { $count } intervalli, { $start } a { $end } ({ $recorder })
+    [one] fase del sonno { $name }: { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] fase del sonno { $name }: { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] fase del sonno { $name }: { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 journal.window.body.document.words.owner = nelle parole di chi possiede il diario: { $words }
@@ -2687,7 +2687,7 @@ journal.window.loading.facets = caricamento delle faccette…
 
 journal.window.loading.health = caricamento dello stato…
 
-journal.window.loading.home = caricamento del tuo giorno…
+journal.window.loading.home = caricamento della tua giornata…
 
 journal.window.loading.import = caricamento delle importazioni…
 
@@ -3332,7 +3332,7 @@ journal.window.shared.day.grid.calendar.year = calendario{ $slot1 }{ $year }
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, aggregazione in corso
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, in attesa di aggregazione
 
 journal.window.shared.day.grid.range.anchor = completa l'intervallo da{ $slot1 }{ $start_day }
 
@@ -3348,7 +3348,7 @@ journal.window.shared.day.grid.visible.text.none = nessuno
 
 journal.window.shared.day.grid.visible.text.open = apri →
 
-journal.window.shared.day.grid.visible.text.pending.rollup = aggregazione in corso
+journal.window.shared.day.grid.visible.text.pending.rollup = in attesa di aggregazione
 
 journal.window.shared.day.grid.visible.text.yes = sì
 
@@ -4278,9 +4278,9 @@ journal.window.body.document.tally.count.value.plain.count = { $quantity ->
     }
 
 journal.window.body.document.tally.count.value.plain.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
-    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
-   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    [one] { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end }
+    [many] { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end }
     }
 
 journal.window.body.document.tally.count.value.recorder.at = { $quantity ->
@@ -4296,9 +4296,9 @@ journal.window.body.document.tally.count.value.recorder.count = { $quantity ->
     }
 
 journal.window.body.document.tally.count.value.recorder.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
     }
 
 journal.window.body.document.tally.reading.value.plain.at = { $quantity ->
@@ -4314,9 +4314,9 @@ journal.window.body.document.tally.reading.value.plain.count = { $quantity ->
     }
 
 journal.window.body.document.tally.reading.value.plain.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end }
-    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end }
-   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end }
+    [one] { $name }: { $value }, { $count } misurazione, dalle { $start } alle { $end }
+    [many] { $name }: { $value }, { $count } di misurazioni, dalle { $start } alle { $end }
+   *[other] { $name }: { $value }, { $count } misurazioni, dalle { $start } alle { $end }
     }
 
 journal.window.body.document.tally.reading.value.recorder.at = { $quantity ->
@@ -4332,9 +4332,9 @@ journal.window.body.document.tally.reading.value.recorder.count = { $quantity ->
     }
 
 journal.window.body.document.tally.reading.value.recorder.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $value }, { $count } misurazione, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di misurazioni, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } misurazioni, dalle { $start } alle { $end } ({ $recorder })
     }
 
 journal.window.body.document.tally.stage.value.plain.at = { $quantity ->
@@ -4350,9 +4350,9 @@ journal.window.body.document.tally.stage.value.plain.count = { $quantity ->
     }
 
 journal.window.body.document.tally.stage.value.plain.range = { $quantity ->
-    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
-    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
-   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end }
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end }
     }
 
 journal.window.body.document.tally.stage.value.recorder.at = { $quantity ->
@@ -4368,9 +4368,9 @@ journal.window.body.document.tally.stage.value.recorder.count = { $quantity ->
     }
 
 journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
-    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
-    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
-   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
     }
 
 journal.window.body.grid.source.list = { $date } · { $sources }

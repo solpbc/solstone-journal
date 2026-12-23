@@ -583,7 +583,7 @@ journal.cli.doctor.durability.action.refused = il diario non si avvia finché qu
 journal.cli.doctor.durability.action.unreadable = controlla i percorsi sotto 'non è stato possibile ispezionare'; i registri ripristinati restano accanto agli originali e sono elencati qui
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
-    [exited] generazione { $generation } ammissione { $admission }: ausiliario { $identity }, uscito
+    [exited] generazione { $generation } ammissione { $admission }: ausiliario { $identity }, terminato
     [escalated] generazione { $generation } ammissione { $admission }: ausiliario { $identity }, ritirato (in escalation: true)
     [retired] generazione { $generation } ammissione { $admission }: ausiliario { $identity }, ritirato
     [unacknowledged] generazione { $generation } ammissione { $admission }: ausiliario { $identity }, mai riconosciuto
@@ -594,7 +594,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
-    [exited] generazione { $generation } ammissione { $admission }: servizio { $identity }, uscito
+    [exited] generazione { $generation } ammissione { $admission }: servizio { $identity }, terminato
     [escalated] generazione { $generation } ammissione { $admission }: servizio { $identity }, ritirato (in escalation: true)
     [retired] generazione { $generation } ammissione { $admission }: servizio { $identity }, ritirato
     [unacknowledged] generazione { $generation } ammissione { $admission }: servizio { $identity }, mai riconosciuto
@@ -613,15 +613,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
-    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
-   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
-    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
-   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
 }
 
 journal.cli.doctor.durability.heading.aside = file interni messi da parte ({ $count }):
@@ -1294,7 +1294,7 @@ journal.cli.doctor.vad.repair.restart.app = riavvia l'app del diario, poi esegui
 
 journal.cli.doctor.vad.spawn = non è stato possibile eseguire l'ausiliario { $vad }: { $cause }
 
-journal.cli.doctor.vad.timeout = l'ausiliario { $vad } non è uscito entro { $timeout }
+journal.cli.doctor.vad.timeout = l'ausiliario { $vad } non è terminato entro { $timeout }
 
 journal.cli.doctor.vad.unresolved = non è stato possibile risolvere il percorso dell'ausiliario { $vad }: { $cause }
 
@@ -1482,15 +1482,15 @@ journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = servi
 
 journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: wrapper riscritto su { $target } ma non è stato possibile eseguire il riavvio del servizio del diario ({ $error }); riavvia manualmente
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: wrapper riscritto per usare { $target }, ma '{ $literal_1 }' è terminato con il codice { $code }. Verifica la causa e riavvia manualmente il servizio
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: wrapper riscritto per usare { $target }, ma '{ $literal_1 }' è terminato con il codice { $code }. verifica la causa e riavvia manualmente il servizio
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = wrapper aggiornato; servizio riavviato.
 
 journal.cli.host.config.run.unsupported.folder.service.action = azione di servizio non supportata per la cartella del diario
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = servizio: installato e in esecuzione. Il servizio verrà fermato, il diario spostato, il wrapper riscritto e il servizio riavviato
+journal.cli.host.config.service.summary.service.installed.and.running.will = servizio: installato e in esecuzione. il servizio verrà fermato, il diario spostato, il wrapper riscritto e il servizio riavviato
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servizio: installato e in esecuzione. Il wrapper verrà riscritto e il servizio riavviato
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servizio: installato e in esecuzione. il wrapper verrà riscritto e il servizio riavviato
 
 journal.cli.host.config.service.summary.service.installed.but.not.running = servizio: installato ma non in esecuzione; il diario verrà spostato e il wrapper riscritto
 
@@ -1818,7 +1818,7 @@ journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.v
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = il rilevamento di oggetti non è disponibile. ripara o reinstalla il tuo diario. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = l'installazione del riconoscimento vocale è già in corso. Attendi che finisca
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = l'installazione del riconoscimento vocale è già in corso. attendi che finisca
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = verifica della risorsa inclusa non riuscita: { $error }
 
@@ -2176,7 +2176,7 @@ journal.cli.host.mcp.status.local.disabled = accesso locale: non attivato su { $
 
 journal.cli.host.mcp.status.local.enabled = accesso locale: attivato su { $resource }
 
-journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo lo stato della funzionalità e della configurazione { $literal_mcp }. Questo stato non indica se il servizio è in esecuzione.
+journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo lo stato della funzionalità e della configurazione { $literal_mcp }. questo stato non indica se il servizio è in esecuzione.
 
 journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: non è stato possibile leggere il registro dei token bearer: { $error }
 
@@ -2308,7 +2308,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: errore: i seguenti argomenti sono obbligatori: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: errore: accesso sconosciuto. Scegli uno di questi valori: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: errore: accesso sconosciuto. scegli uno di questi valori: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: errore: comando di permesso { $term } non valido: { $value }
 
@@ -2398,7 +2398,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: errore: argomento { $flag }: valore intero non valido
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: errore: inserisci una data di otto cifre ({ $argument}). Valore ricevuto: { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: errore: inserisci una data di otto cifre ({ $argument}). valore ricevuto: { $value }
 
 journal.cli.host.process.admission = ammissione del processo del diario non riuscita: { $error }
 
@@ -2660,7 +2660,7 @@ journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = serv
 
 journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = l'unità del servizio è cambiata prima della pubblicazione; non è stato scritto niente
 
-journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = l'unità del servizio è cambiata durante l'operazione. Il nuovo file è stato conservato
+journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = l'unità del servizio è cambiata durante l'operazione. il nuovo file è stato conservato
 
 journal.cli.host.service.service.unit.has.no.parent = l'unità del servizio non ha una directory superiore
 
@@ -2998,11 +2998,11 @@ journal.cli.host.windows.service.no.reason = windows non ha dato alcuna ragione.
 
 journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = l'Utilità di pianificazione non ha restituito un'istanza di esecuzione dell'attività pianificata
 
-journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; la chiamata RPC dell'Utilità di pianificazione potrebbe aver cambiato lo stato. Ripeti il controllo
+journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; la chiamata RPC dell'Utilità di pianificazione potrebbe aver cambiato lo stato. ripeti il controllo
 
 journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = il diario selezionato non corrisponde a quello indicato nell'associazione di installazione salvata
 
-journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = il servizio è uscito in modo anomalo; la pulizia resta non verificata
+journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = il servizio è terminato in modo anomalo; la pulizia resta non verificata
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = l'ammissione del forwarder del servizio non è valida
 
@@ -3634,7 +3634,7 @@ journal.cli.doctor.task.pace.retry.wait = il ragionamento non è riuscito più v
 
 journal.cli.host.service.refused.agent.other = `{ $command }` non è stato eseguito: il launch agent non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
 
-journal.cli.host.service.refused.agent.program = `{ $command }` non è stato eseguito: il programma del launch agent non è un launcher del diario. il tuo diario non lo ha toccato.
+journal.cli.host.service.refused.agent.program = `{ $command }` non è stato eseguito: il programma del launch agent non è un programma di avvio del diario. il tuo diario non lo ha toccato.
 
 journal.cli.host.service.refused.file = `{ $command }` non è stato eseguito: { $path } non è un file di servizio creato dal tuo diario. il tuo diario non lo ha toccato.
 
@@ -3648,7 +3648,7 @@ journal.cli.host.service.refused.unit.dropin = `{ $command }` non è stato esegu
 
 journal.cli.host.service.refused.unit.file = `{ $command }` non è stato eseguito: il file di unità non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
 
-journal.cli.host.service.refused.unit.launcher = `{ $command }` non è stato eseguito: { $exec_start } dell'unità non è un launcher del diario. il tuo diario non l'ha toccata.
+journal.cli.host.service.refused.unit.launcher = `{ $command }` non è stato eseguito: { $exec_start } dell'unità non è un programma di avvio del diario. il tuo diario non l'ha toccata.
 
 journal.cli.host.service.refused.unit.name = `{ $command }` non è stato eseguito: a questo nome risponde un'altra unità. il tuo diario non l'ha toccata.
 

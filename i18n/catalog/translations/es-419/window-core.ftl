@@ -1891,9 +1891,9 @@ journal.window.home.needs.voice.candidate.ready = puede que tu diario haya encon
 
 journal.window.home.needs.voice.damaged = no se puede leer tu voz guardada. quítala en hablantes y vuelve a enseñársela al diario.
 
-journal.window.home.needs.voice.declined.template = tu voz todavía no está configurada. tu diario vuelve a buscarla después de{ $slot1 }{ $date }, o puedes enseñarla ahora.
+journal.window.home.needs.voice.declined.template = tu voz todavía no está configurada. tu diario vuelve a buscarla después de{ $slot1 }{ $date }, o puedes enseñársela ahora.
 
-journal.window.home.needs.voice.needs.more.audio = tu voz todavía no está configurada. tu diario la busca cada día, o puedes enseñarla ahora.
+journal.window.home.needs.voice.needs.more.audio = tu voz todavía no está configurada. tu diario la busca cada día, o puedes enseñársela ahora.
 
 journal.window.home.needs.voice.next.look.date = { $weekday },{ $slot1 }{ $day }{ $slot2 }de { $month }
 
@@ -4987,11 +4987,11 @@ journal.window.chrome.portal.english.notice = los términos y los pasos del cont
 
 journal.window.home.languages.pilot.local.heading = el habla en { $language } ya se puede probar en la computadora de tu diario
 
-journal.window.home.languages.pilot.local.body.model.only = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
+journal.window.home.languages.pilot.local.body.model.only = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
 
-journal.window.home.languages.pilot.local.body.total = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
-journal.window.home.languages.pilot.local.body.zero.extra = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. { $language } usa archivos de habla que ya están ahí, sin ninguna descarga adicional. el procesamiento confidencial no transcribe { $language }.
-journal.window.home.languages.pilot.local.body.no.estimate = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. revisa la configuración de transcripción para ver si la computadora de tu diario necesita descargar archivos de habla. el procesamiento confidencial no transcribe { $language }.
+journal.window.home.languages.pilot.local.body.total = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
+journal.window.home.languages.pilot.local.body.zero.extra = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. { $language } usa archivos de habla que ya están ahí, sin ninguna descarga adicional. el procesamiento confidencial no transcribe { $language }.
+journal.window.home.languages.pilot.local.body.no.estimate = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. revisa la configuración de transcripción para ver si la computadora de tu diario necesita descargar archivos de habla. el procesamiento confidencial no transcribe { $language }.
 
 journal.window.home.languages.pilot.local.action = abrir configuración de transcripción
 
@@ -4999,7 +4999,7 @@ journal.window.home.languages.pilot.local.tell = queremos saber qué te funciona
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = el habla en { $language } no pasa por el procesamiento confidencial
 
-journal.window.home.languages.pilot.hosted.unavailable.body = hay un piloto local de { $language } disponible en la computadora de tu diario. el audio configurado en { $language } espera en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local.
+journal.window.home.languages.pilot.hosted.unavailable.body = hay una versión piloto local de { $language } disponible en la computadora de tu diario. el audio configurado en { $language } espera en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local.
 
 journal.window.home.languages.pilot.hosted.unavailable.action = abrir razonamiento
 
@@ -5057,7 +5057,7 @@ journal.window.health.speech.packs.explanation.update.failed = los archivos de h
 
 journal.window.health.speech.packs.explanation.update.metered = los archivos de habla en { $language } instalados siguen transcribiendo con normalidad. abre la configuración de transcripción para descargar la actualización en la conexión de uso medido, o espera a una red sin uso medido.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = el audio en espera se queda en tu diario y no se envía fuera.
 

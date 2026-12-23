@@ -246,7 +246,7 @@ journal.windows.network.closed.help = la app de solstone en esta PC todavía pue
 
 journal.windows.network.closed.help.windows = la app de solstone en esta PC todavía puede vincularse desde aquí, y otro dispositivo también cuando tu red privada esté activada. para vincular un teléfono u otra computadora por tu propia red, abre tu diario a esa red. windows puede entonces preguntar si journal puede usar la red, y en una cuenta estándar un administrador tiene que permitirlo.
 
-journal.windows.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+journal.windows.network.failed = no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.
 
 journal.windows.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 

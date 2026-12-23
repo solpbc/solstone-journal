@@ -436,7 +436,7 @@ journal.cli.depict.admission.identity.storage.directory = der Speicherpfad ist k
 
 journal.cli.depict.admission.identity.storage.file = der Speicherpfad ist keine reguläre Datei
 
-journal.cli.depict.admission.identity.storage.reparse = der Speicherpfad ist ein Reparsepunkt
+journal.cli.depict.admission.identity.storage.reparse = der Speicherpfad ist ein Analysepunkt
 
 journal.cli.depict.admission.identity.tombstoned = der Datensatz der Installationsidentität ist als Tombstone markiert
 
@@ -570,7 +570,7 @@ journal.cli.describe.pipeline.publish.destination.changed.during.publication = d
 
 journal.cli.describe.pipeline.publish.destination.has.no.normal.name = das Ziel hat keinen normalen Namen
 
-journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = das Ziel ist ein Reparsepunkt
+journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = das Ziel ist ein Analysepunkt
 
 journal.cli.describe.pipeline.publish.destination.is.not.a.regular.file = das Ziel ist keine reguläre Datei
 
@@ -650,7 +650,7 @@ journal.cli.describe.pipeline.retry.io.dest.namespace = der Zielnamensraum hat s
 
 journal.cli.describe.pipeline.retry.io.file.kind = der Eintrag ist keine reguläre Datei
 
-journal.cli.describe.pipeline.retry.io.file.reparse = der Eintrag ist ein Reparsepunkt
+journal.cli.describe.pipeline.retry.io.file.reparse = der Eintrag ist ein Analysepunkt
 
 journal.cli.describe.pipeline.retry.io.fsync = fsync des übergeordneten Verzeichnisses ist für { $path } beeinträchtigt: { $error }
 
@@ -660,7 +660,7 @@ journal.cli.describe.pipeline.retry.io.parent.kind = das übergeordnete Element 
 
 journal.cli.describe.pipeline.retry.io.parent.rename = Pfad des übergeordneten Verzeichnisses vor Veröffentlichung geändert
 
-journal.cli.describe.pipeline.retry.io.parent.reparse = das übergeordnete Element ist ein Reparsepunkt
+journal.cli.describe.pipeline.retry.io.parent.reparse = das übergeordnete Element ist ein Analysepunkt
 
 journal.cli.describe.pipeline.retry.io.prepare = Identität der temporären Datei beim Vorbereiten geändert
 
@@ -686,7 +686,7 @@ journal.cli.describe.pipeline.root.filesystem.is.not.ntfs.or.refs = das Dateisys
 
 journal.cli.describe.pipeline.root.filesystem.type.could.not.be.verified = der Dateisystemtyp konnte nicht überprüft werden
 
-journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = die Journal-Wurzel enthält einen Reparsepunkt
+journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = die Journal-Wurzel enthält einen Analysepunkt
 
 journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = die Journal-Wurzel enthält im Inneren { $nul }
 
@@ -694,7 +694,7 @@ journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = d
 
 journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = die Journal-Wurzel ist eine { $cloud_files }-Abgleichwurzel
 
-journal.cli.describe.pipeline.root.journal.root.is.a.reparse.point = die Journal-Wurzel ist ein Reparsepunkt
+journal.cli.describe.pipeline.root.journal.root.is.a.reparse.point = die Journal-Wurzel ist ein Analysepunkt
 
 journal.cli.describe.pipeline.root.journal.root.is.on.a.non.local.volume = die Journal-Wurzel liegt auf einem nicht lokalen Volume
 
@@ -844,7 +844,7 @@ journal.cli.describe.pipeline.windows.path.query.publication.path.identity = Ide
 
 journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = übergeordnetes Verzeichnis im Veröffentlichungspfad erneut öffnen: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reparse.point = das übergeordnete Element '{ $component }' des Veröffentlichungspfads ist ein Reparsepunkt
+journal.cli.describe.pipeline.windows.path.reparse.point = das übergeordnete Element '{ $component }' des Veröffentlichungspfads ist ein Analysepunkt
 
 journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = aktuelles Verzeichnis des Veröffentlichungspfads auflösen: { $detail }
 
@@ -1008,7 +1008,7 @@ journal.cli.grab.error.unsupported.level.named = nicht unterstützte Ausgabeeben
 
 journal.cli.grab.error.video.missing = das Rohvideo für Bildschirm { $screen } in { $segment } wurde nicht gefunden
 
-journal.cli.grab.error.video.missing.with.reason = { $reason }. Nur die Metadaten lassen sich noch abrufen: { $command }
+journal.cli.grab.error.video.missing.with.reason = { $reason }. nur die Metadaten lassen sich noch abrufen: { $command }
 
 journal.cli.grab.frame.note.error = Fehler: { $text }
 
@@ -2272,19 +2272,19 @@ journal.cli.social.unshare.unknown = diese Aktivität wird nicht geteilt.
 
 journal.cli.social.usage = Verwendung: { $syntax }{ $line_break }{ $line_break }teile eine Aktivität aus deinem Journal mit Personen, die du auswählst, über einen Space auf deinem eigenen Atmosphere-Konto, und folge Spaces, die andere mit dir teilen. dein Journal hält, was sie teilen, getrennt von deinen eigenen Erinnerungen.
 
-journal.cli.speakers.backfill.error.flags.mismatch = Abweichung unveränderlicher Auffüll-Flags für Vorgang { $operation_id }: erwartet commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, erhalten commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
+journal.cli.speakers.backfill.error.flags.mismatch = Abweichung unveränderlicher Flags der nachträglichen Verarbeitung für Vorgang { $operation_id }: erwartet commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, erhalten commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 
-journal.cli.speakers.backfill.error.invalid.flags = ungültige Auffüll-Flags: { $detail }
+journal.cli.speakers.backfill.error.invalid.flags = ungültige Flags für die nachträgliche Verarbeitung: { $detail }
 
 journal.cli.speakers.backfill.error.journal.root = Zulassung der Journal-Wurzel ist fehlgeschlagen: { $error }
 
 journal.cli.speakers.backfill.error.ledger = Ledger-Vorgang ist fehlgeschlagen: { $error }
 
-journal.cli.speakers.backfill.error.lock = Ausführungssperre des Auffüllens ist fehlgeschlagen: { $error }
+journal.cli.speakers.backfill.error.lock = Ausführungssperre der nachträglichen Verarbeitung ist fehlgeschlagen: { $error }
 
-journal.cli.speakers.backfill.error.not.found = Auffüll-Vorgang nicht gefunden: { $id }
+journal.cli.speakers.backfill.error.not.found = Vorgang der nachträglichen Verarbeitung nicht gefunden: { $id }
 
-journal.cli.speakers.backfill.error.scan = Scan des Auffüllens ist fehlgeschlagen: { $error }
+journal.cli.speakers.backfill.error.scan = Scan der nachträglichen Verarbeitung ist fehlgeschlagen: { $error }
 
 journal.cli.speakers.owner.voice.error.identity.invalid = die eingerichtete Identität der Person, der das Journal gehört, ist nicht zugelassen
 

@@ -92,7 +92,7 @@ journal.cli.describe.usage.journal.path = uso: { $syntax }{ $line_break }{ $comm
 
 journal.cli.describe.usage.journal.repeated = uso: { $syntax }{ $line_break }{ $command }: error: { $journal_flag } se proporcionó más de una vez
 
-journal.cli.describe.usage.mode.required = uso: { $syntax }{ $line_break }{ $command }: error: se requiere exactamente uno de { $frames_only_flag } o { $describe_flag }
+journal.cli.describe.usage.mode.required = uso: { $syntax }{ $line_break }{ $command }: error: se requiere exactamente una de estas opciones: { $frames_only_flag } o { $describe_flag }
 
 journal.cli.describe.usage.redo.mode = uso: { $syntax }{ $line_break }{ $command }: error: { $redo_flag } requiere { $describe_flag }
 
@@ -1332,7 +1332,7 @@ journal.cli.talent.preview.recovery.pass.facet.name.with.activity = Pasa { $face
 
 journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = Quita los registros duplicados con este ID en el día y la faceta pedidos.
 
-journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = Repara el span de la actividad para que cada segmento sea una cadena no vacía.
+journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = Repara el tramo de la actividad para que cada segmento sea una cadena no vacía.
 
 journal.cli.talent.preview.recovery.restore.a.readable.activity.record.file.then.retry.detail = Restaura un archivo legible del registro de actividad y vuelve a intentarlo: { $detail }
 

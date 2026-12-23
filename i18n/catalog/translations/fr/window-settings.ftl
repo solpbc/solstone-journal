@@ -4445,7 +4445,7 @@ journal.window.sources.catalog.category.calendar.audio = calendrier et audio
 
 journal.window.sources.catalog.category.fitness = sport et corps
 
-journal.window.sources.catalog.category.journals = journaux
+journal.window.sources.catalog.category.journals = journaux intimes
 
 journal.window.sources.catalog.category.notes = notes
 
@@ -7981,7 +7981,7 @@ journal.window.atmosphere.migration.open = poursuivre ton transfert
 journal.window.atmosphere.mismatch = saisis exactement le nom affiché.
 journal.window.atmosphere.move.guide = lance le transfert sur ton nouvel hébergeur. laisse ce serveur en cours d’exécution jusqu’à ce que tu aies vérifié tes publications, médias et Espaces là-bas et confirmé que ton identifiant permanent pointe vers le nouvel hébergeur.
 journal.window.atmosphere.move.open = ouvrir la page de transfert
-journal.window.atmosphere.move.out.cta = commencer le départ
+journal.window.atmosphere.move.out.cta = changer d’hébergeur
 journal.window.atmosphere.move.out.host.note = tu peux déplacer ton identifiant permanent vers tout hébergeur Atmosphere qui accepte les transferts entrants.
 journal.window.atmosphere.move.out.safe.note = tes souvenirs de journal restent intacts.
 journal.window.atmosphere.move.out.title = déplacer ton identité vers un autre hébergeur

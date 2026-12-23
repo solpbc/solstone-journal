@@ -725,7 +725,7 @@ journal.cli.journal.archive.import.invalid = archivo comprimido no válido { $pa
 
 journal.cli.journal.archive.import.kind = el tipo no coincide en { $relative }
 
-journal.cli.journal.archive.import.legacy = no se admite el formato { $token_tgz } ni { $token_tar_gz }. Si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { $token_zip } desde el diario de origen y fusiónalo con tu diario. También puedes fusionar este archivo con un diario nuevo y vacío en una versión { $token_2_x } anterior, exportar ese diario como { $token_zip } y fusionar ese { $token_zip } con tu diario
+journal.cli.journal.archive.import.legacy = no se admite el formato { $token_tgz } ni { $token_tar_gz }. si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { $token_zip } desde el diario de origen y fusiónalo con tu diario. también puedes fusionar este archivo con un diario nuevo y vacío en una versión { $token_2_x } anterior, exportar ese diario como { $token_zip } y fusionar ese { $token_zip } con tu diario
 
 journal.cli.journal.archive.import.lock = falló el bloqueo de fusión del archivo comprimido en { $path }: { $detail }
 
@@ -743,7 +743,7 @@ journal.cli.journal.archive.import.missing = no se encontró el archivo comprimi
 
 journal.cli.journal.archive.import.name = nombre de ruta ausente o que no es { $token_utf_8 }
 
-journal.cli.journal.archive.import.owner = espera a que se libere el bloqueo. Solo revisa o quita los metadatos del titular en { $path } si verificaste que están desactualizados
+journal.cli.journal.archive.import.owner = espera a que se libere el bloqueo. solo revisa o quita los metadatos del titular en { $path } si verificaste que están desactualizados
 
 journal.cli.journal.archive.import.path.encoding = { $path } no es { $token_utf_8 }
 
@@ -753,7 +753,7 @@ journal.cli.journal.archive.import.publish = la fusión del archivo comprimido n
 
 journal.cli.journal.archive.import.redirect.entity = este diario fusionó '{ $source_id }' en '{ $survivor }', y las fusiones no se pueden deshacer, así que este archivo comprimido no se puede importar
 
-journal.cli.journal.archive.import.redirect.facet = la faceta '{ $facet }' de este diario se fusionó con otra o cambió de nombre. Ese nombre ahora apunta a otra faceta, así que no se puede importar el archivo comprimido
+journal.cli.journal.archive.import.redirect.facet = la faceta '{ $facet }' de este diario se fusionó con otra o cambió de nombre. ese nombre ahora apunta a otra faceta, así que no se puede importar el archivo comprimido
 
 journal.cli.journal.archive.import.segment = falló la fusión del segmento en { $path }: { $detail }
 
@@ -1089,7 +1089,7 @@ journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } no está disponible en 
 
 journal.cli.journal.facet.doctor.folders.hidden = Las carpetas cuyo nombre empieza con un punto nunca son facetas, así que se ignoran estas declaraciones de faceta: { $folders }
 
-journal.cli.journal.facet.doctor.group.ambiguous = { $members }: nombre parecido a { $facets }. Renombra la carpeta para que coincida con una y vuelve a ejecutar con { $adopt_flag } { $merge_flag }
+journal.cli.journal.facet.doctor.group.ambiguous = { $members }: nombre parecido a { $facets }. renombra la carpeta para que coincida con una y vuelve a ejecutar con { $adopt_flag } { $merge_flag }
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }: con nombre parecido a { $facets }, cuyo { $declaration } hay que reparar primero
 
@@ -1303,7 +1303,7 @@ journal.cli.journal.facet.link.ids.exhausted = las notas se quedaron sin número
 
 journal.cli.journal.facet.link.invalid.name = '{ $name }' no se puede usar como id de entidad
 
-journal.cli.journal.facet.link.not.file = { $path } es una carpeta o un enlace simbólico en vez de un archivo. No se combinó nada
+journal.cli.journal.facet.link.not.file = { $path } es una carpeta o un enlace simbólico en vez de un archivo. no se combinó nada
 
 journal.cli.journal.facet.link.observation.corrupt = observación corrupta en { $source }: { $detail }
 
@@ -1333,7 +1333,7 @@ journal.cli.journal.facet.merge.argument.invalid = { $source_argument } o { $des
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument } es obligatorio
 
-journal.cli.journal.facet.merge.cleanup.failed = la fusión terminó, pero no se pudieron quitar las carpetas sobrantes: { $error }. Ejecuta '{ $repair_command }' para ocuparte de ellas
+journal.cli.journal.facet.merge.cleanup.failed = la fusión terminó, pero no se pudieron quitar las carpetas sobrantes: { $error }. ejecuta '{ $repair_command }' para ocuparte de ellas
 
 journal.cli.journal.facet.merge.collisions.kept = Las dos facetas tenían estos archivos. '{ $destination }' conservó su propia copia; la copia de '{ $source }' se conservó, y '{ $repair_command }' la mueve a la papelera:
 
@@ -1379,13 +1379,13 @@ journal.cli.journal.facet.merge.preview.settings = La configuración del archivo
 
 journal.cli.journal.facet.merge.queue.failed = la reparación terminó, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = no se pudo quitar la copia temporal { $path } de la simulación: { $error }. No se cambió nada más y puedes eliminar esa carpeta
+journal.cli.journal.facet.merge.scratch.failed = no se pudo quitar la copia temporal { $path } de la simulación: { $error }. no se cambió nada más y puedes eliminar esa carpeta
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' no es una faceta
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' es una faceta declarada, no una carpeta huérfana
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' es la única faceta sin silenciar y un diario conserva al menos una. Primero desactiva el silencio de '{ $destination }'
+journal.cli.journal.facet.merge.source.only = '{ $source }' es la única faceta sin silenciar y un diario conserva al menos una. primero desactiva el silencio de '{ $destination }'
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' es un nombre de faceta retirado
 
@@ -3398,7 +3398,7 @@ journal.cli.sol.link.label.traversal = { $label } no debe contener '..'
 
 journal.cli.sol.link.mark.ask.identified = ¿coincide con la marca de tu diario? escribe { $yes } o { $no }:
 
-journal.cli.sol.link.mark.ask.unavailable = escribe { $continue } para vincular de todos modos, o { $cancel } para detener:
+journal.cli.sol.link.mark.ask.unavailable = escribe { $continue } para vincular de todos modos, o { $cancel } para cancelar:
 
 journal.cli.sol.link.mark.confirm.cancel = se canceló la vinculación. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo cuando quieras volver a intentarlo.{ $line_break }
 
@@ -3420,7 +3420,7 @@ journal.cli.sol.link.mark.join.wrong = no se vinculó.{ $line_break }las palabra
 
 journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su vista de red. debe coincidir exactamente.{ $line_break }¿coincide con la marca de tu diario? escribe { $yes } o { $no }:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para cancelar:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { $mark_word_word }.{ $line_break }
 

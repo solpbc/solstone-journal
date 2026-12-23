@@ -1317,7 +1317,7 @@ journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = die V
 
 journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal config: abgelehnt: { $path } kann nicht gelesen werden: { $e }
 
-journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = der Speicherort des Journals hat sich geändert, während der Befehl gewartet hat. Versuch noch einmal, den Ordner zu ändern
+journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = der Speicherort des Journals hat sich geändert, während der Befehl gewartet hat. versuch noch einmal, den Ordner zu ändern
 
 journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: abgelehnt. aktueller Zustand: { $current_state }; Zustand am Ziel: { $target_state }; gültige Flags: { $flags }
 
@@ -1331,7 +1331,7 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: Versch
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = Journal verschoben; Wrapper aktualisiert; Dienst neu gestartet.
 
-journal.cli.host.config.run.move.remains.at.target.could.not = Journal bleibt unter { $target }. Der neue Speicherort konnte nicht vollständig gespeichert werden: { $e }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = Journal bleibt unter { $target }. der neue Speicherort konnte nicht vollständig gespeichert werden: { $e }. versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.remains.at.target.retry.path = Journal bleibt unter { $target }; erneut versuchen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -1347,9 +1347,9 @@ journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone jo
 
 journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: abgelehnt: verwaltete Wrapper können nicht gesperrt werden: { $error }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $message }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $message }. versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $e }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $e }. versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.could.not.stop.service.before = der Dienst konnte vor der Änderung des Journal-Ordners nicht beendet werden
 
@@ -1367,9 +1367,9 @@ journal.cli.host.config.run.switch.wrapper.updated.service.restarted = Wrapper a
 
 journal.cli.host.config.run.unsupported.folder.service.action = nicht unterstützte Dienstaktion für den Journal-Ordner
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = Dienst: installiert und läuft. Der Dienst wird gestoppt, das Journal verschoben, der Wrapper umgeschrieben und der Dienst neu gestartet
+journal.cli.host.config.service.summary.service.installed.and.running.will = Dienst: installiert und läuft. der Dienst wird gestoppt, das Journal verschoben, der Wrapper umgeschrieben und der Dienst neu gestartet
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = Dienst: installiert und läuft. Der Wrapper wird umgeschrieben und der Dienst neu gestartet
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = Dienst: installiert und läuft. der Wrapper wird umgeschrieben und der Dienst neu gestartet
 
 journal.cli.host.config.service.summary.service.installed.but.not.running = Dienst: installiert, läuft aber nicht; das Journal wird verschoben und der Wrapper umgeschrieben
 
@@ -1691,7 +1691,7 @@ journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.v
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = Objekterkennung ist nicht verfügbar. repariere dein Journal oder installiere es neu. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = die Installation der Spracherkennung läuft bereits. Warte, bis sie abgeschlossen ist
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = die Installation der Spracherkennung läuft bereits. warte, bis sie abgeschlossen ist
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = Prüfung der mitgelieferten Assets fehlgeschlagen: { $error }
 
@@ -2174,7 +2174,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: Fehler: die folgenden Argumente sind erforderlich: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: Fehler: unbekannter Zugang. Wähle einen dieser Werte: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: Fehler: unbekannter Zugang. wähle einen dieser Werte: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: Fehler: ungültiger { $term }-permission-Befehl: { $value }
 
@@ -2332,7 +2332,7 @@ journal.cli.host.service.could.not.verify.the.solstone.installation = die { $sol
 
 journal.cli.host.service.could.not.verify.the.solstone.setup.storage = der Speicher der { $solstone }-Ersteinrichtung konnte nicht überprüft werden: { $error }
 
-journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = es ließ sich nicht bestätigen, dass der Dienst dieses Journal nutzt. Führe '{ $setup }' aus, um den gespeicherten Pfad zu aktualisieren.
+journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = es ließ sich nicht bestätigen, dass der Dienst dieses Journal nutzt. führe '{ $setup }' aus, um den gespeicherten Pfad zu aktualisieren.
 
 journal.cli.host.service.create.service.directory = Dienstverzeichnis erstellen: { $source }
 
@@ -2526,7 +2526,7 @@ journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = Dien
 
 journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = Dienst-Unit vor der Veröffentlichung geändert; nichts wurde geschrieben
 
-journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = Dienst-Unit hat sich während des Vorgangs geändert. Die neue Datei blieb erhalten
+journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = Dienst-Unit hat sich während des Vorgangs geändert. die neue Datei blieb erhalten
 
 journal.cli.host.service.service.unit.has.no.parent = Dienst-Unit hat kein übergeordnetes Verzeichnis
 
@@ -2534,7 +2534,7 @@ journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = kein vertra
 
 journal.cli.host.service.service.unit.publication.failed = Veröffentlichung der Dienst-Unit fehlgeschlagen: { $error }
 
-journal.cli.host.service.service.unit.published.with.uncertain.durability = Dienst-Unit geschrieben. Ob die Änderung dauerhaft gespeichert ist, ließ sich nicht bestätigen: { $other }
+journal.cli.host.service.service.unit.published.with.uncertain.durability = Dienst-Unit geschrieben. ob die Änderung dauerhaft gespeichert ist, ließ sich nicht bestätigen: { $other }
 
 journal.cli.host.service.service.was.not.installed = Dienst war nicht installiert
 
@@ -2863,7 +2863,7 @@ journal.cli.host.windows.service.no.reason = Windows hat keinen Grund genannt.
 
 journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = die Aufgabenplanung hat keine Laufinstanz der Aufgabe zurückgegeben
 
-journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; der RPC-Aufruf der Aufgabenplanung hat den Zustand möglicherweise geändert. Erneute Prüfung erforderlich
+journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; der RPC-Aufruf der Aufgabenplanung hat den Zustand möglicherweise geändert. erneute Prüfung erforderlich
 
 journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = das ausgewählte Journal weicht von der gespeicherten Installationsbindung ab
 
@@ -2901,7 +2901,7 @@ journal.cli.host.windows.service.service.task.instance.changed.during.stop = die
 
 journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = Instanz der Dienstaufgabe hat sich beim Halten der nativen Handles geändert
 
-journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = Dienstaufgabe fehlt. Ob ihr Weiterleiter bereinigt wurde, lässt sich nicht prüfen
+journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = Dienstaufgabe fehlt. ob ihr Weiterleiter bereinigt wurde, lässt sich nicht prüfen
 
 journal.cli.host.windows.service.service.task.is.not.installed = die Dienstaufgabe ist nicht installiert
 

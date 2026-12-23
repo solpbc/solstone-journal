@@ -4081,7 +4081,7 @@ journal.window.transcripts.signals.section.calendar.snapshot = instantánea del 
 
 journal.window.transcripts.signals.section.device.capabilities = capacidades del dispositivo
 
-journal.window.transcripts.signals.section.glasses.battery = batería de las gafas
+journal.window.transcripts.signals.section.glasses.battery = batería de los lentes
 
 journal.window.transcripts.signals.section.location = ubicación
 
@@ -5337,7 +5337,7 @@ journal.window.transcripts.speech.wait.failed.body = algo detuvo la configuraci�
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = el procesamiento confidencial no transcribe { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = el procesamiento confidencial no transcribe { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = el procesamiento confidencial no transcribe { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = el procesamiento confidencial no puede transcribir { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera.
 

@@ -646,7 +646,7 @@ journal.window.entities.curation.lifecycle.hide.button = masquer
 
 journal.window.entities.curation.lifecycle.hide.desc = cela retire { $entity_name } de toutes les facettes et de tous les indices. ses notes et ses détections dans ses facettes sortent de la recherche et deviennent inaccessibles aux agents connectés. ton journal ne rétablira pas l’entité et ne la fera pas réapparaître dans ces facettes. tu peux l’afficher à nouveau à tout moment dans les entités masquées.
 
-journal.window.entities.curation.lifecycle.hide.title = masquer de ton journal
+journal.window.entities.curation.lifecycle.hide.title = masquer dans ton journal
 
 journal.window.entities.curation.lifecycle.unhide.button = afficher à nouveau
 

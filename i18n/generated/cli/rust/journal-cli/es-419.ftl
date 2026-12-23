@@ -1848,7 +1848,7 @@ m6a6f75726e616c2e636c692e64657363726962652e75736167652e6a6f75726e616c2e70617468 
 
 m6a6f75726e616c2e636c692e64657363726962652e75736167652e6a6f75726e616c2e7265706561746564 = uso: { "solstone journal describe [-h] [--frames-only] [--redo] [-j N] [--journal PATH] [-v] [-d] FILE" }{ "\u000a" }{ "solstone journal describe" }: error: { "--journal" } se proporcionó más de una vez
 
-m6a6f75726e616c2e636c692e64657363726962652e75736167652e6d6f64652e7265717569726564 = uso: { "solstone journal describe [-h] [--frames-only] [--redo] [-j N] [--journal PATH] [-v] [-d] FILE" }{ "\u000a" }{ "solstone journal describe" }: error: se requiere exactamente uno de { "--frames-only" } o { "--describe" }
+m6a6f75726e616c2e636c692e64657363726962652e75736167652e6d6f64652e7265717569726564 = uso: { "solstone journal describe [-h] [--frames-only] [--redo] [-j N] [--journal PATH] [-v] [-d] FILE" }{ "\u000a" }{ "solstone journal describe" }: error: se requiere exactamente una de estas opciones: { "--frames-only" } o { "--describe" }
 
 m6a6f75726e616c2e636c692e64657363726962652e75736167652e7265646f2e6d6f6465 = uso: { "solstone journal describe [-h] [--frames-only] [--redo] [-j N] [--journal PATH] [-v] [-d] FILE" }{ "\u000a" }{ "solstone journal describe" }: error: { "--redo" } requiere { "--describe" }
 
@@ -6884,7 +6884,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e696e76616
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6b696e64 = el tipo no coincide en { $relative }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6567616379 = no se admite el formato { ".tgz" } ni { ".tar.gz" }. Si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { ".zip" } desde el diario de origen y fusiónalo con tu diario. También puedes fusionar este archivo con un diario nuevo y vacío en una versión { "2.x" } anterior, exportar ese diario como { ".zip" } y fusionar ese { ".zip" } con tu diario
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6567616379 = no se admite el formato { ".tgz" } ni { ".tar.gz" }. si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { ".zip" } desde el diario de origen y fusiónalo con tu diario. también puedes fusionar este archivo con un diario nuevo y vacío en una versión { "2.x" } anterior, exportar ese diario como { ".zip" } y fusionar ese { ".zip" } con tu diario
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6f636b = falló el bloqueo de fusión del archivo comprimido en { $path }: { $detail }
 
@@ -6902,7 +6902,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6d6973736
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6e616d65 = nombre de ruta ausente o que no es { "UTF-8" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6f776e6572 = espera a que se libere el bloqueo. Solo revisa o quita los metadatos del titular en { $path } si verificaste que están desactualizados
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6f776e6572 = espera a que se libere el bloqueo. solo revisa o quita los metadatos del titular en { $path } si verificaste que están desactualizados
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e706174682e656e636f64696e67 = { $path } no es { "UTF-8" }
 
@@ -6912,7 +6912,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7075626c6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e656e74697479 = este diario fusionó '{ $source_id }' en '{ $survivor }', y las fusiones no se pueden deshacer, así que este archivo comprimido no se puede importar
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e6661636574 = la faceta '{ $facet }' de este diario se fusionó con otra o cambió de nombre. Ese nombre ahora apunta a otra faceta, así que no se puede importar el archivo comprimido
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e6661636574 = la faceta '{ $facet }' de este diario se fusionó con otra o cambió de nombre. ese nombre ahora apunta a otra faceta, así que no se puede importar el archivo comprimido
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e74 = falló la fusión del segmento en { $path }: { $detail }
 
@@ -7274,7 +7274,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e6669782e696f7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e666f6c646572732e68696464656e = Las carpetas cuyo nombre empieza con un punto nunca son facetas, así que se ignoran estas declaraciones de faceta: { $folders }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e616d626967756f7573 = { $members }: nombre parecido a { $facets }. Renombra la carpeta para que coincida con una y vuelve a ejecutar con { "--adopt" } { "--merge" }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e616d626967756f7573 = { $members }: nombre parecido a { $facets }. renombra la carpeta para que coincida con una y vuelve a ejecutar con { "--adopt" } { "--merge" }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e64616d61676564 = { $members }: con nombre parecido a { $facets }, cuyo { "facet.json" } hay que reparar primero
 
@@ -7488,7 +7488,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6964732e657868617
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e696e76616c69642e6e616d65 = '{ $name }' no se puede usar como id de entidad
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6e6f742e66696c65 = { $path } es una carpeta o un enlace simbólico en vez de un archivo. No se combinó nada
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6e6f742e66696c65 = { $path } es una carpeta o un enlace simbólico en vez de un archivo. no se combinó nada
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6f62736572766174696f6e2e636f7272757074 = observación corrupta en { $source }: { $detail }
 
@@ -7518,7 +7518,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e742e736f75726365 = { "SOURCE" } es obligatorio
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636c65616e75702e6661696c6564 = la fusión terminó, pero no se pudieron quitar las carpetas sobrantes: { $error }. Ejecuta '{ "solstone journal facet doctor --fix" }' para ocuparte de ellas
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636c65616e75702e6661696c6564 = la fusión terminó, pero no se pudieron quitar las carpetas sobrantes: { $error }. ejecuta '{ "solstone journal facet doctor --fix" }' para ocuparte de ellas
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636f6c6c6973696f6e732e6b657074 = Las dos facetas tenían estos archivos. '{ $destination }' conservó su propia copia; la copia de '{ $source }' se conservó, y '{ "solstone journal facet doctor --fix" }' la mueve a la papelera:
 
@@ -7564,13 +7564,13 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e71756575652e6661696c6564 = la reparación terminó, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736372617463682e6661696c6564 = no se pudo quitar la copia temporal { $path } de la simulación: { $error }. No se cambió nada más y puedes eliminar esa carpeta
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736372617463682e6661696c6564 = no se pudo quitar la copia temporal { $path } de la simulación: { $error }. no se cambió nada más y puedes eliminar esa carpeta
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e616273656e74 = '{ $source }' no es una faceta
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6465636c61726564 = '{ $source }' es una faceta declarada, no una carpeta huérfana
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6f6e6c79 = '{ $source }' es la única faceta sin silenciar y un diario conserva al menos una. Primero desactiva el silencio de '{ $destination }'
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6f6e6c79 = '{ $source }' es la única faceta sin silenciar y un diario conserva al menos una. primero desactiva el silencio de '{ $destination }'
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e72657469726564 = '{ $source }' es un nombre de faceta retirado
 
@@ -11506,7 +11506,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6c6162656c2e74726176657273616c = { "-
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e61736b2e6964656e746966696564 = ¿coincide con la marca de tu diario? escribe { "yes" } o { "no" }:
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e61736b2e756e617661696c61626c65 = escribe { "continue" } para vincular de todos modos, o { "cancel" } para detener:
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e61736b2e756e617661696c61626c65 = escribe { "continue" } para vincular de todos modos, o { "cancel" } para cancelar:
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e63616e63656c = se canceló la vinculación. consigue un enlace de vinculación nuevo de tu diario y ejecuta { "solstone link join" } de nuevo cuando quieras volver a intentarlo.{ "\u000a" }
 
@@ -11528,7 +11528,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = no s
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: { $spoken }{ "\u000a" }{ "\u000a" }tu diario muestra esta misma marca en su vista de red. debe coincidir exactamente.{ "\u000a" }¿coincide con la marca de tu diario? escribe { "yes" } o { "no" }:{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: no disponible en este momento{ "\u000a" }{ "\u000a" }no se pudo verificar.{ "\u000a" }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { "continue" } solo si tienes la certeza de que el enlace salió de tu diario.{ "\u000a" }escribe { "continue" } para vincular de todos modos, o { "cancel" } para detener:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: no disponible en este momento{ "\u000a" }{ "\u000a" }no se pudo verificar.{ "\u000a" }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { "continue" } solo si tienes la certeza de que el enlace salió de tu diario.{ "\u000a" }escribe { "continue" } para vincular de todos modos, o { "cancel" } para cancelar:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564 = { "solstone link join" } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { "--mark \"word word\"" }.{ "\u000a" }
 
@@ -13536,7 +13536,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e7061737
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e72656d6f76652e6475706c69636174652e7265636f7264732e776974682e746869732e69642e696e2e7468652e7265717565737465642e6461792e61 = Quita los registros duplicados con este ID en el día y la faceta pedidos.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e7265706169722e7468652e61637469766974792e7370616e2e736f2e65766572792e7365676d656e742e69732e612e6e6f6e2e656d7074792e737472 = Repara el span de la actividad para que cada segmento sea una cadena no vacía.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e7265706169722e7468652e61637469766974792e7370616e2e736f2e65766572792e7365676d656e742e69732e612e6e6f6e2e656d7074792e737472 = Repara el tramo de la actividad para que cada segmento sea una cadena no vacía.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e726573746f72652e612e7265616461626c652e61637469766974792e7265636f72642e66696c652e7468656e2e72657472792e64657461696c = Restaura un archivo legible del registro de actividad y vuelve a intentarlo: { $detail }
 

@@ -1326,11 +1326,11 @@ journal.window.import.source.facebook.upload.prompt = elige el { $slot2 } de tu 
 
 journal.window.import.transfer.discard.action = descartar carga
 
-journal.window.import.transfer.discard.body.device = descarta los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu { $device }.
+journal.window.import.transfer.discard.body.device = se descartarán los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu { $device }.
 
-journal.window.import.transfer.discard.body.empty = detiene esta carga y tendrás que iniciarla de nuevo. nada cambia en tu dispositivo.
+journal.window.import.transfer.discard.body.empty = se detendrá esta carga y tendrás que iniciarla de nuevo. nada cambia en tu dispositivo.
 
-journal.window.import.transfer.discard.body.generic = descarta los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu dispositivo.
+journal.window.import.transfer.discard.body.generic = se descartarán los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu dispositivo.
 
 journal.window.import.transfer.discard.keep.paused = conservar carga en pausa
 
@@ -4839,7 +4839,7 @@ journal.window.import.guide.apple.journal.line5 = comprime la carpeta { $slot1 }
 
 journal.window.import.guide.apple.journal.line7 = antes de importar
 
-journal.window.import.guide.apple.journal.line9 = esta importación lee tus entradas, indicaciones, estados de ánimo, lugares, tarjetas de entrenamiento, fotos y grabaciones de voz. las grabaciones de voz se transcriben en segundo plano. para incluir fotos HEIC, importa la carpeta a través de la app de solstone en tu iphone, ipad o mac, que las convierte a JPEG antes de que entren en tu diario. subir un .zip directamente omite las fotos HEIC y te indica cuántas quedaron fuera.
+journal.window.import.guide.apple.journal.line9 = esta importación lee tus entradas, ideas para escribir, estados de ánimo, lugares, tarjetas de entrenamiento, fotos y grabaciones de voz. las grabaciones de voz se transcriben en segundo plano. para incluir fotos HEIC, importa la carpeta a través de la app de solstone en tu iphone, ipad o mac, que las convierte a JPEG antes de que entren en tu diario. subir un .zip directamente omite las fotos HEIC y te indica cuántas quedaron fuera.
 
 journal.window.import.guide.apple.journal.line11 = volver a importar la misma exportación omite entradas, fotos y grabaciones que ya están aquí, y una exportación más reciente agrega lo nuevo o modificado. la exportación no se conserva después de importar.
 
@@ -5190,7 +5190,7 @@ journal.window.import.takeoutphotos.fromdevice = desde { $device }
 journal.window.import.takeoutphotos.heading = revisar fotos de Google Takeout
 journal.window.import.takeoutphotos.heading.finish = terminar importación de fotos de Google Takeout
 journal.window.import.takeoutphotos.heading.resuming = confirmar fotos restantes de Google Takeout
-journal.window.import.takeoutphotos.idle.body = inicia un escaneo desde importación en la app de solstone en tu computadora y luego abre el enlace de revisión desde ahí.
+journal.window.import.takeoutphotos.idle.body = inicia un escaneo desde la sección de importación de la app de solstone en tu computadora y luego abre el enlace de revisión desde ahí.
 journal.window.import.takeoutphotos.idle.heading = no hay fotos de Google Takeout en espera de revisión
 journal.window.import.takeoutphotos.leftout.ambiguous = fecha o coincidencia poco clara
 journal.window.import.takeoutphotos.leftout.busymoments = tomas adicionales en momentos con muchas fotos
@@ -5256,7 +5256,7 @@ journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
     [many] quedan { $display } de fotos por traer.
    *[other] quedan { $display } fotos por traer.
 }
-journal.window.import.takeoutphotos.stale.body = es posible que esta revisión haya terminado, se haya cancelado o haya vencido. inicia un escaneo o vuelve a escanear desde importación en la app de solstone en tu computadora.
+journal.window.import.takeoutphotos.stale.body = es posible que esta revisión haya terminado, se haya cancelado o haya vencido. inicia un escaneo o vuelve a escanear desde la sección de importación de la app de solstone en tu computadora.
 journal.window.import.takeoutphotos.stale.heading = este enlace de revisión ya no está activo
 journal.window.import.takeoutphotos.stalenotice = esta revisión cambió, así que abajo se muestran las cantidades más recientes.
 journal.window.import.takeoutphotos.summary.plain = { $quantity ->
@@ -5272,7 +5272,7 @@ journal.window.import.takeoutphotos.summary.single = { $quantity ->
 journal.window.import.takeoutphotos.summary.span = tu diario eligió { $display } fotos memorables (de { $earliest } a { $latest }).
 journal.window.import.takeoutphotos.tgznote = los archivos comprimidos TGZ necesitan una segunda lectura local en tu computadora después de que confirmes.
 journal.window.import.takeoutphotos.thinkingnotsetup = todavía no se configuró el razonamiento. estas fotos igual pueden entrar ahora y quedar en espera de una descripción.
-journal.window.import.takeoutphotos.unavailable.body = tu diario todavía no admite la revisión de fotos de Google Takeout. actualiza tu diario y luego inicia un escaneo desde importación en la app de solstone en tu computadora.
+journal.window.import.takeoutphotos.unavailable.body = tu diario todavía no admite la revisión de fotos de Google Takeout. actualiza tu diario y luego inicia un escaneo desde la sección de importación de la app de solstone en tu computadora.
 journal.window.import.takeoutphotos.unavailable.heading = actualiza tu diario para revisar fotos de Google Takeout
 journal.window.import.takeoutphotos.units.days = { $quantity ->
     [one] 1 día

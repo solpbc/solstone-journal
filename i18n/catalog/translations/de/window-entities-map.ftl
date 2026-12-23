@@ -1659,7 +1659,7 @@ journal.window.entities.response.detail.version.id.is.required = { $slot1 } ist 
 
 journal.window.entities.response.entity.exists = Entität '{ $entity_name }' gibt es bereits
 
-journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' wurde mit '{ $survivor_id }' zusammengeführt. Die Zusammenführung lässt sich nicht rückgängig machen. Du kannst den Namen daher nicht als neue Entität hinzufügen. Verwende '{ $survivor_id }'.
+journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' wurde in '{ $survivor_id }' zusammengeführt. Die Zusammenführung lässt sich nicht rückgängig machen. Du kannst den Namen daher nicht als neue Entität hinzufügen. Verwende '{ $survivor_id }'.
 
 journal.window.entities.response.entity.missing = Entität '{ $entity_id }' nicht gefunden
 
@@ -1825,13 +1825,13 @@ journal.window.entities.trust.history.suggested.by = vorgeschlagen von { $agent_
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · auch bekannt als: { $aliases }
 
-journal.window.entities.trust.merge.action.named = mit "{ $target_name }" zusammenführen
+journal.window.entities.trust.merge.action.named = in "{ $target_name }" zusammenführen
 
 journal.window.entities.trust.merge.cancel = getrennt lassen
 
-journal.window.entities.trust.merge.confirm = { $source_name } mit { $target_name } zusammenführen? das lässt sich nicht rückgängig machen.
+journal.window.entities.trust.merge.confirm = { $source_name } in { $target_name } zusammenführen? das lässt sich nicht rückgängig machen.
 
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" mit "{ $target_name }" zusammenführen? Das lässt sich nicht rückgängig machen. "{ $target_name }" bleibt der Name. Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" in "{ $target_name }" zusammenführen? das lässt sich nicht rückgängig machen. "{ $target_name }" bleibt der Name. Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
 
 journal.window.entities.trust.merge.preview.also.joins = Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
 
@@ -3016,7 +3016,7 @@ journal.window.facets.curation.suggestions.receipt.undone.rename = rückgängig 
 
 journal.window.facets.curation.suggestions.retry = erneut versuchen
 
-journal.window.facets.curation.suggestions.same.person.merge.action = zu "{ $kept_name }" zusammenführen
+journal.window.facets.curation.suggestions.same.person.merge.action = in "{ $kept_name }" zusammenführen
 
 journal.window.facets.curation.suggestions.show.all = jeden Agenten anzeigen
 

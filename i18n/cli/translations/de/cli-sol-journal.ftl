@@ -128,7 +128,7 @@ journal.cli.journal.archive.import.facet = die Facette { $facet } konnte nicht z
 
 journal.cli.journal.archive.import.handling = beim Bearbeiten von { $path }: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = die ausgeblendeten Tage mit Körperdaten sind nicht lesbar. Das Archiv lässt sich daher nicht importieren
+journal.cli.journal.archive.import.hidden.archive = die ausgeblendeten Tage mit Körperdaten sind nicht lesbar. das Archiv lässt sich daher nicht importieren
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
@@ -143,7 +143,7 @@ journal.cli.journal.archive.import.invalid = ungültiges Archiv { $path }: { $de
 
 journal.cli.journal.archive.import.kind = Art stimmt nicht überein bei { $relative }
 
-journal.cli.journal.archive.import.legacy = { $token_tgz }- und { $token_tar_gz }-Archive werden nicht unterstützt. Wenn es ein altes Transferarchiv ist, exportiere den Tag erneut als { $token_zip } aus dem ursprünglichen Journal und spiele den Export ein. Oder spiele diese Datei in ein neues, leeres Journal einer älteren { $token_2_x }-Version ein, exportiere es als { $token_zip } und spiele dieses { $token_zip } in dein Journal ein
+journal.cli.journal.archive.import.legacy = { $token_tgz }- und { $token_tar_gz }-Archive werden nicht unterstützt. wenn es ein altes Transferarchiv ist, exportiere den Tag erneut als { $token_zip } aus dem ursprünglichen Journal und spiele den Export ein. oder spiele diese Datei in ein neues, leeres Journal einer älteren { $token_2_x }-Version ein, exportiere es als { $token_zip } und spiele dieses { $token_zip } in dein Journal ein
 
 journal.cli.journal.archive.import.lock = die Zusammenführungssperre des Archivs bei { $path } ist fehlgeschlagen: { $detail }
 
@@ -161,7 +161,7 @@ journal.cli.journal.archive.import.missing = Archiv nicht gefunden: { $path }
 
 journal.cli.journal.archive.import.name = Pfadname fehlt oder ist nicht { $token_utf_8 }
 
-journal.cli.journal.archive.import.owner = warte auf die Sperrfreigabe. Prüfe oder entferne Sperrinhaberdaten bei { $path } nur, wenn sie nachweislich veraltet sind
+journal.cli.journal.archive.import.owner = warte auf die Sperrfreigabe. prüfe oder entferne Sperrinhaberdaten bei { $path } nur, wenn sie nachweislich veraltet sind
 
 journal.cli.journal.archive.import.path.encoding = { $path } ist nicht { $token_utf_8 }
 
@@ -245,7 +245,7 @@ journal.cli.journal.archive.negative.identity = die Identität des Ursprungs ist
 
 journal.cli.journal.archive.negative.size = die Größe der regulären Datei ist negativ
 
-journal.cli.journal.archive.offload.degraded = Warnung: das Protokoll der Auslagerung konnte nicht vollständig gelesen werden. Manche älteren Aufnahmen sind möglicherweise nur in deiner Sicherung und fehlen in diesem { $token_zip }.
+journal.cli.journal.archive.offload.degraded = Warnung: das Protokoll der Auslagerung konnte nicht vollständig gelesen werden. manche älteren Aufnahmen sind möglicherweise nur in deiner Sicherung und fehlen in diesem { $token_zip }.
 
 journal.cli.journal.archive.offload.note =
     { $days ->
@@ -565,13 +565,13 @@ journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: '{ $id }' ist
 journal.cli.journal.facet.doctor.link.duplicate.repaired = { $facet }: '{ $id }' war von mehr als einem Ordner verknüpft ({ $folders })
 
 journal.cli.journal.facet.doctor.link.merged.open = { $folder_count ->
-    [one] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und der Ordner { $folders } verknüpft es noch
-   *[other] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und die Ordner { $folders } verknüpfen es noch
+    [one] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und der Ordner { $folders } verknüpft die alte Entität noch
+   *[other] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und die Ordner { $folders } verknüpfen die alte Entität noch
     }
 
 journal.cli.journal.facet.doctor.link.merged.repaired = { $folder_count ->
-    [one] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und der Ordner { $folders } verknüpfte es
-   *[other] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und die Ordner { $folders } verknüpften es
+    [one] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und der Ordner { $folders } verknüpfte die alte Entität
+   *[other] { $facet }: '{ $id }' wurde in '{ $successor }' zusammengeführt, und die Ordner { $folders } verknüpften die alte Entität
     }
 
 journal.cli.journal.facet.doctor.link.misnamed.open = { $facet }: '{ $id }' ist vom Ordner { $folders } verknüpft, nicht von einem Ordner namens '{ $id }'
@@ -610,7 +610,7 @@ journal.cli.journal.facet.doctor.merged.heading = Zusammengeführte verwaiste Fa
 
 journal.cli.journal.facet.doctor.merged.none = Keine verwaiste Facette wurde registriert oder zusammengeführt.
 
-journal.cli.journal.facet.doctor.merges.incomplete = mindestens eine Zusammenführung verwaister Facetten wurde festgeschrieben. Die Wartung schlug fehl
+journal.cli.journal.facet.doctor.merges.incomplete = mindestens eine Zusammenführung verwaister Facetten wurde festgeschrieben. die Wartung schlug fehl
 
 journal.cli.journal.facet.doctor.orphans.count = { $count ->
     [one] { $count } verwaiste Facette gefunden. Führe es mit { $adopt_flag } aus, um sie zu registrieren.
@@ -625,7 +625,7 @@ journal.cli.journal.facet.doctor.orphans.none = Keine verwaisten Facetten gefund
 
 journal.cli.journal.facet.doctor.orphans.retired = Diese Ordner haben Inhalt unter Facettennamen, die in eine andere Facette zusammengeführt oder umbenannt wurden, daher sind sie nicht als Facetten registriert; ihre Dateien bleiben an Ort und Stelle: { $folders }
 
-journal.cli.journal.facet.doctor.queue.failed = Reparatur abgeschlossen. Die Suchaktualisierung ließ sich nicht einreihen: { $error }
+journal.cli.journal.facet.doctor.queue.failed = Reparatur abgeschlossen. die Suchaktualisierung ließ sich nicht einreihen: { $error }
 
 journal.cli.journal.facet.doctor.reference = - { $name }: { $count } ({ $first } bis { $last })
 
@@ -686,7 +686,7 @@ journal.cli.journal.facet.doctor.search.queued = die Suche holt bei den Facetten
 
 journal.cli.journal.facet.doctor.search.skipped = Die Suche wurde nicht aktualisiert, weil { $retired_path } noch nicht verwendet werden kann.
 
-journal.cli.journal.facet.doctor.twins.heading = Ordner, die wie eine Facette heißen, die du hast:
+journal.cli.journal.facet.doctor.twins.heading = Ordner, die ähnlich heißen wie eine deiner Facetten:
 
 journal.cli.journal.facet.doctor.twins.merge = Diese werden nie neben ihr registriert. Führe es mit { $adopt_flag } { $merge_flag } aus, um sie in diese Facette zusammenzuführen; eine Zusammenführung ist endgültig, und bei einer Datei, die beide haben, wird die Kopie der Facette behalten.
 
@@ -728,7 +728,7 @@ journal.cli.journal.facet.link.ids.exhausted = Notizen haben keine ID-Nummern me
 
 journal.cli.journal.facet.link.invalid.name = '{ $name }' kann nicht als Entitäts-ID verwendet werden
 
-journal.cli.journal.facet.link.not.file = { $path } ist ein Ordner oder Symlink statt einer Datei. Es wurde nichts kombiniert
+journal.cli.journal.facet.link.not.file = { $path } ist ein Ordner oder Symlink statt einer Datei. es wurde nichts kombiniert
 
 journal.cli.journal.facet.link.observation.corrupt = korrupte Beobachtung in { $source }: { $detail }
 
@@ -736,9 +736,9 @@ journal.cli.journal.facet.link.observation.malformed = fehlerhafte Beobachtung i
 
 journal.cli.journal.facet.link.occupied = Ordner '{ $id }' enthält eine andere Entität oder ist nicht lesbar
 
-journal.cli.journal.facet.link.repair.destination = der Ordner für '{ $id }' in der Zielfacette enthält eine andere Entität oder ist nicht lesbar. Nichts wurde geändert. Führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
+journal.cli.journal.facet.link.repair.destination = der Ordner für '{ $id }' in der Zielfacette enthält eine andere Entität oder ist nicht lesbar. nichts wurde geändert. führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
 
-journal.cli.journal.facet.link.repair.named = der Ordner für '{ $id }' in der Facette '{ $facet }' enthält eine andere Entität oder ist nicht lesbar. Nichts wurde geändert. Führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
+journal.cli.journal.facet.link.repair.named = der Ordner für '{ $id }' in der Facette '{ $facet }' enthält eine andere Entität oder ist nicht lesbar. nichts wurde geändert. führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
 
 journal.cli.journal.facet.link.successor.missing = die Zielentität der Zusammenführung ist nicht auffindbar
 
@@ -748,7 +748,7 @@ journal.cli.journal.facet.log.detections.queue = Facettenerkennungen nicht für 
 
 journal.cli.journal.facet.log.trash.unfinished = Papierkorbelement { $id }: verschoben, Abschluss folgt später: { $error }
 
-journal.cli.journal.facet.merge.argument.confirm = eine Zusammenführung ist endgültig und nicht rückgängig zu machen. Prüfe sie mit { $dry_run_flag } und führe sie erneut mit { $yes_flag } aus
+journal.cli.journal.facet.merge.argument.confirm = eine Zusammenführung ist endgültig und nicht rückgängig zu machen. prüfe sie mit { $dry_run_flag } und führe sie erneut mit { $yes_flag } aus
 
 journal.cli.journal.facet.merge.argument.dest = { $into_flag } erfordert { $destination_argument }
 
@@ -800,7 +800,7 @@ journal.cli.journal.facet.merge.preview.records = Datensätze, die verworfen wü
 
 journal.cli.journal.facet.merge.preview.settings = Die Einstellungen in { $declaration } von '{ $source }', die nicht übernommen würden.
 
-journal.cli.journal.facet.merge.queue.failed = Reparatur abgeschlossen. Die Suchaktualisierung ließ sich nicht einreihen: { $error }
+journal.cli.journal.facet.merge.queue.failed = Reparatur abgeschlossen. die Suchaktualisierung ließ sich nicht einreihen: { $error }
 
 journal.cli.journal.facet.merge.scratch.failed = die Arbeitskopie { $path } des Probelaufs konnte nicht entfernt werden: { $error }; sonst wurde nichts geändert, und dieser Ordner kann gelöscht werden
 
@@ -808,7 +808,7 @@ journal.cli.journal.facet.merge.source.absent = '{ $source }' ist keine Facette
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' ist eine deklarierte Facette, kein verwaister Ordner
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' ist die einzige nicht stummgeschaltete Facette. Ein Journal behält mindestens eine. Hebe zuerst die Stummschaltung für '{ $destination }' auf
+journal.cli.journal.facet.merge.source.only = '{ $source }' ist die einzige nicht stummgeschaltete Facette. ein Journal behält mindestens eine. hebe zuerst die Stummschaltung für '{ $destination }' auf
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' ist ein stillgelegter Facettenname
 
@@ -2473,9 +2473,9 @@ journal.cli.sol.help.command.speakers.backfill = Führe die Sprecherzuschreibung
 
 journal.cli.sol.help.command.speakers.backfill.last.seen = Ergänze { $last_seen_field } in vorhandenen Stimmabdruck-Metadaten.
 
-journal.cli.sol.help.command.speakers.backfill.resume = Setze einen unterbrochenen oder fehlgeschlagenen Nachfüllvorgang der Sprecherzuschreibung fort.
+journal.cli.sol.help.command.speakers.backfill.resume = Setze einen unterbrochenen oder fehlgeschlagenen Vorgang zur nachträglichen Sprecherzuordnung fort.
 
-journal.cli.sol.help.command.speakers.backfill.status = Zeige den Status eines Nachfüllvorgangs der Sprecherzuschreibung.
+journal.cli.sol.help.command.speakers.backfill.status = Zeige den Status eines Vorgangs zur nachträglichen Sprecherzuordnung.
 
 journal.cli.sol.help.command.speakers.bootstrap = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ $line_break }{ $line_break }Durchsucht das Journal nach Segmenten, in denen { $speakers_file } nur{ $line_break }einen Sprecher nennt. Alle Einbettungen, die nicht von der Person, der das Journal gehört, stammen, gehören dort diesem einen Sprecher.{ $line_break }Speichert sie als Stimmabdrücke und rechnet mit dem Zentroid der Person, der das{ $line_break }Journal gehört, deren Stimme heraus.
 
@@ -2855,23 +2855,23 @@ journal.cli.sol.link.mark.ask.identified = stimmt das mit deinem Journal überei
 
 journal.cli.sol.link.mark.ask.unavailable = gib { $continue } ein, um trotzdem zu koppeln, oder { $cancel }, um anzuhalten:
 
-journal.cli.sol.link.mark.confirm.cancel = Kopplung abgebrochen. hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, wenn du bereit bist.{ $line_break }
+journal.cli.sol.link.mark.confirm.cancel = Kopplung abgebrochen. hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, wenn du bereit bist.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = nicht gekoppelt.{ $line_break }du hast gesagt, dass diese mark nicht mit der übereinstimmt, die dein Journal anzeigt, dieser Computer ist also nicht gekoppelt. du hast vielleicht den falschen Link eingefügt, oder etwas stimmt nicht. hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, oder schreib an { $support_solstone_app } und wir helfen.{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = nicht gekoppelt.{ $line_break }du hast gesagt, dass diese mark nicht mit der übereinstimmt, die dein Journal anzeigt, dieser Computer ist also nicht gekoppelt. du hast vielleicht den falschen Link eingefügt, oder etwas stimmt nicht. hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, oder schreib an { $support_solstone_app } und wir helfen.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } kann dich hier nicht nach der mark deines Journals fragen. führe es in einem Terminal aus oder gib die zwei Wörter der mark mit { $mark_word_word } an.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.unavailable = die mark des Journals konnte von diesem Computer nicht ermittelt werden, die Wörter, die du angegeben hast, lassen sich also nicht vergleichen. wartet darauf, dass du die mark deines Journals bestätigst. nichts, was wartet, geht in dein Journal, bis du das tust. führe { $solstone_link_confirm } in einem Terminal aus, um selbst zu entscheiden.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = nicht gekoppelt.{ $line_break }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt. prüfe die Wörter, hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus.{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = nicht gekoppelt.{ $line_break }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt. prüfe die Wörter, hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = Kopplung abgebrochen. nichts, was dieser Computer behalten hat, ging über diesen Link an jenes Journal. hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, wenn du bereit bist.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = Kopplung abgebrochen. nichts, was dieser Computer behalten hat, ging über diesen Link an jenes Journal. hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, wenn du bereit bist.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = nicht gekoppelt.{ $line_break }du hast gesagt, dass diese mark nicht mit der übereinstimmt, die dein Journal anzeigt, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. du hast vielleicht den falschen Link eingefügt, oder etwas stimmt nicht. hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, oder schreib an { $support_solstone_app } und wir helfen.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = nicht gekoppelt.{ $line_break }du hast gesagt, dass diese mark nicht mit der übereinstimmt, die dein Journal anzeigt, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. du hast vielleicht den falschen Link eingefügt, oder etwas stimmt nicht. hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus, oder schreib an { $support_solstone_app } und wir helfen.{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = die Überprüfung ist nicht gelungen.{ $line_break }die mark des Journals konnte von diesem Computer nicht ermittelt werden, die Wörter, die du angegeben hast, lassen sich also nicht vergleichen. dieser Computer ist nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } in einem Terminal aus, um selbst zu entscheiden.{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = die Überprüfung ist nicht gelungen.{ $line_break }die mark des Journals konnte von diesem Computer nicht ermittelt werden, die Wörter, die du angegeben hast, lassen sich also nicht vergleichen. dieser Computer ist nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } in einem Terminal aus, um selbst zu entscheiden.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = nicht gekoppelt.{ $line_break }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. prüfe die Wörter, hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = nicht gekoppelt.{ $line_break }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. prüfe die Wörter, hol einen neuen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus.{ $line_break }
 
 journal.cli.sol.link.mark.prompt.identified = noch ein Schritt: prüfe die mark deines Journals.{ $line_break }{ $line_break }{ $space_2 }die mark deines Journals: { $spoken }{ $line_break }{ $line_break }dein Journal zeigt dieselbe mark in seiner Ansicht Netzwerk. sie sollte genau übereinstimmen.{ $line_break }stimmt das mit deinem Journal überein? gib { $yes } oder { $no } ein:{ $line_break }
 
@@ -2893,7 +2893,7 @@ journal.cli.sol.link.pair.rejected = Kopplung fehlgeschlagen ({ $http } { $statu
 
 journal.cli.sol.link.relay.abnormal = Die Relay-Verbindung wurde abnormal geschlossen. Versuch es erneut oder nutze { $direct } auf { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = Das Relay-Kopplungsfenster ist geschlossen. Führe { $solstone_link_join } mit einem frischen Code erneut aus.
+journal.cli.sol.link.relay.closed = Das Relay-Kopplungsfenster ist geschlossen. Führe { $solstone_link_join } mit einem neuen Code erneut aus.
 
 journal.cli.sol.link.relay.offline = das Relay meldet, dass dein Journal offline ist. starte das Journal oder nutze { $direct } auf lan/vpn.
 
@@ -3275,7 +3275,7 @@ journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = Gelesene 
 
 journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = Gescannte Stimmabdruck-Zeilen:{ $spacing_2 }{ $count }
 
-journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = Hinweis: Nachfüllungsvorgang { $id } hat unveränderliche Flags.{ $line_break }Um mit kompatiblen Einstellungen fortzusetzen, versuch:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
+journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = Hinweis: Vorgang { $id } der nachträglichen Verarbeitung hat unveränderliche Flags.{ $line_break }Um mit kompatiblen Einstellungen fortzusetzen, versuch:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
 journal.cli.sol.speakers.backfill.operation.id = Vorgangs-ID:{ $spacing_14 }{ $op_id }
 
@@ -3283,9 +3283,9 @@ journal.cli.sol.speakers.backfill.pending.count = Ausstehend:{ $spacing_13 }{ $c
 
 journal.cli.sol.speakers.backfill.protected.skipped = Geschützt (übersprungen):{ $spacing_7 }{ $count }
 
-journal.cli.sol.speakers.backfill.selected.for.backfill = Für die Nachfüllung ausgewählt:{ $spacing_5 }{ $count }
+journal.cli.sol.speakers.backfill.selected.for.backfill = Für die nachträgliche Verarbeitung ausgewählt:{ $spacing_5 }{ $count }
 
-journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = Nachfüllung der Sprecherzuordnung wird gestartet...
+journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = Nachträgliche Sprecherzuordnung wird gestartet...
 
 journal.cli.sol.speakers.backfill.status = Status:{ $spacing_20 }{ $status }
 
@@ -3366,9 +3366,9 @@ journal.cli.sol.speakers.discovery.warnings.warning.count = Warnung: { $reason_c
 
 journal.cli.sol.speakers.errors.errors = { $line_break }Fehler ({ $count }):
 
-journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = Nachfüllung läuft: status={ $status_kind }, completed={ $completed }/{ $total }, pending={ $pending }
+journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = Nachträgliche Verarbeitung läuft: status={ $status_kind }, completed={ $completed }/{ $total }, pending={ $pending }
 
-journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }Nachfüllung nicht abgeschlossen (Status: { $status_kind }).{ $line_break }Zum Prüfen des Status:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }Zum Fortsetzen:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
+journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }Nachträgliche Verarbeitung nicht abgeschlossen (Status: { $status_kind }).{ $line_break }Zum Prüfen des Status:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }Zum Fortsetzen:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
 journal.cli.sol.speakers.follow.repair.start.repair.in.progress.segments.repaired = Reparatur läuft, bisher reparierte Segmente: { $count }
 

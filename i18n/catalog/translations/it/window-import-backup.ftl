@@ -2018,19 +2018,19 @@ journal.window.import.history.count.summary = { $import_quantity ->
 
 journal.window.import.history.load.more.count = { $total_quantity ->
     [one] { $shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
     [many] { $shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
    *[other] { $shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
 }
 
@@ -2894,9 +2894,9 @@ journal.window.import.section.heading.quick.import = importazione rapida
 journal.window.import.section.heading.sync.sources = fonti di sincronizzazione
 
 journal.window.import.selection.additional = { $quantity ->
-    [one] e { $additional_count } in più
-    [many] e { $additional_count } in più
-   *[other] e { $additional_count } in più
+    [one] e { $additional_count } altra
+    [many] e altre { $additional_count }
+   *[other] e altre { $additional_count }
 }
 
 journal.window.import.selection.count = { $quantity ->
@@ -4121,11 +4121,11 @@ journal.window.import.journal.archive.start.merge = avvia l'unione
 
 journal.window.import.transfer.discard.action = scarta il caricamento
 
-journal.window.import.transfer.discard.body.device = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
+journal.window.import.transfer.discard.body.device = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
 
-journal.window.import.transfer.discard.body.empty = interrompe il caricamento, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
+journal.window.import.transfer.discard.body.empty = il caricamento verrà interrotto, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
 
-journal.window.import.transfer.discard.body.generic = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
+journal.window.import.transfer.discard.body.generic = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
 
 journal.window.import.transfer.discard.keep.paused = conserva il caricamento in pausa
 

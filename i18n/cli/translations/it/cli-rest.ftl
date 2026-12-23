@@ -1008,7 +1008,7 @@ journal.cli.grab.error.unsupported.level.named = livello di output non supportat
 
 journal.cli.grab.error.video.missing = video grezzo non trovato per lo schermo { $screen } in { $segment }
 
-journal.cli.grab.error.video.missing.with.reason = { $reason }. Puoi ancora consultare i soli metadati con { $command }
+journal.cli.grab.error.video.missing.with.reason = { $reason }. puoi ancora consultare i soli metadati con { $command }
 
 journal.cli.grab.frame.note.error = errore: { $text }
 

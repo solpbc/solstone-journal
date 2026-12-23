@@ -130,7 +130,7 @@ journal.cli.journal.archive.import.facet = non è stato possibile unire la facce
 
 journal.cli.journal.archive.import.handling = durante la gestione di { $path }: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = i giorni nascosti di dati del corpo sono illeggibili. Non si può importare l'archivio compresso
+journal.cli.journal.archive.import.hidden.archive = i giorni nascosti di dati del corpo sono illeggibili. non si può importare l'archivio compresso
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
@@ -146,7 +146,7 @@ journal.cli.journal.archive.import.invalid = archivio compresso non valido { $pa
 
 journal.cli.journal.archive.import.kind = tipo non corrispondente in { $relative }
 
-journal.cli.journal.archive.import.legacy = il formato { $token_tgz } o { $token_tar_gz } non è supportato. Se è un vecchio archivio compresso di trasferimento, esporta di nuovo quel giorno dal diario originale come { $token_zip } e uniscilo al tuo diario. Oppure unisci questo file a un diario nuovo e vuoto in una versione { $token_2_x } precedente, esporta quel diario come { $token_zip } e unisci quel { $token_zip } al tuo diario
+journal.cli.journal.archive.import.legacy = il formato { $token_tgz } o { $token_tar_gz } non è supportato. se è un vecchio archivio compresso di trasferimento, esporta di nuovo quel giorno dal diario originale come { $token_zip } e uniscilo al tuo diario. oppure unisci questo file a un diario nuovo e vuoto in una versione { $token_2_x } precedente, esporta quel diario come { $token_zip } e unisci quel { $token_zip } al tuo diario
 
 journal.cli.journal.archive.import.lock = il lock di unione dell'archivio compresso non è riuscito in { $path }: { $detail }
 
@@ -164,7 +164,7 @@ journal.cli.journal.archive.import.missing = archivio compresso non trovato: { $
 
 journal.cli.journal.archive.import.name = nome di percorso non-{ $token_utf_8 } o mancante
 
-journal.cli.journal.archive.import.owner = attendi che il lock si liberi. Controlla o rimuovi i metadati del titolare in { $path } solo se li hai verificati come obsoleti
+journal.cli.journal.archive.import.owner = attendi che il lock si liberi. controlla o rimuovi i metadati del titolare in { $path } solo se li hai verificati come obsoleti
 
 journal.cli.journal.archive.import.path.encoding = { $path } non è { $token_utf_8 }
 
@@ -750,7 +750,7 @@ journal.cli.journal.facet.link.ids.exhausted = le note hanno esaurito i numeri d
 
 journal.cli.journal.facet.link.invalid.name = '{ $name }' non si può usare come id di entità
 
-journal.cli.journal.facet.link.not.file = { $path } è una cartella o un collegamento simbolico anziché un file. Non è stato combinato nulla
+journal.cli.journal.facet.link.not.file = { $path } è una cartella o un collegamento simbolico anziché un file. non è stato combinato nulla
 
 journal.cli.journal.facet.link.observation.corrupt = osservazione corrotta in { $source }: { $detail }
 
@@ -826,17 +826,17 @@ journal.cli.journal.facet.merge.preview.settings = Le impostazioni di '{ $source
 
 journal.cli.journal.facet.merge.queue.failed = la riparazione è finita, ma l'aggiornamento della ricerca non è andato in coda: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = la simulazione non ha rimosso la copia di lavoro { $path }: { $error }. Non è cambiato altro. Puoi eliminare la cartella
+journal.cli.journal.facet.merge.scratch.failed = la simulazione non ha rimosso la copia di lavoro { $path }: { $error }. non è cambiato altro. puoi eliminare la cartella
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' non è una faccetta
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' è una faccetta dichiarata, non una cartella orfana
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' è l'unica faccetta non silenziata. Un diario ne mantiene almeno una. Disattiva prima il silenziamento di '{ $destination }'
+journal.cli.journal.facet.merge.source.only = '{ $source }' è l'unica faccetta non silenziata. un diario ne mantiene almeno una. disattiva prima il silenziamento di '{ $destination }'
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' è un nome di faccetta ritirato
 
-journal.cli.journal.facet.merge.trash.failed = l'unione è finita, ma i file sostituiti non sono stati spostati nel cestino: { $error }. I file sono conservati. '{ $repair_command }' li sposta nel cestino
+journal.cli.journal.facet.merge.trash.failed = l'unione è finita, ma i file sostituiti non sono stati spostati nel cestino: { $error }. i file sono conservati. '{ $repair_command }' li sposta nel cestino
 
 journal.cli.journal.facet.name.encoding = il nome della faccetta non è { $encoding }
 
@@ -1408,7 +1408,7 @@ journal.cli.journal.indexer.scan.calendar.invites = inviti del calendario non an
 
 journal.cli.journal.indexer.scan.connections = La nuova scansione non ha aggiunto connessioni. Esegui { $rebuild_command } per aggiornare ora quelle in attesa.
 
-journal.cli.journal.indexer.scan.connections.failed = connessioni non controllate rispetto alle modifiche delle entità: { $error }
+journal.cli.journal.indexer.scan.connections.failed = connessioni non confrontate con le modifiche delle entità: { $error }
 
 journal.cli.journal.indexer.scan.deferred = una scansione completa di ricerca sta già elaborando queste modifiche. il controllo le ha saltate. esegui { $status_command } per i dettagli.
 
@@ -1923,23 +1923,23 @@ journal.cli.sol.entities.evidence.default.day.unknown.day = giorno sconosciuto
 journal.cli.sol.entities.evidence.kind.missing.unknown = tipo sconosciuto
 
 journal.cli.sol.entities.history.all.evidence.rows.for = { $quantity ->
-    [one] { $total } riga di prova per { $entity_id } <-> { $peer }:
-    [many] { $total } di righe di prova per { $entity_id } <-> { $peer }:
-   *[other] { $total } righe di prova per { $entity_id } <-> { $peer }:
+    [one] { $total } elemento di prova per { $entity_id } <-> { $peer }:
+    [many] { $total } di elementi di prova per { $entity_id } <-> { $peer }:
+   *[other] { $total } elementi di prova per { $entity_id } <-> { $peer }:
     }
 
 journal.cli.sol.entities.history.no.recorded.connection.history.between = Nessuna cronologia di connessione registrata tra { $entity_id } e { $peer }.
 
 journal.cli.sol.entities.history.no.visible.rows = { $quantity ->
-    [one] { $total } riga di prova per { $entity_id } <-> { $peer } (mostra 0):
-    [many] { $total } di righe di prova per { $entity_id } <-> { $peer } (mostra 0):
-   *[other] { $total } righe di prova per { $entity_id } <-> { $peer } (mostra 0):
+    [one] { $total } elemento di prova per { $entity_id } <-> { $peer } (mostrati: 0):
+    [many] { $total } di elementi di prova per { $entity_id } <-> { $peer } (mostrati: 0):
+   *[other] { $total } elementi di prova per { $entity_id } <-> { $peer } (mostrati: 0):
     }
 
 journal.cli.sol.entities.history.range.evidence.rows.for.showing = { $quantity ->
-    [one] { $total } riga di prova per { $entity_id } <-> { $peer } (mostra { $first }-{ $last }):
-    [many] { $total } di righe di prova per { $entity_id } <-> { $peer } (mostra { $first }-{ $last }):
-   *[other] { $total } righe di prova per { $entity_id } <-> { $peer } (mostra { $first }-{ $last }):
+    [one] { $total } elemento di prova per { $entity_id } <-> { $peer } (mostrati: { $first }-{ $last }):
+    [many] { $total } di elementi di prova per { $entity_id } <-> { $peer } (mostrati: { $first }-{ $last }):
+   *[other] { $total } elementi di prova per { $entity_id } <-> { $peer } (mostrati: { $first }-{ $last }):
     }
 
 journal.cli.sol.entities.list.attached.attached.entities = { $quantity ->
@@ -2895,9 +2895,9 @@ journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: import
 
 journal.cli.sol.import.duplicate.skipping = { $solstone_import }: importazione duplicata; viene saltata{ $line_break }
 
-journal.cli.sol.import.duplicate.staged = { $solstone_import }: importazione già preparata con ID { $import_id }. Si salta.{ $line_break }
+journal.cli.sol.import.duplicate.staged = { $solstone_import }: importazione già preparata con ID { $import_id }. si salta.{ $line_break }
 
-journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: importazione già preparata con ID sconosciuto. Si salta.{ $line_break }
+journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: importazione già preparata con ID sconosciuto. si salta.{ $line_break }
 
 journal.cli.sol.import.help = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }
 
@@ -3240,29 +3240,29 @@ journal.cli.sol.profile.description = descrizione: { $value }
 
 journal.cli.sol.profile.detached = faccette separate: { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = id di entità: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }interazioni recenti (30 giorni): { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }intervallo medio in giorni: { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }ultima apparizione: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_days: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }giorni dall'ultimo contatto: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = interazioni recenti (30 giorni): { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = intervallo medio in giorni: { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = ultima apparizione: { $value }
 
 journal.cli.sol.profile.name = nome: { $value }
 
 journal.cli.sol.profile.not.found = profilo non trovato: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_days: { $value }
+journal.cli.sol.profile.quiet = giorni dall'ultimo contatto: { $value }
 
 journal.cli.sol.profile.type = tipo: { $value }
 

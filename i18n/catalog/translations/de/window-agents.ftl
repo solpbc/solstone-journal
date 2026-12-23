@@ -179,7 +179,7 @@ journal.window.agents.button.label.apply = anwenden
 
 journal.window.agents.button.label.bring.my.address.back = meine Adresse wiederherstellen
 
-journal.window.agents.button.label.change.what.it.may.see = ändern, was es sehen darf
+journal.window.agents.button.label.change.what.it.may.see = ändern, was er sehen darf
 
 journal.window.agents.button.label.check = prüfen
 
@@ -425,11 +425,11 @@ journal.window.agents.connection.resume.named = Zugriff für { $agent_name } for
 journal.window.agents.connection.revoke.key.confirmation = diesen Schlüssel widerrufen? was der Agent schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
 
 journal.window.agents.connection.route = { $route ->
-    [local] es verbindet sich auf dem Gerät, auf dem dein Journal läuft.
-    [lan] es verbindet sich in deinem Netzwerk.
-    [relay] es verbindet sich über solstone.me.
-    [byo] es verbindet sich über deine eigene Domain.
-   *[other] es verbindet sich.
+    [local] er verbindet sich auf dem Gerät, auf dem dein Journal läuft.
+    [lan] er verbindet sich in deinem Netzwerk.
+    [relay] er verbindet sich über solstone.me.
+    [byo] er verbindet sich über deine eigene Domain.
+   *[other] er verbindet sich.
 }
 
 journal.window.agents.connection.solstone.me.address.returned = deine solstone.me-Adresse { $address } gehört wieder zu diesem Journal ({ $returned_at }). wenn du das nicht veranlasst hast, melde es dem Support im Diensteportal. wenn ein Agent dein Journal nicht erreicht, verbinde ihn erneut mit einem neuen Kopplungscode.
@@ -476,7 +476,7 @@ journal.window.agents.field.label.ssh.port = SSH-Port
 
 journal.window.agents.field.label.to = bis
 
-journal.window.agents.field.label.what.it.did = was es getan hat
+journal.window.agents.field.label.what.it.did = was er getan hat
 
 journal.window.agents.field.label.which.part.of.your.journal = welcher Teil deines Journals
 
@@ -536,7 +536,7 @@ journal.window.agents.lane.own = direkter Zugang
 
 journal.window.agents.link.label.agents = ← Agenten
 
-journal.window.agents.link.label.continue.to.approve = fortfahren zum Genehmigen →
+journal.window.agents.link.label.continue.to.approve = zum Genehmigen fortfahren →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = öffentliches CA-Zertifikat herunterladen →
 
@@ -595,8 +595,8 @@ journal.window.agents.memory.label.count = { $quantity ->
     }
 
 journal.window.agents.memory.recall.count = { $quantity ->
-        [one] es kann seine 1 Erinnerung abrufen.
-       *[other] es kann seine { $count } Erinnerungen abrufen.
+        [one] er kann seine 1 Erinnerung abrufen.
+       *[other] er kann seine { $count } Erinnerungen abrufen.
     }
 
 journal.window.agents.memory.receipt.erase.day = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
@@ -2039,7 +2039,7 @@ journal.window.thinking.button.label.try.again = erneut versuchen
 
 journal.window.thinking.button.label.try.starting.local.again = lokales Denken erneut starten
 
-journal.window.thinking.button.label.turn.on.local = lokal einschalten
+journal.window.thinking.button.label.turn.on.local = lokales Denken einschalten
 
 journal.window.thinking.byo.clear.key.confirm.action = Schlüssel löschen
 
@@ -3496,11 +3496,11 @@ journal.window.thinking.visible.text.you.re.pointed.at.your.own = du nutzt deine
 
 journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = es wird geprüft, ob der Computer deines Journals ein lokales Modell ausführen kann.
 
-journal.window.thinking.window.explanation.choose.another.thinking.option.your.journal = wähle eine andere Option fürs Denken. dein Journal behält alles, bis du es tust.
+journal.window.thinking.window.explanation.choose.another.thinking.option.your.journal = wähle eine andere Option fürs Denken. dein Journal behält bis dahin alles.
 
 journal.window.thinking.window.explanation.choose.or.check.your.model.in = wähle oder prüfe dein Modell in der Einrichtung.
 
-journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your = wähle, wo das Denken stattfindet. dein Journal behält alles, bis du es tust.
+journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your = wähle, wo das Denken stattfindet. dein Journal behält bis dahin alles.
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup = die lokale Einrichtung konnte nicht geprüft werden.
 
@@ -3520,15 +3520,15 @@ journal.window.thinking.window.explanation.each.hour.of.the.last.days = jede Stu
 
 journal.window.thinking.window.explanation.finish.setting.up.confidential.processing = die vertrauliche Verarbeitung fertig einrichten
 
-journal.window.thinking.window.explanation.finish.setting.up.confidential.processing.your = richte die vertrauliche Verarbeitung fertig ein. dein Journal behält alles, bis du es tust.
+journal.window.thinking.window.explanation.finish.setting.up.confidential.processing.your = richte die vertrauliche Verarbeitung fertig ein. dein Journal behält bis dahin alles.
 
 journal.window.thinking.window.explanation.finish.setting.up.local.thinking = lokales Denken fertig einrichten
 
-journal.window.thinking.window.explanation.finish.setting.up.local.thinking.your = richte lokales Denken fertig ein. dein Journal behält alles, bis du es tust.
+journal.window.thinking.window.explanation.finish.setting.up.local.thinking.your = richte lokales Denken fertig ein. dein Journal behält bis dahin alles.
 
 journal.window.thinking.window.explanation.finish.setting.up.your.own.model = dein eigenes Modell fertig einrichten
 
-journal.window.thinking.window.explanation.finish.setting.up.your.own.model.variant2 = richte dein eigenes Modell fertig ein. dein Journal behält alles, bis du es tust.
+journal.window.thinking.window.explanation.finish.setting.up.your.own.model.variant2 = richte dein eigenes Modell fertig ein. dein Journal behält bis dahin alles.
 
 journal.window.thinking.window.explanation.installed.but.it.won.t.start = installiert, aber es startet auf dem Computer deines Journals nicht.
 
@@ -3544,7 +3544,7 @@ journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = l
 
 journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = lokales Denken wird vorbereitet. dein Journal behält alles, bis es bereit ist.
 
-journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = lokales Denken ist nicht verfügbar, wo dein Journal lebt
+journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = lokales Denken ist nicht verfügbar, wo dein Journal liegt
 
 journal.window.thinking.window.explanation.local.thinking.isn.t.ready.yet = lokales Denken ist noch nicht bereit.
 

@@ -2268,7 +2268,7 @@ m6a6f75726e616c2e636c692e646f63746f722e636f6e746578742e6661696c6564 = le diagnos
 
 m6a6f75726e616c2e636c692e646f63746f722e64656661756c742e7374742e72656164792e6261636b656e64 = le moteur configuré est { $backend } ; vérification de parakeet sans objet
 
-m6a6f75726e616c2e636c692e646f63746f722e64656661756c742e7374742e72656164792e646f776e6c6f6164 = le modèle parakeet { "CoreML" } n’a pas été téléchargé. Récupère-le avec : { "solstone journal install-models" }
+m6a6f75726e616c2e636c692e646f63746f722e64656661756c742e7374742e72656164792e646f776e6c6f6164 = le modèle parakeet { "CoreML" } n’a pas été téléchargé. récupère-le avec : { "solstone journal install-models" }
 
 m6a6f75726e616c2e636c692e646f63746f722e64656661756c742e7374742e72656164792e6f746865722e6d6f64656c2e7265616479 = modèle parakeet prêt dans { $path }
 
@@ -2408,9 +2408,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e6f75747374616e64696
    *[other] il reste { $launches } lancements pour la dernière exécution (génération { $generation })
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e7265667573616c2e72657374617274 = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e7265667573616c2e72657374617274 = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e7265667573616c2e737570706f7274 = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer. Cela ne s’efface pas tout seul et il faut l’aide de l’assistance
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e7265667573616c2e737570706f7274 = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. le journal refuse de démarrer. cela ne s’efface pas tout seul et il faut l’aide de l’assistance
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e756e7265736f6c766564 = génération { $generation } : { $reason }
 
@@ -2554,7 +2554,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e6865616c746879 = le dernier examen n’a trouvé aucun jour illisible
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e696e73706563742e666f6c64657273 = vérifie les répertoires des jours indiqués plus haut. Le journal ne peut traiter que ceux dont le nom correspond à une date du calendrier
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e696e73706563742e666f6c64657273 = vérifie les répertoires des jours indiqués plus haut. le journal ne peut traiter que ceux dont le nom correspond à une date du calendrier
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e7265706169722e66696c6573 = répare le fichier indiqué plus haut, puis exécute { "solstone journal reprocess <day>" } pour chaque jour de la liste déjà terminé
 
@@ -3118,7 +3118,7 @@ m6a6f75726e616c2e636c692e677261622e6572726f722e6465636f6465722e696e6974 = échec
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e666f7263652e72657175697265732e6f7574 = { $force_flag } exige { $out_flag }
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e6672616d652e69642e706f736974697665 = les identifiants d’image doivent être des entiers strictement positifs. Valeur reçue : "{ $token }"
+m6a6f75726e616c2e636c692e677261622e6572726f722e6672616d652e69642e706f736974697665 = les identifiants d’image doivent être des entiers strictement positifs. valeur reçue : "{ $token }"
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6672616d652e69642e756e69717565 = les identifiants d’image doivent être uniques : { $frame_id }
 
@@ -6306,9 +6306,9 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e6261636b656e642e6d6574616c = le moteur 
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6261636b656e642e756e617661696c61626c65 = le moteur local demandé est indisponible sur cette plateforme
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e7061636b61676564 = défaut de construction : ce composant est livré dans le paquet. Réessayer ne résoudra rien
+m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e7061636b61676564 = défaut de construction : ce composant est livré dans le paquet. réessayer ne résoudra rien
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e756e66657463686564 = défaut de construction : cette version ne télécharge pas ce composant. Réessayer ne résoudra rien
+m6a6f75726e616c2e636c692e696e7374616c6c2e636f6d706f6e656e742e756e66657463686564 = défaut de construction : cette version ne télécharge pas ce composant. réessayer ne résoudra rien
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e636f72656d6c2e61737365742e646967657374 = empreinte de la ressource parakeet { "CoreML" } incorrecte pour { $file } : { $expected } attendu, { $found } trouvé
 
@@ -6696,39 +6696,39 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061636b6167652e726f6f7
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061636b6167652e72756e74696d65 = la vérification du paquet Windows de réflexion locale exige un environnement d’exécution Windows
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6279746573 = bytes{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6279746573 = octets{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e636173652e636f6c6c6973696f6e = case-collision{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e636173652e636f6c6c6973696f6e = collision de casse{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e646967657374 = digest{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e646967657374 = empreinte{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e656d707479 = empty{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e656d707479 = vide{ $line_break }  { $detail }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6c6f636b2e646967657374 = cargo-lock-sha256{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d616e6966657374 = manifest{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d616e6966657374 = manifeste{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d697373696e67 = missing{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d697373696e67 = manquant{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d697373696e672e6d656d626572 = missing-member{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6d697373696e672e6d656d626572 = membre manquant{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6e6f742e726567756c6172 = not-regular{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e6e6f742e726567756c6172 = n’est pas un fichier ordinaire{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e726570617273652e6f722e73796d6c696e6b = reparse-or-symlink{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e726570617273652e6f722e73796d6c696e6b = point d’analyse ou lien symbolique{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e736368656d61 = schema{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e736368656d61 = schéma{ $line_break }  { $detail }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e7369676e6174757265 = signature{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e736f757263652e636f6d6d6974 = source-commit{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e736f757263652e636f6d6d6974 = commit source{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e746172676574 = target{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e746172676574 = cible{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e65787065637465642e6d656d626572 = unexpected-member{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e65787065637465642e6d656d626572 = membre inattendu{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e736166652e70617468 = unsafe-path{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e736166652e70617468 = chemin non sûr{ $line_break }  { $detail }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e736f727465642e6f722e6475706c6963617465 = unsorted-or-duplicate{ $line_break }  { $detail }
+m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e7061796c6f61642e756e736f727465642e6f722e6475706c6963617465 = non trié ou en double{ $line_break }  { $detail }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e77696e646f77732e706c6174666f726d = plateforme Windows non prise en charge : { $key }
 
@@ -6868,11 +6868,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e666163657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68616e646c696e67 = pendant le traitement de { $path } : { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e61726368697665 = impossible de lire les jours de données du corps masqués dans cette archive. Cette archive ne peut pas être importée.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e61726368697665 = impossible de lire les jours de données du corps masqués dans cette archive. cette archive ne peut pas être importée.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e64657461696c73 = { $detail } ; { $warning }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e746172676574 = ce journal ne peut pas lire quels jours de données du corps tu as masqués. Cette archive ne peut pas être importée.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e746172676574 = ce journal ne peut pas lire quels jours de données du corps tu as masqués. cette archive ne peut pas être importée.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7761726e696e67 = { $i18nCategory ->
     [one] { NUMBER($days, useGrouping: 0) } jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
@@ -6884,7 +6884,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e696e76616
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6b696e64 = type différent à { $relative }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6567616379 = les archives { ".tgz" } et { ".tar.gz" } ne sont pas prises en charge. S’il s’agit d’une ancienne archive de transfert, réexporte ce jour depuis le journal d’origine au format { ".zip" }, puis fusionne cette archive. Tu peux aussi fusionner ce fichier dans un journal vide avec une version { "2.x" } antérieure, exporter ce journal au format { ".zip" } et fusionner cette archive { ".zip" } dans ton journal
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6567616379 = les archives { ".tgz" } et { ".tar.gz" } ne sont pas prises en charge. s’il s’agit d’une ancienne archive de transfert, réexporte ce jour depuis le journal d’origine au format { ".zip" }, puis fusionne cette archive. tu peux aussi fusionner ce fichier dans un journal vide avec une version { "2.x" } antérieure, exporter ce journal au format { ".zip" } et fusionner cette archive { ".zip" } dans ton journal
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6f636b = impossible de verrouiller la fusion d’archive à { $path } : { $detail }
 
@@ -6910,9 +6910,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e706174682
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7075626c697368 = la fusion de l’archive ne s’est pas terminée : { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e656e74697479 = ce journal a fusionné "{ $source_id }" dans "{ $survivor }". Les fusions sont définitives, donc cette archive ne peut pas être importée
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e656e74697479 = ce journal a fusionné "{ $source_id }" dans "{ $survivor }". les fusions sont définitives, donc cette archive ne peut pas être importée
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e6661636574 = ce journal avait une facette nommée "{ $facet }", fusionnée avec une autre ou renommée. Ce nom renvoie maintenant à cette autre facette, donc cette archive ne peut pas être importée
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e6661636574 = ce journal avait une facette nommée "{ $facet }", fusionnée avec une autre ou renommée. ce nom renvoie maintenant à cette autre facette, donc cette archive ne peut pas être importée
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e74 = impossible de fusionner le segment à { $path } : { $detail }
 
@@ -6986,7 +6986,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e69646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e73697a65 = la taille du fichier ordinaire est négative
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = avertissement : impossible de lire le registre complet des libérations d’espace. Certains enregistrements anciens ne se trouvent peut-être que dans ta sauvegarde et peuvent manquer dans cette archive { "ZIP" }.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = avertissement : impossible de lire le registre complet des libérations d’espace. certains enregistrements anciens ne se trouvent peut-être que dans ta sauvegarde et peuvent manquer dans cette archive { "ZIP" }.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6e6f7465 = { $i18nCategory ->
     [one] à noter : { NUMBER($days, useGrouping: 0) } jour ({ $size }) d’enregistrements anciens se trouve uniquement dans ta sauvegarde et ne figure pas dans cette archive { "ZIP" }.
@@ -7274,9 +7274,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e6669782e696f7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e666f6c646572732e68696464656e = Les dossiers dont le nom commence par un point ne sont jamais des facettes. Ces déclarations de facette sont donc ignorées : { $folders }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e616d626967756f7573 = { $members } : nom proche de { $facets }. Renomme le dossier pour qu’il corresponde à l’une de ces facettes, puis relance avec { "--adopt" } { "--merge" }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e616d626967756f7573 = { $members } : nom proche de { $facets }. renomme le dossier pour qu’il corresponde à l’une de ces facettes, puis relance avec { "--adopt" } { "--merge" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e64616d61676564 = { $members } : nom proche de { $facets }. Répare d’abord le fichier { "facet.json" } de ces facettes
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e64616d61676564 = { $members } : nom proche de { $facets }. répare d’abord le fichier { "facet.json" } de ces facettes
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e68656c70 = Utilisation : { "solstone journal facet doctor [--fix] [--adopt [--merge]]" }{ "\u000a" }{ "       solstone journal facet doctor --retire NAME (--into FACET | --deleted)" }
 
@@ -7434,7 +7434,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e7265706169727
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e726574697265642e6d616c666f726d6564 = Impossible d’analyser { "facets/retired.json" } ({ $detail }). Relance avec { "--fix" } pour le reconstruire. Les noms qu’il réserve restent réservés.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e726574697265642e72656275696c74 = Impossible d’analyser { "facets/retired.json" } ({ $detail }). Le fichier a été déplacé vers { $path } puis reconstruit.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e726574697265642e72656275696c74 = impossible d’analyser { "facets/retired.json" } ({ $detail }). le fichier a été déplacé vers { $path } puis reconstruit.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e726574697265642e7265736572766564 = Ces noms n’ont pas pu être retracés et sont consignés comme supprimés : { $names }.
 
@@ -7462,7 +7462,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e76617269616e7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e656e7472792e756e73616665 = entrée de facette non sûre : { $path }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e68696464656e2e64616d61676564 = impossible de lire les noms masqués à { $path }. Aucun changement : { $detail }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e68696464656e2e64616d61676564 = impossible de lire les noms masqués à { $path }. aucun changement : { $detail }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e68696464656e2e656d707479 = aucun nom indiqué
 
@@ -7480,7 +7480,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e68696464656e2e726f772e6f626
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6a736f6e2e6f626a656374 = { $path } n’est pas un objet { "JSON" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e636f6e666c696374 = le contenu de { $path } diffère entre les dossiers à combiner. Aucun regroupement n’a eu lieu
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e636f6e666c696374 = le contenu de { $path } diffère entre les dossiers à combiner. aucun regroupement n’a eu lieu
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e66696c652e656e636f64696e67 = { $path } n’est pas du texte en { "UTF-8" }
 
@@ -7488,7 +7488,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6964732e657868617
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e696e76616c69642e6e616d65 = "{ $name }" ne peut pas servir d’identifiant d’entité
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6e6f742e66696c65 = { $path } est un dossier ou un lien, pas un fichier. Aucun regroupement n’a eu lieu
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6e6f742e66696c65 = { $path } est un dossier ou un lien, pas un fichier. aucun regroupement n’a eu lieu
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6f62736572766174696f6e2e636f7272757074 = observation corrompue dans { $source } : { $detail }
 
@@ -7496,9 +7496,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6f627365727661746
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e6f63637570696564 = le dossier "{ $id }" contient une autre entité ou est illisible
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e7265706169722e64657374696e6174696f6e = le dossier de "{ $id }" dans la facette de destination contient une autre entité ou est illisible. Aucun changement. Lance "{ "solstone journal facet doctor" }" pour voir quoi réparer
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e7265706169722e64657374696e6174696f6e = le dossier de "{ $id }" dans la facette de destination contient une autre entité ou est illisible. aucun changement. lance "{ "solstone journal facet doctor" }" pour voir quoi réparer
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e7265706169722e6e616d6564 = le dossier de "{ $id }" dans la facette "{ $facet }" contient une autre entité ou est illisible. Aucun changement. Lance "{ "solstone journal facet doctor" }" pour voir quoi réparer
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e7265706169722e6e616d6564 = le dossier de "{ $id }" dans la facette "{ $facet }" contient une autre entité ou est illisible. aucun changement. lance "{ "solstone journal facet doctor" }" pour voir quoi réparer
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c696e6b2e737563636573736f722e6d697373696e67 = impossible de trouver l’entité dans laquelle elle a fusionné
 
@@ -7508,7 +7508,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c6f672e646574656374696f6e7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6c6f672e74726173682e756e66696e6973686564 = élément { $id } : déplacé dans la corbeille, finalisation plus tard : { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e742e636f6e6669726d = une fusion est définitive. Vérifie ce qu’elle ferait avec { "--dry-run" }, puis relance avec { "--yes" }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e742e636f6e6669726d = une fusion est définitive. vérifie ce qu’elle ferait avec { "--dry-run" }, puis relance avec { "--yes" }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e742e64657374 = { "--into" } exige { "DEST" }
 
@@ -7518,7 +7518,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e7
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e617267756d656e742e736f75726365 = { "SOURCE" } est obligatoire
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636c65616e75702e6661696c6564 = la fusion est terminée, mais impossible de supprimer les dossiers restants : { $error }. Lance "{ "solstone journal facet doctor --fix" }" pour les ranger
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636c65616e75702e6661696c6564 = la fusion est terminée, mais impossible de supprimer les dossiers restants : { $error }. lance "{ "solstone journal facet doctor --fix" }" pour les ranger
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636f6c6c6973696f6e732e6b657074 = Les deux facettes contenaient ces fichiers. "{ $destination }" a gardé sa propre copie. La copie dans "{ $source }" a été conservée. "{ "solstone journal facet doctor --fix" }" la déplace dans la corbeille :
 
@@ -7528,9 +7528,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e636f6d706c65746
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e64657374696e6174696f6e2e616273656e74 = "{ $destination }" n’est pas une facette
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e64657374696e6174696f6e2e6964 = "{ $destination }" n’a pas encore d’identifiant stable. Lance d’abord "{ "solstone journal backfill-facet-ids" }"
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e64657374696e6174696f6e2e6964 = "{ $destination }" n’a pas encore d’identifiant stable. lance d’abord "{ "solstone journal backfill-facet-ids" }"
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e64657374696e6174696f6e2e72657469726564 = "{ $destination }" est consigné comme nom de facette retiré. Lance "{ "solstone journal facet doctor" }" pour en savoir plus
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e64657374696e6174696f6e2e72657469726564 = "{ $destination }" est consigné comme nom de facette retiré. lance "{ "solstone journal facet doctor" }" pour en savoir plus
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e646574656374696f6e732e6661696c6564 = ses détections n’ont pas été mises en file d’attente
 
@@ -7564,17 +7564,17 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e71756575652e6661696c6564 = la réparation est terminée, mais impossible d’ajouter la mise à jour de la recherche à la file d’attente : { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736372617463682e6661696c6564 = impossible de supprimer la copie temporaire de la simulation à { $path } : { $error }. Aucun autre changement. Tu peux supprimer ce dossier
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736372617463682e6661696c6564 = impossible de supprimer la copie temporaire de la simulation à { $path } : { $error }. aucun autre changement. tu peux supprimer ce dossier
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e616273656e74 = "{ $source }" n’est pas une facette
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6465636c61726564 = "{ $source }" est une facette déclarée. Son dossier n’est pas orphelin
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6465636c61726564 = "{ $source }" est une facette déclarée. son dossier n’est pas orphelin
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6f6e6c79 = "{ $source }" est la seule facette active, et le journal en garde au moins une. Réactive d’abord "{ $destination }"
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e6f6e6c79 = "{ $source }" est la seule facette active, et le journal en garde au moins une. réactive d’abord "{ $destination }"
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e736f757263652e72657469726564 = "{ $source }" est un nom de facette retiré
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e74726173682e6661696c6564 = la fusion est terminée, mais impossible de mettre les fichiers remplacés à la corbeille : { $error }. Ils sont conservés et "{ "solstone journal facet doctor --fix" }" les met à la corbeille
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e74726173682e6661696c6564 = la fusion est terminée, mais impossible de mettre les fichiers remplacés à la corbeille : { $error }. ils sont conservés et "{ "solstone journal facet doctor --fix" }" les met à la corbeille
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6e616d652e656e636f64696e67 = le nom de facette n’est pas en { "UTF-8" }
 
@@ -7612,11 +7612,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d616c666f726
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d61726b65722e696e76616c6964 = le repère de fin de réparation du lien vers une entité est vide ou mal formé : { $path }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d696e696d756d = la facette "{ $facet }" est la seule active. Le journal en garde au moins une
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d696e696d756d = la facette "{ $facet }" est la seule active. le journal en garde au moins une
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d697373696e672e6e616d6573 = objet { "names" } manquant
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6e616d652e72657469726564 = le nom "{ $name }" appartenait à une facette fusionnée ou renommée. Il renvoie maintenant à cette autre facette
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6e616d652e72657469726564 = le nom "{ $name }" appartenait à une facette fusionnée ou renommée. il renvoie maintenant à cette autre facette
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6e6f742e6f626a656374 = ce n’est pas un objet { "JSON" }
 
@@ -7636,7 +7636,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e636f6e666c696374 = le nom de facette "{ $name }" est déjà consigné comme retiré avec un autre résultat
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = impossible de lire { "facets/retired.json" } ({ $detail }). Lance "{ "solstone journal facet doctor --fix" }"
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = impossible de lire { "facets/retired.json" } ({ $detail }). lance "{ "solstone journal facet doctor --fix" }"
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = instantané pris
 
@@ -7646,19 +7646,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e64656c6574656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e656e636f64696e67 = les noms doivent être en { "UTF-8" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e666f6c646572 = "{ $name }" est un dossier de ce journal. Seul un nom qui n’existe plus peut être retiré
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e666f6c646572 = "{ $name }" est un dossier de ce journal. seul un nom qui n’existe plus peut être retiré
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e6d6572676564 = "{ $name }" est consigné comme fusionné dans "{ $target }". l’index de recherche se met à jour.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e6e616d65 = "{ $name }" n’est pas un nom de facette
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e746172676574 = "{ $target }" n’est pas une facette dotée d’un identifiant stable. Lance d’abord "{ "solstone journal backfill-facet-ids" }"
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e746172676574 = "{ $target }" n’est pas une facette dotée d’un identifiant stable. lance d’abord "{ "solstone journal backfill-facet-ids" }"
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e657869737473 = le chemin de transaction existe déjà : { $path }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b = échec de la transaction, qui a été annulée : { $primary }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b2e6661696c6564 = échec de la transaction ({ $primary }). Son annulation a aussi échoué ({ $rollback_error })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e726f6c6c6261636b2e6661696c6564 = échec de la transaction ({ $primary }). son annulation a aussi échoué ({ $rollback_error })
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e616273656e74 = cet élément n’est plus dans la corbeille
 
@@ -7942,7 +7942,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e6b696e64 = Ty
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e70617468 = chemin des observations non valide : { $path }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e7061796c6f6164 = la charge utile de { $source } doit être un objet { "JSON" }. Type reçu : { $value_type }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e7061796c6f6164 = la charge utile de { $source } doit être un objet { "JSON" }. type reçu : { $value_type }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e72656672657368 = Mise à jour des liens ignorée pour { $rel } : { $error }
 
@@ -7960,7 +7960,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e737472696e67 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e746172676574 = { "target_entity_id" } de la relation de l’observation doit être une chaîne non vide
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e74797065 = le type de lien pour { $source } doit être une chaîne. Type reçu : { $value_type }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e74797065 = le type de lien pour { $source } doit être une chaîne. type reçu : { $value_type }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e656467652e756e737570706f72746564 = le champ de lien { $field } ne prend pas en charge { $value_type }
 
@@ -8148,7 +8148,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7363616e2e636f6e6e65637
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7363616e2e636f6e6e656374696f6e732e6661696c6564 = connexions non vérifiées à la lumière des changements d’entités : { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7363616e2e6465666572726564 = une analyse complète de la recherche traite déjà ces modifications. Cette vérification les lui a laissées. Lance { "solstone journal indexer status" } pour en savoir plus.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7363616e2e6465666572726564 = une analyse complète de la recherche traite déjà ces modifications. cette vérification les lui a laissées. lance { "solstone journal indexer status" } pour en savoir plus.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7363616e2e656467652e736b6970 = Extraction des liens ignorée pour { $rel } : { $error }
 
@@ -8214,13 +8214,13 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e62757379 = 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e656e636f64696e67 = le chemin n’est pas en { "UTF-8" } valide : { $path }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e67656e65726174696f6e = une version plus récente de { "solstone" } a écrit l’index de recherche (génération { $found } ; cette version lit jusqu’à { $known }). Cette version laisse donc l’index intact
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e67656e65726174696f6e = une version plus récente de { "solstone" } a écrit l’index de recherche (génération { $found } ; cette version lit jusqu’à { $known }). cette version laisse donc l’index intact
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e6c6f6f6b75702e6361757365 = { "indexer path-lookup --apply" } : { $cause }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e6d697373696e67 = fichier introuvable : { $path }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e6f726967696e616c = impossible de vérifier l’original du souvenir à { $path }. L’index en cache est conservé. Réessaie quand la source est lisible : { $detail }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e6f726967696e616c = impossible de vérifier l’original du souvenir à { $path }. l’index en cache est conservé. réessaie quand la source est lisible : { $detail }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73746f72652e6f757473696465 = le fichier se trouve hors du répertoire du journal : { $path }
 
@@ -8356,7 +8356,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6f6666 = le code PIN du table
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e6661636574 = { "solstone journal notify" } : erreur : { $option } n’est plus pris en charge. Indique la facette dans { "--action" }, par exemple { "--action" } { "/app/entities?facet=work" }.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e696e7465676572 = { "solstone journal notify" } : erreur : l’argument { "--auto-dismiss" } exige un entier valide. Valeur reçue : "{ $value }"
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e696e7465676572 = { "solstone journal notify" } : erreur : l’argument { "--auto-dismiss" } exige un entier valide. valeur reçue : "{ $value }"
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e6d657373616765 = { "solstone journal notify" } : erreur : arguments obligatoires : { "message" }
 
@@ -10196,7 +10196,7 @@ m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e636f6e74696e75696e6
 
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e656e61626c6564 = { "confidential_enabled" }: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e656e646564 = l’opération s’est terminée sans activer le traitement confidentiel. Vérifie avec { "solstone call thinking confidential status" }.
+m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e656e646564 = l’opération s’est terminée sans activer le traitement confidentiel. vérifie avec { "solstone call thinking confidential status" }.
 
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e6c616e65 = voie active : { $lane }
 
@@ -10298,7 +10298,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6174746163682e656e746974792e6
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6174746163682e656e746974792e6174746163686564 = L’entité "{ $entity }" a été associée.
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e62757379 = impossible de mettre à jour cette entité pour l’instant, car elle est occupée. Réessaie dans un instant.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e62757379 = impossible de mettre à jour cette entité pour l’instant, car elle est occupée. réessaie dans un instant.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e64656c6574652e617070726f76616c = La suppression met l’entité et ses liens vers les facettes à la corbeille. { "--erase" } l’efface définitivement. Après l’autorisation du propriétaire, relance avec { "--yes" }.
 
@@ -10460,7 +10460,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6e6574776f726b2e7365656e2e726
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6e6574776f726b2e7365656e2e7365656e = seen={ $day }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e2e6572726f722e636f756c646e2e742e726561642e7468652e6d6f6d656e7473 = impossible de lire les moments enregistrés pour "{ $name }" : la ligne { $line_str } du fichier est non valide. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e2e6572726f722e636f756c646e2e742e726561642e7468652e6d6f6d656e7473 = impossible de lire les moments enregistrés pour "{ $name }" : la ligne { $line_str } du fichier est non valide. aucun changement.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e6e65776573742e6d6f6d656e74732e666f722e696e2e6e65776573742e6669727374 = { $i18nCategory ->
     [one] { $total } moment pour "{ $name }" dans "{ $facet }", du plus récent au plus ancien :
@@ -10476,9 +10476,9 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e6f6
    *[other] { $total } moments pour "{ $name }" dans "{ $facet }", du plus ancien au plus récent :
 }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6d6f73742e726563656e742e73686f77696e672e7468652e6d6f73742e726563656e742e6f66 = affichage des { $shown } plus récents parmi les { $total } moments pour "{ $name }". Ajoute { "--all" } pour tous les voir.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6d6f73742e726563656e742e73686f77696e672e7468652e6d6f73742e726563656e742e6f66 = affichage des { $shown } plus récents parmi les { $total } moments pour "{ $name }". ajoute { "--all" } pour tous les voir.
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6f6c646573742e73686f77696e672e7468652e6f6c646573742e6f662e6d6f6d656e7473 = affichage des { $shown } plus anciens parmi les { $total } moments pour "{ $name }". Ajoute { "--all" } pour tous les voir.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6f6c646573742e73686f77696e672e7468652e6f6c646573742e6f662e6d6f6d656e7473 = affichage des { $shown } plus anciens parmi les { $total } moments pour "{ $name }". ajoute { "--all" } pour tous les voir.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f6273657276652e61646465642e61646465642e6d6f6d656e74732e666f722e696e = { $i18nCategory ->
     [one] ajout effectué. { $count } moment pour "{ $name }" dans "{ $facet }".
@@ -10486,7 +10486,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f6273657276652e61646465642e6
    *[other] ajout effectué. { $count } moments pour "{ $name }" dans "{ $facet }".
 }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f6273657276652e796f75722e6a6f75726e616c2e616c72656164792e686f6c64732e74686174 = ton journal contient déjà ce moment pour "{ $resolved_name }". Aucun ajout.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f6273657276652e796f75722e6a6f75726e616c2e616c72656164792e686f6c64732e74686174 = ton journal contient déjà ce moment pour "{ $resolved_name }". aucun ajout.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f766572766965772e616c6c2e6e6574776f726b2e6f766572766965772e65646765732e6163726f73732e656e746974696573 = { $i18nCategory ->
     [one] { $i18nCategory-entities_quantity ->
@@ -11442,15 +11442,15 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e686f6d652e6d697373696e6
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e696e76616c6964 = jeu d’identifiants d’association non valide pour le libellé "{ $label }" à { $path } : { $error }. Lance `{ "solstone link join" }` pour associer cet appareil.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e6d756c7469706c65 = plusieurs jeux d’identifiants d’association trouvés : { $labels }. Passe { "--label" } pour en choisir un.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e6d756c7469706c65 = plusieurs jeux d’identifiants d’association trouvés : { $labels }. passe { "--label" } pour en choisir un.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e6e6f6e65 = aucun jeu d’identifiants d’association trouvé sous { $path }. Lance `{ "solstone link join" }` pour associer cet appareil.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e6e6f6e65 = aucun jeu d’identifiants d’association trouvé sous { $path }. lance `{ "solstone link join" }` pour associer cet appareil.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e706174682e6d697373696e67 = jeu d’identifiants { "PL" } introuvable : { $path }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e62756e646c652e706565722e696e76616c6964 = { "peer.json" } non valide dans { $path } : { $error }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marque de ton journal est déjà confirmée. Rien à faire.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marque de ton journal est déjà confirmée. rien à faire.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" } : erreur : { $error }{ "\u000a" }
 
@@ -11460,7 +11460,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = asso
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f72 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "solstone link confirm" } : erreur : { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = en attente de ta confirmation de la marque de ton journal. Rien de ce qui est en attente n’ira dans ton journal d’ici là.{ "\u000a" }quand tu veux, lance : { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = en attente de ta confirmation de la marque de ton journal. rien de ce qui est en attente n’ira dans ton journal d’ici là.{ "\u000a" }quand tu veux, lance : { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = ce lien utilise une adresse de relais sans HTTPS. obtiens un nouveau lien d’association dans ton journal.
 
@@ -11472,7 +11472,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } de base du récepteur{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } du lien d’association{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }étiquette facultative pour l’association{ "\u000a" }{ "  --label LABEL" }{ "  " }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ "\u000a" }{ "  --mark MARK" }{ "    " }les deux mots de la marque affichée dans la vue réseau de ton journal.{ "\u000a" }{ "                 " }nécessaires sans terminal pour te poser la question.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = rôle non valide. Valeurs acceptées : { "phone" }, { "observer" }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = rôle non valide. valeurs acceptées : { "phone" }, { "observer" }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e6c6f636b2e6572726f72 = { "solstone link join" } : erreur : { $err }{ "\u000a" }
 
@@ -11508,29 +11508,29 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e61736b2e6964656e74696669656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e61736b2e756e617661696c61626c65 = tape { "continue" } pour associer quand même, ou { "cancel" } pour arrêter :
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e63616e63656c = association annulée. Récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" } quand tu veux.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e63616e63656c = association annulée. récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" } quand tu veux.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e6d69736d61746368 = aucune association.{ "\u000a" }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. Cet ordinateur n’a donc pas été associé. Tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. Récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }, ou écris à { "support@solstone.app" } et on t’aidera.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e6d69736d61746368 = non associé.{ "\u000a" }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. cet ordinateur n’a donc pas été associé. tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }, ou écris à { "support@solstone.app" } et on t’aidera.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e7465726d696e616c = { "solstone link confirm" } ne peut pas te demander la marque de ton journal ici. Lance la commande dans un terminal ou indique les deux mots de la marque avec { "--mark \"word word\"" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e7465726d696e616c = { "solstone link confirm" } ne peut pas te demander la marque de ton journal ici. lance la commande dans un terminal ou indique les deux mots de la marque avec { "--mark \"word word\"" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e756e617661696c61626c65 = cet ordinateur n’a pas pu déterminer la marque du journal et ne peut donc pas comparer les mots que tu as donnés. Il attend que tu confirmes la marque de ton journal. Rien de ce qui est en attente n’ira dans ton journal d’ici là. Lance { "solstone link confirm" } dans un terminal pour décider toi-même.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e756e617661696c61626c65 = cet ordinateur n’a pas pu déterminer la marque du journal et ne peut donc pas comparer les mots que tu as donnés. il attend que tu confirmes la marque de ton journal. rien de ce qui est en attente n’ira dans ton journal d’ici là. lance { "solstone link confirm" } dans un terminal pour décider toi-même.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e77726f6e67 = aucune association.{ "\u000a" }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e636f6e6669726d2e77726f6e67 = non associé.{ "\u000a" }les mots que tu as indiqués ne correspondent pas à la marque du journal. cet ordinateur n’a donc pas été associé. vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e63616e63656c = association annulée. Rien de ce que cet ordinateur a conservé n’a été transmis à ce journal via ce lien. Récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" } quand tu veux.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e63616e63656c = association annulée. rien de ce que cet ordinateur a conservé n’a été transmis à ce journal via ce lien. récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" } quand tu veux.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e6d69736d61746368 = aucune association.{ "\u000a" }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. Récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }, ou écris à { "support@solstone.app" } et on t’aidera.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e6d69736d61746368 = non associé.{ "\u000a" }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }, ou écris à { "support@solstone.app" } et on t’aidera.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e76657269666961626c65 = vérification impossible.{ "\u000a" }cet ordinateur n’a pas pu déterminer la marque du journal et ne peut donc pas comparer les mots que tu as donnés. Cet ordinateur n’a pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Récupère un nouveau lien d’association dans ton journal et lance { "solstone link join" } dans un terminal pour décider toi-même.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e76657269666961626c65 = vérification impossible.{ "\u000a" }cet ordinateur n’a pas pu déterminer la marque du journal et ne peut donc pas comparer les mots que tu as donnés. cet ordinateur n’a pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. récupère un nouveau lien d’association dans ton journal et lance { "solstone link join" } dans un terminal pour décider toi-même.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = aucune association.{ "\u000a" }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = non associé.{ "\u000a" }les mots que tu as indiqués ne correspondent pas à la marque du journal. cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = encore une étape : vérifie la marque de ton journal.{ "\u000a" }{ "\u000a" }{ "  " }marque de ton journal : { $spoken }{ "\u000a" }{ "\u000a" }ton journal affiche cette même marque dans sa vue réseau. elle doit correspondre exactement.{ "\u000a" }est-ce que ça correspond à ton journal ? tape { "yes" } ou { "no" } :{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = encore une étape : vérifie la marque de ton journal.{ "\u000a" }{ "\u000a" }{ "  " }marque de ton journal : indisponible pour l’instant{ "\u000a" }{ "\u000a" }vérification impossible.{ "\u000a" }cet ordinateur n’a pas pu déterminer la marque de ton journal. Il n’y a donc rien à comparer. Tape { "continue" } seulement si tu as la certitude que le lien provient de ton journal.{ "\u000a" }tape { "continue" } pour associer quand même, ou { "cancel" } pour arrêter :{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = encore une étape : vérifie la marque de ton journal.{ "\u000a" }{ "\u000a" }{ "  " }marque de ton journal : indisponible pour l’instant{ "\u000a" }{ "\u000a" }vérification impossible.{ "\u000a" }cet ordinateur n’a pas pu déterminer la marque de ton journal. il n’y a donc rien à comparer. tape { "continue" } seulement si tu as la certitude que le lien provient de ton journal.{ "\u000a" }tape { "continue" } pour associer quand même, ou { "cancel" } pour arrêter :{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564 = { "solstone link join" } ne peut pas te demander la marque de ton journal ici. Lance la commande dans un terminal ou indique les deux mots de la marque avec { "--mark \"word word\"" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564 = { "solstone link join" } ne peut pas te demander la marque de ton journal ici. lance la commande dans un terminal ou indique les deux mots de la marque avec { "--mark \"word word\"" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = indique les deux mots de la marque de ton journal, comme { "--mark \"bramble quokka\"" }.{ "\u000a" }
 
@@ -11570,15 +11570,15 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e61626e6f726d616c = La con
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e636c6f736564 = La période d’association via le relais est fermée. Relance { "solstone link join" } avec un nouveau code.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e6f66666c696e65 = d’après le relais, ton journal est hors ligne. Démarre le journal ou utilise { "--direct" } sur le réseau local ou le VPN.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e6f66666c696e65 = d’après le relais, ton journal est hors ligne. démarre le journal ou utilise { "--direct" } sur le réseau local ou le VPN.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e6f766572666c6f77 = Le relais est momentanément surchargé. Réessaie ou utilise { "--direct" } sur { "LAN/VPN" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e7374616c6c6564 = La connexion au relais ne répond plus. Réessaie ou utilise { "--direct" } sur { "LAN/VPN" }.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 = le relais a refusé le jeton de cet appareil. Relance { "solstone link join" } pour cet appareil.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 = le relais a refusé le jeton de cet appareil. relance { "solstone link join" } pour cet appareil.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = le relais ne reconnaît pas ce journal. Relance { "solstone link join" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = le relais ne reconnaît pas ce journal. relance { "solstone link join" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = Le compte du relais est indisponible. Vérifie l’état du relais ou du compte, ou utilise { "--direct" }.
 
@@ -11622,11 +11622,11 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "            " }afficher cette aide et quitter{ "\u000a" }{ "  --label LABEL" }{ "         " }Libellé du jeu d’identifiants{ "\u000a" }{ "  --port PORT" }{ "           " }Port de bouclage local à utiliser (par défaut : 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Remplacer l’{ "URL" } du relais{ "\u000a" }{ "  --direct" }{ "              " }Connexion directe uniquement : joindre le journal par connexion{ "\u000a" }{ "                        " }directe, jamais par le relais. à utiliser quand ton journal est{ "\u000a" }{ "                        " }joignable directement (même réseau ou VPN) pour éviter de{ "\u000a" }{ "                        " }dépendre du relais.{ "\u000a" }{ "  --relay-only" }{ "          " }Relais uniquement : joindre le journal par le relais,{ "\u000a" }{ "                        " }jamais par connexion directe. à utiliser quand aucune connexion{ "\u000a" }{ "                        " }directe ne doit être tentée, même si ton journal est joignable{ "\u000a" }{ "                        " }localement.{ "\u000a" }{ "  --open" }{ "                " }Accès ouvert : tout compte sur cet ordinateur peut utiliser{ "\u000a" }{ "                        " }le port. sans cette option, { "solstone link serve" }{ "\u000a" }{ "                        " }répond uniquement à ton compte : les commandes { "solstone" }{ "\u000a" }{ "                        " }passent par le point de terminaison privé, et ton navigateur{ "\u000a" }{ "                        " }passe par { "solstone link open" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = il manque l’identifiant du journal dans ce jeu d’identifiants, donc impossible de nommer ce jeu. Relance { "solstone link join" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = il manque l’identifiant du journal dans ce jeu d’identifiants, donc impossible de nommer ce jeu. relance { "solstone link join" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c696374 = l’argument { "--direct" } est incompatible avec { "--relay-only" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 = l’argument { "--port" } exige un entier valide. Valeur reçue : "{ $value }"
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 = l’argument { "--port" } exige un entier valide. valeur reçue : "{ $value }"
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } doit être compris entre 1 et 65535
 
@@ -11682,7 +11682,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6c61737
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e756e6b6e6f776e = Version du journal : inconnue{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e63726564656e7469616c = les identifiants d’association ne sont pas valides. Relance { "solstone link join" } pour cet appareil.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e63726564656e7469616c = les identifiants d’association ne sont pas valides. relance { "solstone link join" } pour cet appareil.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e656e726f6c6c2e72656a6563746564 = L’inscription auprès du relais a été refusée ({ "HTTP" } { $status }). Relance { "solstone link join" } si l’attestation des identifiants est périmée.
 
@@ -11702,9 +11702,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e6e6f742e706169726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e6f6666736574 = Impossible de déterminer le décalage horaire local. Vérifie l’horloge système et réessaie.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e706169722e64617461 = les données d’association enregistrées ne sont pas valides. Relance { "solstone link join" } pour cet appareil.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e706169722e64617461 = les données d’association enregistrées ne sont pas valides. relance { "solstone link join" } pour cet appareil.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e726566726573682e72656a6563746564 = le renouvellement du jeton du relais a été refusé ({ "HTTP" } { $status }). Relance { "solstone link join" } pour cet appareil.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e726566726573682e72656a6563746564 = le renouvellement du jeton du relais a été refusé ({ "HTTP" } { $status }). relance { "solstone link join" } pour cet appareil.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7472616e73706f72742e72656a6563746564 = Le journal associé a refusé la demande de liaison ({ "HTTP" } { $status }).
 
@@ -11766,7 +11766,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e617267756d656e742e696e76616c6964 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e62756e646c652e6c696e6b6564 = le skill fourni contient des liens ou des entrées spéciales
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636c65616e75702e6661696c6564 = actualisation des skills utilisateur : { $path } installé. Impossible de nettoyer l’ancien skill à { $backup } : { $error }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636c65616e75702e6661696c6564 = actualisation des skills utilisateur : { $path } installé. impossible de nettoyer l’ancien skill à { $backup } : { $error }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e636f6e6669672e6465636f6465 = erreur de décodage de la configuration du journal : { $kind }
 
@@ -11858,7 +11858,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e70726f6a656374 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 = erreur : skill principal fourni attendu à { "solstone/talent/solstone/SKILL.md" } ({ $path })
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = erreur : { "--agent" } { $agent } n’est pas pris en charge avec { "--project" }. Utilise { "--agent all" } ou { "--agent claude" }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = erreur : { "--agent" } { $agent } n’est pas pris en charge avec { "--project" }. utilise { "--agent all" } ou { "--agent claude" }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = erreur : { "--agent" } { $agent } n’est pas pris en charge avec { "--project" } ; utilise { "--agent all" }, { "--agent claude" } ou { "--agent agents" }
 
@@ -11882,7 +11882,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = { $age
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = { $agent } { $skill } ignoré (rien à supprimer)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616c6c = aucun répertoire de configuration d’agent de programmation IA trouvé. Enregistrement des skills ignoré
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616c6c = aucun répertoire de configuration d’agent de programmation IA trouvé. enregistrement des skills ignoré
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = { $agent } ignoré (pas de répertoire de configuration à { $path })
 
@@ -12308,7 +12308,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f69636
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = ta voix n’est pas encore enregistrée. exécute { "solstone call speakers build-from-tags" } pour savoir pourquoi.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = impossible d’effacer maintenant. L’élément attend dans la corbeille
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = impossible d’effacer maintenant. l’élément attend dans la corbeille
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e65726173652e6e656564732e636f6d6d6974 = { "--erase" } exige { "--commit" }
 
@@ -12368,17 +12368,17 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e63686f696365 
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e686f6d65 = impossible de trouver ton répertoire de données.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c696769626c65 = cette installation ne peut pas se mettre à jour. Les mises à jour automatiques fonctionnent avec une installation depuis { "https://solstone.app/install.sh" }.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c696769626c65 = cette installation ne peut pas se mettre à jour. les mises à jour automatiques fonctionnent avec une installation depuis { "https://solstone.app/install.sh" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c696769626c652e67656e65726963 = cette installation ne peut pas se mettre à jour.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } fonctionne sur linux.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = les mises à jour automatiques sont désactivées. Lance { "solstone update" } pour mettre à jour.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = les mises à jour automatiques sont désactivées. lance { "solstone update" } pour mettre à jour.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = les mises à jour automatiques sont activées. Ton journal ne redémarre jamais tout seul. La nouvelle version démarre au prochain redémarrage.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = les mises à jour automatiques sont activées. ton journal ne redémarre jamais tout seul. la nouvelle version démarre au prochain redémarrage.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7061636b6167652e616464 = installé à partir d’un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { "solstone" } : { "solstone.app/install#linux-packages" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7061636b6167652e616464 = installé à partir d’un paquet. pour recevoir les mises à jour par ton système, ajoute le dépôt { "solstone" } : { "solstone.app/install#linux-packages" }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e707265666978 = le nom du répertoire d’installation ne peut pas figurer dans un fichier de service.
 
@@ -12660,7 +12660,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e6475706c69636174652e726f6c6573 = les composants journal et cli sont tous deux consignés
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e696e636f6d706c657465 = le reçu d’installation est incomplet ou non pris en charge. Utilise le programme d’installation d’origine pour le récupérer.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e696e636f6d706c657465 = le reçu d’installation est incomplet ou non pris en charge. utilise le programme d’installation d’origine pour le récupérer.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e6b65792e6475706c6963617465 = clé { $key } en double
 
@@ -12692,7 +12692,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e73656374696f6e2e7
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e73656374696f6e2e756e6b6e6f776e = section inconnue dans { "install.conf" } : { $section }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e756e7265636f72646564 = ce journal a été installé depuis un paquet sans le programme d’installation { "solstone" }. { "solstone update" } ne peut donc pas encore le mettre à jour. Lance { "curl -fsSL https://solstone.app/install.sh | sh -s -- --upgrade" } une fois. Cette commande vérifie les fichiers installés par rapport à la version signée. Ensuite, { "solstone update" } le met à jour.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e756e7265636f72646564 = ce journal a été installé depuis un paquet sans le programme d’installation { "solstone" }. { "solstone update" } ne peut donc pas encore le mettre à jour. lance { "curl -fsSL https://solstone.app/install.sh | sh -s -- --upgrade" } une fois. cette commande vérifie les fichiers installés par rapport à la version signée. ensuite, { "solstone update" } le met à jour.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e757365722e66696c65 = le fichier utilisateur { "install.conf" } n’est pas un fichier ordinaire
 
@@ -12702,27 +12702,27 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e617661696c61626c65 
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e617661696c61626c652e7061636b6167652e616464 = une mise à jour est disponible. cette installation vient d’un paquet. pour recevoir les mises à jour par ton système, ajoute le dépôt { "solstone" } : { "solstone.app/install#linux-packages" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e617661696c61626c652e7061636b6167652e636f6e66696775726564 = une mise à jour est disponible. Cette version a été installée depuis un paquet. Les mises à jour passent par ton système.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e617661696c61626c652e7061636b6167652e636f6e66696775726564 = une mise à jour est disponible. cette version a été installée depuis un paquet. les mises à jour passent par ton système.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e636174616c6f6775652e696e76616c6964 = les métadonnées de la version choisie ne sont pas valides.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e636865636b6f7574 = cette copie vient du dépôt source. Installe le journal publié pour le mettre à jour.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e636865636b6f7574 = cette copie vient du dépôt source. installe le journal publié pour le mettre à jour.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e63757272656e74 = ton journal est à jour.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e63757272656e742e7061636b6167652e616464 = ton journal est à jour. Installé depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { "solstone" } : { "solstone.app/install#linux-packages" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e63757272656e742e7061636b6167652e616464 = ton journal est à jour. installé depuis un paquet. pour recevoir les mises à jour par ton système, ajoute le dépôt { "solstone" } : { "solstone.app/install#linux-packages" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e63757272656e742e7061636b6167652e636f6e66696775726564 = ton journal est à jour. Cette version a été installée depuis un paquet. Les mises à jour passent par ton système.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e63757272656e742e7061636b6167652e636f6e66696775726564 = ton journal est à jour. cette version a été installée depuis un paquet. les mises à jour passent par ton système.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e68656c64 = les mises à jour sont suspendues. Lance { "solstone update --unhold" } pour les rétablir.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e68656c64 = les mises à jour sont suspendues. lance { "solstone update --unhold" } pour les rétablir.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e6368616e676564 = impossible de lire l’état de suspension des mises à jour. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e6368616e676564 = impossible de lire l’état de suspension des mises à jour. aucun changement.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e6f6666 = les mises à jour ne sont plus suspendues.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e6f6e = les mises à jour sont suspendues.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e73617665 = impossible d’enregistrer la suspension des mises à jour. Vérifie les autorisations de ton répertoire de données.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e73617665 = impossible d’enregistrer la suspension des mises à jour. vérifie les autorisations de ton répertoire de données.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e686f6c642e756e7265616461626c65 = impossible de lire l’état de suspension des mises à jour.
 
@@ -12730,13 +12730,13 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c2e646
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e617267756d656e7473 = arguments du programme d’installation non valides.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e6661696c6564 = l’installation a échoué. Utilise le programme d’installation d’origine pour la récupérer.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e6661696c6564 = l’installation a échoué. utilise le programme d’installation d’origine pour la récupérer.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e6665746368 = impossible de récupérer le programme d’installation.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e72756e = impossible de lancer le programme d’installation.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e746f6f6b6f766572 = ton journal a été mis à jour. Il se met maintenant à jour sur place avec le programme d’installation { "solstone" }.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e746f6f6b6f766572 = ton journal a été mis à jour. il se met maintenant à jour sur place avec le programme d’installation { "solstone" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e696e7374616c6c65722e75706461746564 = ton journal a été mis à jour.
 
@@ -12744,11 +12744,11 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6c696e7578 = { "sol
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6d6f6465 = ce mode n’effectue pas de mise à jour.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = impossible de déterminer comment cette copie de { "solstone" } a été installée. Pour la mettre à jour, utilise le programme qui l’a installée.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = impossible de déterminer comment cette copie de { "solstone" } a été installée. pour la mettre à jour, utilise le programme qui l’a installée.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = impossible d’associer cette ancienne version à une version de plateforme. Choisis une version de plateforme avec { "--version" }.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = impossible d’associer cette ancienne version à une version de plateforme. choisis une version de plateforme avec { "--version" }.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = ce mode d’installation par paquet ne permet pas d’installer un journal plus ancien. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = ce mode d’installation par paquet ne permet pas d’installer un journal plus ancien. aucun changement.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e756e6b6e6f776e = l’état de la mise à jour est inconnu.
 
@@ -12758,17 +12758,17 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = le l
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = les métadonnées de la version installée sont illisibles
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = aucune version antérieure admissible n’a été conservée. Choisis une version de plateforme avec { "--version" } ou réinstalle la version actuelle.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = aucune version antérieure admissible n’a été conservée. choisis une version de plateforme avec { "--version" } ou réinstalle la version actuelle.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = la version actuelle n’a pas de règle de conservation prise en charge
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = la version installée ne déclare aucune plage de versions capables de lire le journal. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = la version installée ne déclare aucune plage de versions capables de lire le journal. aucun changement.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = la version choisie est hors de la plage déclarée de versions capables de lire le journal. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = la version choisie est hors de la plage déclarée de versions capables de lire le journal. aucun changement.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = cette version n’est pas conservée. Réinstalle la version actuelle
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = cette version n’est pas conservée. réinstalle la version actuelle
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = le programme d’installation ne peut pas déterminer l’état de ton journal. Aucun changement.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = le programme d’installation ne peut pas déterminer l’état de ton journal. aucun changement.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e76657273696f6e = la version cible { $target_version } n’est pas antérieure à { $installed_version }
 
@@ -12986,7 +12986,7 @@ m6a6f75726e616c2e636c692e74616c656e742e636f6d706f73652e736368656d612e66696c652e6
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6d706f73652e736368656d612e66696c652e6e6f742e666f756e642e70617468 = talent { $talent } : fichier de schéma introuvable : { $path }
 
-m6a6f75726e616c2e636c692e74616c656e742e636f6d706f73652e736368656d612e6d7573742e62652e612e737472696e672e676f74 = talent { $talent } : le schéma doit être une chaîne de caractères. Type reçu : { $type_name }, valeur : { $value }
+m6a6f75726e616c2e636c692e74616c656e742e636f6d706f73652e736368656d612e6d7573742e62652e612e737472696e672e676f74 = talent { $talent } : le schéma doit être une chaîne de caractères. type reçu : { $type_name }, valeur : { $value }
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6d706f73652e736368656d612e706174682e657363617065732e74616c656e742e6469726563746f7279 = talent { $talent } : le chemin du schéma sort du répertoire du talent : { $path }
 
@@ -13302,7 +13302,7 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e6c6f6f6b75702e656d707479 = comp
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e6c6f6f6b75702e6b696e64 = { $path } n’est pas un répertoire ({ $kind })
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e6c6f6f6b75702e6c61796f7574 = la structure directe exige le flux "{ "_default" }". Flux reçu : { $stream }
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e6c6f6f6b75702e6c61796f7574 = la structure directe exige le flux "{ "_default" }". flux reçu : { $stream }
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e6c6f6f6b75702e726f6f746f72707265666978 = composant de chemin "{ $candidate }" non valide : le nom doit être un seul composant relatif
 
@@ -13316,7 +13316,7 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7265736f6c7574696f6e2e686964646
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7265766965772e6368616e676564 = les entrées de la vérification ont changé pendant la préparation
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e73747265616d2e6c61796f7574 = la structure directe exige le flux "{ "_default" }". Flux reçu : "{ $stream }"
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e73747265616d2e6c61796f7574 = la structure directe exige le flux "{ "_default" }". flux reçu : "{ $stream }"
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e737567676573742e73697a65 = le contexte des suggestions d’entité compte { $count } caractères ; le maximum est { $maximum }
 
@@ -13622,7 +13622,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e726f7574696e67 = corrige 
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e726f772e6d697373696e67 = ligne de l’activité manquante : { $path }
 
-m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e736574746c6564 = { $facet }/{ $activity } réglée : cette activité provient d’un entraînement { "Strava" }, une donnée du corps ; elle ne sera pas traitée davantage.
+m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e736574746c6564 = { $facet }/{ $activity } terminée : cette activité provient d’un entraînement { "Strava" }, une donnée du corps ; elle ne sera pas traitée davantage.
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e7374617465 = état de l’activité non enregistré : { $error }
 
@@ -13674,9 +13674,9 @@ m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e6c6f636174696f6e2e7061636b6574 
 
 m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e6c6f636174696f6e2e72656164 = impossible de lire la localisation du jour
 
-m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e736e617073686f742e6368616e676564 = la preuve du jour a changé avant la préparation
+m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e736e617073686f742e6368616e676564 = les éléments de preuve du jour ont changé avant la préparation
 
-m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e736e617073686f742e6368616e6765642e6166746572 = la preuve ou le contrat du jour a changé pendant la préparation
+m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e736e617073686f742e6368616e6765642e6166746572 = les éléments de preuve ou le contrat du jour ont changé pendant la préparation
 
 m6a6f75726e616c2e636c692e7468696e6b2e6461696c792e736e617073686f742e667265657a65 = préparation de l’entrée du jour : { $error }
 

@@ -438,7 +438,7 @@ journal.mac.setup.try.again = erneut versuchen
 
 journal.mac.setup.what.this.sets.up = was hier eingerichtet wird
 
-journal.mac.setup.what.this.sets.up.journal = lebt auf diesem Mac und behält alles, was hineingeht.
+journal.mac.setup.what.this.sets.up.journal = liegt auf diesem Mac und behält alles, was hineingeht.
 
 journal.mac.setup.where.does.thinking.happen = wo findet das Denken statt?
 

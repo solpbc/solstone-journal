@@ -286,7 +286,7 @@ m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70 = la app
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773 = la app de solstone en esta PC todavía puede vincularse desde aquí, y otro dispositivo también cuando tu red privada esté activada. para vincular un teléfono u otra computadora por tu propia red, abre tu diario a esa red. windows puede entonces preguntar si journal puede usar la red, y en una cuenta estándar un administrador tiene que permitirlo.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564 = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564 = no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6c6f61642e6661696c6564 = no se pudo revisar si tu diario está abierto para dispositivos de tu red.
 

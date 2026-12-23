@@ -135,8 +135,8 @@ journal.window.backup.capacity.mb = { $amount } { $unit }
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
 journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
-        [one] 1 Tag deines Journals ({ $backup_size }) liegt nur in jener Sicherung.
-       *[other] { $days } Tage deines Journals ({ $backup_size }) liegen nur in jener Sicherung.
+        [one] 1 Tag deines Journals ({ $backup_size }) liegt nur in der bisherigen Sicherung.
+       *[other] { $days } Tage deines Journals ({ $backup_size }) liegen nur in der bisherigen Sicherung.
     }
 
 journal.window.backup.consent.teardown.backup.only.days =
@@ -210,7 +210,7 @@ journal.window.backup.copy.destination.edit.checking = Ziel wird geprüft…
 
 journal.window.backup.copy.destination.edit.confirm.action = neues Ziel verwenden
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = gerade lässt sich nicht prüfen, wie viele Tage deines Journals nur in jener Sicherung liegen.
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = gerade lässt sich nicht prüfen, wie viele Tage deines Journals nur in der bisherigen Sicherung liegen.
 
 journal.window.backup.copy.destination.edit.confirm.lead = deine bestehende Sicherung bleibt, wo sie ist, unberührt. nach dem Wechsel legt dein Journal dort keine mehr an und stellt von dort nicht wieder her.
 
@@ -310,7 +310,7 @@ journal.window.backup.copy.intro.bullets.item2 = optional, immer
 
 journal.window.backup.copy.intro.bullets.item3 = jederzeit löschen
 
-journal.window.backup.copy.intro.optional = dein Journal lebt auf deinem Gerät; die Sicherung ist optional.
+journal.window.backup.copy.intro.optional = dein Journal liegt auf deinem Gerät; die Sicherung ist optional.
 
 journal.window.backup.copy.intro.steps = du speicherst einen Wiederherstellungsschlüssel und wählst, wo die verschlüsselte Sicherung liegt. zum Wiederherstellen brauchst du ihn und noch etwas: deine Speicherangaben oder eine Anmeldung am Diensteportal, wenn { $slot1 } deinen Speicher betreibt.
 
@@ -751,13 +751,13 @@ journal.window.backup.detail.package.root = Stammverzeichnis des Pakets nicht ge
 journal.window.backup.detail.path.line.break = Journal-Pfad enthält einen Zeilenumbruch
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
-        [one] 1 endgültig gelöschte Sache wird erst aus deinen Sicherungen entfernt, wenn du die Sicherung fortsetzt.
-       *[other] { $things } endgültig gelöschte Sachen werden erst aus deinen Sicherungen entfernt, wenn du die Sicherung fortsetzt.
+        [one] 1 endgültig gelöschtes Element wird erst aus deinen Sicherungen entfernt, wenn du die Sicherung fortsetzt.
+       *[other] { $things } endgültig gelöschte Elemente werden erst aus deinen Sicherungen entfernt, wenn du die Sicherung fortsetzt.
     }
 
 journal.window.backup.erasure.running.count = { $things_quantity ->
-        [one] 1 endgültig gelöschte Sache wird aus deinen Sicherungen entfernt…
-       *[other] { $things } endgültig gelöschte Sachen werden aus deinen Sicherungen entfernt…
+        [one] 1 endgültig gelöschtes Element wird aus deinen Sicherungen entfernt…
+       *[other] { $things } endgültig gelöschte Elemente werden aus deinen Sicherungen entfernt…
     }
 
 journal.window.backup.link.label.backup.details.in.health = Sicherungsdetails im Zustand →
@@ -4727,7 +4727,7 @@ journal.window.import.takeoutphotos.fromdevice = von { $device }
 journal.window.import.takeoutphotos.heading = Google-Takeout-Fotos prüfen
 journal.window.import.takeoutphotos.heading.finish = Import von Google-Takeout-Fotos abschließen
 journal.window.import.takeoutphotos.heading.resuming = verbleibende Google-Takeout-Fotos bestätigen
-journal.window.import.takeoutphotos.idle.body = starte einen Scan über Import in der solstone-App auf deinem Computer und öffne von dort den Link zur Prüfung.
+journal.window.import.takeoutphotos.idle.body = starte einen Scan unter "Import" in der solstone-App auf deinem Computer und öffne von dort den Link zur Prüfung.
 journal.window.import.takeoutphotos.idle.heading = keine Google-Takeout-Fotos warten auf Prüfung
 journal.window.import.takeoutphotos.leftout.ambiguous = unklares Datum oder unklare Zuordnung
 journal.window.import.takeoutphotos.leftout.busymoments = zusätzliche Aufnahmen in lebhaften Momenten
@@ -4786,7 +4786,7 @@ journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
     [one] 1 Foto ist noch zu übernehmen.
    *[other] { $display } Fotos sind noch zu übernehmen.
 }
-journal.window.import.takeoutphotos.stale.body = diese Prüfung ist vielleicht beendet, abgebrochen oder abgelaufen. starte über Import in der solstone-App auf deinem Computer einen neuen Scan oder scanne erneut.
+journal.window.import.takeoutphotos.stale.body = diese Prüfung ist vielleicht beendet, abgebrochen oder abgelaufen. starte unter "Import" in der solstone-App auf deinem Computer einen neuen Scan oder scanne erneut.
 journal.window.import.takeoutphotos.stale.heading = dieser Link zur Prüfung ist nicht mehr aktiv
 journal.window.import.takeoutphotos.stalenotice = diese Prüfung hat sich geändert, daher werden unten die aktuellen Zahlen angezeigt.
 journal.window.import.takeoutphotos.summary.plain = { $quantity ->
@@ -4800,7 +4800,7 @@ journal.window.import.takeoutphotos.summary.single = { $quantity ->
 journal.window.import.takeoutphotos.summary.span = dein Journal hat { $display } erinnerungswürdige Fotos ausgewählt ({ $earliest } bis { $latest }).
 journal.window.import.takeoutphotos.tgznote = TGZ-Archive brauchen nach deiner Bestätigung einen zweiten lokalen Lesedurchlauf auf deinem Computer.
 journal.window.import.takeoutphotos.thinkingnotsetup = Denken ist noch nicht eingerichtet. diese Fotos können trotzdem schon übernommen werden und warten dann auf ihre Beschreibung.
-journal.window.import.takeoutphotos.unavailable.body = dein Journal unterstützt die Prüfung von Google-Takeout-Fotos noch nicht. aktualisiere dein Journal und starte dann einen Scan über Import in der solstone-App auf deinem Computer.
+journal.window.import.takeoutphotos.unavailable.body = dein Journal unterstützt die Prüfung von Google-Takeout-Fotos noch nicht. aktualisiere dein Journal und starte dann einen Scan unter "Import" in der solstone-App auf deinem Computer.
 journal.window.import.takeoutphotos.unavailable.heading = aktualisiere dein Journal, um Google-Takeout-Fotos zu prüfen
 journal.window.import.takeoutphotos.units.days = { $quantity ->
     [one] 1 Tag

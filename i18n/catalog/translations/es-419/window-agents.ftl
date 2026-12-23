@@ -1379,13 +1379,13 @@ journal.window.thinking.brain.action.local.setup = abrir la configuración local
 
 journal.window.thinking.brain.action.open.thinking = abrir el razonamiento
 
-journal.window.thinking.brain.age.d = { $age }d
+journal.window.thinking.brain.age.d = { $age } d
 
-journal.window.thinking.brain.age.h = { $age }h
+journal.window.thinking.brain.age.h = { $age } h
 
-journal.window.thinking.brain.age.m = { $age }m
+journal.window.thinking.brain.age.m = { $age } min
 
-journal.window.thinking.brain.age.s = { $age }s
+journal.window.thinking.brain.age.s = { $age } s
 
 journal.window.thinking.brain.cant.run.local = la computadora donde está tu diario no puede ejecutar el razonamiento local
 

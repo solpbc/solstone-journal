@@ -2036,7 +2036,7 @@ journal.window.network.local.network.close.confirm = ¿cerrar tu diario a los di
 
 journal.window.network.local.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 
-journal.window.network.local.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+journal.window.network.local.network.failed = no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.
 
 journal.window.network.pair.local.network.closed.body = tu diario está cerrado a los dispositivos de tu red, así que un teléfono u otra computadora todavía no puede conectar con él para vincularse. abrirlo permite que los dispositivos en el mismo wifi o VPN se vinculen directamente con tu diario. también puedes vincular la app de solstone en esta computadora, o configurar el servidor de retransmisión que { $company } opera para vincular desde cualquier lugar.
 
@@ -4074,7 +4074,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = elig
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = limpia los registros operativos más antiguos que el número de días indicado. esto no afecta tu contenido multimedia original ni tu diario.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = borra de forma definitiva los registros operativos antiguos y el historial, sin pasar por la papelera. tus grabaciones, transcripciones, actividades, resúmenes e historial de elementos quitados no cambian.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = borra de forma definitiva los registros operativos antiguos y el historial antiguo, sin pasar por la papelera. tus grabaciones, transcripciones, actividades, resúmenes e historial de elementos quitados no cambian.
 
 journal.window.settings.visible.text.click.to.change.emoji = haz clic para cambiar el emoji
 
@@ -4264,7 +4264,7 @@ journal.window.settings.visible.text.optional = (opcional)
 
 journal.window.settings.visible.text.overview = resumen
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } y su modelo de voz vienen con el diario y se ejecutan en el procesador de la{ $slot2 }{ $slot3 }computadora de tu diario, así que no hay nada que instalar. consulta { $slot4 }.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } y su modelo de habla vienen con el diario y se ejecutan en el procesador de la{ $slot2 }{ $slot3 }computadora de tu diario, así que no hay nada que instalar. consulta { $slot4 }.
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } no puede ejecutarse en una mac. elige "{ $slot2 } - procesamiento local" para{ $slot3 }{ $slot4 }transcribir en la computadora de tu diario.
 
@@ -7031,18 +7031,18 @@ journal.window.sources.oura.disconnect = ¿desconectar Oura? tu diario olvidará
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
 }
 
-journal.window.settings.transcribe.languages.detail.pilot = piloto local en computadoras compatibles: { $pilot_languages }.
+journal.window.settings.transcribe.languages.detail.pilot = versión piloto local en computadoras compatibles: { $pilot_languages }.
 
 journal.window.settings.transcribe.language.name.te = telugu
 
@@ -7060,7 +7060,7 @@ journal.window.settings.field.label.spoken.language = idioma hablado
 
 journal.window.settings.spoken.language.option.follow = seguir el idioma de tu diario ({ $language })
 
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (piloto local)
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (versión piloto local)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (no disponible)
 
@@ -7074,7 +7074,7 @@ journal.window.settings.spoken.language.saved.follow = guardado. las grabaciones
 
 journal.window.settings.spoken.readiness.ready = listo en la computadora de tu diario.
 
-journal.window.settings.spoken.readiness.ready.shared = listo en la computadora de tu diario. usa los archivos de habla que ya están instalados ahí, sin descarga adicional.
+journal.window.settings.spoken.readiness.ready.shared = listo en la computadora de tu diario. se usan los archivos de habla que ya están instalados ahí, sin descarga adicional.
 
 journal.window.settings.spoken.readiness.ready.update.failed = listo en la computadora de tu diario (usando los archivos de habla en { $language } instalados). una actualización no pudo terminar; vuelve a intentarlo más abajo en paquetes de habla.
 
@@ -7110,7 +7110,7 @@ journal.window.settings.spoken.readiness.low.disk = la computadora de tu diario 
 
 journal.window.settings.spoken.readiness.failed = no se pudieron preparar los archivos de habla en { $language } en la computadora de tu diario. vuelve a intentarlo más abajo en paquetes de habla.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera.
 
@@ -7150,19 +7150,19 @@ journal.window.settings.speech.packs.metered.active = se detectó una conexión 
 
 journal.window.settings.speech.packs.metered.unknown = la computadora de tu diario no puede saber si su conexión es de uso medido. desactiva las descargas automáticas si esa conexión tiene límite de datos.
 
-journal.window.settings.speech.packs.tier.pilot = piloto local
+journal.window.settings.speech.packs.tier.pilot = versión piloto local
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = sin instalar · se descarga automáticamente cuando hace falta (alrededor de { $model_size } de archivos del modelo + auxiliar de habla)
 
 journal.window.settings.speech.packs.state.not.installed.auto.total = sin instalar · se descarga automáticamente cuando hace falta (alrededor de { $total_size })
 
-journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = sin instalar · usa los archivos de habla que ya están en la computadora de tu diario cuando hace falta (sin descarga adicional)
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = sin instalar · se usan los archivos de habla que ya están en la computadora de tu diario cuando hace falta (sin descarga adicional)
 
 journal.window.settings.speech.packs.state.not.installed.manual.model.only = sin instalar · alrededor de { $model_size } de archivos del modelo + auxiliar de habla
 
 journal.window.settings.speech.packs.state.not.installed.manual.total = sin instalar · alrededor de { $total_size }
 
-journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = sin instalar · usa los archivos de habla que ya están en la computadora de tu diario (sin descarga adicional)
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = sin instalar · se usan los archivos de habla que ya están en la computadora de tu diario (sin descarga adicional)
 
 journal.window.settings.speech.packs.state.downloading = descargando · { $received } de { $total }
 
@@ -8539,7 +8539,7 @@ journal.window.atmosphere.migration.open = continuar tu traslado
 journal.window.atmosphere.mismatch = ingresa el nombre exacto que se muestra.
 journal.window.atmosphere.move.guide = inicia la transferencia en tu nuevo host. mantén este servidor en ejecución hasta que hayas revisado tus publicaciones, contenido multimedia y Spaces allí y confirmado que tu ID permanente apunta al nuevo host.
 journal.window.atmosphere.move.open = abrir página de transferencia
-journal.window.atmosphere.move.out.cta = comenzar traslado saliente
+journal.window.atmosphere.move.out.cta = empezar a mudarte
 journal.window.atmosphere.move.out.host.note = puedes mover tu ID permanente a cualquier host de Atmosphere que acepte transferencias entrantes.
 journal.window.atmosphere.move.out.safe.note = los recuerdos de tu diario quedan intactos.
 journal.window.atmosphere.move.out.title = mover tu identidad a otro host

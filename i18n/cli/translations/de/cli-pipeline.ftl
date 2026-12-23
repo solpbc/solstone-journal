@@ -170,7 +170,7 @@ journal.cli.backup.offload.restore.reason.segment.missing = der Ort im Journal, 
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = die Dateien wurden wiederhergestellt, aber die anschließende Aktualisierung der Datensätze des Journals ist nicht gelungen
 
-journal.cli.backup.offload.restore.reason.timeout = es lief zu lange und hat aufgehört
+journal.cli.backup.offload.restore.reason.timeout = der Vorgang dauerte zu lange und wurde beendet
 
 journal.cli.backup.offload.restore.reason.unknown.code = ohne Grund aufgehört ({ $code })
 
@@ -244,7 +244,7 @@ journal.cli.backup.prune.failure.repository.unsupported = Ausdünnen fehlgeschla
 
 journal.cli.backup.prune.failure.restic.unavailable = Ausdünnen ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
-journal.cli.backup.prune.failure.timeout = Ausdünnen ist nicht gelungen: es lief zu lange und hat aufgehört.
+journal.cli.backup.prune.failure.timeout = Ausdünnen ist nicht gelungen: der Vorgang dauerte zu lange und wurde beendet.
 
 journal.cli.backup.prune.failure.unknown.code = Ausdünnen ist nicht gelungen: ohne Grund aufgehört ({ $code }).
 
@@ -460,7 +460,7 @@ journal.cli.backup.rotation.failure.repository.unsupported = Auswechslung fehlge
 
 journal.cli.backup.rotation.failure.restic.unavailable = Auswechslung ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
-journal.cli.backup.rotation.failure.timeout = Auswechslung ist nicht gelungen: es lief zu lange und hat aufgehört.
+journal.cli.backup.rotation.failure.timeout = Auswechslung ist nicht gelungen: der Vorgang dauerte zu lange und wurde beendet.
 
 journal.cli.backup.rotation.failure.unknown.code = Auswechslung ist nicht gelungen: ohne Grund aufgehört ({ $code }).
 
@@ -504,7 +504,7 @@ journal.cli.backup.run.failure.repository.unsupported = Sicherung fehlgeschlagen
 
 journal.cli.backup.run.failure.restic.unavailable = Sicherung ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
-journal.cli.backup.run.failure.timeout = Sicherung ist nicht gelungen: es lief zu lange und hat aufgehört.
+journal.cli.backup.run.failure.timeout = Sicherung ist nicht gelungen: der Vorgang dauerte zu lange und wurde beendet.
 
 journal.cli.backup.run.failure.unknown.code = Sicherung ist nicht gelungen: ohne Grund aufgehört ({ $code }).
 
@@ -3563,7 +3563,7 @@ journal.cli.transcribe.file.failed = { $file }: Transkription ist fehlgeschlagen
 
 journal.cli.transcribe.help = Aufruf: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }Audio mit austauschbarem { $stt }-Backend und nativer Sprecheranalyse transkribieren{ $line_break }{ $line_break }Positionsargumente:{ $line_break }  { $input }            Audiopfad in einem Journal-Segment, z. B.{ $line_break }                        { $sample }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }Alle unbearbeiteten Audio-Segmente im{ $line_break }                        Journal im Stapel transkribieren{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }Datei neu verarbeiten und Ausgaben überschreiben{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt }-Backend (überschreibt Konfiguration und ressourcenabhängige{ $line_break }                        Vorauswahl){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Debug-Protokoll aktivieren
 
-journal.cli.transcribe.installation.capability.mismatch = Generationsfähigkeit stimmt nicht mit der aktuellen Installation überein
+journal.cli.transcribe.installation.capability.mismatch = Generationsberechtigung stimmt nicht mit der aktuellen Installation überein
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
@@ -3585,7 +3585,7 @@ journal.cli.transcribe.installation.metadata.partial = unvollständige Generatio
 
 journal.cli.transcribe.installation.metadata.required = Generationsmetadaten fehlen
 
-journal.cli.transcribe.installation.metadata.unverified = Generationsmetadaten haben keine authentifizierte Startfähigkeit
+journal.cli.transcribe.installation.metadata.unverified = Generationsmetadaten haben keine authentifizierte Startberechtigung
 
 journal.cli.transcribe.installation.obsolete = veraltetes Kennzeichen des { $windows }-Generationsdeskriptors
 
@@ -3671,7 +3671,7 @@ journal.cli.transcribe.sound.windows.root = { $variable } ist nicht gesetzt
 
 journal.cli.transcribe.sound.windows.signed = Windows-CED erfordert den signierten Paket-Helfer und seinen angegebenen Befehl
 
-journal.cli.transcribe.stage.confidential.cap = Audio dauert { $seconds } s. Es würden { $bytes } Bytes gesendet; vertrauliche STT akzeptiert höchstens { $limit } Bytes.
+journal.cli.transcribe.stage.confidential.cap = Audio dauert { $seconds } s. es würden { $bytes } Bytes gesendet; vertrauliche STT akzeptiert höchstens { $limit } Bytes.
 
 journal.cli.transcribe.stage.confidential.verification.clear = Prüfvermerk zur vertraulichen Transkription für { $path } wurde nicht entfernt: { $error }
 

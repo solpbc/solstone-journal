@@ -458,9 +458,9 @@ journal.window.health.history.counts = { $recording_quantity ->
 
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
 
-journal.window.health.history.summary.current = { $metrics }. bis { $through_day }; heute und gestern sind getrennt.
+journal.window.health.history.summary.current = { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
 
-journal.window.health.history.summary.stale = zuletzt geprüft: { $metrics }. bis { $through_day }; heute und gestern sind getrennt.
+journal.window.health.history.summary.stale = zuletzt geprüft: { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
 
 journal.window.health.importer.open.import = Import öffnen
 
@@ -2209,7 +2209,7 @@ journal.window.speakers.copy.action.who.is.this = wer ist das?
 
 journal.window.speakers.copy.anchor = in deinem Journal
 
-journal.window.speakers.copy.anchor.has.voice = in deinem Journal · deren Stimme ist schon da
+journal.window.speakers.copy.anchor.has.voice = in deinem Journal · die Stimme ist schon da
 
 journal.window.speakers.copy.check.name.error = dieser Name konnte nicht geprüft werden. versuch es noch einmal.
 
@@ -4168,7 +4168,7 @@ journal.window.transcripts.signals.row.camera = Kamera
 
 journal.window.transcripts.signals.row.camera.resolution = Kameraauflösung
 
-journal.window.transcripts.signals.row.charging = Laden
+journal.window.transcripts.signals.row.charging = wird geladen
 
 journal.window.transcripts.signals.row.latest = zuletzt
 

@@ -2071,9 +2071,9 @@ journal.window.import.daylio.edited = { $count ->
 
 journal.window.import.daylio.fold.ask = { $when } s’est produit deux fois. duquel s’agit-il ?
 
-journal.window.import.daylio.fold.earlier = le plus ancien
+journal.window.import.daylio.fold.earlier = le premier
 
-journal.window.import.daylio.fold.later = le plus récent
+journal.window.import.daylio.fold.later = le second
 
 journal.window.import.daylio.interrupted = l’importation s’est arrêtée avant la fin. le fichier reste ici pour réessayer.
 

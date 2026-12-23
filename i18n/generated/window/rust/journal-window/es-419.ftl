@@ -2314,7 +2314,7 @@ m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = inic
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = abrir página de transferencia
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = comenzar traslado saliente
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = empezar a mudarte
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = puedes mover tu ID permanente a cualquier host de Atmosphere que acepte transferencias entrantes.
 
@@ -5926,7 +5926,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732e6e6f6e652e616374697665 = por ahora no está en ninguna faceta.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732e7375627469746c65 = dónde pertenece { $entity_name } en tu diario. si una faceta usa { $entity_name } entre sus 20 pistas principales, aparece marcada abajo.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732e7375627469746c65 = en qué parte de tu diario está { $entity_name }. si una faceta usa { $entity_name } entre sus 20 pistas principales, aparece marcada abajo.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e627574746f6e = eliminar
 
@@ -11510,7 +11510,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = abre la configuración de transcripción para volver a intentarlo.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = el audio en espera se queda en tu diario y no se envía fuera.
 
@@ -12894,7 +12894,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = abrir razonamiento
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = hay un piloto local de { $language } disponible en la computadora de tu diario. el audio configurado en { $language } espera en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = hay una versión piloto local de { $language } disponible en la computadora de tu diario. el audio configurado en { $language } espera en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = el habla en { $language } no pasa por el procesamiento confidencial
 
@@ -12902,13 +12902,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = abrir configuración de transcripción
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. revisa la configuración de transcripción para ver si la computadora de tu diario necesita descargar archivos de habla. el procesamiento confidencial no transcribe { $language }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. revisa la configuración de transcripción para ver si la computadora de tu diario necesita descargar archivos de habla. el procesamiento confidencial no transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial no transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. { $language } usa archivos de habla que ya están ahí, sin ninguna descarga adicional. el procesamiento confidencial no transcribe { $language }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = ya puedes probar la transcripción de voz en { $language } como versión piloto local en la computadora de tu diario. { $language } usa archivos de habla que ya están ahí, sin ninguna descarga adicional. el procesamiento confidencial no transcribe { $language }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = el habla en { $language } ya se puede probar en la computadora de tu diario
 
@@ -13002,9 +13002,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e63616e646964617
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e64616d61676564 = no se puede leer tu voz guardada. quítala en hablantes y vuelve a enseñársela al diario.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e6465636c696e65642e74656d706c617465 = tu voz todavía no está configurada. tu diario vuelve a buscarla después de{ " " }{ $date }, o puedes enseñarla ahora.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e6465636c696e65642e74656d706c617465 = tu voz todavía no está configurada. tu diario vuelve a buscarla después de{ " " }{ $date }, o puedes enseñársela ahora.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e6e656564732e6d6f72652e617564696f = tu voz todavía no está configurada. tu diario la busca cada día, o puedes enseñarla ahora.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e6e656564732e6d6f72652e617564696f = tu voz todavía no está configurada. tu diario la busca cada día, o puedes enseñársela ahora.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e656564732e766f6963652e6e6578742e6c6f6f6b2e64617465 = { $weekday },{ " " }{ $day }{ " " }de { $month }
 
@@ -14854,7 +14854,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = antes de importar
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = esta importación lee tus entradas, indicaciones, estados de ánimo, lugares, tarjetas de entrenamiento, fotos y grabaciones de voz. las grabaciones de voz se transcriben en segundo plano. para incluir fotos HEIC, importa la carpeta a través de la app de solstone en tu iphone, ipad o mac, que las convierte a JPEG antes de que entren en tu diario. subir un .zip directamente omite las fotos HEIC y te indica cuántas quedaron fuera.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = esta importación lee tus entradas, ideas para escribir, estados de ánimo, lugares, tarjetas de entrenamiento, fotos y grabaciones de voz. las grabaciones de voz se transcriben en segundo plano. para incluir fotos HEIC, importa la carpeta a través de la app de solstone en tu iphone, ipad o mac, que las convierte a JPEG antes de que entren en tu diario. subir un .zip directamente omite las fotos HEIC y te indica cuántas quedaron fuera.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = exporta tu historial de { "ChatGPT" }
 
@@ -16564,7 +16564,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6865616
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e68656164696e672e726573756d696e67 = confirmar fotos restantes de Google Takeout
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e69646c652e626f6479 = inicia un escaneo desde importación en la app de solstone en tu computadora y luego abre el enlace de revisión desde ahí.
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e69646c652e626f6479 = inicia un escaneo desde la sección de importación de la app de solstone en tu computadora y luego abre el enlace de revisión desde ahí.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e69646c652e68656164696e67 = no hay fotos de Google Takeout en espera de revisión
 
@@ -16668,7 +16668,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7265737
    *[other] quedan { $display } fotos por traer.
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c652e626f6479 = es posible que esta revisión haya terminado, se haya cancelado o haya vencido. inicia un escaneo o vuelve a escanear desde importación en la app de solstone en tu computadora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c652e626f6479 = es posible que esta revisión haya terminado, se haya cancelado o haya vencido. inicia un escaneo o vuelve a escanear desde la sección de importación de la app de solstone en tu computadora.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c652e68656164696e67 = este enlace de revisión ya no está activo
 
@@ -16692,7 +16692,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e74677a6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7468696e6b696e676e6f747365747570 = todavía no se configuró el razonamiento. estas fotos igual pueden entrar ahora y quedar en espera de una descripción.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e617661696c61626c652e626f6479 = tu diario todavía no admite la revisión de fotos de Google Takeout. actualiza tu diario y luego inicia un escaneo desde importación en la app de solstone en tu computadora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e617661696c61626c652e626f6479 = tu diario todavía no admite la revisión de fotos de Google Takeout. actualiza tu diario y luego inicia un escaneo desde la sección de importación de la app de solstone en tu computadora.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e617661696c61626c652e68656164696e67 = actualiza tu diario para revisar fotos de Google Takeout
 
@@ -16748,11 +16748,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e64657461696c2e707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e616374696f6e = descartar carga
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = descarta los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu { $device }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = se descartarán los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu { $device }.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e656d707479 = detiene esta carga y tendrás que iniciarla de nuevo. nada cambia en tu dispositivo.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e656d707479 = se detendrá esta carga y tendrás que iniciarla de nuevo. nada cambia en tu dispositivo.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = descarta los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu dispositivo.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = se descartarán los { $sent } que ya se subieron a tu diario, así que tendrás que empezar la carga otra vez. nada cambia en tu dispositivo.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e6b6565702e706175736564 = conservar carga en pausa
 
@@ -18962,7 +18962,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e636c6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e636c6f73652e637461 = cerrar a los dispositivos en tu red
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6661696c6564 = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6661696c6564 = no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6669726577616c6c2e626c6f636b6564 = windows está impidiendo que los dispositivos de tu red se conecten con tu diario.
 
@@ -24318,13 +24318,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e746f74616c = sin instalar · se descarga automáticamente cuando hace falta (alrededor de { $total_size })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = sin instalar · usa los archivos de habla que ya están en la computadora de tu diario cuando hace falta (sin descarga adicional)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = sin instalar · se usan los archivos de habla que ya están en la computadora de tu diario cuando hace falta (sin descarga adicional)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e6d6f64656c2e6f6e6c79 = sin instalar · alrededor de { $model_size } de archivos del modelo + auxiliar de habla
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e746f74616c = sin instalar · alrededor de { $total_size }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = sin instalar · usa los archivos de habla que ya están en la computadora de tu diario (sin descarga adicional)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = sin instalar · se usan los archivos de habla que ya están en la computadora de tu diario (sin descarga adicional)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e65 = en pausa · no se pudo conectar con updates.solstone.app ({ $saved } guardados; reintentando automáticamente)
 
@@ -24334,7 +24334,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = revisando archivos…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = piloto local
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = versión piloto local
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
     [one] 1 grabación en espera en este diario
@@ -24346,7 +24346,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = seguir el idioma de tu diario ({ $language })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (piloto local)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (versión piloto local)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e73617665642e756e617661696c61626c65 = { $language } (no disponible)
 
@@ -24372,7 +24372,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = las palabras en inglés al hablar en { $language } aparecen en devanagari tal como suenan.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera.
 
@@ -24396,7 +24396,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e6c6f63616c = listo en la computadora de tu diario. no hace falta descargar ningún idioma adicional.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = listo en la computadora de tu diario. usa los archivos de habla que ya están instalados ahí, sin descarga adicional.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = listo en la computadora de tu diario. se usan los archivos de habla que ya están instalados ahí, sin descarga adicional.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = listo en la computadora de tu diario (usando los archivos de habla en { $language } instalados). una actualización no pudo terminar; vuelve a intentarlo más abajo en paquetes de habla.
 
@@ -24633,20 +24633,20 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando para dar soporte completo a más idiomas, como chino, hindi, tailandés, telugu y birmano. mientras tanto, las transcripciones del habla en otros idiomas no se van a poder leer.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = alemán, búlgaro, checo, croata, danés, eslovaco, esloveno, español, estonio, finlandés, francés, griego, húngaro, inglés, italiano, letón, lituano, maltés, neerlandés, polaco, portugués, rumano, ruso, sueco y ucraniano.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = piloto local en computadoras compatibles: { $pilot_languages }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = versión piloto local en computadoras compatibles: { $pilot_languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = qué idiomas
 
@@ -25202,7 +25202,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e2e75702e6f7065726174696f6e616c2e6c6f67732e6f6c6465722e7468616e = limpia los registros operativos más antiguos que el número de días indicado. esto no afecta tu contenido multimedia original ni tu diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e732e75702e6f7065726174696f6e616c2e6c6f67732e746869732e646f6573 = borra de forma definitiva los registros operativos antiguos y el historial, sin pasar por la papelera. tus grabaciones, transcripciones, actividades, resúmenes e historial de elementos quitados no cambian.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e732e75702e6f7065726174696f6e616c2e6c6f67732e746869732e646f6573 = borra de forma definitiva los registros operativos antiguos y el historial antiguo, sin pasar por la papelera. tus grabaciones, transcripciones, actividades, resúmenes e historial de elementos quitados no cambian.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c69636b2e746f2e6368616e67652e656d6f6a69 = haz clic para cambiar el emoji
 
@@ -25424,7 +25424,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f707
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f76657276696577 = resumen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } y su modelo de voz vienen con el diario y se ejecutan en el procesador de la{ "\u000a" }{ "          " }computadora de tu diario, así que no hay nada que instalar. consulta { "THIRD_PARTY_NOTICES.md" }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } y su modelo de habla vienen con el diario y se ejecutan en el procesador de la{ "\u000a" }{ "          " }computadora de tu diario, así que no hay nada que instalar. consulta { "THIRD_PARTY_NOTICES.md" }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e = { "parakeet.cpp" } no puede ejecutarse en una mac. elige "{ "Parakeet" } - procesamiento local" para{ "\u000a" }{ "          " }transcribir en la computadora de tu diario.
 
@@ -32090,13 +32090,13 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e616374696f6e2e6c6f6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e616374696f6e2e6f70656e2e7468696e6b696e67 = abrir el razonamiento
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e64 = { $age }d
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e64 = { $age } d
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e68 = { $age }h
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e68 = { $age } h
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e6d = { $age }m
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e6d = { $age } min
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e73 = { $age }s
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e6167652e73 = { $age } s
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e627261696e2e63616e742e72756e2e6c6f63616c = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
@@ -35560,7 +35560,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7369676e616c732e736563746
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7369676e616c732e73656374696f6e2e6465766963652e6361706162696c6974696573 = capacidades del dispositivo
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7369676e616c732e73656374696f6e2e676c61737365732e62617474657279 = batería de las gafas
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7369676e616c732e73656374696f6e2e676c61737365732e62617474657279 = batería de los lentes
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7369676e616c732e73656374696f6e2e6c6f636174696f6e = ubicación
 
@@ -35892,7 +35892,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = no se pudieron preparar los archivos de habla en { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = el procesamiento confidencial no transcribe { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = el procesamiento confidencial no transcribe { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = el procesamiento confidencial no puede transcribir { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera.
 

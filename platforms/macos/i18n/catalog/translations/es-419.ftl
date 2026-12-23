@@ -460,7 +460,7 @@ journal.mac.devices.local.network.closed.note = los dispositivos todavía pueden
 
 journal.mac.devices.local.network.closing.note = tu diario se está cerrando a los dispositivos en tu red. vuelve a abrirlo aquí si quieres que los dispositivos en la misma red se vinculen directamente.
 
-journal.mac.devices.local.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+journal.mac.devices.local.network.failed = no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.
 
 journal.mac.devices.local.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 

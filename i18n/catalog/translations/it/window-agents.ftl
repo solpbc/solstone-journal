@@ -413,9 +413,9 @@ journal.window.agents.connection.permissions.revoked = { $agent_name } perde l'a
 journal.window.agents.connection.replay.disconnected = il tuo diario ha disconnesso { $agent_name } su { $connection_route } perché il token che usa per restare connesso è stato usato due volte. connettilo di nuovo con un nuovo codice di abbinamento.
 
 journal.window.agents.connection.request.more.count = { $quantity ->
-    [one] e { $count } in più.
-    [many] e { $count } in più.
-   *[other] e { $count } in più.
+    [one] e { $count } altra.
+    [many] e altre { $count }.
+   *[other] e altre { $count }.
 }
 
 journal.window.agents.connection.request.tool = ha usato { $tool_name }
@@ -1041,7 +1041,7 @@ journal.window.agents.visible.text.copied = copiato
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = non ti aspettavi quella pagina? chiudila. non si connette niente finché non inserisci il codice.
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = scarica qui il certificato pubblico della CA LAN del tuo diario, poi sposta quel file sul computer su cui gira il tuo agente. prima di fidarti di esso lì, controlla la sua impronta SHA-256 rispetto a questa:
+journal.window.agents.visible.text.download.your.journal.s.public.lan = scarica qui il certificato pubblico della CA LAN del tuo diario, poi sposta quel file sul computer su cui gira il tuo agente. prima di fidarti di esso lì, confronta la sua impronta SHA-256 con questa:
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = otto caratteri casuali senza niente di tuo al loro interno. perché l'indirizzo ottiene un certificato reale, viene scritto nei registri pubblici dei certificati. quel registro è permanente: resta anche se disattivi solstone.me, e mostra che un indirizzo è esistito, non di chi.
 

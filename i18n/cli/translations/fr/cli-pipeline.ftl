@@ -2336,7 +2336,7 @@ journal.cli.think.activity.routing = corrige la déclaration, puis retraite ce s
 
 journal.cli.think.activity.row.missing = ligne de l’activité manquante : { $path }
 
-journal.cli.think.activity.settled = { $facet }/{ $activity } réglée : cette activité provient d’un entraînement { $provider }, une donnée du corps ; elle ne sera pas traitée davantage.
+journal.cli.think.activity.settled = { $facet }/{ $activity } terminée : cette activité provient d’un entraînement { $provider }, une donnée du corps ; elle ne sera pas traitée davantage.
 
 journal.cli.think.activity.state = état de l’activité non enregistré : { $error }
 
@@ -2388,9 +2388,9 @@ journal.cli.think.daily.location.packet = aucun paquet enregistré pour réutili
 
 journal.cli.think.daily.location.read = impossible de lire la localisation du jour
 
-journal.cli.think.daily.snapshot.changed = la preuve du jour a changé avant la préparation
+journal.cli.think.daily.snapshot.changed = les éléments de preuve du jour ont changé avant la préparation
 
-journal.cli.think.daily.snapshot.changed.after = la preuve ou le contrat du jour a changé pendant la préparation
+journal.cli.think.daily.snapshot.changed.after = les éléments de preuve ou le contrat du jour ont changé pendant la préparation
 
 journal.cli.think.daily.snapshot.freeze = préparation de l’entrée du jour : { $error }
 

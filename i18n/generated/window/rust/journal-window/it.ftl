@@ -142,7 +142,7 @@ m6a6f75726e616c2e73657475702e696e7374616c6c65722e636f6e74726f6c2e756e617661696c6
 
 m6a6f75726e616c2e73657475702e696e7374616c6c65722e6469726563746f72792e756e617661696c61626c65 = directory del programma di installazione non disponibile
 
-m6a6f75726e616c2e73657475702e696e7374616c6c65722e657869746564 = il programma di installazione è uscito prima dell'ammissione ({ $code })
+m6a6f75726e616c2e73657475702e696e7374616c6c65722e657869746564 = il programma di installazione è terminato prima dell'ammissione ({ $code })
 
 m6a6f75726e616c2e73657475702e696e7374616c6c65722e6964656e746974792e756e617661696c61626c65 = identità del programma di installazione non disponibile
 
@@ -911,9 +911,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7065726d69737
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e6563746564 = il tuo diario ha disconnesso { $agent_name } su { $connection_route } perché il token che usa per restare connesso è stato usato due volte. connettilo di nuovo con un nuovo codice di abbinamento.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726571756573742e6d6f72652e636f756e74 = { $i18nCategory ->
-    [one] e { $count } in più.
-    [many] e { $count } in più.
-   *[other] e { $count } in più.
+    [one] e { $count } altra.
+    [many] e altre { $count }.
+   *[other] e altre { $count }.
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726571756573742e746f6f6c = ha usato { $tool_name }
@@ -1722,7 +1722,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e636f70696
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6469646e2e742e6578706563742e746861742e706167652e636c6f7365 = non ti aspettavi quella pagina? chiudila. non si connette niente finché non inserisci il codice.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e646f776e6c6f61642e796f75722e6a6f75726e616c2e732e7075626c69632e6c616e = scarica qui il certificato pubblico della CA LAN del tuo diario, poi sposta quel file sul computer su cui gira il tuo agente. prima di fidarti di esso lì, controlla la sua impronta SHA-256 rispetto a questa:
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e646f776e6c6f61642e796f75722e6a6f75726e616c2e732e7075626c69632e6c616e = scarica qui il certificato pubblico della CA LAN del tuo diario, poi sposta quel file sul computer su cui gira il tuo agente. prima di fidarti di esso lì, confronta la sua impronta SHA-256 con questa:
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e65696768742e72616e646f6d2e636861726163746572732e776974682e6e6f7468696e672e6f66 = otto caratteri casuali senza niente di tuo al loro interno. perché l'indirizzo ottiene un certificato reale, viene scritto nei registri pubblici dei certificati. quel registro è permanente: resta anche se disattivi solstone.me, e mostra che un indirizzo è esistito, non di chi.
 
@@ -3955,9 +3955,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e7
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } intervallo, { $start } a { $end }
-    [many] { $name }: { $count } di intervalli, { $start } a { $end }
-   *[other] { $name }: { $count } intervalli, { $start } a { $end }
+    [one] { $name }: { $count } intervallo, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } intervalli, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e7265636f726465722e6174 = { $i18nCategory ->
@@ -3973,9 +3973,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e7
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } intervallo, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di intervalli, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } intervalli, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e76616c75652e706c61696e2e6174 = { $i18nCategory ->
@@ -3991,9 +3991,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e7
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e76616c75652e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
-    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
-   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    [one] { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end }
+    [many] { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e76616c75652e7265636f726465722e6174 = { $i18nCategory ->
@@ -4009,9 +4009,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e7
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e636f756e742e76616c75652e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e6f776e65722e6174 = { $i18nCategory ->
@@ -4027,9 +4027,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f67676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e6f776e65722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (inserito da chi possiede il diario)
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (inserito da chi possiede il diario)
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (inserito da chi possiede il diario)
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (inserito da chi possiede il diario)
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (inserito da chi possiede il diario)
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (inserito da chi possiede il diario)
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e6f776e65722e7265636f726465722e6174 = { $i18nCategory ->
@@ -4045,9 +4045,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f67676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e6f776e65722e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (inserito in { $recorder } da chi possiede il diario)
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (inserito in { $recorder } da chi possiede il diario)
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e706c61696e2e6174 = { $i18nCategory ->
@@ -4063,9 +4063,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f67676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } elemento, { $start } a { $end }
-    [many] { $name }: { $count } di elementi, { $start } a { $end }
-   *[other] { $name }: { $count } elementi, { $start } a { $end }
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e7265636f726465722e6174 = { $i18nCategory ->
@@ -4081,9 +4081,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f67676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e6c6f676765642e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } elemento, { $start } a { $end } (registrato da { $recorder })
-    [many] { $name }: { $count } di elementi, { $start } a { $end } (registrato da { $recorder })
-   *[other] { $name }: { $count } elementi, { $start } a { $end } (registrato da { $recorder })
+    [one] { $name }: { $count } elemento, dalle { $start } alle { $end } (registrato da { $recorder })
+    [many] { $name }: { $count } di elementi, dalle { $start } alle { $end } (registrato da { $recorder })
+   *[other] { $name }: { $count } elementi, dalle { $start } alle { $end } (registrato da { $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e706c61696e2e6174 = { $i18nCategory ->
@@ -4099,9 +4099,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e726561646
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } misurazione, { $start } a { $end }
-    [many] { $name }: { $count } di misurazioni, { $start } a { $end }
-   *[other] { $name }: { $count } misurazioni, { $start } a { $end }
+    [one] { $name }: { $count } misurazione, dalle { $start } alle { $end }
+    [many] { $name }: { $count } di misurazioni, dalle { $start } alle { $end }
+   *[other] { $name }: { $count } misurazioni, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e7265636f726465722e6174 = { $i18nCategory ->
@@ -4117,9 +4117,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e726561646
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $count } misurazione, { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $count } di misurazioni, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $count } misurazioni, { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $count } misurazione, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $count } di misurazioni, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $count } misurazioni, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e76616c75652e706c61696e2e6174 = { $i18nCategory ->
@@ -4135,9 +4135,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e726561646
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e76616c75652e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end }
-    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end }
-   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end }
+    [one] { $name }: { $value }, { $count } misurazione, dalle { $start } alle { $end }
+    [many] { $name }: { $value }, { $count } di misurazioni, dalle { $start } alle { $end }
+   *[other] { $name }: { $value }, { $count } misurazioni, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e76616c75652e7265636f726465722e6174 = { $i18nCategory ->
@@ -4153,9 +4153,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e726561646
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e72656164696e672e76616c75652e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end } ({ $recorder })
-    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end } ({ $recorder })
+    [one] { $name }: { $value }, { $count } misurazione, dalle { $start } alle { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di misurazioni, dalle { $start } alle { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } misurazioni, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e706c61696e2e6174 = { $i18nCategory ->
@@ -4171,9 +4171,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e737461676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] fase del sonno { $name }: { $count } intervallo, { $start } a { $end }
-    [many] fase del sonno { $name }: { $count } di intervalli, { $start } a { $end }
-   *[other] fase del sonno { $name }: { $count } intervalli, { $start } a { $end }
+    [one] fase del sonno { $name }: { $count } intervallo, dalle { $start } alle { $end }
+    [many] fase del sonno { $name }: { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] fase del sonno { $name }: { $count } intervalli, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e7265636f726465722e6174 = { $i18nCategory ->
@@ -4189,9 +4189,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e737461676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] fase del sonno { $name }: { $count } intervallo, { $start } a { $end } ({ $recorder })
-    [many] fase del sonno { $name }: { $count } di intervalli, { $start } a { $end } ({ $recorder })
-   *[other] fase del sonno { $name }: { $count } intervalli, { $start } a { $end } ({ $recorder })
+    [one] fase del sonno { $name }: { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] fase del sonno { $name }: { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] fase del sonno { $name }: { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e76616c75652e706c61696e2e6174 = { $i18nCategory ->
@@ -4207,9 +4207,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e737461676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e76616c75652e706c61696e2e72616e6765 = { $i18nCategory ->
-    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
-    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
-   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end }
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end }
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end }
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e76616c75652e7265636f726465722e6174 = { $i18nCategory ->
@@ -4225,9 +4225,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e737461676
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e74616c6c792e73746167652e76616c75652e7265636f726465722e72616e6765 = { $i18nCategory ->
-    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
-    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
-   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, dalle { $start } alle { $end } ({ $recorder })
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, dalle { $start } alle { $end } ({ $recorder })
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, dalle { $start } alle { $end } ({ $recorder })
 }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646f63756d656e742e776f7264732e6f776e6572 = nelle parole di chi possiede il diario: { $words }
@@ -5410,7 +5410,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e73756d6
     } solo dal tuo calendario
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e796f752e63616c656e6461722e6c6174657374 = solo nel tuo calendario · più recente: { $day }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e796f752e63616c656e6461722e6c6174657374 = solo sul tuo calendario · più recente: { $day }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e796f752e6c61746573742e617474656e6465642e77697468 = { $i18nCategory ->
     [one] 1 momento insieme · ultimi eventi ({ $day })
@@ -6087,9 +6087,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6d61726b65642e6d6
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6d6f72652e616e642e6d6f7265 = { $i18nCategory ->
-    [one] e { $more } in più
-    [many] e { $more } in più
-   *[other] e { $more } in più
+    [one] e { $more } altra
+    [many] e altre { $more }
+   *[other] e altre { $more }
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6d6f7665642e6f662e746f2e746865 = { $i18nCategory ->
@@ -6521,17 +6521,17 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e7061757365642e7265636
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e70726f6772657373 = { $i18nCategory ->
-    [one] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+    [one] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-    [many] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+    [many] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-   *[other] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+   *[other] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
@@ -6547,17 +6547,17 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e73656c656374696f6e2e6
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e73656c656374696f6e2e70726f6772657373 = { $i18nCategory ->
-    [one] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+    [one] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-    [many] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+    [many] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-   *[other] sto nascondendo… { $done } di { $i18nCategory-total_quantity ->
+   *[other] nascondimento in corso… { $done } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
@@ -8132,7 +8132,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e766572696679696e6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472792e616761696e = riprova
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e63616c656e6461722e7363686564756c65642e7469746c65 = in quel momento nel tuo calendario: { $meeting_title }
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e63616c656e6461722e7363686564756c65642e7469746c65 = in quel momento sul tuo calendario: { $meeting_title }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e63616c656e6461722e7374616e64616c6f6e652e7469746c65 = sul tuo calendario: { $meeting_title }
 
@@ -9716,17 +9716,17 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e696e7669746
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e616374696f6e = entra
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e626f6479 = vedrai ciò che { $name } condivide in condivisi con te. entrando non condividi nessuna delle tue esperienze.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e626f6479 = vedrai ciò che { $name } condivide nella scheda condivise con te. entrando non condividi nessuna delle tue esperienze.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e626f64792e736f6d656f6e65 = vedrai ciò che questa persona condivide in condivisi con te. entrando non condividi nessuna delle tue esperienze.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e626f64792e736f6d656f6e65 = vedrai ciò che questa persona condivide nella scheda condivise con te. entrando non condividi nessuna delle tue esperienze.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e646f6e65 = ora fai parte dello spazio. ciò che { $name } condivide compare in condivisi con te.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e646f6e65 = ora fai parte dello spazio. ciò che { $name } condivide compare nella scheda condivise con te.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e66726f6d = questo invito arriva da { $account }.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e6c61746572 = non ora
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e6f70656e = apri condivisi con te
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e6f70656e = apri la scheda condivise con te
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6a6f696e2e70617374652e68656c70 = incolla ciò che ti hanno inviato: un link di invito che inizia con { "https://solstone.app/join" }, l'indirizzo di uno spazio che inizia con { "at:space/" } o l'handle o il DID di un gruppo.
 
@@ -10176,7 +10176,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e736f7572636
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7461622e70656f706c65 = persone e gruppi
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7461622e7265636569766564 = condivisi con te
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7461622e7265636569766564 = condivise con te
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7461622e796f757273 = le tue
 
@@ -15154,19 +15154,19 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e6c6162656c2e6164646
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e6c6f61642e6d6f72652e636f756e74 = { $i18nCategory ->
     [one] { $i18nCategory-shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
     [many] { $i18nCategory-shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
    *[other] { $i18nCategory-shown_quantity ->
-        [one] mostra altri ({ $shown_count } di { $total_count } mostrato)
-        [many] mostra altri ({ $shown_count } di { $total_count } mostrati)
-       *[other] mostra altri ({ $shown_count } di { $total_count } mostrati)
+        [one] mostra altre ({ $shown_count } di { $total_count } mostrata)
+        [many] mostra altre ({ $shown_count } di { $total_count } mostrate)
+       *[other] mostra altre ({ $shown_count } di { $total_count } mostrate)
     }
 }
 
@@ -16097,9 +16097,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e73656374696f6e2e68656164696e672e717
 m6a6f75726e616c2e77696e646f772e696d706f72742e73656374696f6e2e68656164696e672e73796e632e736f7572636573 = fonti di sincronizzazione
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73656c656374696f6e2e6164646974696f6e616c = { $i18nCategory ->
-    [one] e { $additional_count } in più
-    [many] e { $additional_count } in più
-   *[other] e { $additional_count } in più
+    [one] e { $additional_count } altra
+    [many] e altre { $additional_count }
+   *[other] e altre { $additional_count }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73656c656374696f6e2e636f756e74 = { $i18nCategory ->
@@ -16748,11 +16748,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e64657461696c2e707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e616374696f6e = scarta il caricamento
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e656d707479 = interrompe il caricamento, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e656d707479 = il caricamento verrà interrotto, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e6b6565702e706175736564 = conserva il caricamento in pausa
 
@@ -17150,7 +17150,7 @@ m6a6f75726e616c2e77696e646f772e6c6f6164696e672e666163657473 = caricamento delle 
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6865616c7468 = caricamento dello stato…
 
-m6a6f75726e616c2e77696e646f772e6c6f6164696e672e686f6d65 = caricamento del tuo giorno…
+m6a6f75726e616c2e77696e646f772e6c6f6164696e672e686f6d65 = caricamento della tua giornata…
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e696d706f7274 = caricamento delle importazioni…
 
@@ -21376,7 +21376,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e66616365742e75736
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e66616374732e646174612e6c6162656c = nel tuo diario
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e66616374732e646174612e6e6f6e65 = ancora nessuno
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e66616374732e646174612e6e6f6e65 = ancora niente
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e66616374732e64617973 = { $i18nCategory ->
     [one] { $days } giorno
@@ -24318,13 +24318,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e746f74616c = non installato · si scarica automaticamente quando serve (circa { $total_size })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = non installato · usa i file del parlato già presenti sul computer del tuo diario quando serve (nessun download aggiuntivo)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = non installato · si usano i file del parlato già presenti sul computer del tuo diario quando serve (nessun download aggiuntivo)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e6d6f64656c2e6f6e6c79 = non installato · circa { $model_size } di file del modello + ausiliario del parlato
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e746f74616c = non installato · circa { $total_size }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = non installato · usa i file del parlato già presenti sul computer del tuo diario (nessun download aggiuntivo)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = non installato · si usano i file del parlato già presenti sul computer del tuo diario (nessun download aggiuntivo)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e65 = in pausa · non è stato possibile raggiungere updates.solstone.app ({ $saved } salvati; nuovo tentativo automatico)
 
@@ -24396,7 +24396,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e6c6f63616c = pronto sul computer del tuo diario. non serve scaricare altre lingue.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = pronto sul computer del tuo diario. usa i file del parlato già installati lì, senza download aggiuntivi.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = pronto sul computer del tuo diario. si usano i file del parlato già installati lì, senza download aggiuntivi.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = pronto sul computer del tuo diario (usando i file del parlato già installati per { $language }). un aggiornamento non è riuscito a completarsi; riprova sotto pacchetti del parlato qui sotto.
 
@@ -24608,7 +24608,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e7468652e706172616b656574 = riconoscimento vocale sul dispositivo tramite l'ausiliario { "parakeet.cpp" } (mudler/{ "parakeet.cpp" }), incluso su linux e windows. `{ "solstone journal install-provider parakeet" }` scarica il modello del parlato su linux; su windows il modello arriva con il diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e706172616b6565742e7464742e72756e732e6f6e2e746869732e6465766963652e77697468 = { "Parakeet TDT" } è in esecuzione su questo dispositivo con il modello vocale incluso nell'app.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e706172616b6565742e7464742e72756e732e6f6e2e746869732e6465766963652e77697468 = { "Parakeet TDT" } funziona su questo dispositivo con il modello del parlato incluso nell'app.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e6c6f63616c2e6f6e2e746869732e636f6d70757465722e6c696e75782e616e642e77696e646f7773 = in locale sul computer del tuo diario (linux e windows)
 
@@ -25202,7 +25202,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e63686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e2e75702e6f7065726174696f6e616c2e6c6f67732e6f6c6465722e7468616e = pulisci i registri operativi più vecchi del numero di giorni indicato. questo non ha effetto sui tuoi contenuti multimediali originali né sul tuo diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e732e75702e6f7065726174696f6e616c2e6c6f67732e746869732e646f6573 = cancella definitivamente i registri operativi più vecchi e la cronologia, senza passare dal cestino. le tue registrazioni, trascrizioni, attività e riepiloghi e la cronologia delle rimozioni restano intatti.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c65616e732e75702e6f7065726174696f6e616c2e6c6f67732e746869732e646f6573 = cancella definitivamente i registri operativi più vecchi e la cronologia più vecchia, senza passare dal cestino. le tue registrazioni, trascrizioni, attività e riepiloghi e la cronologia delle rimozioni restano intatti.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c69636b2e746f2e6368616e67652e656d6f6a69 = clicca per cambiare l'emoji
 
@@ -25874,7 +25874,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e63616c656e6461722
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e63656c6c2e646174652e616e642e636f756e74 = { $day_label }: { $quantity_label }
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e63656c6c2e646174652e616e642e70656e64696e672e636f756e74 = { $day_label }: { $quantity_label }, aggregazione in corso
+m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e63656c6c2e646174652e616e642e70656e64696e672e636f756e74 = { $day_label }: { $quantity_label }, in attesa di aggregazione
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e616e63686f72 = completa l'intervallo da{ " " }{ $start_day }
 
@@ -25890,7 +25890,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e7
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e6f70656e = apri →
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e70656e64696e672e726f6c6c7570 = aggregazione in corso
+m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e70656e64696e672e726f6c6c7570 = in attesa di aggregazione
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e796573 = sì
 
@@ -26994,7 +26994,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e67726f75702e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e67726f75702e646576696365732e6e6f7465 = attiva queste fonti nell'app di solstone su ogni dispositivo o nell'estensione di solstone per browser desktop.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e67726f75702e696d706f7274657273 = importatori singoli
+m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e67726f75702e696d706f7274657273 = importazioni una tantum
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e67726f75702e73796e6373 = sincronizzazioni diario
 
@@ -27004,7 +27004,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e696d706f72746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e696d706f72746572732e73686f772e6665776572 = mostra gli importatori popolari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e6c656465 = connetti una sincronizzazione del diario, rilascia un file o sfoglia gli importatori singoli.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e6c656465 = connetti una sincronizzazione del diario, rilascia un file o sfoglia le importazioni una tantum.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e6c6f61642e6661696c6564 = non è stato possibile caricare l'intero catalogo delle fonti ora.
 
@@ -27058,11 +27058,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e72616e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = 0 messaggi meno recenti
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d617279 = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi; { $left_out } sono esclusi.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d617279 = scansionati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi; esclusi: { $left_out }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d6172792e6e6f2e6c6566746f7574 = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d6172792e6e6f2e6c6566746f7574 = scansionati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati da { $earliest } a oggi.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d6172792e6e6f2e73656e74 = controllati { $scanned } messaggi nella casella di posta. nessun messaggio inviato da importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e73756d6d6172792e6e6f2e73656e74 = scansionati { $scanned } messaggi nella casella di posta. nessun messaggio inviato da importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e74797065732e68656164696e67 = tipi di messaggi
 
@@ -27132,7 +27132,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = ignora automaticamente bozze, cestino e posta indesiderata. conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un messaggio che hai inoltrato (ciascuno entro un limite di dimensione) e i nomi degli allegati. conserva anche ciò che legge nei file allegati che scegli di importare, e gli originali solo se attivi questa opzione.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se disconnetti la posta, il diario interrompe la sincronizzazione e rimuove la password salvata e l'indice delle intestazioni. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. se disconnetti la posta, il diario interrompe la sincronizzazione e rimuove la password salvata e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = se il fornitore supporta le password per le app, creane una per il diario. potrai revocarla quando vuoi dalle impostazioni del tuo account di posta.
 
@@ -27150,7 +27150,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = scegli Gmail, Outlook personale o IMAP per qualsiasi fornitore che supporta IMAP con una password o una password per le app.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = durante il controllo non si sincronizza nulla. rivedrai ciò che è stato trovato prima che arrivi un messaggio.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = durante la scansione non si sincronizza nulla. rivedrai ciò che è stato trovato prima che arrivi un messaggio.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7375626d6974 = connetti ed esamina le intestazioni
 
@@ -27160,7 +27160,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un inoltro (ciascuno entro un limite di dimensione), i nomi degli allegati e ciò che legge nei file allegati scelti (gli originali solo se attivi questa opzione). non conserva messaggi grezzi, intestazioni complete né HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. disconnettere la posta ferma la sincronizzazione e rimuove la password per le app e l'indice delle intestazioni. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. disconnettere la posta ferma la sincronizzazione e rimuove la password per le app e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = puoi revocare la password per le app quando vuoi nel tuo account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -27170,7 +27170,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere Gmail?
 
@@ -27184,7 +27184,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = riconnetti Gmail
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = quando riconnetti la posta, il diario controlla di nuovo la casella e scegli cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = quando riconnetti la posta, il diario scansiona di nuovo la casella e scegli cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = trova le impostazioni
 
@@ -27282,7 +27282,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6170702e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e61757468 = Gmail non ha accettato questo indirizzo e la password per le app. controlla di aver usato una password per le app di 16 caratteri al posto della normale password Google, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e62757379 = è già in corso un controllo o una sincronizzazione della posta. aspetta un momento e riprova.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e62757379 = è già in corso una scansione o una sincronizzazione della posta. aspetta un momento e riprova.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d6170 = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivato, chiedi a chi amministra Google Workspace, poi riprova.
 
@@ -27428,7 +27428,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = per i file già nel diario resta solo ciò che è stato letto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = non è stato possibile completare l'accesso con Google.
 
@@ -27442,7 +27442,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = l'accesso con Google non è disponibile qui. puoi usare invece una password Google per le app.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
@@ -27466,7 +27466,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connetti con una password Google per le app per riprendere la sincronizzazione.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = disconnettere rimuove la password per le app e ferma la sincronizzazione. puoi anche revocare la password per le app in qualsiasi momento nell'account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -27538,7 +27538,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = nuova password salvata.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere l'email?
 
@@ -27612,7 +27612,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = apri i permessi delle app di Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere Outlook?
 
@@ -27646,7 +27646,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = al momento non è stato possibile connettersi a Outlook. controlla la connessione internet del diario e riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare le scansioni. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
@@ -27704,7 +27704,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = accedi di nuovo con Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = i messaggi già nel diario restano. se riconnetti { $account } in seguito, il diario controlla di nuovo la casella e scegli cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = i messaggi già nel diario restano. se riconnetti { $account } in seguito, il diario scansiona di nuovo la casella e scegli cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = il diario segue una casella di posta alla volta. connettere Outlook ferma la sincronizzazione di { $current } e ne rimuove l'accesso salvato, l'indice delle intestazioni e la scelta salvata.
 
@@ -27726,7 +27726,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = annulla l'accesso
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa scansionare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = l'indirizzo non corrisponde a questo tentativo di accesso. copia l'indirizzo completo dal browser e riprova.
 
@@ -27829,14 +27829,14 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7265616479 = 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7265636f6e6e656374 = riconnetti l'email
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7363616e2e646f6e65 = { $i18nCategory ->
-    [one] controllo completato. puoi scegliere 1 messaggio inviato.
-    [many] controllo completato. puoi scegliere tra { $count } messaggi inviati.
-   *[other] controllo completato. puoi scegliere tra { $count } messaggi inviati.
+    [one] scansione completata. puoi scegliere 1 messaggio inviato.
+    [many] scansione completata. puoi scegliere tra { $count } messaggi inviati.
+   *[other] scansione completata. puoi scegliere tra { $count } messaggi inviati.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7363616e6e696e67 = controllo delle intestazioni: { $checked } messaggi su { $total }. non è ancora stato letto il contenuto di alcun messaggio.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7363616e6e696e67 = scansione delle intestazioni: { $checked } messaggi su { $total }. non è ancora stato letto il contenuto di alcun messaggio.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7363616e6e696e672e656d707479 = controllo delle intestazioni. non è ancora stato letto il contenuto di alcun messaggio.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e7363616e6e696e672e656d707479 = scansione delle intestazioni. non è ancora stato letto il contenuto di alcun messaggio.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
     [one] questa operazione sposta 1 messaggio della sincronizzazione del { $date } nel cestino del diario. in Gmail non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
@@ -27870,15 +27870,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e72756e732e72656365697
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e72756e732e73756d6d617279 = sincronizzazioni precedenti
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e63616e63656c = annulla il controllo
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e63616e63656c = annulla la scansione
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e68656164696e67 = controllo delle intestazioni della tua casella di posta
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e68656164696e67 = scansione delle intestazioni della tua casella di posta
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e7061757365642e6e6f74696365 = controllo in pausa a { $checked } messaggi su { $total }. ciò che è stato controllato è salvato.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e7061757365642e6e6f74696365 = scansione in pausa a { $checked } messaggi su { $total }. ciò che è stato scansionato è salvato.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e70726f6772657373 = { $checked } messaggi su { $total } controllati
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e72656173737572616e6365 = puoi lasciare la pagina durante il controllo. non si sincronizzerà nulla finché non torni e scegli.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e72656173737572616e6365 = puoi lasciare la pagina durante la scansione. non si sincronizzerà nulla finché non torni e scegli.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7363616e2e726573756d65 = riprendi la scansione
 
@@ -34831,9 +34831,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e747261736
 }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e73656c656374696f6e2e6d6f7265 = { $i18nCategory ->
-    [one] e { $segments } in più
-    [many] e { $segments } in più
-   *[other] e { $segments } in più
+    [one] e { $segments } altro
+    [many] e altri { $segments }
+   *[other] e altri { $segments }
 }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e73656c656374696f6e2e6d6f76652e7469746c65 = { $i18nCategory ->
@@ -35410,7 +35410,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6f776e65722e68656164696e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6f776e65722e68656164696e672e7472616e736372697074732e636f756c646e2e742e62652e6c6f61646564 = non è stato possibile caricare le trascrizioni.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6f776e65722e68656164696e672e796f75722e6461792e61742e612e676c616e6365 = il tuo giorno a colpo d'occhio
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6f776e65722e68656164696e672e796f75722e6461792e61742e612e676c616e6365 = la tua giornata a colpo d'occhio
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6f776e65722e7374617475732e6f722e616374696f6e2e636f756c646e2e742e636f70792e73747265616d2e6964 = non è stato possibile copiare l'id del flusso
 

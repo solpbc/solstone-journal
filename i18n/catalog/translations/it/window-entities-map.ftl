@@ -112,7 +112,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
     } solo dal tuo calendario
     }
 
-journal.window.entities.connections.you.calendar.latest = solo nel tuo calendario · più recente: { $day }
+journal.window.entities.connections.you.calendar.latest = solo sul tuo calendario · più recente: { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
     [one] 1 momento insieme · ultimi eventi ({ $day })
@@ -639,9 +639,9 @@ journal.window.entities.delete.marked.many.couldn.t.be.moved.and = { $remaining_
     }
 
 journal.window.entities.delete.more.and.more = { $more_quantity ->
-    [one] e { $more } in più
-    [many] e { $more } in più
-   *[other] e { $more } in più
+    [one] e { $more } altra
+    [many] e altre { $more }
+   *[other] e altre { $more }
     }
 
 journal.window.entities.delete.moved.of.to.the = { $processed_quantity ->
@@ -999,17 +999,17 @@ journal.window.entities.hide.paused.records = { $records_quantity ->
     }
 
 journal.window.entities.hide.progress = { $done_quantity ->
-        [one] sto nascondendo… { $done } di { $total_quantity ->
+        [one] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }
-        [many] sto nascondendo… { $done } di { $total_quantity ->
+        [many] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }
-       *[other] sto nascondendo… { $done } di { $total_quantity ->
+       *[other] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
@@ -1025,17 +1025,17 @@ journal.window.entities.hide.selection.count = { $selected_quantity ->
     }
 
 journal.window.entities.hide.selection.progress = { $done_quantity ->
-        [one] sto nascondendo… { $done } di { $total_quantity ->
+        [one] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }
-        [many] sto nascondendo… { $done } di { $total_quantity ->
+        [many] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }
-       *[other] sto nascondendo… { $done } di { $total_quantity ->
+       *[other] nascondimento in corso… { $done } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
@@ -2152,7 +2152,7 @@ journal.window.entities.window.state.text.suggested.match = corrispondenza sugge
 
 journal.window.entities.window.state.text.try.again = riprova.
 
-journal.window.facets.activities.calendar.scheduled.title = in quel momento nel tuo calendario: { $meeting_title }
+journal.window.facets.activities.calendar.scheduled.title = in quel momento sul tuo calendario: { $meeting_title }
 
 journal.window.facets.activities.copy.action.correct = non è corretto
 
@@ -5042,7 +5042,7 @@ journal.window.facets.experiences.social.error = non è stato possibile connette
 
 journal.window.facets.experiences.tab.people = persone e gruppi
 
-journal.window.facets.experiences.tab.received = condivisi con te
+journal.window.facets.experiences.tab.received = condivise con te
 
 journal.window.facets.experiences.tab.yours = le tue
 
@@ -5338,17 +5338,17 @@ journal.window.facets.experiences.error.finish.request = il diario non ha potuto
 
 journal.window.facets.experiences.join.action = entra
 
-journal.window.facets.experiences.join.body = vedrai ciò che { $name } condivide in condivisi con te. entrando non condividi nessuna delle tue esperienze.
+journal.window.facets.experiences.join.body = vedrai ciò che { $name } condivide nella scheda condivise con te. entrando non condividi nessuna delle tue esperienze.
 
-journal.window.facets.experiences.join.body.someone = vedrai ciò che questa persona condivide in condivisi con te. entrando non condividi nessuna delle tue esperienze.
+journal.window.facets.experiences.join.body.someone = vedrai ciò che questa persona condivide nella scheda condivise con te. entrando non condividi nessuna delle tue esperienze.
 
-journal.window.facets.experiences.join.done = ora fai parte dello spazio. ciò che { $name } condivide compare in condivisi con te.
+journal.window.facets.experiences.join.done = ora fai parte dello spazio. ciò che { $name } condivide compare nella scheda condivise con te.
 
 journal.window.facets.experiences.join.from = questo invito arriva da { $account }.
 
 journal.window.facets.experiences.join.later = non ora
 
-journal.window.facets.experiences.join.open = apri condivisi con te
+journal.window.facets.experiences.join.open = apri la scheda condivise con te
 
 journal.window.facets.experiences.join.paste.help = incolla ciò che ti hanno inviato: un link di invito che inizia con { $invite_prefix }, l'indirizzo di uno spazio che inizia con { $space_prefix } o l'handle o il DID di un gruppo.
 

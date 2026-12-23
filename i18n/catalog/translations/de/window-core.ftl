@@ -887,7 +887,7 @@ journal.window.body.message.it.s.still.in.the.trash = es ist immer noch im Papie
 
 journal.window.body.message.it.s.still.in.your.journal = es ist immer noch in deinem Journal.
 
-journal.window.body.section.heading.counts = Anzahlen
+journal.window.body.section.heading.counts = Anzahl
 
 journal.window.body.section.heading.earlier.imports.kept.but.not.read = frühere Importe, gespeichert und hier nicht gelesen
 
@@ -2604,7 +2604,7 @@ journal.window.home.visible.text.what.this.summary.covers.wasn.t = was diese Zus
 
 journal.window.home.visible.text.yesterday.is.being.written.up = der gestrige Tag wird gerade aufgeschrieben…
 
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = dein Journal behält alles, bis du es tust.
+journal.window.home.visible.text.your.journal.keeps.everything.until.you = dein Journal behält bis dahin alles.
 
 journal.window.home.vitals.last.check.timestamp = letzte Prüfung: { $checked_at }.
 
@@ -3483,9 +3483,9 @@ journal.window.search.status.narrow = füge Wörter hinzu, um diese Treffer einz
 
 journal.window.search.status.none = keine Treffer. versuch es mit weniger Wörtern oder einem breiteren Datumsbereich.
 
-journal.window.search.status.progress = sucht noch…{ $slot1 }{ $seconds }{ $slot2 }s.
+journal.window.search.status.progress = Suche läuft noch…{ $slot1 }{ $seconds }{ $slot2 }s.
 
-journal.window.search.status.progress.all.days = sucht noch…{ $slot1 }{ $seconds }{ $slot2 }s. ein einzelner Tag ist meist viel schneller.
+journal.window.search.status.progress.all.days = Suche läuft noch…{ $slot1 }{ $seconds }{ $slot2 }s. ein einzelner Tag ist meist viel schneller.
 
 journal.window.search.status.relaxed = deine genaue Suche hatte keine Treffer. hier sind Treffer einer breiteren Suche.
 
@@ -3671,7 +3671,7 @@ journal.window.shared.date.format.time.unavailable = Zeit nicht verfügbar
 
 journal.window.shared.date.nav.accessible.name.change.date.level = Zeitebene wechseln
 
-journal.window.shared.date.nav.accessible.name.go.to.today = zu heute gehen
+journal.window.shared.date.nav.accessible.name.go.to.today = zu heute springen
 
 journal.window.shared.date.nav.accessible.name.next = weiter
 
