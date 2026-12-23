@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::{CliRun, RegistryDispatch, RegistrySource, run_bound};
+use super::{
+    CliRun, IndexScan, RegistryDispatch, RegistrySource, SourceSeams, run_bound, run_with_seams,
+};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -57,24 +59,25 @@ fn export(path: &Path, extra: Option<&str>) {
     zip.finish().unwrap();
 }
 
+fn dispatch(media: &Path, id: &str, choices: &[(&str, &str)], dry_run: bool) -> RegistryDispatch {
+    RegistryDispatch {
+        media: media.into(),
+        source: RegistrySource::Facebook,
+        timestamp: id.into(),
+        dry_run,
+        json: true,
+        force: false,
+        owner_timestamp: None,
+        fallback_timestamp: None,
+        facet: Default::default(),
+        listed_moves_shown: None,
+        bulk_selection: selection(choices),
+    }
+}
+
+/// Chats are offered here, held or not.
 fn run(journal: &Path, media: &Path, id: &str, choices: &[(&str, &str)], dry_run: bool) -> CliRun {
-    run_bound(
-        RegistryDispatch {
-            media: media.into(),
-            source: RegistrySource::Facebook,
-            timestamp: id.into(),
-            dry_run,
-            json: true,
-            force: false,
-            owner_timestamp: None,
-            fallback_timestamp: None,
-            facet: Default::default(),
-            listed_moves_shown: None,
-            bulk_selection: selection(choices),
-        },
-        journal,
-    )
-    .0
+    run_bound(dispatch(media, id, choices, dry_run), journal).0
 }
 
 fn selection(choices: &[(&str, &str)]) -> BTreeMap<String, String> {
@@ -84,7 +87,38 @@ fn selection(choices: &[(&str, &str)]) -> BTreeMap<String, String> {
         .collect()
 }
 
+/// Chats are offered or held as an owner finds them.
+fn run_as_shipped(
+    journal: &Path,
+    media: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    dry_run: bool,
+) -> CliRun {
+    let seams = SourceSeams {
+        pdf: &solstone_core_import_sources::NullPdfWorker,
+        model: &solstone_core_import_sources::NullDocumentModelClient,
+        image: &solstone_core_import_sources::NullWireClient,
+        reindex: &IndexScan {
+            journal: journal.into(),
+        },
+    };
+    run_with_seams(dispatch(media, id, choices, dry_run), journal, &seams).0
+}
+
+type Run = fn(&Path, &Path, &str, &[(&str, &str)], bool) -> CliRun;
+
 fn review(journal: &Path, media: &Path, id: &str, choices: &[(&str, &str)]) -> Value {
+    review_with(run, journal, media, id, choices)
+}
+
+fn review_with(
+    run: Run,
+    journal: &Path,
+    media: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+) -> Value {
     let result = run(journal, media, id, choices, true);
     assert_eq!(result.exit_code, 0, "{}", result.stderr);
     serde_json::from_str(&result.stdout).unwrap()
@@ -96,6 +130,16 @@ fn bring_in(journal: &Path, id: &str, extra: Option<&str>, choices: &[(&str, &st
 }
 
 fn bring_in_export(
+    journal: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    make: impl Fn(&Path),
+) -> Value {
+    bring_in_export_with(run, journal, id, choices, make)
+}
+
+fn bring_in_export_with(
+    run: Run,
     journal: &Path,
     id: &str,
     choices: &[(&str, &str)],
@@ -116,7 +160,7 @@ fn bring_in_export(
     write(&meta);
     let snapshot = solstone_core_import::snapshot::create(journal, id, &file).unwrap();
     let media = dir.join(&snapshot.relative);
-    let size = review(journal, &media, id, choices);
+    let size = review_with(run, journal, &media, id, choices);
     meta["preview"] = json!({"size": size, "source": file, "relative": snapshot.relative,
         "digest": snapshot.digest, "token": "reviewed"});
     write(&meta);
@@ -873,4 +917,130 @@ fn an_answer_that_adds_nothing_is_saved_and_names_the_chat() {
         "{after}"
     );
     assert_eq!(chat_streams(journal).len(), 1);
+}
+
+/// What an owner is offered while `held::MESSENGER` is on. With it off, the first
+/// review asks how far back to go.
+#[test]
+fn held_chats_are_counted_and_nothing_is_asked_about_them() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+    let offered = |media: &Path, choices: &[(&str, &str)]| {
+        review_with(run_as_shipped, &journal, media, FIRST, choices)
+    };
+    let asked = |size: &Value| -> Vec<String> {
+        size["bulk_choices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|choice| choice["key"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let write = |path: &Path, files: &[(&str, Value)], photo: &str| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        let stored = zip::write::SimpleFileOptions::default();
+        for (name, value) in files {
+            zip.start_file(*name, stored).unwrap();
+            zip.write_all(value.to_string().as_bytes()).unwrap();
+        }
+        zip.start_file(photo, stored).unwrap();
+        zip.write_all(PIXEL).unwrap();
+        zip.finish().unwrap();
+    };
+
+    // No profile, so an offered chat would also ask which name is the owner's.
+    let main = tmp.path().join("facebook.zip");
+    let photo = "your_facebook_activity/messages/inbox/sam_1/photos/a.jpg";
+    let chat = |who: &str| {
+        json!({"participants": [{"name": who}, {"name": "Robin Vale"}], "title": who,
+            "messages": [
+                {"sender_name": "Robin Vale", "timestamp_ms": T * 1000 + 60_000, "content": "yes"},
+                {"sender_name": who, "timestamp_ms": T * 1000, "content": "Friday?",
+                    "photos": [{"uri": photo}]}]})
+    };
+    write(
+        &main,
+        &[
+            (
+                "your_facebook_activity/posts/your_posts_1.json",
+                json!([{"timestamp": T, "data": [{"post": "We took the ferry."}]}]),
+            ),
+            (
+                "your_facebook_activity/events/your_event_responses.json",
+                json!({"event_responses_v2": {"events_joined": [
+                    {"name": "Harbour walk", "start_timestamp": T + 86_400}]}}),
+            ),
+            (
+                "your_facebook_activity/messages/inbox/sam_1/message_1.json",
+                chat("Sam Reyes"),
+            ),
+            (
+                "your_facebook_activity/messages/inbox/dana_2/message_1.json",
+                chat("Dana Fox"),
+            ),
+        ],
+        photo,
+    );
+    let size = offered(&main, &[]);
+    assert_eq!(asked(&size), ["from", "through"], "{size}");
+    assert_eq!(size["entries"], 2, "{size}");
+    assert_eq!(size["ready"], true, "{size}");
+    let count = |n: usize| {
+        let n = n.to_string();
+        solstone_core_cli_copy::strings(
+            "journal.cli.importer.facebook.chats",
+            [("value", n.as_str())],
+        )
+    };
+    let says = |size: &Value, line: String| {
+        assert!(
+            size["review_lines"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(line)),
+            "{size}"
+        );
+    };
+    says(&size, count(2));
+    // Answers no one was asked for change nothing.
+    let answered = offered(&main, &[("chats", "all"), ("pictures", "chats")]);
+    assert_eq!(asked(&answered), ["from", "through"]);
+    assert_eq!(answered["entries"], 2);
+
+    let encrypted = tmp.path().join("messages.zip");
+    write(
+        &encrypted,
+        &[(
+            "messages/Sam Reyes_1.json",
+            json!({"participants": ["Sam Reyes", "Robin Vale"], "threadName": "Sam Reyes",
+                "messages": [{"senderName": "Robin Vale", "timestamp": T * 1000, "text": "yes",
+                    "type": "Generic", "isUnsent": false,
+                    "media": [{"uri": "./media/a.jpg"}]}]}),
+        )],
+        "messages/media/a.jpg",
+    );
+    let size = offered(&encrypted, &[]);
+    assert_eq!(asked(&size), ["from", "through"], "{size}");
+    assert_eq!(
+        (&size["entries"], &size["ready"], &size["nothing_new"]),
+        (&json!(0), &json!(false), &json!(true)),
+        "{size}"
+    );
+    // Not the chat's own dates: nothing from it is coming in.
+    let media =
+        solstone_core_cli_copy::strings("journal.cli.importer.facebook.media", [("value", "1")]);
+    assert_eq!(size["review_lines"], json!([media, count(1)]), "{size}");
+
+    // Started, the posts and the event land and nothing of the chats does.
+    let size = bring_in_export_with(run_as_shipped, &journal, FIRST, &[], |file| {
+        fs::copy(&main, file).unwrap();
+    });
+    assert_eq!(size["entries"], 2, "{size}");
+    assert_eq!(segments(&journal, "import.facebook").len(), 1);
+    assert_eq!(segments(&journal, "import.ics").len(), 1);
+    assert!(chat_streams(&journal).is_empty());
+    for words in ["Friday?", "Sam Reyes", "Dana Fox"] {
+        assert_nothing_holds(&journal, words);
+    }
 }

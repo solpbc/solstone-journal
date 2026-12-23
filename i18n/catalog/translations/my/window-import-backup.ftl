@@ -2320,6 +2320,8 @@ journal.window.import.guide.facebook.format = ဖော်မတ်အဖြစ�
 
 journal.window.import.guide.facebook.left = သင့်ဂျာနယ်သည် ပို့စ်များရှိ ပုံများ၏ မိတ္တူအသေးများကို သိမ်းသည်၊ သင်ရွေးချယ်လျှင် ချတ်ပုံများ၏ မိတ္တူအသေးများကိုလည်း သိမ်းသည်။ ဗီဒီယို၊ { $slot1 } အသံမက်ဆေ့ချ်နှင့် မူရင်းအရွယ်အစား ပုံများ မပါဝင်ပါ။
 
+journal.window.import.guide.facebook.left.posts = သင့်ဂျာနယ်သည် ပို့စ်များရှိ ပုံများ၏ မိတ္တူအသေးများကိုသာ သိမ်းသည်၊ မူရင်းအရွယ်အစား မဟုတ်ပါ။ ဤထည့်သွင်းမှုတွင် ဗီဒီယိုများ သို့မဟုတ် { $slot1 } ချတ်များ မပါဝင်ပါ။
+
 journal.window.import.guide.facebook.open = { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး အချက်အလက်များ ထုတ်ယူရန် ရွေးချယ်စရာကို ရှာပါ။ သင့်စက်သို့ ထုတ်ယူရန် ရွေးပါ။
 
 journal.window.import.guide.facebook.several = { $slot1 } တစ်ခုထက်ပို၍ ရပါက တစ်ခုပြီးတစ်ခု ထည့်သွင်းပါ။
@@ -3362,6 +3364,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့်ဖိုင်ကို အပ်လုဒ်တင်ပါ
 
 journal.window.import.source.facebook.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အစီအစဉ်များနှင့် ချတ်များ
+
+journal.window.import.source.facebook.description.posts = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ
 
 journal.window.import.source.facebook.name = { $slot1 }
 

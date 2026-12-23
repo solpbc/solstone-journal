@@ -373,6 +373,7 @@ fn picture_choice(
 }
 
 /// What the owner posted, the events they joined, and the chats they wrote in.
+/// Without `offer_chats`, the chats are only counted.
 pub fn plan(
     media: &Path,
     journal: &Path,
@@ -380,13 +381,19 @@ pub fn plan(
     zone: &TimeZone,
     today: Date,
     import_id: &str,
+    offer_chats: bool,
 ) -> io::Result<Vec<ProductPlan>> {
-    let mut export = Export::open(media)?.ok_or_else(|| invalid(copy("nothing")))?;
+    let nothing = if offer_chats {
+        "nothing"
+    } else {
+        "nothing.posts"
+    };
+    let mut export = Export::open(media)?.ok_or_else(|| invalid(copy(nothing)))?;
     if let Some(refusal) = export.refusal() {
         return Err(invalid(copy(match refusal {
             Refusal::Html => "html",
             Refusal::MediaOnly => "mediaonly",
-            Refusal::Nothing => "nothing",
+            Refusal::Nothing => nothing,
             Refusal::SeveralExports => "several",
         })));
     }
@@ -417,7 +424,7 @@ pub fn plan(
         .as_millisecond()
         - 1;
     let chats = super::messages::read(&mut export, latest);
-    for chat in &chats.chats {
+    for chat in chats.chats.iter().filter(|_| offer_chats) {
         for message in chat
             .messages
             .first()
@@ -459,11 +466,12 @@ pub fn plan(
     }
     // Offered whenever a record names a picture, so the choice does not come and
     // go with the dates.
-    let in_chats = chats
-        .chats
-        .iter()
-        .flat_map(|chat| chat.messages.iter().chain(&chat.pictured))
-        .any(|message| !message.media.is_empty());
+    let in_chats = offer_chats
+        && chats
+            .chats
+            .iter()
+            .flat_map(|chat| chat.messages.iter().chain(&chat.pictured))
+            .any(|message| !message.media.is_empty());
     let (chosen, chat_pictures) = picture_choice(&mut posts, selection, pictured, in_chats)?;
     let in_range: usize = wanted.iter().map(|r| pictures::named(&r.media)).sum();
     // Every one of these files is on a line of its own below, not among the
@@ -632,14 +640,18 @@ pub fn plan(
         through,
         import_id,
     };
-    let chats = super::chat_plan::plan(
-        chats,
-        owner,
-        chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
-        &place,
-        &mut posts,
-        chat_pictures.then_some(&mut export),
-    )?;
+    let chats = if offer_chats {
+        super::chat_plan::plan(
+            chats,
+            owner,
+            chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
+            &place,
+            &mut posts,
+            chat_pictures.then_some(&mut export),
+        )?
+    } else {
+        super::chat_plan::leave_out(&chats, &mut posts)
+    };
     let chat_lines = std::mem::take(&mut posts.lines);
     told.extend(&chats.told);
     let in_chats = chats.pictures;

@@ -13925,6 +13925,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { "Messenger" }-Sprachnachrichten oder Bilder in Originalgröße.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen, nicht die Originalgröße. dieser Import übernimmt keine Videos oder { "Messenger" }-Chats.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = öffne auf { "Facebook" } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = wenn du mehr als ein { "ZIP" } bekommst, importiere sie nacheinander.
@@ -15069,6 +15071,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = lade einen { "Evernote" }-Export hoch
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = Beiträge, Kommentare, Veranstaltungen und Chats aus einem { "Facebook" }-Export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = Beiträge, Kommentare und Veranstaltungen aus einem { "Facebook" }-Export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

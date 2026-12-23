@@ -548,6 +548,8 @@ journal.cli.importer.facebook.dated = fecha que le pusiste: { $value }
 
 journal.cli.importer.facebook.description = traer tus publicaciones, comentarios, eventos y chats de Messenger desde una exportación de Facebook
 
+journal.cli.importer.facebook.description.posts = traer tus publicaciones, comentarios y eventos desde una exportación de Facebook
+
 journal.cli.importer.facebook.edited = editados desde que los trajiste por primera vez, se dejaron como estaban: { $value }
 
 journal.cli.importer.facebook.event = evento de Facebook
@@ -597,6 +599,8 @@ journal.cli.importer.facebook.messagesundated = mensajes que quedaron fuera porq
 journal.cli.importer.facebook.newchats = chats de Messenger con mensajes para agregar: { $value }
 
 journal.cli.importer.facebook.nothing = no hay publicaciones, comentarios, eventos ni chats para traer de esta exportación.
+
+journal.cli.importer.facebook.nothing.posts = no hay publicaciones, comentarios ni eventos para traer de esta exportación.
 
 journal.cli.importer.facebook.notyours = chats en los que nunca escribiste, quedaron fuera: { $value }
 

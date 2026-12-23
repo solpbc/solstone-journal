@@ -1150,6 +1150,8 @@ journal.cli.importer.facebook.dated = 你为它设定的日期：{ $value }
 
 journal.cli.importer.facebook.description = 从 Facebook 导出导入你的帖子、评论、活动和 Messenger 聊天
 
+journal.cli.importer.facebook.description.posts = 从 Facebook 导出导入你的帖子、评论和活动
+
 journal.cli.importer.facebook.edited = 首次导入后又编辑过，已保持原样：{ $value }
 
 journal.cli.importer.facebook.event = Facebook 活动
@@ -1199,6 +1201,8 @@ journal.cli.importer.facebook.messagesundated = 因没有可用日期而未包�
 journal.cli.importer.facebook.newchats = 有消息可添加的 Messenger 聊天：{ $value }
 
 journal.cli.importer.facebook.nothing = 这份导出中没有可导入的帖子、评论、活动或聊天。
+
+journal.cli.importer.facebook.nothing.posts = 这份导出中没有可导入的帖子、评论或活动。
 
 journal.cli.importer.facebook.notyours = 你从未发言的聊天，未包含：{ $value }
 

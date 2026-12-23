@@ -2311,6 +2311,8 @@ journal.window.import.guide.facebook.format = เลือก { $slot1 } เป�
 
 journal.window.import.guide.facebook.left = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ และในแชทด้วยหากคุณเลือก การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพขนาดเต็ม
 
+journal.window.import.guide.facebook.left.posts = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ ไม่ใช่รูปขนาดเต็ม การนำเข้านี้ไม่รวมวิดีโอหรือแชท { $slot1 }
+
 journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
 
 journal.window.import.guide.facebook.several = หากได้รับ { $slot1 } มากกว่าหนึ่งไฟล์ ให้นำเข้าทีละไฟล์
@@ -3348,6 +3350,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = อัปโหลดไฟล์ส่งออกจาก { $slot1 }
 
 journal.window.import.source.facebook.description = โพสต์ ความคิดเห็น งานกิจกรรม และแชทจากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.facebook.description.posts = โพสต์ ความคิดเห็น และงานกิจกรรมจากไฟล์ส่งออกของ { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

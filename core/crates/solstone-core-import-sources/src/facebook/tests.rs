@@ -549,6 +549,7 @@ mod planning {
             &jiff::tz::TimeZone::UTC,
             date(2020, 1, 1),
             "20200101_000000",
+            true,
         )
     }
 
@@ -874,6 +875,7 @@ mod with_pictures {
             &jiff::tz::TimeZone::UTC,
             jiff::civil::date(2026, 12, 20),
             id,
+            true,
         )
         .unwrap()
         .remove(0)

@@ -1017,6 +1017,8 @@ journal.cli.importer.facebook.dated = သင် သတ်မှတ်ခဲ့�
 
 journal.cli.importer.facebook.description = Facebook ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အစီအစဉ်များနှင့် Messenger ချတ်များကို ထည့်သွင်းပါ
 
+journal.cli.importer.facebook.description.posts = Facebook ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
+
 journal.cli.importer.facebook.edited = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည်များ: { $value }
 
 journal.cli.importer.facebook.event = Facebook အစီအစဉ်
@@ -1066,6 +1068,8 @@ journal.cli.importer.facebook.messagesundated = သုံး၍ရသည့် �
 journal.cli.importer.facebook.newchats = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် Messenger ချတ်များ: { $value }
 
 journal.cli.importer.facebook.nothing = ဤထုတ်ယူဖိုင်တွင် ထည့်သွင်းရန် ပို့စ်၊ မှတ်ချက်၊ အစီအစဉ် သို့မဟုတ် ချတ် မရှိပါ။
+
+journal.cli.importer.facebook.nothing.posts = ဤထုတ်ယူဖိုင်တွင် ထည့်သွင်းရန် ပို့စ်၊ မှတ်ချက် သို့မဟုတ် အစီအစဉ် မရှိပါ။
 
 journal.cli.importer.facebook.notyours = သင် တစ်ခါမျှ မရေးဖူး၍ ချန်လှပ်ထားသည့် ချတ်များ: { $value }
 

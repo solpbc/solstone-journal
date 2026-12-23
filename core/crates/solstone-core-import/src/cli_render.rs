@@ -5,7 +5,7 @@
 
 use serde::Serialize;
 
-use crate::{ImportPreview, ImportResult, RegistrySource};
+use crate::{ImportPreview, ImportResult, RegistrySource, held};
 
 /// What the phone says of an import that stays on the desktop importer.
 pub const EMBEDDED_BODY_REFUSAL: &str = "Apple Health exports and Oura data are brought in by a journal on a computer, so nothing was brought in.";
@@ -37,7 +37,11 @@ pub const IMPORTERS: &[ImporterRow] = &[
         name: "facebook",
         display_name: "Facebook",
         file_patterns: &["*.zip"],
-        description: "bring in your posts, comments, events and Messenger chats from a Facebook export",
+        description: if held::MESSENGER {
+            "bring in your posts, comments and events from a Facebook export"
+        } else {
+            "bring in your posts, comments, events and Messenger chats from a Facebook export"
+        },
     },
     ImporterRow {
         name: "linkedin",
@@ -365,6 +369,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "day_one" => Some("journal.cli.importer.list.desc.day.one"),
         "google_takeout" => Some("journal.cli.importer.keep.description"),
         "old_blogs" => Some("journal.cli.importer.blog.description"),
+        "facebook" if held::MESSENGER => Some("journal.cli.importer.facebook.description.posts"),
         "facebook" => Some("journal.cli.importer.facebook.description"),
         "linkedin" => Some("journal.cli.importer.linkedin.description"),
         "mem" => Some("journal.cli.importer.mem.description"),
@@ -374,9 +379,14 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
     }
 }
 
+fn offered_importers() -> impl Iterator<Item = &'static ImporterRow> {
+    IMPORTERS.iter().filter(|row| !held::is_held(row.name))
+}
+
 pub fn importers(json: bool) -> String {
     if json {
-        return serde_json::to_string(IMPORTERS).expect("static importer rows serialize") + "\n";
+        let rows: Vec<_> = offered_importers().collect();
+        return serde_json::to_string(&rows).expect("static importer rows serialize") + "\n";
     }
     importers_human_for(solstone_core_cli_copy::cli_locale())
 }
@@ -386,7 +396,7 @@ fn importers_human_for(locale: &str) -> String {
         "{}\n",
         solstone_core_cli_copy::render_for(locale, "journal.cli.importer.list.header", &[])
     );
-    for row in IMPORTERS {
+    for row in offered_importers() {
         output.push_str(&format!(
             "  {:<12} {} ({})\n",
             row.name,
@@ -764,6 +774,18 @@ mod tests {
                 expected_sha256,
                 "{case} stdout_sha256"
             );
+        }
+    }
+
+    /// Turning either hold off brings its name back to one of these lists.
+    #[test]
+    fn neither_listing_names_a_held_source_or_held_chats() {
+        for listing in [importers(true), importers_human_for("en-US")] {
+            let listing = listing.to_lowercase();
+            assert!(listing.contains("facebook"));
+            for word in ["linkedin", "messenger", "chats"] {
+                assert!(!listing.contains(word), "{word}: {listing}");
+            }
         }
     }
 

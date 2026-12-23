@@ -1818,6 +1818,8 @@ journal.window.import.guide.facebook.format = scegli { $slot1 } come formato e t
 
 journal.window.import.guide.facebook.left = il tuo diario conserva copie piccole delle foto dei tuoi post e, se lo scegli, delle tue chat. questa importazione non include video, messaggi vocali di { $slot1 } o foto a grandezza originale.
 
+journal.window.import.guide.facebook.left.posts = il tuo diario conserva copie piccole delle foto dei tuoi post, non quelle a grandezza originale. questa importazione non include video o chat di { $slot1 }.
+
 journal.window.import.guide.facebook.open = su { $slot1 }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 
 journal.window.import.guide.facebook.several = se ricevi più di un file { $slot1 }, importali uno alla volta.
@@ -2942,6 +2944,8 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = carica un'esportazione { $slot1 }
 
 journal.window.import.source.facebook.description = post, commenti, eventi e chat da un'esportazione di { $slot1 }
+
+journal.window.import.source.facebook.description.posts = post, commenti ed eventi da un'esportazione di { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

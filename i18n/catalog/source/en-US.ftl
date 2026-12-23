@@ -29373,12 +29373,14 @@ journal.window.import.keep.guide = in Google Takeout, select Keep and export it 
 
 journal.window.import.source.facebook.name = { $slot1 }
 journal.window.import.source.facebook.description = posts, comments, events and chats from a { $slot1 } export
+journal.window.import.source.facebook.description.posts = posts, comments and events from a { $slot1 } export
 journal.window.import.source.facebook.upload.prompt = choose the { $slot2 } from your { $slot1 } export
 journal.window.import.guide.facebook.open = on { $slot1 }, open settings and look for the option to export your information. choose to export it to your device.
 journal.window.import.guide.facebook.format = choose { $slot1 } as the format and all time as the date range. they may be set to something else.
 journal.window.import.guide.facebook.download = { $slot1 } tells you when your files are ready. download them soon, because the links expire.
 journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, import them one at a time.
 journal.window.import.guide.facebook.left = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { $slot1 } voice messages or full-size pictures.
+journal.window.import.guide.facebook.left.posts = your journal keeps small copies of the pictures on your posts, not the full-size ones. this import doesn't bring in videos or { $slot1 } chats.
 journal.window.import.guide.facebook.encrypted = end-to-end encrypted { $slot1 } chats come in a separate download. you can import that { $slot2 } here too.
 journal.window.import.guide.facebook.sign.in = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can hold a saved { $slot2 } sign-in, so delete it when you're done.
 journal.window.import.source.linkedin.name = { $slot1 }

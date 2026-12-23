@@ -941,6 +941,12 @@ fn payload_too_large(detail: impl Into<String>) -> Response {
     )
 }
 
+/// A request that names a source this journal doesn't offer, from a page left
+/// open or a direct call. It would be saved and could never start.
+pub(crate) fn names_a_held_source(data: &Value) -> bool {
+    solstone_core_import::held::is_held(text_value(data, "source_hint").trim())
+}
+
 pub(crate) fn evernote_upload_refusal(data: &Value, bytes: Option<u64>) -> Option<&'static str> {
     if text_value(data, "source_hint").trim() != "evernote" {
         return None;
@@ -1130,6 +1136,7 @@ fn compatible_importers_for(
             if !on_phone {
                 zip_sources.insert(10, APPLE_SOURCE);
             }
+            zip_sources.retain(|name| !solstone_core_import::held::is_held(name));
             zip_sources
         }
         "csv" => vec!["daylio", "strava", "old_blogs", "document"],
@@ -1957,6 +1964,9 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
     {
         data["setting"] = setting.clone();
     }
+    if names_a_held_source(&data) {
+        return invalid_state("unknown or unsupported importer", None);
+    }
     let client_item_id = text_value(&data, "client_item_id");
     if client_item_id.is_empty() {
         return missing("Missing client_item_id");
@@ -2195,6 +2205,9 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
 }
 
 pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Value>) -> Response {
+    if names_a_held_source(&data) {
+        return invalid_state("unknown or unsupported importer", None);
+    }
     let client_item_id = text_value(&data, "client_item_id");
     if client_item_id.is_empty() {
         return missing("Missing client_item_id");
@@ -2402,6 +2415,9 @@ pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Va
 }
 
 pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>) -> Response {
+    if names_a_held_source(&data) {
+        return invalid_state("unknown or unsupported importer", None);
+    }
     let raw_path = text_value(&data, "path");
     if raw_path.is_empty() {
         return missing("Missing import path");
@@ -8995,6 +9011,138 @@ mod tests {
         let (status, body) = response_json(resp).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
         assert_eq!(body["reason_code"], "evernote_export_too_big");
+    }
+
+    /// With `held::LINKEDIN` off, the first upload is recognized and the rest are accepted.
+    #[tokio::test]
+    async fn a_held_source_is_neither_recognized_nor_accepted_by_name() {
+        let root = TempDir::new().unwrap();
+        let export = {
+            let mut bytes = std::io::Cursor::new(Vec::new());
+            let mut zip = zip::ZipWriter::new(&mut bytes);
+            for (name, text) in [
+                (
+                    "Connections.csv",
+                    "First Name,Last Name,URL,Email Address,Company,Position,Connected On\n\
+                     Theo,Park,https://www.linkedin.com/in/theo-park,,Fen & Co,Editor,05 Jan 2023\n",
+                ),
+                (
+                    "Comments_90000001.csv",
+                    "Date,Link,Message\n2023-02-07 12:00:00,,Lovely harbour\n",
+                ),
+                ("Rich_Media.csv", "Date/Time,Type,Link\n"),
+                (
+                    "Articles/Articles/tides.html",
+                    "<html><h1>Tides</h1></html>",
+                ),
+            ] {
+                zip.start_file(name, zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                zip.write_all(text.as_bytes()).unwrap();
+            }
+            zip.finish().unwrap();
+            bytes.into_inner()
+        };
+        let probe = root.path().join("probe.zip");
+        fs::write(&probe, &export).unwrap();
+        assert!(
+            solstone_core_import_sources::registry::claims(
+                solstone_core_import::RegistrySource::Linkedin,
+                &probe
+            )
+            .unwrap(),
+            "the held importer no longer reads this export"
+        );
+        let post = |uri: &'static str, kind: String, body: Vec<u8>| {
+            crate::routes(root.path().to_path_buf()).oneshot(
+                Request::post(uri)
+                    .header("content-type", kind)
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+        };
+        let staged = || {
+            fs::read_dir(root.path().join("imports"))
+                .map(|dirs| {
+                    dirs.flatten()
+                        .filter(|dir| dir.path().join("import.json").exists())
+                        .count()
+                })
+                .unwrap_or(0)
+        };
+
+        let (boundary, body) =
+            multipart_upload_bytes("li-plain", "export.zip", "application/zip", &export);
+        let form = format!("multipart/form-data; boundary={boundary}");
+        let (status, saved) = response_json(
+            post("/app/import/api/save", form.clone(), body.clone())
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{saved}");
+        assert_eq!(saved["detected_source"], "text", "{saved}");
+        assert_eq!(saved["requires_review"], false, "{saved}");
+        let offered = saved["compatible_importers"].as_array().unwrap();
+        assert!(!offered.is_empty() && !offered.contains(&json!("linkedin")));
+        assert_eq!(staged(), 1);
+
+        let mut named = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"source_hint\"\r\n\r\nlinkedin\r\n"
+        )
+        .into_bytes();
+        let mut pasted = named.clone();
+        pasted.extend_from_slice(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"client_item_id\"\r\n\r\nli-text\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"text\"\r\n\r\nLovely harbour\r\n--{boundary}--\r\n"
+            )
+            .as_bytes(),
+        );
+        named.extend_from_slice(&body);
+        let json_body = |value: Value| {
+            (
+                "application/json".to_owned(),
+                value.to_string().into_bytes(),
+            )
+        };
+        for (uri, (kind, body)) in [
+            ("/app/import/api/save", (form.clone(), named)),
+            ("/app/import/api/save", (form, pasted)),
+            (
+                "/app/import/api/save-path",
+                json_body(json!({"client_item_id": "li-path", "path": probe,
+                    "source_hint": "linkedin"})),
+            ),
+            (
+                crate::uploads::UPLOAD_COLLECTION_PATH,
+                json_body(
+                    json!({"client_item_id": "li-parts", "filename": "export.zip",
+                    "mime_type": "application/zip", "total_bytes": export.len(),
+                    "source_hint": "linkedin", "imported_via": "web_dashboard",
+                    "device_noun": "browser"}),
+                ),
+            ),
+            (
+                "/app/import/api/meta",
+                json_body(json!({"path": saved["path"], "source_hint": "linkedin"})),
+            ),
+            (
+                "/app/import/api/meta",
+                json_body(json!({"path": saved["path"], "source_hint": "linkedin",
+                    "override_source": true})),
+            ),
+        ] {
+            let (status, refused) = response_json(post(uri, kind, body).await.unwrap()).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {refused}");
+            assert_eq!(
+                refused["detail"], "unknown or unsupported importer",
+                "{uri}: {refused}"
+            );
+        }
+        let id = saved["timestamp"].as_str().unwrap();
+        let kept = read_import_metadata(root.path(), id).unwrap();
+        assert_ne!(kept["source_hint"], "linkedin");
+        assert_eq!(staged(), 1, "a refused request stages nothing");
     }
 
     #[tokio::test]

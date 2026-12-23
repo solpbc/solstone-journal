@@ -14831,6 +14831,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = tu diario guarda copias pequeñas de las fotos de tus publicaciones y, si lo eliges, de tus chats. esta importación no trae videos, mensajes de voz de { "Messenger" } ni fotos de tamaño completo.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = tu diario guarda copias pequeñas de las fotos de tus publicaciones, no las de tamaño completo. esta importación no trae videos ni chats de { "Messenger" }.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = en { "Facebook" }, abre la configuración y busca la opción para exportar tu información. elige exportarla a tu dispositivo.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = si recibes más de un { "ZIP" }, impórtalos de uno en uno.
@@ -16088,6 +16090,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = sube una exportación de { "Evernote" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = publicaciones, comentarios, eventos y chats de una exportación de { "Facebook" }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = publicaciones, comentarios y eventos de una exportación de { "Facebook" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

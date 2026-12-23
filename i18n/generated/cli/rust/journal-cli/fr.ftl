@@ -5530,6 +5530,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6461746564 = date q
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6465736372697074696f6e = importer tes publications, commentaires, évènements et discussions Messenger depuis un export Facebook
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = importer tes publications, commentaires et évènements depuis un export Facebook
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e656469746564 = modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6576656e74 = évènement Facebook
@@ -5579,6 +5581,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573756
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e65776368617473 = discussions Messenger avec des messages à ajouter : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e67 = cet export ne contient aucune publication, aucun commentaire, aucun évènement ni aucune discussion à importer.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e672e706f737473 = cet export ne contient aucune publication, aucun commentaire ni aucun évènement à importer.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f74796f757273 = discussions où tu n’as jamais écrit, laissées de côté : { $value }
 

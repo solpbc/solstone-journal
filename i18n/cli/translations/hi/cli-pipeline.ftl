@@ -1188,6 +1188,8 @@ journal.cli.importer.facebook.dated = आपकी दी हुई तारी
 
 journal.cli.importer.facebook.description = Facebook एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, इवेंट और Messenger चैट लाएँ
 
+journal.cli.importer.facebook.description.posts = Facebook एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ और इवेंट लाएँ
+
 journal.cli.importer.facebook.edited = पहली बार लाने के बाद संपादित किए गए, जैसे थे वैसे ही रखे गए: { $value }
 
 journal.cli.importer.facebook.event = Facebook इवेंट
@@ -1237,6 +1239,8 @@ journal.cli.importer.facebook.messagesundated = उपयोगी तारी�
 journal.cli.importer.facebook.newchats = जोड़ने लायक संदेशों वाली Messenger चैट: { $value }
 
 journal.cli.importer.facebook.nothing = इस एक्सपोर्ट में लाने के लिए कोई पोस्ट, टिप्पणी, इवेंट या चैट नहीं है।
+
+journal.cli.importer.facebook.nothing.posts = इस एक्सपोर्ट में लाने के लिए कोई पोस्ट, टिप्पणी या इवेंट नहीं है।
 
 journal.cli.importer.facebook.notyours = जिन चैट में आपने कभी नहीं लिखा, बाहर रखी गईं: { $value }
 

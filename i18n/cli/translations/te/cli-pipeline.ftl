@@ -546,6 +546,8 @@ journal.cli.importer.facebook.dated = మీరు ఇచ్చిన తేద�
 
 journal.cli.importer.facebook.description = Facebook ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు, Messenger చాట్‌లను తీసుకురండి
 
+journal.cli.importer.facebook.description.posts = Facebook ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లను తీసుకురండి
+
 journal.cli.importer.facebook.edited = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించినవి, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
 
 journal.cli.importer.facebook.event = Facebook ఈవెంట్
@@ -595,6 +597,8 @@ journal.cli.importer.facebook.messagesundated = వాడగల తేదీ ల
 journal.cli.importer.facebook.newchats = చేర్చాల్సిన సందేశాలు ఉన్న Messenger చాట్‌లు: { $value }
 
 journal.cli.importer.facebook.nothing = ఈ ఎగుమతి నుండి తీసుకురావడానికి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు లేదా చాట్‌లు ఏవీ లేవు.
+
+journal.cli.importer.facebook.nothing.posts = ఈ ఎగుమతి నుండి తీసుకురావడానికి పోస్ట్‌లు, వ్యాఖ్యలు లేదా ఈవెంట్‌లు ఏవీ లేవు.
 
 journal.cli.importer.facebook.notyours = మీరు ఎప్పుడూ రాయని, చేర్చని చాట్‌లు: { $value }
 

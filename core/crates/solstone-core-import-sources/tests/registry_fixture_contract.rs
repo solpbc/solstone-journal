@@ -36,11 +36,12 @@ fn registry_and_auxiliary_grammar_match_the_frozen_fixture_contract() {
     assert_eq!(file_names, ORDERED_FILE_IMPORTER_NAMES);
     assert!(file_names.contains(&"journal_archive"));
 
-    // Apple Notes archives arrive only from the macOS app, so `--list-importers` leaves them out.
+    // Apple Notes archives arrive only from the macOS app, so `--list-importers` leaves them
+    // out, and it leaves out a source that is held.
     let listed_names = file_names
         .iter()
         .copied()
-        .filter(|name| *name != "apple_notes")
+        .filter(|name| *name != "apple_notes" && !solstone_core_import::held::is_held(name))
         .collect::<Vec<_>>();
     let importer_rows = grammar["importers"].as_array().unwrap();
     let importer_names = importer_rows

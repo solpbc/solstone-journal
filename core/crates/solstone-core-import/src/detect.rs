@@ -89,8 +89,12 @@ pub enum RegistrySource {
 }
 
 impl RegistrySource {
+    /// The source with this name, unless it is held.
     #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
+        if crate::held::is_held(name) {
+            return None;
+        }
         Some(match name {
             "google_takeout" => Self::GoogleTakeout,
             "facebook" => Self::Facebook,
@@ -303,8 +307,9 @@ where
             options.media.is_dir() || !has_extension_in(options.media, DETECTION_SKIP_EXTENSIONS);
         if sweep {
             for name in ORDERED_FILE_IMPORTER_NAMES {
-                let source =
-                    RegistrySource::from_name(name).expect("compiled registry names are valid");
+                let Some(source) = RegistrySource::from_name(name) else {
+                    continue;
+                };
                 if (seams.claims)(source, options.media).unwrap_or(false) {
                     selected = Some(source);
                     break;
