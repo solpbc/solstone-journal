@@ -14949,6 +14949,8 @@ const TRASH_COPY = {
     part: {
       legacy_archive: window.JournalI18n.render('journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it'),
       elsewhere: window.JournalI18n.render('journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it'),
+      unnamed_archive: window.JournalI18n.render('journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold'),
+      uploaded_zip: window.JournalI18n.render('journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold'),
     },
   },
   loading: window.JournalI18n.render('journal.window.settings.trash.copy.loading.loading'),
@@ -15501,7 +15503,7 @@ function trashBackupsSentence(backups) {
       }
       if (reason === 'unknown') return [text(trashCountMessage('journal.window.settings.trash.backup.unknown.count', 'remaining', count) + ' '), why(B.own.unknown)];
       // Some backups can still restore it: never "no backup can restore".
-      if (reason === 'legacy_archive' || reason === 'elsewhere') {
+      if (B.part[reason]) {
         // `partly` counts only what an older backup still holds; the rest of
         // `staying` is what the storage keeps (`keeps`), said in its own words.
         const partly = Number.isInteger(backups.partly) ? backups.partly : count;

@@ -9,6 +9,7 @@
 //! they used, and scans every stored pack before it reports success. Stock
 //! restic stays the program for backup, check and restore.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -28,6 +29,11 @@ pub const HELPER: &str = "restic-erase";
 /// for it, it gets this long to find, rewrite, clean up and scan.
 pub const ERASE_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 const RETRY_LOCK: &str = "30m";
+const READ_TIMEOUT_SECONDS: u64 = 10 * 60;
+/// A search walks every backup.
+const FIND_TIMEOUT_SECONDS: u64 = 60 * 60;
+/// Pieces named on one command line.
+const PIECES_AT_ONCE: usize = 1_000;
 const RETENTION_CHECK_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// The helper beside this journal's restic, when the payload has one.
@@ -193,6 +199,36 @@ pub struct Erased {
     pub returncode: i32,
 }
 
+/// One place that uses a stored piece: a file in a snapshot.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PieceUse {
+    pub piece: String,
+    pub snapshot: String,
+    pub path: String,
+}
+
+/// This computer's name, as restic writes it on the backups made here. `None`
+/// when it has none of its own: phones, and computers nobody named, are all
+/// called `localhost`.
+pub fn this_computer() -> Option<String> {
+    #[cfg(unix)]
+    {
+        let name = nix::unistd::gethostname().ok()?.into_string().ok()?;
+        (!name.is_empty() && name.split('.').next() != Some("localhost")).then_some(name)
+    }
+    #[cfg(windows)]
+    {
+        solstone_core_system::lifecycle::windows_dns_hostname()
+    }
+}
+
+/// Whether a listed snapshot carries `tag`.
+pub fn has_tag(row: &Value, tag: &str) -> bool {
+    row.get("tags")
+        .and_then(Value::as_array)
+        .is_some_and(|tags| tags.iter().any(|have| have.as_str() == Some(tag)))
+}
+
 impl Destination {
     pub fn operated(&self) -> bool {
         self.operated
@@ -231,23 +267,29 @@ impl Destination {
 
     /// Every snapshot, from stock restic.
     pub fn snapshots(&self, services: &BackupServices<'_>) -> Result<Vec<Value>, String> {
-        let output = restic(
+        let ids = self.snapshot_ids(services)?;
+        let output = self.read(
             services,
-            &self.runtime,
             vec!["snapshots".into()],
             true,
-            10 * 60,
-            None,
+            READ_TIMEOUT_SECONDS,
         )?;
-        if output.returncode != 0 {
-            return Err(crate::runner::reason_for_returncode(output.returncode).into());
-        }
-        output
+        let listing = output
             .json
             .as_ref()
             .and_then(Value::as_array)
             .cloned()
-            .ok_or_else(|| "unreadable_listing".into())
+            .ok_or("unreadable_listing")?;
+        // The listing leaves out what it couldn't read and exits 0, so it is
+        // held against the storage's own list. One made since is fine.
+        let listed: BTreeSet<&str> = listing
+            .iter()
+            .filter_map(|row| row.get("id")?.as_str())
+            .collect();
+        if ids.iter().any(|id| !listed.contains(id.as_str())) {
+            return Err("unreadable_listing".into());
+        }
+        Ok(listing)
     }
 
     /// The destination's backups carrying `tag`, as `restic snapshots` lists
@@ -257,23 +299,142 @@ impl Destination {
         services: &BackupServices<'_>,
         tag: &str,
     ) -> Result<Vec<Value>, String> {
-        let output = restic(
+        Ok(self
+            .snapshots(services)?
+            .into_iter()
+            .filter(|row| has_tag(row, tag))
+            .collect())
+    }
+
+    /// The id of every snapshot file the storage holds, readable or not.
+    fn snapshot_ids(&self, services: &BackupServices<'_>) -> Result<Vec<String>, String> {
+        let output = self.read(
             services,
-            &self.runtime,
-            vec!["snapshots".into(), "--tag".into(), tag.into()],
-            true,
-            10 * 60,
-            None,
+            vec!["list".into(), "snapshots".into()],
+            false,
+            READ_TIMEOUT_SECONDS,
         )?;
+        output
+            .stdout
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(|line| {
+                let id = line.len() == 64 && line.bytes().all(|byte| byte.is_ascii_hexdigit());
+                id.then(|| line.to_owned())
+                    .ok_or_else(|| "unreadable_listing".to_owned())
+            })
+            .collect()
+    }
+
+    /// Every place in any snapshot that uses one of these data pieces.
+    pub fn uses(
+        &self,
+        services: &BackupServices<'_>,
+        pieces: &BTreeSet<String>,
+    ) -> Result<Vec<PieceUse>, String> {
+        let pieces: Vec<&String> = pieces.iter().collect();
+        let mut uses = Vec::new();
+        for group in pieces.chunks(PIECES_AT_ONCE) {
+            let mut args = vec!["find".to_owned(), "--blob".to_owned()];
+            args.extend(group.iter().map(|piece| (*piece).clone()));
+            for row in self.find(services, args)? {
+                let word = |key: &str| Some(row.get(key)?.as_str()?.to_owned());
+                uses.push(
+                    (|| {
+                        Some(PieceUse {
+                            piece: word("id")?,
+                            snapshot: word("snapshot")?,
+                            path: word("path")?,
+                        })
+                    })()
+                    .ok_or("unreadable_search")?,
+                );
+            }
+        }
+        Ok(uses)
+    }
+
+    /// The files in any snapshot whose path matches one of `patterns`, letter
+    /// case aside: rows of `snapshot` and its `matches`.
+    pub fn files_matching(
+        &self,
+        services: &BackupServices<'_>,
+        patterns: &[String],
+    ) -> Result<Vec<Value>, String> {
+        let mut args = vec!["find".to_owned(), "--ignore-case".to_owned()];
+        args.extend(patterns.iter().cloned());
+        self.find(services, args)
+    }
+
+    /// `restic find`, which exits 0 when it couldn't read a snapshot or a
+    /// folder: it says so on the side, and that is a failed search.
+    fn find(&self, services: &BackupServices<'_>, args: Vec<String>) -> Result<Vec<Value>, String> {
+        let output = self.read(services, args, true, FIND_TIMEOUT_SECONDS)?;
+        if ["Ignoring", "Unable to load"]
+            .iter()
+            .any(|word| output.stderr.contains(word) || output.stdout.contains(word))
+        {
+            return Err("unreadable_search".into());
+        }
+        match output.json {
+            Some(Value::Array(rows)) => Ok(rows),
+            _ => Err("unreadable_search".into()),
+        }
+    }
+
+    /// What is directly in one folder of a snapshot, as restic stores it: each
+    /// file's `name` and its `content`, the pieces it is made of.
+    pub fn folder(
+        &self,
+        services: &BackupServices<'_>,
+        snapshot: &str,
+        folder: &str,
+    ) -> Result<Vec<Value>, String> {
+        let args = vec!["cat".into(), "tree".into(), format!("{snapshot}:{folder}")];
+        self.read(services, args, true, READ_TIMEOUT_SECONDS)?
+            .json
+            .as_ref()
+            .and_then(|tree| tree.get("nodes"))
+            .and_then(Value::as_array)
+            .cloned()
+            .ok_or_else(|| "unreadable_folder".into())
+    }
+
+    /// Everything the files in one folder of a snapshot say, run together.
+    pub fn folder_text(
+        &self,
+        services: &BackupServices<'_>,
+        snapshot: &str,
+        folder: &str,
+    ) -> Result<String, String> {
+        let args = ["dump", "--archive", "tar", snapshot, folder]
+            .map(str::to_owned)
+            .to_vec();
+        let text = self
+            .read(services, args, false, READ_TIMEOUT_SECONDS)?
+            .stdout;
+        // Even an empty folder's archive has an end, so nothing at all is no
+        // answer.
+        if text.is_empty() {
+            return Err("unreadable_folder".into());
+        }
+        Ok(text)
+    }
+
+    /// One read of the repository that must succeed.
+    fn read(
+        &self,
+        services: &BackupServices<'_>,
+        args: Vec<String>,
+        json: bool,
+        timeout: u64,
+    ) -> Result<crate::runner::ResticResult, String> {
+        let output = restic(services, &self.runtime, args, json, timeout, None)?;
         if output.returncode != 0 {
             return Err(crate::runner::reason_for_returncode(output.returncode).into());
         }
-        output
-            .json
-            .as_ref()
-            .and_then(Value::as_array)
-            .cloned()
-            .ok_or_else(|| "unreadable_listing".into())
+        Ok(output)
     }
 
     /// Whether the storage keeps what restic deletes. Storage sol pbc operates

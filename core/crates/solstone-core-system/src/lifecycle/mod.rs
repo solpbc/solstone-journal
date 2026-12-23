@@ -880,6 +880,29 @@ pub fn platform_hostname() -> Option<String> {
     raw.filter(|name| !name.is_empty())
 }
 
+/// This computer's DNS name, as Go programs, restic among them, report it. Unlike
+/// `COMPUTERNAME` it isn't upper-cased or cut short at 15 characters.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+pub fn windows_dns_hostname() -> Option<String> {
+    use windows_sys::Win32::System::SystemInformation::{
+        ComputerNamePhysicalDnsHostname, GetComputerNameExW,
+    };
+    let mut name = [0_u16; 256];
+    let mut length = name.len() as u32;
+    // SAFETY: `name` is writable for the element count in `length`, and neither
+    // pointer is kept after the call returns.
+    let read = unsafe {
+        GetComputerNameExW(
+            ComputerNamePhysicalDnsHostname,
+            name.as_mut_ptr(),
+            &mut length,
+        )
+    } != 0;
+    let name = String::from_utf16(name.get(..length as usize)?).ok()?;
+    (read && !name.is_empty()).then_some(name)
+}
+
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn self_heartbeat_filename(writer_id: &WriterId, run_id: &RunId) -> String {
     sync::v2_heartbeat_filename(writer_id, run_id)

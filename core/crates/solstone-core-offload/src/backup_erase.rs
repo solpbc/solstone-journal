@@ -38,6 +38,10 @@ use solstone_core_removals::{Action, Event, OperationId, Page, Removal, Surface}
 use solstone_core_time::Precision;
 use solstone_core_trash::backup_erase::{self, Entry, MARKER_KEY, MARKER_NAME};
 
+mod still_held;
+#[cfg(test)]
+mod still_held_tests;
+
 /// The runner's own files, beside the entries.
 const STATUS_FILE: &str = "status.json";
 const RECONCILED_FILE: &str = "reconciled";
@@ -53,8 +57,8 @@ pub struct Status {
     pub state: String,
     /// Why, in a stable word: `paused`, `offline`, `busy`, `unavailable`,
     /// `stopped`, `refused`, `residue`, `unknown`, `versions`, `locks`,
-    /// `hidden_files`, `legacy_archive`, `elsewhere`, `ledger`, `missed`,
-    /// `error`.
+    /// `hidden_files`, `legacy_archive`, `elsewhere`, `unnamed_archive`,
+    /// `uploaded_zip`, `ledger`, `missed`, `error`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     /// Erased things still to leave the backups.
@@ -138,29 +142,53 @@ pub struct Report {
     pub held: usize,
 }
 
-/// A segment's place, when an entry's path is one.
-fn segment_of(path: &str) -> Option<(&str, &str, &str)> {
-    let mut parts = path.split('/');
-    match (
-        parts.next(),
-        parts.next(),
-        parts.next(),
-        parts.next(),
-        parts.next(),
-    ) {
-        (Some("chronicle"), Some(day), Some(stream), Some(segment), None) => {
-            Some((day, stream, segment))
-        }
-        _ => None,
+/// Why some backups can still restore an erased thing, the one said first when
+/// a run has several.
+const PARTLY_FOR: [&str; 4] = [
+    "elsewhere",
+    "unnamed_archive",
+    "uploaded_zip",
+    "legacy_archive",
+];
+
+/// A recording's folder: its day, its stream and the folder's own name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Recording {
+    day: String,
+    stream: String,
+    dir: String,
+}
+
+impl Recording {
+    fn at(path: &str) -> Option<Self> {
+        let (day, stream, dir) = solstone_core_retention::layout::parse_segment_rel(path)?;
+        let recording = Self { day, stream, dir };
+        recording.key().is_some().then_some(recording)
+    }
+
+    /// The key a record files it under, without what follows it in the name.
+    fn key(&self) -> Option<String> {
+        solstone_core_format::segment::segment_key(&self.dir)
+            .filter(|key| self.dir.starts_with(key.as_str()))
     }
 }
 
-/// The exact archive paths the ledger names for an erased segment, in every
-/// generation it was offloaded in, each keyed by the archive id the ledger
-/// recorded: the id a rewritten archive keeps as its `original`. The flag says
-/// a witness from before archive paths were recorded can't be placed: its
-/// archive is left alone, and the entry says so. `Err` when the ledger can't
-/// be read in full for this segment.
+/// The recording an entry's path is, or is a file directly in.
+fn recording_of(path: &str) -> Option<(Recording, Option<&str>)> {
+    if let Some(recording) = Recording::at(path) {
+        return Some((recording, None));
+    }
+    let (folder, file) = path.rsplit_once('/')?;
+    Some((Recording::at(folder)?, Some(file)))
+}
+
+/// The exact archive paths the ledger names for an erased segment, or for one
+/// original erased from a segment that stays, in every generation it was
+/// offloaded in, each keyed by the archive id the ledger recorded: the id a
+/// rewritten archive keeps as its `original`. The flag says a witness from
+/// before archive paths were recorded can't be placed: its archive is left
+/// alone, and the entry says so. `Err` when the ledger can't be read in full
+/// for this segment.
 fn archive_paths(
     journal: &Path,
     entry: &Entry,
@@ -168,11 +196,13 @@ fn archive_paths(
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut legacy = false;
     for path in &entry.paths {
-        let Some((day, stream, segment)) = segment_of(path) else {
+        let Some((recording, file)) = recording_of(path) else {
             continue;
         };
+        let key = recording.key().ok_or("ledger")?;
         let catalog =
-            crate::ledger::catalog_segment(journal, day, stream, segment).map_err(|_| "ledger")?;
+            crate::ledger::catalog_segment(journal, &recording.day, &recording.stream, &key)
+                .map_err(|_| "ledger")?;
         if catalog.skipped_records > 0 || !catalog.unreadable_ledgers.is_empty() {
             return Err("ledger");
         }
@@ -180,7 +210,22 @@ fn archive_paths(
             .history
             .iter()
             .flat_map(|manifest| manifest.files.iter())
-            .chain(catalog.active.iter());
+            .chain(catalog.active.iter())
+            // Another recording's folder can have the same key.
+            .filter(|witness| {
+                let dir = witness.segment_dir.as_ref();
+                dir.is_none_or(|dir| *dir == recording.dir)
+            })
+            // The segment stays, so an archive it still brings this file back
+            // from is its own copy, offloaded since.
+            .filter(|witness| {
+                file.is_none_or(|name| {
+                    witness.file.name == name
+                        && !catalog.active.iter().any(|now| {
+                            now.file.name == name && now.snapshot_id == witness.snapshot_id
+                        })
+                })
+            });
         for witness in witnesses {
             let Some(archive_path) = witness.archive_path.clone() else {
                 legacy = true;
@@ -207,6 +252,29 @@ fn placeable(entry: &Entry) -> bool {
                 .all(|part| !part.is_empty() && part != "." && part != "..")
     };
     entry.paths.iter().all(|path| clean(path)) && clean(&entry.trash_path)
+}
+
+/// Where each journal merge kept its own copies, from the journal's root: what
+/// it published, and what it took out of the ZIP. They are gone from the
+/// journal, but backups made while they were there still hold them, usually at
+/// the path the recording landed at.
+fn merge_staging(journal: &Path) -> std::io::Result<Vec<String>> {
+    const WORK: &str = "imports/archive-merge-work";
+    let entries = match std::fs::read_dir(journal.join(WORK).join("runs")) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error),
+    };
+    let mut copies = Vec::new();
+    for entry in entries {
+        let name = entry?.file_name();
+        let name = name
+            .to_str()
+            .ok_or_else(|| std::io::Error::other("a merge's folder name isn't text"))?;
+        copies.push(format!("{WORK}/runs/{name}/staged-publish"));
+        copies.push(format!("{WORK}/extract-{name}"));
+    }
+    Ok(copies)
 }
 
 /// Read back, from the destination, which media archives a backup erase
@@ -295,6 +363,23 @@ pub fn outcome(
         (true, false, Some("residue")) => ("stays", "residue", true),
         (true, false, _) => ("failed", "error", true),
     }
+}
+
+/// The media archives a run rewrote: the id each had first, and has now.
+fn moved_archives(result: &Value) -> Vec<(String, String)> {
+    result
+        .get("snapshots_rewritten")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|rewritten| erase_paths::has_tag(rewritten, OFFLOAD_TAG))
+        .filter_map(|rewritten| {
+            Some((
+                rewritten.get("original")?.as_str()?.to_owned(),
+                rewritten.get("to")?.as_str()?.to_owned(),
+            ))
+        })
+        .collect()
 }
 
 /// What the listing after a run says of the origins it sent.
@@ -493,6 +578,10 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         finish(journal, status, "waiting", Some("error"), true, &mut report);
         return report;
     };
+    let Ok(merges) = merge_staging(journal) else {
+        finish(journal, status, "waiting", Some("error"), true, &mut report);
+        return report;
+    };
     let destination = match erase_paths::open(journal, services) {
         Ok(Some(destination)) => destination,
         Ok(None) => {
@@ -567,6 +656,9 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
                 "entry": entry.id, "path": path, "settled": entry.settled(), "trash_copies": true,
                 "marker": {"name": MARKER_NAME, "key": MARKER_KEY, "value": entry.id},
             }));
+            for staging in &merges {
+                targets.push(json!({"entry": entry.id, "path": format!("{staging}/{path}")}));
+            }
         }
         targets.push(json!({"entry": entry.id, "path": entry.trash_path}));
         for (snapshot, paths) in archives {
@@ -643,78 +735,161 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             }
         }
     }
-    let request = json!({
-        "roots": roots,
-        "targets": targets,
-        "trash": {"dir": solstone_core_trash::TRASH_DIR, "files": "files", "live": live_trash,
-                  "item": "item.json", "paths_key": "paths"},
-        "snapshot_paths": snapshot_paths,
-        "drop_empty_tags": [OFFLOAD_TAG],
-    });
-    let request_path = dir(journal).join(REQUEST_FILE);
-    if std::fs::write(&request_path, request.to_string()).is_err() {
-        finish(journal, status, "failed", Some("error"), true, &mut report);
-        return report;
-    }
     {
         let mut running = status.clone();
         running.state = "running".into();
         running.updated = now();
         write_status(journal, &running);
     }
-    let erased = destination.erase(
-        services,
-        &helper,
-        &request_path,
-        &dir(journal).join(PIECES_FILE),
-    );
-    let _ = std::fs::remove_file(&request_path);
-    // Whatever the helper reported, read back what it rewrote.
-    reconcile(journal, services, true);
-
-    // Rule three: every way the helper ends has a state and a pace.
-    let (answered, ok, reason, result) = match &erased {
-        Ok(erased) => (
-            true,
-            erased.returncode == 0 && erased.result.get("ok") == Some(&Value::Bool(true)),
-            erased.result.get("reason").and_then(Value::as_str),
-            Some(&erased.result),
-        ),
-        Err(_) => (false, false, None, None),
-    };
-    let (state, word, retry) = outcome(ok, reason, answered);
-    let Some(result) = result.filter(|_| ok) else {
-        if state == "stays" {
-            report.staying = runnable.len();
-            status.staying = runnable.len();
+    let ask = |targets: &[Value], snapshot_paths: &BTreeMap<String, Vec<Value>>| {
+        let request = json!({
+            "roots": roots,
+            "targets": targets,
+            "trash": {"dir": solstone_core_trash::TRASH_DIR, "files": "files", "live": live_trash,
+                      "item": "item.json", "paths_key": "paths"},
+            "snapshot_paths": snapshot_paths,
+            "drop_empty_tags": [OFFLOAD_TAG],
+        });
+        let request_path = dir(journal).join(REQUEST_FILE);
+        if std::fs::write(&request_path, request.to_string()).is_err() {
+            return Err(("failed", "error", true));
         }
-        finish(journal, status, state, Some(word), retry, &mut report);
-        return report;
+        let erased = destination.erase(
+            services,
+            &helper,
+            &request_path,
+            &dir(journal).join(PIECES_FILE),
+        );
+        let _ = std::fs::remove_file(&request_path);
+        // Whatever the helper reported, read back what it rewrote.
+        reconcile(journal, services, true);
+        // Rule three: every way the helper ends has a state and a pace.
+        match erased {
+            Ok(erased)
+                if erased.returncode == 0
+                    && erased.result.get("ok") == Some(&Value::Bool(true)) =>
+            {
+                Ok(erased.result)
+            }
+            Ok(erased) => Err(outcome(
+                false,
+                erased.result.get("reason").and_then(Value::as_str),
+                true,
+            )),
+            Err(_) => Err(outcome(false, None, false)),
+        }
+    };
+    let field = |result: &Value, entry: &Entry, key: &str| {
+        result
+            .get("entries")
+            .and_then(|entries| entries.get(&entry.id))
+            .and_then(|report| report.get(key))
+            .cloned()
+    };
+    let count = |result: &Value, entry: &Entry, key: &str| {
+        field(result, entry, key)
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0)
+    };
+    let missed = |result: &Value, entry: &Entry| {
+        field(result, entry, "missed").and_then(|v| v.as_bool()) == Some(true)
     };
 
     // Media archives keep their place in the ledger by their first id.
-    let moves: Vec<(String, String)> = result
-        .get("snapshots_rewritten")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter(|rewritten| {
-            rewritten
-                .get("tags")
-                .and_then(Value::as_array)
-                .is_some_and(|tags| tags.iter().any(|tag| tag.as_str() == Some(OFFLOAD_TAG)))
-        })
-        .filter_map(|rewritten| {
-            Some((
-                rewritten.get("original")?.as_str()?.to_owned(),
-                rewritten.get("to")?.as_str()?.to_owned(),
-            ))
-        })
-        .collect();
+    let mut moves: Vec<(String, String)> = Vec::new();
+    // Pieces something still uses are looked at once more, by content: what a
+    // merge or an interrupted offload left is asked for by place, and the
+    // helper runs again. What the look couldn't settle waits.
+    let mut found = still_held::Found::default();
+    let mut unsettled: BTreeMap<String, &'static str> = BTreeMap::new();
+    let mut looked = false;
+    let result = loop {
+        let result = match ask(&targets, &snapshot_paths) {
+            Ok(result) => result,
+            Err((state, word, retry)) => {
+                if state == "stays" {
+                    report.staying = runnable.len();
+                    status.staying = runnable.len();
+                }
+                finish(journal, status, state, Some(word), retry, &mut report);
+                return report;
+            }
+        };
+        moves.extend(moved_archives(&result));
+        if std::mem::replace(&mut looked, true) {
+            break result;
+        }
+        let in_use: Vec<&&Entry> = runnable
+            .iter()
+            .filter(|entry| count(&result, entry, "in_use_kept") > 0 && !missed(&result, entry))
+            .collect();
+        if in_use.is_empty() {
+            break result;
+        }
+        let looked_at = still_held::saved_pieces(&dir(journal).join(PIECES_FILE))
+            .ok_or("error")
+            .and_then(|mut pieces| {
+                let leftovers = in_use
+                    .iter()
+                    .map(|entry| {
+                        Some((
+                            entry.id.clone(),
+                            still_held::Leftover {
+                                pieces: pieces.remove(&entry.id)?,
+                                elsewhere: count(&result, entry, "elsewhere") > 0,
+                                recordings: entry
+                                    .paths
+                                    .iter()
+                                    .filter_map(|path| Recording::at(path))
+                                    .collect(),
+                            },
+                        ))
+                    })
+                    .collect::<Option<_>>()
+                    .ok_or("error")?;
+                still_held::look(journal, services, &destination, &roots, &leftovers)
+            });
+        match looked_at {
+            Ok(more) => found = more,
+            Err(reason) => {
+                unsettled.extend(in_use.iter().map(|entry| (entry.id.clone(), reason)));
+                break result;
+            }
+        }
+        if found.targets.is_empty() && found.archives.is_empty() {
+            break result;
+        }
+        targets.append(&mut found.targets);
+        for (archive, mut paths) in std::mem::take(&mut found.archives) {
+            snapshot_paths
+                .entry(archive)
+                .or_default()
+                .append(&mut paths);
+        }
+    };
     // Not recorded here, the next run's reconcile reads them back: a restore
     // of kept media in a rewritten archive needs its current id.
     if crate::ledger::record_archive_moves(journal, &moves).is_err() {
         let _ = std::fs::remove_file(dir(journal).join(RECONCILED_FILE));
+    }
+    let zips = match still_held::in_uploaded_zips(journal, services, &destination, &runnable) {
+        Ok(zips) => zips,
+        Err(reason) => {
+            unsettled.extend(runnable.iter().map(|entry| (entry.id.clone(), reason)));
+            BTreeSet::new()
+        }
+    };
+    // One no backup of the journal held may still be in an archive.
+    let nowhere: Vec<&Entry> = runnable
+        .iter()
+        .filter(|entry| count(&result, entry, "snapshots") == 0 && !missed(&result, entry))
+        .copied()
+        .collect();
+    match still_held::in_an_archive_only(journal, services, &destination, &nowhere) {
+        Ok(may_hold) => found.left.extend(may_hold),
+        Err(reason) => {
+            unsettled.extend(nowhere.iter().map(|entry| (entry.id.clone(), reason)));
+        }
     }
     if let Some(keys) = result.get("unmatched_keys").and_then(Value::as_array)
         && !keys.is_empty()
@@ -768,33 +943,57 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             return report;
         }
     };
-    let entries_report = result.get("entries").cloned().unwrap_or(Value::Null);
-    let field = |entry: &Entry, key: &str| {
-        entries_report
-            .get(&entry.id)
-            .and_then(|r| r.get(key))
-            .cloned()
-    };
-    let count = |entry: &Entry, key: &str| field(entry, key).and_then(|v| v.as_u64()).unwrap_or(0);
     let mut stays_reason: Option<&'static str> = keeps;
     for entry in runnable {
         // Missed: something that holds it wasn't reached. It waits on its own,
         // with no claim, and the rest go on.
-        if field(entry, "missed").and_then(|v| v.as_bool()) == Some(true) {
+        if missed(&result, entry) {
             hold(&mut status, &entry.id, "missed");
             record_result(
                 journal,
                 json!({"id": entry.id, "at": now(), "outcome": "missed",
-                "missed_at": field(entry, "missed_at")}),
+                "missed_at": field(&result, entry, "missed_at")}),
             );
             continue;
         }
-        let shared = count(entry, "in_use_kept") + count(entry, "in_use_trash");
-        let elsewhere = count(entry, "elsewhere") > 0 || late;
+        // An archive newer than the record of it may yet be: ask again later.
+        let waits = unsettled
+            .get(&entry.id)
+            .copied()
+            .or_else(|| found.too_new.contains(&entry.id).then_some("busy"));
+        if let Some(reason) = waits {
+            hold(&mut status, &entry.id, reason);
+            continue;
+        }
+        let unnamed_archive = found.left.contains(&entry.id);
+        // Something uses its pieces, and nothing found says what.
+        if count(&result, entry, "in_use_kept") > 0
+            && !unnamed_archive
+            && !found.kept.contains(&entry.id)
+        {
+            hold(&mut status, &entry.id, "missed");
+            record_result(
+                journal,
+                json!({"id": entry.id, "at": now(), "outcome": "missed",
+                "missed_at": field(&result, entry, "in_use_at")}),
+            );
+            continue;
+        }
+        let uploaded_zip = zips.contains(&entry.id);
+        let shared = count(&result, entry, "in_use_kept") + count(&result, entry, "in_use_trash");
         let left_alone = legacy.contains(&entry.id);
+        // Why some backups can still restore it, by the page's words.
+        let part = [
+            (count(&result, entry, "elsewhere") > 0 || late, "elsewhere"),
+            (unnamed_archive, "unnamed_archive"),
+            (uploaded_zip, "uploaded_zip"),
+            (left_alone, "legacy_archive"),
+        ]
+        .into_iter()
+        .find_map(|(holds, why)| holds.then_some(why));
         // Some backups still able to restore it is the larger truth, ahead of
         // what the storage keeps of deleted files.
-        let action = if left_alone || elsewhere {
+        let action = if part.is_some() {
             Action::BackupErasePartly
         } else if keeps.is_some() {
             Action::BackupEraseStays
@@ -805,10 +1004,14 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         };
         // The run's reason: backups that still hold it outrank storage that
         // keeps deleted files.
-        if elsewhere {
-            stays_reason = Some("elsewhere");
-        } else if left_alone && stays_reason != Some("elsewhere") {
-            stays_reason = Some("legacy_archive");
+        if let Some(part) = part {
+            let rank = |why: &str| PARTLY_FOR.iter().position(|known| *known == why);
+            if stays_reason
+                .and_then(rank)
+                .is_none_or(|said| rank(part).is_some_and(|rank| rank < said))
+            {
+                stays_reason = Some(part);
+            }
         }
         // Durable: a run that stops before the entry is retired finds the
         // same history row again rather than writing a second. A row that
@@ -833,9 +1036,10 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             journal,
             json!({
                 "id": entry.id, "at": now(), "outcome": format!("{action:?}"),
-                "snapshots": count(entry, "snapshots"), "files": count(entry, "files"),
-                "in_use_kept": count(entry, "in_use_kept"), "in_use_trash": count(entry, "in_use_trash"),
-                "elsewhere": count(entry, "elsewhere"), "origin_backed_up_during_run": late,
+                "snapshots": count(&result, entry, "snapshots"), "files": count(&result, entry, "files"),
+                "in_use_kept": count(&result, entry, "in_use_kept"), "in_use_trash": count(&result, entry, "in_use_trash"),
+                "elsewhere": count(&result, entry, "elsewhere"), "origin_backed_up_during_run": late,
+                "unnamed_archive": unnamed_archive, "uploaded_zip": uploaded_zip,
                 "storage": keeps.unwrap_or("removes"), "legacy_archive": left_alone,
             }),
         );
@@ -916,6 +1120,8 @@ mod tests {
     use super::*;
     use solstone_core_retention::archive_catalog::OffloadFile;
 
+    const ROOT_ID: &str = "native-root-v1:unix:0000000000000001:0000000000000002";
+
     fn entry(paths: &[&str]) -> Entry {
         serde_json::from_value(json!({
             "schema": 1, "id": "t1", "unit": {"kind": "segment", "day": "20261101", "stream": "macbook", "segment": "090000_300"},
@@ -926,17 +1132,77 @@ mod tests {
     }
 
     #[test]
-    fn only_a_segment_path_names_a_segment() {
-        assert_eq!(
-            segment_of("chronicle/20261101/macbook/090000_300"),
-            Some(("20261101", "macbook", "090000_300"))
-        );
-        assert_eq!(segment_of("chronicle/20261101/macbook"), None);
-        assert_eq!(segment_of("imports/20261101_090000"), None);
-        assert_eq!(
-            segment_of("chronicle/20261101/macbook/090000_300/audio.m4a"),
-            None
-        );
+    fn only_a_recordings_path_names_a_recording() {
+        let recording = |stream: &str, dir: &str| Recording {
+            day: "20261101".into(),
+            stream: stream.into(),
+            dir: dir.into(),
+        };
+        for (path, wanted) in [
+            (
+                "macbook/090000_300",
+                Some((recording("macbook", "090000_300"), None)),
+            ),
+            (
+                "macbook/090000_300/audio.m4a",
+                Some((recording("macbook", "090000_300"), Some("audio.m4a"))),
+            ),
+            ("macbook/090000_300/talents/words.json", None),
+            ("macbook", None),
+            // No stream of its own, and a name that goes on after the key.
+            (
+                "090000_300",
+                Some((recording("_default", "090000_300"), None)),
+            ),
+            (
+                "090000_300/audio.m4a",
+                Some((recording("_default", "090000_300"), Some("audio.m4a"))),
+            ),
+            (
+                "macbook/090000_300_full",
+                Some((recording("macbook", "090000_300_full"), None)),
+            ),
+        ] {
+            let path = format!("chronicle/20261101/{path}");
+            assert_eq!(recording_of(&path), wanted, "{path}");
+        }
+        assert_eq!(recording_of("imports/20261101_090000"), None);
+    }
+
+    #[test]
+    fn an_archive_is_found_by_the_recordings_own_folder() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let archive = |stream: &str, dir: &str, layout: &str, snapshot: char| {
+            json!({"event_kind": "offload_archive_v2", "schema_version": 2, "time": 1,
+                   "day": "20261101", "stream": stream, "segment": "090000_300",
+                   "segment_dir": dir, "layout": layout, "journal_id": ROOT_ID,
+                   "manifest_id": format!("{stream}-{dir}"),
+                   "repository_id": "f".repeat(64), "snapshot_id": snapshot.to_string().repeat(64),
+                   "files": [{"witness_id": format!("{stream}-{dir}-audio"), "name": "audio.flac",
+                              "bytes": 7, "sha256": "a".repeat(64),
+                              "archive_path": format!("/stage/{snapshot}/audio.flac"),
+                              "processing": {"record": null, "has_analysis_row": true}}]})
+            .to_string()
+        };
+        let folder = journal.join("health/offload");
+        std::fs::create_dir_all(&folder).unwrap();
+        let rows = [
+            archive("_default", "090000_300", "direct", 'a'),
+            archive("_default", "090000_300_full", "direct", 'b'),
+            archive("macbook", "090000_300_full", "named", 'c'),
+        ];
+        std::fs::write(folder.join("20261101.jsonl"), rows.join("\n") + "\n").unwrap();
+        for (path, snapshot) in [
+            ("090000_300", 'a'),
+            ("090000_300_full", 'b'),
+            ("macbook/090000_300_full", 'c'),
+        ] {
+            let found = archive_paths(journal, &entry(&[&format!("chronicle/20261101/{path}")]));
+            let place = vec![format!("/stage/{snapshot}/audio.flac")];
+            let wanted = BTreeMap::from([(snapshot.to_string().repeat(64), place)]);
+            assert_eq!(found, Ok((wanted, false)), "{path}");
+        }
     }
 
     #[test]
@@ -967,6 +1233,63 @@ mod tests {
         let (placed, legacy) =
             archive_paths(journal, &entry(&["chronicle/20261102/macbook/090000_300"])).unwrap();
         assert!(!legacy && placed.is_empty());
+    }
+
+    #[test]
+    fn an_original_erased_from_a_recording_that_stays_goes_from_its_old_archives() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let at = |kind: &str, time: u64| {
+            json!({"event_kind": kind, "schema_version": 2, "time": time,
+                   "day": "20261101", "stream": "macbook", "segment": "090000_300"})
+        };
+        let archive = |time, manifest: &str, snapshot: char, names: &[&str]| {
+            let mut row = at("offload_archive_v2", time);
+            row["segment_dir"] = json!("090000_300");
+            row["layout"] = json!("named");
+            row["journal_id"] = json!(ROOT_ID);
+            row["repository_id"] = json!("f".repeat(64));
+            row["snapshot_id"] = json!(snapshot.to_string().repeat(64));
+            row["manifest_id"] = json!(manifest);
+            row["files"] = names
+                .iter()
+                .map(|name| {
+                    json!({"witness_id": format!("{manifest}-{name}"), "name": name, "bytes": 7,
+                           "sha256": "a".repeat(64), "archive_path": format!("/stage/{name}"),
+                           "processing": {"record": null, "has_analysis_row": true}})
+                })
+                .collect();
+            row
+        };
+        let mut back = at("offload_restore_v2", 2);
+        back["operation_id"] = json!("back");
+        back["files"] = ["audio.flac", "screen.mov"]
+            .iter()
+            .map(|name| {
+                json!({"witness_id": format!("one-{name}"), "name": name,
+                       "disposition": "published"})
+            })
+            .collect();
+        let write = |rows: &[Value]| {
+            let rows: Vec<String> = rows.iter().map(Value::to_string).collect();
+            let folder = journal.join("health/offload");
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("20261101.jsonl"), rows.join("\n") + "\n").unwrap();
+        };
+        let original = entry(&["chronicle/20261101/macbook/090000_300/audio.flac"]);
+        let whole = entry(&["chronicle/20261101/macbook/090000_300"]);
+        let first = archive(1, "one", 'a', &["audio.flac", "screen.mov"]);
+        write(&[first.clone(), back.clone()]);
+        let audio = vec!["/stage/audio.flac".to_owned()];
+        let old = BTreeMap::from([("a".repeat(64), audio.clone())]);
+        assert_eq!(archive_paths(journal, &original), Ok((old.clone(), false)));
+
+        // Offloaded again since: that archive is the recording's own copy now.
+        write(&[first, back, archive(3, "two", 'b', &["audio.flac"])]);
+        assert_eq!(archive_paths(journal, &original), Ok((old, false)));
+        let (all, _) = archive_paths(journal, &whole).unwrap();
+        assert_eq!(all[&"b".repeat(64)], audio);
+        assert_eq!(all[&"a".repeat(64)].len(), 2);
     }
 
     #[test]

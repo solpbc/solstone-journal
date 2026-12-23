@@ -5279,6 +5279,10 @@ journal.window.settings.button.label.no.icon = no icon
 
 journal.window.settings.button.label.no.icon.dot.only = no icon (dot only)
 
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = a file in your backup storage may hold what you erased. something you kept, or another copy of your journal, may still need it, so that file stays.
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = a ZIP you uploaded to merge another journal may hold what you erased. your journal can't take one thing out of a ZIP, so that ZIP stays as it is, and so do its copies in your backups.
+
 journal.window.settings.credentials.environment.unconfigured = { $environment_variable }{ $slot1 }not configured.
 
 journal.window.settings.faces.state.off.note = profile pics are hidden and no new faces are found. nothing was erased; turn this back on anytime to show them again.

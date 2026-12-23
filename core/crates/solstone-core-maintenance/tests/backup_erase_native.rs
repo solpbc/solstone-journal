@@ -322,6 +322,90 @@ impl Fixture {
     }
 }
 
+impl Fixture {
+    /// Put one made-up file in the journal.
+    fn put(&self, rel: &str, bytes: impl AsRef<[u8]>) {
+        let path = self.journal.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+
+    /// A backup as versions before this one made it: of the whole journal.
+    fn older_backup(&self) -> String {
+        let journal = self.journal.canonicalize().unwrap();
+        self.archive(
+            &["--tag", "solstone-archive"],
+            journal.parent().unwrap(),
+            &[journal.to_str().unwrap()],
+        )
+    }
+
+    /// Media archives an offload uploaded and never recorded, at the paths it
+    /// gives them: a descriptor's folder and the file's own name.
+    fn unrecorded_archive(&self, folder: &Path, names: &[&str]) -> String {
+        let paths: Vec<String> = names
+            .iter()
+            .map(|name| format!("/proc/self/fd/9/{name}"))
+            .collect();
+        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
+        self.archive(
+            &[
+                "--tag",
+                "spb-offload-archive",
+                "--time",
+                "2026-11-02 10:00:00",
+            ],
+            folder,
+            &paths,
+        )
+    }
+
+    fn archive(&self, options: &[&str], folder: &Path, paths: &[&str]) -> String {
+        let before: Vec<Value> = self.snapshots();
+        let output = Command::new("bash")
+            .args(["-c", "exec 9<\"$1\"; shift; exec \"$@\"", "archive"])
+            .arg(folder)
+            .arg(&self.restic)
+            .args(["backup", "-q"])
+            .args(options)
+            .args(paths)
+            .env("RESTIC_REPOSITORY", &self.repository)
+            .env("RESTIC_PASSWORD", &self.password)
+            .env("AWS_ACCESS_KEY_ID", "fixture-access")
+            .env("AWS_SECRET_ACCESS_KEY", "fixture-secret")
+            .env("RESTIC_CACHE_DIR", self.tmp.path().join("cache"))
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let made = self
+            .snapshots()
+            .into_iter()
+            .find(|sn| !before.iter().any(|old| old["id"] == sn["id"]))
+            .unwrap();
+        made["id"].as_str().unwrap().to_owned()
+    }
+
+    /// The snapshot that is `id`, or was rewritten from it.
+    fn now(&self, id: &str) -> Option<String> {
+        self.snapshots()
+            .iter()
+            .find(|sn| sn["id"] == id || sn["original"] == id)
+            .map(|sn| sn["id"].as_str().unwrap().to_owned())
+    }
+
+    /// Delete the recording, erase it with its backups, and drain that.
+    fn erase_with_backups(&self, key: &str) -> solstone_core_offload::backup_erase::Report {
+        let id = delete(&self.journal, key);
+        erase(&self.journal, &id, true);
+        let removes = BucketSays { versioning: "" };
+        solstone_core_offload::backup_erase::run(&self.journal, &self.services_with(&removes))
+    }
+}
+
 fn web() -> Surface {
     Surface::Web {
         page: Page::Settings,
@@ -856,4 +940,252 @@ fn a_restored_journals_old_place_is_reached_only_when_gone_and_quiet() {
     assert!(old_holds(&fixture, &old, ERASED));
     let results = fs::read_to_string(journal.join("health/backup-erase/results.jsonl")).unwrap();
     assert!(results.contains("backed_up_since_the_restore"), "{results}");
+}
+
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_erase_reaches_what_a_journal_merge_copied() {
+    let fixture = Fixture::new();
+    let work = "imports/archive-merge-work";
+    let audio = fs::read(fixture.journal.join(segment_rel(ERASED)).join("audio.m4a")).unwrap();
+    let kept = fs::read(fixture.journal.join(segment_rel(KEPT)).join("audio.m4a")).unwrap();
+    let staged = format!("{work}/runs/0a1b/staged-publish");
+    let extracted = format!("{work}/extract-0a1b/journal/chronicle/{DAY}/old/{ERASED}");
+    fixture.put(
+        &format!("{staged}/{}/audio.m4a", segment_rel(ERASED)),
+        &audio,
+    );
+    fixture.put(&format!("{staged}/{}/audio.m4a", segment_rel(KEPT)), &kept);
+    fixture.put(&format!("{extracted}/audio.m4a"), &audio);
+    // The transcript as it was then, which no other backup holds.
+    fixture.put(
+        &format!("{extracted}/audio.jsonl"),
+        "{\"text\":\"earlier made-up words\"}\n",
+    );
+    fixture.put(&format!("{work}/runs/0a1b/decision-log.jsonl"), "{}\n");
+    let older = fixture.older_backup();
+    let mut erased = fixture.pieces(&older, &extracted);
+    erased.extend(fixture.pieces(&older, &segment_rel(ERASED)));
+    // A new backup leaves both out, and keeps the run's own record.
+    let new = fixture.backup();
+    let listed = fixture.restic(&["ls", &new]);
+    assert!(!listed.contains("staged-publish") && !listed.contains("extract-0a1b"));
+    assert!(listed.contains("runs/0a1b/decision-log.jsonl"));
+    // This version clears both from the journal.
+    fs::remove_dir_all(fixture.journal.join(format!("{work}/extract-0a1b"))).unwrap();
+    fs::remove_dir_all(fixture.journal.join(&staged)).unwrap();
+
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (report.state.as_str(), report.removed),
+        ("done", 1),
+        "{report:?}"
+    );
+    assert_eq!(
+        fixture.stored_copies(&erased),
+        0,
+        "an earlier transcript included"
+    );
+    let older = fixture.now(&older).unwrap();
+    assert!(
+        fixture
+            .restic(&["ls", &older])
+            .contains(&format!("{staged}/{}/audio.m4a", segment_rel(KEPT))),
+        "what the merge copied of a kept recording stays in the older backup"
+    );
+    fixture.restic(&["check", "--read-data", "-q"]);
+}
+
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_erase_says_an_older_backup_holds_an_uploaded_zip() {
+    // The upload, and the copy the page makes to preview one.
+    for file in ["Made-up.ZIP", "preview-a1b2c3/export.zip"] {
+        let mut fixture = Fixture::new();
+        // Letters a search pattern reads as its own.
+        let odd = fixture.tmp.path().join("My [old] journal*");
+        fs::rename(&fixture.journal, &odd).unwrap();
+        fixture.journal = odd;
+        let import = "20261103_120000";
+        let zip = format!("imports/{import}/{file}");
+        fixture.put(&zip, b"a made-up journal ZIP");
+        fixture.put(
+            &format!("imports/{import}/import.json"),
+            json!({"source_hint": "journal_archive",
+                   "file_path": fixture.journal.join(&zip),
+                   "merge_log_path": fixture.journal.join("imports/archive-merge-work/runs/0a1b/decision-log.jsonl")})
+            .to_string(),
+        );
+        fixture.put(
+            "imports/archive-merge-work/runs/0a1b/decision-log.jsonl",
+            format!(
+                "{{\"detail\":{{\"destination\":\"{}\"}}}}\n",
+                segment_rel(ERASED)
+            ),
+        );
+        fixture.older_backup();
+        fs::remove_file(fixture.journal.join(&zip)).unwrap();
+        fixture.backup();
+        let report = fixture.erase_with_backups(ERASED);
+        assert_eq!(
+            (report.partly, report.removed),
+            (1, 0),
+            "{file}: {report:?}"
+        );
+        let report = fixture.erase_with_backups(KEPT);
+        assert_eq!(
+            (report.partly, report.removed),
+            (0, 1),
+            "{file}: {report:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_erase_reaches_archives_an_interrupted_offload_never_recorded() {
+    let fixture = Fixture::new();
+    let folder = fixture.tmp.path().join("prepared");
+    fs::create_dir_all(&folder).unwrap();
+    for (key, name) in [(ERASED, "audio.m4a"), (KEPT, "other.m4a")] {
+        let segment = segment_rel(key);
+        fs::copy(
+            fixture.journal.join(&segment).join("audio.m4a"),
+            folder.join(name),
+        )
+        .unwrap();
+        // The same small file in both, as recordings with no known voice have.
+        fixture.put(
+            &format!("{segment}/talents/speaker_labels.json"),
+            "{\"labels\":[]}",
+        );
+    }
+    // The record of something else, so rewritten archives are followed.
+    fixture.put(
+        "health/offload/20261009.jsonl",
+        format!("{{\"snapshot_id\":\"{}\"}}\n", "7".repeat(64)),
+    );
+    let regular = fixture.backup();
+    let both = fixture.unrecorded_archive(&folder, &["audio.m4a", "other.m4a"]);
+    let alone = fixture.unrecorded_archive(&folder, &["audio.m4a"]);
+    let erased = fixture.pieces(&regular, &segment_rel(ERASED));
+    let kept = fixture.pieces(&regular, &segment_rel(KEPT));
+
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (
+            report.state.as_str(),
+            report.removed,
+            report.shared,
+            report.partly
+        ),
+        ("done", 0, 1, 0),
+        "only the small file stays: {report:?}"
+    );
+    assert_eq!(fixture.stored_copies(&erased), 0);
+    assert_eq!(fixture.now(&alone), None, "nothing else was in it");
+    let rewritten = fixture.now(&both).expect("the archive stays");
+    assert_ne!(rewritten, both);
+    assert_eq!(
+        fixture.restic(&["dump", &rewritten, "/proc/self/fd/9/other.m4a"]),
+        fs::read_to_string(folder.join("other.m4a")).unwrap()
+    );
+    fixture.restic(&["check", "--read-data", "-q"]);
+
+    // Rewritten once already, it is still an archive nothing names.
+    let report = fixture.erase_with_backups(KEPT);
+    assert_eq!(
+        (report.removed, report.shared, report.partly),
+        (1, 0, 0),
+        "{report:?}"
+    );
+    assert_eq!(fixture.now(&both), None);
+    assert_eq!(fixture.stored_copies(&kept), 0);
+    fixture.restic(&["check", "--read-data", "-q"]);
+}
+
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_erase_leaves_an_archive_that_may_be_an_only_copy() {
+    // A record inside a backup names it: this journal was restored from an
+    // older backup, or another computer offloaded it.
+    let fixture = Fixture::new();
+    let segment = fixture.journal.join(segment_rel(ERASED));
+    let archive = fixture.unrecorded_archive(&segment, &["audio.m4a"]);
+    let record = format!("health/offload/{DAY}.jsonl");
+    fixture.put(&record, format!("{{\"snapshot_id\":\"{archive}\"}}\n"));
+    fixture.backup();
+    fs::remove_file(fixture.journal.join(&record)).unwrap();
+    let audio = fs::read(segment.join("audio.m4a")).unwrap();
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (report.partly, report.removed, report.shared),
+        (1, 0, 0),
+        "{report:?}"
+    );
+    assert_eq!(
+        fixture
+            .restic(&["dump", &archive, "/proc/self/fd/9/audio.m4a"])
+            .as_bytes(),
+        audio
+    );
+
+    // Another computer made it. The only backup with that computer's record of
+    // it is long pruned.
+    let fixture = Fixture::new();
+    let segment = fixture.journal.join(segment_rel(ERASED));
+    fixture.backup();
+    let archive = fixture.archive(
+        &[
+            "--tag",
+            "spb-offload-archive",
+            "--time",
+            "2026-11-02 10:00:00",
+            "--host",
+            "another-computer",
+        ],
+        &segment,
+        &["/proc/self/fd/9/audio.m4a"],
+    );
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (report.partly, report.removed, report.shared),
+        (1, 0, 0),
+        "{report:?}"
+    );
+    assert_eq!(fixture.now(&archive).as_deref(), Some(archive.as_str()));
+
+    // A kept recording is the same, byte for byte.
+    let fixture = Fixture::new();
+    let segment = fixture.journal.join(segment_rel(ERASED));
+    fs::copy(
+        segment.join("audio.m4a"),
+        fixture.journal.join(segment_rel(KEPT)).join("audio.m4a"),
+    )
+    .unwrap();
+    let archive = fixture.unrecorded_archive(&segment, &["audio.m4a"]);
+    fixture.backup();
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (report.partly, report.removed, report.shared),
+        (1, 0, 0),
+        "{report:?}"
+    );
+    assert_eq!(fixture.now(&archive).as_deref(), Some(archive.as_str()));
+
+    // The same without the archive: what stays is only what was kept.
+    let fixture = Fixture::new();
+    let segment = fixture.journal.join(segment_rel(ERASED));
+    fs::copy(
+        segment.join("audio.m4a"),
+        fixture.journal.join(segment_rel(KEPT)).join("audio.m4a"),
+    )
+    .unwrap();
+    fixture.backup();
+    let report = fixture.erase_with_backups(ERASED);
+    assert_eq!(
+        (report.partly, report.removed, report.shared),
+        (0, 0, 1),
+        "{report:?}"
+    );
 }

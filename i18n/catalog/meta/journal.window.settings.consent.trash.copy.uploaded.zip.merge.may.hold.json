@@ -1,0 +1,16 @@
+{
+  "description": "Consent trash copy uploaded zip in the journal's settings view.",
+  "context": "Journal window, settings view, the trash. The answer behind \"why\", after a line that says an erased thing is removed from the owner's backups except some older ones that still hold it. \"it\" is the erased thing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cadb25b17fe914ceb9bfc10100208a9d6a251e52a6c341a74d39a4adfb13e428",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Consent trash copy unnamed archive in the journal's settings view.",
+  "context": "Journal window, settings view, the trash. The answer behind \"why\", after a line that says an erased thing is removed from the owner's backups except some older ones that still hold it. \"it\" is the erased thing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ad194af5093af50223806e390808dc02772e5f97722857da3cb68f14906031db",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

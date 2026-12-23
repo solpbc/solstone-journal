@@ -764,6 +764,11 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
     assert.ok(line.textContent.startsWith(counted('trash.backup.partly.erased.count', 'erased', 1)), 'the part words, not the stays words');
     assert.ok(line.textContent.includes(B.part.elsewhere));
     assert.strictEqual(line.children[1].children[0].textContent, B.whyOnly, 'nothing to do, so the summary is only why');
+    for (const reason of ['legacy_archive', 'unnamed_archive', 'uploaded_zip']) {
+      api.renderTrashBackups(backups('stays', reason));
+      assert.ok(line.textContent.startsWith(counted('trash.backup.partly.erased.count', 'erased', 1)), reason);
+      assert.ok(B.part[reason] && line.textContent.includes(B.part[reason]), `${reason} has its own why`);
+    }
     api.renderTrashBackups({ ...backups('stays', 'elsewhere'), staying: 3, partly: 1, keeps: 'versions' });
     assert.ok(line.textContent.startsWith(counted('trash.backup.partly.erased.count', 'erased', 1)), 'the part words count only what an older backup holds');
     assert.ok(line.textContent.includes(B.own.versions), 'the rest are said as what the storage keeps');
