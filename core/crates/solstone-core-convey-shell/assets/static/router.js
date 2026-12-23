@@ -243,9 +243,21 @@
     leave(url, 'push');
   }
 
-  function onPopState() {
+  // The backs that weren't to an entry of the view on the page: they went to
+  // another view, or only gave up a held move. The view stays as it is until the
+  // move is done, so `ctx.on` doesn't tell it (views.js).
+  const taken = new WeakSet();
+  function tookBack(event) {
+    if (event.type === 'popstate') return taken.has(event);
+    // A hash that changed on the way, while the address isn't the page's.
+    const held = window.solMoves.current();
+    return restoring !== null || (held?.mode === 'pop' && !held.committed);
+  }
+
+  function onPopState(event) {
     if (!active) return;
     if (restoring) {
+      taken.add(event);
       restoring.done();
       return;
     }
@@ -257,6 +269,7 @@
     // a new day being read, so their back goes back.
     if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at) && route.at !== position) {
       const stays = drawn();
+      taken.add(event);
       held.end('cancelled');
       putBack(stays);
       return;
@@ -275,6 +288,7 @@
       drawnHref = window.location.href;
       return;
     }
+    taken.add(event);
     const url = new URL(window.location.href);
     if (!isPilot(viewOf(path))) leave(url, 'pop');
     else go(url, 'pop');
@@ -1018,7 +1032,6 @@
     document.addEventListener('input', onChange);
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     if (typeof fragmentText === 'string') fragments.set(name, { text: fragmentText });
-    window.addEventListener('popstate', onPopState);
     document.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('pointerover', onPointerOver, { passive: true });
     window.addEventListener('pointerdown', onPress, { capture: true, passive: true });
@@ -1039,6 +1052,10 @@
     }
   }
 
+  // From here on, and not from `start`: a view that opens the page adds its own
+  // listener before that, and the router has to hear a back first.
+  window.addEventListener('popstate', onPopState);
+
   // On every page of the journal, so one off the view contract holds its links
   // too. On the window, after the view on the page has had its own turn.
   window.addEventListener('click', onLeave);
@@ -1054,6 +1071,7 @@
     placed,
     keepFragment,
     isActive: () => active,
+    tookBack,
     arrival: () => arrivalMode,
     // For tests and the leak check.
     held: () => ({

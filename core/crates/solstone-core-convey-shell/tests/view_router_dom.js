@@ -1321,7 +1321,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       return event;
     },
     // Answers every view read and fragment as a plain success.
-    answerAll({ pulse = { n: 1 } } = {}) {
+    answerAll({ pulse = { n: 1 }, fragments = {} } = {}) {
       server.answers.set('/app/home/api/pulse', server.json(pulse));
       server.answers.set('/app/body/api/status', server.json({ coverage: { start: '20260102', end: '20260102' } }));
       server.answers.set('/app/entities/api/state', server.json({}));
@@ -1333,7 +1333,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       server.answers.set('/app/network/api/state', server.json({ posture: 'direct' }));
       server.answers.set('/app/agents/api/state', server.json({ connections: [] }));
       server.answers.set('/app/agents/api/memories', server.json({ agents: [] }));
-      for (const [url, body] of Object.entries(FRAGMENTS)) server.answers.set(url, server.html(body));
+      for (const [url, body] of Object.entries({ ...FRAGMENTS, ...fragments })) server.answers.set(url, server.html(body));
       server.answers.set('/api/shell', server.json({ app_names: [] }));
       server.answers.set('/api/streams/labels', server.json({}));
     },
@@ -1432,8 +1432,8 @@ asyncCase('contract: dispose leaves no listener, timer, subscription, observer, 
   await page.clock.advance(15000);
   const after = footprint(page);
   // The router listens on the document and window for the page's life; it
-  // started with home and doesn't grow.
-  const router = { documentListeners: 6, windowListeners: 5, connections: 1 };
+  // started with home and doesn't grow. It has heard a back since it loaded.
+  const router = { documentListeners: 6, windowListeners: 4, connections: 1 };
   assert.deepStrictEqual(after, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -1451,7 +1451,7 @@ asyncCase('contract: a mount that throws part-way takes back what it added, and 
   await page.boot('home').catch(() => {});
   await page.clock.advance(15000);
   const failed = footprint(page);
-  const router = { documentListeners: 6, windowListeners: 5, connections: 1 };
+  const router = { documentListeners: 6, windowListeners: 4, connections: 1 };
   assert.deepStrictEqual(failed, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -5479,6 +5479,126 @@ asyncCase('ownsSubpaths: popstate between a view and its subpath stays mounted i
   await page.clock.advance(400);
   assert.strictEqual(page.location.pathname, '/app/home/');
   assert.strictEqual(disposes, 1, 'popping out to another view disposes notifications normally');
+});
+
+// A view that makes its own moves with `ctx.move`, as search, items and year do:
+// what is drawn stays until the next answer is here.
+const FINDING_CODE = `
+    window.SolViews.register('search', {
+      mount(ctx) {
+        const views = window.__views.search;
+        views.mounts += 1;
+        const answers = (address) => '/app/search/api/search' + new URL(address, window.location.href).search;
+        const draw = (answer) => {
+          views.draws.push(answer.q);
+          document.getElementById('search-root').textContent = answer.q;
+        };
+        const go = (address, mode) => ctx.move(address, { mode, label: 'search' }, async (move) => {
+          const answer = await move.read(answers(address), { fresh: true });
+          if (move.commit()) draw(answer);
+        });
+        window.__find = (q) => go('/app/search/?q=' + q, 'push');
+        ctx.on(window, 'popstate', () => {
+          views.pops += 1;
+          go(window.location.pathname + window.location.search, 'pop');
+        });
+        ctx.on(window, 'hashchange', () => { views.hashes = (views.hashes || 0) + 1; });
+        ctx.read(answers(window.location.href)).then((answer) => { draw(answer); ctx.ready('content'); });
+        return { dispose() { views.disposes += 1; } };
+      }
+    });`;
+
+async function finding(first) {
+  const page = makePage({ pathname: first === 'search' ? '/app/search/?q=alpha' : '/app/home/' });
+  page.answerAll({ fragments: {
+    '/app/search/workspace': `<section id="journal-search"><h1>search</h1><div id="search-root"></div></section><script>${FINDING_CODE}</script>`,
+  } });
+  for (const q of ['alpha', 'beta', 'gamma']) {
+    page.server.answers.set(`/app/search/api/search?q=${q}`, page.server.json({ q }));
+  }
+  await page.boot(first);
+  if (first !== 'search') page.window.solRouter.navigate('/app/search/?q=alpha');
+  await page.clock.advance(400);
+  const drawn = () => page.document.getElementById('search-root')?.textContent;
+  assert.strictEqual(drawn(), 'alpha');
+  const find = async (q) => {
+    page.window.__find(q);
+    await page.clock.advance(400);
+  };
+  // What is drawn and the address, which are never of two different places.
+  const at = () => `${drawn()} ${page.location.pathname}${page.location.search}`;
+  return { page, views: page.window.__views.search, find, at };
+}
+
+for (const first of ['search', 'home']) {
+  const opened = first === 'search' ? 'the page opened on it' : 'it came after another view';
+  asyncCase(`own moves: back goes to the view's last entry, and one that fails leaves both where they were (${opened})`, async () => {
+    const { page, views, find, at } = await finding(first);
+    await find('beta');
+    assert.strictEqual(at(), 'beta /app/search/?q=beta');
+    page.history.back();
+    await page.clock.advance(400);
+    assert.strictEqual(at(), 'alpha /app/search/?q=alpha');
+    page.history.forward();
+    await page.clock.advance(400);
+    assert.strictEqual(at(), 'beta /app/search/?q=beta');
+    assert.strictEqual(views.pops, 2);
+
+    page.server.answers.set('/app/search/api/search?q=alpha', (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
+    page.history.back();
+    await page.clock.advance(20000);
+    assert.strictEqual(at(), 'beta /app/search/?q=beta', 'the address goes back to what is drawn');
+    assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'failed');
+    assert.strictEqual(views.pops, 3, 'putting the address back is no move of the view\'s');
+    assert.strictEqual(views.mounts, 1);
+    assert.deepStrictEqual(page.record.assigned, []);
+    assert.deepStrictEqual(page.window.__scriptErrors, []);
+  });
+
+  asyncCase(`own moves: a back that gives up a held one stays on what is drawn (${opened})`, async () => {
+    const { page, views, find, at } = await finding(first);
+    await find('beta');
+    page.server.answers.set('/app/search/api/search?q=gamma', null);
+    await find('gamma');
+    assert.strictEqual(at(), 'beta /app/search/?q=beta', 'gamma is still being read');
+    const reads = page.server.of('/app/search/api/search?q=alpha').length;
+    page.history.back();
+    await page.clock.advance(3000);
+    assert.strictEqual(at(), 'beta /app/search/?q=beta');
+    assert.strictEqual(views.pops, 0, 'the view isn\'t told of a back that only gave up the move');
+    assert.strictEqual(page.server.of('/app/search/api/search?q=alpha').length, reads);
+    page.history.back();
+    await page.clock.advance(400);
+    assert.strictEqual(at(), 'alpha /app/search/?q=alpha', 'the next one goes back');
+    assert.deepStrictEqual(page.window.__scriptErrors, []);
+  });
+}
+
+asyncCase('own moves: a view isn\'t told of a back to another view, and stays whole until that one is here', async () => {
+  const { page, views, find, at } = await finding('home');
+  page.server.answers.set('/app/home/api/pulse', null);
+  page.history.back();
+  page.window.dispatchEvent({ type: 'hashchange' });
+  await page.clock.advance(3000);
+  assert.strictEqual(page.document.getElementById('search-root').textContent, 'alpha');
+  assert.deepStrictEqual([views.pops, views.hashes, views.disposes], [0, undefined, 0]);
+  page.server.of('/app/home/api/pulse').at(-1).respond(200, '{"n":2}', { 'content-type': 'application/json' });
+  await page.clock.advance(400);
+  assert.strictEqual(views.disposes, 1);
+  assert.ok(page.view('home'));
+  assert.strictEqual(page.location.pathname, '/app/home/');
+
+  page.server.answers.set('/app/home/api/pulse', page.server.json({ n: 3 }));
+  page.history.forward();
+  await page.clock.advance(400);
+  assert.strictEqual(at(), 'alpha /app/search/?q=alpha');
+  await find('beta');
+  page.history.back();
+  await page.clock.advance(400);
+  page.window.dispatchEvent({ type: 'hashchange' });
+  assert.deepStrictEqual([views.pops, views.hashes], [1, 1], 'its own entries and hashes it hears of');
+  assert.deepStrictEqual(page.record.assigned, []);
+  assert.deepStrictEqual(page.window.__scriptErrors, []);
 });
 
 (async () => {

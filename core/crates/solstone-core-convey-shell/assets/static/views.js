@@ -82,8 +82,12 @@
       signal: abort.signal,
       get disposed() { return disposed; },
 
-      on(target, type, fn, options) {
+      on(target, type, listener, options) {
         if (disposed || !target || typeof target.addEventListener !== 'function') return () => {};
+        // A view hears of a back only when it is to an entry of its own.
+        const fn = target === window && (type === 'popstate' || type === 'hashchange')
+          ? (event) => { if (!window.solRouter?.tookBack?.(event)) listener.call(target, event); }
+          : listener;
         target.addEventListener(type, fn, options);
         let byTarget = listeners.get(target);
         if (!byTarget) listeners.set(target, (byTarget = new Map()));
