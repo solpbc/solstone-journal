@@ -6,6 +6,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext, loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
+const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
+const { withWrites, writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
@@ -253,8 +256,15 @@ class Element {
     return `<${tag}${attrs}>${content}</${tag}>`;
   }
 
+  set outerHTML(value) {
+    if (!this.parentElement) return;
+    this.insertAdjacentHTML('beforebegin', value);
+    this.remove();
+  }
+
   set innerHTML(value) {
     this._innerHTML = String(value);
+    this.children.forEach((child) => { child.parentElement = null; });
     this.children = [];
     this._textContent = '';
     if (value && this.ownerDocument) {
@@ -561,7 +571,7 @@ const eraseArgs = (key) => [['when', 'date'], ['erase_day', `day-${key}`]];
 const TRASH_COPY = vm.runInContext(
   scriptSource.slice(scriptSource.indexOf('  function transcriptCount('), scriptSource.indexOf('  function plainSegment('))
     + '\ntranscriptTrashCopy()',
-  journalContext({ window: { JournalFormat: { eraseArgs } } }),
+  journalContext({ window: { JournalFormat: { eraseArgs }, SolWrites: { unsettledText: (state) => state } } }),
 );
 
 function receiptButton(notice, label) {
@@ -818,6 +828,7 @@ function createTranscriptsDOM(options = {}) {
   modalPart('div', 'trBrowseNearby', content, true);
   doc.body.appendChild(content);
   modalPart('button', 'trSelectBtn', doc.body, true);
+  if (options.stretchButton) modalPart('button', 'trStretchBtn', doc.body, true);
   const pickPanel = modalPart('div', 'trPickPanel', doc.body, true);
   const pickBar = modalPart('div', 'trPickBar', pickPanel);
   const pickIdle = modalPart('div', 'trPickIdle', pickBar);
@@ -855,10 +866,11 @@ async function createEnvironment(
   const storage = new MockStorage();
   const notifications = [];
   const intervals = new Map();
+  const returns = new Set();
   let nextIntervalId = 1;
 
   const windowListeners = {};
-  const windowObj = { createViewReady: () => () => {},
+  const windowObj = { createViewReady: () => () => {}, crypto,
     addEventListener(type, listener) { (windowListeners[type] ||= []).push(listener); },
     removeEventListener(type, listener) {
       if (windowListeners[type]) {
@@ -872,15 +884,19 @@ async function createEnvironment(
       return !event.defaultPrevented;
     },
     solPathContext: () => ({ day: '20200115' }),
+    solContinuity: { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
     AppServices: {
       escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
       renderMarkdown: (s) => String(s ?? ''),
+      visibleInterval(fn) { const id = nextIntervalId++; intervals.set(id, fn); return () => intervals.delete(id); },
       notifications: {
         show: (notice) => { notifications.push(notice); return notifications.length; },
         dismiss: () => {},
       },
     },
     SurfaceState: {
+      serverMessageFrom: (error) => error?.serverMessage || '',
       loading: () => '<div class="surface-state surface-state--loading"></div>',
       empty: (opts = {}) => `<div class="surface-state surface-state--empty"><h2 class="surface-state-heading">${opts.heading || ''}</h2><p class="surface-state-desc">${opts.desc || ''}</p>${opts.action ? `<div class="surface-state-action">${opts.action}</div>` : ''}</div>`,
       error: ({ retry } = {}) => `<div class="surface-state surface-state--error">${retry ? '<button class="surface-state-retry"></button>' : ''}</div>`,
@@ -970,8 +986,10 @@ async function createEnvironment(
       const reply = options.deleteResponse
         ? options.deleteResponse(record)
         : { status: 200, body: { success: true, deleted: urlStr.split('/').pop(), trash: { id: 'trash_' + deleteIdCounter, erase_at: '2020-01-22T09:00:00Z' } } };
-      if (reply === 'unanswered') return Promise.reject(new TypeError('Failed to fetch'));
-      return Promise.resolve({ ok: reply.status < 400, status: reply.status, json: async () => reply.body });
+      return Promise.resolve(reply).then((resolved) => {
+        if (resolved === 'unanswered') throw new TypeError('Failed to fetch');
+        return { ok: resolved.status < 400, status: resolved.status, json: async () => resolved.body };
+      });
     }
 
     if (urlStr.startsWith('/app/transcripts/api/location/')) {
@@ -1290,21 +1308,33 @@ async function createEnvironment(
   vm.runInContext(drawerSource, context);
   windowObj.DateNav = { controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
+  vm.runInContext(writesSource, context);
+  withWrites(windowObj);
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/transcripts/day-browser.js'), 'utf8'), context);
+  const needs = {};
+  const { register } = windowObj.SolViews;
+  windowObj.SolViews.register = (name, view) => { needs[name] = view.needs; register(name, view); };
   vm.runInContext(scriptSource, context);
   let mounted = await vm.runInContext("window.SolViews.mount(window.SolViews.routeOf(window.location).view)", context);
 
-  mountedViews.push(windowObj.SolViews);
+  mountedViews.push({
+    dispose() {
+      windowObj.SolViews.dispose();
+      windowObj.SolWrites.dropAll();
+    },
+  });
 
   // Flush microtasks for day load
   await new Promise((r) => setTimeout(r, 10));
 
   const environment = {
+    needs,
     doc,
     window: windowObj,
     history,
     notifications,
     intervals,
+    returned: () => Promise.all([...returns].map((fn) => fn())),
     segmentGetRequests,
     pendingLocationGets,
     posts,
@@ -2851,7 +2881,7 @@ test('delete one location row from 3 rows: recover restores its order, a refusal
   assert.deepStrictEqual(snapshotZoomPills(), initialZoomPills);
 
   // 2. A refused move changes nothing: the row stays selected, still in the journal.
-  deleteReply = () => ({ status: 409, body: { success: false, message: 'refused' } });
+  deleteReply = () => ({ status: 409, body: { success: false, message: 'refused', reason_code: 'segment_delete_held' } });
   restoredRows[1].dispatchEvent({ type: 'click' });
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await h.window.confirmDeleteSegment();
@@ -3359,6 +3389,8 @@ async function deleteFromDialog(options, { erase = false } = {}) {
     env.doc.getElementById('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   }
   await new Promise((r) => setTimeout(r, 10));
+  // What the segment's own page says, if the answer left it to be asked.
+  await env.releasePendingSegmentGets(undefined, { trash: options.waits });
   return env;
 }
 
@@ -3386,20 +3418,34 @@ test('receipt: moved, with recover and open trash, dated on the journal clock', 
   assert.strictEqual(env.window.location.pathname + env.window.location.hash, '/app/settings#trash');
 });
 
+// The day as the journal lists it, without what `away` names.
+const dayWithout = (away) => (url, payload) => otherDayAnswer(url, {
+  ...payload, segments: payload.segments.filter((seg) => !away.has(`${seg.stream}/${seg.key}`)),
+});
+const FIRST = 'room/114500_300';
+
 test('receipt: recover from the receipt, recovered, failed, refused and unanswered', async () => {
   const cases = [
-    { reply: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }), kind: 'recovered', settled: true, back: true },
+    { reply: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }), kind: 'recovered', settled: true },
     { reply: (record) => ({ status: 200, body: { done: [], failed: [{ id: record.body.ids[0], reason: 'synthetic reason' }] } }), kind: 'recoverFailed', buttons: [TRASH_COPY.buttons.openTrash] },
-    { reply: () => ({ status: 500, body: { message: 'synthetic' } }), kind: 'recoverFailed', buttons: [TRASH_COPY.buttons.openTrash] },
+    { reply: () => ({ status: 400, body: { reason_code: 'invalid_config_value' } }), kind: 'recoverFailed', buttons: [TRASH_COPY.buttons.openTrash] },
+    // It can answer with an error after it has moved things back.
+    { reply: () => ({ status: 500, body: { reason_code: 'trash_act_failed' } }), kind: 'noAnswerRecover' },
     { reply: () => 'unanswered', kind: 'noAnswerRecover' },
+    // An earlier press had already brought it back, or this one did.
+    { back: true, reply: (record) => ({ status: 200, body: { done: [], failed: [{ id: record.body.ids[0], reason: 'synthetic reason' }] } }), kind: 'recovered', settled: true },
+    { back: true, reply: () => ({ status: 500, body: { reason_code: 'trash_act_failed' } }), kind: 'recovered', settled: true },
+    { back: true, reply: () => 'unanswered', kind: 'recovered', settled: true },
   ];
   for (const item of cases) {
-    const env = await deleteFromDialog({ postResponse: item.reply });
+    const away = new Set();
+    const env = await deleteFromDialog({ postResponse: item.reply, dayAnswer: dayWithout(away) });
+    if (!item.back) away.add(FIRST);
     await receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
     assert.ok(env.posts.at(-1).url.endsWith('/app/settings/api/trash/recover'));
     assert.deepStrictEqual(env.posts.at(-1).body, { ids: ['trash_1'], page: 'transcripts' });
     assertReceipt(env.notifications.at(-1), item.kind, { settled: Boolean(item.settled), buttons: item.buttons || [] });
-    assert.strictEqual(getZoomPills(env.doc).length, item.back ? 3 : 2, `${item.kind}: the row comes back only when recovered`);
+    assert.strictEqual(getZoomPills(env.doc).length, item.kind === 'recovered' ? 3 : 2, `${item.kind}: the row comes back only when recovered`);
   }
 });
 
@@ -3407,16 +3453,24 @@ test('receipt: every answer to a delete has its own card, and only a change take
   const cases = [
     { erase: true, reply: () => ({ status: 200, body: { success: true, deleted: '114500_300', erased: true } }), kind: 'erased', settled: true, gone: true },
     { erase: true, reply: () => ({ status: 200, body: { success: true, deleted: '114500_300', erased: false, erase_failed: true, trash: { id: 't1', erase_at: '2020-01-22T09:00:00Z' } } }), kind: 'eraseFailed', buttons: [TRASH_COPY.buttons.openTrash], gone: true },
-    { erase: false, reply: () => ({ status: 409, body: { success: false, message: 'synthetic' } }), kind: 'moveRefused' },
-    { erase: true, reply: () => ({ status: 409, body: { success: false, message: 'synthetic' } }), kind: 'eraseRefused' },
+    { erase: false, reply: () => ({ status: 409, body: { success: false, reason_code: 'segment_delete_held' } }), kind: 'moveRefused' },
+    { erase: true, reply: () => ({ status: 409, body: { success: false, reason_code: 'segment_delete_held' } }), kind: 'eraseRefused' },
     { erase: false, reply: () => 'unanswered', kind: 'noAnswerMove' },
+    { erase: false, reply: () => ({ status: 500, body: { reason_code: 'segment_delete_failed' } }), kind: 'noAnswerMove' },
+    { erase: true, reply: () => ({ status: 500, body: { reason_code: 'segment_delete_failed' } }), kind: 'noAnswerErase' },
+    // Moved all the same, as the segment's own page then says.
+    ...[() => 'unanswered', () => ({ status: 500, body: { reason_code: 'segment_delete_failed' } })].map((reply) => ({
+      erase: false, reply, kind: 'moved', settled: true, gone: true, waits: { id: 't1', erase_at: '2020-01-22T09:00:00Z' },
+      date: '20200122', buttons: [TRASH_COPY.buttons.recover, TRASH_COPY.buttons.openTrash],
+    })),
     { erase: true, reply: () => 'unanswered', kind: 'noAnswerErase' },
     { erase: false, reply: () => ({ status: 200, body: undefined }), kind: 'noAnswerMove' },
   ];
   for (const item of cases) {
-    const env = await deleteFromDialog({ deleteResponse: item.reply }, { erase: item.erase });
+    const env = await deleteFromDialog({ deleteResponse: item.reply, waits: item.waits }, { erase: item.erase });
+    assert.strictEqual(env.deletes.length, 1);
     assert.deepStrictEqual(env.deletes.at(-1).body, item.erase ? { erase: true, backups: false } : null);
-    assertReceipt(env.notifications.at(-1), item.kind, { settled: Boolean(item.settled), buttons: item.buttons || [] });
+    assertReceipt(env.notifications.at(-1), item.kind, { settled: Boolean(item.settled), date: item.date, buttons: item.buttons || [] });
     assert.strictEqual(getZoomPills(env.doc).length, item.gone ? 2 : 3, `${item.kind}: the row leaves only when the journal changed`);
     if (item.buttons) {
       receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.openTrash).onClick();
@@ -3603,6 +3657,37 @@ test('a refused line answer shows its copy key beside the line', async () => {
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(env.doc.querySelector('.tr-speaker-status[data-copy-key="TR_SPEAKER_LINE_SOURCE"]'));
 });
+
+// The journal can save a line's answer and then fail to say so.
+for (const [name, reply] of [
+  ['an error', { status: 500, body: { reason_code: 'owner_line_unsaved' } }],
+  ['no reply', 'unanswered'],
+]) {
+  test(`a line's answer that ends in ${name} says what the journal shows, and is sent once`, async () => {
+    const labelled = { ...PICKER_SEGMENT, chunks: PICKER_SEGMENT.chunks.map((chunk) => (
+      chunk.sentence_id === 1 ? { ...chunk, owner_line_label: { speaker: null, set_at: 1 } } : chunk)) };
+    const env = await pickerEnvironment({ postResponse: () => reply, questionAnswer: false });
+    const pick = async () => {
+      (await env.openPicker(1)).querySelector('[data-speaker-option="unknown"]').dispatchEvent({ type: 'click' });
+      await new Promise((r) => setTimeout(r, 10));
+    };
+    const status = () => env.doc.querySelector('.tr-speaker-status-error')?.textContent || '';
+    await pick();
+    await env.releasePendingSegmentGets('analyzed', PICKER_SEGMENT);
+    assert.ok(status().includes(env.window.SolWrites.unsettledText('unconfirmed')));
+    // The same again asks the journal first, and then the owner.
+    await pick();
+    await env.releasePendingSegmentGets('analyzed', PICKER_SEGMENT);
+    assert.strictEqual(env.solQuestions.length, 1);
+    assert.strictEqual(env.posts.length, 1);
+    await pick();
+    await env.releasePendingSegmentGets('analyzed', labelled);
+    await env.releasePendingSegmentGets('analyzed', labelled);
+    assert.strictEqual(status(), '', 'it was made after all');
+    assert.strictEqual(env.posts.length, 1);
+    assert.strictEqual(env.solQuestions.length, 1);
+  });
+}
 
 test('"someone else…" hands off to the speakers page with the line\'s context', async () => {
   const env = await pickerEnvironment();
@@ -4359,7 +4444,7 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
       done: record.body.segments.map((segment, index) => ({ segment, trash: { id: `t${index}`, erase_at: '2020-01-22T09:00:00Z' }, erased: true })),
       failed: [],
     } }),
-    deleteResponse: () => ({ status: 409, body: { success: false, key: 'importing' } }),
+    deleteResponse: () => ({ status: 409, body: { success: false, key: 'importing', reason_code: 'segment_delete_held' } }),
   });
   const $ = (id) => env.doc.getElementById(id);
   $('trSelectBtn').dispatchEvent({ type: 'click' });
@@ -4398,41 +4483,84 @@ process.on('beforeExit', () => {
 
 // The view on the contract: a day step and the view going away.
 
-function heldDayAnswers() {
-  const held = [];
-  return {
-    held,
-    dayAnswer(url, payload, signal) {
-      return new Promise((resolve, reject) => {
-        const entry = { url, resolve: () => resolve({ ok: true, status: 200, json: async () => payload }) };
-        held.push(entry);
-        signal?.addEventListener?.('abort', () => reject(new DOMException('aborted', 'AbortError')));
-      });
-    },
-  };
+// The router's step for a view that holds its day: the view reads the next one
+// and commits, and only then is the address written.
+function stepDay(env, day) {
+  env.router ??= addMoves({
+    read: (url, options) => env.window.apiJson(url, options),
+    history: { push: (url) => env.window.history.pushState(null, '', url) },
+  });
+  env.cancelMove = env.router.cancelMove;
+  return env.router.move(`/app/transcripts/${day}`, { mode: 'push' }, (move) => env.view.handle.update({ day }, move));
 }
 
-test('a day step reads only the new day, and nothing answered for the old day is drawn', async () => {
-  const days = heldDayAnswers();
-  const env = await createEnvironment(undefined, 'analyzed', false, null, { dayAnswer: days.dayAnswer });
-  // The first day's read is still out when the owner steps to the next day.
-  assert.strictEqual(days.held.length, 1);
-  const oldDay = days.held[0];
+test('a day step keeps the day on the page until the next is read, then draws only that', async () => {
+  let release;
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    dayAnswer: (url, payload) => (String(url).includes('20200116')
+      ? new Promise((resolve) => { release = () => resolve(otherDayAnswer(url, payload)); })
+      : otherDayAnswer(url, payload)),
+  });
+  const old = pillKeys(env.doc);
+  assert.ok(old.length > 0);
   const before = env.requested.length;
-  env.window.history.pushState(null, '', '/app/transcripts/20200116');
-  env.view.handle.update({ day: '20200116' });
-  await new Promise((r) => setTimeout(r, 10));
-  const after = env.requested.slice(before).filter((url) => /\/\d{8}(\/|$|\?)/.test(url));
-  assert.ok(after.length > 0, 'the new day is read');
-  assert.ok(after.every((url) => url.includes('20200116') && !url.includes('20200115')), `every read after the step is the new day's: ${after.join(', ')}`);
-  // The old day's answer arrives late: it is never drawn.
-  oldDay.resolve();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.strictEqual(getZoomPills(env.doc).length, 0, 'nothing from the old day is drawn');
-  days.held.filter((entry) => entry.url.includes('20200116')).forEach((entry) => entry.resolve());
-  await new Promise((r) => setTimeout(r, 10));
-  assert.ok(getZoomPills(env.doc).length > 0, 'the new day is drawn');
-  assert.ok(env.requested.slice(before).every((url) => !url.includes('20200115')));
+  const step = stepDay(env, '20200116');
+  await settle();
+  assert.deepStrictEqual(pillKeys(env.doc), old);
+  assert.ok(env.window.location.pathname.endsWith('20200115'));
+  release();
+  assert.strictEqual(await step, 'committed');
+  await settle();
+  assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
+  assert.ok(env.requested.slice(before).every((url) => !url.includes('20200115')), 'nothing is read for the day that was left');
+});
+
+test('a day still being read is not drawn once the next one has the page', async () => {
+  let late;
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    dayAnswer: (url, payload) => (String(url).includes('20200116')
+      ? otherDayAnswer(url, payload)
+      : new Promise((resolve) => { late = () => resolve(otherDayAnswer(url, payload)); })),
+  });
+  assert.strictEqual(await stepDay(env, '20200116'), 'committed');
+  await settle();
+  late();
+  await settle();
+  assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
+});
+
+test('a day step that is given up, or gets no day, leaves the recording that is open and its address', async () => {
+  const next = [];
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    // As `fetch` does, a read that is given up ends there and then.
+    dayAnswer: (url, payload, signal) => (String(url).includes('20200116')
+      ? new Promise((resolve, reject) => {
+        next.push(resolve);
+        signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+      })
+      : otherDayAnswer(url, payload)),
+  });
+  const pill = getZoomPills(env.doc)[0];
+  pill.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  const address = env.window.location.href;
+  const stays = () => {
+    assert.strictEqual(env.window.location.href, address);
+    assert.strictEqual(isDeleteBtnVisible(env.doc), true, 'the recording is still open');
+    assert.ok(pillKeys(env.doc).length > 1);
+  };
+  const given = stepDay(env, '20200116');
+  await settle();
+  env.cancelMove();
+  assert.strictEqual(await given, 'cancelled');
+  next[0](otherDayAnswer('20200116'));
+  await settle();
+  stays();
+  const failed = stepDay(env, '20200116');
+  await settle();
+  next[1]({ ok: false, status: 500, json: async () => ({ error: 'no' }) });
+  assert.strictEqual(await failed, 'failed');
+  stays();
 });
 
 test('a day step drops the old day\'s selection and keeps the view mounted', async () => {
@@ -4442,8 +4570,7 @@ test('a day step drops the old day\'s selection and keeps the view mounted', asy
   await env.releasePendingSegmentGets();
   assert.ok(env.window.location.hash.includes(pill.dataset.key));
   const intervalsBefore = env.intervals.size;
-  env.window.history.pushState(null, '', '/app/transcripts/20200116');
-  env.view.handle.update({ day: '20200116' });
+  await stepDay(env, '20200116');
   await new Promise((r) => setTimeout(r, 10));
   assert.strictEqual(isDeleteBtnVisible(env.doc), false, 'no segment of the old day stays selected');
   assert.ok(env.intervals.size <= intervalsBefore, 'the old day leaves no timer running');
@@ -4558,14 +4685,16 @@ function otherDayAnswer(url, payload) {
 }
 
 test('recover from a segment delete on another transcripts day does not draw there', async () => {
-  const env = await createEnvironment(undefined, 'analyzed', false, null, { dayAnswer: otherDayAnswer });
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    dayAnswer: otherDayAnswer,
+    postResponse: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }),
+  });
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await env.window.confirmDeleteSegment();
   const notice = env.notifications.at(-1);
-  env.window.history.pushState(null, '', '/app/transcripts/20200116');
-  env.window.SolViews.update({ day: '20200116' });
+  await stepDay(env, '20200116');
   await settle();
   assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
   const reads = env.requested.length;
@@ -4599,8 +4728,7 @@ test('recover from a set delete on another transcripts day does not draw there',
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   const notice = env.notifications.at(-1);
-  env.window.history.pushState(null, '', '/app/transcripts/20200116');
-  env.window.SolViews.update({ day: '20200116' });
+  await stepDay(env, '20200116');
   await settle();
   assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
   const reads = env.requested.length;
@@ -5318,6 +5446,74 @@ test('browser keeps a 90 minute range through a round trip to previews', async (
   assert.strictEqual(query.get('span'), '90');
 });
 
+test('previews and a comparison that had no answer are asked for again on return, where they stand', async () => {
+  let lost = true;
+  const segments = ['a', 'b'].map((stream) => ({
+    stream, key: '090000_300', start: '09:00', end: '09:05', types: ['audio'], timing: 'span', start_sec: 32400, end_sec: 32700,
+  }));
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, segments, {
+    visibleTiles: true,
+    previewAnswer: (picks) => (lost ? null : picks.map(([stream, key]) => ({ stream, key, lines: [{ text: `cue ${stream}` }] }))),
+    compareAnswer: async () => ({ ok: !lost, status: lost ? 500 : 200, json: async () => ({ days: [] }) }),
+  });
+  const failed = () => env.doc.querySelector('.tr-b-failed');
+  const until = async (done) => { for (let i = 0; i < 100 && !done(); i += 1) await new Promise((r) => setTimeout(r, 10)); assert.ok(done()); };
+  await until(() => !failed().hidden);
+  const rows = env.doc.querySelectorAll('.tr-b-row');
+  const dayReads = () => env.requested.filter((url) => url.includes('/api/browser/day/')).length;
+  await env.returned();
+  await until(() => !failed().hidden);
+  const compared = () => env.requested.filter((url) => url.includes('/api/browser/compare/')).length;
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.strictEqual(compared(), 1);
+  lost = false;
+  await env.returned();
+  assert.strictEqual(compared(), 2);
+  await until(() => env.doc.querySelector('#trBrowse').textContent.includes('cue b'));
+  assert.ok(failed().hidden);
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-row')[0], rows[0], 'the list is the one that was there');
+  assert.strictEqual(dayReads(), 1);
+  const previews = env.requested.filter((url) => url.includes('/api/browser/window/')).length;
+  await env.returned();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.strictEqual(env.requested.filter((url) => url.includes('/api/browser/window/')).length, previews, 'nothing is left to ask');
+});
+
+test('a segment that had no answer is read again on return, and on a press', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?stream=room#091500_300', 'analyzed', false, [
+    { stream: 'room', key: '091500_300', start: '09:15', end: '09:20', types: ['audio'] },
+  ]);
+  const panel = () => env.doc.getElementById('trPanel');
+  const retry = () => panel().querySelector('.surface-state-retry');
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+  assert.strictEqual(env.segmentGetRequests.length, 1);
+  for (const again of [() => env.returned(), async () => retry().dispatchEvent({ type: 'click' })]) {
+    const asked = env.segmentGetRequests.length;
+    env.segmentGetRequests.at(-1).resolveStatus(500);
+    await settle();
+    assert.ok(retry());
+    again();
+    await settle();
+    assert.strictEqual(env.segmentGetRequests.length, asked + 1);
+    assert.strictEqual(retry(), null);
+  }
+  await env.releasePendingSegmentGets('analyzed');
+  const asked = env.segmentGetRequests.length;
+  await env.returned();
+  assert.strictEqual(env.segmentGetRequests.length, asked, 'one that opened is left alone');
+});
+
+test('what each view needs to open is the day it then asks for', async () => {
+  for (const view of ['transcripts', 'memories']) {
+    const address = `https://journal.example/app/${view}/20200115?ref=keep#091500_300`;
+    const env = await createEnvironment(address);
+    const [asked, ...more] = await firstReads(env.needs[view], address);
+    assert.deepStrictEqual(more, []);
+    assert.ok(env.requested.includes(asked), asked);
+  }
+});
+
 test('changing view while the original day body is arriving discards both outcomes', async () => {
   for (const fail of [true, false]) {
     let finish;
@@ -5752,7 +5948,7 @@ async function run() {
     runningTest = t.name;
     try {
       await t.fn();
-      // End each page so deferred reads do not wait for their network deadlines.
+      // End each page so deferred reads and changes do not wait for their deadlines.
       for (const views of mountedViews) views.dispose();
       mountedViews.length = 0;
     } catch (err) {
@@ -9075,4 +9271,609 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     i18n.render('journal.window.transcripts.glow.delete.erase.learning.note.voice'),
   );
   r$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+});
+
+// ----- A change's answer that is late, lost, or given twice -----
+
+// Replies that wait until the test gives them.
+function heldReplies(only = () => true) {
+  const held = [];
+  return {
+    held,
+    hold: (record) => (only(record.url)
+      ? new Promise((resolve) => { held.push({ record, answer: async (reply) => { resolve(reply); await settle(); } }); })
+      : { status: 200, body: { imports: [], ok: true } }),
+  };
+}
+
+const click = (el) => el.dispatchEvent({ type: 'click', bubbles: true });
+const pillOf = (env, stream, key) => getZoomPills(env.doc).find((pill) => pill.dataset.stream === stream && pill.dataset.key === key);
+const pressDialog = (env, erase = false) => {
+  const $ = (id) => env.doc.getElementById(id);
+  if (erase) click($('trDeleteSegmentModalErase'));
+  click($(erase ? 'trDeleteSegmentModalEraseConfirm' : 'trDeleteSegmentModalConfirm'));
+};
+// A lock covers the view and leaves it mounted; the unlock is told first.
+const lockPage = (env) => env.window.SolWrites.lock();
+const unlockPage = async (env) => {
+  env.window.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+  await settle();
+};
+
+const labelledSegment = { ...PICKER_SEGMENT, chunks: PICKER_SEGMENT.chunks.map((chunk) => (
+  chunk.sentence_id === 1 ? { ...chunk, owner_line_label: { speaker: null, set_at: 1 } } : chunk)) };
+const analysisIn = (state) => ({ data_state: { screen: state }, chunks: [] });
+const damagedIn = (lines) => ({
+  chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1, markdown: 'a turn that stays' }],
+  damaged_lines: lines,
+});
+const DAMAGED = damagedIn([{ type: 'audio', file: 'chronicle/20200115/room/114500_300/audio.jsonl', valid: 3, damaged: 1, truncated_tail: true, interior: 0 }]);
+const voicedSegment = { ...PICKER_SEGMENT, chunks: PICKER_SEGMENT.chunks.map((chunk) => (chunk.sentence_id === 3
+  ? { ...chunk, speaker_voice: { voice_id: 4, entity_id: null, name: null, sentence_count: 19, recording_count: 4 } } : chunk)) };
+const pictureSegment = {
+  data_state: { messages: 'analyzed' },
+  chunks: [{
+    type: 'transcript', time: '11:45:00', timestamp: 0, speaker: 'You', text: 'Three ferries.',
+    message: {
+      file: 'conversation_transcript.jsonl', turn_id: 'conversation_transcript.jsonl#0-e1',
+      sent_at: '2020-01-15T17:16:00Z', is_owner: true, to: ['Casey'], subject: 'ferries',
+      blocks: [{ kind: 'paragraph', start: 0, end: 14 }],
+      attachments: [{ name: 'site-photo.jpg', state: 'ambiguous', attachment_id: 'b'.repeat(64) }],
+    },
+  }],
+};
+const spokenIn = (source) => ({
+  chunks: [], data_state: { audio: 'pending' },
+  audio_speech: {
+    schema_version: 1, primary_source_id: 'mic_audio.wav', sources: [samplePendingSource(source)], retarget_options: sampleRetargetOptions(),
+  },
+});
+
+// Each change made in an open recording: what the journal shows before and once
+// it's made, how it is pressed, its control, where it says what went wrong, and
+// an answer that only comes before anything changed.
+const RECORDING_WRITES = [
+  {
+    name: "a line's answer", route: '/line-label/', before: PICKER_SEGMENT, after: labelledSegment,
+    press: async (env) => {
+      click(env.doc.querySelector('[data-action="speaker-picker"][data-sentence-id="1"]'));
+      await settle();
+      click(env.doc.querySelector('.tr-speaker-popover [data-speaker-option="unknown"]'));
+    },
+    control: (env) => env.doc.querySelector('[data-action="speaker-picker"][data-sentence-id="1"]'),
+    error: '.tr-speaker-status-error',
+    refusal: { status: 409, body: { error: 'refused', reason_code: 'owner_line_source_unsupported' } },
+  },
+  {
+    name: 'an analysis', route: '/reprocess', before: analysisIn('failed'), after: analysisIn('analyzing'),
+    press: async (env) => click(env.doc.querySelector('#trPanel .tr-analyze-action')),
+    control: (env) => env.doc.querySelector('#trPanel .tr-analyze-action'),
+    error: '.tr-analyze-error',
+    refusal: { status: 400, body: { error: 'refused', reason_code: 'invalid_request_value' } },
+  },
+  {
+    name: 'setting damaged lines aside', route: '/set-aside-lines', before: DAMAGED, after: damagedIn([]),
+    press: async (env) => click(env.doc.querySelector('[data-action="set-aside-damaged"]')),
+    control: (env) => env.doc.querySelector('[data-action="set-aside-damaged"]'),
+    error: '.tr-damaged-error',
+    refusal: { status: 400, body: { error: 'refused', reason_code: 'invalid_request_value' } },
+  },
+  {
+    // The journal shows nothing of these two but their own answer.
+    name: 'an attachment', route: '/email/attachment', before: pictureSegment,
+    press: async (env) => click(env.doc.querySelector('.tr-msg-import')),
+    control: (env) => env.doc.querySelector('.tr-msg-import'),
+    error: '.tr-msg-import-error',
+  },
+  {
+    name: "a voice's name", route: '/voice/identify', before: voicedSegment,
+    ready: async (env) => {
+      click(env.doc.querySelector('[data-action="speaker-picker"][data-sentence-id="3"]'));
+      await settle();
+      click(env.doc.querySelector('.tr-speaker-popover [data-speaker-option="known"]'));
+      await settle();
+      await env.releasePendingSegmentGets('analyzed', voicedSegment);
+    },
+    press: async (env) => click(env.doc.querySelector('[data-action="voice-offer-confirm"]')),
+    control: (env) => env.doc.querySelector('[data-action="voice-offer-confirm"]'),
+    error: '.tr-speaker-status-error',
+    refusal: { status: 409, body: { error: 'refused', reason_code: 'speaker_voice_changed' } },
+  },
+  {
+    name: 'a language', route: '/reprocess', before: spokenIn({}),
+    after: spokenIn({ cas_revision: 'v1:u1:1:aaaa', bound_language: { tag: 'de', autonym: 'Deutsch', origin: 'owner_correction', correction_revision: 1 } }),
+    press: async (env) => {
+      const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+      if (!pane.querySelector('[data-role="retarget-lang"]')) click(pane.querySelector('[data-action="open-retarget"]'));
+      const select = pane.querySelector('[data-role="retarget-lang"]');
+      select.value = 'de';
+      select.dispatchEvent({ type: 'change', target: select });
+      click(pane.querySelector('[data-action="submit-retarget"]'));
+    },
+    control: (env) => env.doc.querySelector('#tr-tabpanel-transcript [data-action="submit-retarget"]'),
+    said: (env) => env.doc.querySelector('#tr-tabpanel-transcript [data-role="retarget-status"]')?.textContent || '',
+    refusal: { status: 409, body: { error: 'refused', reason_code: 'already_analyzed' } },
+  },
+];
+
+async function recordingWith(write) {
+  const { held, hold } = heldReplies((url) => url.includes(write.route));
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    journalPeople: PICKER_PEOPLE, knownSpeakers: [], postResponse: hold,
+  });
+  env.held = held;
+  env.shows = async (payload) => {
+    // A read's answer can lead to the next one.
+    for (let i = 0; i < 3; i += 1) await env.releasePendingSegmentGets('analyzed', payload);
+  };
+  env.open = async (index, payload) => {
+    click(getZoomPills(env.doc)[index]);
+    await env.shows(payload);
+  };
+  env.said = () => (write.said ? write.said(env) : env.doc.querySelector(write.error)?.textContent || '');
+  await env.open(0, write.before);
+  await write.ready?.(env);
+  env.press = async () => {
+    await write.press(env);
+    await settle();
+  };
+  await env.press();
+  assert.strictEqual(held.length, 1, `${write.name} is sent`);
+  return env;
+}
+const idle = (control) => Boolean(control) && !control.disabled && control.getAttribute('aria-busy') !== 'true';
+
+test('a change in a recording whose answer is lost, or an error, says what the journal shows', async () => {
+  for (const write of RECORDING_WRITES) {
+    for (const reply of ['unanswered', { status: 500, body: { error: 'no', reason_code: 'synthetic_failure' } }]) {
+      const why = `${write.name}, ${reply.status || reply}`;
+      if (write.after) {
+        const made = await recordingWith(write);
+        const unconfirmed = made.window.SolWrites.unsettledText('unconfirmed');
+        await made.held[0].answer(reply);
+        await made.shows(write.after);
+        assert.ok(!made.said().includes(unconfirmed), `${why}: it was made`);
+        assert.strictEqual(made.notifications.length, 0, why);
+        assert.strictEqual(made.held.length, 1, why);
+      }
+      const unknown = await recordingWith(write);
+      await unknown.held[0].answer(reply);
+      await unknown.shows(write.before);
+      assert.notStrictEqual(unknown.said(), '', `${why}: the owner is told`);
+      assert.ok(idle(write.control(unknown) || unknown.doc.querySelector('[data-action="speaker-picker"]')), `${why}: it can be pressed again`);
+      assert.strictEqual(unknown.held.length, 1, `${why}: nothing is sent again by itself`);
+    }
+  }
+});
+
+test('a change in a recording is sent once however often it is pressed, and a refusal is said beside it', async () => {
+  for (const write of RECORDING_WRITES) {
+    const env = await recordingWith(write);
+    await env.press();
+    assert.strictEqual(env.held.length, 1, `${write.name}: a second press waits for the first`);
+    if (!write.refusal) continue;
+    await env.held[0].answer(write.refusal);
+    await env.shows(write.before);
+    assert.notStrictEqual(env.said(), '', write.name);
+    assert.ok(!env.said().includes(env.window.SolWrites.unsettledText('unconfirmed')), `${write.name}: a refusal isn't a doubt`);
+    assert.strictEqual(env.notifications.length, 0, write.name);
+  }
+});
+
+test('an answer that comes when another recording is open is told over it, and draws nothing there', async () => {
+  for (const write of RECORDING_WRITES) {
+    const env = await recordingWith(write);
+    await env.open(1, { chunks: [] });
+    const before = env.doc.querySelector('#trPanel').innerHTML;
+    await env.held[0].answer({ status: 500, body: { error: 'no', reason_code: 'synthetic_failure' } });
+    await env.shows(write.before);
+    assert.strictEqual(env.doc.querySelector('#trPanel').innerHTML, before, write.name);
+    assert.strictEqual(env.notifications.length, 1, `${write.name}: the owner is told all the same`);
+  }
+});
+
+test('an answer that comes when its recording has been opened again is not written where nobody sees it', async () => {
+  for (const write of RECORDING_WRITES) {
+    const env = await recordingWith(write);
+    await env.open(1, { chunks: [] });
+    await env.open(0, write.before);
+    assert.strictEqual(env.said(), '', write.name);
+    await env.held[0].answer({ status: 500, body: { error: 'no', reason_code: 'synthetic_failure' } });
+    await env.shows(write.before);
+    const said = env.notifications.length + (env.said() ? 1 : 0);
+    assert.strictEqual(said, 1, `${write.name}: said once, in the recording or over it`);
+  }
+  // Made after all: the button that is there now says so.
+  const analysis = RECORDING_WRITES[1];
+  const env = await recordingWith(analysis);
+  await env.open(1, { chunks: [] });
+  await env.open(0, analysis.before);
+  await env.held[0].answer({ status: 200, body: analysisIn('analyzing') });
+  assert.ok(!analysis.control(env), 'the analysis is under way');
+});
+
+test('a lock while a change waits leaves its control usable, whatever the journal said meanwhile', async () => {
+  for (const write of RECORDING_WRITES) {
+    for (const answered of [false, true]) {
+      const env = await recordingWith(write);
+      lockPage(env);
+      if (answered) await env.held[0].answer({ status: 200, body: { ok: true } });
+      await unlockPage(env);
+      assert.ok(idle(write.control(env) || env.doc.querySelector('[data-action="speaker-picker"]')), `${write.name}: free again`);
+      assert.notStrictEqual(env.said(), '', `${write.name}: not known to be saved`);
+    }
+  }
+});
+
+test('lines set aside in a recording that then can\'t be read again leave it as it is, and say so', async () => {
+  const write = RECORDING_WRITES[2];
+  const env = await recordingWith(write);
+  await env.held[0].answer({ status: 200, body: { ok: true } });
+  const reads = env.segmentGetRequests.length;
+  env.segmentGetRequests.at(-1).resolveStatus(500, { error: 'no' });
+  await settle();
+  assert.ok(env.doc.querySelector('#trPanel').innerHTML.includes('a turn that stays'));
+  assert.strictEqual(env.segmentGetRequests.length, reads, 'it is not opened anew');
+  assert.ok(idle(write.control(env)));
+  assert.ok(env.said() && !env.said().includes(env.window.JournalI18n.render('journal.window.transcripts.damaged.set.aside.failed')));
+});
+
+// Each delete: how it is asked for on the first day, and the answer that says it
+// was made.
+const madeSet = (record) => ({ status: 200, body: {
+  done: record.body.segments.map((segment, index) => ({ segment, trash: { id: `s${index}`, erase_at: '2020-01-22T09:00:00Z' }, erased: false })),
+  failed: [],
+} });
+const madeStretch = (record, more = {}) => ({ status: 200, body: {
+  success: true, erase_at: '2020-01-22T09:00:00Z', refused: [], stretch: { id: 'st1', from: record.body.from, to: record.body.to }, ...more,
+} });
+const madeOne = () => ({ status: 200, body: { success: true, trash: { id: 't1', erase_at: '2020-01-22T09:00:00Z' } } });
+const pickRowsAt = (env, indexes) => indexes.forEach((index) => {
+  const box = pickRows(env.doc)[index].querySelector('input');
+  box.checked = !box.checked;
+  box.dispatchEvent({ type: 'change' });
+});
+const DELETES = [
+  {
+    name: 'one segment', made: madeOne, title: () => TRASH_COPY.receipt.moved.title, left: 2,
+    ask: async (env) => {
+      click(getZoomPills(env.doc)[0]);
+      await env.releasePendingSegmentGets();
+      click(env.doc.getElementById('trDeleteBtn'));
+    },
+  },
+  {
+    name: 'one that was picked', made: madeOne, title: () => TRASH_COPY.receipt.moved.title, left: 2,
+    ask: async (env) => {
+      click(env.doc.getElementById('trSelectBtn'));
+      pickRowsAt(env, [0]);
+      click(env.doc.getElementById('trPickDelete'));
+    },
+  },
+  {
+    name: 'a set', made: madeSet, title: () => pickFill(TRASH_COPY.setReceipt.moved.title, { n: 2 }), left: 1,
+    ask: async (env) => {
+      click(env.doc.getElementById('trSelectBtn'));
+      pickRowsAt(env, [0, 1]);
+      click(env.doc.getElementById('trPickDelete'));
+    },
+  },
+  {
+    name: 'a stretch', made: madeStretch,
+    title: (env) => stretchTitle(env, 'move'),
+    ask: async (env) => {
+      click(env.doc.getElementById('trStretchBtn'));
+      await settle();
+    },
+  },
+];
+// What a stretch's receipt is headed by, whatever its bounds are written as.
+function stretchTitle(env, act) {
+  const [before, after] = env.window.JournalI18n.render(`journal.window.transcripts.stretch.receipt.${act}.range`, [['date_range', '@']]).split('@');
+  return { startsWith: before, endsWith: after };
+}
+function assertTitle(notice, title, why) {
+  assert.ok(notice, why);
+  if (typeof title === 'string') assert.strictEqual(notice.title, title, why);
+  else assert.ok(notice.title.startsWith(title.startsWith) && notice.title.endsWith(title.endsWith), `${why}: ${notice.title}`);
+}
+
+// Another view opens: the reads of this one end, and what it holds goes.
+function leaveView(env) {
+  env.window.beginViewGeneration();
+  env.window.SolViews.dispose();
+}
+
+async function deletePage(options = {}) {
+  const { held, hold } = heldReplies((url) => /delete$|\/api\/segment\//.test(url));
+  const env = await createEnvironment(undefined, 'analyzed', false, options.segments || null, {
+    dayAnswer: otherDayAnswer,
+    stretchButton: true,
+    ...options,
+    deleteResponse: hold,
+    postResponse: (record) => {
+      if (record.url.endsWith('/stretch/preview')) {
+        return { status: 200, body: { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] } };
+      }
+      return options.postResponse && !/delete$/.test(record.url) ? options.postResponse(record) : hold(record);
+    },
+  });
+  env.held = held;
+  env.ask = async (kind, erase = false) => {
+    await kind.ask(env);
+    pressDialog(env, erase);
+    await settle();
+  };
+  return env;
+}
+
+test('a delete answered after a day step is told, and leaves the new day, its picks and focus alone', async () => {
+  for (const kind of DELETES) {
+    for (const picking of [false, true]) {
+      const env = await deletePage();
+      const $ = (id) => env.doc.getElementById(id);
+      await env.ask(kind);
+      assert.strictEqual(env.held.length, 1, kind.name);
+      await stepDay(env, '20200116');
+      await settle();
+      if (picking) {
+        click($('trSelectBtn'));
+        pickRowsAt(env, [0]);
+      } else {
+        click(getZoomPills(env.doc)[0]);
+        await env.releasePendingSegmentGets();
+      }
+      const focus = env.doc.getElementById('trSegmentPicker');
+      focus.focus();
+      const page = () => ({
+        address: env.window.location.href, entries: env.history.length, pills: pillKeys(env.doc),
+        open: isDeleteBtnVisible(env.doc), picking: $('trContent').classList.contains('tr-picking'),
+        picked: pickRows(env.doc).map((row) => row.querySelector('input').checked),
+        notes: env.doc.querySelectorAll('#trPickList .tr-pick-note').length,
+      });
+      const before = page();
+      const told = env.notifications.length;
+      await env.held[0].answer(kind.made(env.held[0].record));
+      const why = `${kind.name}, ${picking ? 'picking' : 'reading'} on the new day`;
+      assert.deepStrictEqual(page(), before, why);
+      assert.ok(env.doc.activeElement === focus, why);
+      assert.strictEqual(env.notifications.length, told + 1, why);
+      assertTitle(env.notifications.at(-1), kind.title(env), why);
+    }
+  }
+});
+
+test('a delete answered after the view has gone is told, and leaves the next view\'s address alone', async () => {
+  for (const kind of DELETES) {
+    const env = await deletePage();
+    await env.ask(kind);
+    leaveView(env);
+    env.history.pushState({}, '', '/app/search/?q=ferry');
+    const entries = env.history.length;
+    const pills = pillKeys(env.doc);
+    await env.held[0].answer(kind.made(env.held[0].record));
+    assert.strictEqual(env.window.location.pathname + env.window.location.search, '/app/search/?q=ferry', kind.name);
+    assert.strictEqual(env.history.length, entries, kind.name);
+    assert.deepStrictEqual(pillKeys(env.doc), pills, kind.name);
+    assertTitle(env.notifications.at(-1), kind.title(env), kind.name);
+  }
+});
+
+test('a segment\'s own page is asked about its delete after the view has gone too', async () => {
+  const env = await deletePage();
+  await env.ask(DELETES[0]);
+  await env.held[0].answer('unanswered');
+  const read = env.segmentGetRequests.at(-1);
+  leaveView(env);
+  await settle();
+  assert.strictEqual(read.aborted, false);
+  read.resolve('analyzed', { trash: { id: 't1', erase_at: '2020-01-22T09:00:00Z' } });
+  await settle();
+  assertReceipt(env.notifications.at(-1), 'moved', { settled: true, date: '20200122', buttons: [TRASH_COPY.buttons.recover, TRASH_COPY.buttons.openTrash] });
+});
+
+test('what is picked or opened while a delete waits stays when it is answered', async () => {
+  for (const failed of [false, true]) {
+    const env = await deletePage({ segments: SEVEN });
+    const $ = (id) => env.doc.getElementById(id);
+    await env.ask(DELETES[2]);
+    pickRowsAt(env, [4]);
+    $('trSegmentPicker').focus();
+    const [first, second] = env.held[0].record.body.segments;
+    await env.held[0].answer(failed
+      ? { status: 200, body: { done: [{ segment: first, trash: { id: 's0', erase_at: '2020-01-22T09:00:00Z' } }], failed: [{ segment: second, key: 'busy' }] } }
+      : madeSet(env.held[0].record));
+    const chosen = pickRows(env.doc).map((row) => row.querySelector('input').checked);
+    assert.deepStrictEqual(chosen, failed ? [true, false, false, true, false, false] : [false, false, true, false, false]);
+    assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, failed ? 1 : 0);
+    assert.ok($('trContent').classList.contains('tr-picking'));
+    assert.ok(env.doc.activeElement === $('trSegmentPicker'));
+  }
+
+  const env = await deletePage({ locationSegments: [{ key: '090000_60', stream: 'phone', start: '09:00' }, { key: '100000_60', stream: 'phone', start: '10:00' }] });
+  click(env.doc.querySelector('.tr-location-toggle'));
+  click(env.doc.querySelectorAll('.tr-location-row')[0]);
+  await env.releasePendingSegmentGets();
+  click(env.doc.getElementById('trDeleteBtn'));
+  pressDialog(env);
+  await settle();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets();
+  const address = env.window.location.href;
+  await env.held[0].answer(madeOne());
+  assert.strictEqual(isDeleteBtnVisible(env.doc), true, 'the recording opened since stays open');
+  assert.strictEqual(env.window.location.href, address);
+});
+
+test('two sets, and two stretches, that wait at once each get their own answer, and the same one is sent once', async () => {
+  const env = await deletePage({ segments: SEVEN });
+  await env.ask(DELETES[2]);
+  pickRowsAt(env, [0, 1, 2, 3]);
+  click(env.doc.getElementById('trPickDelete'));
+  pressDialog(env);
+  await settle();
+  assert.strictEqual(env.held.length, 2);
+  const told = env.notifications.length;
+  await env.held[0].answer(madeSet(env.held[0].record));
+  await env.held[1].answer(madeSet(env.held[1].record));
+  assert.strictEqual(env.notifications.length, told + 2);
+  assert.strictEqual(getZoomPills(env.doc).length, 3);
+
+  const days = await deletePage();
+  await days.ask(DELETES[3]);
+  await days.ask(DELETES[3]);
+  assert.strictEqual(days.held.length, 1, 'the same stretch is one act');
+  await stepDay(days, '20200116');
+  await settle();
+  await days.ask(DELETES[3]);
+  assert.strictEqual(days.held.length, 2);
+  const before = days.notifications.length;
+  await days.held[0].answer(madeStretch(days.held[0].record));
+  await days.held[1].answer(madeStretch(days.held[1].record));
+  assert.ok(days.notifications.length >= before + 2);
+  const headed = new Set(days.notifications.map((notice) => notice.title));
+  assert.strictEqual(headed.size, 2, 'each names its own time');
+
+  // Pressed twice: one act, for the others too.
+  for (const kind of DELETES.slice(0, 3)) {
+    const twice = await deletePage();
+    await twice.ask(kind);
+    if (kind === DELETES[0]) click(twice.doc.getElementById('trDeleteBtn'));
+    else click(twice.doc.getElementById('trPickDelete'));
+    pressDialog(twice);
+    await settle();
+    assert.strictEqual(twice.held.length, 1, kind.name);
+    await twice.held[0].answer(kind === DELETES[2] ? madeSet(twice.held[0].record) : madeOne());
+    assert.strictEqual(twice.notifications.length, 1, `${kind.name}: told once`);
+  }
+});
+
+test('a day drawn from an address with no filter shows everything, whatever the day before showed', async () => {
+  const env = await conversationEnvironment();
+  const shown = () => env.doc.querySelector('.tr-show [aria-current="page"]').dataset.show;
+  env.doc.querySelector('.tr-show [data-show="messages"]').dispatchEvent({ type: 'click', preventDefault() {} });
+  assert.strictEqual(shown(), 'messages');
+  await stepDay(env, '20200116');
+  await settle();
+  assert.strictEqual(new URLSearchParams(env.window.location.search).get('show'), null);
+  assert.strictEqual(shown(), 'everything');
+});
+
+test('receipt: every answer to a set and to a stretch has its own card', async () => {
+  const R = TRASH_COPY.setReceipt;
+  const error = { status: 500, body: { reason_code: 'synthetic_failure' } };
+  for (const [erase, reply, kind] of [
+    [false, 'unanswered', 'noAnswerMove'], [false, error, 'noAnswerMove'],
+    [true, 'unanswered', 'noAnswerErase'], [true, error, 'noAnswerErase'],
+    [false, { status: 400, body: { reason_code: 'invalid_request_value' } }, 'moveRefused'],
+    [true, { status: 400, body: { reason_code: 'invalid_request_value' } }, 'eraseRefused'],
+  ]) {
+    for (const which of [DELETES[2], DELETES[3]]) {
+      const env = await deletePage();
+      await env.ask(which, erase);
+      await env.held[0].answer(reply);
+      const why = `${which.name}: ${kind}`;
+      assert.strictEqual(env.notifications.length, 1, why);
+      assert.strictEqual(env.notifications[0].autoDismiss, undefined, why);
+      assert.strictEqual(getZoomPills(env.doc).length, 3, why);
+      const card = which === DELETES[3] ? TRASH_COPY.receipt[kind] : R[kind] || R[erase ? 'noneErased' : 'noneMoved'];
+      assert.strictEqual(env.notifications[0].title, card.title, why);
+      assert.strictEqual(env.held.length, 1, `${why}: sent once`);
+    }
+  }
+  const render = (env, key) => env.window.JournalI18n.render(key);
+  for (const [erase, reply, check] of [
+    [false, (record) => madeStretch(record, { refused: [{ key: 'busy' }] }), (env, notice) => {
+      assertTitle(notice, stretchTitle(env, 'move'), 'part moved');
+      assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be'));
+    }],
+    [true, (record) => madeStretch(record, { erased: true }), (env, notice) => assertTitle(notice, stretchTitle(env, 'erase'), 'erased')],
+    [true, (record) => madeStretch(record, { erased: false }), (_env, notice) => assert.strictEqual(notice.title, TRASH_COPY.receipt.eraseFailed.title)],
+    [false, () => ({ status: 409, body: { reason_code: 'stretch_empty' } }), (env, notice) => (
+      assert.strictEqual(notice.title, render(env, 'journal.window.transcripts.stretch.copy.title.nothing.was.moved')))],
+  ]) {
+    const env = await deletePage();
+    await env.ask(DELETES[3], erase);
+    await env.held[0].answer(reply(env.held[0].record));
+    assert.strictEqual(env.notifications.length, 1);
+    check(env, env.notifications[0]);
+  }
+});
+
+test('a recover answered with "not in the trash" says it is back when the day lists it', async () => {
+  const away = new Set();
+  const notThere = (record) => ({ status: 200, body: { done: [], failed: record.body.ids.map((id) => ({ id, reason: 'synthetic reason' })) } });
+  // A set of which one had come back before.
+  const env = await deletePage({ dayAnswer: dayWithout(away), postResponse: (record) => ({ status: 200, body: {
+    done: [record.body.ids[0]], failed: [{ id: record.body.ids[1], reason: 'synthetic reason' }],
+  } }) });
+  await env.ask(DELETES[2]);
+  await env.held[0].answer(madeSet(env.held[0].record));
+  const receipt = env.notifications.at(-1);
+  await receiptButton(receipt, TRASH_COPY.buttons.recover).onClick();
+  assert.strictEqual(env.notifications.at(-1).title, pickFill(TRASH_COPY.setReceipt.recovered.title, { n: 2 }));
+  assert.strictEqual(getZoomPills(env.doc).length, 3);
+
+  // From another view, where only the receipt is left.
+  for (const back of [true, false]) {
+    const gone = await deletePage({ dayAnswer: dayWithout(back ? new Set() : new Set([FIRST])), segments: [
+      { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } },
+      { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'analyzed' } },
+    ].slice(back ? 0 : 1), postResponse: notThere });
+    await gone.ask(DELETES[0]);
+    await gone.held[0].answer(madeOne());
+    if (!back) gone.window.apiJson = ((read) => (url, options) => (String(url).includes('/api/day/') ? Promise.resolve({ segments: [] }) : read(url, options)))(gone.window.apiJson);
+    leaveView(gone);
+    await receiptButton(gone.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+    assert.strictEqual(gone.notifications.at(-1).title, TRASH_COPY.receipt[back ? 'recovered' : 'recoverFailed'].title);
+  }
+});
+
+test('a stretch the trash no longer has is not said to be still there', async () => {
+  for (const listed of [true, false]) {
+    const env = await deletePage({ postResponse: (record) => ({ status: 200, body: { done: [], failed: record.body.ids.map((id) => ({ id, reason: 'synthetic reason' })) } }) });
+    await env.ask(DELETES[3]);
+    await env.held[0].answer(madeStretch(env.held[0].record));
+    const read = env.window.apiJson;
+    env.window.apiJson = (url, options) => (url === '/app/settings/api/trash'
+      ? Promise.resolve({ items: listed ? [{ id: 'st1' }] : [], stopped: [] }) : read(url, options));
+    await receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+    const notice = env.notifications.at(-1);
+    const still = TRASH_COPY.receipt.recoverFailed;
+    if (listed) assert.strictEqual(notice.message, still.message);
+    else assert.strictEqual(notice.message, TRASH_COPY.receipt.noAnswerRecover.message);
+  }
+});
+
+test('a delete or a recover the journal answered behind a lock is told once, at the unlock, as not known', async () => {
+  for (const [kind, answered] of DELETES.flatMap((one) => [[one, false], [one, true]])) {
+    const env = await deletePage();
+    await env.ask(kind);
+    lockPage(env);
+    if (answered) await env.held[0].answer(madeOne());
+    assert.strictEqual(env.notifications.length, 0, 'nothing is told behind the lock');
+    await unlockPage(env);
+    assert.strictEqual(env.notifications.length, 1, `${kind.name}: told once`);
+    assert.ok(!env.notifications[0].buttons?.length, `${kind.name}: nothing to recover yet`);
+    assert.strictEqual(getZoomPills(env.doc).length, 3, kind.name);
+    await env.ask(kind);
+    assert.strictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none', `${kind.name}: it can be asked for again`);
+  }
+
+  // The answer can say that nothing came back.
+  const away = new Set();
+  let answer;
+  const env = await deletePage({ dayAnswer: dayWithout(away), postResponse: () => new Promise((resolve) => { answer = resolve; }) });
+  await env.ask(DELETES[0]);
+  await env.held[0].answer(madeOne());
+  away.add(FIRST);
+  const pressed = receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+  await settle();
+  lockPage(env);
+  answer({ status: 200, body: { done: [], failed: [{ id: 't1', reason: 'synthetic reason' }] } });
+  await settle();
+  await unlockPage(env);
+  await pressed;
+  assertReceipt(env.notifications.at(-1), 'noAnswerRecover', { settled: false });
+  assert.strictEqual(getZoomPills(env.doc).length, 2);
 });

@@ -200,6 +200,7 @@
     let retriedRevision = '';
     const preview = new Map();
     const failures = new Set();
+    let uncompared = false;
     const slots = new Map();
     let observer, controller, batchTimer;
     const choice = r => r && current && r.id === current.id;
@@ -604,12 +605,25 @@
         arrow('after', 1, step, line >= count - 1));
     }
 
-    function cancelPreviews() {
+    function stopPreviews() {
       controller?.abort();
       observer?.disconnect();
-      stills.disconnect();
       ctx.clearTimeout(batchTimer);
+    }
+    function cancelPreviews() {
+      stopPreviews();
+      stills.disconnect();
       slots.clear();
+    }
+    // What had no answer is asked for again, where it stands.
+    function again() {
+      if (failures.size) {
+        failures.clear();
+        retriedRevision = '';
+        stopPreviews();
+        watchTiles();
+      }
+      if (uncompared && dialog.open) compare();
     }
     // Visible tiles share a batch, even when the same picture occurs on the
     // strip and in the list. Scrolling queues the next batch, never a fan-out.
@@ -731,6 +745,7 @@
       weekRead?.abort();
       weekRead = new AbortController();
       const { signal } = weekRead;
+      uncompared = false;
       const interval = windowText();
       const params = new URLSearchParams({ from_min: at, to_min: at + span });
       if (lane) params.set('stream', lane);
@@ -772,8 +787,9 @@
           detail.append(pressed(b, d.day === displayDay));
         }
       } catch (err) {
-        if (!signal.aborted && dialog.open) detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')),
-          button(render('retry'), compare));
+        if (signal.aborted || !dialog.open) return;
+        uncompared = true;
+        detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')), button(render('retry'), compare));
       }
     }
 
@@ -944,7 +960,11 @@
       }
       if (!onlyDates && mode === 'previews') root.append(box('lines'));
       const failed = box('failed', element('span', '', render('previewserror')),
-        button(render('retry'), () => host.reload()));
+        button(render('retry'), () => {
+          again();
+          // The button goes with the line it is on.
+          (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+        }));
       failed.hidden = true;
       root.append(failed);
       const list = box('scroll');
@@ -1047,7 +1067,7 @@
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, resetFilm, placeFilm, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+    return { sync, again, resetFilm, placeFilm, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
   }
 
   window.TranscriptBrowser = { mount };
