@@ -1,0 +1,28 @@
+{
+  "description": "How to restart the background service by hand on Linux, then see which copy of the program is running. Both are commands to copy.",
+  "context": "Follows the sentence that says why a journal command didn't go through; 'that' is the difference it named, such as a launch agent your journal didn't set up.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db351510fbaeadb3b241ca7ba10dd276ed2d09a984cdf9a446d29071ad6e8d87",
+  "max_length": 816,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "step",
+      "kind": "accepted-input",
+      "value": "systemctl --user daemon-reload && systemctl --user restart solstone.service"
+    },
+    {
+      "name": "check",
+      "kind": "accepted-input",
+      "value": "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe"
+    }
+  ]
+}

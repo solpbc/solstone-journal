@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
+use std::fmt;
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -94,6 +95,38 @@ pub(crate) enum RuntimeTruth {
     /// journal correctly declines to overwrite either.
     Foreign(&'static str),
     Unknown(String),
+}
+
+/// The command the person typed. A refusal names it however deep in the work it
+/// happened, and [`next_step`] says how to do the same thing by hand, if one
+/// command does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OwnerCommand {
+    Install,
+    Start,
+    Stop,
+    Down,
+    Restart,
+    Status,
+    Up,
+    Uninstall,
+    ChangeFolder,
+}
+
+impl fmt::Display for OwnerCommand {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Install => "solstone journal service install",
+            Self::Start => "solstone journal service start",
+            Self::Stop => "solstone journal service stop",
+            Self::Down => "solstone journal service down",
+            Self::Restart => "solstone journal service restart",
+            Self::Status => "solstone journal service status",
+            Self::Up => "solstone journal service up",
+            Self::Uninstall => "solstone journal service uninstall",
+            Self::ChangeFolder => "solstone journal config journal",
+        })
+    }
 }
 
 struct CommandResult {
@@ -213,13 +246,16 @@ fn run_inner(action: ServiceAction) -> Result<ExitCode, ServiceError> {
             .map(ExitCode::from)
             .map_err(Into::into),
         ServiceAction::Start => start(platform, &home).map(ExitCode::from),
-        ServiceAction::Stop | ServiceAction::Down => stop(platform, &home)
+        ServiceAction::Stop => stop(OwnerCommand::Stop, platform, &home)
+            .map(ExitCode::from)
+            .map_err(Into::into),
+        ServiceAction::Down => stop(OwnerCommand::Down, platform, &home)
             .map(ExitCode::from)
             .map_err(Into::into),
         ServiceAction::Restart { if_installed } => {
             restart(platform, &home, if_installed).map(ExitCode::from)
         }
-        ServiceAction::Status => status(platform, &home).map_err(Into::into),
+        ServiceAction::Status => status(OwnerCommand::Status, platform, &home).map_err(Into::into),
         ServiceAction::Up => up(platform, &home),
         // Only the Windows installer's update hook runs this.
         ServiceAction::ResumeAfterUpdate => Ok(ExitCode::SUCCESS),
@@ -460,14 +496,14 @@ fn install(
             UnitTruth::Managed(snapshot) if !systemd_unit_has_installation_guard(&snapshot.bytes)
         );
     if matches!(initial, UnitTruth::Foreign | UnitTruth::Unknown(_)) {
-        return Err(truth_error("install", &target, &initial));
+        return Err(truth_error(OwnerCommand::Install, &target, &initial));
     }
     let port_owned = resolve_install_port(platform, requested_port, &initial);
     let port = port_owned.as_str();
     ensure_health_dir(&journal)?;
     let runtime = observe_runtime(platform, &target)?;
     if matches!(runtime, RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_)) {
-        return Err(runtime_error("install", runtime));
+        return Err(runtime_error(OwnerCommand::Install, platform, runtime));
     }
 
     let parent = target.parent().ok_or_else(|| {
@@ -518,7 +554,7 @@ fn install(
     };
 
     if matches!(runtime, RuntimeTruth::Managed { .. }) {
-        remove_runtime_registration(platform, &target)?;
+        remove_runtime_registration(OwnerCommand::Install, platform, &target)?;
     }
     revalidate_initial(platform, &target, &initial)?;
     if upgrade_legacy_lock {
@@ -610,11 +646,11 @@ impl JournalRelocation {
         let target = unit_path(platform, home);
         let initial = classify_unit(platform, &target)?;
         if matches!(initial, UnitTruth::Foreign | UnitTruth::Unknown(_)) {
-            return Err(truth_error("change-journal-folder", &target, &initial));
+            return Err(truth_error(OwnerCommand::ChangeFolder, &target, &initial));
         }
         let runtime = observe_runtime(platform, &target)?;
         if matches!(runtime, RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_)) {
-            return Err(runtime_error("change-journal-folder", runtime));
+            return Err(runtime_error(OwnerCommand::ChangeFolder, platform, runtime));
         }
         if matches!(initial, UnitTruth::Absent) && !matches!(runtime, RuntimeTruth::Absent) {
             return Err(render_for(
@@ -671,7 +707,12 @@ impl JournalRelocation {
         let target = unit_path(self.platform, &self.home);
         revalidate_initial(self.platform, &target, &self.initial)?;
         let runtime = observe_runtime(self.platform, &target)?;
-        if stop_requires_manager(&self.initial, runtime)? {
+        if stop_requires_manager(
+            OwnerCommand::ChangeFolder,
+            self.platform,
+            &self.initial,
+            runtime,
+        )? {
             let result = match self.platform {
                 Platform::Linux => run_fixed(systemctl(&["--user", "stop", UNIT]), STOP_TIMEOUT)?,
                 Platform::Darwin => run_fixed(
@@ -687,7 +728,7 @@ impl JournalRelocation {
                 result,
                 "journal.cli.host.service.manager.stop.service.before.changing.journal.folder",
             )?;
-            wait_runtime_quiescent(self.platform, &target)?;
+            wait_runtime_quiescent(OwnerCommand::ChangeFolder, self.platform, &target)?;
         }
         clear_readiness(&self.journal).map_err(|error| error.to_string())
     }
@@ -702,7 +743,11 @@ impl JournalRelocation {
         revalidate_initial(self.platform, &target, &self.initial)?;
         let runtime = observe_runtime(self.platform, &target)?;
         if matches!(runtime, RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_)) {
-            return Err(runtime_error("change-journal-folder", runtime));
+            return Err(runtime_error(
+                OwnerCommand::ChangeFolder,
+                self.platform,
+                runtime,
+            ));
         }
         if matches!(runtime, RuntimeTruth::Managed { active: true }) {
             return Err(render_for(
@@ -728,7 +773,7 @@ impl JournalRelocation {
             }
         };
         if self.platform == Platform::Darwin && matches!(runtime, RuntimeTruth::Managed { .. }) {
-            remove_runtime_registration(self.platform, &target)?;
+            remove_runtime_registration(OwnerCommand::ChangeFolder, self.platform, &target)?;
         }
         revalidate_initial(self.platform, &target, &self.initial)?;
         require_published(atomic_replace_detailed(&target, &bytes, 0o644))?;
@@ -750,7 +795,8 @@ impl JournalRelocation {
         let runtime = observe_runtime(self.platform, &target)?;
         if matches!(runtime, RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_)) {
             return Err(runtime_error(
-                "start-after-changing-journal-folder",
+                OwnerCommand::ChangeFolder,
+                self.platform,
                 runtime,
             ));
         }
@@ -824,7 +870,11 @@ pub(crate) fn republish_linux_unit_for_route_repair(
     let target = unit_path(Platform::Linux, home);
     let initial = classify_unit(Platform::Linux, &target)?;
     let UnitTruth::Managed(snapshot) = &initial else {
-        return Err(truth_error("route-repair", &target, &initial));
+        return Err(render_for(
+            crate::host_locale(),
+            "journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written",
+            &[],
+        ));
     };
     let launcher = home.join(".local/bin/solstone");
     let launcher_metadata = fs::metadata(&launcher).map_err(|error| {
@@ -945,10 +995,10 @@ fn uninstall(platform: Platform, home: &Path) -> Result<u8, String> {
     let initial = classify_unit(platform, &target)?;
     let runtime = observe_runtime(platform, &target)?;
     if matches!(runtime, RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_)) {
-        return Err(runtime_error("uninstall", runtime));
+        return Err(runtime_error(OwnerCommand::Uninstall, platform, runtime));
     }
     if matches!(initial, UnitTruth::Foreign | UnitTruth::Unknown(_)) {
-        return Err(truth_error("uninstall", &target, &initial));
+        return Err(truth_error(OwnerCommand::Uninstall, &target, &initial));
     }
     if matches!(initial, UnitTruth::Absent) {
         return match runtime {
@@ -964,7 +1014,7 @@ fn uninstall(platform: Platform, home: &Path) -> Result<u8, String> {
                 Ok(0)
             }
             RuntimeTruth::Managed { .. } => {
-                remove_runtime_registration(platform, &target)?;
+                remove_runtime_registration(OwnerCommand::Uninstall, platform, &target)?;
                 println!(
                     "{}",
                     render_for(
@@ -975,7 +1025,7 @@ fn uninstall(platform: Platform, home: &Path) -> Result<u8, String> {
                 );
                 Ok(0)
             }
-            other => Err(runtime_error("uninstall", other)),
+            other => Err(runtime_error(OwnerCommand::Uninstall, platform, other)),
         };
     }
     let UnitTruth::Managed(snapshot) = initial else {
@@ -1004,7 +1054,7 @@ fn uninstall(platform: Platform, home: &Path) -> Result<u8, String> {
                 )?,
                 "journal.cli.host.service.manager.request.launchd.unload",
             )?;
-            wait_runtime_absent(platform, &target)?;
+            wait_runtime_absent(OwnerCommand::Uninstall, platform, &target)?;
         }
         Platform::Darwin => {}
     }
@@ -1082,7 +1132,11 @@ fn service_unit_may_be_removed(home: &Path, target: &Path, platform: Platform) -
     ) == solstone_core_installation_identity::CleanupTargetDecision::Remove
 }
 
-fn remove_runtime_registration(platform: Platform, target: &Path) -> Result<(), String> {
+fn remove_runtime_registration(
+    command: OwnerCommand,
+    platform: Platform,
+    target: &Path,
+) -> Result<(), String> {
     match platform {
         Platform::Linux => {
             require_success(
@@ -1093,7 +1147,7 @@ fn remove_runtime_registration(platform: Platform, target: &Path) -> Result<(), 
                 run_fixed(systemctl(&["--user", "disable", UNIT]), MUTATION_TIMEOUT)?,
                 "journal.cli.host.service.manager.disable.stale.service",
             )?;
-            wait_runtime_quiescent(platform, target)
+            wait_runtime_quiescent(command, platform, target)
         }
         Platform::Darwin => {
             let uid = nix::unistd::Uid::effective().as_raw();
@@ -1104,13 +1158,13 @@ fn remove_runtime_registration(platform: Platform, target: &Path) -> Result<(), 
                 )?,
                 "journal.cli.host.service.manager.unload.stale.service",
             )?;
-            wait_runtime_absent(platform, target)
+            wait_runtime_absent(command, platform, target)
         }
     }
 }
 
 fn start(platform: Platform, home: &Path) -> Result<u8, ServiceError> {
-    let journal = kickstart(platform, home)?;
+    let journal = kickstart(OwnerCommand::Start, platform, home)?;
     wait_started(&journal, READY_TIMEOUT, POLL_INTERVAL)?;
     println!(
         "{}",
@@ -1132,19 +1186,20 @@ fn wait_started(journal: &Path, timeout: Duration, poll: Duration) -> Result<(),
 
 /// Asks the service manager to start the unit and returns the journal it serves;
 /// the caller owns waiting for readiness.
-fn kickstart(platform: Platform, home: &Path) -> Result<PathBuf, String> {
-    kickstart_with_journal(platform, home, resolved_journal)
+fn kickstart(command: OwnerCommand, platform: Platform, home: &Path) -> Result<PathBuf, String> {
+    kickstart_with_journal(command, platform, home, resolved_journal)
 }
 
 fn kickstart_with_journal(
+    command: OwnerCommand,
     platform: Platform,
     home: &Path,
     resolve_journal: impl FnOnce() -> Result<PathBuf, String>,
 ) -> Result<PathBuf, String> {
     let _lock = service_lock(home)?;
     let target = unit_path(platform, home);
-    let unit = require_managed(platform, &target)?;
-    let runtime = require_owned_runtime(platform, &target, true)?;
+    let unit = require_managed(command, platform, &target)?;
+    let runtime = require_owned_runtime(command, platform, &target)?;
     let journal = resolve_journal()?;
     if matches!(runtime, RuntimeTruth::Managed { active: true }) {
         // An active manager does not republish readiness for a repeated start.
@@ -1234,15 +1289,15 @@ fn active_service_uses_journal(platform: Platform, unit: &UnitSnapshot, journal:
         .is_ok_and(|selected| selected == guard.journal_token)
 }
 
-fn stop(platform: Platform, home: &Path) -> Result<u8, String> {
+fn stop(command: OwnerCommand, platform: Platform, home: &Path) -> Result<u8, String> {
     let _lock = service_lock(home)?;
     let target = unit_path(platform, home);
     let unit = classify_unit(platform, &target)?;
     if matches!(unit, UnitTruth::Foreign | UnitTruth::Unknown(_)) {
-        return Err(truth_error("stop", &target, &unit));
+        return Err(truth_error(command, &target, &unit));
     }
     let runtime = observe_runtime(platform, &target)?;
-    if stop_requires_manager(&unit, runtime)? {
+    if stop_requires_manager(command, platform, &unit, runtime)? {
         let result = match platform {
             Platform::Linux => run_fixed(systemctl(&["--user", "stop", UNIT]), STOP_TIMEOUT)?,
             Platform::Darwin => {
@@ -1275,9 +1330,16 @@ fn stop(platform: Platform, home: &Path) -> Result<u8, String> {
     Ok(0)
 }
 
-fn stop_requires_manager(unit: &UnitTruth, runtime: RuntimeTruth) -> Result<bool, String> {
+fn stop_requires_manager(
+    command: OwnerCommand,
+    platform: Platform,
+    unit: &UnitTruth,
+    runtime: RuntimeTruth,
+) -> Result<bool, String> {
     match runtime {
-        RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_) => Err(runtime_error("stop", runtime)),
+        RuntimeTruth::Foreign(_) | RuntimeTruth::Unknown(_) => {
+            Err(runtime_error(command, platform, runtime))
+        }
         RuntimeTruth::Absent if matches!(unit, UnitTruth::Absent) => Err(not_installed()),
         RuntimeTruth::Absent | RuntimeTruth::Managed { active: false } => Ok(false),
         RuntimeTruth::Managed { active: true } => Ok(true),
@@ -1291,9 +1353,9 @@ fn restart(platform: Platform, home: &Path, if_installed: bool) -> Result<u8, Se
     match &unit {
         UnitTruth::Absent => {}
         UnitTruth::Managed(_) => {}
-        other => return Err(truth_error("restart", &target, other).into()),
+        other => return Err(truth_error(OwnerCommand::Restart, &target, other).into()),
     }
-    let runtime = require_owned_runtime(platform, &target, true)?;
+    let runtime = require_owned_runtime(OwnerCommand::Restart, platform, &target)?;
     if matches!(unit, UnitTruth::Absent) && matches!(runtime, RuntimeTruth::Absent) {
         return if if_installed {
             Ok(0)
@@ -1344,7 +1406,7 @@ fn restart(platform: Platform, home: &Path, if_installed: bool) -> Result<u8, Se
     Ok(0)
 }
 
-fn status(platform: Platform, home: &Path) -> Result<ExitCode, String> {
+fn status(command: OwnerCommand, platform: Platform, home: &Path) -> Result<ExitCode, String> {
     let target = unit_path(platform, home);
     match classify_unit(platform, &target)? {
         UnitTruth::Absent => {
@@ -1407,26 +1469,34 @@ fn status(platform: Platform, home: &Path) -> Result<ExitCode, String> {
                     );
                     print_no_supervisor_sync_diagnosis();
                 }
-                other => return Err(runtime_error("status", other)),
+                other => return Err(runtime_error(command, platform, other)),
             }
             Ok(ExitCode::SUCCESS)
         }
-        other => Err(truth_error("status", &target, &other)),
+        other => Err(truth_error(command, &target, &other)),
     }
 }
 
 fn up(platform: Platform, home: &Path) -> Result<ExitCode, ServiceError> {
+    up_with_journal(platform, home, resolved_journal)
+}
+
+fn up_with_journal(
+    platform: Platform,
+    home: &Path,
+    resolve_journal: impl FnOnce() -> Result<PathBuf, String>,
+) -> Result<ExitCode, ServiceError> {
     let target = unit_path(platform, home);
-    require_managed(platform, &target)?;
+    require_managed(OwnerCommand::Up, platform, &target)?;
     let started = match observe_runtime(platform, &target)? {
         RuntimeTruth::Absent | RuntimeTruth::Managed { active: false } => {
-            kickstart(platform, home)?;
+            kickstart(OwnerCommand::Up, platform, home)?;
             true
         }
         RuntimeTruth::Managed { active: true } => false,
-        other => return Err(runtime_error("up", other).into()),
+        other => return Err(runtime_error(OwnerCommand::Up, platform, other).into()),
     };
-    let journal = resolved_journal()?;
+    let journal = resolve_journal()?;
     wait_started(&journal, READY_TIMEOUT, POLL_INTERVAL)?;
     if started {
         println!(
@@ -1438,7 +1508,7 @@ fn up(platform: Platform, home: &Path) -> Result<ExitCode, ServiceError> {
             )
         );
     }
-    let _ = status(platform, home)?;
+    let _ = status(OwnerCommand::Up, platform, home)?;
     // The rest of setup, pairing included, happens in the browser, and an owner who brought the
     // journal up from a terminal was never told where that is.
     println!();
@@ -1933,7 +2003,7 @@ fn cleanup_stale_launchd(home: &Path) -> Result<(), String> {
                 )?;
                 wait_launchd_absent(label, &candidate, &launchers, program_only)?;
             }
-            other => return Err(runtime_error("clean-stale-launchd-service", other)),
+            other => return Err(stale_launchd_error(label, other)),
         }
         let actual = read_unit_snapshot(&candidate).map_err(|error| {
             display_for(
@@ -2253,7 +2323,7 @@ fn classify_systemd_runtime(
     };
     if *id != UNIT {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.a.different.unit.answers.to.this.name",
+            "journal.cli.host.service.refused.unit.name",
         ));
     }
     if *load_state == "not-found" {
@@ -2295,12 +2365,12 @@ fn classify_systemd_runtime(
     // Report which check rejected the unit, in the order an operator would fix them.
     if !systemd_drop_ins_are_trusted(values["DropInPaths"]) {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not",
+            "journal.cli.host.service.refused.unit.dropin",
         ));
     }
     if values["FragmentPath"] != path_text(canonical)? {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages",
+            "journal.cli.host.service.refused.unit.file",
         ));
     }
     if !launchers
@@ -2308,7 +2378,7 @@ fn classify_systemd_runtime(
         .any(|launcher| systemd_runtime_exec_matches(values["ExecStart"], launcher))
     {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher",
+            "journal.cli.host.service.refused.unit.launcher",
         ));
     }
     if values["LoadState"] != "loaded"
@@ -2316,7 +2386,7 @@ fn classify_systemd_runtime(
         || !matches!(values["UnitFileState"], "enabled" | "disabled" | "static")
     {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state",
+            "journal.cli.host.service.refused.unit.state",
         ));
     }
     let active = match (values["ActiveState"], values["SubState"]) {
@@ -2423,7 +2493,7 @@ fn classify_launchd_runtime(
         || field(text, "type") != Some("LaunchAgent")
     {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages",
+            "journal.cli.host.service.refused.agent.other",
         ));
     }
     let Some(arguments) = launchd_arguments(text) else {
@@ -2439,7 +2509,7 @@ fn classify_launchd_runtime(
     }) || !(managed_command_tail(&arguments[1..]) || (program_only && arguments.len() == 1))
     {
         return Ok(RuntimeTruth::Foreign(
-            "journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal",
+            "journal.cli.host.service.refused.agent.program",
         ));
     }
     match field(text, "state") {
@@ -2497,12 +2567,16 @@ fn wait_launchd_absent(
                     &[],
                 ));
             }
-            other => return Err(runtime_error("verify-unload", other)),
+            other => return Err(stale_launchd_error(label, other)),
         }
     }
 }
 
-fn wait_runtime_absent(platform: Platform, target: &Path) -> Result<(), String> {
+fn wait_runtime_absent(
+    command: OwnerCommand,
+    platform: Platform,
+    target: &Path,
+) -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         match observe_runtime(platform, target)? {
@@ -2519,12 +2593,16 @@ fn wait_runtime_absent(platform: Platform, target: &Path) -> Result<(), String> 
                     &[],
                 ));
             }
-            other => return Err(runtime_error("verify-unload", other)),
+            other => return Err(runtime_error(command, platform, other)),
         }
     }
 }
 
-fn wait_runtime_quiescent(platform: Platform, target: &Path) -> Result<(), String> {
+fn wait_runtime_quiescent(
+    command: OwnerCommand,
+    platform: Platform,
+    target: &Path,
+) -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         match observe_runtime(platform, target)? {
@@ -2542,29 +2620,32 @@ fn wait_runtime_quiescent(platform: Platform, target: &Path) -> Result<(), Strin
                     &[],
                 ));
             }
-            other => return Err(runtime_error("verify-service-stop", other)),
+            other => return Err(runtime_error(command, platform, other)),
         }
     }
 }
 
 fn require_owned_runtime(
+    command: OwnerCommand,
     platform: Platform,
     target: &Path,
-    allow_absent: bool,
 ) -> Result<RuntimeTruth, String> {
     let truth = observe_runtime(platform, target)?;
     match truth {
-        RuntimeTruth::Managed { .. } => Ok(truth),
-        RuntimeTruth::Absent if allow_absent => Ok(truth),
-        other => Err(runtime_error("operate", other)),
+        RuntimeTruth::Managed { .. } | RuntimeTruth::Absent => Ok(truth),
+        other => Err(runtime_error(command, platform, other)),
     }
 }
 
-fn require_managed(platform: Platform, path: &Path) -> Result<UnitSnapshot, String> {
+fn require_managed(
+    command: OwnerCommand,
+    platform: Platform,
+    path: &Path,
+) -> Result<UnitSnapshot, String> {
     match classify_unit(platform, path)? {
         UnitTruth::Managed(snapshot) => Ok(snapshot),
         UnitTruth::Absent => Err(not_installed()),
-        other => Err(truth_error("operate", path, &other)),
+        other => Err(truth_error(command, path, &other)),
     }
 }
 
@@ -3004,51 +3085,101 @@ fn field<'a>(text: &'a str, name: &str) -> Option<&'a str> {
         .find_map(|line| line.strip_prefix(&format!("\t{name} = ")))
 }
 
-fn truth_error(operation: &str, path: &Path, truth: &UnitTruth) -> String {
+fn truth_error(command: OwnerCommand, path: &Path, truth: &UnitTruth) -> String {
     match truth {
         UnitTruth::Foreign => display_for(
             crate::host_locale(),
-            "journal.cli.host.service.file.foreign",
-            [("operation", &(operation)), ("path", &(path_display(path)))],
+            "journal.cli.host.service.refused.file",
+            [("command", &(command)), ("path", &(path_display(path)))],
         ),
         UnitTruth::Unknown(cause) => display_for(
             crate::host_locale(),
-            "journal.cli.host.service.file.unknown",
+            "journal.cli.host.service.unchecked.file",
             [
-                ("operation", &(operation)),
+                ("command", &(command)),
                 ("path", &(path_display(path))),
                 ("cause", &(cause)),
             ],
         ),
-        UnitTruth::Absent => display_for(
-            crate::host_locale(),
-            "journal.cli.host.service.file.absent",
-            [("operation", &(operation)), ("path", &(path_display(path)))],
-        ),
-        UnitTruth::Managed(_) => display_for(
-            crate::host_locale(),
-            "journal.cli.host.service.file.managed",
-            [("operation", &(operation)), ("path", &(path_display(path)))],
-        ),
+        UnitTruth::Absent | UnitTruth::Managed(_) => {
+            unreachable!("only a foreign or unknown unit is refused")
+        }
     }
 }
 
-fn runtime_error(operation: &str, truth: RuntimeTruth) -> String {
+/// Why a registration was refused, without a next step.
+fn registration_error(command: OwnerCommand, truth: RuntimeTruth) -> String {
     match truth {
         RuntimeTruth::Foreign(id) => {
-            display_for(crate::host_locale(), id, [("operation", &operation)])
+            display_for(crate::host_locale(), id, [("command", &(command))])
         }
         RuntimeTruth::Unknown(cause) => display_for(
             crate::host_locale(),
-            "journal.cli.host.service.registration.unknown",
-            [("operation", &(operation)), ("cause", &(cause))],
+            "journal.cli.host.service.unchecked.registration",
+            [("command", &(command)), ("cause", &(cause))],
         ),
-        _ => display_for(
-            crate::host_locale(),
-            "journal.cli.host.service.service.runtime.state.was.unexpected",
-            [("operation", &(operation))],
-        ),
+        RuntimeTruth::Absent | RuntimeTruth::Managed { .. } => {
+            unreachable!("only a foreign or unknown registration is refused")
+        }
     }
+}
+
+fn runtime_error(command: OwnerCommand, platform: Platform, truth: RuntimeTruth) -> String {
+    let step = match truth {
+        RuntimeTruth::Foreign(_) => next_step(command, platform),
+        _ => None,
+    };
+    let refusal = registration_error(command, truth);
+    match step {
+        // Joined by a space: `run` escapes a line break before printing.
+        Some(step) => format!("{refusal} {step}"),
+        None => refusal,
+    }
+}
+
+/// Install stopped while clearing away an earlier launch agent. Restarting an older
+/// agent, under a label of its own, wouldn't install anything.
+fn stale_launchd_error(label: &str, truth: RuntimeTruth) -> String {
+    if label == LABEL {
+        runtime_error(OwnerCommand::Install, Platform::Darwin, truth)
+    } else {
+        registration_error(OwnerCommand::Install, truth)
+    }
+}
+
+fn next_step(command: OwnerCommand, platform: Platform) -> Option<String> {
+    let agent_step = |verb: &str| format!("launchctl {verb} gui/$(id -u)/{LABEL}");
+    let (unit_verb, agent_verb) = match command {
+        OwnerCommand::Stop | OwnerCommand::Down => ("stop", "kill SIGTERM"),
+        OwnerCommand::Uninstall => ("disable --now", "bootout"),
+        OwnerCommand::Status => ("status", "print"),
+        // No service manager command moves the journal folder.
+        OwnerCommand::ChangeFolder => return None,
+        OwnerCommand::Install | OwnerCommand::Start | OwnerCommand::Restart | OwnerCommand::Up => {
+            return Some(match platform {
+                Platform::Linux => render_for(
+                    crate::host_locale(),
+                    "journal.cli.host.service.refused.restart.unit",
+                    &[],
+                ),
+                // launchd only knows the wrapper script, so it can't confirm the build.
+                Platform::Darwin => display_for(
+                    crate::host_locale(),
+                    "journal.cli.host.service.refused.restart.agent",
+                    [("step", &(agent_step("kickstart -k")))],
+                ),
+            });
+        }
+    };
+    let step = match platform {
+        Platform::Linux => format!("systemctl --user {unit_verb} {UNIT}"),
+        Platform::Darwin => agent_step(agent_verb),
+    };
+    Some(display_for(
+        crate::host_locale(),
+        "journal.cli.host.service.refused.run",
+        [("step", &(step))],
+    ))
 }
 
 fn not_installed() -> String {
@@ -3324,7 +3455,9 @@ mod tests {
                     journal.clone()
                 };
                 let other_before = fs::read(selected.join("health/supervisor.ready")).ok();
-                let result = kickstart_with_journal(platform, &home, || Ok(selected.clone()));
+                let result = kickstart_with_journal(OwnerCommand::Start, platform, &home, || {
+                    Ok(selected.clone())
+                });
                 if matches!(
                     case,
                     "other-journal"
@@ -3986,38 +4119,341 @@ mod tests {
 
     #[test]
     fn stop_plan_preserves_absent_and_runtime_ownership_failures() {
+        let plan = |unit: &UnitTruth, runtime| {
+            stop_requires_manager(OwnerCommand::Stop, Platform::Linux, unit, runtime)
+        };
         assert_eq!(
-            stop_requires_manager(&UnitTruth::Absent, RuntimeTruth::Absent).unwrap_err(),
+            plan(&UnitTruth::Absent, RuntimeTruth::Absent).unwrap_err(),
             "service not installed. run 'solstone journal service install' first."
         );
-        // The refusal now names which check rejected the unit and how to finish the
-        // operation by hand -- the bare message was unactionable.
-        let refusal = stop_requires_manager(
+        let refusal = plan(
             &UnitTruth::Absent,
-            RuntimeTruth::Foreign(
-                "journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not",
-            ),
+            RuntimeTruth::Foreign("journal.cli.host.service.refused.unit.dropin"),
         )
         .unwrap_err();
         assert!(
-            refusal.contains("the unit carries a drop-in journal did not write"),
+            refusal.contains("`solstone journal service stop`"),
             "{refusal}"
         );
-        assert!(refusal.contains("systemctl --user restart"), "{refusal}");
+        assert!(
+            refusal.contains("`systemctl --user stop solstone.service`"),
+            "{refusal}"
+        );
+        assert!(!refusal.contains("restart"), "{refusal}");
         let managed_unit = UnitTruth::Managed(UnitSnapshot {
             device: 1,
             inode: 2,
             bytes: Vec::new(),
         });
-        assert!(!stop_requires_manager(&managed_unit, RuntimeTruth::Absent).unwrap());
-        assert!(
-            !stop_requires_manager(&UnitTruth::Absent, RuntimeTruth::Managed { active: false },)
-                .unwrap()
+        assert!(!plan(&managed_unit, RuntimeTruth::Absent).unwrap());
+        assert!(!plan(&UnitTruth::Absent, RuntimeTruth::Managed { active: false }).unwrap());
+        assert!(plan(&UnitTruth::Absent, RuntimeTruth::Managed { active: true }).unwrap());
+    }
+
+    #[test]
+    fn a_refusal_names_its_command_and_a_step_for_its_own_manager() {
+        const RESTART: (&str, &str) = (
+            "systemctl --user daemon-reload && systemctl --user restart solstone.service",
+            "launchctl kickstart -k",
         );
-        assert!(
-            stop_requires_manager(&UnitTruth::Absent, RuntimeTruth::Managed { active: true },)
-                .unwrap()
+        const STOP: (&str, &str) = (
+            "systemctl --user stop solstone.service",
+            "launchctl kill SIGTERM",
         );
+        for (command, typed, (unit_step, agent_step)) in [
+            (
+                OwnerCommand::Install,
+                "solstone journal service install",
+                RESTART,
+            ),
+            (
+                OwnerCommand::Start,
+                "solstone journal service start",
+                RESTART,
+            ),
+            (OwnerCommand::Stop, "solstone journal service stop", STOP),
+            (OwnerCommand::Down, "solstone journal service down", STOP),
+            (
+                OwnerCommand::Restart,
+                "solstone journal service restart",
+                RESTART,
+            ),
+            (
+                OwnerCommand::Status,
+                "solstone journal service status",
+                (
+                    "systemctl --user status solstone.service",
+                    "launchctl print",
+                ),
+            ),
+            (OwnerCommand::Up, "solstone journal service up", RESTART),
+            (
+                OwnerCommand::Uninstall,
+                "solstone journal service uninstall",
+                (
+                    "systemctl --user disable --now solstone.service",
+                    "launchctl bootout",
+                ),
+            ),
+        ] {
+            let typed = format!("`{typed}`");
+            for reason in [
+                "journal.cli.host.service.refused.unit.dropin",
+                "journal.cli.host.service.refused.unit.file",
+                "journal.cli.host.service.refused.unit.launcher",
+                "journal.cli.host.service.refused.unit.name",
+                "journal.cli.host.service.refused.unit.state",
+            ] {
+                let refusal =
+                    runtime_error(command, Platform::Linux, RuntimeTruth::Foreign(reason));
+                assert!(refusal.contains(&typed), "{refusal}");
+                assert!(refusal.contains(&format!("`{unit_step}`")), "{refusal}");
+                assert_eq!(
+                    refusal.contains("`readlink /proc/$("),
+                    unit_step == RESTART.0,
+                    "{refusal}"
+                );
+                assert!(!refusal.contains("launchctl"), "{refusal}");
+            }
+            for reason in [
+                "journal.cli.host.service.refused.agent.other",
+                "journal.cli.host.service.refused.agent.program",
+            ] {
+                let refusal =
+                    runtime_error(command, Platform::Darwin, RuntimeTruth::Foreign(reason));
+                assert!(refusal.contains(&typed), "{refusal}");
+                assert!(
+                    refusal.contains(&format!("`{agent_step} gui/$(id -u)/{LABEL}`")),
+                    "{refusal}"
+                );
+                assert!(!refusal.contains("systemctl"), "{refusal}");
+                assert!(!refusal.contains("/proc"), "{refusal}");
+            }
+            for refusal in [
+                runtime_error(
+                    command,
+                    Platform::Linux,
+                    RuntimeTruth::Unknown("no answer".into()),
+                ),
+                truth_error(command, Path::new("/unit"), &UnitTruth::Foreign),
+                truth_error(
+                    command,
+                    Path::new("/unit"),
+                    &UnitTruth::Unknown("no answer".into()),
+                ),
+            ] {
+                assert!(refusal.contains(&typed), "{refusal}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_refused_folder_change_gives_no_step() {
+        for (platform, reason) in [
+            (
+                Platform::Linux,
+                "journal.cli.host.service.refused.unit.dropin",
+            ),
+            (
+                Platform::Darwin,
+                "journal.cli.host.service.refused.agent.other",
+            ),
+        ] {
+            let refusal = runtime_error(
+                OwnerCommand::ChangeFolder,
+                platform,
+                RuntimeTruth::Foreign(reason),
+            );
+            assert!(
+                refusal.contains("`solstone journal config journal`"),
+                "{refusal}"
+            );
+            assert!(!refusal.contains("systemctl"), "{refusal}");
+            assert!(!refusal.contains("launchctl"), "{refusal}");
+        }
+    }
+
+    #[test]
+    fn install_stopped_by_an_older_launch_agent_gives_no_step() {
+        let foreign = || RuntimeTruth::Foreign("journal.cli.host.service.refused.agent.program");
+        let older = stale_launchd_error("org.solpbc.solstone.older", foreign());
+        assert!(
+            older.contains("`solstone journal service install`"),
+            "{older}"
+        );
+        assert!(!older.contains("launchctl"), "{older}");
+        let main = stale_launchd_error(LABEL, foreign());
+        assert!(main.contains("`launchctl kickstart -k "), "{main}");
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn every_path_to_a_refusal_names_the_command_that_was_typed() {
+        use solstone_core_system::lifecycle::{SupervisorLifecycle, WriterId};
+
+        type Run<'a> = &'a dyn Fn() -> Result<(), ServiceError>;
+
+        fn step(program: &str, args: &[&str], stdout: String) -> ManagerReplayStep {
+            ManagerReplayStep {
+                program: program.to_owned(),
+                args: args.iter().map(ToString::to_string).collect(),
+                result: CommandResult {
+                    code: 0,
+                    stdout: stdout.into_bytes(),
+                    stderr: vec![],
+                },
+            }
+        }
+
+        for platform in [Platform::Linux, Platform::Darwin] {
+            let temp = tempfile::tempdir().unwrap();
+            let home = temp.path().canonicalize().unwrap();
+            let journal = home.join("journal");
+            fs::create_dir(&journal).unwrap();
+            let mut lifecycle = SupervisorLifecycle::boot(
+                &journal,
+                WriterId::parse("0123456789abcdef0123456789abcdef").unwrap(),
+            )
+            .unwrap();
+            lifecycle.signal_ready(1.0, Default::default()).unwrap();
+            let target = unit_path(platform, &home);
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            let launcher = home.join(".local/bin/solstone");
+            let environment = build_service_environment(
+                home.to_str().unwrap(),
+                None,
+                "/runtime/bin",
+                &test_guard(),
+            );
+            let unit = match platform {
+                Platform::Linux => {
+                    render_systemd_unit(&environment, path_text(&launcher).unwrap(), "6123")
+                        .into_bytes()
+                }
+                Platform::Darwin => {
+                    render_launchd_plist(&environment, path_text(&launcher).unwrap(), "6123")
+                }
+            };
+            fs::write(&target, &unit).unwrap();
+
+            let uid = nix::unistd::Uid::effective();
+            let domain = format!("gui/{uid}/{LABEL}");
+            let answer = |label: &str, path: &Path, runs: &Path| match platform {
+                Platform::Linux => step(
+                    "/usr/bin/systemctl",
+                    &[
+                        "--user",
+                        "show",
+                        UNIT,
+                        "--property=Id,LoadState,ActiveState,SubState,FragmentPath,SourcePath,DropInPaths,ExecStart,UnitFileState",
+                        "--no-pager",
+                    ],
+                    format!(
+                        "Id={UNIT}\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath={path}\nSourcePath=\nDropInPaths=\nExecStart={{ path={runs} ; argv[]={runs} journal start 6123 ; ignore_errors=no }}\nUnitFileState=enabled\n",
+                        path = path.display(),
+                        runs = runs.display()
+                    ),
+                ),
+                Platform::Darwin => step(
+                    "/bin/launchctl",
+                    &["print", &format!("gui/{uid}/{label}")],
+                    format!(
+                        "gui/{uid}/{label} = {{\n\tpath = {path}\n\ttype = LaunchAgent\n\tstate = running\n\tprogram = {runs}\n\targuments = {{\n\t\t{runs}\n\t\tjournal\n\t\tstart\n\t\t6123\n\t}}\n}}\n",
+                        path = path.display(),
+                        runs = runs.display()
+                    ),
+                ),
+            };
+            let foreign = Path::new("/usr/local/bin/foreign");
+            let ours = || answer(LABEL, &target, &launcher);
+            let refused = || answer(LABEL, &target, foreign);
+            let stop_accepted = || match platform {
+                Platform::Linux => step(
+                    "/usr/bin/systemctl",
+                    &["--user", "stop", UNIT],
+                    String::new(),
+                ),
+                Platform::Darwin => step(
+                    "/bin/launchctl",
+                    &["kill", "SIGTERM", &domain],
+                    String::new(),
+                ),
+            };
+            let check = |typed: &str, steps: Vec<ManagerReplayStep>, run: Run<'_>| {
+                let refusal = String::from(with_manager_replay(steps, run).unwrap_err());
+                assert!(
+                    refusal.starts_with(&format!("`solstone journal {typed}` ")),
+                    "{platform:?}: {refusal}"
+                );
+            };
+            let change_folder = || {
+                JournalRelocation {
+                    lock: None,
+                    platform,
+                    home: home.clone(),
+                    executable_dir: home.join("runtime/bin"),
+                    identity_root: home.clone(),
+                    published_guard: None,
+                    initial: classify_unit(platform, &target).unwrap(),
+                    runtime: RuntimeTruth::Managed { active: true },
+                    journal: journal.clone(),
+                    port: "6123".into(),
+                }
+                .stop()
+                .map_err(ServiceError::from)
+            };
+            let up = || up_with_journal(platform, &home, || Ok(journal.clone())).map(drop);
+
+            check("service start", vec![refused()], &|| {
+                start(platform, &home).map(drop)
+            });
+            for (typed, command) in [
+                ("service stop", OwnerCommand::Stop),
+                ("service down", OwnerCommand::Down),
+            ] {
+                check(typed, vec![refused()], &|| {
+                    Ok(stop(command, platform, &home).map(drop)?)
+                });
+            }
+            check("service restart", vec![refused()], &|| {
+                restart(platform, &home, false).map(drop)
+            });
+            check("service status", vec![refused()], &|| {
+                Ok(status(OwnerCommand::Status, platform, &home).map(drop)?)
+            });
+            check("service uninstall", vec![refused()], &|| {
+                Ok(uninstall(platform, &home).map(drop)?)
+            });
+            check("service up", vec![refused()], &up);
+            // Ready at the first look, refused at the status it ends with.
+            check("service up", vec![ours(), refused()], &up);
+            // Refused before the stop, and while waiting for it.
+            check("config journal", vec![refused()], &change_folder);
+            check(
+                "config journal",
+                vec![ours(), stop_accepted(), refused()],
+                &change_folder,
+            );
+
+            let install = || -> Result<(), ServiceError> {
+                Ok(install(platform, &home, None, &test_guard()).map(drop)?)
+            };
+            if platform == Platform::Linux {
+                fs::write(&target, "foreign unit").unwrap();
+                check("service install", vec![], &install);
+            } else {
+                // Install clears away older launch agents first.
+                let label = "org.solpbc.solstone.older";
+                let older = target.with_file_name(format!("{label}.plist"));
+                let plist = String::from_utf8(unit).unwrap().replace(LABEL, label);
+                fs::write(&older, plist).unwrap();
+                check(
+                    "service install",
+                    vec![answer(label, &older, foreign)],
+                    &install,
+                );
+            }
+        }
     }
 
     #[test]

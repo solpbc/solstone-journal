@@ -2248,54 +2248,6 @@ journal.cli.host.service.error.details = 错误：{ $detail }
 
 journal.cli.host.service.executable.parent = 服务可执行文件没有上级目录
 
-journal.cli.host.service.file.absent = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝 { $path }：不存在
-   [install] 安装被拒绝 { $path }：不存在
-   [operate] 操作被拒绝 { $path }：不存在
-   [restart] 重启被拒绝 { $path }：不存在
-   [route-repair] 路由修复被拒绝 { $path }：不存在
-   [status] 查看状态被拒绝 { $path }：不存在
-   [stop] 停止被拒绝 { $path }：不存在
-   *[uninstall] 卸载被拒绝 { $path }：不存在
-
-}
-
-journal.cli.host.service.file.foreign = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [install] 安装被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [operate] 操作被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [restart] 重启被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [route-repair] 路由修复被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [status] 查看状态被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   [stop] 停止被拒绝 { $path }：未被识别为 journal 创建的服务文件
-   *[uninstall] 卸载被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-}
-
-journal.cli.host.service.file.managed = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝 { $path }：受管理
-   [install] 安装被拒绝 { $path }：受管理
-   [operate] 操作被拒绝 { $path }：受管理
-   [restart] 重启被拒绝 { $path }：受管理
-   [route-repair] 路由修复被拒绝 { $path }：受管理
-   [status] 查看状态被拒绝 { $path }：受管理
-   [stop] 停止被拒绝 { $path }：受管理
-   *[uninstall] 卸载被拒绝 { $path }：受管理
-
-}
-
-journal.cli.host.service.file.unknown = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [install] 安装被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [operate] 操作被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [restart] 重启被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [route-repair] 路由修复被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [status] 查看状态被拒绝 { $path }：无法校验服务文件：{ $cause }
-   [stop] 停止被拒绝 { $path }：无法校验服务文件：{ $cause }
-   *[uninstall] 卸载被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-}
-
 journal.cli.host.service.incomplete.systemd.property.set = { $systemd } 属性不完整
 
 journal.cli.host.service.inspect.launchd.directory = 查看 { $launchd } 目录：{ $error }
@@ -2380,126 +2332,6 @@ journal.cli.host.service.ready.timeout = 服务在 120 秒内没有就绪
 
 journal.cli.host.service.recheck.stale.launchd.unit = 重新检查已过时的 { $launchd } 单元：{ $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [install] 安装被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [operate] 操作被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [status] 查看状态被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [stop] 停止被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [uninstall] 卸载被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [up] 启动被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   [verify-service-stop] 确认服务已停止被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-   *[verify-unload] 确认已卸载被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
-
-}
-
-journal.cli.host.service.registration.unknown = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹时无法检查服务注册：{ $cause }
-   [clean-stale-launchd-service] 清理过时的 launchd 服务时无法检查服务注册：{ $cause }
-   [install] 安装时无法检查服务注册：{ $cause }
-   [operate] 操作时无法检查服务注册：{ $cause }
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动时无法检查服务注册：{ $cause }
-   [status] 查看状态时无法检查服务注册：{ $cause }
-   [stop] 停止时无法检查服务注册：{ $cause }
-   [uninstall] 卸载时无法检查服务注册：{ $cause }
-   [up] 启动时无法检查服务注册：{ $cause }
-   [verify-service-stop] 确认服务已停止时无法检查服务注册：{ $cause }
-   *[verify-unload] 确认已卸载时无法检查服务注册：{ $cause }
-
-}
-
 journal.cli.host.service.remove.service.unit = 移除服务单元：{ $error }
 
 journal.cli.host.service.remove.stale.launchd.unit = 移除过时的 { $launchd } 单元：{ $error }
@@ -2583,21 +2415,6 @@ journal.cli.host.service.service.registration.has.no.matching.managed.file = 服
 journal.cli.host.service.service.registration.has.no.valid.port = 服务注册没有有效端口
 
 journal.cli.host.service.service.restarted = 服务已重启
-
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-   [change-journal-folder] 更改 journal 文件夹时，运行状态与预期不符
-   [clean-stale-launchd-service] 清理已过时的 launchd 服务时，运行状态与预期不符
-   [install] 安装时，运行状态与预期不符
-   [operate] 操作时，运行状态与预期不符
-   [start-after-changing-journal-folder] 更改 journal 文件夹后启动时，运行状态与预期不符
-   [status] 查看状态时，运行状态与预期不符
-   [stop] 停止时，运行状态与预期不符
-   [uninstall] 卸载时，运行状态与预期不符
-   [up] 启动时，运行状态与预期不符
-   [verify-service-stop] 确认服务已停止时，运行状态与预期不符
-   *[verify-unload] 确认已卸载时，运行状态与预期不符
-
-}
 
 journal.cli.host.service.service.started = 服务已启动
 

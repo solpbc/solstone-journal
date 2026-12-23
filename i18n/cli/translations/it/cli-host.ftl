@@ -2464,50 +2464,6 @@ journal.cli.host.service.error.details = errore: { $detail }
 
 journal.cli.host.service.executable.parent = l'eseguibile del servizio non ha una directory superiore
 
-journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): file di servizio assente
-    [install] operazione rifiutata (installazione del servizio) ({ $path }): file di servizio assente
-    [operate] operazione rifiutata (gestione del servizio) ({ $path }): file di servizio assente
-    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): file di servizio assente
-    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): file di servizio assente
-    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): file di servizio assente
-    [stop] operazione rifiutata (arresto del servizio) ({ $path }): file di servizio assente
-   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): file di servizio assente
-}
-
-journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [install] operazione rifiutata (installazione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [operate] operazione rifiutata (gestione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-    [stop] operazione rifiutata (arresto del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
-}
-
-journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): file di servizio gestito
-    [install] operazione rifiutata (installazione del servizio) ({ $path }): file di servizio gestito
-    [operate] operazione rifiutata (gestione del servizio) ({ $path }): file di servizio gestito
-    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): file di servizio gestito
-    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): file di servizio gestito
-    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): file di servizio gestito
-    [stop] operazione rifiutata (arresto del servizio) ({ $path }): file di servizio gestito
-   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): file di servizio gestito
-}
-
-journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [install] operazione rifiutata (installazione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [operate] operazione rifiutata (gestione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-    [stop] operazione rifiutata (arresto del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
-}
-
 journal.cli.host.service.incomplete.systemd.property.set = insieme incompleto di proprietà { $systemd }
 
 journal.cli.host.service.inspect.launchd.directory = ispezione della directory { $launchd }: { $error }
@@ -2592,118 +2548,6 @@ journal.cli.host.service.ready.timeout = il servizio non è diventato pronto ent
 
 journal.cli.host.service.recheck.stale.launchd.unit = nuovo controllo dell'unità { $launchd } non aggiornata: { $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [install] operazione rifiutata (installare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [operate] operazione rifiutata (gestire il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [status] operazione rifiutata (consultare lo stato del servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [stop] operazione rifiutata (arrestare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [uninstall] operazione rifiutata (disinstallare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [up] operazione rifiutata (eseguire up): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] impossibile verificare la registrazione del servizio (cambiare la cartella del diario): { $cause }
-    [clean-stale-launchd-service] impossibile verificare la registrazione del servizio (rimuovere la registrazione non aggiornata del servizio in launchd): { $cause }
-    [install] impossibile verificare la registrazione del servizio (installare il servizio): { $cause }
-    [operate] impossibile verificare la registrazione del servizio (gestire il servizio): { $cause }
-    [start-after-changing-journal-folder] impossibile verificare la registrazione del servizio (avviare il servizio dopo il cambio della cartella del diario): { $cause }
-    [status] impossibile verificare la registrazione del servizio (consultare lo stato del servizio): { $cause }
-    [stop] impossibile verificare la registrazione del servizio (arrestare il servizio): { $cause }
-    [uninstall] impossibile verificare la registrazione del servizio (disinstallare il servizio): { $cause }
-    [up] impossibile verificare la registrazione del servizio (eseguire up): { $cause }
-    [verify-service-stop] impossibile verificare la registrazione del servizio (verificare che il servizio si sia fermato): { $cause }
-   *[verify-unload] impossibile verificare la registrazione del servizio (verificare che il servizio sia stato rimosso da launchd): { $cause }
-}
-
 journal.cli.host.service.remove.service.unit = rimozione dell'unità del servizio: { $error }
 
 journal.cli.host.service.remove.stale.launchd.unit = rimozione dell'unità { $launchd } non aggiornata: { $error }
@@ -2787,20 +2631,6 @@ journal.cli.host.service.service.registration.has.no.matching.managed.file = la 
 journal.cli.host.service.service.registration.has.no.valid.port = la registrazione del servizio non ha una porta valida
 
 journal.cli.host.service.service.restarted = servizio riavviato
-
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] stato imprevisto del servizio durante l'esecuzione (cambiare la cartella del diario)
-    [clean-stale-launchd-service] stato imprevisto del servizio durante l'esecuzione (rimuovere la registrazione non aggiornata del servizio in launchd)
-    [install] stato imprevisto del servizio durante l'esecuzione (installare il servizio)
-    [operate] stato imprevisto del servizio durante l'esecuzione (gestire il servizio)
-    [start-after-changing-journal-folder] stato imprevisto del servizio durante l'esecuzione (avviare il servizio dopo il cambio della cartella del diario)
-    [status] stato imprevisto del servizio durante l'esecuzione (consultare lo stato del servizio)
-    [stop] stato imprevisto del servizio durante l'esecuzione (arrestare il servizio)
-    [uninstall] stato imprevisto del servizio durante l'esecuzione (disinstallare il servizio)
-    [up] stato imprevisto del servizio durante l'esecuzione (eseguire up)
-    [verify-service-stop] stato imprevisto del servizio durante l'esecuzione (verificare che il servizio si sia fermato)
-   *[verify-unload] stato imprevisto del servizio durante l'esecuzione (verificare che il servizio sia stato rimosso da launchd)
-}
 
 journal.cli.host.service.service.started = servizio avviato
 

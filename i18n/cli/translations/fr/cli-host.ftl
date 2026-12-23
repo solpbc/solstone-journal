@@ -2464,50 +2464,6 @@ journal.cli.host.service.error.details = erreur : { $detail }
 
 journal.cli.host.service.executable.parent = l’exécutable du service n’a pas de répertoire parent
 
-journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : { $path } refusé (absent)
-    [install] service, installation : { $path } refusé (absent)
-    [operate] service, action : { $path } refusé (absent)
-    [restart] service, redémarrage : { $path } refusé (absent)
-    [route-repair] service, réparation du chemin de lancement : { $path } refusé (absent)
-    [status] service, lecture de l’état : { $path } refusé (absent)
-    [stop] service, arrêt : { $path } refusé (absent)
-   *[uninstall] service, désinstallation : { $path } refusé (absent)
-}
-
-journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [install] service, installation : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [operate] service, action : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [restart] service, redémarrage : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [route-repair] service, réparation du chemin de lancement : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [status] service, lecture de l’état : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-    [stop] service, arrêt : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-   *[uninstall] service, désinstallation : { $path } refusé (non reconnu comme un fichier de service créé par le journal)
-}
-
-journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : { $path } refusé (fichier géré)
-    [install] service, installation : { $path } refusé (fichier géré)
-    [operate] service, action : { $path } refusé (fichier géré)
-    [restart] service, redémarrage : { $path } refusé (fichier géré)
-    [route-repair] service, réparation du chemin de lancement : { $path } refusé (fichier géré)
-    [status] service, lecture de l’état : { $path } refusé (fichier géré)
-    [stop] service, arrêt : { $path } refusé (fichier géré)
-   *[uninstall] service, désinstallation : { $path } refusé (fichier géré)
-}
-
-journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [install] service, installation : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [operate] service, action : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [restart] service, redémarrage : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [route-repair] service, réparation du chemin de lancement : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [status] service, lecture de l’état : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-    [stop] service, arrêt : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-   *[uninstall] service, désinstallation : { $path } refusé (impossible de vérifier le fichier de service : { $cause })
-}
-
 journal.cli.host.service.incomplete.systemd.property.set = ensemble de propriétés { $systemd } incomplet
 
 journal.cli.host.service.inspect.launchd.directory = examen du répertoire { $launchd } : { $error }
@@ -2592,118 +2548,6 @@ journal.cli.host.service.ready.timeout = le service n’était pas prêt au bout
 
 journal.cli.host.service.recheck.stale.launchd.unit = nouvelle vérification de l’unité { $launchd } périmée : { $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-}
-
-journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : impossible de vérifier l’enregistrement du service : { $cause }
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : impossible de vérifier l’enregistrement du service : { $cause }
-    [install] service, installation : impossible de vérifier l’enregistrement du service : { $cause }
-    [operate] service, action : impossible de vérifier l’enregistrement du service : { $cause }
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : impossible de vérifier l’enregistrement du service : { $cause }
-    [status] service, lecture de l’état : impossible de vérifier l’enregistrement du service : { $cause }
-    [stop] service, arrêt : impossible de vérifier l’enregistrement du service : { $cause }
-    [uninstall] service, désinstallation : impossible de vérifier l’enregistrement du service : { $cause }
-    [up] service, mise en route : impossible de vérifier l’enregistrement du service : { $cause }
-    [verify-service-stop] service, vérification de l’arrêt du service : impossible de vérifier l’enregistrement du service : { $cause }
-   *[verify-unload] service, vérification du déchargement : impossible de vérifier l’enregistrement du service : { $cause }
-}
-
 journal.cli.host.service.remove.service.unit = suppression de l’unité de service : { $error }
 
 journal.cli.host.service.remove.stale.launchd.unit = suppression de l’unité { $launchd } périmée : { $error }
@@ -2787,20 +2631,6 @@ journal.cli.host.service.service.registration.has.no.matching.managed.file = auc
 journal.cli.host.service.service.registration.has.no.valid.port = l’enregistrement du service n’indique aucun port valide
 
 journal.cli.host.service.service.restarted = service redémarré
-
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : état d’exécution inattendu
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : état d’exécution inattendu
-    [install] service, installation : état d’exécution inattendu
-    [operate] service, action : état d’exécution inattendu
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : état d’exécution inattendu
-    [status] service, lecture de l’état : état d’exécution inattendu
-    [stop] service, arrêt : état d’exécution inattendu
-    [uninstall] service, désinstallation : état d’exécution inattendu
-    [up] service, mise en route : état d’exécution inattendu
-    [verify-service-stop] service, vérification de l’arrêt du service : état d’exécution inattendu
-   *[verify-unload] service, vérification du déchargement : état d’exécution inattendu
-}
 
 journal.cli.host.service.service.started = service démarré
 

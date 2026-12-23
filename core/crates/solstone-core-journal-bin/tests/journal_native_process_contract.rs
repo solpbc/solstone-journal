@@ -2167,7 +2167,7 @@ fn native_config_branches_remain_poison_clean_through_dispatcher() {
         String::from_utf8_lossy(&foreign.stdout)
     );
     assert!(
-        foreign_stderr.contains("not recognized as a service file created by journal"),
+        foreign_stderr.contains("`solstone journal config journal`"),
         "stderr={foreign_stderr}"
     );
     assert_eq!(

@@ -1896,50 +1896,6 @@ journal.cli.host.service.error.details = erro: { $detail }
 
 journal.cli.host.service.executable.parent = o executável do serviço não tem diretório pai
 
-journal.cli.host.service.file.absent = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada em { $path }: ausente
-        [install] instalação do serviço recusada em { $path }: ausente
-        [operate] operação do serviço recusada em { $path }: ausente
-        [restart] reinício do serviço recusado em { $path }: ausente
-        [route-repair] reparo de rota do serviço recusado em { $path }: ausente
-        [status] consulta de estado do serviço recusada em { $path }: ausente
-        [stop] parada do serviço recusada em { $path }: ausente
-       *[uninstall] desinstalação do serviço recusada em { $path }: ausente
-    }
-
-journal.cli.host.service.file.foreign = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [install] instalação do serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [operate] operação do serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [restart] reinício do serviço recusado em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [route-repair] reparo de rota do serviço recusado em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [status] consulta de estado do serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-        [stop] parada do serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-       *[uninstall] desinstalação do serviço recusada em { $path }: não reconhecido como um arquivo de serviço criado pelo diário
-    }
-
-journal.cli.host.service.file.managed = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada em { $path }: gerenciado
-        [install] instalação do serviço recusada em { $path }: gerenciado
-        [operate] operação do serviço recusada em { $path }: gerenciado
-        [restart] reinício do serviço recusado em { $path }: gerenciado
-        [route-repair] reparo de rota do serviço recusado em { $path }: gerenciado
-        [status] consulta de estado do serviço recusada em { $path }: gerenciado
-        [stop] parada do serviço recusada em { $path }: gerenciado
-       *[uninstall] desinstalação do serviço recusada em { $path }: gerenciado
-    }
-
-journal.cli.host.service.file.unknown = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [install] instalação do serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [operate] operação do serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [restart] reinício do serviço recusado em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [route-repair] reparo de rota do serviço recusado em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [status] consulta de estado do serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-        [stop] parada do serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-       *[uninstall] desinstalação do serviço recusada em { $path }: não foi possível verificar o arquivo de serviço: { $cause }
-    }
-
 journal.cli.host.service.incomplete.systemd.property.set = conjunto de propriedades do { $systemd } incompleto
 
 journal.cli.host.service.inspect.launchd.directory = examinar o diretório do { $launchd }: { $error }
@@ -2024,118 +1980,6 @@ journal.cli.host.service.ready.timeout = o serviço não ficou pronto em 120 seg
 
 journal.cli.host.service.recheck.stale.launchd.unit = verificar de novo a unidade desatualizada do { $launchd }: { $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: outra unidade responde por este nome. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: o launch agent não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: o programa do launch agent não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: a unidade tem um drop-in que o diário não gravou. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: o arquivo de unidade não é o que o diário gerencia. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: a unidade está em um estado inesperado. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a limpeza do serviço desatualizado do launchd -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [install] instalação do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a instalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [operate] operação do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a operação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário recusado: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o início após a alteração da pasta do diário -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [status] consulta de estado do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a consulta de estado -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [stop] parada do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a parada -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [uninstall] desinstalação do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a desinstalação -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [up] subida do serviço (up) recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria o up -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-        [verify-service-stop] verificação da parada do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação da parada do serviço -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-       *[verify-unload] verificação do descarregamento do serviço recusada: o ExecStart da unidade não é um iniciador do diário. o diário não vai sobrescrever isso. se for intencional, conclua por conta própria a verificação do descarregamento -- no Linux: `{ $restart_command }` -- e depois confirme o build em execução com `{ $inspect_command }`
-    }
-
-journal.cli.host.service.registration.unknown = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço: não foi possível verificar o registro do serviço: { $cause }
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd: não foi possível verificar o registro do serviço: { $cause }
-        [install] instalação do serviço: não foi possível verificar o registro do serviço: { $cause }
-        [operate] operação do serviço: não foi possível verificar o registro do serviço: { $cause }
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário: não foi possível verificar o registro do serviço: { $cause }
-        [status] consulta de estado do serviço: não foi possível verificar o registro do serviço: { $cause }
-        [stop] parada do serviço: não foi possível verificar o registro do serviço: { $cause }
-        [uninstall] desinstalação do serviço: não foi possível verificar o registro do serviço: { $cause }
-        [up] subida do serviço (up): não foi possível verificar o registro do serviço: { $cause }
-        [verify-service-stop] verificação da parada do serviço: não foi possível verificar o registro do serviço: { $cause }
-       *[verify-unload] verificação do descarregamento do serviço: não foi possível verificar o registro do serviço: { $cause }
-    }
-
 journal.cli.host.service.remove.service.unit = remover a unidade de serviço: { $error }
 
 journal.cli.host.service.remove.stale.launchd.unit = remover a unidade desatualizada do { $launchd }: { $error }
@@ -2219,20 +2063,6 @@ journal.cli.host.service.service.registration.has.no.matching.managed.file = o r
 journal.cli.host.service.service.registration.has.no.valid.port = o registro do serviço não tem uma porta válida
 
 journal.cli.host.service.service.restarted = serviço reiniciado
-
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-        [change-journal-folder] alteração da pasta do diário pelo serviço: o estado de execução não era o esperado
-        [clean-stale-launchd-service] limpeza do serviço desatualizado do launchd: o estado de execução não era o esperado
-        [install] instalação do serviço: o estado de execução não era o esperado
-        [operate] operação do serviço: o estado de execução não era o esperado
-        [start-after-changing-journal-folder] início do serviço após a alteração da pasta do diário: o estado de execução não era o esperado
-        [status] consulta de estado do serviço: o estado de execução não era o esperado
-        [stop] parada do serviço: o estado de execução não era o esperado
-        [uninstall] desinstalação do serviço: o estado de execução não era o esperado
-        [up] subida do serviço (up): o estado de execução não era o esperado
-        [verify-service-stop] verificação da parada do serviço: o estado de execução não era o esperado
-       *[verify-unload] verificação do descarregamento do serviço: o estado de execução não era o esperado
-    }
 
 journal.cli.host.service.service.started = serviço iniciado
 

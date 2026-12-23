@@ -10816,50 +10816,6 @@ journal.cli.host.service.error.details = error: { $detail }
 
 journal.cli.host.service.executable.parent = service executable has no parent
 
-journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] service change journal folder refused { $path }: absent
-    [install] service install refused { $path }: absent
-    [operate] service operate refused { $path }: absent
-    [restart] service restart refused { $path }: absent
-    [route-repair] service route repair refused { $path }: absent
-    [status] service status refused { $path }: absent
-    [stop] service stop refused { $path }: absent
-   *[uninstall] service uninstall refused { $path }: absent
-    }
-
-journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] service change journal folder refused { $path }: not recognized as a service file created by journal
-    [install] service install refused { $path }: not recognized as a service file created by journal
-    [operate] service operate refused { $path }: not recognized as a service file created by journal
-    [restart] service restart refused { $path }: not recognized as a service file created by journal
-    [route-repair] service route repair refused { $path }: not recognized as a service file created by journal
-    [status] service status refused { $path }: not recognized as a service file created by journal
-    [stop] service stop refused { $path }: not recognized as a service file created by journal
-   *[uninstall] service uninstall refused { $path }: not recognized as a service file created by journal
-    }
-
-journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] service change journal folder refused { $path }: managed
-    [install] service install refused { $path }: managed
-    [operate] service operate refused { $path }: managed
-    [restart] service restart refused { $path }: managed
-    [route-repair] service route repair refused { $path }: managed
-    [status] service status refused { $path }: managed
-    [stop] service stop refused { $path }: managed
-   *[uninstall] service uninstall refused { $path }: managed
-    }
-
-journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] service change journal folder refused { $path }: could not verify the service file: { $cause }
-    [install] service install refused { $path }: could not verify the service file: { $cause }
-    [operate] service operate refused { $path }: could not verify the service file: { $cause }
-    [restart] service restart refused { $path }: could not verify the service file: { $cause }
-    [route-repair] service route repair refused { $path }: could not verify the service file: { $cause }
-    [status] service status refused { $path }: could not verify the service file: { $cause }
-    [stop] service stop refused { $path }: could not verify the service file: { $cause }
-   *[uninstall] service uninstall refused { $path }: could not verify the service file: { $cause }
-    }
-
 journal.cli.host.service.incomplete.systemd.property.set = incomplete { $systemd } property set
 
 journal.cli.host.service.inspect.launchd.directory = inspect { $launchd } directory: { $error }
@@ -10944,117 +10900,27 @@ journal.cli.host.service.ready.timeout = service did not become ready within 120
 
 journal.cli.host.service.recheck.stale.launchd.unit = recheck stale { $launchd } unit: { $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] service change journal folder refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.agent.other = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
 
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service change journal folder refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.agent.program = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
 
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] service change journal folder refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.file = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
 
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] service change journal folder refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.restart.agent = if that's deliberate, restart the service yourself with `{ $step }`.
 
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service change journal folder refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.restart.unit = if that's deliberate, restart the service yourself with `{ $step }`, then confirm the running build with `{ $check }`.
 
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] service change journal folder refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.run = if that's deliberate, run `{ $step }` yourself.
 
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] service change journal folder refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [clean-stale-launchd-service] service clean stale launchd service refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [install] service install refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [operate] service operate refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [start-after-changing-journal-folder] service start after changing journal folder refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [status] service status refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [stop] service stop refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [uninstall] service uninstall refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [up] service up refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    [verify-service-stop] service verify service stop refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-   *[verify-unload] service verify unload refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ $restart_command }` -- then confirm the running build with `{ $inspect_command }`
-    }
+journal.cli.host.service.refused.unit.dropin = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
 
-journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] service change journal folder could not check the service registration: { $cause }
-    [clean-stale-launchd-service] service clean stale launchd service could not check the service registration: { $cause }
-    [install] service install could not check the service registration: { $cause }
-    [operate] service operate could not check the service registration: { $cause }
-    [start-after-changing-journal-folder] service start after changing journal folder could not check the service registration: { $cause }
-    [status] service status could not check the service registration: { $cause }
-    [stop] service stop could not check the service registration: { $cause }
-    [uninstall] service uninstall could not check the service registration: { $cause }
-    [up] service up could not check the service registration: { $cause }
-    [verify-service-stop] service verify service stop could not check the service registration: { $cause }
-   *[verify-unload] service verify unload could not check the service registration: { $cause }
-    }
+journal.cli.host.service.refused.unit.file = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` didn't go through: the unit's { $exec_start } isn't a journal launcher. your journal left it alone.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
 
 journal.cli.host.service.remove.service.unit = remove service unit: { $error }
 
@@ -11140,20 +11006,6 @@ journal.cli.host.service.service.registration.has.no.valid.port = service regist
 
 journal.cli.host.service.service.restarted = service restarted
 
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] service change journal folder runtime state was unexpected
-    [clean-stale-launchd-service] service clean stale launchd service runtime state was unexpected
-    [install] service install runtime state was unexpected
-    [operate] service operate runtime state was unexpected
-    [start-after-changing-journal-folder] service start after changing journal folder runtime state was unexpected
-    [status] service status runtime state was unexpected
-    [stop] service stop runtime state was unexpected
-    [uninstall] service uninstall runtime state was unexpected
-    [up] service up runtime state was unexpected
-    [verify-service-stop] service verify service stop runtime state was unexpected
-   *[verify-unload] service verify unload runtime state was unexpected
-    }
-
 journal.cli.host.service.service.started = service started
 
 journal.cli.host.service.service.stderr.reader.panicked = service stderr reader panicked
@@ -11209,6 +11061,10 @@ journal.cli.host.service.systemd.observation.was.not.utf = { $systemd } observat
 journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = the previous service did not stop before replacement
 
 journal.cli.host.service.the.solstone.executable.has.no.containing.directory = the { $solstone } executable has no containing directory
+
+journal.cli.host.service.unchecked.file = `{ $command }` couldn't check the service file at { $path }: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` couldn't check the service registration: { $cause }
 
 journal.cli.host.service.unit.exceeds.mib = unit exceeds 1 MiB
 

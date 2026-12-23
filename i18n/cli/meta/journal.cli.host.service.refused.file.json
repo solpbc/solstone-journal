@@ -1,0 +1,25 @@
+{
+  "description": "A journal command stopped because the background service's file wasn't written by journal, and your journal changed nothing about it. $command is the command the person typed, such as solstone journal service stop. It is literal text: never translate it. $path is where the file is.",
+  "context": "Error in the terminal, after 'error: '. Nothing follows it.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c04a2bc7c213f311b9422c416304b37af73c3c9140ce44c198d6453a5aaf864d",
+  "max_length": 624,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

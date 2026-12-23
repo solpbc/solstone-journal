@@ -1,0 +1,21 @@
+{
+  "description": "A journal command stopped because systemd answered for a different unit than journal's, and your journal changed nothing about it. $command is the command the person typed, such as solstone journal service stop. It is literal text: never translate it.",
+  "context": "Error in the terminal, after 'error: '. For most commands a second sentence follows it and says how to do it by hand.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0915e88819ca31501759026d37c9fe7a958930be53fcf93a4ddff30cce22a8b3",
+  "max_length": 402,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

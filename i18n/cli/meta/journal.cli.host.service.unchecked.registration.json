@@ -1,0 +1,25 @@
+{
+  "description": "A journal command stopped because it couldn't tell from systemd or launchd how the background service is registered. $command is the command the person typed, such as solstone journal service stop. It is literal text: never translate it. $cause is the reason, often the manager's own output.",
+  "context": "Error in the terminal, after 'error: '. Nothing follows it.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "cause",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2642dc88aa82cb346313509c57f3e480075fe116fd689a488fe1a30b9e22ad92",
+  "max_length": 840,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

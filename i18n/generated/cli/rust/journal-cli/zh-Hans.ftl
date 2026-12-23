@@ -4156,70 +4156,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e6572726f722e64657461696c73 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e65786563757461626c652e706172656e74 = 服务可执行文件没有上级目录
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v696e7374616c6c = 安装被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6f706572617465 = 操作被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v72657374617274 = 重启被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v726f7574652d726570616972 = 路由修复被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v737461747573 = 查看状态被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v73746f70 = 停止被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v756e696e7374616c6c = 卸载被拒绝 { $path }：不存在
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v696e7374616c6c = 安装被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6f706572617465 = 操作被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v72657374617274 = 重启被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v726f7574652d726570616972 = 路由修复被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v737461747573 = 查看状态被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v73746f70 = 停止被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v756e696e7374616c6c = 卸载被拒绝 { $path }：未被识别为 journal 创建的服务文件
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v696e7374616c6c = 安装被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6f706572617465 = 操作被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v72657374617274 = 重启被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v726f7574652d726570616972 = 路由修复被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v737461747573 = 查看状态被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v73746f70 = 停止被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v756e696e7374616c6c = 卸载被拒绝 { $path }：受管理
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v696e7374616c6c = 安装被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6f706572617465 = 操作被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v72657374617274 = 重启被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v726f7574652d726570616972 = 路由修复被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v737461747573 = 查看状态被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v73746f70 = 停止被拒绝 { $path }：无法校验服务文件：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v756e696e7374616c6c = 卸载被拒绝 { $path }：无法校验服务文件：{ $cause }
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e636f6d706c6574652e73797374656d642e70726f70657274792e736574 = { "systemd" } 属性不完整
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e73706563742e6c61756e6368642e6469726563746f7279 = 查看 { "launchd" } 目录：{ $error }
@@ -4304,181 +4240,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = 重新检查已过时的 { "launchd" } 单元：{ $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v696e7374616c6c = 安装被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6f706572617465 = 操作被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v737461747573 = 查看状态被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746f70 = 停止被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v756e696e7374616c6c = 卸载被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7570 = 启动被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = 安装被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = 操作被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = 查看状态被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = 停止被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = 卸载被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = 启动被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该 launch agent 不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v696e7374616c6c = 安装被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6f706572617465 = 操作被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v737461747573 = 查看状态被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746f70 = 停止被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v756e696e7374616c6c = 卸载被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7570 = 启动被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该 launch agent 的程序不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v696e7374616c6c = 安装被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6f706572617465 = 操作被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v737461747573 = 查看状态被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746f70 = 停止被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v756e696e7374616c6c = 卸载被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7570 = 启动被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该单元带有一份 journal 没有写入的 drop-in 配置。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = 安装被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = 操作被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = 查看状态被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = 停止被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = 卸载被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = 启动被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该单元文件不是 journal 所管理的。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v696e7374616c6c = 安装被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6f706572617465 = 操作被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v737461747573 = 查看状态被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746f70 = 停止被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v756e696e7374616c6c = 卸载被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7570 = 启动被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该单元处于意外状态。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成清理已过时的 launchd 服务。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v696e7374616c6c = 安装被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成安装。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6f706572617465 = 操作被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成操作。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹后启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v737461747573 = 查看状态被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成查看状态。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746f70 = 停止被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v756e696e7374616c6c = 卸载被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7570 = 启动被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成启动。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d736572766963652d73746f70 = 确认服务已停止被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认服务已停止。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d756e6c6f6164 = 确认已卸载被拒绝：该单元的 ExecStart 不是 journal 启动器。journal 不会覆盖它。如果是有意这样配置的，自行完成确认已卸载。在 Linux 上，运行 "{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }"，然后用 "{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }" 确认正在运行的版本
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理过时的 launchd 服务时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v696e7374616c6c = 安装时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6f706572617465 = 操作时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v737461747573 = 查看状态时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746f70 = 停止时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v756e696e7374616c6c = 卸载时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7570 = 启动时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d736572766963652d73746f70 = 确认服务已停止时无法检查服务注册：{ $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d756e6c6f6164 = 确认已卸载时无法检查服务注册：{ $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = 移除服务单元：{ $error }
 
@@ -4564,28 +4346,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7265676973747
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e726573746172746564 = 服务已重启
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6368616e67652d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = 清理已过时的 launchd 服务时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v696e7374616c6c = 安装时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6f706572617465 = 操作时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = 更改 journal 文件夹后启动时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v737461747573 = 查看状态时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746f70 = 停止时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v756e696e7374616c6c = 卸载时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7570 = 启动时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d736572766963652d73746f70 = 确认服务已停止时，运行状态与预期不符
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d756e6c6f6164 = 确认已卸载时，运行状态与预期不符
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e73746172746564 = 服务已启动
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7374646572722e7265616465722e70616e69636b6564 = 服务 stderr 读取发生严重错误中止
@@ -4641,6 +4401,10 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e73797374656d642e6f62736572766
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736572766963652e6469642e6e6f742e73746f702e6265666f72652e7265706c6163656d656e74 = 先前的服务在替换前没有停止
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = { "solstone" } 可执行文件没有所在目录
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = 单元超过 1 MiB
 

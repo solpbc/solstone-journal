@@ -4156,70 +4156,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e6572726f722e64657461696c73 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e65786563757461626c652e706172656e74 = ไฟล์ปฏิบัติการของบริการไม่มีไดเรกทอรีแม่
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6368616e67652d6a6f75726e616c2d666f6c646572 = การเปลี่ยนโฟลเดอร์ journal ของบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v696e7374616c6c = การติดตั้งบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6f706572617465 = การดำเนินการกับบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v72657374617274 = การเริ่มบริการใหม่ปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v726f7574652d726570616972 = การซ่อมเส้นทางบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v737461747573 = การตรวจสถานะบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v73746f70 = การหยุดบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v756e696e7374616c6c = การถอนการติดตั้งบริการปฏิเสธ { $path }: ไม่พบไฟล์
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6368616e67652d6a6f75726e616c2d666f6c646572 = การเปลี่ยนโฟลเดอร์ journal ของบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v696e7374616c6c = การติดตั้งบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6f706572617465 = การดำเนินการกับบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v72657374617274 = การเริ่มบริการใหม่ปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v726f7574652d726570616972 = การซ่อมเส้นทางบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v737461747573 = การตรวจสถานะบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v73746f70 = การหยุดบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v756e696e7374616c6c = การถอนการติดตั้งบริการปฏิเสธ { $path }: ไม่รู้จักว่าเป็นไฟล์บริการที่ journal สร้าง
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6368616e67652d6a6f75726e616c2d666f6c646572 = การเปลี่ยนโฟลเดอร์ journal ของบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v696e7374616c6c = การติดตั้งบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6f706572617465 = การดำเนินการกับบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v72657374617274 = การเริ่มบริการใหม่ปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v726f7574652d726570616972 = การซ่อมเส้นทางบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v737461747573 = การตรวจสถานะบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v73746f70 = การหยุดบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v756e696e7374616c6c = การถอนการติดตั้งบริการปฏิเสธ { $path }: เป็นไฟล์ที่มีการจัดการ
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = การเปลี่ยนโฟลเดอร์ journal ของบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v696e7374616c6c = การติดตั้งบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6f706572617465 = การดำเนินการกับบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v72657374617274 = การเริ่มบริการใหม่ปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v726f7574652d726570616972 = การซ่อมเส้นทางบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v737461747573 = การตรวจสถานะบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v73746f70 = การหยุดบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v756e696e7374616c6c = การถอนการติดตั้งบริการปฏิเสธ { $path }: ตรวจยืนยันไฟล์บริการไม่ได้: { $cause }
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e636f6d706c6574652e73797374656d642e70726f70657274792e736574 = ชุดพร็อพเพอร์ตี { "systemd" } ไม่ครบ
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e73706563742e6c61756e6368642e6469726563746f7279 = ตรวจสอบไดเรกทอรี { "launchd" }: { $error }
@@ -4304,181 +4240,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = ตรวจสอบยูนิต { "launchd" } ที่ล้าสมัยอีกครั้ง: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746f70 = ปฏิเสธการหยุดบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7570 = ปฏิเสธการเปิดบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = ปฏิเสธการหยุดบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = ปฏิเสธการเปิดบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746f70 = ปฏิเสธการหยุดบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7570 = ปฏิเสธการเปิดบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746f70 = ปฏิเสธการหยุดบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7570 = ปฏิเสธการเปิดบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = ปฏิเสธการหยุดบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = ปฏิเสธการเปิดบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746f70 = ปฏิเสธการหยุดบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7570 = ปฏิเสธการเปิดบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6368616e67652d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v696e7374616c6c = ปฏิเสธการติดตั้งบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6f706572617465 = ปฏิเสธการดำเนินการกับบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v737461747573 = ปฏิเสธการตรวจสถานะบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746f70 = ปฏิเสธการหยุดบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v756e696e7374616c6c = ปฏิเสธการถอนการติดตั้งบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7570 = ปฏิเสธการเปิดบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปิดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d736572766963652d73746f70 = ปฏิเสธการตรวจยืนยันว่าบริการหยุดแล้ว: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันว่าบริการหยุดแล้วให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d756e6c6f6164 = ปฏิเสธการตรวจยืนยันการยกเลิกการโหลด: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจยืนยันการยกเลิกการโหลดให้เสร็จด้วยตนเอง บน Linux ใช้ `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = เปลี่ยนโฟลเดอร์ journal: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ล้างบริการ launchd ที่ล้าสมัย: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v696e7374616c6c = ติดตั้งบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6f706572617465 = ดำเนินการกับบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v737461747573 = ตรวจสถานะบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746f70 = หยุดบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v756e696e7374616c6c = ถอนการติดตั้งบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7570 = เปิดบริการ: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d736572766963652d73746f70 = ตรวจยืนยันว่าบริการหยุดแล้ว: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d756e6c6f6164 = ตรวจยืนยันการยกเลิกการโหลด: ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = นำยูนิตบริการออก: { $error }
 
@@ -4564,28 +4346,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7265676973747
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e726573746172746564 = เริ่มบริการใหม่แล้ว
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6368616e67652d6a6f75726e616c2d666f6c646572 = เปลี่ยนโฟลเดอร์ journal: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = ล้างบริการ launchd ที่ล้าสมัย: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v696e7374616c6c = ติดตั้งบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6f706572617465 = ดำเนินการกับบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v737461747573 = ตรวจสถานะบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746f70 = หยุดบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v756e696e7374616c6c = ถอนการติดตั้งบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7570 = เปิดบริการ: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d736572766963652d73746f70 = ตรวจยืนยันว่าบริการหยุดแล้ว: พบสถานะขณะทำงานที่ไม่คาดไว้
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d756e6c6f6164 = ตรวจยืนยันการยกเลิกการโหลด: พบสถานะขณะทำงานที่ไม่คาดไว้
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e73746172746564 = เริ่มบริการแล้ว
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7374646572722e7265616465722e70616e69636b6564 = ตัวอ่าน stderr ของบริการหยุดด้วยข้อผิดพลาดภายใน
@@ -4641,6 +4401,10 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e73797374656d642e6f62736572766
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736572766963652e6469642e6e6f742e73746f702e6265666f72652e7265706c6163656d656e74 = บริการก่อนหน้าไม่ได้หยุดก่อนถูกแทนที่
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = ไฟล์ปฏิบัติการ { "solstone" } ไม่มีไดเรกทอรีที่เก็บไฟล์
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = ยูนิตมีขนาดเกิน 1 MiB
 

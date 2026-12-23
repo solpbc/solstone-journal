@@ -4274,70 +4274,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e6572726f722e64657461696c73 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e65786563757461626c652e706172656e74 = service executable has no parent
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v696e7374616c6c = service install refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6f706572617465 = service operate refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v72657374617274 = service restart refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v726f7574652d726570616972 = service route repair refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v737461747573 = service status refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v73746f70 = service stop refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v756e696e7374616c6c = service uninstall refused { $path }: absent
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v696e7374616c6c = service install refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6f706572617465 = service operate refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v72657374617274 = service restart refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v726f7574652d726570616972 = service route repair refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v737461747573 = service status refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v73746f70 = service stop refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v756e696e7374616c6c = service uninstall refused { $path }: not recognized as a service file created by journal
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v696e7374616c6c = service install refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6f706572617465 = service operate refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v72657374617274 = service restart refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v726f7574652d726570616972 = service route repair refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v737461747573 = service status refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v73746f70 = service stop refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v756e696e7374616c6c = service uninstall refused { $path }: managed
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v696e7374616c6c = service install refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6f706572617465 = service operate refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v72657374617274 = service restart refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v726f7574652d726570616972 = service route repair refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v737461747573 = service status refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v73746f70 = service stop refused { $path }: could not verify the service file: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v756e696e7374616c6c = service uninstall refused { $path }: could not verify the service file: { $cause }
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e636f6d706c6574652e73797374656d642e70726f70657274792e736574 = incomplete { "systemd" } property set
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e73706563742e6c61756e6368642e6469726563746f7279 = inspect { "launchd" } directory: { $error }
@@ -4422,181 +4358,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = recheck stale { "launchd" } unit: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v696e7374616c6c = service install refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6f706572617465 = service operate refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v737461747573 = service status refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746f70 = service stop refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v756e696e7374616c6c = service uninstall refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7570 = service up refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d736572766963652d73746f70 = service verify service stop refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d756e6c6f6164 = service verify unload refused: a different unit answers to this name. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = service install refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = service operate refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = service status refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = service stop refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = service uninstall refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = service up refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = service verify unload refused: the launch agent is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v696e7374616c6c = service install refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6f706572617465 = service operate refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v737461747573 = service status refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746f70 = service stop refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v756e696e7374616c6c = service uninstall refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7570 = service up refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d756e6c6f6164 = service verify unload refused: the launch agent's program is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v696e7374616c6c = service install refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6f706572617465 = service operate refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v737461747573 = service status refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746f70 = service stop refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v756e696e7374616c6c = service uninstall refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7570 = service up refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d756e6c6f6164 = service verify unload refused: the unit carries a drop-in journal did not write. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = service install refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = service operate refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = service status refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = service stop refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = service uninstall refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = service up refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = service verify unload refused: the unit file is not the one journal manages. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v696e7374616c6c = service install refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6f706572617465 = service operate refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v737461747573 = service status refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746f70 = service stop refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v756e696e7374616c6c = service uninstall refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7570 = service up refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d756e6c6f6164 = service verify unload refused: the unit is in an unexpected state. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the change journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the clean stale launchd service yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v696e7374616c6c = service install refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the install yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6f706572617465 = service operate refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the operate yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the start after changing journal folder yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v737461747573 = service status refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the status yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746f70 = service stop refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v756e696e7374616c6c = service uninstall refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the uninstall yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7570 = service up refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the up yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d736572766963652d73746f70 = service verify service stop refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify service stop yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d756e6c6f6164 = service verify unload refused: the unit's ExecStart is not a journal launcher. journal will not overwrite it. If that is deliberate, finish the verify unload yourself -- on Linux: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` -- then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v696e7374616c6c = service install could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6f706572617465 = service operate could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v737461747573 = service status could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746f70 = service stop could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v756e696e7374616c6c = service uninstall could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7570 = service up could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d736572766963652d73746f70 = service verify service stop could not check the service registration: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d756e6c6f6164 = service verify unload could not check the service registration: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = remove service unit: { $error }
 
@@ -4682,28 +4464,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7265676973747
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e726573746172746564 = service restarted
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6368616e67652d6a6f75726e616c2d666f6c646572 = service change journal folder runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = service clean stale launchd service runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v696e7374616c6c = service install runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6f706572617465 = service operate runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = service start after changing journal folder runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v737461747573 = service status runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746f70 = service stop runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v756e696e7374616c6c = service uninstall runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7570 = service up runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d736572766963652d73746f70 = service verify service stop runtime state was unexpected
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d756e6c6f6164 = service verify unload runtime state was unexpected
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e73746172746564 = service started
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7374646572722e7265616465722e70616e69636b6564 = service stderr reader panicked
@@ -4759,6 +4519,10 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e73797374656d642e6f62736572766
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736572766963652e6469642e6e6f742e73746f702e6265666f72652e7265706c6163656d656e74 = the previous service did not stop before replacement
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = the { "solstone" } executable has no containing directory
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = unit exceeds 1 MiB
 

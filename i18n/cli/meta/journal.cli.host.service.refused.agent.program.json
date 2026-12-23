@@ -1,0 +1,21 @@
+{
+  "description": "A journal command stopped because the Mac launch agent under journal's name runs some other program, and your journal changed nothing about it. $command is the command the person typed, such as solstone journal service stop. It is literal text: never translate it.",
+  "context": "Error in the terminal, after 'error: '. For most commands a second sentence follows it and says how to do it by hand.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b8ef1803a529bee61ba98b36908132b02b947742b13c6b0b19dedbcc69ce1175",
+  "max_length": 444,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

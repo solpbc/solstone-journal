@@ -4274,70 +4274,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e6572726f722e64657461696c73 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e65786563757461626c652e706172656e74 = सेवा की प्रोग्राम फ़ाइल की मूल डायरेक्टरी नहीं है।
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6368616e67652d6a6f75726e616c2d666f6c646572 = सेवा का जर्नल फ़ोल्डर नहीं बदला: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v696e7374616c6c = सेवा इंस्टॉल नहीं हुई: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v6f706572617465 = सेवा नहीं चलाई गई: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v72657374617274 = सेवा दोबारा शुरू नहीं हुई: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v726f7574652d726570616972 = सेवा का रास्ता नहीं सुधारा गया: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v737461747573 = सेवा की स्थिति नहीं मिली: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v73746f70 = सेवा नहीं रोकी गई: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74_v756e696e7374616c6c = सेवा अनइंस्टॉल नहीं हुई: { $path } मौजूद नहीं है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6368616e67652d6a6f75726e616c2d666f6c646572 = सेवा का जर्नल फ़ोल्डर नहीं बदला: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v696e7374616c6c = सेवा इंस्टॉल नहीं हुई: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v6f706572617465 = सेवा नहीं चलाई गई: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v72657374617274 = सेवा दोबारा शुरू नहीं हुई: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v726f7574652d726570616972 = सेवा का रास्ता नहीं सुधारा गया: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v737461747573 = सेवा की स्थिति नहीं मिली: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v73746f70 = सेवा नहीं रोकी गई: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e_v756e696e7374616c6c = सेवा अनइंस्टॉल नहीं हुई: { $path } की पहचान जर्नल की बनाई सेवा फ़ाइल के रूप में नहीं हुई।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6368616e67652d6a6f75726e616c2d666f6c646572 = सेवा का जर्नल फ़ोल्डर नहीं बदला: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v696e7374616c6c = सेवा इंस्टॉल नहीं हुई: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v6f706572617465 = सेवा नहीं चलाई गई: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v72657374617274 = सेवा दोबारा शुरू नहीं हुई: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v726f7574652d726570616972 = सेवा का रास्ता नहीं सुधारा गया: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v737461747573 = सेवा की स्थिति नहीं मिली: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v73746f70 = सेवा नहीं रोकी गई: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564_v756e696e7374616c6c = सेवा अनइंस्टॉल नहीं हुई: { $path } मैनेज की गई फ़ाइल है।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = सेवा का जर्नल फ़ोल्डर नहीं बदला: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v696e7374616c6c = सेवा इंस्टॉल नहीं हुई: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v6f706572617465 = सेवा नहीं चलाई गई: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v72657374617274 = सेवा दोबारा शुरू नहीं हुई: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v726f7574652d726570616972 = सेवा का रास्ता नहीं सुधारा गया: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v737461747573 = सेवा की स्थिति नहीं मिली: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v73746f70 = सेवा नहीं रोकी गई: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e_v756e696e7374616c6c = सेवा अनइंस्टॉल नहीं हुई: सेवा फ़ाइल { $path } की पुष्टि नहीं हो सकी: { $cause }
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e636f6d706c6574652e73797374656d642e70726f70657274792e736574 = { "systemd" } की प्रॉपर्टी का समूह अधूरा है।
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e696e73706563742e6c61756e6368642e6469726563746f7279 = { "launchd" } डायरेक्टरी की जाँच में त्रुटि: { $error }
@@ -4422,181 +4358,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = पुरानी { "launchd" } यूनिट की दोबारा जाँच में त्रुटि: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v6f706572617465 = सेवा चलाना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v737461747573 = सेवा की स्थिति देखना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v73746f70 = सेवा रोकना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7570 = सेवा चालू करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। इस नाम पर दूसरी यूनिट जवाब देती है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = सेवा चलाना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = सेवा की स्थिति देखना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = सेवा रोकना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = सेवा चालू करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। यह वह launch agent नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v6f706572617465 = सेवा चलाना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v737461747573 = सेवा की स्थिति देखना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v73746f70 = सेवा रोकना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7570 = सेवा चालू करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। launch agent का प्रोग्राम जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v6f706572617465 = सेवा चलाना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v737461747573 = सेवा की स्थिति देखना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v73746f70 = सेवा रोकना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7570 = सेवा चालू करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। इस यूनिट में एक drop-in कॉन्फ़िगरेशन है जिसे जर्नल ने नहीं लिखा। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v6f706572617465 = सेवा चलाना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v737461747573 = सेवा की स्थिति देखना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v73746f70 = सेवा रोकना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7570 = सेवा चालू करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। यह वह यूनिट फ़ाइल नहीं है जिसे जर्नल सँभालता है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v6f706572617465 = सेवा चलाना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v737461747573 = सेवा की स्थिति देखना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v73746f70 = सेवा रोकना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7570 = सेवा चालू करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। यूनिट की स्थिति अपेक्षित नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद पुरानी launchd सेवा हटाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v696e7374616c6c = सेवा इंस्टॉल करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा इंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v6f706572617465 = सेवा चलाना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चलाएँ। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v737461747573 = सेवा की स्थिति देखना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा की स्थिति देखें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v73746f70 = सेवा रोकना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रोकें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v756e696e7374616c6c = सेवा अनइंस्टॉल करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा अनइंस्टॉल करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7570 = सेवा चालू करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा चालू करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद सेवा रुकने की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना रोका गया। यूनिट की ExecStart वैल्यू जर्नल लॉन्चर नहीं है। जर्नल उसे बदलकर नहीं लिखेगा। अगर यह सेटअप आपने जानबूझकर रखा है, तो खुद अनलोड की पुष्टि करें। Linux पर: `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`। फिर `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` से चल रहे बिल्ड की पुष्टि करें।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v696e7374616c6c = सेवा इंस्टॉल करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v6f706572617465 = सेवा चलाना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v737461747573 = सेवा की स्थिति देखना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v73746f70 = सेवा रोकना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v756e696e7374616c6c = सेवा अनइंस्टॉल करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7570 = सेवा चालू करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करना: सेवा के रजिस्ट्रेशन की जाँच नहीं हो सकी: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = सेवा यूनिट हटाने में त्रुटि: { $error }
 
@@ -4682,28 +4464,6 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7265676973747
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e726573746172746564 = सेवा दोबारा शुरू हुई
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6368616e67652d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलते समय सेवा की रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v636c65616e2d7374616c652d6c61756e6368642d73657276696365 = पुरानी launchd सेवा हटाते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v696e7374616c6c = सेवा इंस्टॉल करते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v6f706572617465 = सेवा चलाते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746172742d61667465722d6368616e67696e672d6a6f75726e616c2d666f6c646572 = जर्नल फ़ोल्डर बदलने के बाद सेवा शुरू करते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v737461747573 = सेवा की स्थिति देखते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v73746f70 = सेवा रोकते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v756e696e7374616c6c = सेवा अनइंस्टॉल करते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7570 = सेवा चालू करते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d736572766963652d73746f70 = सेवा रुकने की पुष्टि करते समय रनटाइम स्थिति अपेक्षित नहीं थी।
-
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564_v7665726966792d756e6c6f6164 = अनलोड की पुष्टि करते समय सेवा की रनटाइम स्थिति अपेक्षित नहीं थी।
-
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e73746172746564 = सेवा शुरू हुई
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e7374646572722e7265616465722e70616e69636b6564 = सेवा का stderr पढ़ने वाला घटक पैनिक के साथ बंद हुआ।
@@ -4759,6 +4519,10 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e73797374656d642e6f62736572766
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736572766963652e6469642e6e6f742e73746f702e6265666f72652e7265706c6163656d656e74 = पिछली सेवा बदले जाने से पहले रुकी नहीं।
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = { "solstone" } की प्रोग्राम फ़ाइल की डायरेक्टरी नहीं है।
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = यूनिट 1 MiB से बड़ी है।
 

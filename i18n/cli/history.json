@@ -44275,7 +44275,7 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e616273656e74",
       "namespace": "journal.cli.host.service.file",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "enum",
       "arguments": [
@@ -44316,8 +44316,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e666f726569676e",
       "namespace": "journal.cli.host.service.file",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.file",
       "format_intent": "enum",
       "arguments": [
         {
@@ -44357,7 +44357,7 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e6d616e61676564",
       "namespace": "journal.cli.host.service.file",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "enum",
       "arguments": [
@@ -44398,8 +44398,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e66696c652e756e6b6e6f776e",
       "namespace": "journal.cli.host.service.file",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.unchecked.file",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45274,12 +45274,248 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.service.refused.agent.other",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572",
+      "namespace": "journal.cli.host.service.refused.agent",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.agent.program",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d",
+      "namespace": "journal.cli.host.service.refused.agent",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.file",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65",
+      "namespace": "journal.cli.host.service.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.restart.agent",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74",
+      "namespace": "journal.cli.host.service.refused.restart",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "step",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.restart.unit",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974",
+      "namespace": "journal.cli.host.service.refused.restart",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "step",
+          "kind": "accepted-input",
+          "value": "systemctl --user daemon-reload && systemctl --user restart solstone.service"
+        },
+        {
+          "name": "check",
+          "kind": "accepted-input",
+          "value": "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.run",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e",
+      "namespace": "journal.cli.host.service.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "step",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.unit.dropin",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e",
+      "namespace": "journal.cli.host.service.refused.unit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.unit.file",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65",
+      "namespace": "journal.cli.host.service.refused.unit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.unit.launcher",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572",
+      "namespace": "journal.cli.host.service.refused.unit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "exec_start",
+          "kind": "accepted-input",
+          "value": "ExecStart"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.unit.name",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65",
+      "namespace": "journal.cli.host.service.refused.unit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.refused.unit.state",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465",
+      "namespace": "journal.cli.host.service.refused.unit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.service.registration.a.different.unit.answers.to.this.name",
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e612e646966666572656e742e756e69742e616e73776572732e746f2e746869732e6e616d65",
       "namespace": "journal.cli.host.service.registration.a.different.unit.answers.to.this",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.unit.name",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45326,8 +45562,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573",
       "namespace": "journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.agent.other",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45374,8 +45610,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e6c61756e63682e6167656e742e732e70726f6772616d2e69732e6e6f742e612e6a6f75726e616c",
       "namespace": "journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.agent.program",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45422,8 +45658,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e636172726965732e612e64726f702e696e2e6a6f75726e616c2e6469642e6e6f74",
       "namespace": "journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.unit.dropin",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45470,8 +45706,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e66696c652e69732e6e6f742e7468652e6f6e652e6a6f75726e616c2e6d616e61676573",
       "namespace": "journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.unit.file",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45518,8 +45754,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e69732e696e2e616e2e756e65787065637465642e7374617465",
       "namespace": "journal.cli.host.service.registration.the.unit.is.in.an.unexpected",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.unit.state",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45566,8 +45802,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e7468652e756e69742e732e6578656373746172742e69732e6e6f742e612e6a6f75726e616c2e6c61756e63686572",
       "namespace": "journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.refused.unit.launcher",
       "format_intent": "enum",
       "arguments": [
         {
@@ -45614,8 +45850,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e726567697374726174696f6e2e756e6b6e6f776e",
       "namespace": "journal.cli.host.service.registration",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.service.unchecked.registration",
       "format_intent": "enum",
       "arguments": [
         {
@@ -46333,7 +46569,7 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e72756e74696d652e73746174652e7761732e756e6578706563746564",
       "namespace": "journal.cli.host.service.service.runtime.state.was",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "enum",
       "arguments": [
@@ -46823,6 +47059,67 @@
           "value": "solstone"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.unchecked.file",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65",
+      "namespace": "journal.cli.host.service.unchecked",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cause",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.service.unchecked.registration",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e",
+      "namespace": "journal.cli.host.service.unchecked",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cause",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
       "selector": null
     },
     {

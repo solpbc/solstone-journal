@@ -2591,50 +2591,6 @@ journal.cli.host.service.error.details = error: { $detail }
 
 journal.cli.host.service.executable.parent = el ejecutable del servicio no tiene un directorio contenedor
 
-journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): no existe el archivo de servicio
-    [install] se rechazó instalar el servicio ({ $path }): no existe el archivo de servicio
-    [operate] se rechazó operar el servicio ({ $path }): no existe el archivo de servicio
-    [restart] se rechazó reiniciar el servicio ({ $path }): no existe el archivo de servicio
-    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): no existe el archivo de servicio
-    [status] se rechazó consultar el estado del servicio ({ $path }): no existe el archivo de servicio
-    [stop] se rechazó detener el servicio ({ $path }): no existe el archivo de servicio
-   *[uninstall] se rechazó desinstalar el servicio ({ $path }): no existe el archivo de servicio
-}
-
-journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [install] se rechazó instalar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [operate] se rechazó operar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [restart] se rechazó reiniciar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [status] se rechazó consultar el estado del servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-    [stop] se rechazó detener el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-   *[uninstall] se rechazó desinstalar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
-}
-
-journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): el archivo de servicio está administrado
-    [install] se rechazó instalar el servicio ({ $path }): el archivo de servicio está administrado
-    [operate] se rechazó operar el servicio ({ $path }): el archivo de servicio está administrado
-    [restart] se rechazó reiniciar el servicio ({ $path }): el archivo de servicio está administrado
-    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): el archivo de servicio está administrado
-    [status] se rechazó consultar el estado del servicio ({ $path }): el archivo de servicio está administrado
-    [stop] se rechazó detener el servicio ({ $path }): el archivo de servicio está administrado
-   *[uninstall] se rechazó desinstalar el servicio ({ $path }): el archivo de servicio está administrado
-}
-
-journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [install] se rechazó instalar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [operate] se rechazó operar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [restart] se rechazó reiniciar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [status] se rechazó consultar el estado del servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-    [stop] se rechazó detener el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-   *[uninstall] se rechazó desinstalar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
-}
-
 journal.cli.host.service.incomplete.systemd.property.set = conjunto incompleto de propiedades de { $systemd }
 
 journal.cli.host.service.inspect.launchd.directory = inspeccionar el directorio de { $launchd }: { $error }
@@ -2719,118 +2675,6 @@ journal.cli.host.service.ready.timeout = el servicio no quedó listo en 120 segu
 
 journal.cli.host.service.recheck.stale.launchd.unit = revisar de nuevo la unidad desactualizada de { $launchd }: { $error }
 
-journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: hay otra unidad registrada con ese nombre. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-}
-
-journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: el agente de inicio no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-}
-
-journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: el programa del agente de inicio no es un lanzador del diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    }
-
-journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: la unidad incluye un archivo de configuración adicional (drop-in) que el diario no escribió. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    }
-
-journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: el archivo de la unidad no es el que administra el diario. el diario no lo sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    }
-
-journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: la unidad está en un estado inesperado. el diario no la sobrescribirá. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    }
-
-journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] no se pudo cambiar la carpeta del diario: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [clean-stale-launchd-service] no se pudo limpiar el servicio desactualizado de launchd: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [install] no se pudo instalar el servicio: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [operate] no se pudo operar el servicio: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [start-after-changing-journal-folder] no se pudo iniciar el servicio tras cambiar la carpeta del diario: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [status] no se pudo consultar el estado del servicio: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [stop] no se pudo detener el servicio: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [uninstall] no se pudo desinstalar el servicio: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [up] no se pudo ejecutar up: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    [verify-service-stop] no se pudo verificar que el servicio se detuvo: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-   *[verify-unload] no se pudo verificar que el servicio se descargó de launchd: el ExecStart de la unidad no apunta a un lanzador del diario. el diario no sobrescribirá la unidad. Si lo configuraste así a propósito, completa la operación por tu cuenta. En Linux, ejecuta `{ $restart_command }` y verifica con `{ $inspect_command }` qué compilación está en ejecución
-    }
-
-journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] no se pudo revisar el registro del servicio (cambiar la carpeta del diario): { $cause }
-    [clean-stale-launchd-service] no se pudo revisar el registro del servicio (limpiar el servicio desactualizado de launchd): { $cause }
-    [install] no se pudo revisar el registro del servicio (instalar el servicio): { $cause }
-    [operate] no se pudo revisar el registro del servicio (operar el servicio): { $cause }
-    [start-after-changing-journal-folder] no se pudo revisar el registro del servicio (iniciar el servicio tras cambiar la carpeta del diario): { $cause }
-    [status] no se pudo revisar el registro del servicio (consultar el estado del servicio): { $cause }
-    [stop] no se pudo revisar el registro del servicio (detener el servicio): { $cause }
-    [uninstall] no se pudo revisar el registro del servicio (desinstalar el servicio): { $cause }
-    [up] no se pudo revisar el registro del servicio (ejecutar up): { $cause }
-    [verify-service-stop] no se pudo revisar el registro del servicio (verificar que el servicio se detuvo): { $cause }
-   *[verify-unload] no se pudo revisar el registro del servicio (verificar que el servicio se descargó de launchd): { $cause }
-    }
-
 journal.cli.host.service.remove.service.unit = quitar la unidad de servicio: { $error }
 
 journal.cli.host.service.remove.stale.launchd.unit = quitar la unidad desactualizada de { $launchd }: { $error }
@@ -2914,20 +2758,6 @@ journal.cli.host.service.service.registration.has.no.matching.managed.file = el 
 journal.cli.host.service.service.registration.has.no.valid.port = el registro del servicio no tiene un puerto válido
 
 journal.cli.host.service.service.restarted = se reinició el servicio
-
-journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] estado inesperado del servicio durante la ejecución (cambiar la carpeta del diario)
-    [clean-stale-launchd-service] estado inesperado del servicio durante la ejecución (limpiar el servicio desactualizado de launchd)
-    [install] estado inesperado del servicio durante la ejecución (instalar el servicio)
-    [operate] estado inesperado del servicio durante la ejecución (operar el servicio)
-    [start-after-changing-journal-folder] estado inesperado del servicio durante la ejecución (iniciar el servicio tras cambiar la carpeta del diario)
-    [status] estado inesperado del servicio durante la ejecución (consultar el estado del servicio)
-    [stop] estado inesperado del servicio durante la ejecución (detener el servicio)
-    [uninstall] estado inesperado del servicio durante la ejecución (desinstalar el servicio)
-    [up] estado inesperado del servicio durante la ejecución (ejecutar up)
-    [verify-service-stop] estado inesperado del servicio durante la ejecución (verificar que el servicio se detuvo)
-   *[verify-unload] estado inesperado del servicio durante la ejecución (verificar que el servicio se descargó de launchd)
-    }
 
 journal.cli.host.service.service.started = se inició el servicio
 

@@ -1,0 +1,21 @@
+{
+  "description": "How to stop, remove or look at the background service by hand. $step is a systemctl or launchctl command to copy. It is literal text: never translate it.",
+  "context": "Follows the sentence that says why a journal command didn't go through; 'that' is the difference it named, such as a launch agent your journal didn't set up.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "step",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bd258839bd6ba3665d26b16c5744e8c5ed93a38581a9fd35b144e53b41b2d929",
+  "max_length": 351,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "How to restart the background service by hand on a Mac. $step is a launchctl command to copy. It is literal text: never translate it.",
+  "context": "Follows the sentence that says why a journal command didn't go through; 'that' is the difference it named, such as a launch agent your journal didn't set up.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "step",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7cda325f3164a47964022a2485aa40e1298e5a33ed167958cc5bfc3994b40b7b",
+  "max_length": 414,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
