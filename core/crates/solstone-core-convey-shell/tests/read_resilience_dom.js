@@ -773,13 +773,42 @@ asyncCase('names: a read has none, and nothing sent to another site has', async 
   page.server.calls.forEach((call) => assert.strictEqual(nameOf(call), null, `${call.method} ${call.url}`));
 });
 
+asyncCase('saveControl: a control keeps what the owner chose when nobody can say whether it was saved', async () => {
+  const page = makePage();
+  for (const name of ['HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement']) page.context[name] = class {};
+  page.window.SolWrites = { unsettledText: (state) => `it is ${state}` };
+  page.window.AppServices = { escapeHtml: String };
+  const plain = { 'content-type': 'application/json' };
+  for (const [why, answer, checked, words] of [
+    ['a reply that was lost', (call) => call.failTransport(), true, 'it is unconfirmed'],
+    ['a copy whose name was taken', (call) => call.respond(500, '{"reason_code":"change_already_taken"}', { 'content-type': 'application/json; solstone-change=taken' }), true, 'it is unconfirmed'],
+    ['a journal that failed', (call) => call.respond(500, '{"error":"the disk is full"}', plain), true, 'the disk is full'],
+    ['a refusal', (call) => call.respond(400, '{"error":"no such place"}', plain), false, 'no such place'],
+    ['a refusal without a reason', (call) => call.respond(404, '{}', plain), false, 'that did not work'],
+  ]) {
+    const box = Object.assign(new page.context.HTMLInputElement(), { type: 'checkbox', defaultChecked: false, checked: true });
+    const said = [];
+    const errorHost = { querySelector: () => null, insertAdjacentHTML: (_, html) => said.push(html) };
+    const before = page.server.calls.length;
+    const saving = page.window.saveControl({ el: box, errorHost, failureText: 'that did not work', fetchArgs: ['/app/settings/api/x', { method: 'PUT', body: '{}' }] });
+    await flush();
+    const calls = page.server.calls.slice(before);
+    assert.strictEqual(calls.length, 1, why);
+    answer(calls[0]);
+    await assert.rejects(saving);
+    assert.strictEqual(box.checked, checked, why);
+    assert.strictEqual(said.length, 1, why);
+    assert.ok(said[0].includes(words), `${why}: ${said[0]}`);
+  }
+});
+
 asyncCase('names: "already taken" is a lost reply, never a refusal, also where the view lists its status', async () => {
   for (const status of [500, 409]) {
     const page = makePage({ scripts: ['api.js'] });
     const { window } = page;
     let restored = 0;
     window.solDashboardHost = { onScreen: true, sending: () => 0, restoreAccess: async () => { restored += 1; return false; } };
-    const taken = (call) => call.respond(status, '{"reason_code":"change_already_taken"}', { ...JSON_TYPE, 'X-Solstone-Change-Taken': '1' });
+    const taken = (call) => call.respond(status, '{"reason_code":"change_already_taken"}', { 'content-type': 'application/json; solstone-change=taken' });
     const write = settledState(window.apiJson('/app/x/api/add', { method: 'POST', body: '{}' }));
     const raw = settledState(window.fetch('/app/x/api/add', { method: 'POST', body: '{}' }));
     await flush();

@@ -230,13 +230,16 @@
 
       // The view's own history entries (a segment, a tab). They keep the
       // entry's place in the page's history, so going back and forward and
-      // the scroll restore still know whose entry it is.
+      // the scroll restore still know whose entry it is. A view that is gone
+      // writes none.
       history: {
         push(url) {
+          if (disposed) return;
           if (window.solRouter?.viewEntry) window.solRouter.viewEntry('push', url);
           else window.history.pushState(null, '', url);
         },
         replace(url) {
+          if (disposed) return;
           if (window.solRouter?.viewEntry) window.solRouter.viewEntry('replace', url);
           else window.history.replaceState(window.history.state, '', url);
         }

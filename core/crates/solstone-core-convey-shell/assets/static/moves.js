@@ -294,11 +294,10 @@
   // itself puts up doesn't, nor does the lock one is on its way to the page of.
   // That a change went nowhere is still so after the unlock.
   window.addEventListener('sol-dashboard-pin-needed', () => {
-    if (!out?.pastLock) {
-      out?.end('cancelled');
-      if (notice?.kind !== 'unsaved') clearNotice();
-    }
     window.SolWrites.lock();
+    if (out?.pastLock) return;
+    out?.end('cancelled');
+    if (notice?.kind !== 'unsaved') clearNotice();
   });
 
   window.solMoves = {

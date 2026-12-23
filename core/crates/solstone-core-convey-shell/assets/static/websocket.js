@@ -1393,7 +1393,7 @@
 
     source.onopen = () => {
       if (source !== eventSource) return;
-      window.solDashboardLock?.refresh();
+      window.solDashboardLock?.refresh(true);
       lastEventAt = Date.now();
       answered();
       updateStatusIcon('connecting');

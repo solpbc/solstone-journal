@@ -97,7 +97,8 @@
   // Behind the first page there is nothing of the journal's, so a back while its
   // move is still out would leave the journal. Such a move starts with a spare
   // entry of the same address: a back then only gives the move up. The address
-  // the move ends on takes the spare one's place.
+  // the move ends on takes the spare one's place. `spareOut` is while it hasn't.
+  let spareOut = false;
   const onSpare = () => !!window.history.state?.solRoute?.spare;
 
   function spareState(owner) {
@@ -109,6 +110,7 @@
   function addEntry(owner, address) {
     const spare = onSpare();
     position = spare ? window.history.state.solRoute.at : position + 1;
+    spareOut = false;
     entryId = newEntryId();
     window.history[spare ? 'replaceState' : 'pushState'](stateWith(entryId, owner), '', address);
   }
@@ -119,13 +121,18 @@
 
   const RESTORE_WAIT_MS = 1000;
 
+  // The view may have replaced its address while the browser was on another entry.
+  function correctAddress() {
+    if (window.location.href !== drawnHref) window.history.replaceState(window.history.state, '', drawnHref);
+  }
+
   // Puts the address of the view that stayed back in the browser.
   function putBack(to) {
     const at = window.history.state?.solRoute?.at;
     ({ position, entryId, href: drawnHref } = to);
     mountedPath = new URL(drawnHref).pathname;
     if (at === position) {
-      if (window.location.href !== drawnHref) window.history.replaceState(window.history.state, '', drawnHref);
+      correctAddress();
       return;
     }
     if (at === undefined && window.location.href === drawnHref) return;
@@ -283,15 +290,18 @@
     if (restoring) {
       take(event);
       restoring.done();
+      if (window.history.state?.solRoute?.at === position) correctAddress();
       return;
     }
     const path = window.location.pathname;
     const route = window.history.state?.solRoute;
     const held = window.solMoves.current();
     // Back gives up a move that is still out. The browser has already gone
-    // back by then, so it returns to the view that stayed. The owner never saw
-    // a new day being read, so their back goes back.
-    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)) {
+    // back by then, so it returns to the view that stayed. Off the spare entry it
+    // is there already. The owner never saw a new day being read, so their back
+    // goes back.
+    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)
+        && (route.at !== position || spareOut)) {
       const stays = drawn();
       take(event);
       held.end('cancelled');
@@ -310,6 +320,9 @@
       entryId = route?.id || null;
       if (Number.isInteger(route?.at)) position = route.at;
       drawnHref = window.location.href;
+      // Forward to the spare entry of a move that was given up: from here on it is
+      // an entry like any other.
+      if (route?.spare) window.history.replaceState(stateWith(entryId, route.owner), '');
       return;
     }
     take(event);
@@ -543,12 +556,17 @@
   // wherever the browser is now.
   function holdAddress(mode, stays, asked) {
     nextMode = mode;
-    if (asked && mode === 'push' && position === 0 && !onSpare()) {
+    // Off the contract nothing here hears a back, so it leaves such a page as ever.
+    if (active && asked && mode === 'push' && position === 0 && !onSpare()) {
       window.history.pushState(spareState('router'), '', window.location.href);
+      spareOut = true;
     }
     return (result) => {
       const goesOn = result === 'superseded' && nextMode === mode;
-      if (stays && !goesOn && (mode === 'pop' || onSpare())) putBack(stays);
+      if (goesOn) return;
+      if (onSpare()) putBack(drawn());
+      else if (stays && mode === 'pop') putBack(stays);
+      spareOut = false;
     };
   }
 

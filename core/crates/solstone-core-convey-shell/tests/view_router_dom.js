@@ -2803,6 +2803,23 @@ asyncCase('move: what would be lost is read from the fields as the page is about
   }
 });
 
+asyncCase('history: a view that is gone writes no address', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  const { ctx } = page.window.SolViews.current();
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(1000);
+  page.window.solRouter.navigate('/app/home/');
+  await page.clock.advance(1000);
+  assert.ok(page.view('home'));
+  const { length } = page.history;
+  ctx.history.replace('/app/home/?a=1');
+  ctx.history.push('/app/home/?a=2');
+  assert.strictEqual(page.history.length, length);
+  assert.strictEqual(page.location.search, '');
+});
+
 asyncCase('move: a search is a draft only while the page\'s address doesn\'t carry it', async () => {
   const search = (page, words) => typeInto(page, words, fieldOn(page, { type: 'search', defaultValue: 'old', value: 'old' }));
   const at = (page, address) => page.window.SolViews.current().ctx.history.replace(address);
@@ -3814,6 +3831,103 @@ asyncCase('move: once the first page\'s move is over, no step of its own is left
     assert.strictEqual(page.history.index(), 1, why);
     assert.deepStrictEqual(page.record.left, [], why);
   }
+});
+
+asyncCase('move: an address the first page replaced meanwhile stays, however its move is given up', async () => {
+  const ends = {
+    'cancel': (page) => page.window.solMoves.current().end('cancelled'),
+    'it fails': (page) => page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' })),
+    'back': (page) => page.history.back(),
+    'a lock': (page) => page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' }),
+  };
+  for (const [why, end] of Object.entries(ends)) {
+    const page = await firstMove();
+    page.window.solRouter.viewEntry('replace', '/app/home/?a=1');
+    await end(page);
+    await page.clock.advance(3000);
+    assert.strictEqual(page.window.solMoves.current(), null, why);
+    assert.strictEqual(page.history.index(), 1, why);
+    assert.strictEqual(page.location.search, '?a=1', why);
+    assert.deepStrictEqual(page.record.left, [], why);
+  }
+});
+
+asyncCase('move: forward to the step a given-up move left is a step like any other', async () => {
+  const page = await firstMove();
+  page.window.solMoves.current().end('cancelled');
+  await page.clock.advance(400);
+  await page.history.forward();
+  await page.clock.advance(400);
+  assertHomeStands(page);
+  const { viewEntry } = page.window.solRouter;
+  viewEntry('replace', '/app/home/?a=1');
+  assert.deepStrictEqual([page.window.history.state.solRoute.at, page.window.history.state.solRoute.spare], [1, undefined]);
+  viewEntry('push', '/app/home/?a=2');
+  assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => entry.state.solRoute.at), [0, 1, 2]);
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.search, '?a=1');
+});
+
+for (const [why, end] of Object.entries({
+  'cancel': (page) => page.pressNotice('cancel'),
+  'a lock': (page) => page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' }),
+})) {
+  asyncCase(`move: a page off the view contract gets no spare step, and ${why} leaves it as it was`, async () => {
+    const page = makePage({ pathname: '/app/settings/' });
+    page.answerAll();
+    let locked = 0;
+    const { lock } = page.window.SolWrites;
+    page.window.SolWrites.lock = () => { locked += 1; lock(); };
+    const { length } = page.history;
+    page.silent = true;
+    page.window.document.dispatchEvent({ type: 'click' });
+    const link = page.link('/app/home/').click();
+    assert.strictEqual(link.defaultPrevented, true, 'the router holds its links too');
+    await page.clock.advance(400);
+    assert.ok(page.window.solMoves.current());
+    assert.strictEqual(page.history.length, length);
+    if (why === 'cancel') page.window.solMoves.current().end('cancelled');
+    else end(page);
+    assert.strictEqual(page.window.solMoves.current(), null);
+    assert.strictEqual(locked, why === 'a lock' ? 1 : 0);
+    assert.strictEqual(page.location.pathname, '/app/settings/');
+    assert.deepStrictEqual(page.record.assigned, []);
+  });
+}
+
+asyncCase('move: a lock closes every open change, whatever ending the move does', async () => {
+  const page = await firstMove();
+  let locked = 0;
+  page.window.SolWrites.lock = () => { locked += 1; };
+  page.window.history.go = () => { throw new Error('the browser refused'); };
+  try { page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' }); } catch (_) {}
+  assert.strictEqual(locked, 1);
+});
+
+asyncCase('move: a back off an entry the browser made for a hash is that step, and no other entry is written over', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(1000);
+  page.window.solRouter.navigate('/app/home/');
+  await page.clock.advance(1000);
+  // A link to a hash on the page, and the view that gives the entry its name.
+  page.history.pushState(null, '', '/app/home/#part');
+  page.window.dispatchEvent({ type: 'popstate', state: null });
+  page.window.SolViews.current().ctx.history.replace('/app/home/#part');
+  page.server.answers.set(DAY, null);
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  assert.ok(page.window.solMoves.current());
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(page.window.solMoves.current(), null);
+  assert.strictEqual(page.location.hash || '', '');
+  assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => new URL(entry.url).pathname + new URL(entry.url).hash),
+    ['/app/home/', '/app/transcripts/20260102', '/app/home/', '/app/home/#part']);
 });
 
 asyncCase('move: what the first page does with its own address while its move is out still steps back in order', async () => {

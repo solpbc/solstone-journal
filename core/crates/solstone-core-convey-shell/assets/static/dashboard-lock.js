@@ -478,6 +478,11 @@
     render(); publishPolicy();
   }
   // Read only the owner's dashboard policy. No error path prints request bodies.
+  // The app's word that the journal is away stands until the journal answers after
+  // it, and again once a read gets no answer. This is the number of the message it
+  // last answered under.
+  let answeredUnder;
+  const away = () => hostState?.availability === 'unavailable' && answeredUnder !== hostState.sequence;
   async function request(path, options, again = false) {
     const sent = ++requests;
     const controller = new AbortController();
@@ -486,6 +491,7 @@
       const headers = { Accept: 'application/json' };
       if (options) headers['Content-Type'] = 'application/json';
       if (root.lang) headers['X-Solstone-Locale'] = root.lang;
+      answeredUnder = undefined;
       const response = await fetch('/api/dashboard-lock' + path, {
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined
@@ -496,7 +502,7 @@
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
         if (!reasked && await restoreAccess(sent)) return request(path, options, true);
         if (!options) reloadForAccess();
-      }
+      } else answeredUnder = hostState?.sequence;
       return { status: response.status, data: await response.json() };
     } finally { clearTimeout(deadline); }
   }
@@ -506,8 +512,8 @@
     cover(); clearEntry(); render();
     if (invalid) { node('forgot').open = true; node('offline').hidden = true; }
   }
-  // `heard`: the journal itself has just been heard from, or the owner asks.
-  function refresh(heard = false) {
+  // `ask`: the owner does, or the stream has just opened.
+  function refresh(ask = false) {
     if (bootFailed) return;
     if (policyWrite && !covered() && !suspended) {
       policyWrite.recheck = true;
@@ -516,7 +522,7 @@
     if (verifying) return;
     // The app says the journal can't be reached. That is the answer a read would
     // get, so none goes out. The app's next word asks again.
-    if (hostState?.availability === 'unavailable' && !heard) {
+    if (away() && !ask) {
       if (!offline && (policy?.enabled || covered())) failed(false);
       return;
     }
@@ -640,14 +646,12 @@
     pending = null;
     verifying = true; setFormEnabled(false);
     const value = pin.value; pin.value = '';
-    let heard = false;
     try {
       const { status, data } = await request('/verify', { pin: value, revision: policy.revision });
-      heard = true;
       if (ticket !== sequence || document.hidden || suspended) return;
       if (status === 429) { cooldown(data.retry_after); return; }
       if (status === 401) { error.textContent = error.dataset.wrong; return; }
-      if (status === 409) { clearEntry(); await refresh(heard); return; }
+      if (status === 409) { clearEntry(); await refresh(); return; }
       if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
       accept(data); clearEntry();
       pinRequiredHere = false;
@@ -659,7 +663,7 @@
       if (ticket === sequence && cooldownTimer === null) {
         verifying = false; setFormEnabled(true);
         if (covered() && !offline) pin.focus({ preventScroll: true });
-        if (whenProved) refresh(heard);
+        if (whenProved) refresh();
       }
     }
   });
@@ -756,7 +760,7 @@
   document.addEventListener('visibilitychange', () => document.hidden ? suspend() : resume());
   window.addEventListener('pagehide', suspend);
   window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
-  window.addEventListener('online', refresh);
+  window.addEventListener('online', () => refresh());
   new MutationObserver(() => {
     if (covered() && document.title !== node('heading').textContent) {
       title = document.title;
@@ -793,6 +797,7 @@
     get covered() { return covered(); },
     heartbeat(revision) {
       if (document.hidden || suspended || verifying) return;
+      answeredUnder = hostState?.sequence;
       if (policyWrite && !covered() && revision !== policy?.revision) {
         policyWrite.recheck = true;
         return;
@@ -800,7 +805,7 @@
       if (revision === 'off' && !policy && !covered() && !deviceHost()) return;
       if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
         if (policy?.enabled || (revision && revision !== 'off')) cover();
-        refresh(true); return;
+        refresh(); return;
       }
       checked = now(); publishPolicy(); assess();
     }

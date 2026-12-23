@@ -285,7 +285,8 @@
   // connection cut may send the request again by itself, name and all, and the
   // journal then answers that it has already taken the change (change_once.rs).
   const CHANGE_HEADER = 'X-Solstone-Change';
-  const CHANGE_TAKEN_HEADER = 'X-Solstone-Change-Taken';
+  // In the type of the answer: a phone's private link drops headers it doesn't know.
+  const CHANGE_TAKEN = /;\s*solstone-change=taken\s*(;|$)/i;
   const LOOPBACK_RELOAD_STAMP_KEY = 'solstone.loopbackRefusedReloadAt';
 
   function isLoopbackRefusal(response) {
@@ -933,7 +934,7 @@
     return send(input, { ...init, headers }).then((response) => {
       // The answer to the change itself went with the cut connection, so this is
       // a lost reply. It says nothing of how the change ended.
-      if (response.headers.get(CHANGE_TAKEN_HEADER)) throw new TypeError('The reply was lost');
+      if (CHANGE_TAKEN.test(response.headers.get('content-type') || '')) throw new TypeError('The reply was lost');
       return response;
     });
   }
@@ -1336,13 +1337,15 @@
         }
         return result;
       } catch (error) {
-        if (revertOnError !== false) {
+        // Without a reply it may be saved, so the control keeps what the owner chose.
+        const unsure = writeOutcome(error, { refused: ({ status }) => status >= 400 && status < 500 }) === 'unknown';
+        if (revertOnError !== false && !unsure) {
           writer(el, previousValue);
         }
         // A caller that knows what didn't happen says so, unless the journal
         // gave its own reason.
         const reason = error instanceof ApiError && error.explained ? error.serverMessage : '';
-        const serverMessage = reason || failureText
+        const serverMessage = reason || (unsure ? window.SolWrites?.unsettledText('unconfirmed') : failureText)
           || window.JournalI18n.render('journal.window.shared.api.request.failed');
         renderControlError(el, errorHost, serverMessage);
         if (typeof onError === 'function') {

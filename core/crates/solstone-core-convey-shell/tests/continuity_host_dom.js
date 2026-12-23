@@ -375,6 +375,55 @@ test('away: "try again" on the lock screen asks, whatever the app says', async (
   page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click' });
   await page.clock.advance(0);
   assert.strictEqual(policyReads(page), 1);
+  // The journal has answered, so the app's older word no longer counts.
+  assert.strictEqual(page.document.getElementById('dashboard-lock-form').hidden, false);
+  page.document.getElementById('dashboard-lock-pin').value = '12';
+  await page.clock.advance(12000);
+  assert.strictEqual(page.document.getElementById('dashboard-lock-form').hidden, false);
+  assert.strictEqual(page.document.getElementById('dashboard-lock-pin').value, '12');
+  const before = policyReads(page);
+  assert.ok(before > 1, 'the policy is watched again');
+  // Until a read gets no answer, or the app says it once more.
+  page.policyAnswers = false;
+  await page.clock.advance(5000);
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.fail());
+  await page.clock.advance(60000);
+  assert.strictEqual(policyReads(page), before + 1);
+  page.says(state(2, 'visible', 'unavailable'));
+  await page.clock.advance(60000);
+  assert.strictEqual(policyReads(page), before + 1);
+});
+
+test('away: once the journal has been heard, a move may read the policy, until a read gets no answer', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
+  await page.clock.advance(0);
+  page.says(state(2, 'visible', 'unavailable'));
+  page.window.solDashboardLock.heartbeat('r1');
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  assert.strictEqual(await page.window.solDashboardLock.beforeNavigation(), 'open');
+  page.window.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+  page.policyAnswers = false;
+  const asked = page.window.solDashboardLock.refresh();
+  await flush();
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.fail());
+  await asked;
+  const before = policyReads(page);
+  await page.clock.advance(60000);
+  assert.strictEqual(policyReads(page), before);
+});
+
+test('away: the browser saying it is online asks nothing, and the stream opening does', async () => {
+  const page = makePage({ start: state(1, 'visible', 'unavailable'), pin: true, grant: true });
+  await page.clock.advance(0);
+  const before = policyReads(page);
+  page.window.dispatchEvent({ type: 'online' });
+  await page.clock.advance(0);
+  assert.strictEqual(policyReads(page), before);
+  page.window.solDashboardLock.refresh(true);
+  await page.clock.advance(0);
+  assert.strictEqual(policyReads(page), before + 1);
+  assert.strictEqual(page.covered(), false);
 });
 
 test('away: a heartbeat outranks the app\'s word, which can be old', async () => {
