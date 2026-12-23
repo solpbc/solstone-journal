@@ -674,7 +674,7 @@ journal.cli.describe.stored.note.ocr = teks yang dikenali dari layar Anda. teks 
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
-journal.cli.describe.usage.argument.unknown = usage: { $syntax }{ $line_break }{ $command }: kesalahan: argumen tidak diketahui: { $argument }
+journal.cli.describe.usage.argument.unknown = usage: { $syntax }{ $line_break }{ $command }: kesalahan: argumen tidak dikenal: { $argument }
 
 journal.cli.describe.usage.backfill.arguments = usage: { $syntax }{ $line_break }{ $command }: kesalahan: pemrosesan wajah yang tertinggal memerlukan { $arguments }
 
@@ -1274,9 +1274,9 @@ journal.cli.host.mcp.activity.activity = { $command_solstone_journal_mcp_activit
 
 journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: hasil { $value } tidak diketahui
+journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: hasil { $value } tidak dikenal
 
-journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: alat { $value } tidak diketahui
+journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: alat { $value } tidak dikenal
 
 journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }{ $byte_count }
 
@@ -1578,7 +1578,7 @@ journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = Simp
 
 journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = pengelolaan { $command_solstone_journal_mcp_token } tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = sampai Anda menetapkan izin untuknya, agen yang menggunakan token ini hanya melihat { $literal_save_memory } dan { $literal_recall_memory }. untuk menerapkan preset harian bagi pembacaan jurnal, plus membaca dan menyarankan petak saat tersedia (tambahkan { $literal_facet } NAME untuk membatasi pembacaan jurnal ke faset itu; petak tetap mencakup seluruh jurnal):
+journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = sampai Anda menetapkan izin untuknya, agen yang menggunakan token ini hanya melihat { $literal_save_memory } dan { $literal_recall_memory }. untuk menerapkan preset sehari-hari bagi pembacaan jurnal, plus membaca dan menyarankan petak saat tersedia (tambahkan { $literal_facet } NAME untuk membatasi pembacaan jurnal ke faset itu; petak tetap mencakup seluruh jurnal):
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
@@ -1656,7 +1656,7 @@ journal.cli.host.parser.mcp.activity.limit.must.be.between.n1.and.n1000 = { $com
 
 journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: kesalahan: { $name } tidak boleh kosong
 
-journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: kesalahan: opsi { $other } tidak diketahui; yang diterima: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
+journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: kesalahan: opsi { $other } tidak dikenal; yang diterima: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
 journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: kesalahan: argumen tidak dikenali untuk { $subcommand }: { $value }
 
@@ -1678,7 +1678,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: kesalahan: argumen berikut wajib diisi: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: kesalahan: cara terhubung tidak diketahui, pilih salah satu dari { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: kesalahan: cara terhubung tidak dikenal, pilih salah satu dari { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: kesalahan: perintah { $term } permission tidak valid: { $value }
 
@@ -2084,7 +2084,7 @@ journal.cli.host.service.state.running = status: berjalan ({ $manager })
 
 journal.cli.host.service.state.stopped = status: berhenti
 
-journal.cli.host.service.subcommand.unknown = subperintah tidak diketahui: { $value }; tersedia: { $literal }
+journal.cli.host.service.subcommand.unknown = subperintah tidak dikenal: { $value }; tersedia: { $literal }
 
 journal.cli.host.service.systemd.observation.was.not.utf = observasi { $systemd } bukan UTF-8
 
@@ -2560,7 +2560,7 @@ journal.cli.share.parse.missing = { $command }: kesalahan: subperintah wajib dii
 
 journal.cli.share.parse.required = { $command }: kesalahan: { $option } wajib diisi
 
-journal.cli.share.parse.unknown = { $command }: kesalahan: subperintah '{ $argument }' tidak diketahui
+journal.cli.share.parse.unknown = { $command }: kesalahan: subperintah '{ $argument }' tidak dikenal
 
 journal.cli.share.parse.value = { $command }: kesalahan: { $flag } memerlukan nilai
 
@@ -3022,7 +3022,7 @@ journal.cli.talent.hook.briefing.date.overflow = tanggal ringkasan mengalami ove
 
 journal.cli.talent.hook.briefing.failed = hook awal ringkasan pagi gagal: { $error }
 
-journal.cli.talent.hook.budget = permintaan yang disiapkan tidak muat dalam batas bawah input
+journal.cli.talent.hook.budget = permintaan yang disiapkan tidak muat dalam batas input minimum
 
 journal.cli.talent.hook.daily.lookback = jumlah hari ke belakang untuk jadwal harian di luar { $range }
 
