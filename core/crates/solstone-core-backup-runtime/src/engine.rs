@@ -45,8 +45,7 @@ use solstone_core_backup::archive_readback::{
     OwnedDirectReadHold, OwnedReadOperation, OwnedReadbackAdmissionError, OwnedSettledDirectRead,
     ReadbackError, RefusedDirectRead,
 };
-// Repository contention is coordinated by Restic, within each operation’s deadline.
-const REPOSITORY_RETRY_LOCK: &str = "30m";
+use solstone_core_backup::lock_wait::retry_lock;
 pub const BACKUP_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 pub const INITIAL_BACKUP_TIMEOUT_SECONDS: u64 = 48 * 60 * 60;
 pub const PRUNE_TIMEOUT_SECONDS: u64 = 2 * 60 * 60;
@@ -567,7 +566,7 @@ pub(crate) fn restic(
     );
     full.append(&mut args);
     if waits_for_repository {
-        full.extend(["--retry-lock".into(), REPOSITORY_RETRY_LOCK.into()]);
+        full.extend(retry_lock(Duration::from_secs(timeout)));
     }
     run_restic(
         services.runner,
@@ -3753,7 +3752,7 @@ mod tests {
         let mut prepared = prepare_backup_for(root, true).unwrap();
         prepared
             .args
-            .extend(["--retry-lock".into(), REPOSITORY_RETRY_LOCK.into()]);
+            .extend(retry_lock(Duration::from_secs(BACKUP_TIMEOUT_SECONDS)));
         let Operation::Snapshot {
             source,
             exclusions,

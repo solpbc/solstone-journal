@@ -63,7 +63,6 @@ fn custody_round_trip_after_off_with_and_without_server() {
             &new.daily_key,
             &new.recovery_key,
             binary.as_path(),
-            Some(Duration::from_secs(60)),
         )
         .unwrap();
         write(&source, "notes/example.txt", "selected memory");

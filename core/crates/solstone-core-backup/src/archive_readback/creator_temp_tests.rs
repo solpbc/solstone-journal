@@ -80,7 +80,12 @@ fn android_temp_packs_use_inherited_stage_without_archiving_or_sweeping_residue(
         "TMPDIR".into(),
         temp.path().join("unavailable").into_os_string(),
     );
-    let failed = child(&restic, creator_argv(&sources), env.clone(), &sources);
+    let failed = child(
+        &restic,
+        creator_argv(&sources, Duration::from_secs(600)),
+        env.clone(),
+        &sources,
+    );
     assert_eq!(failed.returncode, 1);
     assert!(String::from_utf8_lossy(&failed.stderr).contains("restic-temp-pack-"));
 
@@ -93,7 +98,7 @@ fn android_temp_packs_use_inherited_stage_without_archiving_or_sweeping_residue(
         b"unselected",
     )
     .unwrap();
-    let argv = creator_argv(&sources);
+    let argv = creator_argv(&sources, Duration::from_secs(600));
     assert!(argv.iter().any(|arg| arg == "--no-cache"));
     let archived = child(&restic, argv, fixed_env.clone(), &sources);
     assert_eq!(

@@ -16,7 +16,6 @@
 //! exist for about 15 minutes.
 
 use std::io;
-use std::time::Duration;
 
 use solstone_core_backup::{BackupError, Destination};
 
@@ -27,11 +26,7 @@ use crate::repo::{
 };
 use crate::runner::{ResticInvocation, ResticResult, RunnerError, ToolRunner, run_restic};
 
-/// For a call that only reads.
-pub const LOOK_LIMIT: Duration = Duration::from_secs(60);
-/// For a call that writes. Longer, because a set-up cut short between its key
-/// and its config leaves a folder restic won't set up again (`HalfMade`).
-const WRITE_LIMIT: Duration = Duration::from_secs(300);
+pub use crate::repo::LOOK_LIMIT;
 
 /// This journal's saved keys. Either may be missing.
 #[derive(Clone, Copy, Default)]
@@ -293,34 +288,14 @@ pub fn init_own_repository<'invocation>(
     };
     let found = own_repository(runner, destination, keys, restic).map_err(RepoError::from)?;
     match &found {
-        OwnRepository::Missing(_) => create_repository(
-            runner,
-            destination,
-            daily,
-            recovery,
-            restic,
-            Some(LOOK_LIMIT),
-            Some(WRITE_LIMIT),
-        )?,
-        OwnRepository::Open(_) => ensure_recovery_key(
-            runner,
-            destination,
-            daily,
-            recovery,
-            restic,
-            Some(LOOK_LIMIT),
-            Some(WRITE_LIMIT),
-        )?,
+        OwnRepository::Missing(_) => {
+            create_repository(runner, destination, daily, recovery, restic)?
+        }
+        OwnRepository::Open(_) => {
+            ensure_recovery_key(runner, destination, daily, recovery, restic)?
+        }
         OwnRepository::Ours { backups } if use_existing || !backups => {
-            add_key_from(
-                runner,
-                destination,
-                recovery,
-                daily,
-                restic,
-                Some(LOOK_LIMIT),
-                Some(WRITE_LIMIT),
-            )?;
+            add_key_from(runner, destination, recovery, daily, restic)?;
         }
         _ => return Err(OwnSetupRefusal::Found(found.status())),
     }

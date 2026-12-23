@@ -2906,6 +2906,99 @@ fn reconnecting_an_existing_repository_never_initializes_or_reinstates_keys() {
     }
 }
 
+/// Answers each restic call from a list, and keeps how long each could run.
+#[cfg(all(unix, feature = "full-tests"))]
+struct Limits {
+    answers: Mutex<VecDeque<i32>>,
+    asked: Mutex<Vec<(&'static str, Option<Duration>)>>,
+    /// Whether a call at its limit ends in an error, as Windows can.
+    limit_is_an_error: bool,
+}
+
+#[cfg(all(unix, feature = "full-tests"))]
+impl ToolRunner for Limits {
+    fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        let step = ["init", "key", "cat"]
+            .into_iter()
+            .find(|step| request.argv.iter().any(|arg| arg == step))
+            .unwrap();
+        self.asked.lock().unwrap().push((step, request.timeout));
+        match self.answers.lock().unwrap().pop_front() {
+            Some(answer) => Ok(output(answer, "")),
+            None if self.limit_is_an_error => Err(io::ErrorKind::TimedOut.into()),
+            None => Ok(output(124, "")),
+        }
+    }
+
+    fn run_cancellable(
+        &self,
+        request: &ToolRequest<'_>,
+        _: &solstone_core_backup::archive_admission::ArchiveCancellation,
+    ) -> io::Result<ToolOutput> {
+        self.run(request)
+    }
+}
+
+#[cfg(all(unix, feature = "full-tests"))]
+#[test]
+fn every_step_of_hosted_setup_has_a_limit_and_says_when_it_ran_out() {
+    let new: &[(&str, i32)] = &[("cat", 10), ("init", 0), ("key", 0), ("cat", 0)];
+    let without_recovery: &[(&str, i32)] = &[("cat", 0), ("cat", 12), ("key", 0), ("cat", 0)];
+    let reconnected: &[(&str, i32)] = &[("cat", 0), ("cat", 0)];
+    let setups = [(new, false), (without_recovery, false), (reconnected, true)];
+    for ((steps, again), limit_is_an_error) in setups
+        .into_iter()
+        .flat_map(|setup| [(setup, false), (setup, true)])
+    {
+        for answered in 0..=steps.len() {
+            let root = crate::test_support::root("healthy");
+            disable_backup(root.path());
+            let restic = tempfile::tempdir().unwrap();
+            crate::test_support::write_ready_restic(restic.path());
+            let mut credentials = credentials_response();
+            let mut body: Value = serde_json::from_slice(&credentials.body).unwrap();
+            body["reconnected_repository"] = json!(again);
+            credentials.body = serde_json::to_vec(&body).unwrap();
+            let runner = Arc::new(Limits {
+                answers: Mutex::new(steps[..answered].iter().map(|(_, code)| *code).collect()),
+                asked: Mutex::new(vec![]),
+                limit_is_an_error,
+            });
+            let deps = engine_deps(
+                root.path().to_owned(),
+                runner.clone(),
+                Arc::new(HttpScript::with_responses(vec![Ok(credentials)])),
+                Some(restic.path().to_owned()),
+            );
+            let ended = crate::consume_hosted(
+                &deps,
+                "enable_hosted".into(),
+                crate::test_support::hosted_binding(),
+                None,
+            );
+            let asked = runner.asked.lock().unwrap();
+            let steps: Vec<_> = steps.iter().map(|(step, _)| *step).collect();
+            if answered < steps.len() {
+                assert_eq!(ended.reason_code.as_deref(), Some("timeout"), "{asked:?}");
+                assert_eq!(asked.len(), answered + 1);
+            } else {
+                // Only the key's labels are left, and setup doesn't wait on those.
+                assert_eq!(ended.phase, "done", "{asked:?}");
+                assert_eq!(asked.len() > steps.len(), !again, "{asked:?}");
+            }
+            for (index, (step, limit)) in asked.iter().enumerate() {
+                assert!(steps.get(index).is_none_or(|named| named == step));
+                let seconds = match *step {
+                    "init" => 20 * 60,
+                    "cat" => 60,
+                    _ => 300,
+                };
+                assert_eq!(*limit, Some(Duration::from_secs(seconds)), "{asked:?}");
+            }
+        }
+    }
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]

@@ -314,7 +314,6 @@ fn backup_native_round_trip() {
         &keys.daily_key,
         &keys.recovery_key,
         &restic,
-        Some(Duration::from_secs(60)),
     )
     .expect("init and piped recovery key");
     set_enabled(&journal, true).unwrap();

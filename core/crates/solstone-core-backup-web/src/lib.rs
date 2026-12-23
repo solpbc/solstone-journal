@@ -10,7 +10,7 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::{
     Router,
@@ -22,6 +22,7 @@ use solstone_core_backup::{
     Destination, HostedBinding, delete_hosted_binding_if, get_destination, get_keys,
     load_hosted_binding, save_hosted_binding, set_enabled, set_mode,
 };
+use solstone_core_backup_runtime::engine::KEY_LABEL_TIMEOUT_SECONDS;
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
 use solstone_core_backup_runtime::repo::RepoError;
 use solstone_core_backup_runtime::restore::{
@@ -29,8 +30,8 @@ use solstone_core_backup_runtime::restore::{
 };
 use solstone_core_backup_runtime::{
     BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
-    HttpTransport, JournalMaintenance, NativeJournalMaintenance, NativeRestoreRecorder, OwnKeys,
-    ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
+    HttpTransport, JournalMaintenance, LOOK_LIMIT, NativeJournalMaintenance, NativeRestoreRecorder,
+    OwnKeys, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
     UreqHttpTransport, destination_usable, init_own_repository, init_repository,
     log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
     reason_for_returncode, resolve_operational_tools, rotate_recovery_key, validate_destination,
@@ -826,17 +827,12 @@ fn init_and_enable(
     recovery_key: &str,
     restic_path: solstone_core_backup_runtime::ResticInvocation<'_>,
 ) -> Result<(), String> {
-    init_repository(
-        runner,
-        destination,
-        daily_key,
-        recovery_key,
-        restic_path,
-        None,
-    )
-    .map_err(|error| match error {
-        RepoError::Key(key) => reason_for_returncode(key.returncode).to_owned(),
-        _ => "failed".to_owned(),
+    init_repository(runner, destination, daily_key, recovery_key, restic_path).map_err(|error| {
+        match error {
+            RepoError::Key(key) => reason_for_returncode(key.returncode).to_owned(),
+            RepoError::Unusable(found) if found.reason_code == "timeout" => "timeout".to_owned(),
+            _ => "failed".to_owned(),
+        }
     })
 }
 
@@ -2221,7 +2217,7 @@ pub(crate) fn consume_hosted(
             Ok(Some(keys)) => keys,
             _ => return Terminal::error("invalid_operation_for_state"),
         };
-        let runner = lifetime_runner(deps);
+        let runner = lifetime_runner(deps).answering_at_the_limit();
         if credentials.reconnected_repository {
             // A recovered snapshot can hold an old paper key. Check the existing
             // repository without initializing it or adding that key back.
@@ -2231,7 +2227,7 @@ pub(crate) fn consume_hosted(
                     &destination,
                     key,
                     tools.restic.invocation(),
-                    None,
+                    Some(LOOK_LIMIT),
                 ) {
                     Ok(status) if status.reason_code == "repo_exists" => {}
                     Ok(status) => return Terminal::error(status.reason_code),
@@ -2256,7 +2252,7 @@ pub(crate) fn consume_hosted(
                 &keys.daily_key,
                 &keys.recovery_key,
                 tools.restic.invocation(),
-                None,
+                Some(Duration::from_secs(KEY_LABEL_TIMEOUT_SECONDS)),
             ));
         }
         if credentials.supports_recovery_verifier {
