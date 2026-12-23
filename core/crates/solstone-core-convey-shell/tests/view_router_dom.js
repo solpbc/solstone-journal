@@ -5890,6 +5890,33 @@ for (const first of ['search', 'home']) {
   });
 }
 
+asyncCase('own moves: several backs before the first is drawn, given up or failed, leave the page where it was', async () => {
+  const failing = (call) => call.respond(500, '{}', { 'content-type': 'application/json' });
+  for (const backs of [2, 3]) {
+    for (const fails of [false, true]) {
+      const { page, find, at } = await finding('home');
+      await find('beta');
+      await find('gamma');
+      const reads = ['/app/search/api/search?q=beta', '/app/search/api/search?q=alpha', '/app/home/api/pulse'];
+      reads.forEach((read) => page.server.answers.set(read, null));
+      if (fails) page.server.answers.set(reads[backs - 1], failing);
+      for (let i = 0; i < backs; i += 1) {
+        page.history.back();
+        await page.clock.advance(100);
+      }
+      if (!fails) page.window.solMoves.current().end('cancelled');
+      await page.clock.advance(20000);
+      const why = `${backs} backs, ${fails ? 'failed' : 'given up'}`;
+      assert.strictEqual(at(), 'gamma /app/search/?q=gamma', why);
+      page.server.answers.set(reads[0], page.server.json({ q: 'beta' }));
+      page.history.back();
+      await page.clock.advance(400);
+      assert.strictEqual(at(), 'beta /app/search/?q=beta', `${why}: the next one is one step`);
+      assert.deepStrictEqual(page.window.__scriptErrors, []);
+    }
+  }
+});
+
 asyncCase('own moves: a view isn\'t told of a back to another view, and stays whole until that one is here', async () => {
   const { page, views, find, at } = await finding('home');
   page.server.answers.set('/app/home/api/pulse', null);

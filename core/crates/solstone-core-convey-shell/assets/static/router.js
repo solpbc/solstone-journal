@@ -126,11 +126,15 @@
     if (window.location.href !== drawnHref) window.history.replaceState(window.history.state, '', drawnHref);
   }
 
+  function standAt(to) {
+    ({ position, entryId, href: drawnHref } = to);
+    mountedPath = new URL(drawnHref).pathname;
+  }
+
   // Puts the address of the view that stayed back in the browser.
   function putBack(to) {
     const at = window.history.state?.solRoute?.at;
-    ({ position, entryId, href: drawnHref } = to);
-    mountedPath = new URL(drawnHref).pathname;
+    standAt(to);
     if (at === position) {
       correctAddress();
       return;
@@ -308,6 +312,9 @@
       putBack(stays);
       return;
     }
+    // The view's own back counts before it is drawn. Until then the page is still
+    // where the first one began, however many follow.
+    const began = held?.mode === 'pop' && !held.committed ? previous : null;
     const current = window.SolViews?.current?.();
     if (path === mountedPath || (current?.ownsSubpaths && viewOf(path) === current.name)) {
       // The view's own entry: it restores itself. A back that was held is over.
@@ -315,7 +322,7 @@
         nextMode = 'pop';
         held.end('superseded');
       }
-      previous = drawn();
+      previous = began || drawn();
       mountedPath = path;
       entryId = route?.id || null;
       if (Number.isInteger(route?.at)) position = route.at;
@@ -326,6 +333,8 @@
       return;
     }
     take(event);
+    if (began) standAt(began);
+    previous = null;
     const url = new URL(window.location.href);
     if (!isPilot(viewOf(path))) leave(url, 'pop');
     else go(url, 'pop');
