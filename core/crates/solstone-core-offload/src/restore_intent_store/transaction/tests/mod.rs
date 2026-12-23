@@ -996,6 +996,140 @@ fn late_degraded_catalog_still_invalidates_actual_publication_then_holds_event()
 }
 
 #[test]
+fn a_restore_leaves_a_segment_alone_while_any_output_it_covers_is_being_written() {
+    for (name, covered) in [
+        ("a.jsonl", true),
+        ("b.jsonl", true),
+        ("unrelated.jsonl", false),
+    ] {
+        let f = Fixture::new(true);
+        let allowed = Cell::new(true);
+        let staged = f.staged(&allowed);
+        let writer = OutputClaims::acquire([f.raw().with_file_name(name)], options()).unwrap();
+        let result = staged.commit(2, options());
+        assert_eq!(
+            matches!(
+                result.hold,
+                Some(Hold::Repair(RepairHold::ClaimsUnavailable))
+            ),
+            covered,
+            "{name}: {:?}",
+            result.hold
+        );
+        assert_eq!(result.record.is_none(), covered, "{name}");
+        assert_eq!(result.publication.is_none(), covered, "{name}");
+        assert_eq!(f.raw().exists(), !covered, "{name}");
+        drop(writer);
+    }
+}
+
+#[test]
+fn a_torn_archive_history_stops_the_restore_before_anything_is_written() {
+    let f = Fixture::new(false);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let torn = b"{\"event_kind\":\"offload_archive_v2\"";
+    fs::write(f.ledger(), torn).unwrap();
+    let result = staged.commit(2, options());
+    assert!(matches!(
+        result.hold,
+        Some(Hold::Repair(RepairHold::DegradedCatalog))
+    ));
+    assert!(result.record.is_none());
+    assert!(result.publication.is_none());
+    assert!(!f.raw().exists());
+    assert_eq!(fs::read(f.ledger()).unwrap(), torn);
+}
+
+#[test]
+#[cfg(unix)]
+fn a_link_where_the_file_belongs_is_a_conflict_and_is_never_followed() {
+    let f = Fixture::new(false);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let elsewhere = f.temp.path().join("elsewhere");
+    // Even the exact archived bytes behind a link are not the restored file.
+    fs::write(&elsewhere, b"abc").unwrap();
+    std::os::unix::fs::symlink(&elsewhere, f.raw()).unwrap();
+    let result = staged.commit(2, options());
+    assert_eq!(result.effects, AttemptEffects::default());
+    assert_eq!(
+        result.record.as_ref().unwrap().intent.event.files[0].disposition,
+        RestoreDisposition::Conflict
+    );
+    assert!(!marker_published(&result));
+    assert_eq!(fs::read_link(f.raw()).unwrap(), elsewhere);
+    assert_eq!(fs::read(&elsewhere).unwrap(), b"abc");
+}
+
+#[test]
+#[cfg(unix)]
+fn a_restored_file_that_vanishes_before_it_is_recorded_is_never_called_restored() {
+    let f = Fixture::new(true);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let register = f.temp.path().join("health/retention-marks.json");
+    let (marks, ledger) = (fs::read(&register).unwrap(), fs::read(f.ledger()).unwrap());
+    let raw = f.raw();
+    let result = with_hook(
+        Point::AfterPublication,
+        move || fs::remove_file(raw).unwrap(),
+        || staged.commit(2, options()),
+    );
+    assert!(matches!(
+        result.hold,
+        Some(Hold::Repair(RepairHold::PublishedContentMissing))
+    ));
+    assert_eq!(
+        result.record.as_ref().unwrap().intent.event_recorded,
+        Obligation::Pending
+    );
+    assert!(result.ledger.is_none());
+    assert!(result.register.is_none());
+    assert_eq!(fs::read(register).unwrap(), marks);
+    assert_eq!(fs::read(f.ledger()).unwrap(), ledger);
+}
+
+#[test]
+#[cfg(unix)]
+fn a_replaced_segment_stream_or_journal_is_never_restored_into() {
+    for depth in 0..3 {
+        let f = Fixture::new(false);
+        let allowed = Cell::new(true);
+        let staged = f.staged(&allowed);
+        let segment = f.raw().parent().unwrap().to_path_buf();
+        let original = match depth {
+            0 => segment.clone(),
+            1 => segment.parent().unwrap().to_path_buf(),
+            _ => f.temp.path().to_path_buf(),
+        };
+        let moved = original.with_extension("moved");
+        fs::rename(&original, &moved).unwrap();
+        fs::create_dir_all(&segment).unwrap();
+        let result = staged.commit(2, options());
+        assert!(
+            match depth {
+                2 => matches!(result.hold, Some(Hold::Admission(_))),
+                _ => matches!(
+                    result.hold,
+                    Some(Hold::Repair(RepairHold::DestinationChanged))
+                ),
+            },
+            "{depth}: {:?}",
+            result.hold
+        );
+        assert!(result.record.is_none());
+        assert!(result.publication.is_none());
+        assert_eq!(fs::read_dir(&segment).unwrap().count(), 0);
+        drop(result);
+        // Put the first folder back, so the temporary one cleans itself up.
+        fs::remove_dir_all(&original).unwrap();
+        fs::rename(&moved, &original).unwrap();
+        assert!(!f.raw().exists());
+    }
+}
+
+#[test]
 fn late_owner_delete_or_missing_segment_refuses_without_recreation_or_intent() {
     for missing in [false, true] {
         let f = Fixture::new(false);

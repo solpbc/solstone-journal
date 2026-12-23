@@ -292,6 +292,109 @@ fn any_other_stage_without_intent_is_held_untouched() -> std::io::Result<()> {
     Ok(())
 }
 
+/// The download may be the one a record names, and that record can't say so.
+#[test]
+fn a_download_stays_while_any_restore_record_cannot_be_read() -> std::io::Result<()> {
+    for (name, bytes) in [
+        ("00000000000000000000000000000000.json", &b"cut sh"[..]),
+        ("unknown.lock", &b"unknown"[..]),
+    ] {
+        let interrupted = interrupted();
+        let leaf = super::super::RESTORE_DOWNLOAD_LEAF;
+        let download = unrecorded(
+            &interrupted.journal,
+            "chronicle/20261009/.tmp-offload-fedcba9876543210fedcba9876543210",
+            &[leaf],
+        );
+        let record = interrupted.intent.with_file_name(name);
+        fs::write(&record, bytes)?;
+
+        let recovered = recover(&interrupted)?;
+        assert_eq!(recovered.len(), 2, "{name}");
+        for restore in &recovered {
+            let expected = if restore.operation_id.as_deref() == Some(OPERATION) {
+                Ok(AbandonedRestoreRelease::Undone)
+            } else {
+                Err(AbandonedRestoreHold::Unreadable)
+            };
+            assert_eq!(restore.outcome, expected, "{name}");
+        }
+        assert_eq!(fs::read(download.join(leaf))?, RESTORED, "{name}");
+        assert_eq!(fs::read(&record)?, bytes, "{name}");
+
+        // Nothing but that record kept it.
+        fs::remove_file(&record)?;
+        assert_eq!(recover(&interrupted)?.len(), 1, "{name}");
+        assert!(!download.exists(), "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_restored_file_that_cannot_be_read_keeps_its_record() -> std::io::Result<()> {
+    let interrupted = interrupted();
+    let record = fs::read(&interrupted.intent)?;
+    let elsewhere = interrupted.journal.join("elsewhere");
+    fs::write(&elsewhere, RESTORED)?;
+    std::os::unix::fs::symlink(&elsewhere, interrupted.segment.join("a.flac"))?;
+    let recovered = recover(&interrupted)?;
+    assert_eq!(recovered.len(), 1);
+    assert_eq!(recovered[0].outcome, Err(AbandonedRestoreHold::Native));
+    assert_eq!(fs::read(&interrupted.intent)?, record);
+    assert_eq!(fs::read(interrupted.stage.join("payload"))?, RESTORED);
+    assert_eq!(fs::read(&elsewhere)?, RESTORED);
+    Ok(())
+}
+
+/// Copying or moving a journal carries its records along. The folders they name
+/// are then no longer the ones the restore was writing to.
+#[test]
+fn a_record_is_held_when_its_journal_or_folder_is_another_one() -> std::io::Result<()> {
+    for what in ["a copied journal", "a moved day", "a replaced folder"] {
+        let interrupted = interrupted();
+        let elsewhere = tempfile::tempdir()?;
+        let inside = |path: &Path| path.strip_prefix(&interrupted.journal).unwrap().to_owned();
+        let mut journal = interrupted.journal.clone();
+        if what == "a replaced folder" {
+            fs::rename(&interrupted.segment, elsewhere.path().join("parked"))?;
+            fs::create_dir(&interrupted.segment)?;
+        } else {
+            journal = elsewhere.path().join("journal");
+            let intent = journal.join(inside(&interrupted.intent));
+            fs::create_dir_all(intent.parent().unwrap())?;
+            fs::copy(&interrupted.intent, intent)?;
+            if what == "a moved day" {
+                fs::rename(
+                    interrupted.journal.join("chronicle"),
+                    journal.join("chronicle"),
+                )?;
+            } else {
+                fs::create_dir_all(journal.join(inside(&interrupted.segment)))?;
+                let stage = journal.join(inside(&interrupted.stage));
+                fs::create_dir(&stage)?;
+                fs::copy(interrupted.stage.join("payload"), stage.join("payload"))?;
+            }
+        }
+        let intent = journal.join(inside(&interrupted.intent));
+        let stage = journal.join(inside(&interrupted.stage));
+        let before = (fs::read(&intent)?, fs::metadata(&intent)?.ino());
+        let activity =
+            ActivityLease::try_acquire(Arc::new(JournalRoot::open(&journal).unwrap())).unwrap();
+        let recovered = recover_abandoned_restores(&activity)?;
+        assert_eq!(recovered.len(), 1, "{what}");
+        assert_eq!(recovered[0].operation_id.as_deref(), Some(OPERATION));
+        assert_eq!(
+            recovered[0].outcome,
+            Err(AbandonedRestoreHold::DestinationChanged),
+            "{what}"
+        );
+        let after = (fs::read(&intent)?, fs::metadata(&intent)?.ino());
+        assert_eq!(after, before, "{what}");
+        assert_eq!(fs::read(stage.join("payload"))?, RESTORED, "{what}");
+    }
+    Ok(())
+}
+
 #[test]
 fn empty_stage_without_intent_in_a_restore_location_is_removed() -> std::io::Result<()> {
     let temp = tempfile::tempdir().unwrap();

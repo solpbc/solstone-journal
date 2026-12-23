@@ -175,6 +175,20 @@ mod unix_tests {
         }
     }
 
+    #[test]
+    fn a_store_lock_others_can_read_is_made_private_in_place() {
+        use std::os::unix::fs::PermissionsExt;
+        let f = Fixture::new();
+        drop(f.store());
+        let path = f.temp.path().join("health/offload/restore-intents.lock");
+        let inode = fs::metadata(&path).unwrap().ino();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        drop(f.store());
+        let after = fs::metadata(&path).unwrap();
+        assert_eq!(after.ino(), inode);
+        assert_eq!(after.mode() & 0o777, 0o600);
+    }
+
     struct ChangeBeforeWrite {
         path: PathBuf,
         action: u8,
@@ -190,6 +204,12 @@ mod unix_tests {
                     fs::remove_file(&self.path).unwrap();
                     fs::write(&self.path, b"replacement").unwrap();
                 }
+                2 => {
+                    let bytes = fs::read(&self.path).unwrap();
+                    let copy = self.path.with_extension("copy");
+                    fs::write(&copy, bytes).unwrap();
+                    fs::rename(&copy, &self.path).unwrap();
+                }
                 _ => fs::remove_file(&self.path).unwrap(),
             }
         }
@@ -197,9 +217,10 @@ mod unix_tests {
 
     #[test]
     fn accepted_record_late_append_replacement_or_loss_refuses_before_native_update() {
-        for action in 0..3 {
+        for action in 0..4 {
             let f = Fixture::new();
             let result = f.write();
+            let written = fs::read(f.path()).unwrap();
             let token = result
                 .owner
                 .read(&f.intent.event.operation_id)
@@ -222,6 +243,9 @@ mod unix_tests {
                 assert_eq!(fs::read(f.path()).unwrap(), b"replacement");
             }
             if action == 2 {
+                assert_eq!(fs::read(f.path()).unwrap(), written);
+            }
+            if action == 3 {
                 assert!(!f.path().exists());
             }
         }
