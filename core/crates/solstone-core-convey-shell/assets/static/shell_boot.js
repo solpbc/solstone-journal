@@ -371,6 +371,28 @@
     return !pinned.includes(view) && !seen.includes(view);
   }
 
+  // Saves one of the shell's own lists. The reply can be lost after the save, so
+  // the shell is read before anything is said of it. `take` draws what the journal
+  // holds, and `holds` says whether this change is in it.
+  async function saveShell(path, body, take, holds) {
+    const drawn = (reply) => { take(reply); return reply; };
+    const result = await window.SolWrites.settle(window.SolWrites.page(), {
+      subject: `${path} ${body.view}`,
+      intent: JSON.stringify(body),
+      repeatable: true,
+      refused: ['invalid_config_value'],
+      send: () => window.apiJson(path, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(drawn),
+      check: () => window.apiJson('/api/shell', { scope: 'shell' }).then(drawn),
+      shown: holds
+    });
+    if (result.error) window.logError?.(result.error, { context: 'pin-offer', view: body.view });
+    return result.state;
+  }
+
   function mountPinOffer(hostEl, opts) {
     if (!hostEl || !opts || typeof opts.view !== 'string') return false;
     const view = opts.view;
@@ -438,6 +460,21 @@
       for (const btn of buttons) btn.disabled = busy;
     };
 
+    const savePin = (pinned) => saveShell('/api/shell/pins', { view, pinned },
+      (reply) => { if (Array.isArray(reply?.pinned)) updatePinnedViews(shell, reply.pinned); },
+      (reply) => Array.isArray(reply?.pinned) && reply.pinned.includes(view) === pinned);
+    const saveSeen = () => saveShell('/api/shell/pin-offers', { view },
+      (reply) => { if (Array.isArray(reply?.pin_offers_seen)) updatePinOffersSeen(shell, reply.pin_offers_seen); },
+      (reply) => Array.isArray(reply?.pin_offers_seen) && reply.pin_offers_seen.includes(view));
+
+    // The offer stays, with its buttons, and says what isn't known.
+    const stay = (state) => {
+      setBusy(false);
+      const text = window.SolWrites.unsettledText(state);
+      const line = hostEl.querySelector('.pin-offer-text');
+      if (text && line) line.textContent = text;
+    };
+
     const renderPinnedState = () => {
       if (hostEl.dataset) {
         hostEl.dataset.pinOfferView = view;
@@ -455,20 +492,9 @@
       const undoBtn = hostEl.querySelector('[data-pin-offer-action="undo"]');
       undoBtn?.addEventListener('click', async () => {
         setBusy(true);
-        try {
-          const reply = await window.apiJson('/api/shell/pins', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ view, pinned: false })
-          });
-          if (reply && Array.isArray(reply.pinned)) {
-            updatePinnedViews(shell, reply.pinned);
-          }
-          closeOffer();
-        } catch (err) {
-          setBusy(false);
-          window.logError?.(err, { context: 'pin-offer-undo', view });
-        }
+        const state = await savePin(false);
+        if (state === 'saved') closeOffer();
+        else stay(state);
       });
     };
 
@@ -492,52 +518,20 @@
 
     pinBtn?.addEventListener('click', async () => {
       setBusy(true);
-      try {
-        const [pinReply, seenReply] = await Promise.all([
-          window.apiJson('/api/shell/pins', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ view, pinned: true })
-          }),
-          window.apiJson('/api/shell/pin-offers', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ view })
-          }).catch(() => null)
-        ]);
-        if (pinReply && Array.isArray(pinReply.pinned)) {
-          updatePinnedViews(shell, pinReply.pinned);
-        }
-        const currentSeen = Array.isArray(shell.pin_offers_seen) ? shell.pin_offers_seen : [];
-        const nextSeen = seenReply && Array.isArray(seenReply.pin_offers_seen)
-          ? seenReply.pin_offers_seen
-          : (currentSeen.includes(view) ? currentSeen : [...currentSeen, view]);
-        updatePinOffersSeen(shell, nextSeen);
-        renderPinnedState();
-      } catch (err) {
-        setBusy(false);
-        window.logError?.(err, { context: 'pin-offer-pin', view });
-      }
+      // The pin doesn't wait for this: a pinned view makes no offer anyway.
+      saveSeen();
+      const state = await savePin(true);
+      if (state !== 'saved') { stay(state); return; }
+      const seen = Array.isArray(shell.pin_offers_seen) ? shell.pin_offers_seen : [];
+      if (!seen.includes(view)) updatePinOffersSeen(shell, [...seen, view]);
+      renderPinnedState();
     });
 
     dismissBtn?.addEventListener('click', async () => {
       setBusy(true);
-      try {
-        const reply = await window.apiJson('/api/shell/pin-offers', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ view })
-        });
-        const currentSeen = Array.isArray(shell.pin_offers_seen) ? shell.pin_offers_seen : [];
-        const nextSeen = reply && Array.isArray(reply.pin_offers_seen)
-          ? reply.pin_offers_seen
-          : (currentSeen.includes(view) ? currentSeen : [...currentSeen, view]);
-        updatePinOffersSeen(shell, nextSeen);
-        closeOffer();
-      } catch (err) {
-        setBusy(false);
-        window.logError?.(err, { context: 'pin-offer-dismiss', view });
-      }
+      const state = await saveSeen();
+      if (state === 'saved') closeOffer();
+      else stay(state);
     });
 
     return true;

@@ -462,7 +462,11 @@ every change it sends to the journal, through `apiJson` or `fetch`, and only the
 first request with that name reaches a handler. Any other copy is answered with a
 `500` of the type `application/json; solstone-change=taken`, which `api.js` hands on
 as a lost reply: the first copy may have been carried out, so the outcome is
-`unknown`. A new handler or view needs nothing for it.
+`unknown`. A new handler needs nothing for it.
+- **A view has to read back what it changed** (`SolWrites.settle`). Without names, the
+  browser's second copy brought the answer to a saved change whose first reply was
+  lost. With them it can't, so a view that doesn't read back would call a saved
+  change unsaved. The two belong together, also when one is taken out.
 - Pressing again sends another name, so it is another change.
 - The names are kept in memory only, as hashes, for ten minutes after the request
   is over. A restart forgets them. A change without a name goes on as if this

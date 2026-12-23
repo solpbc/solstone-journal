@@ -1568,8 +1568,11 @@ testCase('badges survive markCurrent and updatePinnedViews and clear cleanly', (
   assert.strictEqual(harness.document.querySelector('#app-dock [data-chrome-badge="home"]'), null);
 });
 
+const LINKED = { onLink: () => () => {}, linkLost: () => false };
+
 asyncCase('mountPinOffer pins in place with undo and dismisses permanently', async () => {
   const harness = createHarness({ pinned: ['transcripts'], pinOffersSeen: [] });
+  harness.window.appEvents = LINKED;
   harness.window.solShellData = harness.shell;
   renderChrome(harness, 'body');
   const calls = [];
@@ -1639,6 +1642,55 @@ asyncCase('mountPinOffer pins in place with undo and dismisses permanently', asy
   assert.strictEqual(detachedHost.innerHTML, '');
 });
 
+
+// The journal saves the change and its reply is lost: what the owner sees is what
+// the journal holds, and a change that isn't there is never called saved.
+asyncCase('mountPinOffer reads back a pin, its undo and a dismissal whose reply was lost', async () => {
+  const unconfirmed = (harness) => harness.window.SolWrites.unsettledText('unconfirmed');
+  for (const lands of [true, false]) {
+    const harness = createHarness({ pinned: ['transcripts'], pinOffersSeen: [] });
+    harness.window.appEvents = LINKED;
+    harness.window.solShellData = harness.shell;
+    renderChrome(harness, 'body');
+    const held = { pinned: ['transcripts'], pin_offers_seen: [] };
+    const sent = [];
+    harness.window.apiJson = (url, options) => {
+      if (url === '/api/shell') return Promise.resolve(structuredClone(held));
+      const body = JSON.parse(options.body);
+      sent.push([url, body]);
+      if (lands && url === '/api/shell/pins') held.pinned = body.pinned ? ['transcripts', body.view] : ['transcripts'];
+      if (lands && url === '/api/shell/pin-offers') held.pin_offers_seen = [body.view];
+      return Promise.reject(new TypeError('The reply was lost'));
+    };
+    const railed = () => namedApps(harness.document.querySelector('#app-rail')).includes('body');
+    const press = async (host, action) => {
+      host.querySelector(`[data-pin-offer-action="${action}"]`).dispatchEvent(event('click', { bubbles: true }));
+      for (let i = 0; i < 4; i += 1) await settle();
+    };
+    const offer = (view) => {
+      const host = addStaticElement(harness.document, 'div', { id: `${view}-host` });
+      assert.strictEqual(harness.chrome.mountPinOffer(host, { view, message: 'made up' }), true);
+      return host;
+    };
+    const host = offer('body');
+    await press(host, 'pin');
+    assert.strictEqual(sent.filter(([url]) => url === '/api/shell/pins').length, 1, 'sent once');
+    assert.strictEqual(railed(), lands);
+    assert.strictEqual(Boolean(host.querySelector('[data-pin-offer-action="undo"]')), lands);
+    if (lands) {
+      await press(host, 'undo');
+      assert.strictEqual(railed(), false);
+      assert.strictEqual(host.hidden, true);
+    } else {
+      assert.strictEqual(host.querySelector('.pin-offer-text').textContent, unconfirmed(harness));
+      assert.strictEqual(host.querySelector('[data-pin-offer-action="pin"]').disabled, false, 'it can be pressed again');
+    }
+    const map = offer('map');
+    await press(map, 'dismiss');
+    assert.strictEqual(map.hidden, lands);
+    if (!lands) assert.strictEqual(map.querySelector('.pin-offer-text').textContent, unconfirmed(harness));
+  }
+});
 
 asyncCase('generic workspace failures still reach the shell error state', async () => {
   const harness = createHarness({
@@ -2763,6 +2815,44 @@ asyncCase('a press in the status pane whose reply is lost isn\'t called a failur
     assert.strictEqual(line.dataset.pressFailure, '');
     const said = line.textContent;
     assert.strictEqual(said, expected ? harness.window.JournalI18n.render(expected) : 'the journal said why');
+  }
+});
+
+asyncCase('a press in the status pane whose reply is lost reads whether it was done', async () => {
+  for (const [before, button, route, after, done] of [
+    [{ choice: 'unasked' }, 0, '/api/system/updates/automatic', { choice: 'on' }, true],
+    [{ choice: 'unasked' }, 1, '/api/system/updates/automatic', { choice: 'off' }, true],
+    [{ choice: 'unasked' }, 1, '/api/system/updates/automatic', { choice: 'on' }, false],
+    [{ choice: 'unasked' }, 0, '/api/system/updates/automatic', { choice: 'unasked' }, false],
+    [{ choice: 'on', paused: true }, 0, '/api/system/updates/retry', { choice: 'on', paused: false }, true],
+    [{ choice: 'on', paused: true }, 0, '/api/system/updates/retry', { choice: 'on', paused: true }, false],
+  ]) {
+    const status = { capture: { status: 'active', clients: [] }, version: { current: '2.0.0', automatic: { eligible: true, ...before } }, ok: true };
+    const answers = { '/api/system/status': { status: 200, get body() { return JSON.stringify(status); } }, '/api/shell/badges': { status: 200, body: '{}' } };
+    const harness = createHarness({ fetchResponses: answers });
+    const box = harness.document.createElement('div');
+    box.id = 'automatic-update-text';
+    Object.defineProperty(box, 'childNodes', { get: () => box.children });
+    harness.document.body.appendChild(box);
+    harness.window.setInterval = () => 0;
+    await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+      appName: 'health',
+      fragmentText: '<section id="healthSystemDetails"></section>',
+    });
+    vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+    await settle();
+    const sent = [];
+    harness.window.apiJson = (url, options) => {
+      if (!options?.method) return Promise.resolve(structuredClone(status));
+      sent.push(url);
+      Object.assign(status.version.automatic, after);
+      return Promise.reject(new TypeError('The reply was lost'));
+    };
+    box.querySelectorAll('button')[button].dispatchEvent({ type: 'click' });
+    for (let i = 0; i < 6; i += 1) await settle();
+    const what = JSON.stringify([before, button, after]);
+    assert.deepStrictEqual(sent, [route], what);
+    assert.strictEqual(box.children.some((line) => line.dataset.pressFailure === ''), !done, what);
   }
 });
 

@@ -628,20 +628,21 @@ window.whenShellReady(() => {
   }
 
   // A failed press says why under the button's own section; a pressed button
-  // otherwise just shows the new state.
-  function postSystem(path, body, box) {
+  // otherwise just shows the new state. `holds` says whether a status read after a
+  // lost reply shows what the press asked for.
+  function postSystem(path, body, box, holds) {
     return window.apiJson(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body || {})
     })
-      .then(() => null, error => {
+      .then(() => null, async error => {
         if (error.explained) return error.serverMessage;
         // Without a reply the press may have worked all the same.
         const outcome = window.writeOutcome(error, { refused: ({ status }) => status >= 400 && status < 500 });
-        return outcome === 'unknown'
-          ? window.SolWrites.unsettledText('unconfirmed')
-          : window.JournalI18n.render('journal.window.shared.status.pane.post.failed');
+        if (outcome !== 'unknown') return window.JournalI18n.render('journal.window.shared.status.pane.post.failed');
+        const status = holds && await window.apiJson('/api/system/status').catch(() => null);
+        return status && holds(status) ? null : window.SolWrites.unsettledText('unconfirmed');
       })
       .then(failed => {
         if (failed === null) {
@@ -658,6 +659,11 @@ window.whenShellReady(() => {
           box.appendChild(line);
         }
       });
+  }
+
+  function chooseAutomatic(on, box) {
+    return postSystem('/api/system/updates/automatic', { on }, box,
+      (status) => status.version?.automatic?.choice === (on ? 'on' : 'off'));
   }
 
   function actionButton(label, onPress) {
@@ -706,14 +712,14 @@ window.whenShellReady(() => {
         : window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks'));
       const buttons = document.createElement('div');
       buttons.style.marginTop = '4px';
-      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.enable'), () => postSystem('/api/system/updates/automatic', { on: true }, box)));
-      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.decline'), () => postSystem('/api/system/updates/automatic', { on: false }, box)));
+      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.enable'), () => chooseAutomatic(true, box)));
+      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.decline'), () => chooseAutomatic(false, box)));
       box.appendChild(buttons);
     } else if (automatic?.choice === 'on' && automatic.paused) {
       line(window.JournalI18n.render('journal.window.shared.status.pane.automatic.paused')).style.color = 'var(--warn-ink)';
       const buttons = document.createElement('div');
       buttons.style.marginTop = '4px';
-      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.retry'), () => postSystem('/api/system/updates/retry', {}, box)));
+      buttons.appendChild(actionButton(window.JournalI18n.render('journal.window.shared.status.pane.automatic.retry'), () => postSystem('/api/system/updates/retry', {}, box, (status) => status.version?.automatic?.paused === false)));
       box.appendChild(buttons);
     }
     box.style.display = box.childNodes.length ? '' : 'none';

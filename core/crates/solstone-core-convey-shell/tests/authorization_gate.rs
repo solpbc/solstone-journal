@@ -901,7 +901,7 @@ async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_betwee
     let fixture = Fixture::established(0);
     let (authorization_sender, authorization) = watch::channel(posture(&fixture));
     let (routes, made) = counted(&fixture.root);
-    let mut handle = bind_with_authorization(
+    let handle = bind_with_authorization(
         ConveyServeOptions {
             journal_root: fixture.root.clone(),
             loopback_port: 0,
