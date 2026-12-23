@@ -1143,6 +1143,16 @@ module.exports = async function homeAssistantCases(dir) {
     refused.dispose();
   });
 
+  await test('a change that ended because its page was given up draws and tells nothing', async () => {
+    const h = await CHANGES['check now'].open();
+    h.win.SolWrites.settle = async () => ({ state: 'dropped' });
+    CHANGES['check now'].press(h);
+    await h.settle();
+    assert.strictEqual(h.root.querySelectorAll('[role="alert"]').length, 0);
+    assert.strictEqual(h.notices.length, 0);
+    h.dispose();
+  });
+
   await test('a check that fails is told also when another home shows the same words', async () => {
     const h = await homePage(dir, { accounts: [HOME, { ...OTHER, error: 'offline' }] });
     h.mode = OFFLINE;

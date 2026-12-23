@@ -793,6 +793,12 @@ module.exports = async function lunchMoneyCases(dir) {
     h.root.querySelector('[data-lm-check="456"]').click();
     await h.settle();
     assert.strictEqual(h.alerts(), say(h, 'error.failed'));
+    h.budgets = [{ ...BUDGET, name: 'New' }, h.budgets[1]];
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(h.root.textContent.includes('New'));
+    assert.strictEqual(h.alerts(), say(h, 'error.failed'), 'nor twice when the list is drawn again');
     h.dispose();
   });
 
@@ -858,6 +864,12 @@ module.exports = async function lunchMoneyCases(dir) {
         assert.deepStrictEqual(actions(h), again ? ['preview'] : ['preview', 'setup_cancel']);
         assert.strictEqual(Boolean(h.setup), again);
         assert.ok(again ? box(h, 'synced.7') : h.root.textContent.includes(say(h, 'remove')));
+        if (!again) {
+          h.setup = { ...SETUP, attempt: 'att-other' };
+          press(CANCEL)(h);
+          await h.settle();
+          assert.ok(box(h, 'synced.7'), 'one from another window is shown');
+        }
         h.dispose();
       }
     }

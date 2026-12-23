@@ -192,6 +192,7 @@
         || (parent && parent.className && String(parent.className).includes('ss-act-row') && parent.parentNode)
         || parent;
       host.querySelector('[role="alert"]')?.remove();
+      if (!text) return;
       const line = host.appendChild(make('p', 'ss-field-err', text, { role: 'alert' }));
       if (subject) told.set(subject, line);
     }

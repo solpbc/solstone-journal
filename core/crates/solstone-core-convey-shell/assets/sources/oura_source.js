@@ -398,6 +398,7 @@
     }
     // The last one that was asked for draws.
     async function load(notice, editApp = false, fresh = Boolean(status)) {
+      if (notice?.words === '') notice = null;
       const at = screens;
       const asked = ++loads;
       // Without an answer, what was read before still stands. An unconfirmed

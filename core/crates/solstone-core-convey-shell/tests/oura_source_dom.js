@@ -612,9 +612,11 @@ module.exports = async function ouraSourceCases(manifestDir) {
   });
 
   await test('a sign-in or a cancel that ends after the owner went on leaves the form that is open', async () => {
-    for (const first of [FINISH, CANCEL]) {
+    const gone = { refuse: true, hold: true, status: 404, body: { error: 'attempt_gone' } };
+    const refused = { refuse: true, hold: true, status: 403, body: { error: 'owner_required' } };
+    for (const [first, mode, words] of [[FINISH, gone, 'expired'], [FINISH, 'hold'], [CANCEL, gone], [CANCEL, refused, 'failed']]) {
       const h = await ouraPage(manifestDir, CONNECTED, { pending: PENDING });
-      h.mode = { refuse: true, hold: true, status: 404, body: { error: 'attempt_gone' } };
+      h.mode = mode;
       if (first === FINISH) h.type('#oura-return', CALLBACK);
       button(h, first).click();
       await h.settle();
@@ -627,9 +629,36 @@ module.exports = async function ouraSourceCases(manifestDir) {
       h.held.shift()();
       await h.settle();
       CHANGES['start a sign-in'].kept(h);
-      assert.deepStrictEqual(told(h), first === FINISH ? [[say(h, 'expired'), 'Oura']] : []);
+      assert.deepStrictEqual(told(h), words ? [[say(h, words), 'Oura']] : []);
       h.dispose();
     }
+    // The first form there is stays the same one, with the place in it.
+    const h = await ouraPage(manifestDir, NOTHING, { pending: PENDING });
+    h.mode = gone;
+    h.type('#oura-return', CALLBACK);
+    button(h, FINISH).click();
+    await h.settle();
+    h.mode = 'ok';
+    button(h, CANCEL).click();
+    await h.settle();
+    typeApp(h);
+    const form = h.root.querySelector('#oura-client');
+    h.held.shift()();
+    await h.settle();
+    assert.ok(form && h.root.querySelector('#oura-client') === form);
+    assert.deepStrictEqual(told(h), [[say(h, 'expired'), 'Oura']]);
+    h.dispose();
+  });
+
+  await test('a change that ended because its page was given up draws and tells nothing', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.win.SolWrites.settle = async () => ({ state: 'dropped' });
+    CHANGES.disconnect.press(h);
+    await h.settle();
+    assert.strictEqual(shownState(h), 'on');
+    assert.strictEqual(h.alerts(), '');
+    assert.deepStrictEqual(told(h), []);
+    h.dispose();
   });
 
   await test('a failure whose own read was overtaken by a cancel is told all the same', async () => {
