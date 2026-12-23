@@ -146,7 +146,7 @@ function mountNotifications(opts = {}) {
   env.runFile(noticesJsPath);
   if (opts.host) env.window.__solstoneNoticeHost = opts.host;
   registered.mount(ctx);
-  return { ...env, root, calls, ctx, appEvents };
+  return { ...env, root, calls, ctx, appEvents, registered };
 }
 
 async function main() {
@@ -1314,6 +1314,23 @@ async function main() {
     };
     assert.strictEqual(await changed({ settled: true, state: 'resolved' }), null);
     assert.ok(await changed({ settled: false }));
+  });
+
+  await runner.test('what the view says it needs is what opening it asks for', async () => {
+    for (const [pathname, reads] of [['/app/notifications/', 1], ['/app/notifications/' + ID1, 2]]) {
+      const env = mountNotifications({
+        pathname,
+        fetch: async (url) => (url.includes(ID1)
+          ? jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, item: makeItem(ID1) })
+          : jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, total: 1, items: [makeItem(ID1)] })),
+      });
+      const opened = env.calls.filter((call) => call.method === 'GET').map((call) => call.url).slice(0, reads);
+      const named = [];
+      await env.registered.needs({ pathname }, async (url) => { named.push(url); });
+      assert.deepStrictEqual(named.sort(), opened.sort());
+      assert.strictEqual(named.length, reads);
+      await flush();
+    }
   });
 
   await runner.test('one notice and the number of notices are worded apart', async () => {

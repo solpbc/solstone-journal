@@ -122,6 +122,23 @@
     return 'ok';
   }
 
+  function noticeIdOf(pathname) {
+    const match = String(pathname || '').match(/^\/app\/notifications\/([0-9a-f]{32})$/);
+    return match ? match[1] : null;
+  }
+
+  function listUrl(cursor, unread) {
+    const params = new URLSearchParams();
+    params.set('limit', '25');
+    if (cursor) params.set('cursor', cursor);
+    if (unread) params.set('unread', '1');
+    return '/api/notifications?' + params.toString();
+  }
+
+  function noticeUrl(id) {
+    return '/api/notifications/' + id;
+  }
+
   function create(env) {
     const pageWin = env.global || global;
     const notice = getNotice(pageWin);
@@ -211,8 +228,7 @@
     }
 
     function detailIdFromPath() {
-      const match = locationPath().match(/^\/app\/notifications\/([0-9a-f]{32})$/);
-      return match ? match[1] : null;
+      return noticeIdOf(locationPath());
     }
 
     // Sends one change, once. A reply that takes too long counts as none.
@@ -669,14 +685,10 @@
       const ticket = ++listTicket;
       if (!hasLoadedList) phase = 'loading';
       paint();
-      const params = new URLSearchParams();
-      params.set('limit', '25');
-      if (nextCursor) params.set('cursor', nextCursor);
-      if (filterUnread) params.set('unread', '1');
       let response;
       let body = null;
       try {
-        response = await fetchImpl('/api/notifications?' + params.toString(), { method: 'GET' });
+        response = await fetchImpl(listUrl(nextCursor, filterUnread), { method: 'GET' });
         body = await readJson(response);
       } catch (_) {
         response = null;
@@ -818,7 +830,7 @@
       let response;
       let body = null;
       try {
-        response = await fetchImpl('/api/notifications/' + id, { method: 'GET' });
+        response = await fetchImpl(noticeUrl(id), { method: 'GET' });
         body = await readJson(response);
       } catch (_) {
         response = null;
@@ -999,7 +1011,7 @@
       let response = null;
       let body = null;
       try {
-        response = await fetchImpl('/api/notifications/' + id, { method: 'GET' });
+        response = await fetchImpl(noticeUrl(id), { method: 'GET' });
         body = await readJson(response);
       } catch (_) {
         return 'unknown';
@@ -1706,6 +1718,14 @@
     };
   }
 
+  // The list, and the notice the address names. One that is gone has its own
+  // words, and so does a journal without this list.
+  async function needs(route, read) {
+    const id = noticeIdOf(route.pathname);
+    await Promise.all([listUrl(null, false), id && noticeUrl(id)].filter(Boolean)
+      .map((url) => read(url, { usable: [404] })));
+  }
+
   function mount(ctx) {
     create({
       document: global.document,
@@ -1722,6 +1742,6 @@
   const api = { create, mount, classify, dayKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('notifications', { mount, ownsSubpaths: true });
+    global.SolViews.register('notifications', { needs, mount, ownsSubpaths: true });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

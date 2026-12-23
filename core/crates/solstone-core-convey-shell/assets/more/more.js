@@ -502,5 +502,6 @@ const MORE_STATE_FIELDS = [
     });
   }
 
-  window.SolViews.register('more', { mount: mountMore });
+  // It draws from the shell already on the page. What each card adds can come later.
+  window.SolViews.register('more', { needs: async () => {}, mount: mountMore });
 })();

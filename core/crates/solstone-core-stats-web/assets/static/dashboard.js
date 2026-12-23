@@ -1446,5 +1446,8 @@
     load(null);
   }
 
-  window.SolViews.register('stats', { mount: mountStats });
+  window.SolViews.register('stats', {
+    needs: async (_route, read) => { await read(STATS_URL); },
+    mount: mountStats,
+  });
 })();

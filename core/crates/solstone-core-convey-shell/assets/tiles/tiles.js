@@ -1821,6 +1821,9 @@
   };
 
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('tiles', { mount: mountTiles });
+    global.SolViews.register('tiles', {
+      needs: async (_route, read) => { await read(API_LIST); },
+      mount: mountTiles,
+    });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
