@@ -1200,6 +1200,10 @@ a.body-day-cell:focus-visible {
     return Number.isFinite(parsed) ? String(parsed) : String(fallback);
   }
 
+  const STATUS_URL = "/app/body/api/status";
+  const dayUrl = (day) => `/app/body/api/day/${day}`;
+  const needs = (route, read) => read(route.day ? dayUrl(route.day) : STATUS_URL);
+
   function safeDay(value) {
     const text = String(value ?? "");
     return DAY_RE.test(text) ? text : "";
@@ -1489,6 +1493,7 @@ a.body-day-cell:focus-visible {
       moveRefused: { title: window.JournalI18n.render('journal.window.body.title.couldn.t.move.that.to.the'), message: window.JournalI18n.render('journal.window.body.message.it.s.still.in.your.journal') },
       eraseRefused: { title: window.JournalI18n.render('journal.window.body.title.couldn.t.erase.that.workout'), message: window.JournalI18n.render('journal.window.body.message.it.s.still.in.your.journal') },
       eraseFailed: { title: window.JournalI18n.render('journal.window.body.title.couldn.t.erase.that.workout'), message: window.JournalI18n.render('journal.window.body.message.it.s.in.the.trash.you') },
+      notSent: { title: window.SolWrites.unsettledText('not_sent') },
       noAnswerMove: { title: window.JournalI18n.render('journal.window.body.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.body.message.it.may.already.be.in.the') },
       noAnswerErase: { title: window.JournalI18n.render('journal.window.body.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.body.message.it.may.already.be.erased.reload') },
       noAnswerRecover: { title: window.JournalI18n.render('journal.window.body.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.body.message.it.may.already.be.back.in') },
@@ -1524,7 +1529,7 @@ a.body-day-cell:focus-visible {
     bodyToast(notice);
   }
   function openTrashButton() {
-    return { label: WORKOUT_COPY.buttons.openTrash, onClick: () => { window.location.href = TRASH_PAGE; } };
+    return { label: WORKOUT_COPY.buttons.openTrash, onClick: () => { if (!window.solRouter?.navigate?.(TRASH_PAGE)) window.location.href = TRASH_PAGE; } };
   }
 
   // A workout delete keeps going if the owner leaves, and its receipt does
@@ -1547,25 +1552,44 @@ a.body-day-cell:focus-visible {
     });
   }
 
-  async function deleteWorkout(id, day, erase, choice = { backups: false, clause: "" }) {
-    let response;
-    try {
-      response = await window.fetch(`${STRAVA_API}/workout/${encodeURIComponent(id)}`, {
-        method: "DELETE",
+  // A change is sent once, and goes on if the owner leaves: what became of it
+  // is said wherever they are by then, so it belongs to the page.
+  function change(url, { method = "POST", body, ...options }) {
+    const write = hooks?.write || window.apiJson;
+    return window.SolWrites.settle(window.SolWrites.page(), {
+      intent: JSON.stringify(body),
+      ...options,
+      send: () => write(url, {
+        method,
+        noAuthRedirect: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(erase ? { erase: true, backups: choice.backups } : {}),
-      });
-    } catch (_) {
-      workoutReceipt(erase ? "noAnswerErase" : "noAnswerMove");
+        body: JSON.stringify(body),
+      }),
+    });
+  }
+
+  // What to say of a change to the trash that no answer says was made, and the
+  // day read again, which shows what is there now.
+  function unmade(state, day, refused, noAnswer) {
+    if (state === "dropped") return;
+    if (state === "refused" || state === "denied") {
+      workoutReceipt(refused, {}, refused === "recoverFailed" ? [openTrashButton()] : []);
       return;
     }
-    const answer = await response.json().catch(() => null);
-    if (!answer) {
-      workoutReceipt(erase ? "noAnswerErase" : "noAnswerMove");
-      return;
-    }
-    if (!response.ok) {
-      workoutReceipt(erase ? "eraseRefused" : "moveRefused");
+    workoutReceipt(state === "not_sent" ? "notSent" : noAnswer);
+    if (showing(day) && hooks) hooks.reloadDay();
+  }
+
+  async function deleteWorkout(id, day, erase, choice = { backups: false, clause: "" }) {
+    const { state, value: answer } = await change(`${STRAVA_API}/workout/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      subject: `workout ${id}`,
+      kind: "delete",
+      body: erase ? { erase: true, backups: choice.backups } : {},
+      refused: [400, "strava_delete_held"],
+    });
+    if (state !== "saved" || !(answer?.erased === true || answer?.erase_failed === true || answer?.trash?.id)) {
+      unmade(state, day, erase ? "eraseRefused" : "moveRefused", erase ? "noAnswerErase" : "noAnswerMove");
       return;
     }
     if (answer.erased === true) {
@@ -1578,8 +1602,7 @@ a.body-day-cell:focus-visible {
       workoutReceipt("eraseFailed", {}, [openTrashButton()]);
       return;
     }
-    const trashId = answer.trash && answer.trash.id;
-    if (!trashId) { workoutReceipt("noAnswerMove"); return; }
+    const trashId = answer.trash.id;
     if (showing(day)) removeWorkoutRows(id);
     workoutReceipt("moved", { date: trashEraseDate(answer.trash && answer.trash.erase_at) }, [
       { label: WORKOUT_COPY.buttons.recover, onClick: () => recoverWorkout(trashId, day) },
@@ -1588,20 +1611,17 @@ a.body-day-cell:focus-visible {
   }
 
   async function recoverWorkout(trashId, day) {
-    let answer = null;
-    try {
-      const response = await window.fetch("/app/settings/api/trash/recover", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: [trashId], page: "body" }),
-      });
-      answer = await response.json().catch(() => null);
-      if (!response.ok) answer = { done: [] };
-    } catch (_) {
-      workoutReceipt("noAnswerRecover");
+    const { state, value: answer } = await change("/app/settings/api/trash/recover", {
+      subject: `trash ${trashId}`,
+      kind: "recover",
+      body: { ids: [trashId], page: "body" },
+      refused: ["invalid_config_value"],
+    });
+    if (state !== "saved" || !Array.isArray(answer?.done)) {
+      unmade(state, day, "recoverFailed", "noAnswerRecover");
       return;
     }
-    if (!(answer && Array.isArray(answer.done) && answer.done.includes(trashId))) {
+    if (!answer.done.includes(trashId)) {
       workoutReceipt("recoverFailed", {}, [openTrashButton()]);
       return;
     }
@@ -1613,65 +1633,72 @@ a.body-day-cell:focus-visible {
     bodyToast({ dismissible: true, copyKey, ...options });
   }
 
-  // Asks the journal to hide or unhide a day. Answers the route's answer, or
-  // null when the journal didn't answer, or false when it refused.
-  async function saveDayHidden(day, hidden) {
-    let response;
-    try {
-      response = await window.fetch(HIDE_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days: [day], hidden }),
-      });
-    } catch (_) {
-      return null;
-    }
-    const answer = await response.json().catch(() => null);
-    if (!answer) return null;
-    return response.ok && Array.isArray(answer.days) ? answer : false;
+  // Hides or unhides a day. A day is hidden or it isn't, so the same again does
+  // no harm, and the day itself says which it is when no answer comes.
+  function saveDayHidden(day, hidden, late) {
+    return change(HIDE_API, {
+      subject: `hidden ${day}`,
+      body: { days: [day], hidden },
+      repeatable: true,
+      refused: [400, "body_hidden_unreadable"],
+      check: () => window.apiJson(`/app/body/api/day/${day}`, { fresh: true }),
+      shown: (read) => read?.hidden === hidden,
+      late,
+    });
   }
 
   // No confirm: the receipt and the hidden day itself both unhide. Like a
   // workout's delete, a hide keeps going if the owner leaves, and redraws only
   // the day it was made on.
   async function hideBodyDay(day) {
-    const answer = await saveDayHidden(day, true);
-    if (answer === null) {
-      hideToast("noAnswerHide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerHide });
-      return;
-    }
-    if (answer === false) {
-      hideToast("hideFailed", { icon: "triangle-alert", title: HIDE_COPY.hideFailed });
-      return;
-    }
-    if (showing(day) && hooks) hooks.reloadDay("[data-body-unhide]");
-    const title = window.JournalI18n.render('journal.window.body.hide.data.receipt', [['day', workoutDayLabel(day)]]);
-    const unhide = { label: HIDE_COPY.unhide, onClick: () => unhideBodyDay(day) };
-    if (answer.search_queued === true) {
-      hideToast("receipt", { icon: "eye-off", title, message: HIDE_COPY.receiptMessage, autoDismiss: 8000, buttons: [unhide] });
-      return;
-    }
-    hideToast("receiptNoSearch", {
-      icon: "eye-off",
-      title,
-      message: HIDE_COPY.receiptNoSearch,
-      buttons: [{ label: HIDE_COPY.tryAgain, onClick: () => hideBodyDay(day) }, unhide],
-    });
+    const tell = ({ state, value: answer }) => {
+      if (state === "dropped") return;
+      if (state === "not_sent") {
+        hideToast("notSent", { icon: "triangle-alert", title: window.SolWrites.unsettledText(state) });
+        return;
+      }
+      if (state === "unconfirmed") {
+        hideToast("noAnswerHide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerHide });
+        return;
+      }
+      if (state !== "saved") {
+        hideToast("hideFailed", { icon: "triangle-alert", title: HIDE_COPY.hideFailed });
+        return;
+      }
+      if (showing(day) && hooks) hooks.reloadDay("[data-body-unhide]", true);
+      const title = window.JournalI18n.render('journal.window.body.hide.data.receipt', [['day', workoutDayLabel(day)]]);
+      const unhide = { label: HIDE_COPY.unhide, onClick: () => unhideBodyDay(day) };
+      // Without the journal's answer nothing is known of search.
+      if (!answer || answer.search_queued === true) {
+        hideToast("receipt", { icon: "eye-off", title, ...(answer ? { message: HIDE_COPY.receiptMessage } : {}), autoDismiss: 8000, buttons: [unhide] });
+        return;
+      }
+      hideToast("receiptNoSearch", {
+        icon: "eye-off",
+        title,
+        message: HIDE_COPY.receiptNoSearch,
+        buttons: [{ label: HIDE_COPY.tryAgain, onClick: () => hideBodyDay(day) }, unhide],
+      });
+    };
+    tell(await saveDayHidden(day, true, tell));
   }
 
   // The day coming back is the sign it worked: no receipt, and focus goes to
   // the hide button, whose label says what it would do now.
   async function unhideBodyDay(day) {
-    const answer = await saveDayHidden(day, false);
-    if (answer === null) {
-      hideToast("noAnswerUnhide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerUnhide });
-      return;
-    }
-    if (answer === false) {
-      hideToast("unhideFailed", { icon: "triangle-alert", title: HIDE_COPY.unhideFailed });
-      return;
-    }
-    if (showing(day) && hooks) hooks.reloadDay("[data-body-hide]");
+    const tell = ({ state }) => {
+      if (state === "dropped") return;
+      if (state === "not_sent") {
+        hideToast("notSent", { icon: "triangle-alert", title: window.SolWrites.unsettledText(state) });
+      } else if (state === "unconfirmed") {
+        hideToast("noAnswerUnhide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerUnhide });
+      } else if (state !== "saved") {
+        hideToast("unhideFailed", { icon: "triangle-alert", title: HIDE_COPY.unhideFailed });
+      } else if (showing(day) && hooks) {
+        hooks.reloadDay("[data-body-hide]");
+      }
+    };
+    tell(await saveDayHidden(day, false, tell));
   }
 
   function mountBody(ctx) {
@@ -1858,7 +1885,7 @@ a.body-day-cell:focus-visible {
       const asked = epoch;
       setLoading(window.JournalI18n.render('journal.window.body.window.state.text.loading.body.data'));
       try {
-        const status = await read("/app/body/api/status");
+        const status = await read(STATUS_URL);
         if (asked !== epoch || ctx.disposed) return;
         const hasData = overviewHasDays(status);
         document.querySelector(".body-shell")?.toggleAttribute("data-body-empty", !hasData);
@@ -1873,43 +1900,92 @@ a.body-day-cell:focus-visible {
       }
     }
 
-    async function loadBodyDay(day, arrive, focus) {
+    function drawDay(bodyDay, arrive, focus) {
+      reveal(renderDayView(bodyDay));
+      syncBodyPinOffer(Boolean(bodyDay.has_data && !bodyDay.hidden));
+      if (arrive) focusArrived();
+      else if (focus) focusNode(root.querySelector(focus));
+      ctx.ready(bodyDay.has_data || bodyDay.hidden ? "content" : "empty");
+    }
+
+    async function loadBodyDay(day, focus) {
       const asked = epoch;
       setLoading(window.JournalI18n.render('journal.window.body.window.state.text.loading.body.day'));
       try {
-        const bodyDay = await read(`/app/body/api/day/${day}`);
+        const bodyDay = await read(dayUrl(day));
         if (asked !== epoch || ctx.disposed) return;
-        reveal(renderDayView(bodyDay));
-        syncBodyPinOffer(Boolean(bodyDay.has_data && !bodyDay.hidden));
-        if (arrive) focusArrived();
-        else if (focus) focusNode(root.querySelector(focus));
-        ctx.ready(bodyDay.has_data || bodyDay.hidden ? "content" : "empty");
+        drawDay(bodyDay, false, focus);
       } catch (err) {
         if (asked !== epoch || ctx.disposed) return;
-        syncBodyPinOffer(false);
-        showError(window.JournalI18n.render('journal.window.body.status.text.couldn.t.load.body.day'), err, () => loadBodyDay(day, arrive));
-        if (arrive) focusArrived();
-        ctx.ready("error");
+        dayFailed(day, err, focus);
       }
     }
 
-    function changeTo(day) {
-      if (!day || day === shown) return;
+    function dayFailed(day, err, focus) {
+      syncBodyPinOffer(false);
+      showError(window.JournalI18n.render('journal.window.body.status.text.couldn.t.load.body.day'), err, () => loadBodyDay(day, focus));
+      ctx.ready("error");
+    }
+
+    // The next day has been read: it replaces what is on the page in one go.
+    function changeTo(day, bodyDay) {
       const arrive = !shown;
       closeDialog();
       cut();
+      behind = null;
       shown = day;
       if (window.DateNav && window.DateNav.setDay) window.DateNav.setDay(day);
       document.querySelector(".body-shell")?.removeAttribute("data-body-empty");
       if (arrive) focusNode(document.getElementById("main-content"));
-      loadBodyDay(day, arrive);
+      try {
+        drawDay(bodyDay, arrive);
+      } catch (err) {
+        dayFailed(day, err);
+      }
     }
 
-    const mine = {
-      reloadDay(focus) {
-        if (shown) loadBodyDay(shown, false, focus);
-      },
-    };
+    // The day on the page has changed in the journal. It stays until it has
+    // been read again, and a read with no answer is asked again on the return.
+    // One that fails is said above it. A day that was just hidden doesn't stay:
+    // without its read it gives way to the error.
+    let behind = null;
+    async function reloadDay(focus, hidden = false) {
+      if (!shown) return;
+      const mark = {};
+      behind = { mark, focus, hidden };
+      const asked = epoch;
+      try {
+        const bodyDay = await read(dayUrl(shown));
+        if (asked !== epoch || ctx.disposed || behind?.mark !== mark) return;
+        behind = null;
+        drawDay(bodyDay, false, focus);
+      } catch (err) {
+        if (asked !== epoch || ctx.disposed || behind?.mark !== mark) return;
+        const outcome = window.readOutcome(err);
+        if (hidden || outcome === "denied") dayFailed(shown, err, focus);
+        else if (outcome === "failed") {
+          const note = document.createElement("div");
+          note.className = "surface-state-refresh-error";
+          note.innerHTML = window.SurfaceState.error({
+            heading: window.JournalI18n.render('journal.window.body.status.text.couldn.t.load.body.day'),
+            serverMessage: err?.serverMessage,
+            detail: err,
+            retry: true,
+          });
+          note.querySelector(".surface-state-retry")?.addEventListener("click", () => reloadDay(focus));
+          // What is being read keeps its place under the note.
+          const held = root.lastElementChild;
+          const top = held.getBoundingClientRect().top;
+          root.querySelector(".surface-state-refresh-error")?.remove();
+          root.prepend(note);
+          const moved = held.getBoundingClientRect().top - top;
+          if (moved && window.scrollY > 0) window.scrollBy(0, moved);
+        }
+      }
+    }
+    ctx.onReturn(() => (behind ? reloadDay(behind.focus, behind.hidden) : undefined));
+
+    const mine = { reloadDay, write: ctx.write };
     hooks = mine;
     ctx.onDispose(() => {
       closeDialog();
@@ -1920,7 +1996,11 @@ a.body-day-cell:focus-visible {
     if (shown) loadBodyDay(shown);
     else loadOverview();
     return {
-      update(params) { changeTo(params && params.day); },
+      async update(params, move) {
+        const day = safeDay(params && params.day);
+        const bodyDay = day ? await move.read(dayUrl(day)) : null;
+        if (move.commit() && day) changeTo(day, bodyDay);
+      },
     };
   }
 
@@ -2012,6 +2092,6 @@ a.body-day-cell:focus-visible {
     ]);
   }
 
-  window.SolViews.register("body", { mount: mountBody });
+  window.SolViews.register("body", { needs, mount: mountBody, staged: true });
 })();
 </script>

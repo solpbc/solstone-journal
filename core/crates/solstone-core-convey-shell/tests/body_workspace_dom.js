@@ -9,6 +9,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext, markupNode } = require('./journal_catalog_dom.js');
+const { addMoves } = require('./view_moves.js');
+const { firstReads } = require('./view_needs.js');
+const { withWrites, writesSource } = require('./view_writes.js');
 
 const rootDir = process.argv[2] || path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(rootDir, 'assets/body/workspace.html'), 'utf8');
@@ -42,6 +45,7 @@ function boot(fixtures = {}) {
   const dialogs = [];
   const docListeners = [];
   const queued = new Map();
+  const returns = new Set();
   const shell = {
     attrs: {},
     toggleAttribute(name, on) { if (on) this.attrs[name] = ''; else delete this.attrs[name]; },
@@ -68,7 +72,7 @@ function boot(fixtures = {}) {
         removed: false,
         setAttribute(name, value) { this.attrs[name] = value; },
         getAttribute(name) { return this.attrs[name]; },
-        querySelector() { return { focus() {} }; },
+        querySelector(selector) { return selector === '.surface-state-retry' ? retry : { focus() {} }; },
         addEventListener(type, fn) { listeners.push({ type, fn }); },
         removeEventListener(type, fn) {
           const index = listeners.findIndex((row) => row.type === type && row.fn === fn);
@@ -105,6 +109,7 @@ function boot(fixtures = {}) {
     get innerHTML() { return this._html; },
     set innerHTML(value) {
       this._html = String(value);
+      this.note = null;
       const found = [];
       const list = {
         querySelector(selector) {
@@ -124,7 +129,12 @@ function boot(fixtures = {}) {
       this.rows = found;
     },
     focusables: {},
+    note: null,
+    prepend(node) { this.note = node; node.remove = () => { this.note = null; }; },
+    // A note above what is being read moves it down.
+    get lastElementChild() { return { getBoundingClientRect: () => ({ top: this.note ? 80 : 0 }) }; },
     querySelector(selector) {
+      if (selector === '.surface-state-refresh-error') return this.note;
       if (selector === 'h1, h2') return headingFrom(this._html, this);
       const named = /^\[(data-body-(?:un)?hide)\]$/.exec(selector);
       if (named && this._html.includes(`${named[1]}="`)) {
@@ -185,11 +195,28 @@ function boot(fixtures = {}) {
     },
     CONVEY_COPY: { RELOAD_HINT: 'reload' },
     DateNav: { setDay(day) { days.push(day); } },
+    addEventListener(type, fn) { if (type === 'sol-dashboard-unlocked') window.unlock = fn; },
+    setTimeout,
+    clearTimeout,
     location: { href: 'http://journal.test/app/body/', origin: 'http://journal.test', pathname: '/app/body/' },
-    apiJson(url) {
+    async apiJson(url, options = {}) {
+      if (options.method) {
+        const response = await window.fetch(url, options);
+        const body = await response.json();
+        if (response.ok) return body;
+        throw Object.assign(new Error('refused'), { status: response.status, reasonCode: body?.reason_code });
+      }
       reads.push(url);
       const queue = queued.get(url);
-      if (queue && queue.length) return queue.shift();
+      if (queue && queue.length) {
+        const { signal } = options;
+        const late = queue.shift();
+        return new Promise((resolve, reject) => {
+          late.then(resolve, reject);
+          if (signal?.aborted) reject(signal.reason);
+          else signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+        });
+      }
       if (Object.prototype.hasOwnProperty.call(fixtures, url)) return Promise.resolve(fixtures[url]);
       return Promise.reject(new Error(`unexpected ${url}`));
     },
@@ -203,6 +230,10 @@ function boot(fixtures = {}) {
       return promise;
     },
     logError() {},
+    writeOutcome: (error, { refused = [] }) => (refused.includes(error.status) || refused.includes(error.reasonCode) ? 'refused' : 'unknown'),
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
+    solContinuity: { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } },
+    readOutcome: (error) => ([401, 403].includes(error.status) ? 'denied' : 'transient'),
     JournalFormat: { day: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', key]] },
   };
   const context = journalContext({
@@ -239,12 +270,23 @@ function boot(fixtures = {}) {
       { filename: name },
     );
   }
+  vm.runInContext(writesSource, context, { filename: 'writes.js' });
+  const shared = docListeners.length;
+  withWrites(window);
+  const { register } = window.SolViews;
+  let needs = null;
+  window.SolViews.register = (name, view) => { needs = view.needs; register(name, view); };
   vm.runInContext(script, context, { filename: 'body/workspace.html' });
+  // The page's one router: a step takes over from the one before.
+  let router = null;
   return {
     window,
+    needs,
     document,
     context,
     root: viewRoot,
+    retry,
+    fixtures,
     gate,
     main,
     shell,
@@ -255,7 +297,7 @@ function boot(fixtures = {}) {
     notices,
     days,
     dialogs,
-    listeners: () => docListeners.length,
+    listeners: () => docListeners.length - shared,
     click(target) {
       for (const row of [...docListeners]) if (row.type === 'click') row.fn({ target, type: 'click' });
     },
@@ -277,9 +319,20 @@ function boot(fixtures = {}) {
     async mount(day) {
       return context.window.SolViews.mount('body', { location: this.location(day) });
     },
-    update(day) {
-      return context.window.SolViews.update({ day }, { location: this.location(day) });
+    // The router's step for a view that holds its day: the view reads the next
+    // one and commits, and only then is the address the new day's.
+    step(day) {
+      const view = context.window.SolViews.current();
+      router ??= addMoves({
+        read: (url, options) => window.apiJson(url, options),
+        history: {
+          push(url) { window.SolViews.current().ctx.route = window.SolViews.routeOf({ pathname: url, search: '', hash: '' }); },
+        },
+      });
+      return router.move(`/app/body/${day}`, { mode: 'push' }, (move) => view.handle.update({ day }, move));
     },
+    cancel: () => router.cancelMove(),
+    returned: () => Promise.all([...returns].map((fn) => fn())),
     toggle(attribute, day) {
       return {
         disabled: false,
@@ -454,6 +507,13 @@ const cases = [
     await page.settle();
     assert.ok(page.root.innerHTML.includes('nothing here yet'));
   }],
+  ['what it needs to open is the read it then makes', async () => {
+    for (const day of [undefined, '20260110']) {
+      const page = boot();
+      await page.mount(day);
+      assert.deepStrictEqual(await firstReads(page.needs, page.location(day).pathname), Array.from(page.reads));
+    }
+  }],
   ['dispose takes the listener and an open dialog, and a late read draws nothing', async () => {
     const page = boot();
     const status = page.defer('/app/body/api/status');
@@ -478,25 +538,57 @@ const cases = [
     assert.strictEqual(page.listeners(), 0);
     assert.strictEqual(page.window.SolViews.current(), null);
   }],
-  ['overview to a day to another day is an update, and a late answer does not draw', async () => {
+  ['overview to a day to another day is one mount, and a late answer does not draw', async () => {
     const page = boot();
     const status = page.defer('/app/body/api/status');
     const dayA = page.defer('/app/body/api/day/20260110');
     const dayB = page.defer('/app/body/api/day/20260316');
     await page.mount();
     const id = page.window.SolViews.current().id;
-    assert.strictEqual(page.update('20260110'), true);
-    assert.strictEqual(page.update('20260316'), true);
-    assert.strictEqual(page.window.SolViews.current().id, id, 'the same mount took both days');
-    assert.deepStrictEqual(page.days, ['20260110', '20260316']);
-    dayB.resolve(NOTHING_DAY);
+    const first = page.step('20260110');
     await page.settle();
+    const second = page.step('20260316');
+    dayB.resolve(NOTHING_DAY);
+    assert.deepStrictEqual([await first, await second], ['superseded', 'committed']);
+    await page.settle();
+    assert.strictEqual(page.window.SolViews.current().id, id, 'the same mount took the day');
+    assert.deepStrictEqual(page.days, ['20260316'], 'a day that was never drawn is never the page\'s day');
     assert.ok(page.root.innerHTML.includes('nothing for this day'), page.root.innerHTML);
     status.resolve(STATUS);
     dayA.resolve(DAY);
     await page.settle();
     assert.ok(!page.root.innerHTML.includes('sources held'), page.root.innerHTML);
     assert.ok(!page.root.innerHTML.includes('Morning Run'), page.root.innerHTML);
+    assert.ok(page.root.innerHTML.includes('nothing for this day'));
+  }],
+  ['a day and its open dialog stay until the next is read, and when the step is given up or fails', async () => {
+    const page = boot({ '/app/body/api/day/20260110': DAY });
+    await page.mount('20260110');
+    await page.settle();
+    const shown = page.root.innerHTML;
+    page.click(page.button('9001'));
+    const stays = () => {
+      assert.strictEqual(page.root.innerHTML, shown);
+      assert.strictEqual(page.root.hidden, false);
+      assert.strictEqual(page.gate.innerHTML, '');
+      assert.strictEqual(page.dialogs.length, 1);
+      assert.strictEqual(page.window.SolViews.current().ctx.route.day, '20260110');
+    };
+    const late = page.defer('/app/body/api/day/20260316');
+    const given = page.step('20260316');
+    await page.settle();
+    stays();
+    page.cancel();
+    assert.strictEqual(await given, 'cancelled');
+    late.resolve(NOTHING_DAY);
+    await page.settle();
+    stays();
+    page.defer('/app/body/api/day/20260316').reject(new Error('no'));
+    assert.strictEqual(await page.step('20260316'), 'failed');
+    stays();
+    page.defer('/app/body/api/day/20260316').resolve(NOTHING_DAY);
+    assert.strictEqual(await page.step('20260316'), 'committed');
+    assert.strictEqual(page.dialogs.length, 0);
     assert.ok(page.root.innerHTML.includes('nothing for this day'));
   }],
   ['arriving at a day from the overview focuses the day\'s heading, and a day step does not', async () => {
@@ -506,14 +598,14 @@ const cases = [
     const link = { focus() { page.document.activeElement = link; } };
     link.focus();
     const day = page.defer('/app/body/api/day/20260110');
-    page.update('20260110');
-    assert.strictEqual(page.document.activeElement, page.main, 'focus leaves the link that is about to go');
+    const arrived = page.step('20260110');
+    assert.strictEqual(page.document.activeElement, link, 'the overview is still there, and so is focus');
     day.resolve(DAY);
-    await page.settle();
+    await arrived;
     assert.strictEqual(page.document.activeElement.text, 'Apple Health');
     const pin = { focus() { page.document.activeElement = pin; } };
     pin.focus();
-    page.update('20260316');
+    await page.step('20260316');
     await page.settle();
     assert.strictEqual(page.document.activeElement, pin, 'a day step leaves focus alone');
     assert.ok(page.root.innerHTML.includes('nothing for this day'));
@@ -522,7 +614,7 @@ const cases = [
     const page = boot({ '/app/body/api/status': STATUS, '/app/body/api/day/20260316': NOTHING_DAY });
     await page.mount();
     await page.settle();
-    page.update('20260316');
+    await page.step('20260316');
     await page.settle();
     assert.strictEqual(page.document.activeElement, page.main);
     assert.ok(page.root.innerHTML.includes('nothing for this day'));
@@ -603,7 +695,7 @@ const cases = [
     await page.settle();
     page.click(page.button('9001'));
     page.dialogs[0].fire('[data-workout-move]');
-    page.update('20260316');
+    await page.step('20260316');
     await page.settle();
     assert.ok(page.root.innerHTML.includes('nothing for this day'), page.root.innerHTML);
     page.writes[0].resolve(moved());
@@ -728,6 +820,50 @@ const cases = [
     receipt.buttons[1].onClick();
     assert.deepStrictEqual(JSON.parse(page.writes[2].body), { days: ['20260110'], hidden: false });
   }],
+  ['a hide that was saved without saying so is shown as saved, and sent once', async () => {
+    for (const lose of [
+      (write) => write.reject(new Error('offline')),
+      (write) => write.resolve({ ok: false, status: 500, json: async () => ({ reason_code: 'body_hidden_unsaved' }) }),
+    ]) {
+      const fixtures = { '/app/body/api/day/20260110': DAY };
+      const page = boot(fixtures);
+      await page.mount('20260110');
+      await page.settle();
+      page.click(page.toggle('data-body-hide', '20260110'));
+      fixtures['/app/body/api/day/20260110'] = { ...HIDDEN_DAY, day: '20260110' };
+      lose(page.writes[0]);
+      await page.settle();
+      assert.ok(keyed(page.root.innerHTML, 'markHead'), page.root.innerHTML);
+      assert.deepStrictEqual(page.notices.map((notice) => notice.copyKey), ['receipt']);
+      assert.strictEqual(page.notices[0].message, undefined, 'nothing is claimed of search');
+      assert.strictEqual(page.writes.length, 1);
+    }
+  }],
+  ['a delete that ends in an error is not called undone, and the day is read again', async () => {
+    const fixtures = { '/app/body/api/day/20260110': DAY };
+    const page = boot(fixtures);
+    await page.mount('20260110');
+    await page.settle();
+    page.click(page.button('9001'));
+    page.dialogs[0].fire('[data-workout-move]');
+    fixtures['/app/body/api/day/20260110'] = NOTHING_DAY;
+    page.writes[0].resolve({ ok: false, status: 500, json: async () => ({ reason_code: 'strava_delete_failed' }) });
+    await page.settle();
+    assert.strictEqual(page.notices[0].title, page.window.JournalI18n.render('journal.window.body.title.your.journal.didn.t.answer'));
+    assert.ok(page.root.innerHTML.includes('nothing for this day'), 'the workout is gone from the day');
+    assert.strictEqual(page.writes.length, 1);
+
+    const kept = boot({ '/app/body/api/day/20260110': DAY });
+    await kept.mount('20260110');
+    await kept.settle();
+    kept.click(kept.button('9001'));
+    kept.dialogs[0].fire('[data-workout-move]');
+    const reads = kept.reads.length;
+    kept.writes[0].resolve(answered({ reason_code: 'strava_delete_held' }, false));
+    await kept.settle();
+    assert.strictEqual(kept.notices[0].title, kept.window.JournalI18n.render('journal.window.body.title.couldn.t.move.that.to.the'));
+    assert.strictEqual(kept.reads.length, reads);
+  }],
   ['a refused or unanswered hide or unhide says so and leaves the day as it was', async () => {
     const page = boot({ '/app/body/api/day/20260110': DAY, '/app/body/api/day/20261103': HIDDEN_DAY });
     await page.mount('20260110');
@@ -741,25 +877,71 @@ const cases = [
     page.click(page.toggle('data-body-hide', '20260110'));
     page.writes[1].reject(new Error('offline'));
     await page.settle();
-    page.update('20261103');
+    await page.step('20261103');
     await page.settle();
     page.click(page.toggle('data-body-unhide', '20261103'));
-    page.writes[2].resolve(answered({ error: 'no' }, false));
+    page.writes[2].resolve(answered({ error: 'no', reason_code: 'body_hidden_unreadable' }, false));
     await page.settle();
     page.click(page.toggle('data-body-unhide', '20261103'));
     page.writes[3].reject(new Error('offline'));
     await page.settle();
     assert.deepStrictEqual(page.notices.map((notice) => notice.copyKey), ['hideFailed', 'noAnswerHide', 'unhideFailed', 'noAnswerUnhide']);
     assert.ok(page.notices.every((notice) => notice.icon === 'triangle-alert' && !notice.autoDismiss && !(notice.buttons || []).length));
-    assert.strictEqual(page.reads.length, reads + 1, 'only the step to the hidden day read');
+    assert.strictEqual(page.reads.length, reads + 3, 'the step reads, and a lost answer is looked for; a refusal is not');
     assert.ok(keyed(page.root.innerHTML, 'markHead'), page.root.innerHTML);
+  }],
+  ['an unhide whose day then fails to load says so over the day, and tries again', async () => {
+    const page = boot({ '/app/body/api/day/20261103': HIDDEN_DAY });
+    await page.mount('20261103');
+    await page.settle();
+    const read = page.defer('/app/body/api/day/20261103');
+    page.click(page.toggle('data-body-unhide', '20261103'));
+    page.writes[0].resolve(answered({ hidden: false }));
+    await page.settle();
+    page.window.readOutcome = () => 'failed';
+    page.window.scrollY = 300;
+    page.window.scrollBy = (_x, y) => { page.window.scrollY += y; };
+    read.reject(new Error('the day could not be read'));
+    await page.settle();
+    assert.ok(page.root.note, 'it is said');
+    assert.strictEqual(page.window.scrollY, 380, 'what is being read keeps its place');
+    assert.ok(keyed(page.root.innerHTML, 'markHead'), 'and the day stays');
+    assert.strictEqual(page.gate.hidden, true);
+    page.fixtures['/app/body/api/day/20261103'] = { ...HIDDEN_DAY, hidden: false };
+    page.retry.click();
+    await page.settle();
+    assert.strictEqual(page.root.note, null);
+    assert.ok(!keyed(page.root.innerHTML, 'markHead'));
+  }],
+  ['a lock while a day is being hidden leaves its button usable, and says the hide may have been made', async () => {
+    const page = boot({ '/app/body/api/day/20260110': DAY });
+    await page.mount('20260110');
+    await page.settle();
+    const pressed = page.toggle('data-body-hide', '20260110');
+    page.click(pressed);
+    page.click(pressed);
+    assert.strictEqual(page.writes.length, 1, 'pressed twice is sent once');
+    page.window.SolWrites.lock();
+    page.window.unlock();
+    await page.settle();
+    assert.strictEqual(pressed.disabled, false);
+    assert.deepStrictEqual(page.notices.map((notice) => notice.copyKey), ['noAnswerHide', 'noAnswerHide']);
+  }],
+  ['a day that cannot be drawn after a step says so under its own date', async () => {
+    const page = boot({ '/app/body/api/day/20260110': DAY, '/app/body/api/day/20260111': { ...DAY, day: '20260111', get has_data() { throw new Error('unreadable'); } } });
+    await page.mount('20260110');
+    await page.settle();
+    await page.step('20260111');
+    await page.settle();
+    assert.strictEqual(page.gate.hidden, false);
+    assert.strictEqual(page.root.hidden, true, 'and not the day before');
   }],
   ['a hide finished after the owner left draws nothing, and its receipt still unhides', async () => {
     const page = boot({ '/app/body/api/day/20260110': DAY, '/app/body/api/day/20260316': NOTHING_DAY });
     await page.mount('20260110');
     await page.settle();
     page.click(page.toggle('data-body-hide', '20260110'));
-    page.update('20260316');
+    await page.step('20260316');
     await page.settle();
     const reads = page.reads.length;
     page.writes[0].resolve(answered({ days: ['20260110'], search_queued: true }));
@@ -769,6 +951,40 @@ const cases = [
     assert.ok(!keyed(page.root.innerHTML, 'markHead'), page.root.innerHTML);
     page.notices[0].buttons[0].onClick();
     assert.deepStrictEqual(JSON.parse(page.writes[1].body), { days: ['20260110'], hidden: false });
+  }],
+  ['a day that changed is read again on the return when its read got no answer', async () => {
+    const fixtures = { '/app/body/api/day/20260110': DAY };
+    const page = boot(fixtures);
+    await page.mount('20260110');
+    await page.settle();
+    const url = '/app/body/api/day/20260110';
+    // Hidden, and the read after it fails: the day it hid is not left showing.
+    page.click(page.toggle('data-body-hide', '20260110'));
+    page.defer(url).reject(new Error('offline'));
+    page.writes[0].resolve(answered({ days: ['20260110'], search_queued: true }));
+    await page.settle();
+    assert.strictEqual(page.root.hidden, true);
+    assert.ok(page.gate.innerHTML.includes('surface-state-retry'));
+    fixtures[url] = { ...HIDDEN_DAY, day: '20260110' };
+    await page.returned();
+    await page.settle();
+    assert.ok(keyed(page.root.innerHTML, 'markHead'), page.root.innerHTML);
+    assert.strictEqual(page.root.hidden, false);
+    // Unhidden: what is on the page stays, and the return brings the day.
+    const mark = page.root.innerHTML;
+    page.click(page.toggle('data-body-unhide', '20260110'));
+    page.defer(url).reject(new Error('offline'));
+    page.writes[1].resolve(answered({ days: [], search_queued: true }));
+    await page.settle();
+    assert.strictEqual(page.root.innerHTML, mark);
+    assert.strictEqual(page.root.hidden, false);
+    fixtures[url] = DAY;
+    await page.returned();
+    await page.settle();
+    assert.ok(page.root.innerHTML.includes('Morning Run'), page.root.innerHTML);
+    const reads = page.reads.length;
+    await page.returned();
+    assert.strictEqual(page.reads.length, reads, 'a day that is up to date is not read again');
   }],
   ['a failed read can be tried again', async () => {
     const page = boot();
