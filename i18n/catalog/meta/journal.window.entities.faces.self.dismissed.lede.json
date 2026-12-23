@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Description shown on the owner's own page after dismissing profile pic candidates.",
+  "context": "Journal window. Entities view. Owner's own page, dismissed panel lede.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "20fdb4b262e8d8aedd2f6d9b64e61683620179823bdad6cf555a5e32e6292da3",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

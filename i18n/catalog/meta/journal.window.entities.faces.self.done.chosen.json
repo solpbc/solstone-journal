@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Status message after the owner saves their own profile pic.",
+  "context": "Journal window. Entities view. Owner's own page, action confirmation status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba3c6e30832cac8ce168240359c9eb5b863ffbb6ab7f69671655a9f3163f99ad",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 #![allow(clippy::disallowed_methods, clippy::unwrap_used)]
 use super::*;
-use panel::{CrossEntity, State, panel};
+use panel::{CrossEntity, OwnerBootstrap, State, panel};
 
 fn encoder() -> Encoder {
     Encoder {
@@ -45,7 +45,14 @@ fn pool(n: usize) -> Vec<Face> {
     (0..n).map(face).collect()
 }
 fn run(f: &[Face]) -> panel::Panel {
-    panel(f, &FacesState::default(), false, None, None)
+    panel(
+        f,
+        &FacesState::default(),
+        false,
+        None,
+        None,
+        OwnerBootstrap::MeetingsOnly,
+    )
 }
 
 #[test]
@@ -92,11 +99,27 @@ fn owner_exclusion_does_not_exclude_the_principal_and_centroid_uses_anchor_pool(
     let mut owner = vec![0.; WIDTH];
     owner[0] = 1.;
     assert_eq!(
-        panel(&f, &FacesState::default(), false, Some(&owner), None).state,
+        panel(
+            &f,
+            &FacesState::default(),
+            false,
+            Some(&owner),
+            None,
+            OwnerBootstrap::MeetingsOnly,
+        )
+        .state,
         State::Hidden
     );
     assert_eq!(
-        panel(&f, &FacesState::default(), true, Some(&owner), None).state,
+        panel(
+            &f,
+            &FacesState::default(),
+            true,
+            Some(&owner),
+            None,
+            OwnerBootstrap::MeetingsOnly,
+        )
+        .state,
         State::Suggested
     );
     let mut f = pool(4);
@@ -135,7 +158,7 @@ fn confirmed_anchor_beats_a_larger_other_cluster_and_survives_empty_evidence() {
     };
     let mut s = FacesState::default();
     s.decision.photo = Some(chosen);
-    let p = panel(&f, &s, false, None, None);
+    let p = panel(&f, &s, false, None, None, OwnerBootstrap::MeetingsOnly);
     assert_eq!(p.state, State::Confirmed);
     assert!(p.faces.iter().all(|k| k.frame_id < 3));
     let p = panel(
@@ -147,6 +170,7 @@ fn confirmed_anchor_beats_a_larger_other_cluster_and_survives_empty_evidence() {
             contested: true,
             exclusivity_drop: true,
         }),
+        OwnerBootstrap::MeetingsOnly,
     );
     assert_eq!(p.state, State::Confirmed);
     assert!(p.default.is_some());
@@ -164,7 +188,15 @@ fn cross_entity_input_hides_unconfirmed_panels() {
         },
     ] {
         assert_eq!(
-            panel(&pool(5), &FacesState::default(), false, None, Some(c)).state,
+            panel(
+                &pool(5),
+                &FacesState::default(),
+                false,
+                None,
+                Some(c),
+                OwnerBootstrap::MeetingsOnly,
+            )
+            .state,
             State::Hidden
         );
     }
@@ -175,18 +207,314 @@ fn dismissal_waits_for_a_new_look_instead_of_a_new_observation() {
     let mut s = FacesState::default();
     s.decision.dismissed_at = Some("now".into());
     s.decision.dismissed_looks = f.iter().map(|f| f.embedding.clone()).collect();
-    assert_eq!(panel(&f, &s, false, None, None).state, State::Dismissed);
-    assert_eq!(panel(&[], &s, false, None, None).state, State::Dismissed);
     assert_eq!(
-        panel(&f[..2], &s, false, None, None).state,
+        panel(&f, &s, false, None, None, OwnerBootstrap::MeetingsOnly).state,
+        State::Dismissed
+    );
+    assert_eq!(
+        panel(&[], &s, false, None, None, OwnerBootstrap::MeetingsOnly).state,
+        State::Dismissed
+    );
+    assert_eq!(
+        panel(&f[..2], &s, false, None, None, OwnerBootstrap::MeetingsOnly).state,
         State::Dismissed
     );
     let mut duplicate = f[0].clone();
     duplicate.metadata.key.frame_id = 100;
     f.push(duplicate);
-    assert_eq!(panel(&f, &s, false, None, None).state, State::Dismissed);
+    assert_eq!(
+        panel(&f, &s, false, None, None, OwnerBootstrap::MeetingsOnly).state,
+        State::Dismissed
+    );
     f.push(face(6));
-    assert_eq!(panel(&f, &s, false, None, None).state, State::Suggested);
+    assert_eq!(
+        panel(&f, &s, false, None, None, OwnerBootstrap::MeetingsOnly).state,
+        State::Suggested
+    );
+}
+
+fn photo_face(i: usize, with_crop: bool) -> Face {
+    let mut f = face(i);
+    f.metadata.source = Source::Photo;
+    f.metadata.category = "photo".into();
+    f.metadata.key = FaceKey {
+        day: "20261102".into(),
+        stream: "photos".into(),
+        stream_layout: "named".into(),
+        segment_key: format!("14{i:04}_0"),
+        source_name: "original.jpg".into(),
+        frame_id: 0,
+        face_idx: 0,
+    };
+    f.metadata.crop = with_crop.then(|| {
+        format!(
+            "{}-crops/0-0-{i}.jpg",
+            accumulation::source_prefix("original.jpg")
+        )
+    });
+    f
+}
+
+#[test]
+fn glow_bootstrap_unlocks_possible_only_for_principal_with_cropped_photos() {
+    let photos: Vec<Face> = (0..8).map(|i| photo_face(i, true)).collect();
+    let p = panel(
+        &photos,
+        &FacesState::default(),
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(p.state, State::Possible);
+    assert_eq!(p.default, None);
+    assert_eq!(p.looks, 0);
+    assert_eq!(p.faces.len(), panel::PANEL_SIZE);
+    // Quality-descending ranking puts the highest-quality photo first.
+    assert_eq!(p.faces[0], photos[7].metadata.key);
+
+    // Even a single cropped photo unlocks Possible for a Glow-verified principal.
+    let one = panel(
+        &photos[..1],
+        &FacesState::default(),
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(one.state, State::Possible);
+    assert_eq!(one.default, None);
+    assert_eq!(one.faces, vec![photos[0].metadata.key.clone()]);
+
+    // Negative controls: MeetingsOnly, non-principal, crop-less photo, and cross-entity flags all stay Hidden.
+    assert_eq!(
+        panel(
+            &photos,
+            &FacesState::default(),
+            true,
+            None,
+            None,
+            OwnerBootstrap::MeetingsOnly,
+        )
+        .state,
+        State::Hidden
+    );
+    assert_eq!(
+        panel(
+            &photos,
+            &FacesState::default(),
+            false,
+            None,
+            None,
+            OwnerBootstrap::GlowVerified,
+        )
+        .state,
+        State::Hidden
+    );
+    let cropless = vec![photo_face(0, false), photo_face(1, false)];
+    assert_eq!(
+        panel(
+            &cropless,
+            &FacesState::default(),
+            true,
+            None,
+            None,
+            OwnerBootstrap::GlowVerified,
+        )
+        .state,
+        State::Hidden
+    );
+    for cross in [
+        CrossEntity {
+            contested: true,
+            exclusivity_drop: false,
+        },
+        CrossEntity {
+            contested: false,
+            exclusivity_drop: true,
+        },
+    ] {
+        assert_eq!(
+            panel(
+                &photos,
+                &FacesState::default(),
+                true,
+                None,
+                Some(cross),
+                OwnerBootstrap::GlowVerified,
+            )
+            .state,
+            State::Hidden
+        );
+    }
+}
+
+#[test]
+fn glow_bootstrap_reject_dismiss_novel_photo_and_dismissed_meetings_guard() {
+    let mut photos = vec![photo_face(0, true), photo_face(1, true)];
+    // Rejecting one photo excludes it and any look-similar copy; rejecting the last hides the panel.
+    let mut near_dup = photo_face(2, true);
+    near_dup.embedding = photos[0].embedding.clone();
+    photos.push(near_dup);
+    photos[0].metadata.rejected = true;
+    let p = panel(
+        &photos,
+        &FacesState::default(),
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(p.state, State::Possible);
+    assert_eq!(p.faces, vec![photos[1].metadata.key.clone()]);
+    photos[1].metadata.rejected = true;
+    assert_eq!(
+        panel(
+            &photos,
+            &FacesState::default(),
+            true,
+            None,
+            None,
+            OwnerBootstrap::GlowVerified,
+        )
+        .state,
+        State::Hidden
+    );
+
+    // Dismissing a 0-meeting Glow-unlocked principal stays Dismissed until a novel distinct photo arrives.
+    let mut active_photos = vec![photo_face(0, true), photo_face(1, true)];
+    let mut s = FacesState::default();
+    s.decision.dismissed_at = Some("now".into());
+    s.decision.dismissed_looks = active_photos.iter().map(|f| f.embedding.clone()).collect();
+    assert_eq!(
+        panel(
+            &active_photos,
+            &s,
+            true,
+            None,
+            None,
+            OwnerBootstrap::GlowVerified,
+        )
+        .state,
+        State::Dismissed
+    );
+    let mut dup_photo = photo_face(2, true);
+    dup_photo.embedding = active_photos[0].embedding.clone();
+    active_photos.push(dup_photo);
+    assert_eq!(
+        panel(
+            &active_photos,
+            &s,
+            true,
+            None,
+            None,
+            OwnerBootstrap::GlowVerified,
+        )
+        .state,
+        State::Dismissed
+    );
+    active_photos.push(photo_face(3, true));
+    let woke = panel(
+        &active_photos,
+        &s,
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(woke.state, State::Possible);
+    assert_eq!(woke.default, None);
+
+    // Dismissed meetings guard: when meeting looks already meet SUGGESTED_LOOKS and were dismissed,
+    // a new distinct photo must NOT wake dismissed meeting faces into Suggested / non-null default.
+    let mut meetings_and_photo = pool(5);
+    let mut dismissed_meetings = FacesState::default();
+    dismissed_meetings.decision.dismissed_at = Some("now".into());
+    dismissed_meetings.decision.dismissed_looks = meetings_and_photo
+        .iter()
+        .map(|f| f.embedding.clone())
+        .collect();
+    meetings_and_photo.push(photo_face(10, true));
+    let guarded = panel(
+        &meetings_and_photo,
+        &dismissed_meetings,
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(guarded.state, State::Dismissed);
+    assert_eq!(guarded.default, None);
+}
+
+#[test]
+fn glow_removal_hides_unconfirmed_photo_siblings_while_keeping_confirmed_or_dismissed_state() {
+    let photos = vec![photo_face(0, true), photo_face(1, true)];
+    let chosen = ChosenPhoto {
+        face: photos[0].clone(),
+        encoder: encoder(),
+        chosen_at: "now".into(),
+        jpeg: vec![1, 2, 3],
+    };
+    let mut confirmed_state = FacesState::default();
+    confirmed_state.decision.photo = Some(chosen);
+
+    // While Glow is live, both the confirmed photo and its unconfirmed sibling appear in the picker.
+    let with_glow = panel(
+        &photos,
+        &confirmed_state,
+        true,
+        None,
+        None,
+        OwnerBootstrap::GlowVerified,
+    );
+    assert_eq!(with_glow.state, State::Confirmed);
+    assert_eq!(with_glow.default, Some(photos[0].metadata.key.clone()));
+    assert!(with_glow.faces.contains(&photos[1].metadata.key));
+
+    // After Glow removal (`MeetingsOnly`), Confirmed survives with `default = Some(chosen)`,
+    // while unconfirmed photo sibling B is excluded from `panel.faces`.
+    let without_glow = panel(
+        &photos,
+        &confirmed_state,
+        true,
+        None,
+        None,
+        OwnerBootstrap::MeetingsOnly,
+    );
+    assert_eq!(without_glow.state, State::Confirmed);
+    assert_eq!(without_glow.default, Some(photos[0].metadata.key.clone()));
+    assert!(!without_glow.faces.contains(&photos[1].metadata.key));
+
+    // Explicit Dismissed state stays Dismissed after Glow removal; undoing it returns to Hidden.
+    let mut dismissed_state = FacesState::default();
+    dismissed_state.decision.dismissed_at = Some("now".into());
+    dismissed_state.decision.dismissed_looks = photos.iter().map(|f| f.embedding.clone()).collect();
+    assert_eq!(
+        panel(
+            &photos,
+            &dismissed_state,
+            true,
+            None,
+            None,
+            OwnerBootstrap::MeetingsOnly,
+        )
+        .state,
+        State::Dismissed
+    );
+    dismissed_state.decision.dismissed_at = None;
+    assert_eq!(
+        panel(
+            &photos,
+            &dismissed_state,
+            true,
+            None,
+            None,
+            OwnerBootstrap::MeetingsOnly,
+        )
+        .state,
+        State::Hidden
+    );
 }
 #[test]
 fn mapping_uses_resolved_participation_and_the_absent_principal_but_refuses_ambiguity() {

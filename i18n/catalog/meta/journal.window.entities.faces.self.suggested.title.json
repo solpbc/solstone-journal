@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Question asking the owner whether a suggested profile pic is them.",
+  "context": "Journal window. Entities view. Owner's own page, profile pic suggestion heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a2ed619e8a47d6f34e87b3c73e7873ebb0f14879dc6f50e50a61d800d53172db",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

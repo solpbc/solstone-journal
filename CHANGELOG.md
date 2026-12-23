@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the entities view, once a glow with the front camera has taught your journal your face, you can pick your own profile pic from photos matched after that even without video meetings. profile pic prompts on your own page now address you directly instead of using your name.
 - on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.
 - on the thinking view, opening a run now shows just that run, with a link to all runs for that day.
 - on your week, the line under the dots now appears only when days are missing, and says which.
@@ -101,6 +102,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone journal indexer status` and `solstone journal doctor` now show dates and times instead of long numbers.
 - in the terminal, bringing in a folder of recordings now says in words why any were left out, and says nothing when none were.
 - during setup, if you were restoring from encrypted backup, operated by sol pbc, and chose "start a new journal instead" right after you approved the restore, your newest backup could be restored anyway. now nothing is restored unless you choose a backup.
+- with confidential processing, a connection that kept stalling could hold up your journal's thinking and speech transcription for a long time. now your journal stops waiting for it after about two minutes and goes on with other work. speech it couldn't transcribe is tried again later.
 
 ## [2.0.119] - 2026-12-23
 

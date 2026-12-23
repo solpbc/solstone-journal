@@ -1154,6 +1154,147 @@ fn admission_probe_complete_encrypted_record_is_admitted() {
     probe_with_encrypted_record(true);
 }
 
+/// A clock the gateway moves between its own writes.
+struct MovedClock(std::sync::Mutex<std::time::Instant>);
+
+impl MovedClock {
+    fn advance(&self, by: Duration) {
+        *self.0.lock().unwrap() += by;
+    }
+}
+
+impl solstone_core_spp_ratls::AdmissionClock for MovedClock {
+    fn now_system(&self) -> SystemTime {
+        SystemTime::UNIX_EPOCH
+    }
+    fn now_monotonic(&self) -> std::time::Instant {
+        *self.0.lock().unwrap()
+    }
+}
+
+const ALLOWANCE: Duration = Duration::from_secs(120);
+
+/// Runs one establishment against a gateway that seals its proof response in
+/// one TLS record and moves the clock before each 64-byte piece of it. With
+/// `finishes`, the rest follows the last piece; without, the gateway goes
+/// silent and reports whether the caller left first.
+///
+/// The clock starts a whole allowance behind this device's, so a deadline left
+/// on an admitted channel has already passed.
+fn proof_in_pieces(
+    steps: &'static [Duration],
+    finishes: bool,
+) -> (
+    Result<AttestedChannel, RatlsChannelError>,
+    mpsc::Receiver<bool>,
+    Gateway,
+) {
+    #[cfg(not(feature = "test-hooks"))]
+    use solstone_core_spp_ratls::establish_attested_channel_with_clock as establish_with_clock;
+    #[cfg(feature = "test-hooks")]
+    use solstone_core_spp_ratls::establish_local_test_channel_with_clock as establish_with_clock;
+
+    let clock = Arc::new(MovedClock(std::sync::Mutex::new(
+        std::time::Instant::now() - ALLOWANCE,
+    )));
+    let gateway_clock = clock.clone();
+    let (left, caller_left) = mpsc::channel();
+    let (config, evidence) = certificate_with_evidence(&[7; 32], true, false);
+    let gateway = start_gateway_with_proof_writer(
+        config,
+        GatewayPlan {
+            proof: GatewayResponse::ValidProof(Box::new(evidence)),
+            application_responses: if finishes {
+                vec![static_response(200, b"synthetic result")]
+            } else {
+                vec![]
+            },
+            capture_unanswered_application: false,
+        },
+        move |stream, response| {
+            stream.conn.writer().write_all(response)?;
+            let mut record = Vec::new();
+            while stream.conn.wants_write() {
+                stream.conn.write_tls(&mut record)?;
+            }
+            let mut pieces = record.chunks(64);
+            for (step, piece) in steps.iter().zip(&mut pieces) {
+                gateway_clock.advance(*step);
+                if stream.sock.write_all(piece).is_err() {
+                    break;
+                }
+            }
+            if finishes {
+                return pieces.try_for_each(|piece| stream.sock.write_all(piece));
+            }
+            assert!(
+                pieces.next().is_some(),
+                "the proof response stays unfinished"
+            );
+            let gone = match stream.sock.read(&mut [0; 64]) {
+                Ok(count) => count == 0,
+                Err(error) => !matches!(
+                    error.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                ),
+            };
+            left.send(gone).expect("caller outcome");
+            Ok(())
+        },
+        |stream, response| stream.write_all(response),
+    );
+    let result = establish_with_clock(
+        &endpoint(gateway.port),
+        &[7; 32],
+        Path::new("."),
+        SystemTime::UNIX_EPOCH,
+        None,
+        None,
+        None,
+        &AcceptingCompositeVerifier,
+        ALLOWANCE,
+        4,
+        &*clock,
+    );
+    (result, caller_left, gateway)
+}
+
+#[test]
+fn proof_waits_share_the_establishment_allowance() {
+    const SLOW_PIECES: &[Duration] = &[Duration::from_secs(30); 5];
+    const SILENCE_NEAR_THE_END: &[Duration] = &[Duration::from_millis(119_800)];
+    for steps in [SLOW_PIECES, SILENCE_NEAR_THE_END] {
+        let (result, caller_left, gateway) = proof_in_pieces(steps, false);
+        assert_eq!(rejected(result).reason_code, "proof_http_timeout");
+        assert_eq!(caller_left.recv_timeout(THREAD_TIMEOUT), Ok(true));
+        drop(gateway.finish());
+    }
+}
+
+#[test]
+fn an_establishment_inside_the_allowance_leaves_no_limit_on_later_requests() {
+    const NEARLY_SPENT: &[Duration] = &[
+        Duration::from_secs(50),
+        Duration::from_secs(50),
+        Duration::from_secs(19),
+    ];
+    let (result, _, gateway) = proof_in_pieces(NEARLY_SPENT, true);
+    let mut channel = result.expect("119 of 120 seconds is inside the allowance");
+    assert_eq!(channel.sock.read_timeout().unwrap(), None);
+    assert_eq!(channel.sock.write_timeout().unwrap(), None);
+    let response = send_json_request(
+        &mut channel,
+        "spp-engine",
+        "/v1/chat/completions",
+        None,
+        b"{}",
+        false,
+    )
+    .expect("a request past the establishment deadline");
+    assert_eq!(response.body, b"synthetic result");
+    assert_eq!(gateway.finish().application_requests.len(), 1);
+}
+
 #[test]
 fn held_bound_not_listening_socket_is_unreachable_without_port_race() {
     let socket =
