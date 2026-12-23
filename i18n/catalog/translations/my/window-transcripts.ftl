@@ -238,10 +238,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] အသုံးမပြုသည်မှာ { $seconds } စက္ကန့်
     }
 
-journal.window.health.device.capture.offline.adding = { $device } မှ ဂျာနယ်ထဲသို့ ထည့်နေသည်။ လတ်တလော အသေးစိတ် အချက်အလက် ပို့မထားပါ။
-
-journal.window.health.device.capture.offline.last.added = { $device } မှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့သည်မှာ { $age } ဖြစ်သည်။ လတ်တလော အသေးစိတ် အချက်အလက် ပို့မထားပါ။
-
 journal.window.health.device.delivery.last.known = နောက်ဆုံး သိရသည့် အခြေအနေ: { $status }
 
 journal.window.health.device.delivery.unavailable = ပေးပို့မှု အခြေအနေကို စစ်၍မရပါ။
@@ -404,18 +400,8 @@ journal.window.health.history.caught.up.since = { $day } အထိ နောက�
 
 journal.window.health.history.cost.consent = ယခင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
-journal.window.health.history.counts = { $recording_quantity ->
-       *[other] အပိုင်း { $recordings } ပိုင်းနှင့် { $output_quantity ->
-           *[other] နေ့စဉ်ရလဒ် { $outputs } ခု ကျန်သည် (သီးသန့်ထားသည့် အရာများနှင့် ထည့်သွင်းမှုများ မပါ)
-        }
-    }
-
 
 journal.window.health.history.rate.hourly = တစ်နာရီလျှင် { $rate } ခန့်
-
-journal.window.health.history.summary.current = { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
-
-journal.window.health.history.summary.stale = နောက်ဆုံး စစ်ဆေးချက်: { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
 
 journal.window.health.importer.open.import = ထည့်သွင်းထားသည့်အရာ ဖွင့်
 
@@ -871,20 +857,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 
 journal.window.health.schedule.summary.next = { $quantity ->
        *[other] အချိန်သတ်မှတ်ထားသည် { $count } ခု · နောက်တစ်ခု { $when }
-    }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-       *[other] နောက်ဆုံး ရှာဖွေမှု စစ်ခဲ့သည်မှာ { $hours } နာရီကြာပြီ: { $updated_quantity ->
-           *[other] အပ်ဒိတ်လုပ် { $updated } ခု
-        }၊ { $removed_quantity ->
-           *[other] ဖယ်ရှား { $removed } ခု
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-       *[other] နောက်ဆုံး ရှာဖွေမှု စစ်ခဲ့သည်မှာ တစ်နာရီ မပြည့်သေးပါ: အပ်ဒိတ်လုပ် { $updated } ခု၊ { $removed_quantity ->
-           *[other] ဖယ်ရှား { $removed } ခု
-        }
     }
 
 journal.window.health.search.queued = { $quantity ->

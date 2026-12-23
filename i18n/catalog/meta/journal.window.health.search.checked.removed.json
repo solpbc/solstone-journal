@@ -1,0 +1,30 @@
+{
+  "description": "How many search entries the last search check removed. Only the entries go, never what they point to. Listed only when there are some. The English is the same for every count.",
+  "context": "Journal window, status view. How many search entries the last search check removed. Only the entries go, never what they point to. Listed only when there are some. The English is the same for every count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f848b4bccc983b499655f68cffbb51263020ccd1040f60574f16c0c722a74ee6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

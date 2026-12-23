@@ -376,6 +376,7 @@ window.whenShellReady(() => {
           window.appEvents?.setCaptureStatus?.(captureStatus);
           syncHomeBadge();
           if (statusPaneOpen) {
+            placeVersionSection(data.version, data.security);
             renderCaptureSection(data.capture);
             renderVersionSection(data.version);
             renderSecuritySection(data.security);
@@ -713,6 +714,22 @@ window.whenShellReady(() => {
     box.style.display = box.childNodes.length ? '' : 'none';
   }
 
+  // While the version has something to act on, it shows above health's closed
+  // technical details, with its update link and buttons. Otherwise it is in them.
+  const versionSection = document.getElementById('version-section');
+  const afterVersion = document.getElementById('notice-history-link')?.parentElement;
+  function placeVersionSection(version, security) {
+    const notice = document.getElementById('healthVersionNotice');
+    if (!notice || !versionSection || !afterVersion) return;
+    const automatic = version?.package ? null : version?.automatic;
+    const needed = version?.availability === 'available' || (!version?.availability && Boolean(version?.update_available))
+      || Boolean(security?.flags?.length)
+      || (automatic?.eligible && automatic.choice === 'unasked') || (automatic?.choice === 'on' && Boolean(automatic.paused));
+    if (needed && versionSection.parentElement !== notice) notice.appendChild(versionSection);
+    if (!needed && versionSection.parentElement !== afterVersion.parentElement) afterVersion.parentElement.insertBefore(versionSection, afterVersion);
+    notice.hidden = !needed;
+  }
+
   // What the security advisory check found. Nothing shows while it checks
   // or when nothing is behind; an advisory it couldn't confirm says so.
   function renderSecuritySection(security) {
@@ -923,22 +940,21 @@ window.whenShellReady(() => {
 
   // G3-206: two kickers, two explanatory lines and two empty states for one
   // subject said nothing, twice, at the foot of the trust page. When neither
-  // list holds anything the block is one kicker and one line; the split returns
+  // list holds anything the block is one line with no heading; the split returns
   // the moment either has content.
   function syncNotificationBlocks() {
-    const quietLabel = document.getElementById('quiet-notifs-label');
     const quietHeading = document.getElementById('quiet-notifs-heading');
     const quietExplainer = document.getElementById('quiet-notifs-explainer');
     const quietList = document.getElementById('quiet-notifs-list');
     const recentHeading = document.getElementById('recent-notifs-heading');
     const history = document.getElementById('notification-history');
-    if (!quietLabel || !quietHeading || !quietList || !recentHeading || !history) return;
+    if (!quietHeading || !quietList || !recentHeading || !history) return;
 
     const quietCount = window.AppServices?.quietNotifs?.getAll?.()?.length || 0;
     const recentCount = window.AppServices?.notifications?.getHistory?.()?.length || 0;
     const bothEmpty = quietCount === 0 && recentCount === 0;
 
-    quietLabel.textContent = bothEmpty ? window.JournalI18n.render('journal.window.shared.status.pane.visible.text.notifications') : window.JournalI18n.render('journal.window.shared.status.pane.visible.text.quiet.notifications');
+    quietHeading.hidden = bothEmpty;
     if (quietExplainer) quietExplainer.hidden = bothEmpty;
     recentHeading.hidden = bothEmpty;
     history.hidden = bothEmpty;

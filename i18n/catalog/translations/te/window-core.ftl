@@ -4109,10 +4109,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = ఇంక�
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = నిలిపి ఉంచినవీ లేవు, కొత్తవీ లేవు
 
-journal.window.shared.status.pane.visible.text.notifications = నోటిఫికేషన్‌లు
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = నిశ్శబ్ద నోటిఫికేషన్‌లు
-
 journal.window.shared.status.pane.visible.text.show.details = వివరాలు చూడండి
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
@@ -4120,8 +4116,6 @@ journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packag
 journal.window.shared.status.pane.visible.text.under.a.minute = ఒక నిమిషం లోపు
 
 journal.window.shared.status.pane.visible.text.unknown = తెలియదు
-
-journal.window.shared.status.pane.visible.text.update.status.unknown = అప్‌డేట్ స్థితి తెలియదు
 
 journal.window.shared.status.pane.visible.text.view.device.health = పరికర స్థితి చూడండి →
 

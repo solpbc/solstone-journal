@@ -1,0 +1,16 @@
+{
+  "description": "Follows the numbers of segments and daily outputs left, when there are any. Says what those numbers leave out. Work up to seven days old is counted elsewhere.",
+  "context": "Journal window, status view. Follows the numbers of segments and daily outputs left, when there are any. Says what those numbers leave out. Work up to seven days old is counted elsewhere.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83941009d7ef2008d95aefcbe812c1caca9b8b1c306c5ca32937c294aa044804",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -259,10 +259,6 @@ journal.window.health.device.capture.idle =
        *[other] निष्क्रिय: { $seconds } सेकंड
     }
 
-journal.window.health.device.capture.offline.adding = { $device } आपके जर्नल में डेटा जोड़ रहा है। अभी इसकी लाइव जानकारी नहीं मिल रही।
-
-journal.window.health.device.capture.offline.last.added = { $device } ने { $age } आपके जर्नल में डेटा जोड़ा। अभी इसकी लाइव जानकारी नहीं मिल रही।
-
 journal.window.health.device.delivery.last.known = आखिरी ज्ञात स्थिति: { $status }
 
 journal.window.health.device.delivery.unavailable = भेजे गए डेटा की स्थिति जाँची नहीं जा सकी।
@@ -452,23 +448,8 @@ journal.window.health.history.caught.up.since = { $day } से आगे का
 
 journal.window.health.history.cost.consent = { $recordings } पुराने खंडों, { $day_outputs } दैनिक नतीजों और { $activities } गतिविधियों का काम पूरा करने में आपके चुने हुए मॉडल का इस्तेमाल होगा। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा।
 
-journal.window.health.history.counts = { $recording_quantity ->
-    [one] बाकी: { $recordings } खंड और { $output_quantity ->
-        [one] { $outputs } दैनिक नतीजा (अलग रखे आइटम और इंपोर्ट छोड़कर)
-       *[other] { $outputs } दैनिक नतीजे (अलग रखे आइटम और इंपोर्ट छोड़कर)
-    }
-   *[other] बाकी: { $recordings } खंड और { $output_quantity ->
-        [one] { $outputs } दैनिक नतीजा (अलग रखे आइटम और इंपोर्ट छोड़कर)
-       *[other] { $outputs } दैनिक नतीजे (अलग रखे आइटम और इंपोर्ट छोड़कर)
-    }
-}
-
 
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
-
-journal.window.health.history.summary.current = { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
-
-journal.window.health.history.summary.stale = आखिरी जाँच: { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
 
 journal.window.health.importer.open.import = इंपोर्ट खोलें
 
@@ -1005,36 +986,6 @@ journal.window.health.schedule.summary.next = { $quantity ->
     [one] { $count } तय है · अगली बारी { $when }
    *[other] { $count } तय हैं · अगली बारी { $when }
 }
-
-journal.window.health.search.last.check.elapsed =
-    { $hour_quantity ->
-        [one] खोज की आखिरी जाँच { $hours } घंटे पहले: { $updated_quantity ->
-            [one] अपडेट: { $updated }
-           *[other] अपडेट: { $updated }
-        }, { $removed_quantity ->
-            [one] हटाए गए: { $removed }
-           *[other] हटाए गए: { $removed }
-        }
-       *[other] खोज की आखिरी जाँच { $hours } घंटे पहले: { $updated_quantity ->
-            [one] अपडेट: { $updated }
-           *[other] अपडेट: { $updated }
-        }, { $removed_quantity ->
-            [one] हटाए गए: { $removed }
-           *[other] हटाए गए: { $removed }
-        }
-    }
-
-journal.window.health.search.last.check.recent =
-    { $updated_quantity ->
-        [one] खोज की आखिरी जाँच एक घंटे से कम समय पहले: अपडेट: { $updated }, हटाए गए: { $removed_quantity ->
-            [one] { $removed }
-           *[other] { $removed }
-        }
-       *[other] खोज की आखिरी जाँच एक घंटे से कम समय पहले: अपडेट: { $updated }, हटाए गए: { $removed_quantity ->
-            [one] { $removed }
-           *[other] { $removed }
-        }
-    }
 
 journal.window.health.search.queued =
     { $quantity ->

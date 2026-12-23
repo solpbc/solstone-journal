@@ -254,10 +254,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] im Leerlauf: { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal Daten hinzu. derzeit meldet es keine Live-Details.
-
-journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } Daten hinzugefügt. derzeit meldet es keine Live-Details.
-
 journal.window.health.device.delivery.last.known = zuletzt bekannt: { $status }
 
 journal.window.health.device.delivery.unavailable = der Zustellungsstatus konnte nicht geprüft werden.
@@ -440,23 +436,8 @@ journal.window.health.history.caught.up.since = Verlauf auf dem neuesten Stand, 
 
 journal.window.health.history.cost.consent = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
-journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } Segment und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
-           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
-        }
-       *[other] { $recordings } Segmente und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
-           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
-        }
-    }
-
 
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
-
-journal.window.health.history.summary.current = { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
-
-journal.window.health.history.summary.stale = zuletzt geprüft: { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
 
 journal.window.health.importer.open.import = Import öffnen
 
@@ -993,34 +974,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 journal.window.health.schedule.summary.next = { $quantity ->
         [one] { $count } geplant · als Nächstes { $when }
        *[other] { $count } geplant · als Nächstes { $when }
-    }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] letzte Suchprüfung vor { $hours } Stunde: { $updated_quantity ->
-            [one] { $updated } aktualisiert
-           *[other] { $updated } aktualisiert
-        }, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-       *[other] letzte Suchprüfung vor { $hours } Stunden: { $updated_quantity ->
-            [one] { $updated } aktualisiert
-           *[other] { $updated } aktualisiert
-        }, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] letzte Suchprüfung vor weniger als einer Stunde: { $updated } aktualisiert, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-       *[other] letzte Suchprüfung vor weniger als einer Stunde: { $updated } aktualisiert, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
     }
 
 journal.window.health.search.queued = { $quantity ->

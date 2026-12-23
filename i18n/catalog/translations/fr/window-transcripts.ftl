@@ -272,10 +272,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
    *[other] inactif depuis { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } ajoute des données à ton journal. le détail en direct n’est pas signalé pour l’instant.
-
-journal.window.health.device.capture.offline.last.added = { $device } a ajouté des données à ton journal { $age }. le détail en direct n’est pas signalé pour l’instant.
-
 journal.window.health.device.delivery.last.known = dernier état connu : { $status }
 
 journal.window.health.device.delivery.unavailable = impossible de vérifier l’état de l’acheminement.
@@ -478,30 +474,8 @@ journal.window.health.history.caught.up.since = historique à jour, en remontant
 
 journal.window.health.history.cost.consent = terminer le traitement de { $recordings } segments anciens, { $day_outputs } résultats quotidiens et { $activities } activités utilise le modèle que tu as choisi. ton fournisseur pourrait te facturer des frais. les tâches du jour passent en premier.
 
-journal.window.health.history.counts = { $recording_quantity ->
-    [one] il reste { $recordings } segment et { $output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
-    [many] il reste { $recordings } de segments et { $output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
-   *[other] il reste { $recordings } segments et { $output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
-    }
-
 
 journal.window.health.history.rate.hourly = environ { $rate } par heure
-
-journal.window.health.history.summary.current = { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
-
-journal.window.health.history.summary.stale = dernière vérification : { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
 
 journal.window.health.importer.open.import = ouvrir l’importation
 
@@ -1095,54 +1069,6 @@ journal.window.health.schedule.summary.next = { $quantity ->
     [one] { $count } tâche planifiée · prochaine { $when }
     [many] { $count } de tâches planifiées · prochaine { $when }
    *[other] { $count } tâches planifiées · prochaine { $when }
-    }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-    [one] dernière vérification de la recherche il y a { $hours } heure : { $updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-    [many] dernière vérification de la recherche il y a { $hours } d’heures : { $updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-   *[other] dernière vérification de la recherche il y a { $hours } heures : { $updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-    [one] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-    [many] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-   *[other] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
     }
 
 journal.window.health.search.queued = { $quantity ->

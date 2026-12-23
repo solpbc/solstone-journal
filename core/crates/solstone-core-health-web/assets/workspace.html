@@ -1143,6 +1143,22 @@ h2.card-title {
   transition: width 0.3s ease;
 }
 
+/* Technical details: one closed fold at the foot of the page */
+.technical-details > summary > .card-title {
+  display: inline;
+}
+
+.technical-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.technical-details-body > * {
+  min-width: 0;
+  scroll-margin-top: 72px;
+}
+
 /* Service Logs */
 .logs-card.logs-collapsed .logs-viewport,
 .logs-card.logs-collapsed .logs-controls {
@@ -2155,7 +2171,8 @@ h2.card-title {
   color: var(--ink-soft);
   border: 1px solid var(--hairline-2);
 }
-.action-btn {
+.action-btn,
+#healthVersionNotice button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2257,12 +2274,6 @@ h2.card-title {
 
   {{STORAGE_PRIVACY}}
 
-  <section class="dashboard-card" id="localPrograms" hidden>
-    <h2 class="card-title">{{journal.window.health.section.heading.programs.using.the.older.local.connection}}</h2>
-    <p>{{journal.window.health.visible.text.programs.that.reach.your.journal.without}}</p>
-    <div data-local-programs></div>
-  </section>
-
   <section class="dashboard-card brain-health-card" id="brain">
     <div class="section-header">
       <h2 class="card-title">{{journal.window.health.section.heading.processing}}</h2>
@@ -2289,55 +2300,6 @@ h2.card-title {
       <div id="ocrPackHealthRow"></div>
     </div>
   </section>
-
-  <!-- Vitals Bar -->
-  <div class="vitals-bar">
-    <div class="vitals-header">
-      <div class="vitals-title">
-        {{journal.window.health.visible.text.system.vitals}}
-      </div>
-      <div class="vitals-status unavailable" id="vitalsStatus" role="status" aria-live="polite">
-        <span class="skeleton" style="width: 120px; height: 1em;">&nbsp;</span>
-      </div>
-      <span class="connection-indicator" id="connectionIndicator"></span>
-    </div>
-    <div class="vitals-content">
-      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.services.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.services}}</div>
-        <div class="vitals-value" aria-hidden="true">
-          <div class="service-dots" id="serviceDots">
-            <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
-          </div>
-        </div>
-      </div>
-      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.thinking.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.thinking}}</div>
-        <div class="vitals-value" id="agentsValue" aria-hidden="true">
-          <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
-        </div>
-      </div>
-      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.tasks.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.tasks.variant2}}</div>
-        <div class="vitals-value" id="tasksValue" aria-hidden="true">
-          <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
-        </div>
-      </div>
-      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.status.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.status}}</div>
-        <div class="vitals-value" id="healthValue" aria-hidden="true">
-          <span class="skeleton" style="width: 100px; height: 0.9em;">&nbsp;</span>
-        </div>
-      </div>
-      <div class="vitals-section" id="queuesSection" role="group" aria-label="{{journal.window.health.accessible.name.queues.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.queues}}</div>
-        <div class="vitals-value" id="queuesValue" aria-hidden="true"><span class="skeleton" style="width: 60px; height: 0.9em;">&nbsp;</span></div>
-      </div>
-      <div class="vitals-section" id="schedulesSection" role="group" aria-label="{{journal.window.health.accessible.name.schedules.loading}}">
-        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.schedules}}</div>
-        <div class="vitals-value" id="schedulesValue"><span class="skeleton" style="width: 90px; height: 0.9em;">&nbsp;</span></div>
-      </div>
-    </div>
-  </div>
 
   <section class="dashboard-card" id="workProgress" aria-labelledby="workProgressTitle">
     <h2 class="card-title" id="workProgressTitle">{{journal.window.health.section.heading.work.in.your.journal}}</h2>
@@ -2560,12 +2522,72 @@ h2.card-title {
     <div class="think-agents" id="thinkAgents"></div>
   </div>
 
+  <!-- The version comes out of the fold while it has something to act on. -->
+  <section class="dashboard-card" id="healthVersionNotice" hidden></section>
+
+  <details class="technical-details" id="technicalDetails">
+    <summary><h2 class="card-title">{{journal.window.health.visible.text.technical.details}}</h2><span class="logs-error-badge hidden" id="logErrorBadge"></span></summary>
+    <div class="technical-details-body">
+  <section class="dashboard-card" id="localPrograms" hidden>
+    <h2 class="card-title">{{journal.window.health.section.heading.programs.using.the.older.local.connection}}</h2>
+    <p>{{journal.window.health.visible.text.programs.that.reach.your.journal.without}}</p>
+    <div data-local-programs></div>
+  </section>
+
+  <!-- Vitals Bar -->
+  <div class="vitals-bar" id="systemVitals">
+    <div class="vitals-header">
+      <div class="vitals-title">
+        {{journal.window.health.visible.text.system.vitals}}
+      </div>
+      <div class="vitals-status unavailable" id="vitalsStatus" role="status" aria-live="polite">
+        <span class="skeleton" style="width: 120px; height: 1em;">&nbsp;</span>
+      </div>
+      <span class="connection-indicator" id="connectionIndicator"></span>
+    </div>
+    <div class="vitals-content">
+      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.services.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.services}}</div>
+        <div class="vitals-value" aria-hidden="true">
+          <div class="service-dots" id="serviceDots">
+            <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.thinking.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.thinking}}</div>
+        <div class="vitals-value" id="agentsValue" aria-hidden="true">
+          <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
+        </div>
+      </div>
+      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.tasks.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.tasks.variant2}}</div>
+        <div class="vitals-value" id="tasksValue" aria-hidden="true">
+          <span class="skeleton" style="width: 80px; height: 0.9em;">&nbsp;</span>
+        </div>
+      </div>
+      <div class="vitals-section" role="group" aria-label="{{journal.window.health.accessible.name.status.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.status}}</div>
+        <div class="vitals-value" id="healthValue" aria-hidden="true">
+          <span class="skeleton" style="width: 100px; height: 0.9em;">&nbsp;</span>
+        </div>
+      </div>
+      <div class="vitals-section" id="queuesSection" role="group" aria-label="{{journal.window.health.accessible.name.queues.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.queues}}</div>
+        <div class="vitals-value" id="queuesValue" aria-hidden="true"><span class="skeleton" style="width: 60px; height: 0.9em;">&nbsp;</span></div>
+      </div>
+      <div class="vitals-section" id="schedulesSection" role="group" aria-label="{{journal.window.health.accessible.name.schedules.loading}}">
+        <div class="vitals-label" aria-hidden="true">{{journal.window.health.visible.text.schedules}}</div>
+        <div class="vitals-value" id="schedulesValue"><span class="skeleton" style="width: 90px; height: 0.9em;">&nbsp;</span></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Service Logs -->
-  <div class="dashboard-card logs-card logs-collapsed">
+  <div class="dashboard-card logs-card logs-collapsed" id="serviceLogs">
     <div class="logs-header" role="button" tabindex="0" aria-expanded="false" aria-controls="logsViewport">
       <div class="logs-title">{{journal.window.health.visible.text.service.logs}}</div>
       <span class="logs-summary-badge" id="logsSummaryBadge" aria-live="polite"></span>
-      <span class="logs-error-badge hidden" id="logErrorBadge"></span>
       <span class="logs-connection-note hidden" id="logsConnectionNote"></span>
       <span class="logs-collapse-indicator" id="logsCollapseIndicator">{{journal.window.health.visible.text.show}}</span>
       <div class="logs-controls">
@@ -2593,10 +2615,11 @@ h2.card-title {
       </div>
     </div>
     <div class="logs-viewport" id="logsViewport" role="log"></div>
-    <div id="logsAnnouncer" class="logs-announcer" role="status" aria-live="polite"></div>
-
   </div>
   <section id="healthSystemDetails" class="dashboard-card"><h2 class="card-title">{{journal.window.health.section.heading.journal.status.details}}</h2></section>
+    </div>
+  </details>
+  <div id="logsAnnouncer" class="logs-announcer" role="status" aria-live="polite"></div>
 </div>
 <script src="/app/backup/static/backup-status.js"></script>
 <script src="/app/health/static/health.js"></script>

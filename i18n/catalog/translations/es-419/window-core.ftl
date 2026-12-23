@@ -2756,10 +2756,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = todavía n
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = nada retenido, nada nuevo
 
-journal.window.shared.status.pane.visible.text.notifications = notificaciones
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = notificaciones silenciosas
-
 journal.window.shared.status.pane.visible.text.show.details = mostrar detalles
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
@@ -2767,8 +2763,6 @@ journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packag
 journal.window.shared.status.pane.visible.text.under.a.minute = menos de un minuto
 
 journal.window.shared.status.pane.visible.text.unknown = desconocida
-
-journal.window.shared.status.pane.visible.text.update.status.unknown = estado de la actualización desconocido
 
 journal.window.shared.status.pane.visible.text.view.device.health = ver el estado del dispositivo →
 
