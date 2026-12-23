@@ -2403,6 +2403,27 @@ asyncCase('one failing script rejects the mount and nothing after it runs', asyn
   assert.strictEqual(ready[ready.length - 1].detail.state, 'error');
 });
 
+asyncCase('a first view whose script gets no answer shows its error and stays, on or off the view contract', async () => {
+  for (const contract of [false, true]) {
+    const h = srcReadable(createHarness({ boot: true, api: true, fetchResponses: {
+      '/app/home/workspace': { status: 200, body: threeScripts },
+    }}));
+    if (contract) h.window.__SOL_ENTRY_TABLE__ = { views: { home: { contract: true, scripts: [], styles: [], reads: [] } } };
+    // The link died with the page half open, so nothing says the file is gone.
+    h.window.recoverFromStaleAsset = () => {};
+    const reloads = [];
+    h.window.reloadOnce = (key) => { reloads.push(key); return true; };
+    const mounted = h.window.mountWorkspaceFragment('/app/home/workspace', { appName: 'home' });
+    const refused = assert.rejects(mounted, /Failed to load script \/a\.js/);
+    await settle();
+    const [script] = h.document.querySelectorAll('script').filter((node) => node.src === '/a.js');
+    script.dispatchEvent({ type: 'error' });
+    await refused;
+    assert.deepStrictEqual(reloads, [], `contract ${contract}: a reload would find nothing there`);
+    assert.strictEqual(h.surfaceCalls.filter((call) => call.kind === 'error').length, 1, `contract ${contract}: the error state shows`);
+  }
+});
+
 asyncCase('a view\'s stylesheet is in place before its markup shows, once', async () => {
   const fragment = '<link rel="stylesheet" href="/x.css"><section id="view"></section>';
   const h = createHarness({ boot: true, fetchResponses: {

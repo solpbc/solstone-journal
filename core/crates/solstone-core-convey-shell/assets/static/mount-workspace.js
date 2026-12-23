@@ -164,7 +164,7 @@
           // A second failure stays on this view's error state. A move leaves
           // the page as it is, and loads the address whole instead.
           if (!chain.held) window.recoverFromStaleAsset?.(clone.src);
-          reject(Object.assign(new Error(`Failed to load script ${clone.src}`), { reason: 'stale' }));
+          reject(Object.assign(new Error(`Failed to load script ${clone.src}`), { reason: 'script' }));
         };
         const timer = setTimeout(() => {
           settle();
@@ -383,8 +383,8 @@
   // A view on the contract, ready to be put on the page: its markup, with its
   // code already run (which only registers it). Nothing the owner sees changes
   // here, so the view on the page goes on working while this waits.
-  // A `stale` error means the page's own code can't show this view: a file is
-  // gone, or belongs to another build of the journal.
+  // A `stale` error means the view belongs to another build of the journal. A
+  // `script` one, that a file of its code didn't load, whatever the cause.
   async function prepareContractView(appName, html, { path, chain, signal } = {}) {
     const fragment = parseFragment(window.JournalI18n.renderWorkspace(html));
     if (fromAnotherBuild(appName, fragment)) {

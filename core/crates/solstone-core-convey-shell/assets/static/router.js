@@ -701,7 +701,7 @@
     try {
       [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
     } catch (error) {
-      if (move.signal.aborted || error?.reason !== 'stale') throw error;
+      if (move.signal.aborted || !['stale', 'script'].includes(error?.reason)) throw error;
       // This page's own code can't show the view, so a new page does.
       return loadWhole(move, target, BUILD_RELOAD_STAMP_KEY, mode);
     }

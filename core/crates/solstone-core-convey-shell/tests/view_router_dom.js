@@ -1005,7 +1005,7 @@ function headScript() {
 function makePage({ pathname = '/app/home/', transitions = false, hosted = false } = {}) {
   const clock = makeClock();
   const server = makeServer();
-  const record = { locks: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
+  const record = { goneScripts: new Set(), locks: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
   const storage = new Map();
   const writes = [];
   let current = new URL(pathname, ORIGIN);
@@ -1045,6 +1045,10 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     if (node.tagName === 'SCRIPT' && node.hasAttribute('src')) {
       const src = node.getAttribute('src');
       setImmediate(() => {
+        if (record.goneScripts.has(src)) {
+          node.dispatchEvent({ type: 'error' });
+          return;
+        }
         try {
           vm.runInContext(VIEW_CODE[src] || '', window, { filename: src });
         } catch (error) {
@@ -2329,6 +2333,22 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   assert.ok(page.view('home'), 'and home is on the page until then');
   assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the other build\'s code never ran');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
+});
+
+asyncCase('move: a view whose code doesn\'t load is loaded as a page, once the journal says it is there', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.record.goneScripts.add('/b/body.js');
+  page.silent = true;
+  page.click('/app/body/');
+  await page.clock.advance(400);
+  assert.deepStrictEqual(page.record.assigned, [], 'nothing answers, so home stays');
+  assert.ok(page.view('home'));
+  page.silent = false;
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assert.deepStrictEqual(page.record.assigned, ['/app/body/']);
 });
 
 asyncCase('router: a quick second move ends the first one\'s reads, and the second view adopts its own', async () => {
