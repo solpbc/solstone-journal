@@ -2499,8 +2499,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
         } အနက် { $completed } ဖိုင် အပ်ဒိတ်လုပ်ပြီး
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } အထောက်အထား
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
        *[other] နေရာ { $streams } ခုတွင် ပေါ်သည်
     }

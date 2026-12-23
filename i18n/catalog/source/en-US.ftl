@@ -4096,7 +4096,17 @@ journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } copied
 }
 
-journal.window.import.detail.merge.created = { $quantity ->
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } copied
+   *[other] { $count } copied
+}
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } created
+   *[other] { $count } created
+}
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } created
    *[other] { $count } created
 }
@@ -4111,7 +4121,12 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
    *[other] { $count } entity links left out
 }
 
-journal.window.import.detail.merge.merged = { $quantity ->
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } merged
+   *[other] { $count } merged
+}
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
     [one] { $count } merged
    *[other] { $count } merged
 }
@@ -4121,6 +4136,11 @@ journal.window.import.detail.merge.owner.collision = this journal belongs to { $
 journal.window.import.detail.merge.owner.collision.staged = this journal belongs to { $journal_owner }, and the imported journal marks { $archive_owner } as its owner. this journal's owner is unchanged; the other person was staged and wasn't added.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
+    [one] { $count } skipped
+   *[other] { $count } skipped
+}
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
     [one] { $count } skipped
    *[other] { $count } skipped
 }
@@ -8955,8 +8975,6 @@ journal.window.body.button.label.delete = delete
 journal.window.body.date.full = {$month}{ $slot1 }{$day},{ $slot2 }{$year}
 
 journal.window.body.date.month.year = {$month}{ $slot1 }{$year}
-
-journal.window.body.date.short = {$month}{ $slot1 }{$day}
 
 journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
@@ -14229,7 +14247,9 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
     }
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } evidence
+journal.window.speakers.owner.reveal.evidence.strong = strong evidence
+
+journal.window.speakers.owner.reveal.evidence.standard = standard evidence
 
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
         [one] appears in 1 place
@@ -15762,6 +15782,8 @@ journal.window.thinking.runs.column.output = output
 
 journal.window.thinking.runs.column.provider = provider
 
+journal.window.thinking.runs.column.ran = ran
+
 journal.window.thinking.runs.column.runtime = runtime
 
 journal.window.thinking.runs.column.status = status
@@ -15795,26 +15817,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
        *[other] { $runs_count } { $talent_name } runs on { $model_name }, { $duration } each.
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } run { $status }.
-       *[other] { $runs_count } { $talent_name } runs { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } run { $status }, { $duration }.
-       *[other] { $runs_count } { $talent_name } runs { $status }, { $duration } each.
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } run { $status } on { $model_name }.
-       *[other] { $runs_count } { $talent_name } runs { $status } on { $model_name }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } run { $status } on { $model_name }, { $duration }.
-       *[other] { $runs_count } { $talent_name } runs { $status } on { $model_name }, { $duration } each.
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
         [one] { $runs_count } run · { $failed_quantity ->
         [one] { $failed_count }
@@ -15840,6 +15842,10 @@ journal.window.thinking.runs.show.more = { $next_quantity ->
     }
 
 journal.window.thinking.runs.status.failed = failed
+
+journal.window.thinking.runs.status.running = running
+
+journal.window.thinking.runs.status.completed = completed
 
 journal.window.thinking.runs.status.unknown = unknown
 
@@ -32175,6 +32181,7 @@ journal.window.notifications.locked = this journal is locked
 journal.window.notifications.failed = couldn't open this notice
 journal.window.notifications.stale = the count may be out of date
 journal.window.notifications.unread = unread
+journal.window.notifications.notice.unread = unread
 journal.window.notifications.read = read
 journal.window.notifications.mark.read = mark read
 journal.window.notifications.mark.unread = mark unread
@@ -32236,6 +32243,11 @@ journal.window.notifications.filter.all = all
 journal.window.notifications.filter.unread = { $count ->
     [one] unread ({ $count })
    *[other] unread ({ $count })
+}
+
+journal.window.notifications.unread.count = { $count ->
+    [one] { $count } unread
+   *[other] { $count } unread
 }
 
 journal.window.notifications.group.today = today
@@ -33207,3 +33219,53 @@ journal.window.transcripts.social.row.like.author = you liked a post by { $autho
 journal.window.transcripts.social.row.repost = you reposted a post
 
 journal.window.transcripts.social.row.repost.author = you reposted a post by { $author }
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run completed.
+   *[other] { $runs_count } { $talent_name } runs completed.
+}
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }.
+}
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run completed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed, { $duration } each.
+}
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }, { $duration } each.
+}
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run failed.
+   *[other] { $runs_count } { $talent_name } runs failed.
+}
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }.
+}
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run failed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed, { $duration } each.
+}
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }, { $duration } each.
+}
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run still running.
+   *[other] { $runs_count } { $talent_name } runs still running.
+}
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } run still running on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs still running on { $model_name }.
+}

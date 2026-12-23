@@ -378,8 +378,6 @@ journal.window.body.date.full = {$year} ခုနှစ်{ $slot1 }{$month}{ $s
 
 journal.window.body.date.month.year = {$year} ခုနှစ်{ $slot1 }{$month}
 
-journal.window.body.date.short = {$month}{ $slot1 }{$day} ရက်
-
 journal.window.body.date.time.before = {$date}၊{ $slot1 }{$time}
 
 journal.window.body.date.with.clock = {$year} ခုနှစ်{ $slot1 }{$month}{ $slot2 }{$day} ရက်၊{ $slot3 }{$time}

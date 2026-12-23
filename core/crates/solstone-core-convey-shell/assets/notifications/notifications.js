@@ -110,7 +110,7 @@
   function readLabel(item) {
     const state = stateLabel(item.state);
     if (item.settled && state) return state;
-    const read = text(item.read ? 'journal.window.notifications.read' : 'journal.window.notifications.unread');
+    const read = text(item.read ? 'journal.window.notifications.read' : 'journal.window.notifications.notice.unread');
     return state ? read + '\u00a0\u00b7 ' + state : read;
   }
 
@@ -212,7 +212,7 @@
 
     function liveText() {
       if (unreadTotal == null) return '';
-      return String(unreadTotal) + ' ' + text('journal.window.notifications.unread');
+      return text('journal.window.notifications.unread.count', [['count', unreadTotal]]);
     }
 
     function todayLink() {
@@ -329,7 +329,7 @@
         + '<div class="notices-meta">'
         + '<p class="notices-kind">' + esc(text('journal.window.health.status.weekly.reflection')) + '</p>'
         + '<p class="notices-time" data-created-at="' + esc(open.created_at) + '">' + esc(clock(open.created_at)) + '</p>'
-        + '<p class="notices-read">' + esc(open.read ? text('journal.window.notifications.read') : text('journal.window.notifications.unread')) + '</p>'
+        + '<p class="notices-read">' + esc(open.read ? text('journal.window.notifications.read') : text('journal.window.notifications.notice.unread')) + '</p>'
         + '</div>'
         + '<p class="notices-title">' + esc(open.title) + '</p>'
         + (deleted ? '' : '<p class="notices-body">' + esc(open.body) + '</p>')

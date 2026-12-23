@@ -3601,22 +3601,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
     *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次，每次用时 { $duration }。
 }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行：{ $status }。
-}
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行：{ $status }，每次 { $duration }。
-}
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次：{ $status }。
-}
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次：{ $status }，每次用时 { $duration }。
-}
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     *[other] { $runs_count } 次运行 · { $failed_quantity ->
         *[other] { $failed_count }

@@ -2869,8 +2869,6 @@ journal.cli.talent.log.missing = प्रोसेसिंग का रन �
 
 journal.cli.talent.log.tokens = { $result } [{ $input } इनपुट/{ $output } आउटपुट]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = { $day_flag } का फ़ॉर्मैट अमान्य है: { $day }। { $day_format } चाहिए।
 
 journal.cli.talent.logs.total = कुल

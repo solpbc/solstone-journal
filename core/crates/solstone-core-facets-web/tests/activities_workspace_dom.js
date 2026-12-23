@@ -319,8 +319,9 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, views = {} }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, views = {}, language = '', undatedLanguage = '' }) {
   const doc = new Document();
+  if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
   const requests = [];
   const timers = [];
@@ -438,6 +439,13 @@ async function createPage({ items, url = `https://journal.example/app/activities
   win.setTimeout = (fn, ms) => armTimer(fn, ms, true);
   win.clearTimeout = clearTimer;
   vm.createContext(sandbox);
+  // A browser with no dates of its own for a language, as Chrome is for Burmese.
+  if (undatedLanguage) {
+    vm.runInContext(`{
+      const known = Intl.DateTimeFormat.supportedLocalesOf.bind(Intl.DateTimeFormat);
+      Intl.DateTimeFormat.supportedLocalesOf = (names) => known(names).filter((name) => name !== '${undatedLanguage}');
+    }`, sandbox);
+  }
   loadWindowCatalog(sandbox);
   vm.runInContext(apiSource, sandbox);
   vm.runInContext(drawerSource, sandbox);
@@ -1189,6 +1197,50 @@ test('activity media strip renders, removes with owner header and undo, moves, r
   assert.ok(hSection, 'hidden item still renders media viewer');
   assert.strictEqual(hSection.querySelector('[data-media-remove="0"]'), null, 'no remove on hidden');
   assert.strictEqual(hSection.querySelector('[data-media-move="0"]'), null, 'no move on hidden');
+});
+
+const AFTERNOON = {
+  start_min: 840, end_min: 900, start: '14:00', end: '15:00',
+  segments: [{ key: '140000_300', start: '14:00', start_min: 840, seconds: 300, stream: 'room' }],
+  edits: [{ kind: 'owner_update', fields: ['description'], timestamp: '2026-10-30T16:05:00Z', actor: 'owner:update', note: null, position: 0, removable: true, removed: false }],
+};
+const clocks = (env) => [
+  env.panel().querySelector('.act-panel-time').textContent,
+  env.doc.querySelectorAll('.act-time-label').map((el) => el.textContent),
+  env.panel().textContent,
+];
+
+test('a German page runs to 24 hours and puts the day before the month', async () => {
+  // The page takes the journal's own hour, wherever the browser is.
+  const zone = process.env.TZ;
+  process.env.TZ = 'Pacific/Kiritimati';
+  try {
+    const env = await createPage({ items: [activity(AFTERNOON)], language: 'de' });
+    const [range, axis, panel] = clocks(env);
+    assert.strictEqual(range, '14:00–15:00');
+    assert.ok(axis.includes('14:00') && axis.every((label) => /^\d{1,2}:\d\d$/.test(label)), axis.join(' '));
+    assert.match(panel, /30\. Okt\.?,? 16:05/);
+    assert.doesNotMatch(panel, /\b[AP]M\b/);
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+});
+
+test('a language the browser has no dates for still gets its own clock', async () => {
+  const env = await createPage({ items: [activity(AFTERNOON)], language: 'my', undatedLanguage: 'my' });
+  const [range, axis, panel] = clocks(env);
+  assert.strictEqual(range, '14:00–15:00');
+  assert.ok(axis.includes('14:00'), axis.join(' '));
+  assert.match(panel, /16:05/);
+  assert.doesNotMatch(panel, /\b[AP]M\b/);
+});
+
+test('an English page keeps its own clock', async () => {
+  const env = await createPage({ items: [activity(AFTERNOON)] });
+  const [range, axis, panel] = clocks(env);
+  assert.strictEqual(range, '2:00–3:00 PM');
+  assert.ok(axis.includes('2 PM'), axis.join(' '));
+  assert.match(panel, /Oct 30, 4:05 PM/);
 });
 
 (async () => {

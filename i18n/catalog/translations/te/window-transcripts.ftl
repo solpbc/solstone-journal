@@ -2746,8 +2746,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
     }
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } ఆధారం
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
         [one] 1 ప్రదేశంలో కనిపిస్తుంది
        *[other] { $streams } ప్రదేశాల్లో కనిపిస్తుంది

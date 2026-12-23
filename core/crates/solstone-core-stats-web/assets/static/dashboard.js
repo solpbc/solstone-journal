@@ -329,9 +329,13 @@
   // The four anchors an owner reads a 24-column axis by. Every other column
   // stays a blank tick: 24 labels don't fit, and a bare 0-23 grid is the one
   // place on the page the owner has to translate a clock (G2-B14).
-  const HEATMAP_HOUR_LABELS = {0: window.JournalI18n.render('journal.window.stats.heatmap.midnight'), 6: window.JournalI18n.render('journal.window.stats.heatmap.six.am'), 12: window.JournalI18n.render('journal.window.stats.heatmap.noon'), 18: window.JournalI18n.render('journal.window.stats.heatmap.six.pm')};
+  // A 24-hour clock says each anchor as a time; a 12-hour one keeps its words.
+  const HEATMAP_HOUR_LABELS = window.JournalI18n.clock24
+    ? Object.fromEntries([0, 6, 12, 18].map(hour => [hour, window.JournalI18n.formatClock(hour, 0)]))
+    : {0: window.JournalI18n.render('journal.window.stats.heatmap.midnight'), 6: window.JournalI18n.render('journal.window.stats.heatmap.six.am'), 12: window.JournalI18n.render('journal.window.stats.heatmap.noon'), 18: window.JournalI18n.render('journal.window.stats.heatmap.six.pm')};
 
   function heatmapHourSpoken(hour) {
+    if (window.JournalI18n.clock24) return window.JournalI18n.formatClock(hour, 0);
     if (hour === 0) return window.JournalI18n.render('journal.window.stats.heatmap.midnight');
     if (hour === 12) return window.JournalI18n.render('journal.window.stats.heatmap.noon');
     return hour < 12 ? window.JournalI18n.render('journal.window.stats.heatmap.hour.am', [['hour', String(hour)]]) : window.JournalI18n.render('journal.window.stats.heatmap.hour.pm', [['hour', String(hour - 12)]]);

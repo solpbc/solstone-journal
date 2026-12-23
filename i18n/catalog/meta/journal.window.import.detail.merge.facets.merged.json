@@ -1,0 +1,30 @@
+{
+  "description": "How many facets were merged. Agrees with \"facets\". Shown in the \"facets\" row of the summary after another journal is merged in.",
+  "context": "Journal window, import detail, merge summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "f087664663516e75a435a4ae8caf2f8136e25839cb5dbae048877af3d81f5e51"
+}

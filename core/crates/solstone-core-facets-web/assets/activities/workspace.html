@@ -2018,24 +2018,36 @@
     if (h24 < 0 || h24 > 23 || min < 0 || min > 59) return null;
     const period = h24 >= 12 ? 'PM' : 'AM';
     const h12 = h24 % 12 || 12;
-    return { h12, min: String(min).padStart(2, '0'), period };
+    return { h12, min: String(min).padStart(2, '0'), period, local: window.JournalI18n.formatClock(h24, min) };
   }
 
-  function formatClock12(value) {
+  function formatClock(value) {
     const p = parseClockParts(value);
-    return p ? `${p.h12}:${p.min} ${p.period}` : String(value || '');
+    return p ? p.local ?? `${p.h12}:${p.min} ${p.period}` : String(value || '');
   }
 
   function formatClockRange(start, end, hasEnd) {
-    if (!hasEnd || !end) return formatClock12(start);
+    if (!hasEnd || !end) return formatClock(start);
     const sp = parseClockParts(start);
     const ep = parseClockParts(end);
     if (!sp || !ep) return end === start ? String(start || '') : `${start}–${end}`;
-    if (sp.h12 === ep.h12 && sp.min === ep.min && sp.period === ep.period) {
-      return `${sp.h12}:${sp.min} ${sp.period}`;
-    }
+    if (sp.h12 === ep.h12 && sp.min === ep.min && sp.period === ep.period) return formatClock(start);
+    if (sp.local) return `${sp.local}–${ep.local}`;
     if (sp.period === ep.period) return `${sp.h12}:${sp.min}–${ep.h12}:${ep.min} ${ep.period}`;
     return `${sp.h12}:${sp.min} ${sp.period}–${ep.h12}:${ep.min} ${ep.period}`;
+  }
+
+  // A day with no year, in the reader's own order. The day goes in and out as
+  // UTC, in a leap year, so no zone moves it.
+  function formatMonthDay(month, day) {
+    return window.JournalI18n.formatDate(Date.UTC(2000, month, day), { month: 'short', day: 'numeric', timeZone: 'UTC' })
+      ?? `${MONTHS_SHORT[month] || ''} ${day}`;
+  }
+
+  function formatWallTime(month, day, hour, minute) {
+    return window.JournalI18n.formatDate(Date.UTC(2000, month, day, hour, minute),
+      { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+      ?? `${formatMonthDay(month, day)}, ${formatClock(`${hour}:${String(minute).padStart(2, '0')}`)}`;
   }
 
   function formatInstant(timestamp) {
@@ -2045,17 +2057,9 @@
       if (isNaN(d.getTime())) return '';
       if (window.JournalClock && window.JournalClock.parts) {
         const p = window.JournalClock.parts(d);
-        const m = MONTHS_SHORT[Number(p.month) - 1] || '';
-        const day = String(Number(p.day));
-        const hr = String(p.hour).padStart(2, '0');
-        const min = String(p.minute).padStart(2, '0');
-        return `${m} ${day}, ${formatClock12(`${hr}:${min}`)}`;
+        return formatWallTime(Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
       }
-      const m = MONTHS_SHORT[d.getUTCMonth()];
-      const day = String(d.getUTCDate());
-      const hr = String(d.getUTCHours()).padStart(2, '0');
-      const min = String(d.getUTCMinutes()).padStart(2, '0');
-      return `${m} ${day}, ${formatClock12(`${hr}:${min}`)}`;
+      return formatWallTime(d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes());
     } catch {
       return '';
     }
@@ -2412,8 +2416,8 @@
     for (let h = startHour; h <= endHour; h++) {
       const top = (h - startHour) * hourHeight;
       const displayHour = (h % 24 + 24) % 24;
-      const h12 = displayHour % 12 || 12;
-      const label = `${h12} ${displayHour >= 12 ? 'PM' : 'AM'}`;
+      const label = window.JournalI18n.formatClock(displayHour, 0)
+        ?? `${displayHour % 12 || 12} ${displayHour >= 12 ? 'PM' : 'AM'}`;
       axisHtml += `<div class="act-time-label" style="top: ${top}px">${label}</div>`;
       if (h < endHour) {
         gridHtml += `<div class="act-grid-line" style="top: ${top}px"></div>`;
@@ -2517,7 +2521,7 @@
 
       if (item.start_min !== lastStart) {
         lastStart = item.start_min;
-        bhtml += `<span class="act-time-label act-stack-time" aria-hidden="true">${esc(formatClock12(item.start))}</span>`;
+        bhtml += `<span class="act-time-label act-stack-time" aria-hidden="true">${esc(formatClock(item.start))}</span>`;
       }
 
       if (item._outline) {
@@ -2787,7 +2791,7 @@
         const stream = seg.stream || null;
         const href = stream ? `/app/transcripts/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/transcripts/${state.day}#${encodeURIComponent(key)}`;
         let parts = [];
-        if (seg.start) parts.push(formatClock12(seg.start));
+        if (seg.start) parts.push(formatClock(seg.start));
         if (seg.seconds != null) {
           const m = Math.max(1, Math.round(seg.seconds / 60));
           parts.push(activityText('evidence.duration.minutes', activityCount(m)));
@@ -3646,10 +3650,7 @@
 
   function formatShortDay(dayKey) {
     if (!dayKey || dayKey.length !== 8) return dayKey || '';
-    const m = Number(dayKey.slice(4, 6)) - 1;
-    const d = Number(dayKey.slice(6, 8));
-    const mon = MONTHS_SHORT[m] || dayKey.slice(4, 6);
-    return `${mon} ${d}`;
+    return formatMonthDay(Number(dayKey.slice(4, 6)) - 1, Number(dayKey.slice(6, 8)));
   }
 
   function formatMediaTime(m, itemDay) {
@@ -3665,7 +3666,7 @@
       hm = `${m.segment.slice(0, 2)}:${m.segment.slice(2, 4)}`;
     }
     if (!hm) return activityText('media.time.unknown');
-    const formatted = formatClock12(hm);
+    const formatted = formatClock(hm);
     if (m.day && itemDay && m.day !== itemDay) {
       return `${formatShortDay(m.day)}, ${formatted}`;
     }

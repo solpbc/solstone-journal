@@ -2682,8 +2682,6 @@ journal.cli.talent.log.missing = သတ်မှတ်လုပ်ငန်း �
 
 journal.cli.talent.log.tokens = { $result } [အဝင် { $input }/အထွက် { $output }]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = { $day_flag } ပုံစံ မမှန်ပါ: { $day }။ { $day_format } လိုသည်။
 
 journal.cli.talent.logs.total = စုစုပေါင်း

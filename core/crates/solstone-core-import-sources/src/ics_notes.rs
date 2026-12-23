@@ -21,8 +21,11 @@ use jiff::civil::{Date, DateTime};
 use jiff::tz::{Offset, TimeZone};
 use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 use serde_json::{Map, Value, json};
+use solstone_core_format::stored_markdown::imported::EventRecurrence;
 use solstone_core_time::Precision;
+use solstone_core_window_catalog::ENGLISH;
 
+use crate::ics::parse_rrule_structured;
 use crate::ics_calendar::{Event, Property, parse_ical_date, parse_ical_datetime};
 use crate::ics_recur::Rule;
 use sha2::{Digest, Sha256};
@@ -517,6 +520,8 @@ struct EventFacts {
     organizer: Value,
     attendees: Value,
     repeats: Option<String>,
+    /// The rule `repeats` describes, so it can be said in another language.
+    recurrence: Option<EventRecurrence>,
     changed_at: String,
     stamp: ImportStamp,
     imported_at: String,
@@ -582,6 +587,9 @@ impl EventFacts {
                 self.organizer.clone()
             },
         );
+        if let Some(recurrence) = self.recurrence.as_ref().filter(|_| !removed) {
+            line.insert("recurrence".into(), json!(recurrence));
+        }
         line.insert("repeats".into(), text(&self.repeats));
         line.insert("start".into(), json!(start_written.map(IcsTime::written)));
         line.insert(
@@ -684,6 +692,7 @@ fn event_notes(
         .map(|property| person(property, false))
         .filter(|person| !person["email"].is_null() || !person["name"].is_null())
         .unwrap_or(Value::Null);
+    let recurrence = series_rule.as_deref().and_then(parse_rrule_structured);
     let mut facts = EventFacts {
         event: uid.clone(),
         calendar: source.calendar.clone(),
@@ -693,7 +702,8 @@ fn event_notes(
         url: nonempty(event.property_value("URL")),
         organizer,
         attendees: attendees(event),
-        repeats: series_rule.as_deref().and_then(crate::ics::describe_rrule),
+        repeats: recurrence.as_ref().map(|rule| rule.render(ENGLISH)),
+        recurrence,
         changed_at,
         stamp: stamp.clone(),
         imported_at,

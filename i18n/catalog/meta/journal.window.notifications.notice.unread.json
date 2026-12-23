@@ -1,0 +1,16 @@
+{
+  "description": "The state of one notification, not yet read. Agrees with one notification, in the singular.",
+  "context": "Journal window, notification history, beside one notification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "source_revision": "ce1d339a98bb205056ea462ebe2e2e2df316239c7e786a0d70e3979a91f4c119"
+}

@@ -998,8 +998,8 @@ fn load_imports(
         };
         let label = match (filename, source_title.as_deref()) {
             (Some(name), _) => name.to_owned(),
-            (None, None) => format_import_date(&ts, today),
-            (None, Some(title)) => format!("{title} · {}", format_import_date(&ts, today)),
+            (None, None) => format_import_date(&ts, today, locale),
+            (None, Some(title)) => format!("{title} · {}", format_import_date(&ts, today, locale)),
         };
 
         for coord in &receipt.segments {
@@ -1025,16 +1025,20 @@ fn load_imports(
     }
 
     // Disambiguate same-day imports that resolved to identical labels by appending
-    // their readable 12-hour clock time (e.g. "imported files · Jun 30, 1:38 PM").
+    // their readable clock time (e.g. "imported files · Jun 30, 1:38 PM").
     let mut label_counts: HashMap<String, usize> = HashMap::new();
     for info in imports_by_id.values() {
         *label_counts.entry(info.label.clone()).or_insert(0) += 1;
     }
     for info in imports_by_id.values_mut() {
         if label_counts.get(&info.label).copied().unwrap_or(0) > 1
-            && let Some(clock) = format_import_clock(&info.id)
+            && let Some(clock) = format_import_clock(&info.id, locale)
         {
-            info.label = format!("{}, {clock}", info.label);
+            info.label = crate::window_catalog::strings(
+                locale,
+                "journal.window.body.date.time.before",
+                [("date", &info.label), ("time", &clock)],
+            );
         }
     }
 }
@@ -1047,9 +1051,20 @@ fn humanize_import_source_type(source_type: &str, locale: &str) -> String {
     }
 }
 
-fn format_import_date(ts: &str, today: &str) -> String {
+fn format_import_date(ts: &str, today: &str, locale: &str) -> String {
     const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        "journal.window.date.months.short.jan",
+        "journal.window.date.months.short.feb",
+        "journal.window.date.months.short.mar",
+        "journal.window.date.months.short.apr",
+        "journal.window.date.months.short.may",
+        "journal.window.date.months.short.jun",
+        "journal.window.date.months.short.jul",
+        "journal.window.date.months.short.aug",
+        "journal.window.date.months.short.sep",
+        "journal.window.date.months.short.oct",
+        "journal.window.date.months.short.nov",
+        "journal.window.date.months.short.dec",
     ];
     if ts.len() >= 8 && is_date_key(&ts[..8]) {
         let year = &ts[..4];
@@ -1059,34 +1074,40 @@ fn format_import_date(ts: &str, today: &str) -> String {
             .and_then(|m| m.checked_sub(1));
         let day = ts[6..8].parse::<u32>().ok();
         if let (Some(month), Some(day)) = (month_idx.and_then(|i| MONTHS.get(i)), day) {
+            let month = crate::window_catalog::text(locale, month);
+            let day = day.to_string();
             let same_year = today.len() >= 4 && &today[..4] == year;
             return if same_year {
-                format!("{month} {day}")
+                crate::window_catalog::strings(
+                    locale,
+                    "journal.window.map.date.short",
+                    [("month", &month), ("day", &day)],
+                )
             } else {
-                format!("{month} {day}, {year}")
+                crate::window_catalog::strings(
+                    locale,
+                    "journal.window.map.date.short.year",
+                    [("month", &month), ("day", &day), ("year", year)],
+                )
             };
         }
     }
     ts.to_owned()
 }
 
-fn format_import_clock(ts: &str) -> Option<String> {
+fn format_import_clock(ts: &str, locale: &str) -> Option<String> {
     let (_, time_part) = ts.split_once('_')?;
     if time_part.len() < 4 || !time_part[..4].bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let hour24 = time_part[..2].parse::<u32>().ok()?;
-    let minute = time_part[2..4].parse::<u32>().ok()?;
-    if hour24 > 23 || minute > 59 {
+    let hour = time_part[..2].parse::<i8>().ok()?;
+    let minute = time_part[2..4].parse::<i8>().ok()?;
+    if hour > 23 || minute > 59 {
         return None;
     }
-    let (hour12, suffix) = match hour24 {
-        0 => (12, "AM"),
-        1..=11 => (hour24, "AM"),
-        12 => (12, "PM"),
-        _ => (hour24 - 12, "PM"),
-    };
-    Some(format!("{hour12}:{minute:02} {suffix}"))
+    Some(solstone_core_convey_http::window_catalog::clock(
+        locale, hour, minute,
+    ))
 }
 
 fn collect_segments_from_imported_json(
@@ -5090,6 +5111,20 @@ mod tests {
     use axum::http::Request;
     use solstone_core_format::obsidian::{NoteEntry, render_transcript};
     use tower::ServiceExt;
+
+    #[test]
+    fn an_import_is_dated_in_the_readers_language() {
+        const AT: &str = "20261027_140500";
+        let date = |today, locale| {
+            format_import_date(AT, today, locale).replace(['\u{2068}', '\u{2069}'], "")
+        };
+        assert_eq!(date("20261222", "en-US"), "Oct 27");
+        assert_eq!(date("20270101", "en-US"), "Oct 27, 2026");
+        assert_eq!(date("20261222", "de"), "27. Okt");
+        assert_eq!(date("20261222", "zh-Hans"), "10月 27日");
+        assert_eq!(format_import_clock(AT, "en-US").unwrap(), "2:05 PM");
+        assert_eq!(format_import_clock(AT, "de").unwrap(), "14:05");
+    }
 
     async fn get_json(
         root: &Path,

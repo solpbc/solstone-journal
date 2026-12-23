@@ -378,8 +378,6 @@ journal.window.body.date.full = {$day}{ $slot1 }{$month}{ $slot2 }{$year}
 
 journal.window.body.date.month.year = {$month}{ $slot1 }{$year}
 
-journal.window.body.date.short = {$day}{ $slot1 }{$month}
-
 journal.window.body.date.time.before = {$date}{ $slot1 }{$time}
 
 journal.window.body.date.with.clock = {$day}{ $slot1 }{$month}{ $slot2 }{$year}{ $slot3 }{$time}

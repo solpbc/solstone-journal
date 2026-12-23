@@ -3086,6 +3086,13 @@ function runDetailDropsFactsThatDoNotApply() {
     collisionHtml.includes('4 copied'),
     'a journal archive merge shows what it copied'
   );
+  assert.ok(
+    ImportDetail.renderDetail({
+      status: 'success', target_day: '20260706', import_json: {}, imported_json: null,
+      merge_summary: { imports_copied: 1, imports_skipped: 2 },
+    }).includes('1 copied · 2 skipped'),
+    'the imports row counts its own copied and skipped'
+  );
   const zoneLineHtml = (hours) => ImportDetail.renderDetail({
     status: 'success',
     target_day: '20260706',

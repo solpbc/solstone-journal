@@ -581,7 +581,7 @@ function journal(overrides = {}) {
 
 // ---- one page with stats in it
 
-function makePage(env, address = '/app/stats/', { answers } = {}) {
+function makePage(env, address = '/app/stats/', { answers, language = '' } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -597,6 +597,7 @@ function makePage(env, address = '/app/stats/', { answers } = {}) {
     reload() { loads.push('reload'); },
   };
   const doc = makeDocument(location);
+  if (language) doc.documentElement.lang = language;
   doc.loads = loads;
   const clock = makeClock();
   const calls = [];
@@ -1309,6 +1310,15 @@ module.exports = async function statsContractCases(crateDir) {
     await settle();
     const status = p.q('.stats-freshness-status');
     assert.ok(status && status.textContent.trim().length > 0, 'unchanged manual refresh announces check status');
+  });
+
+  await test('the hour labels follow the reader\'s clock', async () => {
+    const labels = (p) => p.qa('.heatmap-hour').map((node) => node.textContent.trim()).filter(Boolean);
+    const german = await boot(env, '/app/stats/', { language: 'de' });
+    assert.deepStrictEqual(labels(german), ['0:00', '6:00', '12:00', '18:00']);
+    assert.strictEqual(german.qa('.heatmap-hour')[14].getAttribute('aria-label'), '14:00');
+    const english = await boot(env, '/app/stats/');
+    assert.ok(english.qa('.heatmap-hour')[14].getAttribute('aria-label').startsWith('2'));
   });
 
   return cases;

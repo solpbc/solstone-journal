@@ -2353,30 +2353,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
    *[other] { $runs_count } ejecuciones de { $talent_name } en { $model_name }, { $duration } cada una.
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-    [one] { $runs_count } ejecución de { $talent_name } { $status }.
-    [many] { $runs_count } ejecuciones de { $talent_name } { $status }.
-   *[other] { $runs_count } ejecuciones de { $talent_name } { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-    [one] { $runs_count } ejecución de { $talent_name } { $status }, { $duration }.
-    [many] { $runs_count } ejecuciones de { $talent_name } { $status }, { $duration } cada una.
-   *[other] { $runs_count } ejecuciones de { $talent_name } { $status }, { $duration } cada una.
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    [one] { $runs_count } ejecución de { $talent_name } { $status } en { $model_name }.
-    [many] { $runs_count } ejecuciones de { $talent_name } { $status } en { $model_name }.
-   *[other] { $runs_count } ejecuciones de { $talent_name } { $status } en { $model_name }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    [one] { $runs_count } ejecución de { $talent_name } { $status } en { $model_name }, { $duration }.
-    [many] { $runs_count } ejecuciones de { $talent_name } { $status } en { $model_name }, { $duration } cada una.
-   *[other] { $runs_count } ejecuciones de { $talent_name } { $status } en { $model_name }, { $duration } cada una.
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     [one] { $runs_count } ejecución · { $failed_quantity ->
     [one] { $failed_count } fallida

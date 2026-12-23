@@ -3041,10 +3041,11 @@ function runDay(ctx, page) {
     const meta = state?.centroid_metadata || {};
     const streams = Array.isArray(meta.streams) ? meta.streams.length : 0;
     // Plural forms are real: this read "appears in 1 places".
-    return [
-      window.JournalI18n.render('journal.window.speakers.owner.reveal.stream.count', speakerCountArgs('streams', streams)),
-      window.JournalI18n.render('journal.window.speakers.owner.reveal.evidence.tier', [['evidence_tier', meta.evidence_tier || '']]),
-    ];
+    const facts = [window.JournalI18n.render('journal.window.speakers.owner.reveal.stream.count', speakerCountArgs('streams', streams))];
+    if (meta.evidence_tier === 'standard' || meta.evidence_tier === 'strong') {
+      facts.push(window.JournalI18n.render(`journal.window.speakers.owner.reveal.evidence.${meta.evidence_tier}`));
+    }
+    return facts;
   }
 
   function ownerTeachStatementKey(item) {

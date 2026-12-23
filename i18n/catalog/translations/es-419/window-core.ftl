@@ -1547,8 +1547,6 @@ journal.window.body.date.full = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year}
 
 journal.window.body.date.month.year = {$month} de{ $slot1 }{$year}
 
-journal.window.body.date.short = {$day}{ $slot1 }de {$month}
-
 journal.window.body.date.time.before = {$date},{ $slot1 }a las {$time}
 
 journal.window.body.date.with.clock = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year},{ $slot3 }a las {$time}

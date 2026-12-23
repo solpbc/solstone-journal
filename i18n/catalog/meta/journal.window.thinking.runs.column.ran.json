@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the column that says when each run started, and the label before that time on a run's card (\"ran: Dec 22, 2:05 PM\"). A verb in the past tense in English; a noun such as \"started\" or \"time\" is fine where a language needs one.",
+  "context": "Journal window, thinking view, the list of runs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "source_revision": "cc3feb33ecf31a63ab48be203216065ce52e4e2623ce0036aeabce30c7d06564"
+}

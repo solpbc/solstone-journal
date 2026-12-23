@@ -134,8 +134,6 @@ journal.window.body.date.full = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year}
 
 journal.window.body.date.month.year = {$month}{ $slot1 }de {$year}
 
-journal.window.body.date.short = {$day}{ $slot1 }de {$month}
-
 journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
 journal.window.body.date.with.clock = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year},{ $slot3 }{$time}
@@ -1474,13 +1472,6 @@ journal.window.import.detail.merge.copied =
        *[other] cópias: { $count }
     }
 
-journal.window.import.detail.merge.created =
-    { $quantity ->
-        [one] { $count } criada
-        [many] { $count } criadas
-       *[other] { $count } criadas
-    }
-
 journal.window.import.detail.merge.errored =
     { $quantity ->
         [one] { $count } com erro
@@ -1493,13 +1484,6 @@ journal.window.import.detail.merge.links.left.out =
         [one] { $count } associação de entidade deixada de fora
         [many] { $count } de associações de entidade deixadas de fora
        *[other] { $count } associações de entidade deixadas de fora
-    }
-
-journal.window.import.detail.merge.merged =
-    { $quantity ->
-        [one] { $count } mesclada
-        [many] { $count } mescladas
-       *[other] { $count } mescladas
     }
 
 journal.window.import.detail.merge.owner.collision = este diário é de { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; a outra pessoa entrou como uma entidade comum.

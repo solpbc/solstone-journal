@@ -13,7 +13,7 @@ use axum::{
     http::StatusCode,
     response::Response,
 };
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{ENGLISH, strings, text},
@@ -526,6 +526,32 @@ pub(crate) async fn list(
     )
 }
 
+/// An event's time is stored as finished English text, on its own and at the
+/// start of a preview made from it.
+fn show_stored_times(item: &mut Map<String, Value>, locale: &str) {
+    let Some(stored) = item
+        .get("meta")
+        .and_then(|meta| meta.get("time_range"))
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+    else {
+        return;
+    };
+    let shown = solstone_core_convey_http::window_catalog::stored_clocks(locale, &stored);
+    if let Some(rest) = item
+        .get("preview")
+        .and_then(Value::as_str)
+        .and_then(|preview| preview.strip_prefix(stored.as_str()))
+        .filter(|rest| rest.is_empty() || rest.starts_with(" · "))
+    {
+        let preview = format!("{shown}{rest}");
+        item.insert("preview".to_owned(), json!(preview));
+    }
+    if let Some(meta) = item.get_mut("meta").and_then(Value::as_object_mut) {
+        meta.insert("time_range".to_owned(), json!(shown));
+    }
+}
+
 fn project_manifest_item(item: &mut Value, locale: &str) {
     let Some(obj) = item.as_object_mut() else {
         return;
@@ -535,6 +561,7 @@ fn project_manifest_item(item: &mut Value, locale: &str) {
     if locale == ENGLISH {
         return;
     }
+    show_stored_times(obj, locale);
     let Some(Value::Object(display)) = display else {
         return;
     };
@@ -1393,6 +1420,34 @@ mod tests {
             assert_ne!(manifest_item["meta"]["recurrence"], "weekly on Mon, 1 time");
             assert_ne!(manifest_item["preview"], "all day · weekly on Mon, 1 time");
         }
+    }
+
+    #[test]
+    fn an_events_stored_time_is_on_the_readers_clock() {
+        const RANGE: &str = "2:00 PM - 3:15 PM";
+        // A one-off event has nothing else to translate, so it carries no display.
+        for display in [None, Some(json!({"preview_from_meta": true}))] {
+            let mut item = json!({
+                "id": "event-0", "title": "Lunch at 1:00 PM", "date": "20260401", "type": "event",
+                "preview": format!("{RANGE} · Café at 2:00 PM"),
+                "meta": { "time_range": RANGE, "location": "Café" },
+            });
+            if let Some(display) = display {
+                item["display"] = display;
+            }
+            let mut english = item.clone();
+            project_manifest_item(&mut english, ENGLISH);
+            assert_eq!(english["meta"]["time_range"], RANGE);
+
+            project_manifest_item(&mut item, "de");
+            assert_eq!(item["meta"]["time_range"], "14:00 - 15:15");
+            let preview = item["preview"].as_str().unwrap();
+            assert!(preview.starts_with("14:00 - 15:15 · Café"), "{preview}");
+            assert_eq!(item["title"], "Lunch at 1:00 PM");
+        }
+        let mut untimed = json!({"id": "n", "title": "Note", "preview": "call at 2:00 PM"});
+        project_manifest_item(&mut untimed, "de");
+        assert_eq!(untimed["preview"], "call at 2:00 PM");
     }
 
     #[test]

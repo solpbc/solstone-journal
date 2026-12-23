@@ -1,0 +1,26 @@
+{
+  "description": "How many notifications are unread. Agrees with \"notifications\". Read out by a screen reader when the number changes.",
+  "context": "Journal window, notification history.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  },
+  "source_revision": "71f1a09c2d81448f634cea33809a6bcd56aa9cf8b76f08fd28e86cb1e467a095"
+}

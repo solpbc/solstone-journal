@@ -1824,14 +1824,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   function thinkingRunFacts(run) {
     return [
-      ['ran', window.JournalFormat.timestamp(run.start)],
-      ['model', runModelLabel(run)],
-      ['provider', runProviderLabel(run)],
-      ['runtime', runRuntimeLabel(run)],
-      ['status', run.failed ? 'failed' : (run.status || window.JournalI18n.render('journal.window.thinking.runs.status.unknown')).replaceAll('_', ' ')],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.ran'), window.JournalFormat.timestamp(run.start)],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.model'), runModelLabel(run)],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.provider'), runProviderLabel(run)],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.runtime'), runRuntimeLabel(run)],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.status'), runStatusLabel(run)],
       [window.JournalI18n.render('journal.window.thinking.window.state.text.thinking.events'), run.thinking_count || ''],
       [window.JournalI18n.render('journal.window.thinking.window.state.text.tool.calls'), run.tool_count || ''],
-      ['facet', runFacetLabel(run)],
+      [window.JournalI18n.render('journal.window.thinking.runs.column.facet'), runFacetLabel(run)],
     ].filter(([, value]) => value !== null && value !== undefined && value !== '');
   }
 
@@ -1886,8 +1886,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return button;
   }
 
+  // The states a run is said to be in, or unknown for any other word.
+  function runStatus(run) {
+    if (run.failed) return 'failed';
+    return run.status === 'completed' || run.status === 'running' ? run.status : 'unknown';
+  }
+
   function runStatusLabel(run) {
-    return run.failed ? window.JournalI18n.render('journal.window.thinking.runs.status.failed') : (run.status || window.JournalI18n.render('journal.window.thinking.runs.status.unknown')).replaceAll('_', ' ');
+    return window.JournalI18n.render(`journal.window.thinking.runs.status.${runStatus(run)}`);
   }
 
   // "duration unavailable" is what the app says about a fact it failed to get.
@@ -1947,7 +1953,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   // rows, shown once when the group actually is that uniform (G2-46).
   function thinkingRunGroupNote(label, group) {
     if (!group.length) return null;
-    const statuses = new Set(group.map(runStatusLabel));
+    const statuses = new Set(group.map(runStatus));
     const models = new Set(group.map(runModelLabel));
     const providers = new Set(group.map(runProviderLabel));
     // Each clause is a claim about every run in the group, so each earns its
@@ -1963,7 +1969,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // key, so "Qwen 3.5 4B (local)" makes a lane claim that rides on the
     // provider; across two providers that resolve to one label, the lane would
     // be false for some of the runs.
-    const status = statuses.size === 1 ? [...statuses][0] : '';
+    // An unknown status is nothing to claim, so its column stays.
+    const status = statuses.size === 1 && !statuses.has('unknown') ? [...statuses][0] : '';
     const uniformModel = models.size === 1 && providers.size === 1;
     // Every clause here is a claim about every run in the group, not about the
     // group in aggregate — that is what the uniformity guards above buy the
@@ -2022,10 +2029,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // its line by standing in for a column; the runtime rides along when it can.
     if (!spokenFor.size) return null;
     const args = [...countArgs('runs', group.length), ['talent_name', label]];
-    if (status) args.push(['status', status]);
     if (modelLabel) args.push(['model_name', modelLabel]);
     if (duration) args.push(['duration', duration]);
-    const id = `journal.window.thinking.runs.group.summary${status ? '.status' : ''}${modelLabel ? '.model' : ''}${duration ? '.duration' : ''}`;
+    const id = `journal.window.thinking.runs.group.${status || 'summary'}${modelLabel ? '.model' : ''}${duration ? '.duration' : ''}`;
     return {text: window.JournalI18n.render(id, args), spokenFor};
   }
 
@@ -2037,11 +2043,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const headRow = document.createElement('tr');
     // G2-45: this column holds the run-log button, not the prompt — the
     // word "prompt" already names a different tab inside the run detail.
-    for (const label of ['ran', ...visibleColumns.map((column) => column.label), window.JournalI18n.render('journal.window.thinking.window.state.text.run.log')]) {
+    const ran = window.JournalI18n.render('journal.window.thinking.runs.column.ran');
+    for (const label of [ran, ...visibleColumns.map((column) => column.label), window.JournalI18n.render('journal.window.thinking.window.state.text.run.log')]) {
       const cell = document.createElement('th');
       cell.scope = 'col';
       cell.textContent = label;
-      if (label === 'ran' && window.JournalClock?.placeNote) {
+      if (label === ran && window.JournalClock?.placeNote) {
         window.JournalClock.placeNote(cell, { inside: true });
       }
       headRow.appendChild(cell);
@@ -2800,7 +2807,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function runProviderLabel(run) {
     if (!run.provider) return run.provider;
     const key = String(run.provider).toLowerCase();
-    if (key === 'local') return 'local';
+    if (key === 'local') return window.JournalI18n.render('journal.window.thinking.lane.label.local');
     if (key === 'confidential' || key === 'spp') {
       return window.JournalI18n.render('journal.window.shared.date.format.lane.spp');
     }

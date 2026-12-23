@@ -40,6 +40,20 @@
       { calendar: 'gregory', numberingSystem: 'latn', ...options }).format(date) : null;
   }
 
+  // A time of day on the reader's own clock, or null in English, where the
+  // view sets the time out itself. Without the language's own dates it is on a
+  // 24-hour clock, as Burmese is.
+  function formatClock(hour, minute) {
+    if (language === sourceLocale) return null;
+    return formatDate(Date.UTC(2000, 0, 1, hour, minute),
+      { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+      ?? `${hour}:${String(minute).padStart(2, '0')}`;
+  }
+
+  // Whether the reader's clock runs to 24 hours, so no hour needs an AM or PM.
+  const clock24 = language !== sourceLocale && (!hasLocalDates
+    || /^h2/.test(new Intl.DateTimeFormat(language, { hour: 'numeric' }).resolvedOptions().hourCycle));
+
   function cardinalQuantity(value) {
     if (!Number.isInteger(value) || value < 0) return 0;
     // Preserve the plural family of large counts within the cardinal range.
@@ -133,6 +147,8 @@
     renderEnglish,
     list,
     formatDate,
+    formatClock,
+    clock24,
     renderMarkup,
     renderEnglishMarkup: (id, args, bindings) => renderMarkup(id, args, bindings, sourceLocale),
     cardinalQuantity,
@@ -140,7 +156,10 @@
     renderEnglishHtml: (id, args) => escapeMarkup(renderEnglish(id, args)),
     renderWorkspace,
     locale: language,
-    formatLocale: language === sourceLocale ? undefined : language,
+    // What a view hands to the browser's own formatters. A language the browser
+    // lacks falls back to a day-first date and a 24-hour clock, not to whatever
+    // language the browser itself is in.
+    formatLocale: language === sourceLocale ? undefined : hasLocalDates ? language : [language, 'en-GB'],
   });
   window.CONVEY_COPY = conveyCopy;
 })();

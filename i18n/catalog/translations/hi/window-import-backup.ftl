@@ -2189,11 +2189,6 @@ journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } कॉपी हुए
     }
 
-journal.window.import.detail.merge.created = { $quantity ->
-    [one] { $count } बनाए गए
-   *[other] { $count } बनाए गए
-    }
-
 journal.window.import.detail.merge.errored =
     { $quantity ->
     [one] { $count } में त्रुटि
@@ -2203,11 +2198,6 @@ journal.window.import.detail.merge.errored =
 journal.window.import.detail.merge.links.left.out = { $quantity ->
     [one] पहचानी गई इकाइयों से जुड़े { $count } लिंक शामिल नहीं
    *[other] पहचानी गई इकाइयों से जुड़े { $count } लिंक शामिल नहीं
-    }
-
-journal.window.import.detail.merge.merged = { $quantity ->
-    [one] { $count } मिलाए गए
-   *[other] { $count } मिलाए गए
     }
 
 journal.window.import.detail.merge.owner.collision = यह जर्नल { $journal_owner } का है। इंपोर्ट किए गए जर्नल में { $archive_owner } को उसके मालिक के रूप में दर्ज किया गया है। इस जर्नल का मालिक वही है। दूसरे व्यक्ति को एक सामान्य पहचानी गई इकाई के रूप में शामिल किया गया।

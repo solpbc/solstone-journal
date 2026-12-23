@@ -1150,6 +1150,19 @@ async function main() {
     assert.ok(await changed({ settled: false }));
   });
 
+  await runner.test('one notice and the number of notices are worded apart', async () => {
+    const asked = [];
+    const env = mountNotifications({
+      fetch: async () => jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, total: 2, items: [makeItem(ID1), makeItem(ID2)] }),
+      extra: { JournalI18n: { render(id, args) { asked.push([id, args]); return id; }, formatDate: () => null, formatClock: () => null } },
+    });
+    await flush();
+    const ids = asked.map(([id]) => id);
+    assert.ok(ids.includes('journal.window.notifications.notice.unread'), 'a row names the state of one notice');
+    assert.ok(asked.some(([id, args]) => id === 'journal.window.notifications.unread.count' && args[0][1] === 2), 'the spoken line counts them');
+    assert.strictEqual(env.root.querySelector('.notices-live').textContent, 'journal.window.notifications.unread.count');
+  });
+
   runner.finish();
 }
 

@@ -768,16 +768,16 @@
       row(
         strings.entities,
         [
-          counter('entities_created', 'journal.window.import.detail.merge.created'),
-          counter('entities_merged', 'journal.window.import.detail.merge.merged'),
+          counter('entities_created', 'journal.window.import.detail.merge.entities.created'),
+          counter('entities_merged', 'journal.window.import.detail.merge.entities.merged'),
           counter('entities_staged', 'journal.window.import.detail.merge.staged')
         ]
       ),
       row(
         strings.facets,
         [
-          counter('facets_created', 'journal.window.import.detail.merge.created'),
-          counter('facets_merged', 'journal.window.import.detail.merge.merged'),
+          counter('facets_created', 'journal.window.import.detail.merge.facets.created'),
+          counter('facets_merged', 'journal.window.import.detail.merge.facets.merged'),
           numberValue(summary.entity_links_skipped)
             ? counter('entity_links_skipped', 'journal.window.import.detail.merge.links.left.out')
             : ''
@@ -786,8 +786,8 @@
       row(
         strings.imports,
         [
-          counter('imports_copied', 'journal.window.import.detail.merge.copied'),
-          counter('imports_skipped', 'journal.window.import.detail.merge.skipped')
+          counter('imports_copied', 'journal.window.import.detail.merge.imports.copied'),
+          counter('imports_skipped', 'journal.window.import.detail.merge.imports.skipped')
         ]
       ),
       ...asArray(summary.body_zones_differ).map((differs) =>

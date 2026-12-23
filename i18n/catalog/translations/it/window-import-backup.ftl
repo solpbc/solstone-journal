@@ -1668,12 +1668,6 @@ journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } copiati
 }
 
-journal.window.import.detail.merge.created = { $quantity ->
-    [one] { $count } creato
-    [many] { $count } creati
-   *[other] { $count } creati
-}
-
 journal.window.import.detail.merge.errored = { $quantity ->
     [one] { $count } in errore
     [many] { $count } in errore
@@ -1684,12 +1678,6 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
     [one] { $count } collegamento di entità lasciato fuori
     [many] { $count } di collegamenti di entità lasciati fuori
    *[other] { $count } collegamenti di entità lasciati fuori
-}
-
-journal.window.import.detail.merge.merged = { $quantity ->
-    [one] { $count } unito
-    [many] { $count } uniti
-   *[other] { $count } uniti
 }
 
 journal.window.import.detail.merge.owner.collision = questo diario appartiene a { $journal_owner }, e il diario importato indica { $archive_owner } come suo titolare. il titolare di questo diario non cambia; l'altra persona è entrata come entità normale.

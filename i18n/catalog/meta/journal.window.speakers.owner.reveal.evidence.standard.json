@@ -1,0 +1,16 @@
+{
+  "description": "How sure the journal is of the owner's voice: the usual amount of matching speech. The other value is \"strong evidence\".",
+  "context": "Journal window, speakers view, the card shown after your voice is confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "source_revision": "48ac7fee14d3e40b6db5d55a0e5399aa99f8ede440cd4d4c4a4003322c3afbf0"
+}

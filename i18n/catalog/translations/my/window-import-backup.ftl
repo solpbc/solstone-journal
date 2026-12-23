@@ -2122,20 +2122,12 @@ journal.window.import.detail.merge.copied = { $quantity ->
     *[other] { $count } ခု မိတ္တူကူးပြီး
 }
 
-journal.window.import.detail.merge.created = { $quantity ->
-    *[other] { $count } ခု ဖန်တီးပြီး
-}
-
 journal.window.import.detail.merge.errored = { $quantity ->
     *[other] { $count } ခုတွင် အမှားဖြစ်
 }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
     *[other] မှတ်သားထားသည့် အရာများ၏ ဆက်စပ်မှု { $count } ခု ချန်ထားခဲ့သည်
-}
-
-journal.window.import.detail.merge.merged = { $quantity ->
-    *[other] { $count } ခု ပေါင်းစည်းပြီး
 }
 
 journal.window.import.detail.merge.owner.collision = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို သာမန် မှတ်သားထားသည့် အရာအဖြစ် ထည့်ထားသည်။

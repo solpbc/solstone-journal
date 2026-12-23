@@ -1482,6 +1482,40 @@ async function main() {
     'the provider column names the provider, not the model, and the local lane stays lowercase',
   );
 
+  // Every heading and every status goes through the catalog, and a status with
+  // no copy is called unknown rather than shown as the raw word.
+  const realCopy = context.window.JournalI18n;
+  context.window.JournalI18n = { ...realCopy, render: (id, args) => (
+    id.startsWith('journal.window.thinking.runs.') ? `<${id.slice('journal.window.thinking.runs.'.length)}>` : realCopy.render(id, args)) };
+  const namedRuns = make('namedRuns');
+  thinking.renderThinkingRunList(namedRuns, [
+    {id: 'named-1', name: 'pulse', start: 1788662697014, status: 'running', provider: 'local'},
+    {id: 'named-2', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local'},
+    {id: 'named-3', name: 'pulse', start: 1788662697014, status: 'completed', failed: true, provider: 'local'},
+    {id: 'named-4', name: 'pulse', start: 1788662697014, status: 'half_done', provider: 'local'},
+  ]);
+  const namedTable = oneByClass(namedRuns, 'thinking-runs-table');
+  assert.deepStrictEqual(
+    columnValues(namedTable, 'status'),
+    ['<status.running>', '<status.completed>', '<status.failed>', '<status.unknown>'],
+    'each status is the catalog\'s, and an unfamiliar one is unknown',
+  );
+  assert.ok(tableColumns(namedTable).includes('<column.ran>'), 'the time heading is the catalog\'s');
+  dayResponses.push(Promise.resolve({uses: [
+    {id: 'odd-1', name: 'odd', start: 1788662697014, status: 'half_done', provider: 'local'},
+    {id: 'odd-2', name: 'odd', start: 1788662697014, status: 'half_done', provider: 'local'},
+    {id: 'going-1', name: 'going', start: 1788662697014, status: 'running', provider: 'local'},
+  ], facets: []}));
+  window.location.hash = '#runs/20260208';
+  thinking.routeThinkingHash('history');
+  await settle();
+  await settle();
+  const [oddGroup, goingGroup] = runGroups(nodes.get('thinkingRunsContent'));
+  assert.strictEqual(groupNoteText(oddGroup), null, 'a group of unfamiliar statuses claims nothing');
+  assert.ok(tableColumns(groupTable(oddGroup)).includes('status'), 'and keeps its status column');
+  assert.strictEqual(groupSummary(goingGroup), '<group.running>', 'a group still going has its own sentence');
+  context.window.JournalI18n = realCopy;
+
   // Prior G2-46 partial + X-04. One run still in flight is enough to make a
   // group's statuses differ, which used to suppress the whole note -- so a
   // group repeating one model down every row kept the column with nothing

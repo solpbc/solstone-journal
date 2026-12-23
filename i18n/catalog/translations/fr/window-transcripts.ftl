@@ -2990,8 +2990,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
     }
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = élément de preuve : { $evidence_tier }
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
     [one] apparaît à { $streams } endroit
     [many] apparaît à { $streams } d’endroits

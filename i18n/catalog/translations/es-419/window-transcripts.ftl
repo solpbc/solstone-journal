@@ -2391,8 +2391,6 @@ journal.window.speakers.owner.relabel.undo.progress =
     }
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } evidencia
-
 journal.window.speakers.owner.reveal.stream.count =
     { $streams_quantity ->
         [one] aparece en 1 lugar

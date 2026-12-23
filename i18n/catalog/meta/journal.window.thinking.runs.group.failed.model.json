@@ -1,0 +1,38 @@
+{
+  "description": "Whole sentence above a group of runs that all failed. $runs_count is the number, $talent_name the name of what ran. $model_name is the model they ran on.",
+  "context": "Journal window, thinking view, the list of runs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "runs_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "runs_count",
+      "type": "string"
+    },
+    {
+      "name": "talent_name",
+      "type": "string"
+    },
+    {
+      "name": "model_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "runs_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "8b1c1912f26e1061fcbb5c75b41b741de9b73bbf114fbdae125e872ab3274721"
+}

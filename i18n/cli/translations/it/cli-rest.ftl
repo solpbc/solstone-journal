@@ -2976,8 +2976,6 @@ journal.cli.talent.log.missing = Esecuzione del talento non trovata: { $run }
 
 journal.cli.talent.log.tokens = { $result } [{ $input } in ingresso/{ $output } in uscita]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = Formato { $day_flag } non valido: { $day }. Atteso { $day_format }.
 
 journal.cli.talent.logs.total = totale

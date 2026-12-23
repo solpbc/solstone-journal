@@ -301,7 +301,10 @@ fn fields_map_from_the_file() {
         ["2026-10-24T07:00:00", "2026-10-25T07:00:00"]
     );
     assert_eq!(meeting["repeats"], Value::Null);
+    // The rule goes beside its English, so another language can say it.
     assert!(walks[0]["repeats"].as_str().is_some());
+    assert_eq!(walks[0]["recurrence"]["frequency"], "daily");
+    assert!(!meeting.contains_key("recurrence"));
     assert_eq!(of_event(&lines, "holiday-3")[0]["all_day"], true);
     assert_eq!(meeting["all_day"], false);
     for line in &lines {

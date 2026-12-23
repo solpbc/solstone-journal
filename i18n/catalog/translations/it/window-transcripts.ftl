@@ -2373,8 +2373,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
     }
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } prova
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
         [one] compare in 1 luogo
        [many] compare in { $streams } di luoghi

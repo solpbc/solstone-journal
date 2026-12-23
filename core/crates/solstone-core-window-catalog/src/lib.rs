@@ -119,6 +119,90 @@ pub fn list<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
     })
 }
 
+/// One list that ends in "and", such as "phone, laptop and watch".
+pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
+    match items {
+        [] | [_] => list(locale, items),
+        [leading @ .., last] => strings(
+            locale,
+            "journal.window.map.list.conjunction",
+            [("leading", &list(locale, leading)), ("last", last.as_ref())],
+        ),
+    }
+}
+
+/// The languages that write a time of day on a 24-hour clock, as browsers do.
+const TWENTY_FOUR_HOUR: [&str; 7] = ["de", "fr", "it", "my", "pt-BR", "th", "zh-Hans"];
+
+/// A time of day on the reader's own clock, such as "2:05 PM" or "14:05".
+pub fn clock(locale: &str, hour: i8, minute: i8) -> String {
+    let minute = format!("{minute:02}");
+    if TWENTY_FOUR_HOUR.contains(&locale) {
+        return format!("{hour}:{minute}");
+    }
+    let twelve = match hour % 12 {
+        0 => 12,
+        hour => hour,
+    };
+    strings(
+        locale,
+        if hour < 12 {
+            "journal.window.body.date.clock.morning"
+        } else {
+            "journal.window.body.date.clock.afternoon"
+        },
+        [("hour", &twelve.to_string()), ("minute", &minute)],
+    )
+}
+
+/// `text` with each time we stored as `2:05 PM` or `02:05 PM` put on the
+/// reader's clock. English returns it as it is: stored text is only shown in
+/// another language while its English still matches the file.
+pub fn stored_clocks(locale: &str, text: &str) -> String {
+    if locale == ENGLISH {
+        return text.to_owned();
+    }
+    let mut shown = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(colon) = rest.find(':') {
+        let hour_start = rest[..colon]
+            .rfind(|c: char| !c.is_ascii_digit())
+            .map_or(0, |at| {
+                at + rest[at..].chars().next().map_or(1, char::len_utf8)
+            });
+        let Some((hour, minute, end)) = stored_clock(rest, hour_start, colon) else {
+            shown.push_str(&rest[..=colon]);
+            rest = &rest[colon + 1..];
+            continue;
+        };
+        shown.push_str(&rest[..hour_start]);
+        shown.push_str(&clock(locale, hour, minute));
+        rest = &rest[end..];
+    }
+    shown.push_str(rest);
+    shown
+}
+
+/// The time written as `H:MM AM` around `colon`, and where it ends.
+fn stored_clock(text: &str, start: usize, colon: usize) -> Option<(i8, i8, usize)> {
+    let end = colon + 6;
+    let hour: i8 = text[start..colon].parse().ok()?;
+    let minute: i8 = text
+        .get(colon + 1..colon + 3)
+        .filter(|minute| minute.bytes().all(|byte| byte.is_ascii_digit()))?
+        .parse()
+        .ok()?;
+    let half = match text.get(colon + 3..end)? {
+        " AM" => 0,
+        " PM" => 12,
+        _ => return None,
+    };
+    if text[end..].starts_with(|c: char| c.is_alphanumeric()) {
+        return None;
+    }
+    ((1..=12).contains(&hour) && minute < 60).then_some((hour % 12 + half, minute, end))
+}
+
 /// Resolve message IDs in a trusted copy table while preserving its keys.
 pub fn resolve_table(locale: &str, table: &mut serde_json::Value) {
     match table {
@@ -184,6 +268,37 @@ mod tests {
             list("fr", &["phone", "phone", "watch"]),
             "phone, phone, watch"
         );
+    }
+
+    #[test]
+    fn a_time_of_day_follows_the_readers_clock() {
+        let day = [(0, 5), (9, 5), (12, 0), (14, 5)];
+        let read = |locale| day.map(|(hour, minute)| clock(locale, hour, minute));
+        assert_eq!(
+            read(ENGLISH),
+            ["12:05 AM", "9:05 AM", "12:00 PM", "2:05 PM"]
+        );
+        for locale in ["de", "th", "my"] {
+            assert_eq!(read(locale), ["0:05", "9:05", "12:00", "14:05"], "{locale}");
+        }
+        let spanish = clock("es-419", 14, 5).replace(['\u{2068}', '\u{2069}'], "");
+        assert!(spanish.starts_with("2:05 "), "{spanish}");
+    }
+
+    #[test]
+    fn stored_times_move_to_the_readers_clock_and_other_text_stays() {
+        let range = "2026-03-01 02:05 PM – 12:30 AM";
+        assert_eq!(stored_clocks(ENGLISH, range), range);
+        assert_eq!(stored_clocks("de", range), "2026-03-01 14:05 – 0:30");
+        assert_eq!(
+            stored_clocks("fr", "9:00 AM–1:15 PM · Café"),
+            "9:00–13:15 · Café"
+        );
+        for other in [
+            "all day", "14:05", "é:05 PM", "13:05 PM", "2:5 PM", "2:05 PMs", "2:05", "2:é5 PM", ":",
+        ] {
+            assert_eq!(stored_clocks("de", other), other);
+        }
     }
 
     #[test]

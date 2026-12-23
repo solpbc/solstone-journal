@@ -3010,26 +3010,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
        *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు, ఒక్కోదానికి { $duration }.
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } రన్ { $status }.
-       *[other] { $runs_count } { $talent_name } రన్‌లు { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name } రన్ { $status }, { $duration }.
-       *[other] { $runs_count } { $talent_name } రన్‌లు { $status }, ఒక్కోదానికి { $duration }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-        [one] { $model_name } పై { $runs_count } { $talent_name } రన్ { $status }.
-       *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-        [one] { $model_name } పై { $runs_count } { $talent_name } రన్ { $status }, { $duration }.
-       *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు { $status }, ఒక్కోదానికి { $duration }.
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
         [one] { $runs_count } రన్ · { $failed_quantity ->
         [one] { $failed_count }

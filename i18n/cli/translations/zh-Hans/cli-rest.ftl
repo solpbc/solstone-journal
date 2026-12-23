@@ -2760,8 +2760,6 @@ journal.cli.talent.log.missing = 找不到 talent 运行：{ $run }
 
 journal.cli.talent.log.tokens = { $result } [{ $input } 入/{ $output } 出]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = { $day_flag } 格式无效：{ $day }。应为 { $day_format }。
 
 journal.cli.talent.logs.total = 合计

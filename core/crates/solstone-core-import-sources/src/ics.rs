@@ -977,10 +977,6 @@ fn nth_weekday(
     })
 }
 
-pub(crate) fn describe_rrule(value: &str) -> Option<String> {
-    parse_rrule_structured(value).map(|rule| rule.render(solstone_core_window_catalog::ENGLISH))
-}
-
 fn parse_until(value: &str) -> Option<Date> {
     parse_ical_date(value)
         .or_else(|| parse_ical_datetime(value.trim_end_matches('Z')).map(|value| value.date()))

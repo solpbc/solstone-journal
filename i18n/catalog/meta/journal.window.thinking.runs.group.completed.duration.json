@@ -1,6 +1,6 @@
 {
-  "description": "Thinking view. runs group summary status model.",
-  "context": "Journal window. Thinking view. runs group summary status model.",
+  "description": "Whole sentence above a group of runs that all finished. $runs_count is the number, $talent_name the name of what ran. $duration is how long each one took, already formatted.",
+  "context": "Journal window, thinking view, the list of runs.",
   "bundles": [
     "journal-window"
   ],
@@ -19,16 +19,11 @@
       "type": "string"
     },
     {
-      "name": "status",
-      "type": "string"
-    },
-    {
-      "name": "model_name",
+      "name": "duration",
       "type": "string"
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "19aca73869ad22a86251bad0c04697a36fbc6feb7f401445eda07e8e16ab13cd",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
@@ -38,5 +33,6 @@
   "selector": {
     "name": "runs_quantity",
     "type": "cardinal"
-  }
+  },
+  "source_revision": "c7f0cbe4004f2b9d4905188828667c964481734e2e1a0818c81c78b20d880475"
 }

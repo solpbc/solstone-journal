@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::Value;
-use solstone_core_window_catalog::{ENGLISH, list, strings, text};
+use solstone_core_window_catalog::{ENGLISH, list, stored_clocks, strings, text};
 
 use super::{
     JsonObject, ProducedChunks, display_value, json_falsy, recorded_chunk_for_locale,
@@ -81,7 +81,7 @@ fn format_calendar_event(entry: &JsonObject, locale: &str) -> String {
     if let Some(ts) = entry.get("ts").and_then(Value::as_str)
         && let Some(time) = iso_hour_minute_12h(ts)
     {
-        time_parts.push(time);
+        time_parts.push(stored_clocks(locale, &time));
     }
     if let Some(duration) = truthy_display(entry, "duration_minutes") {
         time_parts.push(strings(

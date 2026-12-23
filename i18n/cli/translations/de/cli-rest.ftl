@@ -2845,8 +2845,6 @@ journal.cli.talent.log.missing = Talent-Lauf nicht gefunden: { $run }
 
 journal.cli.talent.log.tokens = { $result } [{ $input } ein/{ $output } aus]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = Ungültiges Format für { $day_flag }: { $day }. Erwartet { $day_format }.
 
 journal.cli.talent.logs.total = gesamt

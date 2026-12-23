@@ -4,7 +4,9 @@
 //! Writer-owned presentation records for `imports/<id>/summary.md` (Apple Health, Oura, Strava).
 
 use serde::{Deserialize, Serialize};
-use solstone_core_window_catalog::{Value, packaged_locale, render, strings, text};
+use solstone_core_window_catalog::{
+    ENGLISH, Value, list_and, packaged_locale, render, strings, text,
+};
 
 fn render_cardinal(locale: &str, id: &str, count: u64, extra: &[(&str, &str)]) -> String {
     let count_text = count.to_string();
@@ -359,13 +361,27 @@ impl<T> OuraRefusalCopy<T> {
     }
 }
 
+/// The scopes are stored as one English phrase, `"daily" and "tag"`. Another
+/// language lists the same names its own way; English is shown as stored.
+fn named_scopes(stored: &str, locale: &str) -> String {
+    let names = stored.split(" and ").collect::<Vec<_>>();
+    if locale == ENGLISH
+        || !names
+            .iter()
+            .all(|name| name.len() > 2 && name.starts_with('"') && name.ends_with('"'))
+    {
+        return stored.to_owned();
+    }
+    list_and(locale, &names)
+}
+
 impl OuraRefusalCopy {
     fn render(&self, locale: &str) -> String {
         match self {
             Self::Named { scopes } => strings(
                 locale,
                 "journal.window.stored.body.summary.oura.refusal.named",
-                [("scopes", scopes.as_str())],
+                [("scopes", &named_scopes(scopes, locale))],
             ),
             Self::Documented { scope } => strings(
                 locale,

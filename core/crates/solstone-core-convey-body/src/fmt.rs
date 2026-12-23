@@ -4,7 +4,9 @@
 //! How the Body app says dates and numbers.
 
 use jiff::civil::{Date, DateTime};
-use solstone_core_convey_http::window_catalog::{Value as CatalogValue, render, strings, text};
+use solstone_core_convey_http::window_catalog::{
+    self, Value as CatalogValue, render, strings, text,
+};
 
 use crate::presentation::display_number;
 
@@ -13,19 +15,7 @@ pub(crate) fn number(value: f64) -> String {
 }
 
 pub(crate) fn clock(time: DateTime, locale: &str) -> String {
-    let hour = time.hour() % 12;
-    strings(
-        locale,
-        if time.hour() < 12 {
-            "journal.window.body.date.clock.morning"
-        } else {
-            "journal.window.body.date.clock.afternoon"
-        },
-        [
-            ("hour", &if hour == 0 { 12 } else { hour }.to_string()),
-            ("minute", &format!("{:02}", time.minute())),
-        ],
-    )
+    window_catalog::clock(locale, time.hour(), time.minute())
 }
 
 pub(crate) fn long_day(day: Date, locale: &str) -> String {
@@ -55,7 +45,7 @@ pub(crate) fn short_day(day: &str, locale: &str) -> Option<String> {
     parse_day(day).map(|day| {
         strings(
             locale,
-            "journal.window.body.date.short",
+            "journal.window.map.date.short",
             [
                 ("month", &month_abbr(day.month(), locale)),
                 ("day", &day.day().to_string()),

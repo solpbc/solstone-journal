@@ -449,6 +449,17 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
   check(redoCtx.ownerTeachState.redoRefusal?.kind === 'quality',
     'cohesion_regression routes to the sample-quality refusal branch');
 
+  // The card names only the evidence words it has copy for.
+  const revealCtx = { JournalI18n: { render: (id) => id, cardinalQuantity: Number } };
+  revealCtx.window = revealCtx;
+  vm.createContext(revealCtx);
+  for (const name of ['speakerCountArgs', 'ownerRevealFactTexts']) vm.runInContext(functionSource(workspace, name), revealCtx);
+  const facts = (tier) => [...revealCtx.ownerRevealFactTexts({ centroid_metadata: { streams: ['a'], evidence_tier: tier } })].slice(1);
+  for (const tier of ['standard', 'strong']) {
+    check(facts(tier).join() === `journal.window.speakers.owner.reveal.evidence.${tier}`, `${tier} evidence has its own sentence`);
+  }
+  for (const tier of ['direct', 'glow', '', null]) check(facts(tier).length === 0, `${tier} evidence is not shown as a raw word`);
+
   // 5. Correcting a line says what it fixed, and offers nothing more.
   const statusEl = new Element(null, 'status-7', 'div');
   const sent = [];

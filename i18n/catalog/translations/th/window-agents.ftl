@@ -3601,22 +3601,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
     *[other] { $talent_name } ทำงาน { $runs_count } รอบบน { $model_name } รอบละ { $duration }
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-    *[other] { $talent_name } { $runs_count } รอบ · { $status }
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-    *[other] { $talent_name } { $runs_count } รอบ · { $status } · รอบละ { $duration }
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    *[other] { $talent_name } { $runs_count } รอบบน { $model_name } · { $status }
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    *[other] { $talent_name } { $runs_count } รอบบน { $model_name } · { $status } · รอบละ { $duration }
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     *[other] { $runs_count } รอบ · { $failed_quantity ->
         *[other] ล้มเหลว { $failed_count } รอบ

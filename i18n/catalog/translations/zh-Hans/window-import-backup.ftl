@@ -2113,20 +2113,12 @@ journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } 项已复制
     }
 
-journal.window.import.detail.merge.created = { $quantity ->
-   *[other] { $count } 项已创建
-    }
-
 journal.window.import.detail.merge.errored = { $quantity ->
    *[other] { $count } 项出错
     }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
    *[other] { $count } 个实体关联已排除
-    }
-
-journal.window.import.detail.merge.merged = { $quantity ->
-   *[other] { $count } 项已合并
     }
 
 journal.window.import.detail.merge.owner.collision = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人已作为普通实体被导入。

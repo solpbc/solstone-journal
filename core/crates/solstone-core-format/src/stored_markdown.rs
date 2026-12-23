@@ -1880,6 +1880,69 @@ mod tests {
     }
 
     #[test]
+    fn a_stored_event_time_is_on_the_readers_clock() {
+        // An event and its receipt, as an import saved them.
+        const EVENT: &str = "**2026-10-27 09:00 AM – 01:15 PM** (255 min)";
+        const RECEIPT: &str = r#"{"version":1,"source_sha256":"SHA","spans":[{"start":0,"end":END,"copy":{"message":"imported","copy":{"kind":"event_timed_duration","when":{"start":2,"end":34},"minutes":255}}}]}"#;
+
+        let root = tempfile::tempdir().unwrap();
+        let path = root
+            .path()
+            .join("chronicle/20261027/import.ics/090000_300/event_transcript.md");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut doc = Document::default();
+        doc.push_imported(imported::Copy::EventTimedDuration {
+            when: "2026-10-27 09:00 AM – 01:15 PM".into(),
+            minutes: 255,
+        });
+        assert_eq!(&*doc, EVENT);
+        std::fs::write(&path, EVENT).unwrap();
+        doc.save_display_receipt_private(&path).unwrap();
+        let saved = std::fs::read_to_string(display_receipt_path(&path)).unwrap();
+        let sha = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(EVENT));
+        assert_eq!(
+            saved.trim(),
+            RECEIPT
+                .replace("SHA", &sha)
+                .replace("END", &EVENT.len().to_string())
+        );
+        let german = project_file(root.path(), &path, EVENT, "de", None).unwrap();
+        assert!(german.contains("2026-10-27 9:00 – 13:15"), "{german}");
+        assert_eq!(
+            project_file(root.path(), &path, EVENT, ENGLISH, None).unwrap_or(EVENT.into()),
+            EVENT
+        );
+    }
+
+    #[test]
+    fn stored_oura_scopes_are_listed_the_readers_way() {
+        use body_summary::{Copy, KnownMetric, MetricLabel, OuraRefusalCopy};
+
+        // Three scopes, as they were saved: one English phrase.
+        const SCOPES: &str = r#""daily" and "spo2" and "tag""#;
+        let refusal = |scopes: &str, locale: &str| {
+            Copy::OuraRefusedLine {
+                endpoint: MetricLabel::Known {
+                    metric: KnownMetric::Tags,
+                },
+                why: OuraRefusalCopy::Named {
+                    scopes: scopes.into(),
+                },
+            }
+            .render(locale)
+        };
+        assert!(refusal(SCOPES, ENGLISH).contains(SCOPES));
+        let german = refusal(SCOPES, "de");
+        assert!(!german.contains(" and "), "{german}");
+        for part in [r#""daily""#, r#""spo2""#, r#""tag""#, "und"] {
+            assert!(german.contains(part), "{german}");
+        }
+        assert!(refusal(r#""daily""#, "de").contains(r#""daily""#));
+        // Words Oura wrote itself are not a list of ours.
+        assert!(refusal("this and that", "de").contains("this and that"));
+    }
+
+    #[test]
     fn kept_facets_are_in_the_readers_language_and_older_summaries_keep_their_phrase() {
         use body_summary::{Copy, FacetsSpec, KeptFacets};
 

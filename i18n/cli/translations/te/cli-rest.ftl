@@ -1194,8 +1194,6 @@ journal.cli.talent.log.missing = టాలెంట్ రన్ కనబడల
 
 journal.cli.talent.log.tokens = { $result } [{ $input } ఇన్‌పుట్/{ $output } అవుట్‌పుట్]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = చెల్లని { $day_flag } ఫార్మాట్: { $day }. ఊహించినది { $day_format }.
 
 journal.cli.talent.logs.total = మొత్తం

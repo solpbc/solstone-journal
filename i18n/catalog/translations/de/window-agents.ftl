@@ -3010,26 +3010,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
        *[other] { $runs_count } { $talent_name }-Läufe auf { $model_name }, je { $duration }.
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name }-Lauf { $status }.
-       *[other] { $runs_count } { $talent_name }-Läufe { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name }-Lauf { $status }, { $duration }.
-       *[other] { $runs_count } { $talent_name }-Läufe { $status }, je { $duration }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name }-Lauf { $status } auf { $model_name }.
-       *[other] { $runs_count } { $talent_name }-Läufe { $status } auf { $model_name }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-        [one] { $runs_count } { $talent_name }-Lauf { $status } auf { $model_name }, { $duration }.
-       *[other] { $runs_count } { $talent_name }-Läufe { $status } auf { $model_name }, je { $duration }.
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
         [one] { $runs_count } Lauf · { $failed_quantity ->
         [one] { $failed_count }

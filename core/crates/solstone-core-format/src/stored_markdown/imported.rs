@@ -6,7 +6,9 @@
 //! refer to byte ranges inside the source Markdown when stored in a receipt.
 
 use serde::{Deserialize, Serialize};
-use solstone_core_window_catalog::{Value, list, packaged_locale, render, strings, text};
+use solstone_core_window_catalog::{
+    Value, list, packaged_locale, render, stored_clocks, strings, text,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -808,7 +810,10 @@ impl Copy {
                 strings(
                     locale,
                     "journal.window.stored.event.timed.duration",
-                    [("when", when), ("minutes", &minutes_str)],
+                    [
+                        ("when", &stored_clocks(locale, when)),
+                        ("minutes", &minutes_str),
+                    ],
                 )
             }
             Self::EventRepeats { recurrence } => {

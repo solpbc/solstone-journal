@@ -1,6 +1,6 @@
 {
-  "description": "Independent count in an archive merge summary.",
-  "context": "Journal window. Independent count in an archive merge summary.",
+  "description": "How many entities were merged. Agrees with \"entities\". Shown in the \"entities\" row of the summary after another journal is merged in.",
+  "context": "Journal window, import detail, merge summary.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,6 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "f674b9430f7e5b11392444d9a26a34cb73aef9199b7ce1c47fc384e062cee8c6",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
@@ -26,5 +25,6 @@
   "selector": {
     "name": "quantity",
     "type": "cardinal"
-  }
+  },
+  "source_revision": "f087664663516e75a435a4ae8caf2f8136e25839cb5dbae048877af3d81f5e51"
 }

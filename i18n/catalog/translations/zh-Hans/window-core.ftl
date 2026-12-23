@@ -379,8 +379,6 @@ journal.window.body.date.full = { $year }年{ $month }{ $slot1 }{ $day }日{ $sl
 
 journal.window.body.date.month.year = { $year }年{ $slot1 }{ $month }
 
-journal.window.body.date.short = { $month }{ $slot1 }{ $day }日
-
 journal.window.body.date.time.before = { $date }{ $slot1 }{ $time }
 
 journal.window.body.date.with.clock = { $year }年{ $slot2 }{ $month }{ $slot1 }{ $day }日{ $slot3 }{ $time }

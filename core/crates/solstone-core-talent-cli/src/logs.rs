@@ -318,7 +318,7 @@ fn format_runtime(seconds: f64) -> String {
 }
 
 /// A run's time on the journal's clock, the one its `day` is filed on.
-fn time_column(record: &Value, now: SystemTime, zone: &TimeZone) -> String {
+fn time_column(record: &Value, now: SystemTime, zone: &TimeZone, locale: &str) -> String {
     // A record without a usable `ts` has no time to show, not the epoch.
     let Some(timestamp) = record
         .get("ts")
@@ -353,14 +353,19 @@ fn time_column(record: &Value, now: SystemTime, zone: &TimeZone) -> String {
             "journal.window.date.months.short.nov",
             "journal.window.date.months.short.dec",
         ][(timestamp.month() - 1) as usize];
-        let month =
-            solstone_core_window_catalog::text(solstone_core_cli_copy::cli_locale(), month_id);
-        let day_time = timestamp.strftime("%d %H:%M").to_string();
-        solstone_core_cli_copy::display_for(
-            solstone_core_cli_copy::cli_locale(),
-            "journal.cli.talent.logs.date",
-            [("month", &(month)), ("day_time", &(day_time))],
+        let month = solstone_core_window_catalog::text(locale, month_id);
+        // The page's own short date, so the day sits where the reader's
+        // language puts it. A terminal shows no isolation marks.
+        let date = solstone_core_window_catalog::strings(
+            locale,
+            "journal.window.map.date.short",
+            [
+                ("month", &month),
+                ("day", &timestamp.strftime("%d").to_string()),
+            ],
         )
+        .replace(['\u{2068}', '\u{2069}'], "");
+        format!("{date} {}", timestamp.strftime("%H:%M"))
     }
 }
 
@@ -379,8 +384,20 @@ fn render_table(
         .unwrap_or(10)
         .max(10);
     let zone = owner_zone(journal_root);
+    let locale = solstone_core_cli_copy::cli_locale();
+    let times = records
+        .iter()
+        .map(|record| time_column(record, now, &zone, locale))
+        .collect::<Vec<_>>();
+    // Another language's date can be longer than English's twelve characters.
+    let time_width = times
+        .iter()
+        .map(|time| time.chars().count())
+        .max()
+        .unwrap_or(12)
+        .max(12);
     let mut output = String::new();
-    for record in records {
+    for (record, time) in records.iter().zip(&times) {
         let use_id = record
             .get("use_id")
             .and_then(Value::as_str)
@@ -434,8 +451,7 @@ fn render_table(
             format!("  {facet}")
         };
         let mut line = format!(
-            "{use_id:<15}{:>12}  {name:<name_width$}  {status_symbol}  {:>7}  {events:>3}  {tools:>3}  {output_size:>5}  {model}{facet_part}",
-            time_column(record, now, &zone),
+            "{use_id:<15}{time:>time_width$}  {name:<name_width$}  {status_symbol}  {:>7}  {events:>3}  {tools:>3}  {output_size:>5}  {model}{facet_part}",
             runtime,
         );
         if stdout_is_tty && status != "completed" {
@@ -546,6 +562,7 @@ mod tests {
     use serde_json::{Map, Value, json};
 
     use super::*;
+    use solstone_core_window_catalog::ENGLISH;
 
     fn options() -> LogsOptions {
         LogsOptions::default()
@@ -835,10 +852,15 @@ mod tests {
             "completed",
             1.0,
         );
-        assert_eq!(time_column(&today, now, &zone), "01:06");
+        assert_eq!(time_column(&today, now, &zone, ENGLISH), "01:06");
         assert_eq!(
-            time_column(&other, now, &zone),
+            time_column(&other, now, &zone, ENGLISH),
             format!("{} 01:06", earlier.strftime("%b %d"))
+        );
+        let german = time_column(&other, now, &zone, "de");
+        assert!(
+            german.starts_with(&earlier.strftime("%d. ").to_string()) && german.ends_with(" 01:06"),
+            "{german}"
         );
     }
 
@@ -858,7 +880,8 @@ mod tests {
             time_column(
                 &json!({"ts": i64::MAX}),
                 SystemTime::UNIX_EPOCH,
-                &TimeZone::UTC
+                &TimeZone::UTC,
+                ENGLISH
             ),
             "-"
         );

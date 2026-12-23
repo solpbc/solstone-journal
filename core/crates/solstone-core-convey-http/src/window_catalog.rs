@@ -15,8 +15,8 @@ use axum::{
 use crate::coalesce::ResponseLocale;
 
 pub use solstone_core_window_catalog::{
-    ENGLISH, Value, escape_html, html, language_tag, list, packaged_locale, render, resolve_table,
-    screen_category_label, strings, text,
+    ENGLISH, Value, clock, escape_html, html, language_tag, list, packaged_locale, render,
+    resolve_table, screen_category_label, stored_clocks, strings, text,
 };
 
 pub fn response_locale(locale: Option<Extension<ResponseLocale>>) -> &'static str {

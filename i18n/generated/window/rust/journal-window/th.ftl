@@ -3730,8 +3730,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e646174652e66756c6c = { $day }{ " " }{ $
 
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e6d6f6e74682e79656172 = { $month }{ " " }{ $year }
 
-m6a6f75726e616c2e77696e646f772e626f64792e646174652e73686f7274 = { $day }{ " " }{ $month }
-
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e74696d652e6265666f7265 = { $date }{ " " }{ $time }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e776974682e636c6f636b = { $day }{ " " }{ $month }{ " " }{ $year }{ " " }{ $time }
@@ -12911,20 +12909,42 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636f70696
    *[other] คัดลอกแล้ว { $count } รายการ
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63726561746564 = { $i18nCategory ->
-   *[other] สร้างแล้ว { $count } รายการ
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e656e7469746965732e63726561746564 = { $i18nCategory ->
+    [one] { $count } created
+   *[other] { $count } created
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e656e7469746965732e6d6572676564 = { $i18nCategory ->
+    [one] { $count } merged
+   *[other] { $count } merged
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6572726f726564 = { $i18nCategory ->
    *[other] เกิดข้อผิดพลาด { $count } รายการ
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b732e6c6566742e6f7574 = { $i18nCategory ->
-   *[other] เว้นลิงก์เอนทิตีไว้ { $count } รายการ
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6661636574732e63726561746564 = { $i18nCategory ->
+    [one] { $count } created
+   *[other] { $count } created
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6d6572676564 = { $i18nCategory ->
-   *[other] รวมแล้ว { $count } รายการ
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6661636574732e6d6572676564 = { $i18nCategory ->
+    [one] { $count } merged
+   *[other] { $count } merged
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e696d706f7274732e636f70696564 = { $i18nCategory ->
+    [one] { $count } copied
+   *[other] { $count } copied
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e696d706f7274732e736b6970706564 = { $i18nCategory ->
+    [one] { $count } skipped
+   *[other] { $count } skipped
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b732e6c6566742e6f7574 = { $i18nCategory ->
+   *[other] เว้นลิงก์เอนทิตีไว้ { $count } รายการ
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเข้ามาเป็นเอนทิตีทั่วไป
@@ -17275,6 +17295,8 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e756e7265616
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d6f7265 = โหลดการแจ้งเตือนที่เก่ากว่า
 
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6e6f746963652e756e72656164 = unread
+
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6f66666c696e65 = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6f6c64 = journal นี้ยังไม่เก็บประวัติการแจ้งเตือน
@@ -17418,6 +17440,11 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e646f2e74657874 = 
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e72656164 = ยังไม่ได้อ่าน
+
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e726561642e636f756e74 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } unread
+   *[other] { NUMBER($count, useGrouping: 0) } unread
+}
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e726561642e656d707479 = ไม่มีรายการที่ยังไม่ได้อ่าน
 
@@ -27291,7 +27318,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e756
     }
 }
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e74696572 = หลักฐาน { $evidence_tier }
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374616e64617264 = standard evidence
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374726f6e67 = strong evidence
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e73747265616d2e636f756e74 = { $i18nCategory ->
    *[other] พบใน { $streams } ที่
@@ -29800,6 +29829,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e6f75747
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e70726f7669646572 = ผู้ให้บริการ
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e72616e = ran
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e72756e74696d65 = เวลาที่ใช้
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e737461747573 = สถานะ
@@ -29820,7 +29851,57 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e6661696c65642e746f746
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e66696c7465722e6661696c65642e6f6e6c79 = เฉพาะรอบที่ล้มเหลว
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c65746564 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed.
+   *[other] { $runs_count } { $talent_name } runs completed.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c6564 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed.
+   *[other] { $runs_count } { $talent_name } runs failed.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }, { $duration } each.
+}
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6d6f64656c2e6c696e65 = ran on { $model_name }.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e72756e6e696e67 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run still running.
+   *[other] { $runs_count } { $talent_name } runs still running.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e72756e6e696e672e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run still running on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs still running on { $model_name }.
+}
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e6d6f64656c = { $i18nCategory ->
    *[other] { $talent_name } ทำงาน { $runs_count } รอบบน { $model_name }
@@ -29828,22 +29909,6 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
    *[other] { $talent_name } ทำงาน { $runs_count } รอบบน { $model_name } รอบละ { $duration }
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e737461747573 = { $i18nCategory ->
-   *[other] { $talent_name } { $runs_count } รอบ · { $status }
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6475726174696f6e = { $i18nCategory ->
-   *[other] { $talent_name } { $runs_count } รอบ · { $status } · รอบละ { $duration }
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6d6f64656c = { $i18nCategory ->
-   *[other] { $talent_name } { $runs_count } รอบบน { $model_name } · { $status }
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
-   *[other] { $talent_name } { $runs_count } รอบบน { $model_name } · { $status } · รอบละ { $duration }
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e746f74616c2e616e642e6661696c6564 = { $i18nCategory ->
@@ -29860,7 +29925,11 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e73686f772e6d6f7265 = 
     }
 }
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e636f6d706c65746564 = completed
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e6661696c6564 = ไม่สำเร็จ
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e72756e6e696e67 = running
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e756e6b6e6f776e = ไม่ทราบ
 

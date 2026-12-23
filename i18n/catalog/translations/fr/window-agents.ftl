@@ -3763,30 +3763,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
    *[other] { $runs_count } exécutions du talent { $talent_name } avec { $model_name }, { $duration } par exécution.
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-    [one] { $runs_count } exécution du talent { $talent_name } · { $status }.
-    [many] { $runs_count } d’exécutions du talent { $talent_name } · { $status }.
-   *[other] { $runs_count } exécutions du talent { $talent_name } · { $status }.
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-    [one] { $runs_count } exécution du talent { $talent_name } · { $status }, { $duration }.
-    [many] { $runs_count } d’exécutions du talent { $talent_name } · { $status }, { $duration } par exécution.
-   *[other] { $runs_count } exécutions du talent { $talent_name } · { $status }, { $duration } par exécution.
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    [one] { $runs_count } exécution du talent { $talent_name } · { $status } avec { $model_name }.
-    [many] { $runs_count } d’exécutions du talent { $talent_name } · { $status } avec { $model_name }.
-   *[other] { $runs_count } exécutions du talent { $talent_name } · { $status } avec { $model_name }.
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    [one] { $runs_count } exécution du talent { $talent_name } · { $status } avec { $model_name }, { $duration }.
-    [many] { $runs_count } d’exécutions du talent { $talent_name } · { $status } avec { $model_name }, { $duration } par exécution.
-   *[other] { $runs_count } exécutions du talent { $talent_name } · { $status } avec { $model_name }, { $duration } par exécution.
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     [one] { $runs_count } exécution · { $failed_quantity ->
             [one] { $failed_count }

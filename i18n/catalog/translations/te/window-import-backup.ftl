@@ -2251,12 +2251,6 @@ journal.window.import.detail.merge.copied =
        *[other] { $count } కాపీ అయ్యాయి
     }
 
-journal.window.import.detail.merge.created =
-    { $quantity ->
-        [one] { $count } తయారైంది
-       *[other] { $count } తయారయ్యాయి
-    }
-
 journal.window.import.detail.merge.errored = { $quantity ->
         [one] { $count } అంశంలో లోపం
        *[other] { $count } అంశాల్లో లోపాలు
@@ -2266,12 +2260,6 @@ journal.window.import.detail.merge.links.left.out =
     { $quantity ->
         [one] { $count } ఎంటిటీ లింక్ మినహాయించబడింది
        *[other] { $count } ఎంటిటీ లింక్‌లు మినహాయించబడ్డాయి
-    }
-
-journal.window.import.detail.merge.merged =
-    { $quantity ->
-        [one] { $count } జత అయింది
-       *[other] { $count } జత అయ్యాయి
     }
 
 journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. దిగుమతి అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.

@@ -2241,12 +2241,6 @@ journal.window.import.detail.merge.copied = { $quantity ->
     *[other] { $count } copiés
     }
 
-journal.window.import.detail.merge.created = { $quantity ->
-    [one] { $count } créé
-    [many] { $count } créés
-    *[other] { $count } créés
-    }
-
 journal.window.import.detail.merge.errored = { $quantity ->
     [one] { $count } en erreur
     [many] { $count } en erreur
@@ -2257,12 +2251,6 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
     [one] { $count } lien d’entité exclu
     [many] { $count } de liens d’entité exclus
     *[other] { $count } liens d’entité exclus
-    }
-
-journal.window.import.detail.merge.merged = { $quantity ->
-    [one] { $count } fusionné
-    [many] { $count } fusionnés
-    *[other] { $count } fusionnés
     }
 
 journal.window.import.detail.merge.owner.collision = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été ajoutée comme entité ordinaire.

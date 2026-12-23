@@ -1,0 +1,34 @@
+{
+  "description": "Whole sentence above a group of runs that all are still going. $runs_count is the number, $talent_name the name of what ran.",
+  "context": "Journal window, thinking view, the list of runs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "runs_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "runs_count",
+      "type": "string"
+    },
+    {
+      "name": "talent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "runs_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "ddc955b60aefacea16f7830b582f105e4cf5255cb3fe060fe407f876a4dbd9d0"
+}

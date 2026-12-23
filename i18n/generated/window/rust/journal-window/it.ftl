@@ -3854,8 +3854,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e646174652e66756c6c = { $day }{ " " }{ $
 
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e6d6f6e74682e79656172 = { $month }{ " " }{ $year }
 
-m6a6f75726e616c2e77696e646f772e626f64792e646174652e73686f7274 = { $day }{ " " }{ $month }
-
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e74696d652e6265666f7265 = { $date },{ " " }{ $time }
 
 m6a6f75726e616c2e77696e646f772e626f64792e646174652e776974682e636c6f636b = { $day }{ " " }{ $month }{ " " }{ $year },{ " " }{ $time }
@@ -14565,10 +14563,14 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636f70696
    *[other] { $count } copiati
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63726561746564 = { $i18nCategory ->
-    [one] { $count } creato
-    [many] { $count } creati
-   *[other] { $count } creati
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e656e7469746965732e63726561746564 = { $i18nCategory ->
+    [one] { $count } created
+   *[other] { $count } created
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e656e7469746965732e6d6572676564 = { $i18nCategory ->
+    [one] { $count } merged
+   *[other] { $count } merged
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6572726f726564 = { $i18nCategory ->
@@ -14577,16 +14579,30 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6572726f7
    *[other] { $count } in errore
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6661636574732e63726561746564 = { $i18nCategory ->
+    [one] { $count } created
+   *[other] { $count } created
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6661636574732e6d6572676564 = { $i18nCategory ->
+    [one] { $count } merged
+   *[other] { $count } merged
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e696d706f7274732e636f70696564 = { $i18nCategory ->
+    [one] { $count } copied
+   *[other] { $count } copied
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e696d706f7274732e736b6970706564 = { $i18nCategory ->
+    [one] { $count } skipped
+   *[other] { $count } skipped
+}
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b732e6c6566742e6f7574 = { $i18nCategory ->
     [one] { $count } collegamento di entità lasciato fuori
     [many] { $count } di collegamenti di entità lasciati fuori
    *[other] { $count } collegamenti di entità lasciati fuori
-}
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6d6572676564 = { $i18nCategory ->
-    [one] { $count } unito
-    [many] { $count } uniti
-   *[other] { $count } uniti
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = questo diario appartiene a { $journal_owner }, e il diario importato indica { $archive_owner } come suo titolare. il titolare di questo diario non cambia; l'altra persona è entrata come entità normale.
@@ -19383,6 +19399,8 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e756e7265616
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d6f7265 = carica notifiche più vecchie
 
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6e6f746963652e756e72656164 = unread
+
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6f66666c696e65 = non è possibile connettersi al tuo diario in questo momento
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6f6c64 = questo diario non conserva ancora una cronologia delle notifiche
@@ -19530,6 +19548,11 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e646f2e74657874 = 
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e72656164 = non lette
+
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e726561642e636f756e74 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } unread
+   *[other] { NUMBER($count, useGrouping: 0) } unread
+}
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e756e726561642e656d707479 = nessuna notifica non letta
 
@@ -30145,7 +30168,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e756
     }
 }
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e74696572 = { $evidence_tier } prova
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374616e64617264 = standard evidence
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374726f6e67 = strong evidence
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e73747265616d2e636f756e74 = { $i18nCategory ->
     [one] compare in 1 luogo
@@ -33002,6 +33027,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e6f75747
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e70726f7669646572 = fornitore
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e72616e = ran
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e72756e74696d65 = tempo di esecuzione
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e737461747573 = stato
@@ -33028,7 +33055,57 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e6661696c65642e746f746
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e66696c7465722e6661696c65642e6f6e6c79 = solo esecuzioni non riuscite
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c65746564 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed.
+   *[other] { $runs_count } { $talent_name } runs completed.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c657465642e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run completed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs completed on { $model_name }, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c6564 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed.
+   *[other] { $runs_count } { $talent_name } runs failed.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed, { $duration } each.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c65642e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run failed on { $model_name }, { $duration }.
+   *[other] { $runs_count } { $talent_name } runs failed on { $model_name }, { $duration } each.
+}
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6d6f64656c2e6c696e65 = ran on { $model_name }.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e72756e6e696e67 = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run still running.
+   *[other] { $runs_count } { $talent_name } runs still running.
+}
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e72756e6e696e672e6d6f64656c = { $i18nCategory ->
+    [one] { $runs_count } { $talent_name } run still running on { $model_name }.
+   *[other] { $runs_count } { $talent_name } runs still running on { $model_name }.
+}
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e6d6f64656c = { $i18nCategory ->
     [one] { $runs_count } esecuzione { $talent_name } su { $model_name }.
@@ -33040,30 +33117,6 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6
     [one] { $runs_count } esecuzione { $talent_name } su { $model_name }, { $duration }.
     [many] { $runs_count } di esecuzioni { $talent_name } su { $model_name }, { $duration } ciascuna.
    *[other] { $runs_count } esecuzioni { $talent_name } su { $model_name }, { $duration } ciascuna.
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e737461747573 = { $i18nCategory ->
-    [one] { $runs_count } esecuzione { $talent_name } { $status }.
-    [many] { $runs_count } di esecuzioni { $talent_name } { $status }.
-   *[other] { $runs_count } esecuzioni { $talent_name } { $status }.
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6475726174696f6e = { $i18nCategory ->
-    [one] { $runs_count } esecuzione { $talent_name } { $status }, { $duration }.
-    [many] { $runs_count } di esecuzioni { $talent_name } { $status }, { $duration } ciascuna.
-   *[other] { $runs_count } esecuzioni { $talent_name } { $status }, { $duration } ciascuna.
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6d6f64656c = { $i18nCategory ->
-    [one] { $runs_count } esecuzione { $talent_name } { $status } su { $model_name }.
-    [many] { $runs_count } di esecuzioni { $talent_name } { $status } su { $model_name }.
-   *[other] { $runs_count } esecuzioni { $talent_name } { $status } su { $model_name }.
-}
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e73756d6d6172792e7374617475732e6d6f64656c2e6475726174696f6e = { $i18nCategory ->
-    [one] { $runs_count } esecuzione { $talent_name } { $status } su { $model_name }, { $duration }.
-    [many] { $runs_count } di esecuzioni { $talent_name } { $status } su { $model_name }, { $duration } ciascuna.
-   *[other] { $runs_count } esecuzioni { $talent_name } { $status } su { $model_name }, { $duration } ciascuna.
 }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e746f74616c2e616e642e6661696c6564 = { $i18nCategory ->
@@ -33104,7 +33157,11 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e73686f772e6d6f7265 = 
     }
 }
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e636f6d706c65746564 = completed
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e6661696c6564 = non riuscita
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e72756e6e696e67 = running
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e756e6b6e6f776e = sconosciuto
 

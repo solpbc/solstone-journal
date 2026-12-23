@@ -1114,8 +1114,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
     }
 }
 
-journal.window.speakers.owner.reveal.evidence.tier = indícios: { $evidence_tier }
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
     [one] aparece em { $streams } lugar
     [many] aparece em { $streams } de lugares
@@ -3026,30 +3024,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
     [one] { $runs_count } execução de { $talent_name } em { $model_name }, { $duration }.
     [many] { $runs_count } de execuções de { $talent_name } em { $model_name }, { $duration } cada.
    *[other] { $runs_count } execuções de { $talent_name } em { $model_name }, { $duration } cada.
-}
-
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-    [one] { $runs_count } execução de { $talent_name }: { $status }.
-    [many] { $runs_count } de execuções de { $talent_name }: { $status }.
-   *[other] { $runs_count } execuções de { $talent_name }: { $status }.
-}
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-    [one] { $runs_count } execução de { $talent_name }: { $status }, { $duration }.
-    [many] { $runs_count } de execuções de { $talent_name }: { $status }, { $duration } cada.
-   *[other] { $runs_count } execuções de { $talent_name }: { $status }, { $duration } cada.
-}
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    [one] { $runs_count } execução de { $talent_name } em { $model_name }: { $status }.
-    [many] { $runs_count } de execuções de { $talent_name } em { $model_name }: { $status }.
-   *[other] { $runs_count } execuções de { $talent_name } em { $model_name }: { $status }.
-}
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    [one] { $runs_count } execução de { $talent_name } em { $model_name }: { $status }, { $duration }.
-    [many] { $runs_count } de execuções de { $talent_name } em { $model_name }: { $status }, { $duration } cada.
-   *[other] { $runs_count } execuções de { $talent_name } em { $model_name }: { $status }, { $duration } cada.
 }
 
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->

@@ -126072,7 +126072,7 @@
       "resource": "m6a6f75726e616c2e636c692e74616c656e742e6c6f67732e64617465",
       "namespace": "journal.cli.talent.logs",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [

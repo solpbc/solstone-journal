@@ -2760,8 +2760,6 @@ journal.cli.talent.log.missing = ไม่พบรอบการทำงา�
 
 journal.cli.talent.log.tokens = { $result } [เข้า { $input }/ออก { $output }]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = รูปแบบ { $day_flag } ไม่ถูกต้อง: { $day } ต้องเป็น { $day_format }
 
 journal.cli.talent.logs.total = รวม

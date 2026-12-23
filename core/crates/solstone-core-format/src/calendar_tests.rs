@@ -782,6 +782,28 @@ fn more_than_5000_notes_split_into_consecutive_valid_files() {
     assert_eq!(all[6_999].0, "series-00116");
 }
 
+#[test]
+fn an_imported_repeat_rule_is_said_in_the_readers_language() {
+    let mut line: Value = serde_json::from_str(golden(0)).unwrap();
+    line["repeats"] = json!("weekly on Mon, 3 times");
+    let shown = |line: &Value, locale: &str| {
+        let note = parse_calendar_note(&line.to_string()).unwrap();
+        calendar_note_for_locale(&note, &OwnerAddresses::default(), locale)
+    };
+    // A phone sends only the words it has.
+    assert!(shown(&line, "de").contains("weekly on Mon, 3 times"));
+
+    line["recurrence"] =
+        json!({"frequency": "weekly", "interval": 1, "by_day": [{"kind": "mon"}], "count": 3});
+    let german = shown(&line, "de");
+    assert!(!german.contains("weekly on Mon"), "{german}");
+    assert!(shown(&line, ENGLISH).contains("weekly on Mon, 3 times"));
+
+    // A rule this journal can't read leaves the words that came with it.
+    line["recurrence"] = json!({"frequency": "every blue moon"});
+    assert!(shown(&line, "de").contains("weekly on Mon, 3 times"));
+}
+
 /// Golden line 1 as a phone that knows the account sends it (contract
 /// amendment 1).
 const GOLDEN_WITH_ACCOUNT: &str = r#"{"account":"iCloud","all_day":false,"attendees":[{"email":"alex@example.com","name":"Alex Rivera","status":"accepted","you":false},{"email":"owner@example.com","name":null,"status":"tentative","you":true}],"calendar":"Work","change":"added","changed_at":"2026-10-19T09:42:00-06:00","end":"2026-10-27T11:00:00-06:00","event":"6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10","location":"room 4","notes":"bring the mocks","occurrence":null,"organizer":{"email":"alex@example.com","name":"Alex Rivera"},"repeats":null,"start":"2026-10-27T10:00:00-06:00","time_zone":"America/Denver","title":"design review","url":null,"v":1}"#;

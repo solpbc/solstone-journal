@@ -2493,8 +2493,6 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
 }
 }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } 证据
-
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
     *[other] 出现在 { $streams } 处
 }

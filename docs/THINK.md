@@ -347,7 +347,10 @@ its `event` (or derives a stable one from its content when there is none) and
 its `RECURRENCE-ID` as its `occurrence`. It expands a repeating event's rule
 up to a year past the import, keeping a series' most recent 5,000 dates, and
 keeps each start's local wall time across daylight-saving changes, whatever the
-machine's own zone; lines expanded from a rule carry `"expanded": true`. An
+machine's own zone; lines expanded from a rule carry `"expanded": true`. A
+repeating event's lines keep the rule as `recurrence`, beside the English
+`repeats` that search indexes, so a note opened in another language says the
+rule in it; a line without `recurrence` shows its `repeats` as stored. An
 override stands for its date only when it writes a line of its own. Each line's
 `changed_at` is the instant that placed its event's transcript, `LAST-MODIFIED`
 or else `CREATED`, in the journal zone's offset, and it must fall inside that

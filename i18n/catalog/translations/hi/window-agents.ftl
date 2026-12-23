@@ -3678,26 +3678,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
        *[other] { $model_name } पर { $talent_name } के रन: { $runs_count }, हरेक में { $duration }।
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-        [one] { $talent_name } के रन: { $runs_count } · { $status }।
-       *[other] { $talent_name } के रन: { $runs_count } · { $status }।
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-        [one] { $talent_name } के रन: { $runs_count } · { $status }, समय { $duration }।
-       *[other] { $talent_name } के रन: { $runs_count } · { $status }, हरेक में { $duration }।
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-        [one] { $model_name } पर { $talent_name } के रन: { $runs_count } · { $status }।
-       *[other] { $model_name } पर { $talent_name } के रन: { $runs_count } · { $status }।
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-        [one] { $model_name } पर { $talent_name } के रन: { $runs_count } · { $status }, समय { $duration }।
-       *[other] { $model_name } पर { $talent_name } के रन: { $runs_count } · { $status }, हरेक में { $duration }।
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
         [one] { $runs_count } रन · { $failed_quantity ->
         [one] { $failed_count }

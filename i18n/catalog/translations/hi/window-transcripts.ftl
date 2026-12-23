@@ -2799,8 +2799,6 @@ journal.window.speakers.owner.relabel.undo.progress =
         } में से { $completed } अपडेट हो गईं
     }
 
-journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } साक्ष्य
-
 journal.window.speakers.owner.reveal.stream.count =
     { $streams_quantity ->
         [one] { $streams } जगह मिलती है

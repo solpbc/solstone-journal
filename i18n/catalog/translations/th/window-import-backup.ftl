@@ -2113,20 +2113,12 @@ journal.window.import.detail.merge.copied = { $quantity ->
        *[other] คัดลอกแล้ว { $count } รายการ
     }
 
-journal.window.import.detail.merge.created = { $quantity ->
-       *[other] สร้างแล้ว { $count } รายการ
-    }
-
 journal.window.import.detail.merge.errored = { $quantity ->
        *[other] เกิดข้อผิดพลาด { $count } รายการ
     }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
        *[other] เว้นลิงก์เอนทิตีไว้ { $count } รายการ
-    }
-
-journal.window.import.detail.merge.merged = { $quantity ->
-       *[other] รวมแล้ว { $count } รายการ
     }
 
 journal.window.import.detail.merge.owner.collision = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเข้ามาเป็นเอนทิตีทั่วไป

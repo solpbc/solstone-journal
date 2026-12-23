@@ -3362,8 +3362,6 @@ journal.cli.talent.log.missing = Execução de tarefa de processamento não enco
 
 journal.cli.talent.log.tokens = { $result } [{ $input } entrada/{ $output } saída]
 
-journal.cli.talent.logs.date = { $month } { $day_time }
-
 journal.cli.talent.logs.day.invalid = Formato de { $day_flag } inválido: { $day }. Era esperado { $day_format }.
 
 journal.cli.talent.logs.total = total

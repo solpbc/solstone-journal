@@ -3602,22 +3602,6 @@ journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
    *[other] { $talent_name } ကို { $model_name } ဖြင့် { $runs_count } ကြိမ် လုပ်ဆောင်ခဲ့သည်။ တစ်ကြိမ်လျှင် { $duration }။
     }
 
-journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
-   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ်၊ { $status }။
-    }
-
-journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
-   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ်၊ { $status }။ တစ်ကြိမ်လျှင် { $duration }။
-    }
-
-journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-   *[other] { $model_name } ဖြင့် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ်၊ { $status }။
-    }
-
-journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-   *[other] { $model_name } ဖြင့် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ်၊ { $status }။ တစ်ကြိမ်လျှင် { $duration }။
-    }
-
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
    *[other] လုပ်ဆောင်မှု { $runs_count } ကြိမ် · { $failed_quantity ->
             *[other] { $failed_count } ကြိမ်

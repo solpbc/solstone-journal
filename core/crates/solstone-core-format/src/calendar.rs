@@ -18,12 +18,14 @@ use std::fmt;
 use jiff::civil::{Date, DateTime};
 use jiff::tz::{Offset, TimeZone};
 use jiff::{SignedDuration, ZonedDateTime};
+use serde::Deserialize;
 use serde_json::{Map, Value};
 use solstone_core_time::{parse_day, parse_rfc3339, strftime_civil};
 
 use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, strings, text};
 
 use crate::segment::{is_date_key, segment_parse};
+use crate::stored_markdown::imported::EventRecurrence;
 
 /// The ingest source a calendar stream is bound to.
 pub const CALENDAR_SOURCE: &str = "calendar";
@@ -1044,7 +1046,15 @@ pub fn calendar_note_for_locale(
             [("notes", &notes)],
         ));
     }
-    if let Some(repeats) = text_field(record, "repeats", MAX_FIELD_CHARS) {
+    // An imported note keeps the rule as well as its English. English shows the
+    // text as stored, because that is what search indexed.
+    let repeats = record
+        .get("recurrence")
+        .filter(|_| locale != ENGLISH)
+        .and_then(|rule| EventRecurrence::deserialize(rule).ok())
+        .map(|rule| bounded(&rule.render(locale), MAX_FIELD_CHARS))
+        .or_else(|| text_field(record, "repeats", MAX_FIELD_CHARS));
+    if let Some(repeats) = repeats {
         lines.push(strings(
             locale,
             "journal.window.calendar.note.repeats",
@@ -1195,25 +1205,10 @@ fn describe_date(date: Date, locale: &str) -> String {
     )
 }
 
-/// A time of day, such as "2:05 PM".
+/// A time of day, such as "2:05 PM" or "14:05".
 #[must_use]
 pub fn describe_clock(time: DateTime, locale: &str) -> String {
-    let hour = match time.hour() % 12 {
-        0 => 12,
-        hour => hour,
-    };
-    strings(
-        locale,
-        if time.hour() >= 12 {
-            "journal.window.body.date.clock.afternoon"
-        } else {
-            "journal.window.body.date.clock.morning"
-        },
-        [
-            ("hour", &hour.to_string()),
-            ("minute", &format!("{:02}", time.minute())),
-        ],
-    )
+    solstone_core_window_catalog::clock(locale, time.hour(), time.minute())
 }
 
 fn describe_schedule(schedule: &Schedule, zone: Option<String>, locale: &str) -> String {
