@@ -12,9 +12,9 @@ use std::time::Duration;
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup::{BackupError, Destination, assemble_backend_env};
 
-use crate::destination::validate_destination;
+use crate::destination::{DestinationStatus, validate_destination};
 use crate::runner::run_restic_with_stdin_cancellable;
-use crate::runner::{PassedHandle, ToolRunner, run_restic, run_restic_with_stdin};
+use crate::runner::{PassedHandle, RunnerError, ToolRunner, run_restic, run_restic_with_stdin};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ResticKeyError {
@@ -49,12 +49,39 @@ pub enum RepoError {
     Key(ResticKeyError),
     #[cfg(target_os = "ios")]
     Callable(IosCallableFailure),
+    /// A set-up there was cut short between its key and its config. restic won't
+    /// finish it, or start another over it.
+    HalfMade,
+    /// What a later look at the repository found instead of a key that opens it.
+    Unusable(DestinationStatus),
     Failed,
+}
+/// A write that didn't end by itself. One stopped at its limit says so, as restic's
+/// own exit code for it does.
+fn write_failed(error: RunnerError) -> RepoError {
+    match error {
+        RunnerError::Process(error) if error.kind() == std::io::ErrorKind::TimedOut => {
+            RepoError::Key(ResticKeyError { returncode: 124 })
+        }
+        _ => RepoError::Failed,
+    }
 }
 impl From<BackupError> for RepoError {
     fn from(error: BackupError) -> Self {
         Self::Backup(error)
     }
+}
+
+/// The ids `restic list` printed, one on each line. `None` if any line is
+/// something else.
+pub(crate) fn listed_ids(listed: &str) -> Option<Vec<String>> {
+    listed
+        .lines()
+        .map(|id| {
+            (!id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()))
+                .then(|| id.to_owned())
+        })
+        .collect()
 }
 
 pub(crate) fn backend(
@@ -83,46 +110,107 @@ pub fn init_repository<'invocation>(
 ) -> Result<(), RepoError> {
     let restic_path = restic_path.into();
     let daily = validate_destination(runner, destination, daily_key, restic_path, timeout)?;
-    if daily.reason_code == "repo_missing" {
-        run(
-            runner,
-            &["init".into()],
-            destination,
-            daily_key,
-            restic_path,
-            timeout,
-            &[],
-            None,
-        )?;
-        add_recovery_key(
+    let ready = match daily.reason_code {
+        "repo_missing" => create_repository,
+        "repo_exists" => ensure_recovery_key,
+        _ => return Err(RepoError::Failed),
+    };
+    ready(
+        runner,
+        destination,
+        daily_key,
+        recovery_key,
+        restic_path,
+        timeout,
+        timeout,
+    )
+}
+
+/// Set up a repository where there is none, with both keys.
+pub(crate) fn create_repository(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    daily_key: &str,
+    recovery_key: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
+    look: Option<Duration>,
+    write: Option<Duration>,
+) -> Result<(), RepoError> {
+    let made = run_restic(
+        runner,
+        &["init".into()],
+        &destination.repository,
+        daily_key,
+        restic_path,
+        Some(&backend(destination)?),
+        false,
+        None,
+        write,
+        &[],
+    )
+    .map_err(write_failed)?;
+    match made.returncode {
+        0 => {}
+        // The second is what the restic linked on iPhone calls it.
+        1 if ["repository already contains keys", "REPO_EXISTS"]
+            .iter()
+            .any(|said| made.stderr.contains(said)) =>
+        {
+            return Err(RepoError::HalfMade);
+        }
+        returncode => return Err(RepoError::Key(ResticKeyError { returncode })),
+    }
+    add_key_from(
+        runner,
+        destination,
+        daily_key,
+        recovery_key,
+        restic_path,
+        look,
+        write,
+    )
+}
+
+/// Make sure a repository the daily key opens has the recovery key too.
+pub(crate) fn ensure_recovery_key(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    daily_key: &str,
+    recovery_key: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
+    look: Option<Duration>,
+    write: Option<Duration>,
+) -> Result<(), RepoError> {
+    let recovery = validate_destination(runner, destination, recovery_key, restic_path, look)?;
+    if recovery.repo_exists && recovery.reason_code == "repo_exists" {
+        return Ok(());
+    }
+    if recovery.reason_code == "auth_failed" {
+        return add_key_from(
             runner,
             destination,
             daily_key,
             recovery_key,
             restic_path,
-            timeout,
-        )?;
-        return verify_recovery_key(runner, destination, recovery_key, restic_path, timeout);
+            look,
+            write,
+        );
     }
-    if daily.reason_code == "repo_exists" {
-        let recovery =
-            validate_destination(runner, destination, recovery_key, restic_path, timeout)?;
-        if recovery.repo_exists && recovery.reason_code == "repo_exists" {
-            return Ok(());
-        }
-        if recovery.reason_code == "auth_failed" {
-            add_recovery_key(
-                runner,
-                destination,
-                daily_key,
-                recovery_key,
-                restic_path,
-                timeout,
-            )?;
-            return verify_recovery_key(runner, destination, recovery_key, restic_path, timeout);
-        }
-    }
-    Err(RepoError::Failed)
+    Err(RepoError::Unusable(recovery))
+}
+
+/// Add `new_key` with one that opens the repository, and see that it opens too.
+pub(crate) fn add_key_from(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    opens: &str,
+    new_key: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
+    look: Option<Duration>,
+    write: Option<Duration>,
+) -> Result<(), RepoError> {
+    add_recovery_key(runner, destination, opens, new_key, restic_path, write)?;
+    verify_key(runner, destination, new_key, restic_path, look)
 }
 #[cfg(any(windows, test))]
 fn windows_add_key_request_parts(new_password: &str, labels: &[String]) -> (Vec<String>, Vec<u8>) {
@@ -633,18 +721,19 @@ fn list_keys<'invocation>(
         })
         .collect()
 }
-fn verify_recovery_key<'invocation>(
+fn verify_key(
     runner: &dyn ToolRunner,
     destination: &Destination,
-    recovery_key: &str,
-    restic_path: impl Into<crate::runner::ResticInvocation<'invocation>>,
+    key: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
     timeout: Option<Duration>,
 ) -> Result<(), RepoError> {
-    let restic_path = restic_path.into();
-    let status = validate_destination(runner, destination, recovery_key, restic_path, timeout)?;
-    (status.repo_exists && status.reason_code == "repo_exists")
-        .then_some(())
-        .ok_or(RepoError::Failed)
+    let status = validate_destination(runner, destination, key, restic_path, timeout)?;
+    if status.repo_exists && status.reason_code == "repo_exists" {
+        Ok(())
+    } else {
+        Err(RepoError::Unusable(status))
+    }
 }
 #[allow(clippy::too_many_arguments)]
 fn run<'invocation>(
@@ -696,7 +785,7 @@ fn run_in<'invocation>(
         pass_fds,
         stdin,
     )
-    .map_err(|_| RepoError::Failed)?;
+    .map_err(write_failed)?;
     if result.returncode == 0 {
         Ok(())
     } else {
@@ -742,6 +831,18 @@ mod tests {
                 json!({"access_key_id":"ACCESS","secret_access_key":"SECRET"}),
             )
             .unwrap(),
+        }
+    }
+
+    #[test]
+    fn a_listing_is_only_ids() {
+        assert_eq!(
+            listed_ids("ab12\nCD34\n"),
+            Some(vec!["ab12".into(), "CD34".into()])
+        );
+        assert_eq!(listed_ids(""), Some(vec![]));
+        for malformed in ["--prune\n", "ab12\n\n", "[]\n", "ab12 cd34\n"] {
+            assert_eq!(listed_ids(malformed), None, "{malformed}");
         }
     }
 

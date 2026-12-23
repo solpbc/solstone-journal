@@ -409,6 +409,11 @@ function fixture(document) {
   teardownConfirm.disabled = true;
   const teardownCancel = add(teardownGate, 'button', { 'data-action': 'teardown-cancel' });
 
+  const confirmPanel = add(panels, 'article', { 'data-backup-panel': 'confirm', hidden: '' });
+  const confirmForm = add(confirmPanel, 'form', { 'data-confirm-form': '' });
+  add(confirmForm, 'textarea', { 'data-confirm-input': '' });
+  add(confirmForm, 'p', { 'data-confirm-error': '', hidden: '' });
+
   const destination = add(panels, 'article', { 'data-backup-panel': 'destination', hidden: '' });
   const destinationByo = add(destination, 'button', { class: 'backup-mode is-selected', 'data-mode': 'byo', role: 'radio', 'aria-checked': 'true' });
   destinationByo.textContent = 'your own';
@@ -429,6 +434,13 @@ function fixture(document) {
   const switchDays = add(switchGate, 'p', { 'data-switch-days': '', hidden: '' });
   add(switchGate, 'button', { type: 'button', 'data-action': 'switch-restore-first', hidden: '' });
   const switchConfirm = add(switchGate, 'button', { type: 'button', 'data-action': 'switch-confirm' });
+  const inUse = add(destinationForm, 'p', { 'data-destination-in-use': '', hidden: '' });
+  add(inUse, 'span', { 'data-destination-in-use-text': '' });
+  add(inUse, 'code', { 'data-destination-in-use-repository': '' });
+  const existingGate = add(destinationForm, 'div', { 'data-existing-gate': '', hidden: '' });
+  const existingRepository = add(existingGate, 'code', { 'data-existing-repository': '' });
+  const existingConfirm = add(existingGate, 'button', { type: 'button', 'data-action': 'existing-confirm' });
+  const existingCancel = add(existingGate, 'button', { type: 'button', 'data-action': 'existing-cancel' });
   add(destination, 'div', { 'data-mode-panel': 'hosted', hidden: '' });
 
   const restore = add(panels, 'article', { 'data-backup-panel': 'restore', hidden: '' });
@@ -456,7 +468,7 @@ function fixture(document) {
   add(byo, 'form', { 'data-restore-form': '' });
   const panelCancel = add(restore, 'button', { 'data-action': 'cancel-restore' });
   panelCancel.textContent = 'cancel';
-  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
+  return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
 }
 
 function createHarness(options = {}) {
@@ -2401,11 +2413,11 @@ for (const payload of [status(), Object.assign(status(), { enabled: true, recove
   });
 }
 
-for (const reasonCode of ['ready', 'auth_failed']) {
-  asyncCase('resumed destination save remains editable and explicit enable works after ' + reasonCode, async () => {
+for (const [reasonCode, saved] of [['repo_exists', true], ['auth_failed', false]]) {
+  asyncCase('resumed destination save remains editable and enable follows whether it was saved: ' + reasonCode, async () => {
     const resumed = Object.assign(status(), { recovery_key_confirmed: true });
     const harness = createHarness({ statusQueue: [resumed], respond(call) {
-      if (call.url === '/app/backup/destination') return response(Object.assign({}, resumed, { destination_status: { reason_code: reasonCode } }));
+      if (call.url === '/app/backup/destination') return response(Object.assign({}, resumed, { destination_status: { reason_code: reasonCode, saved } }));
       if (call.url === '/app/backup/enable') return response(Object.assign({}, resumed, { enabled: true }));
     } });
     await settle();
@@ -2423,7 +2435,10 @@ for (const reasonCode of ['ready', 'auth_failed']) {
       credentials: { access_key_id: 'replacement-id', secret_access_key: 'synthetic-secret' },
     });
     assert.ok(!harness.destination.hidden && !harness.saveDestination.disabled);
-    if (reasonCode === 'auth_failed') assert.ok(!harness.destinationStatus.hidden && harness.destinationStatus.textContent.length > 0);
+    assert.ok(!harness.destinationStatus.hidden && harness.destinationStatus.textContent.length > 0);
+    assert.strictEqual(fields.repository.value, 's3:https://storage.example/bucket/replacement');
+    assert.strictEqual(harness.enableBackup.disabled, !saved);
+    if (!saved) return;
     click(harness.enableBackup);
     await settle();
     assert.deepStrictEqual(posts().map((call) => call.url), ['/app/backup/destination', '/app/backup/enable']);
@@ -2761,6 +2776,159 @@ asyncCase('a different repository asks first, then posts the confirmation', asyn
   assert.ok(harness.destinationStatus.textContent.includes('a bucket by that name, so nothing was saved'));
   assert.strictEqual(harness.destinationStatus.getAttribute('data-tone'), 'refused');
   assert.strictEqual(harness.destination.hidden, false);
+});
+
+const EARLIER = 's3:host/bucket/earlier';
+const askingOperation = (repository = EARLIER) => ({ kind: 'enable', phase: 'error', reason_code: 'existing_backup', detail: repository, elapsed_ms: 1 });
+const setUp = (operation = null, repository = EARLIER) => ({ ...status(operation), recovery_key_confirmed: true,
+  destination: { repository, backend: 's3', credentials_set: true } });
+const allText = (element) => [element.textContent, ...element.children.map(allText)].filter(Boolean).join(' ');
+function typeDestination(harness, repository) {
+  const fields = harness.destinationForm.elements;
+  fields.repository.value = repository;
+  fields.access_key_id.value = 'made-up';
+  fields.secret_access_key.value = 'made-up-secret';
+  harness.destinationForm.dispatchEvent(event('input'));
+}
+
+for (const [answered, start] of [['in the answer', 'step'], ['by a poll', 'step'], ['by a poll', 'key']]) {
+  asyncCase('turning on asks about a backup already there, ' + answered + ', from the ' + start, async () => {
+    let current = setUp();
+    if (start === 'key') current = { ...current, recovery_key_confirmed: false };
+    const posted = [];
+    const harness = createHarness({ respond(call) {
+      if (call.url === '/app/backup/status') return response(current);
+      if (call.url === '/app/backup/confirm') { current = setUp(); return response(current); }
+      if (call.url !== '/app/backup/enable') return undefined;
+      posted.push(call.request.body ? JSON.parse(call.request.body) : null);
+      if (posted.length > 1) { current = { ...setUp(), enabled: true }; return response(current); }
+      current = setUp(askingOperation());
+      return response(answered === 'by a poll' ? setUp({ kind: 'enable', phase: 'setting_up' }) : current);
+    } });
+    await ready(harness);
+    if (start === 'key') harness.confirmForm.dispatchEvent(event('submit', { bubbles: true, cancelable: true }));
+    else click(harness.enableBackup);
+    await settle();
+    if (answered === 'by a poll') { harness.runTimer(800); await settle(); }
+    assert.strictEqual(harness.destination.hidden, false);
+    assert.strictEqual(harness.existingGate.hidden, false);
+    assert.strictEqual(harness.existingRepository.textContent, EARLIER);
+    assert.strictEqual(harness.banner.hidden, true, 'a question is not a failure');
+    assert.deepStrictEqual(posted, [null]);
+    // Another tab saves a different destination while the question is open.
+    current = setUp(askingOperation(), 's3:host/bucket/other');
+    click(harness.existingConfirm);
+    await settle();
+    assert.deepStrictEqual(posted, [null, { use_existing_backup: EARLIER }]);
+    assert.strictEqual(harness.management.hidden, false);
+  });
+}
+
+asyncCase('turning on says what the destination refused', async () => {
+  const refused = { ...askingOperation(), reason_code: 'auth_failed', detail: null };
+  const harness = createHarness({ statusQueue: [setUp(refused)] });
+  await ready(harness);
+  assert.strictEqual(harness.destination.hidden, false);
+  assert.strictEqual(harness.banner.hidden, false);
+  assert.ok(allText(harness.banner).includes('the destination rejected the key or credentials'), allText(harness.banner));
+});
+
+asyncCase('a question about storage that is no longer the saved one is not asked', async () => {
+  const harness = createHarness({ statusQueue: [setUp(askingOperation(), 's3:host/bucket/other')] });
+  await ready(harness);
+  assert.strictEqual(harness.destination.hidden, false);
+  assert.strictEqual(harness.existingGate.hidden, true);
+});
+
+asyncCase('saving another destination closes the question', async () => {
+  const posted = [];
+  const harness = createHarness({ statusQueue: [setUp(askingOperation())], respond(call) {
+    if (call.request.method === 'POST') posted.push(call.url);
+    if (call.url !== '/app/backup/destination') return undefined;
+    return response({ ...setUp(askingOperation(), 's3:host/bucket/other'), destination_status: { reason_code: 'repo_missing', saved: true } });
+  } });
+  await ready(harness);
+  assert.strictEqual(harness.existingGate.hidden, false);
+  click(harness.existingCancel);
+  assert.strictEqual(harness.existingGate.hidden, true);
+  assert.deepStrictEqual(posted, []);
+  typeDestination(harness, 's3:host/bucket/other');
+  assert.strictEqual(harness.enableBackup.disabled, true);
+  harness.destinationForm.dispatchEvent(event('submit', { cancelable: true }));
+  await settle();
+  assert.strictEqual(harness.existingGate.hidden, true);
+  assert.strictEqual(harness.enableBackup.disabled, false);
+});
+
+asyncCase('turning on waits for what is typed to be saved', async () => {
+  let answer;
+  const harness = createHarness({ statusQueue: [setUp()], respond(call) {
+    if (call.url === '/app/backup/destination') return new Promise((resolve) => { answer = resolve; });
+    return undefined;
+  } });
+  await ready(harness);
+  assert.strictEqual(harness.enableBackup.disabled, false, 'an empty form means the saved destination');
+  assert.ok(!harness.inUse.hidden && allText(harness.inUse).includes(EARLIER));
+  typeDestination(harness, 's3:host/bucket/new');
+  assert.strictEqual(harness.enableBackup.disabled, true);
+  harness.destinationForm.dispatchEvent(event('submit', { cancelable: true }));
+  await settle();
+  // Changed again while the first one is being checked.
+  typeDestination(harness, 's3:host/bucket/newer');
+  answer(response({ ...setUp(null, 's3:host/bucket/new'), destination_status: { reason_code: 'repo_missing', saved: true } }));
+  await settle();
+  assert.strictEqual(harness.enableBackup.disabled, true);
+  assert.ok(allText(harness.inUse).includes('s3:host/bucket/new'));
+  for (const name of ['repository', 'access_key_id', 'secret_access_key']) harness.destinationForm.elements[name].value = '';
+  harness.destinationForm.dispatchEvent(event('input'));
+  assert.strictEqual(harness.enableBackup.disabled, false);
+});
+
+asyncCase('an edit asks about a backup already there and sends what was asked about', async () => {
+  const posted = [];
+  const on = { ...setUp(), enabled: true };
+  const harness = createHarness({ respond(call) {
+    if (call.url === '/app/backup/status') return response(on);
+    if (call.url !== '/app/backup/destination') return undefined;
+    posted.push(JSON.parse(call.request.body));
+    return posted.length === 1 ? response({ error: 'x', reason_code: 'existing_backup' }, 400)
+      : response({ ...on, destination_status: { saved: true, change: 'repository', reason_code: 'existing_backup' } });
+  } });
+  await ready(harness);
+  click(harness.destinationEdit);
+  harness.destinationForm.elements.repository.value = 's3:host/bucket/new';
+  harness.destinationForm.dispatchEvent(event('submit', { cancelable: true }));
+  await settle();
+  assert.strictEqual(harness.existingGate.hidden, true, 'nobody knows yet');
+  click(harness.switchConfirm);
+  await settle();
+  assert.strictEqual(harness.switchGate.hidden, true);
+  assert.strictEqual(harness.existingGate.hidden, false);
+  harness.destinationForm.elements.repository.value = 's3:host/bucket/typed-since';
+  click(harness.existingConfirm);
+  await settle();
+  assert.deepStrictEqual(posted[1], { ...posted[0], use_existing_backup: 's3:host/bucket/new' });
+  assert.strictEqual(posted[1].confirm_new_repository, true);
+  assert.strictEqual(posted[1].repository, 's3:host/bucket/new');
+  assert.strictEqual(harness.management.hidden, false);
+});
+
+asyncCase('a question is not reported as a backup that failed', async () => {
+  const harness = createHarness();
+  await ready(harness);
+  const { select, renderFacts } = harness.window.BackupStatus;
+  const quiet = select(setUp());
+  const asking = select(setUp(askingOperation()));
+  assert.deepStrictEqual([asking.text, asking.tone], [quiet.text, quiet.tone]);
+  const failed = select(setUp({ ...askingOperation(), reason_code: 'failed' }));
+  assert.strictEqual(failed.tone, 'attention');
+  const facts = (snapshot) => {
+    const element = harness.root.ownerDocument.createElement('div');
+    renderFacts(element, snapshot);
+    return allText(element);
+  };
+  assert.strictEqual(facts(setUp(askingOperation())), facts(setUp()));
+  assert.notStrictEqual(facts(setUp({ ...askingOperation(), reason_code: 'failed' })), facts(setUp()));
 });
 
 asyncCase('preparation reconciles a lost reply and an ephemeral page restart without another write', async () => {

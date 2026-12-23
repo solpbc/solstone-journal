@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination reason labels setup cut short.",
+  "context": "Text in the journal's backup view: copy destination reason labels setup cut short.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e24987111cd41d1ee42e21cddcee31a272281763488d6d9a8601e8b1c1dff7f",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

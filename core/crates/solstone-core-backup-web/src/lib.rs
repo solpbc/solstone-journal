@@ -20,8 +20,8 @@ use axum::{
 };
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, HostedBinding, generate_daily_key, get_destination, get_keys, load_hosted_binding,
-    save_hosted_binding, set_destination, set_enabled, set_mode,
+    Destination, HostedBinding, get_destination, get_keys, load_hosted_binding,
+    save_hosted_binding, set_enabled, set_mode,
 };
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
 use solstone_core_backup_runtime::repo::RepoError;
@@ -29,10 +29,11 @@ use solstone_core_backup_runtime::restore::{
     MobileRestoreIdentity, MobileSelection, restore_mobile_journal,
 };
 use solstone_core_backup_runtime::{
-    BackupServices, Clock, ClosedToolError, DestinationEditRefusal, HttpTransport,
-    JournalMaintenance, NativeJournalMaintenance, NativeRestoreRecorder, ResolvedTools,
-    RestoreDraft, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner, UreqHttpTransport,
-    init_repository, log_key_label_outcome, neutralize_key_labels, operated_destination,
+    BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
+    HttpTransport, JournalMaintenance, NativeJournalMaintenance, NativeRestoreRecorder, OwnKeys,
+    ResolvedTools, RestoreDraft, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
+    UreqHttpTransport, destination_usable, init_own_repository, init_repository,
+    log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
     publish_restore_outcome, reason_for_returncode, resolve_operational_tools, rotate_recovery_key,
     validate_destination,
 };
@@ -367,7 +368,7 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         )
         .route(
             "/app/backup/enable",
-            post(move || enable_backup(enable.clone())),
+            post(move |body| enable_backup(enable.clone(), body)),
         )
         .route(
             "/app/backup/enable-hosted",
@@ -984,9 +985,37 @@ fn enabling_after_clear_does_not_change_keys_before_admission() {
     assert_eq!(std::fs::read(config).unwrap(), before);
 }
 
-async fn enable_backup(deps: BackupWebDeps) -> axum::response::Response {
+/// The owner's yes to going on from a backup already in their storage. It names
+/// the repository they were asked about: an error means that isn't this one, so
+/// nothing may be done with either.
+fn uses_existing_backup(said: &Map<String, Value>, repository: &str) -> Result<bool, ()> {
+    match said.get("use_existing_backup").and_then(Value::as_str) {
+        Some(asked) if asked.trim() == repository => Ok(true),
+        Some(_) => Err(()),
+        None => Ok(false),
+    }
+}
+
+fn destination_changed() -> axum::response::Response {
+    response::error(
+        axum::http::StatusCode::CONFLICT,
+        response::Wording::Catalog(
+            "journal.window.backup.response.backup.refusal.your.destination.changed.since",
+        ),
+        "destination_changed",
+        "",
+    )
+}
+
+async fn enable_backup(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
+    let said: Map<String, Value> = serde_json::from_slice(&body).unwrap_or_default();
     if let Err(error) = enable_preconditions(&deps.journal_root) {
         return error;
+    }
+    if let Ok(Some(destination)) = get_destination(&deps.journal_root)
+        && uses_existing_backup(&said, &destination.repository).is_err()
+    {
+        return destination_changed();
     }
     let started = match operation::begin(&deps.operations, "enable", None, None, None) {
         Ok(started) => started,
@@ -1002,6 +1031,9 @@ async fn enable_backup(deps: BackupWebDeps) -> axum::response::Response {
             Ok(Some(destination)) => destination,
             _ => return Terminal::error("invalid_operation_for_state"),
         };
+        let Ok(use_existing) = uses_existing_backup(&said, &destination.repository) else {
+            return Terminal::error("destination_changed");
+        };
         let keys = match solstone_core_backup::prepare_daily_key(&worker.journal_root)
             .and_then(|()| get_keys(&worker.journal_root))
         {
@@ -1009,14 +1041,20 @@ async fn enable_backup(deps: BackupWebDeps) -> axum::response::Response {
             _ => return Terminal::error("invalid_operation_for_state"),
         };
         let runner = lifetime_runner(&worker);
-        if let Err(reason) = init_and_enable(
+        if let Err(refusal) = init_own_repository(
             &runner,
             &destination,
             &keys.daily_key,
             &keys.recovery_key,
             tools.restic.invocation(),
+            use_existing,
         ) {
-            return Terminal::error(reason);
+            let reason = refusal.reason_code();
+            return Terminal {
+                // Which storage the question is about.
+                detail: (reason == "existing_backup").then(|| destination.repository.clone()),
+                ..Terminal::error(reason)
+            };
         }
         if set_enabled(&worker.journal_root, true).is_err() {
             return Terminal::error("failed");
@@ -1129,16 +1167,23 @@ fn destination_from_payload(payload: &Map<String, Value>) -> Destination {
     }
 }
 
+/// Checking a destination can take restic a minute or more, so it runs off the
+/// web threads. It keeps its admission until it ends, so a second save meanwhile
+/// is refused as busy, and every page goes on answering.
 async fn set_backup_destination(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
     let payload = match validation::object(&body, response::missing) {
         Ok(value) => value,
         Err(error) => return error,
     };
+    tokio::task::spawn_blocking(move || save_destination(deps, payload))
+        .await
+        .unwrap_or_else(|_| internal_error())
+}
+
+fn save_destination(deps: BackupWebDeps, payload: Map<String, Value>) -> axum::response::Response {
     // With own-storage backup on, this is an edit: checked before it saves.
     if let Ok(backup) = config::backup(&deps.journal_root)
-        && backup.get("enabled") == Some(&Value::Bool(true))
-        && (backup.get("mode").and_then(Value::as_str) == Some("operated")
-            || solstone_core_backup::destination_from_config(&backup).is_some())
+        && solstone_core_backup::destination_in_use(&backup)
     {
         return edit_backup_destination(&deps, payload, &backup);
     }
@@ -1162,50 +1207,62 @@ async fn set_backup_destination(deps: BackupWebDeps, body: Bytes) -> axum::respo
             ),
         );
     }
-    if set_destination(&deps.journal_root, &destination).is_err() {
+    // The keys of a journal that is turning backup on again: turning it off
+    // keeps the recovery key and forgets the daily one.
+    let Ok(backup) = config::backup(&deps.journal_root) else {
         return internal_error();
-    }
-    let password = match get_keys(&deps.journal_root) {
-        Ok(Some(keys)) => keys.daily_key,
-        Ok(None) => match generate_daily_key() {
-            Ok(key) => key,
-            Err(_) => return internal_error(),
-        },
-        Err(_) => return internal_error(),
+    };
+    let keys = OwnKeys {
+        daily: backup.get("daily_key").and_then(Value::as_str),
+        recovery: backup.get("recovery_key").and_then(Value::as_str),
+    };
+    let save =
+        || match solstone_core_backup::set_first_destination(&deps.journal_root, &destination) {
+            Ok(true) => Ok(()),
+            // Turned on from the terminal while this was being checked.
+            Ok(false) => Err(destination_changed()),
+            Err(_) => Err(internal_error()),
+        };
+    // With no restic to ask, nothing was learned against it, so it is saved.
+    let unchecked = |reason: &str, detail: Option<&str>, guidance: &str| {
+        if let Err(error) = save() {
+            return error;
+        }
+        destination_status_response(
+            &deps,
+            json!({
+                "saved": true, "reachable": false, "repo_exists": false,
+                "reason_code": reason, "message": guidance,
+                "detail": detail, "guidance": guidance,
+            }),
+        )
     };
     let tools = match resolve_tools(&deps) {
         Ok(tools) => tools,
         Err(error) => {
-            return destination_status_response(
-                &deps,
-                false,
-                false,
-                &error.to_string(),
-                error.guidance(),
-                Some(error.detail()),
-                Some(error.guidance()),
-            );
+            return unchecked(&error.to_string(), Some(error.detail()), error.guidance());
         }
     };
     let runner = lifetime_runner(&deps);
-    match validate_destination(
-        &runner,
-        &destination,
-        &password,
-        tools.restic.invocation(),
-        None,
-    ) {
-        Ok(status) => destination_status_response(
-            &deps,
-            status.reachable,
-            status.repo_exists,
-            status.reason_code,
-            status.message_id,
+    let Ok(found) = own_repository(&runner, &destination, keys, tools.restic.invocation()) else {
+        return unchecked(
+            "restic_unavailable",
             None,
-            None,
-        ),
-        Err(_) => internal_error(),
+            "journal.window.backup.response.destination.result.message.saved.without.being.checked",
+        );
+    };
+    let status = found.status();
+    let saved = destination_usable(status.reason_code);
+    if saved && let Err(error) = save() {
+        return error;
     }
+    destination_status_response(
+        &deps,
+        json!({
+            "saved": saved, "reachable": status.reachable, "repo_exists": status.repo_exists,
+            "reason_code": status.reason_code, "message": status.message_id,
+        }),
+    )
 }
 
 /// Change an own-storage destination while backup stays on. Empty credentials
@@ -1261,6 +1318,9 @@ fn edit_backup_destination(
             ),
         );
     }
+    let Ok(existing_backup) = uses_existing_backup(&payload, &destination.repository) else {
+        return destination_changed();
+    };
     let tools = match resolve_tools(deps) {
         Ok(tools) => tools,
         Err(error) => {
@@ -1273,28 +1333,26 @@ fn edit_backup_destination(
             );
         }
     };
-    let confirm = payload.get("confirm_new_repository") == Some(&Value::Bool(true));
+    let confirmed = EditConfirmations {
+        new_repository: payload.get("confirm_new_repository") == Some(&Value::Bool(true)),
+        existing_backup,
+    };
     let runner = lifetime_runner(deps);
     match solstone_core_backup_runtime::edit_destination(
         &runner,
         &deps.journal_root,
         &destination,
         tools.restic.invocation(),
-        confirm,
+        confirmed,
     ) {
-        Ok((change, status)) => match status::status(&deps.journal_root, &deps.operations) {
-            Ok(mut value) => {
-                value["destination_status"] = json!({
-                    "reachable": status.reachable,
-                    "repo_exists": status.repo_exists,
-                    "reason_code": status.reason_code,
-                    "message": status.message_id,
-                    "change": change.as_str(),
-                });
-                response::success(value)
-            }
-            Err(_) => internal_error(),
-        },
+        Ok((change, status)) => destination_status_response(
+            deps,
+            json!({
+                "saved": true, "reachable": status.reachable, "repo_exists": status.repo_exists,
+                "reason_code": status.reason_code, "message": status.message_id,
+                "change": change.as_str(),
+            }),
+        ),
         Err(DestinationEditRefusal::NeedsConfirmation) => response::error(
             axum::http::StatusCode::CONFLICT,
             response::Wording::Catalog(
@@ -1365,30 +1423,11 @@ fn credentials_blank(payload: &Map<String, Value>) -> bool {
     })
 }
 
-fn destination_status_response(
-    deps: &BackupWebDeps,
-    reachable: bool,
-    repo_exists: bool,
-    reason_code: &str,
-    message: &str,
-    detail: Option<&str>,
-    guidance: Option<&str>,
-) -> axum::response::Response {
+/// The journal's backup status with what a check found of a destination.
+fn destination_status_response(deps: &BackupWebDeps, checked: Value) -> axum::response::Response {
     match status::status(&deps.journal_root, &deps.operations) {
         Ok(mut value) => {
-            let mut status_obj = json!({
-                "reachable": reachable,
-                "repo_exists": repo_exists,
-                "reason_code": reason_code,
-                "message": message,
-            });
-            if let Some(detail) = detail {
-                status_obj["detail"] = json!(detail);
-            }
-            if let Some(guidance) = guidance {
-                status_obj["guidance"] = json!(guidance);
-            }
-            value["destination_status"] = status_obj;
+            value["destination_status"] = checked;
             response::success(value)
         }
         Err(_) => internal_error(),

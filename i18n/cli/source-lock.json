@@ -4014,6 +4014,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.destination.refused.setup.cut.short",
+      "source": "f2001aae7020e8f5ff7034e5987529fe06914728e3c990f7e9725f5d574c3aa6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.destination.refused.timeout",
       "source": "ec5047516f7a0390be0a313f34f6c72b374910246886ca2b4b37187f761a977f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -4626,6 +4633,55 @@
       ]
     },
     {
+      "id": "journal.cli.backup.enable.refused.auth.failed",
+      "source": "1292d028bd322db41e15ad1d4546d400431dba0e48c74f25c052d730c74be93f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.bucket.not.found",
+      "source": "3824e3e3134af0ddc79d6485e2d962de3654de3bef97d6365049f0ab7217f8c8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.locked",
+      "source": "af4d91283aaa11524d2b34f10e3f260df9b3d11c9b878c29fb65233d911ff6d5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.other",
+      "source": "de727463a0ea7f95103a79de7811aedeb6360d0aad6ac1f2a9e38c0d2b736cab",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.repository.key.refused",
+      "source": "69a0f8e84a6293fc1dc683531942816da2ce42dd0986d433dca62f7013f290d2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.setup.cut.short",
+      "source": "8196da5de578c247c089a2f9279ba37cce9a3ded7bd00440a6aea8f5a899b182",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.timeout",
+      "source": "8f57ae8c6461ddba6f5b6f3e8f2325cc44635a4363a1b4b29d0737fcaa1e9189",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.enable.repository.missing",
       "source": "9518b6944ceb71765225616ada8a96663d5d3317d1f890920f04fa29d50dba0d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -4760,6 +4816,27 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.backup.existing.enable",
+      "source": "57d04701528c5a16fa2ae04d8e34a8fd8f705ec22bdee1520beecbde6a37a97a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "820d1fd774f8759b9ce4a43dbf88e14e8b8003ff3c7df343aaab8d55f1bc11b6",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.existing.lead",
+      "source": "89742081ee9acece96b58e3199ab661f943a9759a4a2584e42d2caab447fb1bf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.backup.existing.switch",
+      "source": "0a829288047c0626c00b5fb7010b6e733e1087297340d4632915537a5b1beadf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "068eafde29c21be2826e5628d4d70e4468d02a6b1fc105b68ae26b5b4775052a",
+      "locales": []
     },
     {
       "id": "journal.cli.backup.help.destination",

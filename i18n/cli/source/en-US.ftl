@@ -1,3 +1,25 @@
+journal.cli.backup.destination.refused.setup.cut.short = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was saved.
+
+journal.cli.backup.enable.refused.auth.failed = the destination rejected the credentials. nothing was turned on.
+
+journal.cli.backup.enable.refused.bucket.not.found = these credentials can't open a bucket by that name. check the bucket name in the repository. nothing was turned on.
+
+journal.cli.backup.enable.refused.locked = the backup there is busy. try again shortly. nothing was turned on.
+
+journal.cli.backup.enable.refused.other = the destination couldn't be opened. check the repository and credentials, then try again. nothing was turned on.
+
+journal.cli.backup.enable.refused.repository.key.refused = there's already a backup there that your recovery key can't open. choose another destination. nothing was turned on.
+
+journal.cli.backup.enable.refused.setup.cut.short = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was turned on.
+
+journal.cli.backup.enable.refused.timeout = the destination didn't answer in time. check the repository and credentials, then try again. nothing was turned on.
+
+journal.cli.backup.existing.enable = backup is still off. to use that backup, run { $command_enable } { $use_existing_backup_flag }.
+
+journal.cli.backup.existing.lead = your journal already has a backup there. if you use it, new copies are added to the ones in it. if a copy of your journal on another computer backs up there too, both computers share one backup: turning off and deleting backup on either one deletes it for both.
+
+journal.cli.backup.existing.switch = nothing was saved. to use that backup, run again with { $confirm_new_repository_flag } { $use_existing_backup_flag }.
+
 journal.cli.streams.arguments = usage: { $syntax }{ $break }{ $command }: error: unrecognized arguments: { $arguments }
 
 journal.cli.streams.empty = No streams found

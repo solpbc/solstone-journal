@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination edit refusals setup cut short.",
+  "context": "Text in the journal's backup view: copy destination edit refusals setup cut short.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c87b1d67122ee55f558ad779904c6a5aee23b1c422316ac6280844472d58f881",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

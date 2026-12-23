@@ -116,6 +116,8 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7265706f7369746f72792e6b65792e72656675736564 = c'è già un backup lì che la tua chiave di ripristino non può aprire. scegli un'altra destinazione. non è stato salvato niente.
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was saved.
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = la destinazione non ha risposto in tempo. controlla il repository e le credenziali, poi riprova. non è stato salvato niente.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = non è stato possibile configurare un backup lì ({ $reason }). non è stato salvato niente.
@@ -134,9 +136,29 @@ m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e64657374696e6174696f6e2e726
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e6b65792e6d69736d61746368 = La chiave di ripristino non corrispondeva.
 
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e617574682e6661696c6564 = the destination rejected the credentials. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6275636b65742e6e6f742e666f756e64 = these credentials can't open a bucket by that name. check the bucket name in the repository. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6c6f636b6564 = the backup there is busy. try again shortly. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6f74686572 = the destination couldn't be opened. check the repository and credentials, then try again. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e7265706f7369746f72792e6b65792e72656675736564 = there's already a backup there that your recovery key can't open. choose another destination. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was turned on.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e74696d656f7574 = the destination didn't answer in time. check the repository and credentials, then try again. nothing was turned on.
+
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e7265706f7369746f72792e6d697373696e67 = Repository non trovato; preinizializzalo o imposta { "backup.recovery_key" } nella configurazione.
 
 m6a6f75726e616c2e636c692e6261636b75702e6572726f72 = Errore: { $message }
+
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e656e61626c65 = backup is still off. to use that backup, run { "solstone journal backup enable" } { "--use-existing-backup" }.
+
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e6c656164 = your journal already has a backup there. if you use it, new copies are added to the ones in it. if a copy of your journal on another computer backs up there too, both computers share one backup: turning off and deleting backup on either one deletes it for both.
+
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e737769746368 = nothing was saved. to use that backup, run again with { "--confirm-new-repository" } { "--use-existing-backup" }.
 
 m6a6f75726e616c2e636c692e6261636b75702e68656c702e64657374696e6174696f6e = uso: { "solstone journal backup destination <command> [options]" }
 

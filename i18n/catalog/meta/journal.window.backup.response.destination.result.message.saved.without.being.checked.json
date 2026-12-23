@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: response destination result message saved without being checked.",
+  "context": "Text in the journal's backup view: response destination result message saved without being checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9b7bf5aea55cc1fefe958f4e355450ef87ff61e7516ab4aa9e2fe4945f81c78e",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

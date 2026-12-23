@@ -1561,7 +1561,7 @@ async fn drain_hosted_wait(deps: &crate::BackupWebDeps) {
     }
 }
 
-#[cfg(feature = "full-tests")]
+#[cfg(any(unix, feature = "full-tests"))]
 fn disable_backup(root: &Path) {
     solstone_core_backup::set_enabled(root, false).unwrap();
 }
@@ -2268,38 +2268,257 @@ async fn second_engine_post_is_backup_busy() {
     .await;
 }
 
+/// Backup is off in a journal that has its keys and a destination already.
+#[cfg(unix)]
+fn root_with_backup_off() -> tempfile::TempDir {
+    let root = crate::test_support::root("healthy");
+    disable_backup(root.path());
+    root
+}
+
+#[cfg(unix)]
+fn another_destination() -> Value {
+    json!({"repository":"s3:s3.example.invalid/another","backend":"s3",
+        "credentials":{"access_key_id":"ANOTHERID","secret_access_key":"another-secret"}})
+}
+
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]
 #[tokio::test]
-async fn destination_returns_distinct_reason_codes_from_cat_config() {
-    let destination = json!({"repository":"s3:bucket","backend":"s3","credentials":{"access_key_id":"key","secret_access_key":"secret"}});
-    for (code, reason) in [(0, "repo_exists"), (12, "auth_failed"), (99, "unreachable")] {
-        let root = crate::test_support::root("fresh");
-        let runner = ScriptRunner::with_outputs(vec![output(code, "")]);
-        let runner = Arc::new(runner);
+async fn first_setup_saves_only_a_destination_it_can_use() {
+    let no_bucket = ToolOutput {
+        returncode: 124,
+        stdout: vec![],
+        stderr: b"Stat: The specified bucket does not exist\n".to_vec(),
+    };
+    for (keys, outputs, reason, saved) in [
+        (false, vec![output(10, "")], "repo_missing", true),
+        (false, vec![output(12, "")], "repository_key_refused", false),
+        (false, vec![output(99, "")], "unreachable", false),
+        (false, vec![output(124, "")], "timeout", false),
+        (false, vec![no_bucket], "bucket_not_found", false),
+        (true, vec![output(0, "")], "repo_exists", true),
+        (
+            true,
+            vec![output(12, ""), output(12, "")],
+            "repository_key_refused",
+            false,
+        ),
+        (
+            true,
+            vec![output(12, ""), output(0, ""), output(0, "")],
+            "repo_exists",
+            true,
+        ),
+        (
+            true,
+            vec![output(12, ""), output(0, ""), output(0, "ab12")],
+            "existing_backup",
+            true,
+        ),
+    ] {
+        let root = if keys {
+            root_with_backup_off()
+        } else {
+            crate::test_support::root("fresh")
+        };
+        let settings = root.path().join("config/journal.json");
+        let before = fs::read(&settings).unwrap();
+        let expected = outputs.len();
+        let runner = Arc::new(ScriptRunner::with_outputs(outputs));
         let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
-        let (status, body) =
-            post_json(&deps, "/app/backup/destination", Some(destination.clone())).await;
+        let (status, body) = post_json(
+            &deps,
+            "/app/backup/destination",
+            Some(another_destination()),
+        )
+        .await;
         assert_eq!(status, 200, "{reason}");
         assert_eq!(body["destination_status"]["reason_code"], reason);
-        let argv: Vec<Vec<String>> = runner
-            .calls
-            .lock()
+        assert_eq!(body["destination_status"]["saved"], saved, "{reason}");
+        assert_eq!(runner.calls.lock().unwrap().len(), expected, "{reason}");
+        if saved {
+            let now = solstone_core_backup::get_destination(root.path()).unwrap();
+            assert_eq!(now.unwrap().repository, "s3:s3.example.invalid/another");
+        } else {
+            assert_eq!(fs::read(&settings).unwrap(), before, "{reason}");
+        }
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_destination_no_restic_could_check_is_saved_and_says_so() {
+    struct WontStart;
+    impl ToolRunner for WontStart {
+        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            solstone_core_backup_runtime::test_support::dry_run_report(request)
+                .ok_or_else(|| io::ErrorKind::NotFound.into())
+        }
+    }
+    let root = crate::test_support::root("fresh");
+    let runner = Arc::new(WontStart);
+    let (deps, _restic) = prepared(root.path().to_path_buf(), runner);
+    // It isn't there.
+    let missing = engine_deps(
+        root.path().to_path_buf(),
+        Arc::new(ScriptRunner::with_outputs(vec![])),
+        Arc::new(HttpScript::default()),
+        None,
+    );
+    for deps in [deps, missing] {
+        solstone_core_backup::clear_backup_config(root.path()).unwrap();
+        let (status, body) = post_json(
+            &deps,
+            "/app/backup/destination",
+            Some(another_destination()),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(body["destination_status"]["saved"], true);
+        assert_eq!(
+            body["destination_status"]["reason_code"],
+            "restic_unavailable"
+        );
+        assert!(
+            solstone_core_backup::get_destination(root.path())
+                .unwrap()
+                .is_some()
+        );
+    }
+}
+
+#[cfg(feature = "full-tests")]
+// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
+#[cfg(unix)]
+#[tokio::test]
+async fn turning_on_asks_before_it_uses_a_backup_already_there() {
+    let root = root_with_backup_off();
+    let runner = Arc::new(ScriptRunner::with_outputs(vec![
+        output(12, ""),
+        output(0, ""),
+        output(0, "ab12"),
+    ]));
+    let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+    let repository = "s3:s3.example.invalid/journal-corpus";
+    let (status, _) = post_json(&deps, "/app/backup/enable", None).await;
+    assert_eq!(status, 200);
+    let asked = wait_terminal(&deps).await;
+    assert_eq!(asked["operation"]["reason_code"], "existing_backup");
+    assert_eq!(asked["operation"]["detail"], repository);
+    assert_eq!(asked["enabled"], false);
+    assert_eq!(runner.argv_heads(), ["cat", "cat", "list"]);
+    assert_eq!(crate::home_backup_observation(&deps)["issue"], false);
+
+    // A yes about other storage stops, whatever is in the one that is saved.
+    let other = json!({"use_existing_backup":"s3:s3.example.invalid/another"});
+    let (status, body) = post_json(&deps, "/app/backup/enable", Some(other)).await;
+    assert_eq!(status, 409);
+    assert_eq!(body["reason_code"], "destination_changed");
+    assert_eq!(runner.argv_heads().len(), 3);
+
+    runner.outputs.lock().unwrap().extend([
+        output(12, ""),
+        output(0, ""),
+        output(0, "ab12"),
+        output(0, ""),
+        output(0, ""),
+    ]);
+    let yes = json!({ "use_existing_backup": repository });
+    let (status, _) = post_json(&deps, "/app/backup/enable", Some(yes)).await;
+    assert_eq!(status, 200);
+    let done = wait_terminal(&deps).await;
+    assert_eq!(done["operation"]["phase"], "done");
+    assert_eq!(done["enabled"], true);
+    assert_eq!(
+        runner.argv_heads()[3..],
+        ["cat", "cat", "list", "key", "cat"]
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn an_edit_asks_before_it_uses_a_backup_already_there() {
+    let root = crate::test_support::root("healthy");
+    let runner = Arc::new(ScriptRunner::with_outputs(vec![
+        output(12, ""),
+        output(0, ""),
+        output(0, "ab12"),
+    ]));
+    let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+    let mut moved = another_destination();
+    moved["confirm_new_repository"] = json!(true);
+    let (status, body) = post_json(&deps, "/app/backup/destination", Some(moved.clone())).await;
+    assert_eq!(status, 400);
+    assert_eq!(body["reason_code"], "existing_backup");
+
+    moved["use_existing_backup"] = json!("s3:s3.example.invalid/journal-corpus");
+    let (status, body) = post_json(&deps, "/app/backup/destination", Some(moved.clone())).await;
+    assert_eq!(status, 409);
+    assert_eq!(body["reason_code"], "destination_changed");
+    assert_eq!(runner.calls.lock().unwrap().len(), 3);
+    let saved = || {
+        solstone_core_backup::get_destination(root.path())
             .unwrap()
-            .iter()
-            .map(|(_, argv)| argv.clone())
-            .collect();
-        assert!(
-            argv.iter()
-                .any(|args| args.first().map(String::as_str) == Some("cat")
-                    && args.get(1).map(String::as_str) == Some("config")),
-            "{reason} {argv:?}"
+            .unwrap()
+            .repository
+    };
+    assert_eq!(saved(), "s3:s3.example.invalid/journal-corpus");
+
+    runner.outputs.lock().unwrap().extend([
+        output(12, ""),
+        output(0, ""),
+        output(0, "ab12"),
+        output(0, ""),
+        output(0, ""),
+    ]);
+    moved["use_existing_backup"] = moved["repository"].clone();
+    let (status, body) = post_json(&deps, "/app/backup/destination", Some(moved)).await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(saved(), "s3:s3.example.invalid/another");
+}
+
+#[cfg(feature = "full-tests")]
+// One thread runs everything here, so a check that held it would hold every page.
+#[cfg(unix)]
+#[tokio::test]
+async fn other_pages_answer_while_a_destination_is_checked() {
+    for (phase, confirm) in [("fresh", false), ("healthy", true)] {
+        let root = crate::test_support::root(phase);
+        let hold = Hold::new();
+        let runner = ScriptRunner::with_hold(
+            vec![output(10, ""), output(0, ""), output(0, ""), output(0, "")],
+            hold.clone(),
         );
-        assert!(
-            argv.iter()
-                .all(|args| args.first().map(String::as_str) != Some("snapshots")),
-            "{reason}"
-        );
+        let (deps, restic) = prepared(root.path().to_path_buf(), Arc::new(runner));
+        let mut body = another_destination();
+        body["confirm_new_repository"] = json!(confirm);
+        held_fixture(
+            deps.clone(),
+            vec![hold.clone()],
+            vec![],
+            vec![root, restic],
+            async {
+                let save = {
+                    let (deps, body) = (deps.clone(), body.clone());
+                    tokio::spawn(async move {
+                        post_json(&deps, "/app/backup/destination", Some(body)).await
+                    })
+                };
+                let deadline = tokio::time::Instant::now() + FIXTURE_WAIT;
+                while !hold.has_started() {
+                    fixture_tick(deadline).await.unwrap();
+                }
+                assert_eq!(get_status_json(&deps).await.0, 200);
+                assert!(!save.is_finished());
+                let (_, second) =
+                    post_json(&deps, "/app/backup/destination", Some(body.clone())).await;
+                assert_eq!(second["reason_code"], "backup_busy");
+                hold.release().await;
+                assert_eq!(save.await.unwrap().0, 200);
+            },
+        )
+        .await;
     }
 }
 

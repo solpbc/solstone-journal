@@ -36,6 +36,7 @@ pub mod hosted_runtime;
 pub mod ios_callable;
 #[cfg(any(target_os = "ios", test))]
 mod ios_linked_command;
+mod own_repository;
 pub mod owner_notice;
 pub mod recovery_verifier;
 pub mod repo;
@@ -67,7 +68,8 @@ pub use destination_admission::{
     AdmittedDestination, DestinationAdmissionError, admit_restore_destination,
 };
 pub use destination_edit::{
-    DestinationChange, DestinationEditRefusal, destination_change, edit_destination,
+    DestinationChange, DestinationEditRefusal, EditConfirmations, destination_change,
+    edit_destination,
 };
 pub use engine::{
     ARCHIVE_TAG, AdmittedArchive, AdmittedCapability, ArchiveAdmissionEffects,
@@ -104,6 +106,10 @@ pub use hosted_runtime::{
     BROKER_TIMEOUT_SECONDS, HostedCredentials, HostedCredsUnavailable, HostedResticSession,
     HttpRequest, HttpResponse, HttpTransport, UreqHttpTransport, fetch_hosted_credentials,
     hosted_append_only_session, hosted_session, operated_destination, operated_repository,
+};
+pub use own_repository::{
+    LOOK_LIMIT, OwnKeys, OwnRepository, OwnSetupRefusal, destination_usable, init_own_repository,
+    own_repository,
 };
 pub use repo::{
     KeyLabelOutcome, NEUTRAL_KEY_LABEL, ResticKeyError, add_recovery_key, capture_current_key_id,

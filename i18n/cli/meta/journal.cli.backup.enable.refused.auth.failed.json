@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for enable refused auth failed.",
+  "context": "Journal command-line text for enable refused auth failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1292d028bd322db41e15ad1d4546d400431dba0e48c74f25c052d730c74be93f",
+  "max_length": 99,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

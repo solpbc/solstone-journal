@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: response destination result message your journal already has a backup.",
+  "context": "Text in the journal's backup view: response destination result message your journal already has a backup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a55e98720dc3aba3719816ae7bdb9b3a38c94d4232e9ef3f0c1523a7fa7bfe26",
+  "max_length": 62,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

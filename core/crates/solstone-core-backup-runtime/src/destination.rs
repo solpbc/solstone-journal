@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use solstone_core_backup::{BackupError, Destination, assemble_backend_env};
 
-use crate::runner::{ToolRunner, reason_for_returncode, run_restic};
+use crate::runner::{ResticResult, RunnerError, ToolRunner, reason_for_returncode, run_restic};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DestinationStatus {
@@ -30,7 +30,19 @@ pub fn validate_destination<'invocation>(
     restic_path: impl Into<crate::runner::ResticInvocation<'invocation>>,
     timeout: Option<Duration>,
 ) -> Result<DestinationStatus, BackupError> {
-    let restic_path = restic_path.into();
+    let result = open_repository(runner, destination, password, restic_path.into(), timeout)?
+        .map_err(|_| BackupError::InvalidDestinationShape)?;
+    Ok(status_for(destination, result.returncode, &result.stderr))
+}
+
+/// The smallest call that has to open the repository.
+pub(crate) fn open_repository(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    password: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
+    timeout: Option<Duration>,
+) -> Result<Result<ResticResult, RunnerError>, BackupError> {
     let raw = assemble_backend_env(destination)?;
     let backend = raw
         .into_iter()
@@ -44,7 +56,7 @@ pub fn validate_destination<'invocation>(
             )
         })
         .collect::<BTreeMap<_, _>>();
-    let result = run_restic(
+    Ok(run_restic(
         runner,
         &["cat".into(), "config".into()],
         &destination.repository,
@@ -55,9 +67,16 @@ pub fn validate_destination<'invocation>(
         None,
         timeout,
         &[],
-    )
-    .map_err(|_| BackupError::InvalidDestinationShape)?;
-    Ok(match result.returncode {
+    ))
+}
+
+/// What a call that only had to open the repository says about it.
+pub(crate) fn status_for(
+    destination: &Destination,
+    returncode: i32,
+    stderr: &str,
+) -> DestinationStatus {
+    match returncode {
         0 => DestinationStatus {
             reachable: true,
             repo_exists: true,
@@ -67,15 +86,8 @@ pub fn validate_destination<'invocation>(
         // restic reports a B2 bucket that doesn't exist as no repository too,
         // and `init` would then create a bucket named after a typo. Only a
         // missing config file inside a bucket that exists means needs setup.
-        10 if destination.backend == "b2"
-            && !result.stderr.contains("unable to open config file") =>
-        {
-            DestinationStatus {
-                reachable: true,
-                repo_exists: false,
-                reason_code: "bucket_not_found",
-                message_id: "journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a",
-            }
+        10 if destination.backend == "b2" && !stderr.contains("unable to open config file") => {
+            bucket_not_found()
         }
         10 => DestinationStatus {
             reachable: true,
@@ -95,6 +107,9 @@ pub fn validate_destination<'invocation>(
             reason_code: "locked",
             message_id: "journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly",
         },
+        // restic goes on trying a bucket that isn't there, so its words say so
+        // before its exit does.
+        124 if missing_s3_bucket(stderr) => bucket_not_found(),
         124 => DestinationStatus {
             reachable: false,
             repo_exists: false,
@@ -102,10 +117,25 @@ pub fn validate_destination<'invocation>(
             message_id: "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
         },
         _ => {
-            let _ = reason_for_returncode(result.returncode);
-            open_failure_status(&result.stderr)
+            let _ = reason_for_returncode(returncode);
+            open_failure_status(stderr)
         }
-    })
+    }
+}
+
+/// restic's words for an S3 bucket that doesn't exist. A missing key in one that
+/// does says "the specified key".
+fn missing_s3_bucket(stderr: &str) -> bool {
+    stderr.contains("The specified bucket does not exist") || stderr.contains("NoSuchBucket")
+}
+
+fn bucket_not_found() -> DestinationStatus {
+    DestinationStatus {
+        reachable: true,
+        repo_exists: false,
+        reason_code: "bucket_not_found",
+        message_id: "journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a",
+    }
 }
 
 // restic exits 1 for every repository it can't open, so only its own words
@@ -124,13 +154,8 @@ fn open_failure_status(stderr: &str) -> DestinationStatus {
             message_id: "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
         };
     }
-    if stderr.contains("b2_list_buckets: 401") {
-        return DestinationStatus {
-            reachable: true,
-            repo_exists: false,
-            reason_code: "bucket_not_found",
-            message_id: "journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a",
-        };
+    if stderr.contains("b2_list_buckets: 401") || missing_s3_bucket(stderr) {
+        return bucket_not_found();
     }
     DestinationStatus {
         reachable: false,
@@ -224,6 +249,37 @@ mod tests {
                     .get(&std::ffi::OsString::from("AWS_SECRET_ACCESS_KEY"))
                     .unwrap(),
                 "SECRET"
+            );
+        }
+    }
+
+    // Captured from restic 0.19.0 with no region set, against S3-compatible
+    // storage: a bucket that isn't there, stopped at the limit, and a folder that
+    // isn't there in one that is.
+    #[test]
+    fn a_missing_s3_bucket_is_named_and_a_missing_folder_is_not() {
+        for (code, stderr, reason) in [
+            (
+                124,
+                "Stat(<config/>) returned error, retrying after 1.306050766s: Stat: The specified bucket does not exist\n",
+                "bucket_not_found",
+            ),
+            (
+                1,
+                "Fatal: unable to open config file: Stat: The specified bucket does not exist\n",
+                "bucket_not_found",
+            ),
+            (124, "", "timeout"),
+            (
+                10,
+                "Fatal: repository does not exist: unable to open config file: Stat: The specified key does not exist.\nIs there a repository at the following location?\n",
+                "repo_missing",
+            ),
+        ] {
+            assert_eq!(
+                status_for(&destination(), code, stderr).reason_code,
+                reason,
+                "{code} {stderr}"
             );
         }
     }

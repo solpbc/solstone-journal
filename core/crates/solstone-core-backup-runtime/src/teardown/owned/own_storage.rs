@@ -18,6 +18,8 @@ use super::{
     RemoteTeardownDisposition, RemoteTeardownPhase, TeardownOperation, TeardownRemoteRefusal,
 };
 #[cfg(not(target_os = "ios"))]
+use crate::repo::listed_ids;
+#[cfg(not(target_os = "ios"))]
 use crate::runner::{
     ResticResult, ToolOutput, ToolRequest, ToolRunner, reason_for_returncode, run_restic,
 };
@@ -110,19 +112,6 @@ impl ToolRunner for Cancellable<'_> {
         }
         crate::runner::SystemToolRunner.run_cancellable(request, &self.operation.cancellation)
     }
-}
-
-/// The ids `restic list` printed, one on each line. `None` if any line is
-/// something else.
-#[cfg(not(target_os = "ios"))]
-fn listed_ids(listed: &str) -> Option<Vec<String>> {
-    listed
-        .lines()
-        .map(|id| {
-            (!id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()))
-                .then(|| id.to_owned())
-        })
-        .collect()
 }
 
 /// The package's restic, for a turn-off of the backup at `repository`.
@@ -366,22 +355,5 @@ impl TeardownOperation {
             &amz_date,
         ));
         Ok(())
-    }
-}
-
-#[cfg(all(test, not(target_os = "ios")))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_listing_is_only_ids() {
-        assert_eq!(
-            listed_ids("ab12\nCD34\n"),
-            Some(vec!["ab12".into(), "CD34".into()])
-        );
-        assert_eq!(listed_ids(""), Some(vec![]));
-        for malformed in ["--prune\n", "ab12\n\n", "[]\n", "ab12 cd34\n"] {
-            assert_eq!(listed_ids(malformed), None, "{malformed}");
-        }
     }
 }

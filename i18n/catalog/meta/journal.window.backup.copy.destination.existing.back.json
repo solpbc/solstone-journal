@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination existing back.",
+  "context": "Text in the journal's backup view: copy destination existing back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f90f92996573003e4743cf4ec4e85147911b9e152b0916ed34afb82b0738e5f1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -41,6 +41,12 @@
     return operation.phase === 'error' && operation.reason_code === 'cancelled';
   }
 
+  // Turning on that stopped to ask the owner something. The Backup page asks it;
+  // nothing went wrong.
+  function operationAsks(operation) {
+    return operation?.phase === 'error' && operation.reason_code === 'existing_backup';
+  }
+
   function operationText(operation, form) {
     const phase = operationWasCancelled(operation) ? 'cancelled' : operationPhases[operation.phase];
     return window.JournalI18n.render(`journal.window.backup.status.activity.${phase}.${form}`, [
@@ -168,7 +174,7 @@
     }
     // An operation is activity, never proof that the next copy succeeded. A
     // prior failed/incomplete result stays visible even while work is active.
-    if (operation && operation.phase !== 'done') {
+    if (operation && operation.phase !== 'done' && !operationAsks(operation)) {
       const cancelled = operationWasCancelled(operation);
       text = `${operationText(operation, 'sentence')} ${text}`;
       if (operation.phase === 'cleanup_pending'
@@ -203,7 +209,7 @@
     }
     const attempt = snapshot.last_backup;
     const success = lastSuccessfulCopy(attempt);
-    const operation = snapshot.operation;
+    const operation = operationAsks(snapshot.operation) ? null : snapshot.operation;
     const facts = [
       [window.JournalI18n.render('journal.window.backup.status.fact.name'), !snapshot.enabled ? window.JournalI18n.render('journal.window.backup.status.fact.off') : Number.isInteger(snapshot.paused_at)
         ? (date(snapshot.paused_at) ? window.JournalI18n.render('journal.window.backup.status.paused.label.date', [['paused_at', date(snapshot.paused_at)]]) : window.JournalI18n.render('journal.window.backup.status.window.explanation.paused.by.you.date.isn.t'))
@@ -299,6 +305,7 @@
     verificationSubsetLine,
     errorReasons: BACKUP_ERROR_REASONS,
     operationActive,
+    operationAsks,
     cleanupRequired,
     managedMode,
     initialPanel,

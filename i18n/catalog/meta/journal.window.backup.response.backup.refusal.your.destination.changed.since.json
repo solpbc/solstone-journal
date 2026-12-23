@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: response backup refusal your destination changed since.",
+  "context": "Text in the journal's backup view: response backup refusal your destination changed since.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3f33aaf0fb827ccb7bd3e5b50e90b5f0c5dbb313386881df2e2e116d16a84c45",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

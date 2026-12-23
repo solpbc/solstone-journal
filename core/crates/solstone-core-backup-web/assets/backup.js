@@ -56,7 +56,22 @@
         "locked": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.locked'),
         "timeout": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.timeout'),
         "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.unreachable'),
-        "bucket_not_found": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.bucket.not.found')
+        "bucket_not_found": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.bucket.not.found'),
+        "repository_key_refused": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.repository.key.refused'),
+        "setup_cut_short": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.setup.cut.short')
+      },
+      "in_use": {
+        "saved": window.JournalI18n.render('journal.window.backup.copy.destination.in.use.saved'),
+        "unsaved": window.JournalI18n.render('journal.window.backup.copy.destination.in.use.unsaved'),
+        "unsaved_first": window.JournalI18n.render('journal.window.backup.copy.destination.in.use.unsaved.first')
+      },
+      "existing": {
+        "title": window.JournalI18n.render('journal.window.backup.copy.destination.existing.title'),
+        "lead": window.JournalI18n.render('journal.window.backup.copy.destination.existing.lead'),
+        "shared": window.JournalI18n.render('journal.window.backup.copy.destination.existing.shared'),
+        "action": window.JournalI18n.render('journal.window.backup.copy.destination.existing.action'),
+        "back": window.JournalI18n.render('journal.window.backup.copy.destination.existing.back'),
+        "saved": window.JournalI18n.render('journal.window.backup.copy.destination.existing.saved')
       },
       "edit": {
         "lead": window.JournalI18n.render('journal.window.backup.copy.destination.edit.lead'),
@@ -78,6 +93,7 @@
           "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.unreachable'),
           "timeout": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.timeout'),
           "locked": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.locked'),
+          "setup_cut_short": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.setup.cut.short'),
           "destination_unchanged": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.destination.unchanged')
         }
       },
@@ -429,9 +445,14 @@
     'teardown-confirm', 'teardown-restore-first', 'restore-hosted-unbound-start',
     'offload-enable', 'offload-save', 'offload-disable', 'offload-restore-day',
     'offload-prepare',
-    'pause', 'resume', 'destination-edit', 'switch-confirm', 'switch-restore-first',
+    'pause', 'resume', 'destination-edit', 'switch-confirm', 'switch-restore-first', 'existing-confirm',
   ]);
   let destinationEditing = false;
+  // What the server last saved from the first set-up's form, as it was sent.
+  let destinationSaved = null;
+  // The storage an owner is being asked about, kept from when it was asked: the
+  // form and the saved destination can both change while the question is open.
+  let existingBackup = null;
   let restoreLane = null;
   let hostedRestoreAttempt = {
     stage: 'idle',
@@ -552,6 +573,8 @@
   const restoreHostedCopy = (copy.restore && copy.restore.hosted) || {};
   const offloadCopy = copy.offload || {};
   const editCopy = (copy.destination && copy.destination.edit) || {};
+  const existingCopy = (copy.destination && copy.destination.existing) || {};
+  const inUseCopy = (copy.destination && copy.destination.in_use) || {};
   const fieldLabels = (copy.destination && copy.destination.field_labels) || {};
   const offloadLabels = offloadCopy.labels || {};
   const offloadMessages = offloadCopy.messages || {};
@@ -2063,6 +2086,7 @@
       !operation ||
       operation.phase === 'needs_subscription' ||
       operation.phase === 'cleanup_pending' ||
+      BackupStatus.operationAsks(operation) ||
       (hostedRestoreLaneSelected() && operation.kind === 'restore_hosted' && operation.phase === 'refused')
     ) {
       banner.hidden = true;
@@ -2075,7 +2099,9 @@
     const defaultErrorLabel =
       operation.kind === 'offload_restore'
         ? offloadRestoreReasonLabel(operation.reason_code)
-        : reasonLabel(operation.reason_code);
+        // Turning on is refused by the destination, which may be what rejected the credentials.
+        : (operation.kind === 'enable' && destinationLabels[operation.reason_code])
+          || reasonLabel(operation.reason_code);
     const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
     const errorLabel = hasGuidance ? operation.guidance : defaultErrorLabel;
     setText('[data-operation-error]', hasGuidance || operation.reason_code ? errorLabel : '');
@@ -2212,6 +2238,7 @@
     delete next.success;
     state = Object.assign({}, state, next);
     renderStatus();
+    syncDestinationInUse();
   }
 
   async function readJson(response) {
@@ -2276,6 +2303,7 @@
     initialStatusShown = true;
     root.querySelector('[data-backup-loading]').hidden = true;
     showPanel(initialPanel());
+    turnOnRefused(state);
     refreshOffloadStatus().catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup offload initial status failed' });
       if (workspaceCurrent()) renderOffloadUnavailable();
@@ -2526,6 +2554,8 @@
           pollUntilTerminal();
         } else if (payload.operation && payload.operation.kind === 'teardown') {
           showTeardownEnd(payload.operation);
+        } else if (turnOnRefused(payload)) {
+          return;
         } else if (payload.operation && payload.operation.kind === 'offload_restore') {
           showMessage('[data-offload-restore-status]', '');
           try {
@@ -2576,12 +2606,96 @@
     return payload;
   }
 
-  async function saveDestination(form, targetSelector) {
-    const payload = await postJson('/app/backup/destination', destinationBody(form));
-    applyPayload(payload);
-    const status = payload.destination_status || {};
-    showMessage(targetSelector, destinationLabels[status.reason_code] || status.message || '');
-    return payload;
+  async function saveDestination(form) {
+    const body = destinationBody(form);
+    hideExistingGate();
+    destinationMessage(editCopy.checking, null);
+    const save = root.querySelector('[data-destination-save]');
+    if (save) save.disabled = true;
+    try {
+      const payload = await postJson('/app/backup/destination', body);
+      const status = payload.destination_status || {};
+      const saved = status.saved !== false;
+      if (saved) destinationSaved = JSON.stringify(body);
+      applyPayload(payload);
+      if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
+      else destinationMessage(destinationLabels[status.reason_code] || status.message || '', null);
+    } finally {
+      if (save) save.disabled = false;
+    }
+  }
+
+  // Turning on uses the saved destination, so it waits while the form holds
+  // anything else. The menu alone isn't something typed.
+  function syncDestinationInUse() {
+    const form = root.querySelector('[data-destination-form]');
+    const line = root.querySelector('[data-destination-in-use]');
+    if (!form || !line) return;
+    const body = destinationBody(form);
+    const typed = Boolean(body.repository) || credentialsFilled(body) !== 'none';
+    const unsaved = typed && JSON.stringify(body) !== destinationSaved;
+    const repository = (state.destination || {}).repository || '';
+    const enable = root.querySelector('[data-action="enable-backup"]');
+    if (enable) setButtonDisabled(enable, unsaved);
+    const text = unsaved ? (repository ? inUseCopy.unsaved : inUseCopy.unsaved_first)
+      : repository ? inUseCopy.saved : '';
+    line.hidden = destinationEditing || !text;
+    setText('[data-destination-in-use-text]', text);
+    setText('[data-destination-in-use-repository]', repository);
+  }
+
+  function hideExistingGate() {
+    existingBackup = null;
+    setElementHidden('[data-existing-gate]', true);
+    setElementHidden('[data-destination-actions]', false);
+  }
+
+  // `edit` is the change that was refused, as it was sent.
+  function openExistingGate(repository, edit) {
+    hideSwitchGate();
+    existingBackup = { repository, edit };
+    destinationMessage('', null);
+    setText('[data-existing-repository]', repository);
+    setElementHidden('[data-destination-actions]', true);
+    setElementHidden('[data-existing-gate]', false);
+  }
+
+  async function turnOn(body) {
+    const payload = await startOperation('/app/backup/enable', body);
+    if (!turnOnRefused(payload)) showPanel('management');
+  }
+
+  // Refused, or stopped to ask: either way what comes next is in the destination
+  // step. A question about storage that isn't the saved one any more is over.
+  function turnOnRefused(payload) {
+    const operation = payload?.operation;
+    if (operation?.kind !== 'enable' || operation.phase !== 'error' || state.enabled) return false;
+    hideExistingGate();
+    if (BackupStatus.operationAsks(operation) && operation.detail
+        && operation.detail === (state.destination || {}).repository) {
+      openExistingGate(operation.detail, null);
+    }
+    setMode('byo');
+    showPanel('destination');
+    return true;
+  }
+
+  async function useExistingBackup() {
+    if (!existingBackup) return;
+    const { repository, edit } = existingBackup;
+    if (edit) {
+      await sendDestinationEdit(Object.assign({}, edit, { use_existing_backup: repository }));
+      return;
+    }
+    hideExistingGate();
+    try {
+      await turnOn({ use_existing_backup: repository });
+    } catch (err) {
+      if (err?.reason_code !== 'destination_changed') throw err;
+      destinationMessage(err.error, 'refused');
+      await refreshStatus();
+    }
   }
 
   function destinationMessage(text, tone) {
@@ -2615,7 +2729,9 @@
     setElementHidden('[data-action="destination-edit-cancel"]', !editing);
     root.querySelector('[data-destination-save]')?.classList.toggle('primary', editing);
     hideSwitchGate();
+    hideExistingGate();
     syncKeepHint();
+    syncDestinationInUse();
   }
 
   // Secrets never come back to the page, so the credential fields start empty;
@@ -2682,6 +2798,7 @@
 
   async function submitDestinationEdit(form, confirmed) {
     const body = destinationBody(form);
+    hideExistingGate();
     if (credentialsFilled(body) === 'some') {
       destinationMessage(editCopy.partial_credentials, 'refused');
       return;
@@ -2692,7 +2809,12 @@
       return;
     }
     if (confirmed) body.confirm_new_repository = true;
+    await sendDestinationEdit(body);
+  }
+
+  async function sendDestinationEdit(body) {
     hideSwitchGate();
+    hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
     if (save) save.disabled = true;
@@ -2707,7 +2829,8 @@
       closeDestinationEdit(status.change === 'credentials' ? editCopy.saved_credentials
         : status.reason_code === 'repo_missing' ? editCopy.saved_new : editCopy.saved_existing);
     } catch (err) {
-      destinationMessage(editRefusal(err), 'refused');
+      if (err?.reason_code === 'existing_backup') openExistingGate(body.repository, body);
+      else destinationMessage(editRefusal(err), 'refused');
     } finally {
       if (save) save.disabled = false;
     }
@@ -2760,6 +2883,11 @@
         if (action === 'switch-confirm') {
           await submitDestinationEdit(root.querySelector('[data-destination-form]'), true);
         }
+        if (action === 'existing-cancel') {
+          hideExistingGate();
+          root.querySelector('[data-destination-form]')?.elements.repository?.focus?.();
+        }
+        if (action === 'existing-confirm') await useExistingBackup();
         if (action === 'pause') applyPayload(await postJson('/app/backup/pause'));
         if (action === 'resume') applyPayload(await postJson('/app/backup/resume'));
         if (action === 'start') showPanel('educate');
@@ -2781,10 +2909,7 @@
           showMessage('[data-recovery-error]', '');
           await saveRecoveryKey();
         }
-        if (action === 'enable-backup') {
-          await startOperation('/app/backup/enable');
-          showPanel('management');
-        }
+        if (action === 'enable-backup') await turnOn();
         if (action === 'enable-hosted' || action === 'reconnect-hosted') {
           const payload = await startOperation('/app/backup/enable-hosted');
           maybeOpenPortal(payload);
@@ -2917,10 +3042,8 @@
           applyPayload(payload);
           showMessage('[data-confirm-error]', '');
           if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
-            if (state.mode !== 'operated' && !state.enabled) {
-              await startOperation('/app/backup/enable');
-            }
-            showPanel('management');
+            if (state.mode !== 'operated' && !state.enabled) await turnOn();
+            else showPanel('management');
           } else {
             showPanel('destination');
           }
@@ -2940,11 +3063,13 @@
           return;
         }
         try {
-          await saveDestination(destinationForm, '[data-destination-status]');
+          await saveDestination(destinationForm);
         } catch (err) {
           showError('[data-destination-status]', err);
         }
       });
+      destinationForm.addEventListener('input', syncDestinationInUse);
+      destinationForm.addEventListener('change', syncDestinationInUse);
     }
 
     const retentionForm = root.querySelector('[data-retention-form]');

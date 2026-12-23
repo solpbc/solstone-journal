@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for enable refused other.",
+  "context": "Journal command-line text for enable refused other.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de727463a0ea7f95103a79de7811aedeb6360d0aad6ac1f2a9e38c0d2b736cab",
+  "max_length": 176,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

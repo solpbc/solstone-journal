@@ -9,9 +9,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
     Destination, HostedBinding, backup_paused_at, confirm_recovery_key,
-    format_recovery_key_display, generate_and_store_keys, generate_daily_key, get_backup_config,
-    get_destination, get_keys, save_hosted_binding, set_backup_paused, set_destination,
-    set_enabled, set_recovery_key_confirmed, status_view,
+    format_recovery_key_display, generate_and_store_keys, get_backup_config, get_destination,
+    get_keys, save_hosted_binding, set_backup_paused, set_enabled, set_recovery_key_confirmed,
+    status_view,
 };
 use solstone_core_backup_runtime::restore::{
     RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND, RESTORE_REASON_JOURNAL_ALREADY_SET_UP,
@@ -20,11 +20,13 @@ use solstone_core_backup_runtime::restore::{
 use solstone_core_backup_runtime::storage_use::TURNING_OFF;
 use solstone_core_backup_runtime::{
     BackupResult, BackupServices, Clock, ClosedToolError, DestinationChange,
-    DestinationEditRefusal, HttpTransport, NativeJournalMaintenance, NativeRestoreRecorder,
-    PruneResult, ResticKeyError, RestoreDraft, RestoreOutcome, RestoreRecorder, RotationResult,
-    SystemToolRunner, ToolRunner, UnreadableSources, UreqHttpTransport, edit_destination, prepare,
-    publish_restore_outcome, resolve_operational_tools, resolve_restic_member, resolve_tools,
-    rotate_recovery_key, run_prune, validate_destination,
+    DestinationEditRefusal, EditConfirmations, HttpTransport, LOOK_LIMIT, NativeJournalMaintenance,
+    NativeRestoreRecorder, OwnKeys, OwnSetupRefusal, PruneResult, ResticKeyError, RestoreDraft,
+    RestoreOutcome, RestoreRecorder, RotationResult, SystemToolRunner, ToolRunner,
+    UnreadableSources, UreqHttpTransport, destination_usable, edit_destination,
+    init_own_repository, own_repository, prepare, publish_restore_outcome,
+    resolve_operational_tools, resolve_restic_member, resolve_tools, rotate_recovery_key,
+    run_prune, validate_destination,
 };
 use solstone_core_cli_copy as copy;
 use solstone_core_offload::cli_run::{OwnedOffloadCliRun, run_cli_offload};
@@ -52,6 +54,8 @@ pub const DESTINATION_USAGE: &str =
 pub const OFFLOAD_USAGE: &str = "usage: solstone journal backup offload <command> [options]\n";
 pub const RECOVERY_KEY_USAGE: &str =
     "usage: solstone journal backup recovery-key <command> [options]\n";
+const CONFIRM_NEW_REPOSITORY: &str = "--confirm-new-repository";
+const USE_EXISTING_BACKUP: &str = "--use-existing-backup";
 const MAX_JSON_STDIN_BYTES: usize = 1024 * 1024; // Keep in lockstep with solstone-core main.rs.
 
 #[derive(PartialEq, Eq)]
@@ -571,7 +575,10 @@ fn run_cli_with(
         }
         "destination" => destination_command(rest, journal, services, executable),
         "recovery-key" => recovery_key_command(rest, journal, services),
-        "enable" if no_positionals(rest) => enable(journal, services, executable),
+        "enable" if no_positionals(rest) => enable(journal, services, executable, false),
+        "enable" if matches!(rest, [flag] if flag == USE_EXISTING_BACKUP) => {
+            enable(journal, services, executable, true)
+        }
         "pause" if no_positionals(rest) => pause_command(journal, services, true),
         "resume" if no_positionals(rest) => pause_command(journal, services, false),
         "prune" if no_positionals(rest) => backup_prune(journal, services),
@@ -651,12 +658,28 @@ fn destination_command(
             Err(error) => runtime_error(backup_error(error)),
         },
         [command] if command == "set-hosted" => set_hosted(journal),
-        [command] if command == "set" => destination_set(journal, services, executable, false),
-        [command, flag] if command == "set" && flag == "--confirm-new-repository" => {
-            destination_set(journal, services, executable, true)
-        }
+        [command, flags @ ..] if command == "set" => match edit_confirmations(flags) {
+            Some(confirmed) => destination_set(journal, services, executable, confirmed),
+            None => destination_usage_error(&args.join(" ")),
+        },
         _ => destination_usage_error(&args.join(" ")),
     }
+}
+
+/// The flags of `destination set`, each at most once, in either order.
+fn edit_confirmations(flags: &[String]) -> Option<EditConfirmations> {
+    let mut confirmed = EditConfirmations::default();
+    for flag in flags {
+        let said = match flag.as_str() {
+            CONFIRM_NEW_REPOSITORY => &mut confirmed.new_repository,
+            USE_EXISTING_BACKUP => &mut confirmed.existing_backup,
+            _ => return None,
+        };
+        if std::mem::replace(said, true) {
+            return None;
+        }
+    }
+    Some(confirmed)
 }
 
 fn recovery_key_command(args: &[String], journal: &Path, services: &BackupServices<'_>) -> CliRun {
@@ -689,7 +712,12 @@ fn off_command(args: &[String], journal: &Path, services: &BackupServices<'_>) -
     )
 }
 
-fn enable(journal: &Path, services: &BackupServices<'_>, executable: &Path) -> CliRun {
+fn enable(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    executable: &Path,
+    use_existing_backup: bool,
+) -> CliRun {
     let entered = if io::stdin().is_terminal() {
         String::new()
     } else {
@@ -705,14 +733,15 @@ fn enable(journal: &Path, services: &BackupServices<'_>, executable: &Path) -> C
         &entered,
         || resolve_restic_member(executable).map_err(tool_error),
         |destination, daily_key, recovery_key, restic_path| {
-            solstone_core_backup_runtime::init_repository(
+            init_own_repository(
                 services.runner,
                 destination,
                 daily_key,
                 recovery_key,
                 restic_path,
-                None,
+                use_existing_backup,
             )
+            .map(drop)
         },
     )
 }
@@ -722,12 +751,7 @@ fn enable_with(
     services: &BackupServices<'_>,
     entered: &str,
     ensure: impl FnOnce() -> Result<std::path::PathBuf, String>,
-    init: impl FnOnce(
-        &Destination,
-        &str,
-        &str,
-        &Path,
-    ) -> Result<(), solstone_core_backup_runtime::repo::RepoError>,
+    init: impl FnOnce(&Destination, &str, &str, &Path) -> Result<(), OwnSetupRefusal>,
 ) -> CliRun {
     let destination = match get_destination(journal) {
         Ok(Some(destination)) => destination,
@@ -776,7 +800,7 @@ fn enable_with(
                 &destination,
                 daily,
                 &restic_path,
-                None,
+                Some(LOOK_LIMIT),
             ) {
                 Ok(status) => status,
                 Err(error) => return runtime_error(backup_error(error)),
@@ -843,38 +867,77 @@ fn enable_with(
     ))
 }
 
-fn init_error(error: solstone_core_backup_runtime::repo::RepoError) -> CliRun {
+fn init_error(refusal: OwnSetupRefusal) -> CliRun {
+    use solstone_core_backup_runtime::repo::RepoError;
+    match refusal.reason_code() {
+        "existing_backup" => return runtime_error(existing_backup_for_enable()),
+        "bucket_not_found" => {
+            return runtime_error(copy::text(
+                "journal.cli.backup.enable.refused.bucket.not.found",
+            ));
+        }
+        "repository_key_refused" => {
+            return runtime_error(copy::text(
+                "journal.cli.backup.enable.refused.repository.key.refused",
+            ));
+        }
+        "locked" => return runtime_error(copy::text("journal.cli.backup.enable.refused.locked")),
+        "timeout" => return runtime_error(copy::text("journal.cli.backup.enable.refused.timeout")),
+        "setup_cut_short" => {
+            return runtime_error(copy::text(
+                "journal.cli.backup.enable.refused.setup.cut.short",
+            ));
+        }
+        _ => {}
+    }
+    let error = match refusal {
+        OwnSetupRefusal::Found(status) | OwnSetupRefusal::Failed(RepoError::Unusable(status)) => {
+            return runtime_error(copy::text(
+                // With a repository seen, it's the key that was refused.
+                if status.reason_code == "auth_failed" && !status.repo_exists {
+                    "journal.cli.backup.enable.refused.auth.failed"
+                } else {
+                    "journal.cli.backup.enable.refused.other"
+                },
+            ));
+        }
+        OwnSetupRefusal::Failed(error) => error,
+    };
     match error {
-        solstone_core_backup_runtime::repo::RepoError::Key(ResticKeyError { returncode }) => {
-            runtime_error(copy::display(
-                "journal.cli.backup.init.code",
-                [("returncode", &returncode)],
-            ))
-        }
-        solstone_core_backup_runtime::repo::RepoError::Backup(error) => {
-            runtime_error(backup_error(error))
-        }
-        solstone_core_backup_runtime::repo::RepoError::Failed => {
+        RepoError::Key(ResticKeyError { returncode }) => runtime_error(copy::display(
+            "journal.cli.backup.init.code",
+            [("returncode", &returncode)],
+        )),
+        RepoError::Backup(error) => runtime_error(backup_error(error)),
+        RepoError::HalfMade | RepoError::Unusable(_) | RepoError::Failed => {
             runtime_error(copy::text("journal.cli.backup.init.failed"))
         }
         #[cfg(target_os = "ios")]
-        solstone_core_backup_runtime::repo::RepoError::Callable(_) => {
-            runtime_error(copy::text("journal.cli.backup.init.retained"))
-        }
+        RepoError::Callable(_) => runtime_error(copy::text("journal.cli.backup.init.retained")),
     }
+}
+
+/// What a backup already in the owner's storage means, and how to go on from it
+/// while backup is off.
+fn existing_backup_for_enable() -> String {
+    format!(
+        "{} {}",
+        copy::text("journal.cli.backup.existing.lead"),
+        copy::text("journal.cli.backup.existing.enable")
+    )
 }
 
 fn destination_set(
     journal: &Path,
     services: &BackupServices<'_>,
     executable: &Path,
-    confirm_new_repository: bool,
+    confirmed: EditConfirmations,
 ) -> CliRun {
     let payload = match read_stdin_json() {
         Ok(payload) => payload,
         Err(message) => return runtime_error(message),
     };
-    destination_set_with(journal, services, &payload, confirm_new_repository, || {
+    destination_set_with(journal, services, &payload, confirmed, || {
         resolve_restic_member(executable).map_err(tool_error)
     })
 }
@@ -886,14 +949,20 @@ fn destination_set_from_payload(
     payload: &Map<String, Value>,
     ensure: impl FnOnce() -> Result<std::path::PathBuf, String>,
 ) -> CliRun {
-    destination_set_with(journal, services, payload, false, ensure)
+    destination_set_with(
+        journal,
+        services,
+        payload,
+        EditConfirmations::default(),
+        ensure,
+    )
 }
 
 fn destination_set_with(
     journal: &Path,
     services: &BackupServices<'_>,
     payload: &Map<String, Value>,
-    confirm_new_repository: bool,
+    confirmed: EditConfirmations,
     ensure: impl FnOnce() -> Result<std::path::PathBuf, String>,
 ) -> CliRun {
     let destination = match destination_from_payload(payload) {
@@ -918,49 +987,65 @@ fn destination_set_with(
     }
     // With backup on, this is an edit: checked before anything is saved.
     if let Ok(config) = get_backup_config(journal)
-        && config.get("enabled") == Some(&Value::Bool(true))
-        && (config.get("mode").and_then(Value::as_str) == Some("operated")
-            || solstone_core_backup::destination_from_config(&config).is_some())
+        && solstone_core_backup::destination_in_use(&config)
     {
-        return destination_edit(
-            journal,
-            services,
-            &destination,
-            &config,
-            confirm_new_repository,
-            ensure,
-        );
+        return destination_edit(journal, services, &destination, &config, confirmed, ensure);
     }
-    if let Err(error) = set_destination(journal, &destination) {
-        return runtime_error(backup_error(error));
-    }
-    let password = match get_keys(journal) {
-        Ok(Some(keys)) => keys.daily_key,
-        Ok(None) => match generate_daily_key() {
-            Ok(key) => key,
-            Err(error) => return runtime_error(backup_error(error)),
-        },
-        Err(error) => return runtime_error(backup_error(error)),
+    let save = || solstone_core_backup::set_first_destination(journal, &destination);
+    // Nothing was learned against it, so it is saved and the reason given.
+    let unchecked = |error: String| {
+        runtime_error(match save() {
+            Ok(_) => error,
+            Err(error) => backup_error(error),
+        })
+    };
+    let backup = match get_keys(journal).and_then(|_| get_backup_config(journal)) {
+        Ok(backup) => backup,
+        Err(error) => return unchecked(backup_error(error)),
+    };
+    let keys = OwnKeys {
+        daily: backup.get("daily_key").and_then(Value::as_str),
+        recovery: backup.get("recovery_key").and_then(Value::as_str),
     };
     let restic_path = match ensure() {
         Ok(path) => path,
-        Err(error) => return runtime_error(error),
+        Err(error) => return unchecked(error),
     };
-    let status =
-        match validate_destination(services.runner, &destination, &password, &restic_path, None) {
-            Ok(status) => status,
+    let status = match own_repository(services.runner, &destination, keys, &restic_path) {
+        Ok(found) => found.status(),
+        Err(error) => return unchecked(backup_error(error)),
+    };
+    let saved = destination_usable(status.reason_code);
+    if saved {
+        match save() {
+            Ok(true) => {}
+            // Turned on from the page while this was being checked, so it's an edit.
+            Ok(false) => {
+                return match get_backup_config(journal) {
+                    Ok(now) => {
+                        destination_edit(journal, services, &destination, &now, confirmed, || {
+                            Ok(restic_path)
+                        })
+                    }
+                    Err(error) => runtime_error(backup_error(error)),
+                };
+            }
             Err(error) => return runtime_error(backup_error(error)),
-        };
+        }
+    }
+    let message = if status.reason_code == "existing_backup" {
+        existing_backup_for_enable()
+    } else {
+        status.message()
+    };
     let mut output = render_json(Ok::<_, String>(json!({
+        "saved": saved,
         "reachable": status.reachable,
         "repo_exists": status.repo_exists,
         "reason_code": status.reason_code,
-        "message": status.message(),
+        "message": message,
     })));
-    if matches!(
-        status.reason_code,
-        "auth_failed" | "timeout" | "unreachable" | "bucket_not_found"
-    ) {
+    if !saved {
         output.exit_code = 1;
     }
     output
@@ -971,7 +1056,7 @@ fn destination_edit(
     services: &BackupServices<'_>,
     destination: &Destination,
     config: &Map<String, Value>,
-    confirm_new_repository: bool,
+    confirmed: EditConfirmations,
     ensure: impl FnOnce() -> Result<std::path::PathBuf, String>,
 ) -> CliRun {
     if config.get("mode").and_then(Value::as_str) != Some("byo") {
@@ -981,7 +1066,7 @@ fn destination_edit(
         .ok()
         .flatten()
         .map(|current| solstone_core_backup_runtime::destination_change(&current, destination));
-    if change == Some(DestinationChange::Repository) && !confirm_new_repository {
+    if change == Some(DestinationChange::Repository) && !confirmed.new_repository {
         return runtime_error(new_repository_warning(journal, config));
     }
     let restic_path = match ensure() {
@@ -993,7 +1078,7 @@ fn destination_edit(
         journal,
         destination,
         &restic_path,
-        confirm_new_repository,
+        confirmed,
     ) {
         Ok((change, status)) => render_json(Ok::<_, String>(json!({
             "saved": true,
@@ -1009,6 +1094,9 @@ fn destination_edit(
         Err(DestinationEditRefusal::Unusable(status)) => {
             runtime_error(destination_reason_text(status.reason_code))
         }
+        Err(DestinationEditRefusal::SetupFailed("setup_cut_short")) => runtime_error(copy::text(
+            "journal.cli.backup.destination.refused.setup.cut.short",
+        )),
         Err(DestinationEditRefusal::SetupFailed(reason)) => runtime_error(copy::display(
             "journal.cli.backup.destination.setup.failed",
             [("reason", &reason)],
@@ -1033,6 +1121,11 @@ fn destination_reason_text(reason: &str) -> String {
         "repository_key_refused" => {
             copy::text("journal.cli.backup.destination.refused.repository.key.refused")
         }
+        "existing_backup" => format!(
+            "{} {}",
+            copy::text("journal.cli.backup.existing.lead"),
+            copy::text("journal.cli.backup.existing.switch")
+        ),
         "repo_missing" => copy::text("journal.cli.backup.destination.refused.repo.missing"),
         "locked" => copy::text("journal.cli.backup.destination.refused.locked"),
         "timeout" => copy::text("journal.cli.backup.destination.refused.timeout"),
@@ -2342,6 +2435,7 @@ mod tests {
     use std::collections::VecDeque;
     use std::fs;
     use std::path::PathBuf;
+    use std::time::Duration;
 
     use solstone_core_backup::{
         generate_and_store_keys, get_backup_config, get_destination, set_destination, set_offload,
@@ -2372,10 +2466,18 @@ mod tests {
         }
     }
 
-    struct CodeRunner(RefCell<VecDeque<i32>>);
+    /// Answers each call with the next exit code, and keeps the limit it had.
+    struct CodeRunner(RefCell<VecDeque<i32>>, RefCell<Vec<Option<Duration>>>);
+
+    impl CodeRunner {
+        fn new(codes: VecDeque<i32>) -> Self {
+            Self(RefCell::new(codes), RefCell::default())
+        }
+    }
 
     impl ToolRunner for CodeRunner {
-        fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            self.1.borrow_mut().push(request.timeout);
             Ok(ToolOutput {
                 returncode: self.0.borrow_mut().pop_front().expect("fixture output"),
                 stdout: vec![],
@@ -2384,11 +2486,11 @@ mod tests {
         }
     }
 
-    struct FailureRunner;
+    struct WontStart;
 
-    impl ToolRunner for FailureRunner {
+    impl ToolRunner for WontStart {
         fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
-            Err(io::Error::other("fixture failure"))
+            Err(io::ErrorKind::NotFound.into())
         }
     }
 
@@ -3429,17 +3531,20 @@ mod tests {
     }
 
     #[test]
-    fn destination_set_persists_before_validation_and_maps_status_exits() {
+    fn destination_set_saves_only_what_can_be_used_and_maps_status_exits() {
         for (code, reason, exit_code) in [
             (0, "repo_exists", 0),
             (10, "repo_missing", 0),
             (11, "locked", 0),
-            (12, "auth_failed", 1),
+            (12, "repository_key_refused", 1),
             (124, "timeout", 1),
             (1, "unreachable", 1),
         ] {
             let journal = tempfile::tempdir().unwrap();
-            let runner = CodeRunner(RefCell::new(VecDeque::from([code])));
+            if code == 0 {
+                generate_and_store_keys(journal.path()).unwrap();
+            }
+            let runner = CodeRunner::new(VecDeque::from([code]));
             let http = UnusedHttp;
             let clock = FixedClock;
             let maintenance = UnusedMaintenance;
@@ -3451,11 +3556,164 @@ mod tests {
             assert_eq!(output.exit_code, exit_code);
             let value: Value = serde_json::from_str(&output.stdout).unwrap();
             assert_eq!(value["reason_code"], reason);
+            assert_eq!(value["saved"], exit_code == 0);
             assert_eq!(
-                get_destination(journal.path()).unwrap().unwrap().repository,
-                "s3:bucket/prefix"
+                get_destination(journal.path()).unwrap().is_some(),
+                exit_code == 0
             );
         }
+    }
+
+    /// Turns backup on, with storage of its own, while a destination is checked.
+    struct TurnsOn<'a>(&'a Path);
+
+    impl ToolRunner for TurnsOn<'_> {
+        fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if !is_enabled(self.0) {
+                let mut other = s3_payload();
+                other["repository"] = json!("s3:bucket/on-now");
+                generate_and_store_keys(self.0).unwrap();
+                set_destination(self.0, &destination_from_payload(&other).unwrap()).unwrap();
+                set_enabled(self.0, true).unwrap();
+            }
+            Ok(ToolOutput {
+                returncode: 10,
+                stdout: vec![],
+                stderr: vec![],
+            })
+        }
+    }
+
+    #[test]
+    fn a_first_destination_never_replaces_one_turned_on_while_it_was_checked() {
+        let journal = tempfile::tempdir().unwrap();
+        let runner = TurnsOn(journal.path());
+        let (http, clock, maintenance) = (UnusedHttp, FixedClock, UnusedMaintenance);
+        let services = services_with_runner(&runner, &http, &clock, &maintenance);
+        let output = destination_set_from_payload(journal.path(), &services, &s3_payload(), || {
+            Ok(PathBuf::from("/fixture/bin/restic"))
+        });
+        assert_eq!(output.exit_code, 1);
+        assert!(
+            output.stderr.contains(CONFIRM_NEW_REPOSITORY),
+            "{}",
+            output.stderr
+        );
+        assert_eq!(
+            get_destination(journal.path()).unwrap().unwrap().repository,
+            "s3:bucket/on-now"
+        );
+    }
+
+    #[test]
+    fn turning_on_says_why_it_stopped_wherever_it_stopped() {
+        use solstone_core_backup_runtime::DestinationStatus;
+        let found = |reason_code, repo_exists| DestinationStatus {
+            reachable: true,
+            repo_exists,
+            reason_code,
+            message_id: "",
+        };
+        let key = |returncode| RepoError::Key(ResticKeyError { returncode });
+        let id = "journal.cli.backup.enable.refused.";
+        for (error, words) in [
+            (key(124), "timeout"),
+            (key(11), "locked"),
+            (RepoError::Unusable(found("timeout", false)), "timeout"),
+            (RepoError::Unusable(found("locked", true)), "locked"),
+            (RepoError::Unusable(found("auth_failed", true)), "other"),
+            (
+                RepoError::Unusable(found("auth_failed", false)),
+                "auth.failed",
+            ),
+            (RepoError::Unusable(found("unreachable", false)), "other"),
+            (RepoError::HalfMade, "setup.cut.short"),
+        ] {
+            let said = init_error(OwnSetupRefusal::Failed(error)).stderr;
+            assert!(
+                said.contains(&copy::text(&format!("{id}{words}"))),
+                "{said}"
+            );
+        }
+    }
+
+    /// Storage only the recovery key opens, with a backup in it.
+    struct ExistingBackup(RefCell<u32>);
+
+    impl ToolRunner for ExistingBackup {
+        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            let listing = request.argv.iter().any(|word| word == "list");
+            let first = std::mem::replace(&mut *self.0.borrow_mut(), 1) == 0;
+            Ok(ToolOutput {
+                returncode: if first { 12 } else { 0 },
+                stdout: if listing { b"ab12\n".to_vec() } else { vec![] },
+                stderr: vec![],
+            })
+        }
+    }
+
+    #[test]
+    fn a_backup_already_there_names_the_flags_that_use_it() {
+        let journal = tempfile::tempdir().unwrap();
+        generate_and_store_keys(journal.path()).unwrap();
+        let runner = ExistingBackup(RefCell::new(0));
+        let (http, clock, maintenance) = (UnusedHttp, FixedClock, UnusedMaintenance);
+        let services = services_with_runner(&runner, &http, &clock, &maintenance);
+        let ensure = || Ok(PathBuf::from("/fixture/bin/restic"));
+        let set = destination_set_from_payload(journal.path(), &services, &s3_payload(), ensure);
+        assert_eq!(set.exit_code, 0);
+        let value: Value = serde_json::from_str(&set.stdout).unwrap();
+        assert_eq!(value["reason_code"], "existing_backup");
+        assert_eq!(value["saved"], true);
+        let flag = "backup enable --use-existing-backup";
+        assert!(value["message"].as_str().unwrap().contains(flag));
+
+        set_recovery_key_confirmed(journal.path(), true).unwrap();
+        runner.0.replace(0);
+        let turn_on = |yes: bool| {
+            enable_with(
+                journal.path(),
+                &services,
+                "",
+                ensure,
+                |destination, daily, recovery, restic| {
+                    init_own_repository(&runner, destination, daily, recovery, restic, yes)
+                        .map(drop)
+                },
+            )
+        };
+        let refused = turn_on(false);
+        assert_eq!(refused.exit_code, 1);
+        assert!(refused.stderr.contains(flag), "{}", refused.stderr);
+        assert!(!is_enabled(journal.path()));
+        runner.0.replace(0);
+        assert_eq!(turn_on(true).exit_code, 0);
+        assert!(is_enabled(journal.path()));
+
+        let both = [CONFIRM_NEW_REPOSITORY, USE_EXISTING_BACKUP];
+        let edit = destination_reason_text("existing_backup");
+        assert!(both.iter().all(|flag| edit.contains(flag)), "{edit}");
+    }
+
+    #[test]
+    fn destination_set_takes_each_flag_once_in_either_order() {
+        let parse = |flags: &[&str]| {
+            edit_confirmations(
+                &flags
+                    .iter()
+                    .map(|flag| (*flag).to_owned())
+                    .collect::<Vec<_>>(),
+            )
+            .map(|said| (said.new_repository, said.existing_backup))
+        };
+        let (new, existing) = (CONFIRM_NEW_REPOSITORY, USE_EXISTING_BACKUP);
+        assert_eq!(parse(&[]), Some((false, false)));
+        assert_eq!(parse(&[new]), Some((true, false)));
+        assert_eq!(parse(&[existing]), Some((false, true)));
+        assert_eq!(parse(&[new, existing]), Some((true, true)));
+        assert_eq!(parse(&[existing, new]), Some((true, true)));
+        assert_eq!(parse(&[new, new]), None);
+        assert_eq!(parse(&["--force"]), None);
     }
 
     #[test]
@@ -3499,7 +3757,7 @@ mod tests {
         assert!(get_destination(key_failure.path()).unwrap().is_some());
 
         let validation_failure = tempfile::tempdir().unwrap();
-        let runner = FailureRunner;
+        let runner = WontStart;
         let services = services_with_runner(&runner, &http, &clock, &maintenance);
         let output = destination_set_from_payload(
             validation_failure.path(),
@@ -3839,7 +4097,7 @@ mod tests {
     fn enable_daily_only_deliberately_enables_locked_and_auth_failed_repositories() {
         for code in [11, 12] {
             let journal = daily_only_journal();
-            let runner = CodeRunner(RefCell::new(VecDeque::from([code])));
+            let runner = CodeRunner::new(VecDeque::from([code]));
             let http = UnusedHttp;
             let clock = FixedClock;
             let maintenance = UnusedMaintenance;
@@ -3853,6 +4111,7 @@ mod tests {
             );
             assert_eq!(output.stdout, "Backup enabled.\n");
             assert!(is_enabled(journal.path()));
+            assert_eq!(*runner.1.borrow(), [Some(LOOK_LIMIT)]);
         }
     }
 
@@ -3860,7 +4119,7 @@ mod tests {
     fn enable_daily_only_refuses_missing_timeout_and_unreachable_without_inventing_keys() {
         for code in [10, 124, 1] {
             let journal = daily_only_journal();
-            let runner = CodeRunner(RefCell::new(VecDeque::from([code])));
+            let runner = CodeRunner::new(VecDeque::from([code]));
             let http = UnusedHttp;
             let clock = FixedClock;
             let maintenance = UnusedMaintenance;
@@ -3997,7 +4256,11 @@ mod tests {
                         Err("tool unavailable".into())
                     }
                 },
-                |_, _, _, _| Err(RepoError::Key(ResticKeyError { returncode: 12 })),
+                |_, _, _, _| {
+                    Err(OwnSetupRefusal::Failed(RepoError::Key(ResticKeyError {
+                        returncode: 12,
+                    })))
+                },
             );
             assert_eq!(
                 output.stderr,
@@ -4337,7 +4600,7 @@ mod resolution_tests {
         secret_key: &str,
     ) -> tempfile::TempDir {
         let journal = tempfile::tempdir().unwrap();
-        set_destination(
+        solstone_core_backup::set_destination(
             journal.path(),
             &Destination {
                 repository: repository.to_owned(),

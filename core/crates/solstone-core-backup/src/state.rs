@@ -131,7 +131,12 @@ pub fn generate_and_store_keys(journal: &Path) -> Result<BackupKeys, BackupError
 }
 
 pub fn set_destination(journal: &Path, destination: &Destination) -> Result<(), BackupError> {
-    let value = Map::from_iter([
+    let value = destination_value(destination);
+    mutate_backup_section(journal, |backup| set_value(backup, "destination", value))
+}
+
+fn destination_value(destination: &Destination) -> Value {
+    Value::Object(Map::from_iter([
         (
             "repository".to_owned(),
             Value::String(destination.repository.clone()),
@@ -144,9 +149,30 @@ pub fn set_destination(journal: &Path, destination: &Destination) -> Result<(), 
             "credentials".to_owned(),
             Value::Object(destination.credentials.clone()),
         ),
-    ]);
+    ]))
+}
+
+/// Whether backup is on and has somewhere to go. Changing where is then an edit,
+/// with its own questions.
+pub fn destination_in_use(backup: &Map<String, Value>) -> bool {
+    backup.get("enabled") == Some(&Value::Bool(true))
+        && (backup.get("mode").and_then(Value::as_str) == Some("operated")
+            || destination_from_config(backup).is_some())
+}
+
+/// Save a destination for a backup that is off. `false`, with nothing saved, when
+/// it was turned on while the destination was being checked.
+pub fn set_first_destination(
+    journal: &Path,
+    destination: &Destination,
+) -> Result<bool, BackupError> {
+    let value = destination_value(destination);
     mutate_backup_section(journal, |backup| {
-        set_value(backup, "destination", Value::Object(value))
+        if destination_in_use(backup) {
+            return Ok((false, false));
+        }
+        let (changed, ()) = set_value(backup, "destination", value)?;
+        Ok((changed, true))
     })
 }
 

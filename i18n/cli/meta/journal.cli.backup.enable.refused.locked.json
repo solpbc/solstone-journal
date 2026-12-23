@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for enable refused locked.",
+  "context": "Journal command-line text for enable refused locked.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "af4d91283aaa11524d2b34f10e3f260df9b3d11c9b878c29fb65233d911ff6d5",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

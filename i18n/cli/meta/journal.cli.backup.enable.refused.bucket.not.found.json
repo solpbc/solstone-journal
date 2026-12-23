@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for enable refused bucket not found.",
+  "context": "Journal command-line text for enable refused bucket not found.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3824e3e3134af0ddc79d6485e2d962de3654de3bef97d6365049f0ab7217f8c8",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

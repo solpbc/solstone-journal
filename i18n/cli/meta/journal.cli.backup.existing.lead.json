@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for existing lead.",
+  "context": "Journal command-line text for existing lead.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89742081ee9acece96b58e3199ab661f943a9759a4a2584e42d2caab447fb1bf",
+  "max_length": 377,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

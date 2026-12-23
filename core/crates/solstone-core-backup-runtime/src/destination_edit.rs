@@ -6,22 +6,19 @@
 //! The new destination is checked before anything is saved. New credentials
 //! for the same repository must open the existing backup. A different
 //! repository needs the owner's confirmation first, because the snapshots in
-//! the current one stay there and this journal stops using them; then it must
-//! be a bucket that already exists, so a mistyped bucket never becomes a new
-//! one. Nothing is deleted on either path.
+//! the current one stay there and this journal stops using them; and a second
+//! one when it already holds a backup only this journal's recovery key opens
+//! (`own_repository`). Nothing is deleted on either path.
 
 use std::path::Path;
-use std::time::Duration;
 
 use solstone_core_backup::{
     BackupError, Destination, destination_from_config, get_backup_config, get_keys, set_destination,
 };
 
 use crate::destination::{DestinationStatus, validate_destination};
-use crate::repo::{RepoError, init_repository};
-use crate::runner::{ResticInvocation, ToolRunner, reason_for_returncode};
-
-const EDIT_CHECK: Duration = Duration::from_secs(60);
+use crate::own_repository::{LOOK_LIMIT, OwnSetupRefusal, init_own_repository};
+use crate::runner::{ResticInvocation, ToolRunner};
 
 /// What an edit changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,7 +46,8 @@ pub enum DestinationEditRefusal {
     Unchanged,
     /// A different repository needs the owner's confirmation first.
     NeedsConfirmation,
-    /// The new destination can't be used. Nothing was saved.
+    /// The new destination can't be used, or holds a backup the owner hasn't said
+    /// to use. Nothing was saved.
     Unusable(DestinationStatus),
     /// Starting a backup at the new repository failed. Nothing was saved.
     SetupFailed(&'static str),
@@ -65,6 +63,15 @@ pub fn destination_change(current: &Destination, next: &Destination) -> Destinat
     }
 }
 
+/// What the owner has agreed to in the request that makes the edit.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EditConfirmations {
+    /// Back up to a different repository from now on.
+    pub new_repository: bool,
+    /// Go on from the backup already there.
+    pub existing_backup: bool,
+}
+
 /// Check and, only if usable, save a new destination for an own-storage
 /// backup that is on. Returns the change and the destination's status.
 pub fn edit_destination<'invocation>(
@@ -72,7 +79,7 @@ pub fn edit_destination<'invocation>(
     journal: &Path,
     next: &Destination,
     restic: impl Into<ResticInvocation<'invocation>>,
-    confirm_new_repository: bool,
+    confirmed: EditConfirmations,
 ) -> Result<(DestinationChange, DestinationStatus), DestinationEditRefusal> {
     let restic = restic.into();
     let config = get_backup_config(journal).map_err(DestinationEditRefusal::Config)?;
@@ -90,46 +97,33 @@ pub fn edit_destination<'invocation>(
         return Err(DestinationEditRefusal::Unchanged);
     }
     let change = destination_change(&current, next);
-    if change == DestinationChange::Repository && !confirm_new_repository {
+    if change == DestinationChange::Repository && !confirmed.new_repository {
         return Err(DestinationEditRefusal::NeedsConfirmation);
     }
-    // restic retries a refused S3 signature for many minutes, so the check is
-    // bounded and a refusal it can't name reads as a timeout. Nothing is saved.
-    let status = validate_destination(runner, next, &keys.daily_key, restic, Some(EDIT_CHECK))
-        .map_err(DestinationEditRefusal::Config)?;
-    match (change, status.reason_code) {
-        (DestinationChange::Credentials, "repo_exists") => {}
-        (DestinationChange::Repository, "repo_exists" | "repo_missing") => {
-            // Starts a backup there, or confirms the recovery key opens the one
-            // already there. It never creates a bucket: a missing bucket was
-            // refused above as bucket_not_found.
-            init_repository(
-                runner,
-                next,
-                &keys.daily_key,
-                &keys.recovery_key,
-                restic,
-                None,
-            )
-            .map_err(|error| {
-                DestinationEditRefusal::SetupFailed(match error {
-                    RepoError::Key(key) => reason_for_returncode(key.returncode),
-                    _ => "failed",
-                })
-            })?;
+    let status = match change {
+        DestinationChange::Credentials => {
+            let status =
+                validate_destination(runner, next, &keys.daily_key, restic, Some(LOOK_LIMIT))
+                    .map_err(DestinationEditRefusal::Config)?;
+            if status.reason_code != "repo_exists" {
+                return Err(DestinationEditRefusal::Unusable(status));
+            }
+            status
         }
-        // A backup is already there that this journal's key can't open. It
-        // belongs to someone or something else: never set up over it.
-        (DestinationChange::Repository, "auth_failed") if status.repo_exists => {
-            return Err(DestinationEditRefusal::Unusable(DestinationStatus {
-                reachable: true,
-                repo_exists: true,
-                reason_code: "repository_key_refused",
-                message_id: "journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open",
-            }));
-        }
-        _ => return Err(DestinationEditRefusal::Unusable(status)),
-    }
+        DestinationChange::Repository => init_own_repository(
+            runner,
+            next,
+            &keys.daily_key,
+            &keys.recovery_key,
+            restic,
+            confirmed.existing_backup,
+        )
+        .map_err(|refusal| match refusal {
+            OwnSetupRefusal::Found(status) => DestinationEditRefusal::Unusable(status),
+            refusal => DestinationEditRefusal::SetupFailed(refusal.reason_code()),
+        })?
+        .status(),
+    };
     set_destination(journal, next).map_err(DestinationEditRefusal::Config)?;
     Ok((change, status))
 }
@@ -225,7 +219,17 @@ mod tests {
         next: &Destination,
         confirm: bool,
     ) -> Result<(DestinationChange, DestinationStatus), DestinationEditRefusal> {
-        edit_destination(restic, journal, next, Path::new("/fixture/restic"), confirm)
+        let confirmed = EditConfirmations {
+            new_repository: confirm,
+            existing_backup: false,
+        };
+        edit_destination(
+            restic,
+            journal,
+            next,
+            Path::new("/fixture/restic"),
+            confirmed,
+        )
     }
 
     #[test]
@@ -308,6 +312,69 @@ mod tests {
         assert_eq!(change, DestinationChange::Repository);
         assert!(empty_bucket.ran("init"));
         assert!(get_destination(journal.path()).unwrap().unwrap() == moved);
+    }
+
+    /// Only the recovery key opens it, and it holds one snapshot.
+    struct Recovered {
+        daily: String,
+        added: Cell<bool>,
+    }
+    impl ToolRunner for Recovered {
+        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            let daily = request
+                .env
+                .values()
+                .any(|value| value.to_string_lossy() == self.daily);
+            let ran = |word: &str| request.argv.iter().any(|arg| arg == word);
+            self.added.set(self.added.get() || ran("key"));
+            assert!(!ran("init"));
+            Ok(ToolOutput {
+                returncode: if daily && !self.added.get() { 12 } else { 0 },
+                stdout: if ran("list") {
+                    b"ab12".to_vec()
+                } else {
+                    vec![]
+                },
+                stderr: vec![],
+            })
+        }
+    }
+
+    #[test]
+    fn a_backup_only_the_recovery_key_opens_needs_its_own_yes() {
+        let journal = journal_with_backup_on();
+        let restic = Recovered {
+            daily: get_keys(journal.path()).unwrap().unwrap().daily_key,
+            added: Cell::new(false),
+        };
+        let next = destination("s3:host/bucket/earlier", "OLD");
+        let edit = |existing_backup| {
+            edit_destination(
+                &restic,
+                journal.path(),
+                &next,
+                Path::new("/fixture/restic"),
+                EditConfirmations {
+                    new_repository: true,
+                    existing_backup,
+                },
+            )
+        };
+        assert!(matches!(
+            edit(false),
+            Err(DestinationEditRefusal::Unusable(DestinationStatus {
+                reason_code: "existing_backup",
+                ..
+            }))
+        ));
+        assert!(!restic.added.get());
+        assert_eq!(
+            get_destination(journal.path()).unwrap().unwrap().repository,
+            "s3:host/bucket/old"
+        );
+        edit(true).unwrap();
+        assert!(restic.added.get());
+        assert!(get_destination(journal.path()).unwrap().unwrap() == next);
     }
 
     #[test]

@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for enable refused setup cut short.",
+  "context": "Journal command-line text for enable refused setup cut short.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8196da5de578c247c089a2f9279ba37cce9a3ded7bd00440a6aea8f5a899b182",
+  "max_length": 187,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

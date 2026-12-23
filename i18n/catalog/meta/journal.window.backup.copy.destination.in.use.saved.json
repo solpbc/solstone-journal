@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination in use saved.",
+  "context": "Text in the journal's backup view: copy destination in use saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "11b7dd56040fb83df463686a2797009cf41782ca59c9a9476f915219c57d2f56",
+  "max_length": 67,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

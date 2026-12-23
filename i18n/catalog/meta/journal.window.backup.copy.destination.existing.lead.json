@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination existing lead.",
+  "context": "Text in the journal's backup view: copy destination existing lead.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "90a5fa59e00d05bce929c71129b2bcb190eff8aafc9ba4fd8275105f84e349e3",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

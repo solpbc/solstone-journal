@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for destination refused setup cut short.",
+  "context": "Journal command-line text for destination refused setup cut short.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f2001aae7020e8f5ff7034e5987529fe06914728e3c990f7e9725f5d574c3aa6",
+  "max_length": 184,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line text for existing switch.",
+  "context": "Journal command-line text for existing switch.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0a829288047c0626c00b5fb7010b6e733e1087297340d4632915537a5b1beadf",
+  "max_length": 187,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "confirm_new_repository_flag",
+      "kind": "flag",
+      "value": "--confirm-new-repository"
+    },
+    {
+      "name": "use_existing_backup_flag",
+      "kind": "flag",
+      "value": "--use-existing-backup"
+    }
+  ]
+}

@@ -160,6 +160,7 @@
             <p class="backup-note" data-copy="destination.object_lock_warning"></p>
           </details>
           <p class="backup-status-message" data-destination-status></p>
+          <p class="backup-note" data-destination-in-use hidden><span data-destination-in-use-text></span> <code data-destination-in-use-repository></code></p>
           <div class="backup-panel-actions" data-destination-actions>
             <button type="button" class="primary" data-action="enable-backup" data-copy="action_labels.enable"></button>
             <button type="submit" data-destination-save data-copy="action_labels.save_destination"></button>
@@ -173,6 +174,16 @@
               <button type="button" data-action="switch-restore-first" data-copy="management.teardown_restore_first_action" hidden></button>
               <button type="button" class="primary" data-action="switch-confirm" data-copy="destination.edit.confirm_action"></button>
               <button type="button" data-action="switch-cancel" data-copy="action_labels.cancel"></button>
+            </div>
+          </div>
+          <div class="backup-switch-gate" data-existing-gate role="group" aria-labelledby="backup-existing-title" hidden>
+            <h3 id="backup-existing-title" data-copy="destination.existing.title"></h3>
+            <p><code data-existing-repository></code></p>
+            <p data-copy="destination.existing.lead"></p>
+            <p data-copy="destination.existing.shared"></p>
+            <div class="backup-panel-actions">
+              <button type="button" class="primary" data-action="existing-confirm" data-copy="destination.existing.action"></button>
+              <button type="button" data-action="existing-cancel" data-copy="destination.existing.back"></button>
             </div>
           </div>
         </form>

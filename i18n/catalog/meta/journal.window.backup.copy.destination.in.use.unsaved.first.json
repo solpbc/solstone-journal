@@ -1,0 +1,16 @@
+{
+  "description": "Text in the journal's backup view: copy destination in use unsaved first.",
+  "context": "Text in the journal's backup view: copy destination in use unsaved first.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b0e27c002b1471f031065c5adf83561deb145324370a95f6db430a550d06c162",
+  "max_length": 76,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

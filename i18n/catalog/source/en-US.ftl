@@ -961,6 +961,30 @@ journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantit
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = confirm new key
 
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = an earlier setup there was cut short and can't be finished, so nothing was saved. use an empty folder in your bucket.
+
+journal.window.backup.copy.destination.existing.action = use this backup
+
+journal.window.backup.copy.destination.existing.back = enter another destination
+
+journal.window.backup.copy.destination.existing.lead = your journal already has a backup there. if you use it, new copies are added to the ones in it.
+
+journal.window.backup.copy.destination.existing.saved = saved. your journal already has a backup there, so you'll be asked about it when you turn on backup.
+
+journal.window.backup.copy.destination.existing.shared = if a copy of your journal on another computer backs up there too, both computers share one backup: turning off and deleting backup on either one deletes it for both.
+
+journal.window.backup.copy.destination.existing.title = use the backup that's already there?
+
+journal.window.backup.copy.destination.in.use.saved = turning on backup uses the destination you saved:
+
+journal.window.backup.copy.destination.in.use.unsaved = save this destination before you turn on backup, or empty these fields to use the one you saved:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = save this destination before you turn on backup.
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = there's already a backup there that your recovery key can't open. choose another destination.
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = an earlier setup there was cut short, and it can't be finished. use an empty folder in your bucket.
+
 journal.window.backup.copy.hosted.open.portal = open the services portal
 
 journal.window.backup.copy.management.rotate.confirm.action = replace key
@@ -1008,6 +1032,12 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
         [one] files restored: { $files } · added to this computer: { $size }
        *[other] files restored: { $files } · added to this computer: { $size }
     }
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = your backup destination has changed since you were asked, so nothing was turned on or saved.
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = saved, but not checked: the backup program didn't start
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = your journal already has a backup there
 
 journal.window.backup.status.activity.active.label = { $operation_kind ->
         [setup] backup setup: in progress

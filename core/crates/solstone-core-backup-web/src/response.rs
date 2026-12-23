@@ -113,6 +113,8 @@ const KNOWN_RESULT_IDS: &[&str] = &[
     "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
     "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
     "journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open",
+    "journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup",
+    "journal.window.backup.response.destination.result.message.saved.without.being.checked",
     "journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of",
     "journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against",
     "journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted",

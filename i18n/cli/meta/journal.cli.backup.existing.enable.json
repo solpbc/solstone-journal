@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line text for existing enable.",
+  "context": "Journal command-line text for existing enable.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "57d04701528c5a16fa2ae04d8e34a8fd8f705ec22bdee1520beecbde6a37a97a",
+  "max_length": 152,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_enable",
+      "kind": "command",
+      "value": "solstone journal backup enable"
+    },
+    {
+      "name": "use_existing_backup_flag",
+      "kind": "flag",
+      "value": "--use-existing-backup"
+    }
+  ]
+}
