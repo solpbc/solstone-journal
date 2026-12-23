@@ -17,6 +17,7 @@ use jiff::Timestamp;
 use serde_json::{Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_journal_io::is_day_key;
 use solstone_core_speaker_resolve::owner_admission::{OwnerAdmission, admitted_owner_id};
 use solstone_core_speaker_resolve::owner_candidate::{
     clear_owner_candidate_in_lock, hold_owner_candidate_lock, hydrate_owner_candidate_samples,
@@ -558,7 +559,7 @@ pub(crate) async fn classify(
         let Some(principal) = admitted_principal_id(&root.0) else {
             return owner_identity_invalid(locale);
         };
-        if !valid_day(&day) {
+        if !is_day_key(&day) {
             return err(
                 locale,
                 "invalid_day",
@@ -887,9 +888,6 @@ async fn required_json(locale: &str, request: Request) -> Result<Value, Response
     (!value.is_null())
         .then_some(value)
         .ok_or_else(|| missing_body(locale))
-}
-fn valid_day(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 fn missing_fields(locale: &str) -> Response {
     err(

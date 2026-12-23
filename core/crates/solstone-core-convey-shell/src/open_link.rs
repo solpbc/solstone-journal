@@ -171,9 +171,7 @@ fn parse_moment(text: &str) -> Option<Moment> {
 }
 
 fn is_calendar_day(day: &str) -> bool {
-    day.len() == 8
-        && day.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(day).is_some()
+    solstone_core_time::parse_day(day).is_some()
 }
 
 fn redirect(location: String) -> Landing {

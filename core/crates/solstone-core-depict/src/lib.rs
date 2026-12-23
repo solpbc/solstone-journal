@@ -1131,26 +1131,12 @@ fn validate_image_path(path: &Path) -> Result<(), DepictError> {
         .and_then(Path::file_name)
         .and_then(|name| name.to_str())
         .unwrap_or_default();
-    if !is_segment_key(parent) {
+    if solstone_core_journal_io::segment_key_os(parent.as_ref()).is_none() {
         return Err(DepictError::Usage(format!(
             "Image must be in a segment directory (HHMMSS_LEN/), but parent is: {parent}"
         )));
     }
     Ok(())
-}
-
-fn is_segment_key(value: &str) -> bool {
-    let Some((clock, suffix)) = value.split_once('_') else {
-        return false;
-    };
-    if clock.len() != 6 || !clock.bytes().all(|byte| byte.is_ascii_digit()) {
-        return false;
-    }
-    let digit_count = suffix
-        .bytes()
-        .take_while(|byte| byte.is_ascii_digit())
-        .count();
-    digit_count > 0 && (digit_count == suffix.len() || suffix.as_bytes()[digit_count] == b'_')
 }
 
 pub fn build_header(raw_name: &str) -> Result<Map<String, Value>, DepictError> {

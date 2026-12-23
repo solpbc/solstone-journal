@@ -24,6 +24,7 @@ use solstone_core_facets::{
     load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
     project_experience_for_share, set_experience_hidden, update_experience_direct,
 };
+use solstone_core_journal_io::is_day_key;
 use solstone_core_time::{Precision, utc_z};
 
 use super::{ACTOR_HEADER, ACTOR_OWNER, internal, invalid, not_found, query_value};
@@ -293,17 +294,17 @@ pub(super) async fn list_range(
         None => None,
     };
     if let Some(ref d) = from
-        && !crate::segments::is_day(d)
+        && !is_day_key(d)
     {
         return super::invalid_day_not_found();
     }
     if let Some(ref d) = to
-        && !crate::segments::is_day(d)
+        && !is_day_key(d)
     {
         return super::invalid_day_not_found();
     }
     if let Some(ref d) = before
-        && !crate::segments::is_day(d)
+        && !is_day_key(d)
     {
         return super::invalid_day_not_found();
     }
@@ -462,7 +463,7 @@ pub(super) async fn list_day(
     RoutePath(day): RoutePath<String>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    if !crate::segments::is_day(&day) {
+    if !is_day_key(&day) {
         return super::invalid_day_not_found();
     }
     let facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
@@ -504,7 +505,7 @@ pub(super) async fn detail(
     RoutePath((anchor_day, exp_id)): RoutePath<(String, String)>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    if !crate::segments::is_day(&anchor_day) {
+    if !is_day_key(&anchor_day) {
         return super::invalid_day_not_found();
     }
     spawn_blocking_response(OwnerReadRole::ExperiencesDetail, move || {
@@ -672,7 +673,7 @@ pub(super) async fn update(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if !crate::segments::is_day(&anchor_day) {
+    if !is_day_key(&anchor_day) {
         return super::invalid_day_not_found();
     }
     let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
@@ -747,7 +748,7 @@ pub(super) async fn mutate_activities(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if !crate::segments::is_day(&anchor_day) {
+    if !is_day_key(&anchor_day) {
         return super::invalid_day_not_found();
     }
     let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
@@ -814,7 +815,7 @@ async fn set_hidden(
     body: Bytes,
     hidden: bool,
 ) -> Response {
-    if !crate::segments::is_day(&anchor_day) {
+    if !is_day_key(&anchor_day) {
         return super::invalid_day_not_found();
     }
     let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
@@ -874,7 +875,7 @@ pub(super) async fn share_preview(
     RoutePath((anchor_day, exp_id)): RoutePath<(String, String)>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    if !crate::segments::is_day(&anchor_day) {
+    if !is_day_key(&anchor_day) {
         return super::invalid_day_not_found();
     }
     spawn_blocking_response(OwnerReadRole::ExperiencesSharePreview, move || {

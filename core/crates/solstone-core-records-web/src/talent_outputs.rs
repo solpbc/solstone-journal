@@ -144,14 +144,7 @@ fn validate_day(day: &str, locale: &str) -> Result<(), String> {
 }
 
 fn validate_segment(segment: &str, locale: &str) -> Result<(), String> {
-    let (start, length) = segment
-        .split_once('_')
-        .ok_or_else(|| text(locale, "journal.window.search.response.segment.invalid"))?;
-    if start.len() == 6
-        && !length.is_empty()
-        && start.bytes().all(|byte| byte.is_ascii_digit())
-        && length.bytes().all(|byte| byte.is_ascii_digit())
-    {
+    if solstone_core_journal_io::is_segment_key(segment) {
         Ok(())
     } else {
         Err(text(

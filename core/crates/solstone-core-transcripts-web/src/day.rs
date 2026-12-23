@@ -15,6 +15,7 @@ use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{response_locale, text},
 };
+pub(crate) use solstone_core_journal_io::is_day_key as valid_day;
 use solstone_core_system_health::{
     DaySegment, FilesystemHealthLogSource, FilesystemSegmentSource, HealthError, HealthLogSource,
     SegmentSource, TimeRange, scan_day,
@@ -339,9 +340,6 @@ fn checked_prepare(
         return Err(invalid_day(locale));
     }
     prepare_day(root, day, now).map_err(|error| error.response(locale))
-}
-pub(crate) fn valid_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())
 }
 pub(crate) fn invalid_day(locale: &str) -> Response {
     legacy_error_response(

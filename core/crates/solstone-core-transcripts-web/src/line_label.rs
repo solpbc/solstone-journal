@@ -69,7 +69,7 @@ fn target(
     if !crate::day::valid_day(&day)
         || !crate::segment::valid_stream(&stream)
         || matches!(stream.as_str(), "." | "..")
-        || !crate::segment::valid_key(&key)
+        || !solstone_core_journal_io::is_segment_key(&key)
     {
         return Err(invalid(
             locale,

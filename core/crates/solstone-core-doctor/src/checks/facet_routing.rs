@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::{
     context::CheckContext,
-    vocabulary::{Check, RunnerResult, Status, make_result},
+    vocabulary::{Check, ExecutionError, RunnerResult, Status, make_result},
 };
 
 /// Newest chronicle days read.
@@ -19,19 +19,22 @@ const WARN_PERCENT: usize = 10;
 /// Active segments whose Sense output routed them to no facet. The owner's activity
 /// lists are built from those routes, so an unrouted segment is missing from them.
 pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
-    let chronicle = context.journal_path.join("chronicle");
-    let mut days = fs::read_dir(&chronicle)
-        .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .filter_map(|entry| entry.file_name().into_string().ok())
-        .filter(|name| name.len() == 8 && name.bytes().all(|byte| byte.is_ascii_digit()))
-        .collect::<Vec<_>>();
+    let days = solstone_core_journal_io::day_dirs(&context.journal_path).map_err(|error| {
+        ExecutionError {
+            kind: "ChronicleUnreadable".into(),
+            message: error.to_string(),
+            localized_message: Some(solstone_core_journal_io::cli_diagnostics::path_detail(
+                solstone_core_cli_copy::cli_locale(),
+                &error,
+            )),
+        }
+    })?;
+    let mut days = days.into_iter().collect::<Vec<_>>();
     days.sort();
     let days = &days[days.len().saturating_sub(RECENT_DAYS)..];
     let (mut active, mut unrouted) = (0usize, 0usize);
-    for day in days {
-        for (is_active, routed) in segment_routes(&chronicle.join(day)) {
+    for (_, day) in days {
+        for (is_active, routed) in segment_routes(day) {
             if is_active {
                 active += 1;
                 unrouted += usize::from(!routed);
@@ -46,7 +49,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
-    let since = days.first().map(String::as_str).unwrap_or_default();
+    let since = days.first().map_or("", |(day, _)| day);
     if unrouted * 100 > active * WARN_PERCENT {
         Ok(make_result(
             check,

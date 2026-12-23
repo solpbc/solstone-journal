@@ -98,7 +98,7 @@ pub(crate) fn validate_source(raw: &[u8]) -> Result<String, ReasonCode> {
 }
 
 pub fn validate_day(day: &str) -> Result<(), ReasonCode> {
-    if day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit()) {
+    if solstone_core_journal_io::is_day_key(day) {
         Ok(())
     } else {
         Err(ReasonCode::DayInvalid)
@@ -107,14 +107,7 @@ pub fn validate_day(day: &str) -> Result<(), ReasonCode> {
 
 /// Validate only the `HHMMSS_LEN` shape; LEN intentionally has no numeric ceiling.
 pub fn validate_segment(segment: &str) -> Result<(), ReasonCode> {
-    let Some((clock, len)) = segment.split_once('_') else {
-        return Err(ReasonCode::SegmentInvalid);
-    };
-    if clock.len() == 6
-        && clock.bytes().all(|byte| byte.is_ascii_digit())
-        && !len.is_empty()
-        && len.bytes().all(|byte| byte.is_ascii_digit())
-    {
+    if solstone_core_journal_io::paths::is_segment_key(segment) {
         Ok(())
     } else {
         Err(ReasonCode::SegmentInvalid)

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::Outcome;
-use crate::layout::{inspect_journal_days, resolve_current_journal, resolve_project_root};
+use crate::layout::{resolve_current_journal, resolve_project_root};
 
 const EXIT_IOERR: u8 = 74;
 const EXIT_TEMPFAIL: u8 = 75;
@@ -98,9 +98,8 @@ pub(crate) fn status() -> Outcome {
             };
         }
     };
-    let days = match inspect_journal_days(&journal.path) {
-        Ok(Some(days)) => days,
-        Ok(None) => 0,
+    let days = match solstone_core_journal_io::day_dirs(&journal.path) {
+        Ok(days) => days.len(),
         Err(error) => {
             return Outcome::LocalFailure {
                 stdout: String::new(),

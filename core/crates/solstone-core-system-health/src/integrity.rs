@@ -28,7 +28,7 @@ use solstone_core_facets::{
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
 };
-use solstone_core_format::segment::{is_date_key, without_segment_prefix};
+use solstone_core_format::segment::without_segment_prefix;
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 use solstone_core_journal_io::disk_space::{
     journal_disk_floor_bytes, journal_disk_is_low, journal_disk_percent_used,
@@ -1024,35 +1024,14 @@ fn recheck_prior_checksum_mismatches(
     }
 }
 
+/// The days, newest first, and whether the list couldn't be read.
 fn list_chronicle_days_descending(journal: &Path) -> (Vec<String>, bool) {
-    let chronicle = journal.join("chronicle");
-    let entries = match fs::read_dir(&chronicle) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return (Vec::new(), false),
-        Err(_) => return (Vec::new(), true),
+    let Ok(days) = solstone_core_journal_io::day_dirs(journal) else {
+        return (Vec::new(), true);
     };
-    let mut days = Vec::new();
-    let mut unreadable = false;
-    for entry in entries {
-        let Ok(entry) = entry else {
-            unreadable = true;
-            continue;
-        };
-        let name = entry.file_name();
-        let Some(name) = name.to_str() else {
-            continue;
-        };
-        if !is_date_key(name) {
-            continue;
-        }
-        match entry.file_type() {
-            Ok(ft) if ft.is_dir() => days.push(name.to_owned()),
-            Ok(_) => {}
-            Err(_) => unreadable = true,
-        }
-    }
+    let mut days = days.into_keys().collect::<Vec<_>>();
     days.sort_unstable_by(|a, b| b.cmp(a));
-    (days, unreadable)
+    (days, false)
 }
 
 fn select_days_for_pass(

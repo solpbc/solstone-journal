@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 use solstone_core_journal_io::whole_journal_restore::{TargetUseRefused, begin_target_use_bound};
 use solstone_core_journal_io::{
     HealthMarkerKind, JournalRoot, ObjectIdentity, day_dirs, day_path, health_marker_path,
+    segment_key_os,
 };
 use solstone_core_system::daily_coverage::local_now;
 use solstone_core_system::process::DailyLogWriter;
@@ -87,52 +88,6 @@ pub(crate) fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
         ctime,
         file_id: 0,
     }
-}
-
-fn is_word_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
-}
-
-fn segment_key_os(name: &OsStr) -> Option<&str> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::ffi::OsStrExt;
-        segment_key_from_bytes(name.as_bytes())
-    }
-    #[cfg(not(unix))]
-    {
-        segment_key_from_bytes(name.to_str()?.as_bytes())
-    }
-}
-
-fn segment_key_from_bytes(bytes: &[u8]) -> Option<&str> {
-    let mut index = 0;
-    while index + 8 <= bytes.len() {
-        let word_before = index == 0 || !is_word_byte(bytes[index - 1]);
-        if !word_before || !bytes[index].is_ascii_digit() {
-            index += 1;
-            continue;
-        }
-        if !bytes[index..index + 6]
-            .iter()
-            .all(|byte| byte.is_ascii_digit())
-            || bytes[index + 6] != b'_'
-        {
-            index += 1;
-            continue;
-        }
-        let mut end = index + 7;
-        while end < bytes.len() && bytes[end].is_ascii_digit() {
-            end += 1;
-        }
-        if end > index + 7
-            && (end == bytes.len() || bytes[end] == b'_' || !is_word_byte(bytes[end]))
-        {
-            return std::str::from_utf8(&bytes[index..end]).ok();
-        }
-        index = end;
-    }
-    None
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

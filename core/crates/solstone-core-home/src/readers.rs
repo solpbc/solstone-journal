@@ -58,22 +58,14 @@ fn count_journal_age_days_with(
     mut is_backfill_only: impl FnMut(&str) -> bool,
 ) -> i64 {
     let journal = context.journal_root();
-    let chronicle = journal.join("chronicle");
-    let Ok(entries) = fs::read_dir(chronicle) else {
+    let Ok(days) = solstone_core_journal_io::day_dirs(journal) else {
         return 0;
     };
     let setup_day = solstone_core_segment::setup_completed_at_ms(journal).and_then(|ms| {
         let ts = jiff::Timestamp::from_millisecond(ms).ok()?;
         Some(context.zone().to_datetime(ts).date())
     });
-    let mut days = entries
-        .filter_map(Result::ok)
-        .filter_map(|entry| {
-            entry.file_type().ok().filter(|kind| kind.is_dir())?;
-            let day = entry.file_name().to_string_lossy().into_owned();
-            (day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())).then_some(day)
-        })
-        .collect::<Vec<_>>();
+    let mut days = days.into_keys().collect::<Vec<_>>();
     days.sort_unstable();
     let earliest = match setup_day {
         None => days.iter().find_map(|day| {
@@ -284,15 +276,9 @@ pub fn enabled_facet_names(context: &HomeContext) -> Vec<String> {
 /// The local clock time a segment directory name stands for. `HHMMSS_<length>`
 /// is the reference spelling; anything else has no time of its own.
 fn segment_clock(segment: &str) -> Option<Time> {
-    let (clock, length) = segment.split_once('_')?;
-    if clock.len() != 6
-        || !clock.bytes().all(|byte| byte.is_ascii_digit())
-        || length.is_empty()
-        || !length.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return None;
-    }
-    Time::strptime("%H%M%S", clock).ok()
+    solstone_core_format::segment::segment_start_and_end_seconds(segment)?
+        .0
+        .clock()
 }
 
 /// When an activity happened: the start of the earliest segment it covers, in

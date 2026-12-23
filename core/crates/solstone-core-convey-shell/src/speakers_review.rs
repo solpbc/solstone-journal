@@ -20,7 +20,7 @@ use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_entity_matching::{
     EntityNameCandidate, entity_slug, find_matching_entity as match_entity_name,
 };
-use solstone_core_journal_io::SegmentLayout;
+use solstone_core_journal_io::{SegmentLayout, is_day_key};
 use solstone_core_speaker_id::embeddings::{EmbeddingsFile, load_embeddings_file};
 use solstone_core_speaker_resolve::audio_sample::audio_info;
 use solstone_core_speaker_resolve::page_names::page_voice_names;
@@ -28,9 +28,8 @@ use solstone_core_transcripts::VoiceNames;
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    effective_speaker_labels, is_day, journal_principal_id, live_entities,
-    load_all_journal_entities, load_segment_speakers, parse_segment, speaker_sentence_needs_review,
-    value_truthy,
+    effective_speaker_labels, journal_principal_id, live_entities, load_all_journal_entities,
+    load_segment_speakers, parse_segment, speaker_sentence_needs_review, value_truthy,
 };
 use crate::speakers_npz::recording_for_read;
 use crate::speakers_source::is_safe_source_component;
@@ -52,7 +51,7 @@ pub async fn segment_speakers(
     Query(query): Query<StreamLayoutQuery>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return bad_request(
             "invalid_day",
             "that day couldn't be used.",
@@ -109,7 +108,7 @@ pub async fn review(
     Query(query): Query<StreamLayoutQuery>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return bad_request(
             "invalid_day",
             "that day couldn't be used.",
@@ -144,7 +143,7 @@ pub async fn review(
             }
             Err(response) => return response,
         };
-        let time_key = parsed_time_key(&segment_key).unwrap_or_else(|| segment_key.clone());
+        let time_key = solstone_core_format::segment::segment_key(&segment_key).unwrap_or_else(|| segment_key.clone());
         let (sentences, embeddings) = match load_sentences(&segment_dir, &time_key, &source) {
             Ok(loaded) => loaded,
             Err(error) => {
@@ -594,16 +593,6 @@ fn line_offset(line_clock: i64, segment_start: i64, reaches_midnight: bool) -> i
     } else {
         offset
     }
-}
-
-fn parsed_time_key(name: &str) -> Option<String> {
-    let (time, rest) = name.split_once('_')?;
-    let duration = rest.split('_').next()?;
-    (time.len() == 6
-        && time.bytes().all(|byte| byte.is_ascii_digit())
-        && !duration.is_empty()
-        && duration.bytes().all(|byte| byte.is_ascii_digit()))
-    .then(|| format!("{time}_{duration}"))
 }
 
 fn layout_name(layout: SegmentLayout) -> &'static str {

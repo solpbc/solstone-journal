@@ -43,7 +43,7 @@ pub fn run(
     };
 
     if let Some(day) = options.day.as_deref()
-        && !classify::is_day_key(day)
+        && !solstone_core_journal_io::is_day_key(day)
     {
         let _ = writeln!(stderr, "{}", copy::text("journal.cli.backfill.invalid.day"));
         return 1;

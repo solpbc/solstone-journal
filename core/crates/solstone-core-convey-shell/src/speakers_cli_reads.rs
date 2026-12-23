@@ -17,12 +17,11 @@ use serde_json::{Map, Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
-use solstone_core_journal_io::SegmentLayout;
+use solstone_core_journal_io::{SegmentLayout, is_day_key};
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    has_audio_embedding_source, is_day, label_has_admitted_speaker, live_entities,
-    scan_segment_embeddings,
+    has_audio_embedding_source, label_has_admitted_speaker, live_entities, scan_segment_embeddings,
 };
 use crate::speakers_quality::{
     Counters as QualityCounters, QUALITY_WINDOW_DAYS, count_segment_quality_with_effective,
@@ -58,7 +57,7 @@ pub async fn segments(
     Query(query): Query<LimitQuery>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return err(
             locale,
             "invalid_day",
@@ -117,7 +116,7 @@ pub async fn review(
     Query(query): Query<StreamLayoutQuery>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return err(
             locale,
             "invalid_day",

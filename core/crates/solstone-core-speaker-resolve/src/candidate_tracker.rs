@@ -1994,81 +1994,47 @@ where
     }
 
     let chronicle_path = journal.join("chronicle");
-    let chronicle_meta = match fs::metadata(&chronicle_path) {
-        Ok(m) => m,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            let mut tracker = CandidateTracker::new(journal);
-            let count = tracker
-                .load_strict()
-                .map(|_| tracker.candidates().len())
-                .unwrap_or(0);
-            let mut map = serde_json::Map::new();
-            map.insert("complete".to_string(), json!(false));
-            map.insert("busy".to_string(), json!(false));
-            map.insert("stopped_early".to_string(), json!(false));
-            map.insert(
-                "cursor_day".to_string(),
-                match &state.cursor {
-                    Some(c) => json!(c.day),
-                    None => Value::Null,
-                },
-            );
-            map.insert("sources_read".to_string(), json!(0));
-            map.insert("sources_claimed".to_string(), json!(0));
-            map.insert("retry_pending".to_string(), json!(state.retry.len()));
-            map.insert("abandoned_total".to_string(), json!(state.abandoned.len()));
-            map.insert("candidates_before".to_string(), json!(count));
-            map.insert("candidates_after".to_string(), json!(count));
-            return SpeakerPoolCatchUp::Done(Value::Object(map));
-        }
+    if fs::metadata(&chronicle_path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+        let mut tracker = CandidateTracker::new(journal);
+        let count = tracker
+            .load_strict()
+            .map(|_| tracker.candidates().len())
+            .unwrap_or(0);
+        let mut map = serde_json::Map::new();
+        map.insert("complete".to_string(), json!(false));
+        map.insert("busy".to_string(), json!(false));
+        map.insert("stopped_early".to_string(), json!(false));
+        map.insert(
+            "cursor_day".to_string(),
+            match &state.cursor {
+                Some(c) => json!(c.day),
+                None => Value::Null,
+            },
+        );
+        map.insert("sources_read".to_string(), json!(0));
+        map.insert("sources_claimed".to_string(), json!(0));
+        map.insert("retry_pending".to_string(), json!(state.retry.len()));
+        map.insert("abandoned_total".to_string(), json!(state.abandoned.len()));
+        map.insert("candidates_before".to_string(), json!(count));
+        map.insert("candidates_after".to_string(), json!(count));
+        return SpeakerPoolCatchUp::Done(Value::Object(map));
+    }
+    let day_names: Vec<String> = match solstone_core_journal_io::day_dirs(journal) {
+        Ok(days) => days.into_keys().collect(),
         Err(_) => {
             let msg = SpeakerPoolRefusal::JournalDaysUnreadable;
             log::warn!("{msg}");
             return SpeakerPoolCatchUp::Refuse(msg);
         }
     };
-    if !chronicle_meta.is_dir() {
-        let msg = SpeakerPoolRefusal::JournalDaysUnreadable;
-        log::warn!("{msg}");
-        return SpeakerPoolCatchUp::Refuse(msg);
-    }
-
-    let read_dir = match fs::read_dir(&chronicle_path) {
-        Ok(rd) => rd,
-        Err(_) => {
-            let msg = SpeakerPoolRefusal::JournalDaysUnreadable;
-            log::warn!("{msg}");
-            return SpeakerPoolCatchUp::Refuse(msg);
-        }
-    };
-    let mut day_names = Vec::new();
-    for entry in read_dir {
-        let entry = match entry {
-            Ok(e) => e,
-            Err(_) => {
-                let msg = SpeakerPoolRefusal::JournalDaysUnreadable;
-                log::warn!("{msg}");
-                return SpeakerPoolCatchUp::Refuse(msg);
-            }
-        };
-        let file_name = entry.file_name();
-        let Some(name_str) = file_name.to_str() else {
-            continue;
-        };
-        if name_str.len() == 8
-            && name_str.bytes().all(|b| b.is_ascii_digit())
-            && let Ok(meta) = fs::metadata(entry.path())
-            && meta.is_dir()
-        {
-            day_names.push(name_str.to_owned());
-        }
-    }
 
     #[cfg(test)]
-    REVERSE_READ_DIR_HOOK.with(|cell| {
+    let day_names = REVERSE_READ_DIR_HOOK.with(|cell| {
+        let mut day_names = day_names;
         if let Some(ref mut hook) = *cell.borrow_mut() {
             hook(&mut day_names);
         }
+        day_names
     });
 
     let _run_lock = match hold_lock(

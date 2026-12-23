@@ -409,6 +409,17 @@ pub(crate) fn day_key(timestamp: Timestamp, zone: &TimeZone) -> String {
     solstone_core_time::day_key(timestamp.to_zoned_datetime(zone.clone()).date())
 }
 
+/// Whether an entry at `memory` belongs in the window its segment already covers.
+pub(crate) fn same_window(day: &str, segment: &str, memory: Timestamp, zone: &TimeZone) -> bool {
+    let local = memory.to_zoned_datetime(zone.clone());
+    let at =
+        i64::from(local.hour()) * 3600 + i64::from(local.minute()) * 60 + i64::from(local.second());
+    solstone_core_time::day_key(local.date()) == day
+        && solstone_core_format::segment::segment_start_and_length(segment)
+            .and_then(|(start, _)| i64::try_from(start).ok())
+            .is_some_and(|start| (start..start + WINDOW_SECONDS).contains(&at))
+}
+
 /// Whole seconds since 1970-01-01T00:00:00Z, rounded towards the past.
 pub(crate) fn epoch_second(instant: Timestamp) -> i64 {
     instant.as_second() - i64::from(instant.subsec_nanosecond() < 0)

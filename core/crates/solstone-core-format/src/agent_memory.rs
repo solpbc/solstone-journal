@@ -4,7 +4,6 @@
 //! Shared, credential-free format for private connection-owned agent memory.
 
 use jiff::Timestamp;
-use jiff::civil::Time;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -407,31 +406,11 @@ fn validate_chain(chain: &ChainPredecessor, coordinate: &Coordinate) -> Result<(
 }
 
 fn valid_segment(value: &str) -> bool {
-    let Some((time, ordinal)) = value.split_once('_') else {
-        return false;
-    };
-    time.len() == 6
-        && Time::strptime("%H%M%S", time).is_ok()
-        && ordinal.bytes().all(|byte| byte.is_ascii_digit())
-        && ordinal.parse::<u64>().is_ok_and(|duration| duration > 0)
-        && safe_component(value)
+    crate::segment::segment_start_and_length(value).is_some_and(|(_, length)| length > 0)
 }
 
 fn valid_day(value: &str) -> bool {
-    value.len() == 8
-        && value.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(value).is_some()
-}
-
-fn safe_component(value: &str) -> bool {
-    !value.is_empty()
-        && !value.starts_with('.')
-        && !matches!(value, "." | "..")
-        && !value.contains('/')
-        && !value.contains('\\')
-        && !value
-            .chars()
-            .any(|character| character.is_ascii_uppercase())
+    solstone_core_time::parse_day(value).is_some()
 }
 
 fn is_lower_hex_64(value: &str) -> bool {

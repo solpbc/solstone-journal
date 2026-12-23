@@ -99,27 +99,14 @@ impl SegmentClock {
 
 pub fn segment_clock(directory_name: &str) -> Option<SegmentClock> {
     let key = solstone_core_format::segment::segment_key(directory_name)?;
-    let (time_part, length_part) = key.split_once('_')?;
-    if time_part.len() != 6 || !time_part.bytes().all(|byte| byte.is_ascii_digit()) {
-        return None;
-    }
-    let hour = time_part[0..2].parse::<u32>().ok()?;
-    let minute = time_part[2..4].parse::<u32>().ok()?;
-    let second = time_part[4..6].parse::<u32>().ok()?;
-    if hour > 23 || minute > 59 || second > 59 {
-        return None;
-    }
-    let duration = length_part.parse::<u32>().ok()?;
-    let start_seconds = hour * 3600 + minute * 60 + second;
-    let exclusive_end_seconds = start_seconds.saturating_add(duration).min(86400);
-    let display_end = start_seconds.saturating_add(duration).min(86399);
-    let end_h = display_end / 3600;
-    let end_m = (display_end % 3600) / 60;
-    let label = format!("{hour:02}:{minute:02}-{end_h:02}:{end_m:02}");
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(&key)?;
+    let start_seconds = u32::try_from(start).ok()?;
+    let end = start_seconds.saturating_add(u32::try_from(length).ok()?);
+    let clock = |at: u32| format!("{:02}:{:02}", at / 3600, at % 3600 / 60);
     Some(SegmentClock {
-        label,
+        label: format!("{}-{}", clock(start_seconds), clock(end.min(86399))),
         start_seconds,
-        exclusive_end_seconds,
+        exclusive_end_seconds: end.min(86400),
     })
 }
 

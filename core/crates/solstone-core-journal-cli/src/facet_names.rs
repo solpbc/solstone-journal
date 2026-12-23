@@ -12,14 +12,17 @@
 use crate::facet_copy;
 use solstone_core_cli_copy as cli_copy;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
+use std::{fs, io};
 
 use serde_json::Value;
 use solstone_core_facets::{
     RetiredFacet, RetiredFacetState, RetiredFacets, append_action_log, hold_facet_trust_lock,
     is_well_formed_facet_id, observe_declared_facet_inventory, read_facet_declaration,
     read_retired_facets, record_retired_facet, retired_facets_path,
+};
+use solstone_core_journal_io::{
+    PathError, PathOrDay, cli_diagnostics::path_detail, day_dirs, is_not_there, iter_segments,
 };
 
 /// What a merge may proceed with, read under the facet trust lock.
@@ -433,25 +436,21 @@ pub(crate) fn scan_unresolved_references(
             entry.2 = day.to_owned();
         }
     };
-    let Ok(days) = fs::read_dir(journal.join("chronicle")) else {
-        return Ok(found);
+    let unread = |error| path_detail(crate::terminal_language(), &error);
+    let shut = |path: &Path, source: io::Error| {
+        let path = path.to_owned();
+        unread(PathError::Io { path, source })
     };
-    for day in days.flatten() {
-        let day_name = day.file_name().to_string_lossy().into_owned();
-        if day_name.len() != 8 || !day_name.bytes().all(|byte| byte.is_ascii_digit()) {
-            continue;
-        }
-        let Ok(segments) = solstone_core_journal_io::iter_segments(
-            journal,
-            solstone_core_journal_io::PathOrDay::Day(&day_name),
-        ) else {
-            continue;
-        };
-        for segment in segments {
+    for day_name in day_dirs(journal).map_err(unread)?.into_keys() {
+        for segment in iter_segments(journal, PathOrDay::Day(&day_name)).map_err(unread)? {
             let talents = segment.path().join("talents");
-            if let Ok(text) = fs::read_to_string(talents.join("facets.json"))
-                && let Ok(Value::Array(rows)) = serde_json::from_str::<Value>(&text)
-            {
+            let facets = talents.join("facets.json");
+            let rows = match fs::read(&facets) {
+                Ok(rows) => rows,
+                Err(error) if is_not_there(&error) => Vec::new(),
+                Err(error) => return Err(shut(&facets, error)),
+            };
+            if let Ok(Value::Array(rows)) = serde_json::from_slice::<Value>(&rows) {
                 for row in rows {
                     if let Some(name) = row.get("facet").and_then(Value::as_str)
                         && !known(name)
@@ -460,13 +459,16 @@ pub(crate) fn scan_unresolved_references(
                     }
                 }
             }
-            if let Ok(children) = fs::read_dir(&talents) {
-                for child in children.flatten() {
-                    if child.file_type().is_ok_and(|kind| kind.is_dir()) {
-                        let name = child.file_name().to_string_lossy().into_owned();
-                        if !known(&name) {
-                            note(&name, &day_name);
-                        }
+            let children = match fs::read_dir(&talents) {
+                Ok(children) => children,
+                Err(error) if is_not_there(&error) => continue,
+                Err(error) => return Err(shut(&talents, error)),
+            };
+            for child in children.flatten() {
+                if child.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    let name = child.file_name().to_string_lossy().into_owned();
+                    if !known(&name) {
+                        note(&name, &day_name);
                     }
                 }
             }
@@ -936,6 +938,31 @@ mod tests {
             vec!["elsewhere"],
             "{found:?}"
         );
+    }
+
+    /// Names are offered for retiring from this list, so it's whole or it fails.
+    #[cfg(unix)]
+    #[test]
+    fn a_day_that_cant_be_read_is_never_a_day_without_names() {
+        use std::os::unix::fs::PermissionsExt;
+        let journal = Journal::new();
+        journal.declare("personal", PERSONAL, false);
+        let stream = journal.path().join("chronicle/20260801/default");
+        let talents = stream.join("090000_300/talents");
+        fs::create_dir_all(&talents).expect("segment");
+        fs::write(talents.join("facets.json"), br#"[{"facet":"elsewhere"}]"#).expect("facets");
+        let scan = || super::scan_unresolved_references(journal.path(), &Default::default());
+        for shut in talents
+            .ancestors()
+            .take(5)
+            .chain([talents.join("facets.json").as_path()])
+        {
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o000)).expect("shut");
+            let found = scan();
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o755)).expect("open");
+            assert!(found.is_err(), "{}: {found:?}", shut.display());
+        }
+        assert_eq!(scan().expect("scan").len(), 1);
     }
 
     #[test]

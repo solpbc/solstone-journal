@@ -47,33 +47,9 @@ pub struct PlacedRecord<'a> {
     pub record: &'a Map<String, Value>,
 }
 
-fn parse_segment_key(key: &str) -> (Option<u32>, Option<u32>) {
-    let Some((clock, length_str)) = key.split_once('_') else {
-        return (None, None);
-    };
-    if clock.len() != 6 || !clock.bytes().all(|byte| byte.is_ascii_digit()) {
-        return (None, None);
-    }
-    if length_str.is_empty() || !length_str.bytes().all(|byte| byte.is_ascii_digit()) {
-        return (None, None);
-    }
-    let Ok(length) = length_str.parse::<u32>() else {
-        return (None, None);
-    };
-    let Ok(hours) = clock[0..2].parse::<u32>() else {
-        return (None, None);
-    };
-    let Ok(minutes) = clock[2..4].parse::<u32>() else {
-        return (None, None);
-    };
-    let Ok(seconds) = clock[4..6].parse::<u32>() else {
-        return (None, None);
-    };
-    if hours > 23 || minutes > 59 || seconds > 59 {
-        return (None, None);
-    }
-    let start = hours * 3600 + minutes * 60 + seconds;
-    (Some(start), Some(length))
+fn parse_segment_key(key: &str) -> Option<(u32, u32)> {
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(key)?;
+    Some((start.try_into().ok()?, length.try_into().ok()?))
 }
 
 /// When a record ran on its day, as half-open `[start, end)` seconds from
@@ -84,10 +60,8 @@ pub fn activity_span(record: &Map<String, Value>) -> Option<(u32, u32)> {
         .and_then(Value::as_array)?
         .iter()
         .filter_map(Value::as_str)
-        .filter_map(|key| match parse_segment_key(key) {
-            (Some(start), Some(length)) => Some((start, start + length.max(1))),
-            _ => None,
-        })
+        .filter_map(parse_segment_key)
+        .map(|(start, length)| (start, start + length.max(1)))
         .reduce(|(start, end), (next_start, next_end)| (start.min(next_start), end.max(next_end)))
 }
 
@@ -157,7 +131,7 @@ pub fn place_activity_records(
             let mut segments = raw_keys
                 .into_iter()
                 .map(|key| {
-                    let (start_seconds, length_seconds) = parse_segment_key(&key);
+                    let (start_seconds, length_seconds) = parse_segment_key(&key).unzip();
                     let seg_stream = if let Some(target_stream) = record_stream_attr {
                         if key_streams
                             .get(&key)

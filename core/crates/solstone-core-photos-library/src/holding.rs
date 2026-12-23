@@ -230,20 +230,11 @@ fn dashboard_counts_fingerprint(
 
     let chronicle = journal.join("chronicle");
     feed_path_stat(&mut hasher, "chronicle", &chronicle);
-    if let Ok(entries) = fs::read_dir(&chronicle) {
-        let mut days: Vec<(String, PathBuf)> = entries
-            .filter_map(Result::ok)
-            .filter_map(|e| {
-                let name = e.file_name().to_str()?.to_owned();
-                (name.len() == 8 && name.bytes().all(|b| b.is_ascii_digit()))
-                    .then(|| (name, e.path().join("photos")))
-            })
-            .collect();
-        days.sort_by(|a, b| a.0.cmp(&b.0));
-        for (day, photos_dir) in days {
-            if photos_dir.is_dir() {
-                feed_path_stat(&mut hasher, &day, &photos_dir);
-            }
+    let days = solstone_core_journal_io::day_dirs(journal).unwrap_or_default();
+    for (day, dir) in std::collections::BTreeMap::from_iter(days) {
+        let photos_dir = dir.join("photos");
+        if photos_dir.is_dir() {
+            feed_path_stat(&mut hasher, &day, &photos_dir);
         }
     }
 
@@ -6922,22 +6913,12 @@ pub fn list_landed_photos(
     cursor: Option<&str>,
     limit: Option<usize>,
 ) -> Result<LandedPhotosPage, String> {
-    let chronicle = journal.join("chronicle");
-    if !chronicle.is_dir() {
-        return Ok(LandedPhotosPage::default());
-    }
+    let days = solstone_core_journal_io::day_dirs(journal).map_err(|e| e.to_string())?;
     let mut months_set: BTreeSet<String> = BTreeSet::new();
     let mut all_items: Vec<(String, LandedPhotoItem)> = Vec::new();
 
-    let day_entries = fs::read_dir(&chronicle).map_err(|e| e.to_string())?;
-    for day_entry in day_entries.filter_map(Result::ok) {
-        let Some(day) = day_entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        if day.len() != 8 || !day.bytes().all(|b| b.is_ascii_digit()) {
-            continue;
-        }
-        let photos_dir = day_entry.path().join("photos");
+    for (day, day_dir) in days {
+        let photos_dir = day_dir.join("photos");
         if !photos_dir.is_dir() {
             continue;
         }

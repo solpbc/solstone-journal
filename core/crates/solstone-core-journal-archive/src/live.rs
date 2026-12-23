@@ -19,6 +19,8 @@
 //! - Unexpected mutations (truncation, deletion, identity replacement, or edits
 //!   to immutable owner files) still fail cleanly with `SourceChanged`.
 
+use solstone_core_journal_io::is_day_key;
+
 /// How an [`crate::ArchiveSource`] tolerates concurrent live-journal writes.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum SnapshotMode {
@@ -43,10 +45,6 @@ fn normalized_member(member: &str) -> std::borrow::Cow<'_, str> {
     } else {
         std::borrow::Cow::Borrowed(member)
     }
-}
-
-fn is_eight_digit_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Small operational/state files atomically replaced during normal live operation.
@@ -81,7 +79,7 @@ pub(crate) fn is_live_snapshottable_metadata(member: &str) -> bool {
     match parts.as_slice() {
         ["streams", leaf] if leaf.ends_with(".json") => true,
         ["chronicle", day, "health", leaf]
-            if is_eight_digit_day(day)
+            if is_day_key(day)
                 && matches!(
                     *leaf,
                     "stream.updated" | "daily.updated" | "body.updated" | "location.json"
@@ -90,7 +88,7 @@ pub(crate) fn is_live_snapshottable_metadata(member: &str) -> bool {
             true
         }
         ["chronicle", day, "health", "daily-units", leaf]
-            if is_eight_digit_day(day) && leaf.ends_with(".json") =>
+            if is_day_key(day) && leaf.ends_with(".json") =>
         {
             true
         }
@@ -128,10 +126,9 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
         // A tile's blobs and manifests are named by their content and never rewritten.
         ["tiles", "stores", leaf] if leaf.ends_with(".json") => true,
         ["imports", .., leaf] if leaf.ends_with(".json") => true,
-        ["chronicle", day, "health", ..] if is_eight_digit_day(day) => true,
+        ["chronicle", day, "health", ..] if is_day_key(day) => true,
         ["chronicle", day, .., leaf]
-            if is_eight_digit_day(day)
-                && (leaf.ends_with(".json") || leaf.ends_with(".updated")) =>
+            if is_day_key(day) && (leaf.ends_with(".json") || leaf.ends_with(".updated")) =>
         {
             true
         }
@@ -139,7 +136,7 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
         ["chronicle", day, "talents", ..]
         | ["chronicle", day, _, "talents", ..]
         | ["chronicle", day, _, _, "talents", ..]
-            if is_eight_digit_day(day) =>
+            if is_day_key(day) =>
         {
             true
         }
@@ -151,7 +148,7 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
 /// even a new row, leaves a different file under the same name.
 fn is_live_replaced_jsonl(parts: &[&str]) -> bool {
     match parts {
-        ["chronicle", day, "talents", _] => is_eight_digit_day(day),
+        ["chronicle", day, "talents", _] => is_day_key(day),
         ["facets", _, "activities" | "experiences", _]
         | ["entities" | "speakers", "review-candidates.jsonl"]
         | ["entities", "ambiguities.jsonl"]
@@ -181,7 +178,7 @@ pub(crate) fn is_live_append_only_jsonl(member: &str) -> bool {
         ["awareness" | "tokens" | "logs" | "speakers" | "talents", _] => true,
         ["config", "actions", _] => true,
         ["health", ..] => true,
-        ["chronicle", day, ..] if is_eight_digit_day(day) => true,
+        ["chronicle", day, ..] if is_day_key(day) => true,
         ["facets", _, "logs", _] => true,
         ["entities", ..] => true,
         _ => false,

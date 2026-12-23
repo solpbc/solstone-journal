@@ -459,6 +459,29 @@ fn a_workout_no_longer_live_loses_its_line_and_counts_for_nothing() {
     fs::remove_dir_all(deleted.join("talents")).unwrap();
     fs::write(deleted.join(TOMBSTONE), "{}").unwrap();
 
+    // Not while a workout can't be read: that one isn't gone.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let read = store(root);
+        let first = root.join("chronicle/20261001").join(STRAVA_STREAM);
+        let tile = first.join("070001_300");
+        for shut in [
+            root.join("chronicle"),
+            first.clone(),
+            tile.clone(),
+            tile.join("workout.json"),
+        ] {
+            let mode = fs::metadata(&shut).unwrap().permissions();
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::File::open(&shut).is_err(), "run without root");
+            let outcome = run(root, &Model::unused());
+            fs::set_permissions(&shut, mode).unwrap();
+            assert_eq!(outcome.pruned, 0, "{}", shut.display());
+            assert_eq!(store(root)["1"], read["1"], "{}", shut.display());
+        }
+    }
+
     let outcome = run(root, &model);
 
     assert_eq!(model.count(), 1);

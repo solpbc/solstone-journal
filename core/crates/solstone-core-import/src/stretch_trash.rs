@@ -29,8 +29,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use jiff::SignedDuration;
-use jiff::civil::{DateTime, Time};
+use jiff::civil::DateTime;
 use serde::Serialize;
+use solstone_core_format::calendar::segment_on_day;
 use solstone_core_journal_io::paths::is_not_there;
 use solstone_core_removals::{Action, Surface, Unit};
 use solstone_core_trash::{Chosen, SetResult, Stretch, TrashError};
@@ -216,7 +217,7 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refus
             if stream.starts_with(AGENT_MEMORY_STREAM_PREFIX) {
                 continue;
             }
-            let Some((start, end)) = span(&key, &clock) else {
+            let Some((start, end)) = segment_on_day(&key, &clock) else {
                 continue;
             };
             if !overlaps(start, end, from, to) {
@@ -371,31 +372,6 @@ fn sole_lister(listing: &BTreeMap<String, BTreeSet<String>>, rel: &str) -> Optio
     (listers.len() == 1)
         .then(|| listers.first().cloned())
         .flatten()
-}
-
-/// The span a segment key names on its day: its start, and its start plus its
-/// length. A `_0` key is one instant (a photo, a document), so its span is
-/// that instant alone.
-fn span(day: &str, key: &str) -> Option<(DateTime, DateTime)> {
-    let date = solstone_core_time::parse_day(day)?;
-    let times = solstone_core_format::segment::segment_parse(key)?;
-    let (clock, length) = key.split_once('_')?;
-    if clock.len() != 6 {
-        return None;
-    }
-    let length: i64 = length.parse().ok()?;
-    let time = Time::new(
-        i8::try_from(times.hour).ok()?,
-        i8::try_from(times.minute).ok()?,
-        i8::try_from(times.second).ok()?,
-        0,
-    )
-    .ok()?;
-    let start = date.to_datetime(time);
-    Some((
-        start,
-        start.checked_add(SignedDuration::from_secs(length)).ok()?,
-    ))
 }
 
 /// Whether a segment spanning `start`..`end` overlaps the stretch: any time in

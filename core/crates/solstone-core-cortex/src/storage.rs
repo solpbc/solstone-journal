@@ -10,7 +10,6 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::owner_zone;
-use solstone_core_journal_io::append_jsonl;
 use solstone_core_journal_io::cortex_use::{
     CortexNamespaceAuthority, CortexRecoveryDisposition, CortexUseCandidateRead,
     CortexUseDestinationCheck, CortexUseFatal, CortexUseFileIdentity, CortexUseRefusal,
@@ -20,6 +19,7 @@ use solstone_core_journal_io::cortex_use::{
     read_cortex_use_request, recover_active_use, talent_directory_name,
 };
 use solstone_core_journal_io::journal_root::{JournalEntryKind, JournalRoot};
+use solstone_core_journal_io::{append_jsonl, is_day_key};
 use solstone_core_time::day_key;
 
 // The recovery census walks every entry under `talents/`, cumulatively, to find
@@ -688,10 +688,6 @@ fn derived_output_path(day_dir: &Path, request: &Map<String, Value>) -> Option<P
         Some(facet) => output_dir.join(facet).join(file),
         None => output_dir.join(file),
     })
-}
-
-fn is_day_key(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 #[cfg(test)]

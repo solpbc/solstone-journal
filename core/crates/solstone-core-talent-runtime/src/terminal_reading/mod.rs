@@ -652,15 +652,7 @@ fn base_ms(prepared: &PreparedTalent) -> Option<i64> {
 }
 
 fn base_ms_from_segment(segment: &str) -> Option<i64> {
-    let clock = segment.split('_').next()?;
-    if clock.len() != 6 || !clock.bytes().all(|c| c.is_ascii_digit()) {
-        return None;
-    }
-    let h: i64 = clock[..2].parse().ok()?;
-    let m: i64 = clock[2..4].parse().ok()?;
-    let s: i64 = clock[4..].parse().ok()?;
-    if h >= 24 || m >= 60 || s >= 60 {
-        return None;
-    }
-    Some((h * 3600 + m * 60 + s) * 1000)
+    let key = solstone_core_format::segment::segment_key(segment)?;
+    let (start, _) = solstone_core_format::segment::segment_start_and_length(&key)?;
+    i64::try_from(start * 1000).ok()
 }

@@ -1104,9 +1104,7 @@ fn scan_folder_segments(journal: &Path) -> (BTreeMap<String, u64>, BTreeSet<Stri
     let mut counts: BTreeMap<String, u64> = BTreeMap::new();
     let mut backfill: BTreeSet<String> = BTreeSet::new();
     let today_key = solstone_core_journal_config::owner_day(journal, jiff::Timestamp::now());
-    let Ok(day_entries) = std::fs::read_dir(journal.join("chronicle")) else {
-        return (counts, backfill);
-    };
+    let days = solstone_core_journal_io::day_dirs(journal).unwrap_or_default();
     // Older journals may have no binding for a stream. Keep reading those,
     // but avoid walking every recording segment on each sources-page visit.
     let other_streams: BTreeSet<_> = solstone_core_segment::list_stream_bindings(journal)
@@ -1115,17 +1113,7 @@ fn scan_folder_segments(journal: &Path) -> (BTreeMap<String, u64>, BTreeSet<Stri
         .filter(|record| !solstone_core_format::folder::is_folder_source_name(&record.source))
         .map(|record| record.name)
         .collect();
-    for day_entry in day_entries.flatten() {
-        let day_path = day_entry.path();
-        if !day_path.is_dir() {
-            continue;
-        }
-        let Some(day_name) = day_entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        if day_name.len() != 8 || !day_name.bytes().all(|b| b.is_ascii_digit()) {
-            continue;
-        }
+    for (day_name, day_path) in days {
         let is_past = day_name.as_str() < today_key.as_str();
         let Ok(entries) = std::fs::read_dir(&day_path) else {
             continue;

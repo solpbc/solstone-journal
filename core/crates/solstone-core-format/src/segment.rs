@@ -13,7 +13,7 @@ pub struct SegmentTimes {
 
 impl SegmentTimes {
     /// The time of day these name, if it is one.
-    pub(crate) fn clock(self) -> Option<jiff::civil::Time> {
+    pub fn clock(self) -> Option<jiff::civil::Time> {
         jiff::civil::Time::new(
             i8::try_from(self.hour).ok()?,
             i8::try_from(self.minute).ok()?,
@@ -24,40 +24,11 @@ impl SegmentTimes {
     }
 }
 
-pub fn is_date_key(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
-}
+pub use solstone_core_journal_io::is_day_key as is_date_key;
 
+/// The segment key in `value`, by the same rule that lists recordings on disk.
 pub fn segment_key(value: &str) -> Option<String> {
-    let bytes = value.as_bytes();
-    let mut index = 0;
-    while index + 8 <= bytes.len() {
-        if !has_word_boundary_before(bytes, index) || !bytes[index].is_ascii_digit() {
-            index += 1;
-            continue;
-        }
-        if !bytes[index..index + 6]
-            .iter()
-            .all(|byte| byte.is_ascii_digit())
-            || bytes[index + 6] != b'_'
-        {
-            index += 1;
-            continue;
-        }
-        let mut end = index + 7;
-        while end < bytes.len() && bytes[end].is_ascii_digit() {
-            end += 1;
-        }
-        if end == index + 7 {
-            index += 1;
-            continue;
-        }
-        if end == bytes.len() || bytes[end] == b'_' || !is_word_byte(bytes[end]) {
-            return Some(value[index..end].to_string());
-        }
-        index += 1;
-    }
-    None
+    solstone_core_journal_io::segment_key_os(value.as_ref()).map(str::to_owned)
 }
 
 /// `name` without the segment key a device may put in front of a file name:
@@ -136,29 +107,30 @@ pub fn clamped_segment_end_seconds(start_seconds: u64, length_seconds: u64) -> u
 /// end-of-day seconds. Chronological and display callers share this rollover
 /// rule from Python's `segment_parse`.
 pub fn segment_start_and_end_seconds(value: &str) -> Option<(SegmentTimes, u64)> {
-    let (time, length) = value.split_once('_')?;
-    if time.len() != 6
-        || !time.bytes().all(|byte| byte.is_ascii_digit())
-        || length.is_empty()
-        || !length.bytes().all(|byte| byte.is_ascii_digit())
-    {
+    let (start, length) = segment_start_and_length(value)?;
+    Some((
+        segment_parse(value)?,
+        clamped_segment_end_seconds(start, length),
+    ))
+}
+
+/// When a segment starts, in seconds from midnight, and how long its name says it
+/// runs. `HHMMSS_LEN` exactly: a name with more in it, or whose `HHMMSS` isn't a
+/// time of day, has neither.
+pub fn segment_start_and_length(name: &str) -> Option<(u64, u64)> {
+    if !solstone_core_journal_io::is_segment_key(name) {
         return None;
     }
-    let times = segment_parse(value)?;
-    let start_seconds =
+    let times = segment_parse(name)?;
+    let start =
         u64::from(times.hour) * 3_600 + u64::from(times.minute) * 60 + u64::from(times.second);
-    Some((
-        times,
-        clamped_segment_end_seconds(start_seconds, length.parse().ok()?),
-    ))
+    Some((start, name.split_once('_')?.1.parse().ok()?))
 }
 
 /// Wall-clock bounds used to display and total activity segments on their journal day.
 pub fn activity_segment_bounds(segment: &str) -> Option<(u64, u64)> {
-    let (start, end) = segment_start_and_end_seconds(segment)?;
-    let start =
-        u64::from(start.hour) * 3_600 + u64::from(start.minute) * 60 + u64::from(start.second);
-    Some((start, end))
+    let (start, length) = segment_start_and_length(segment)?;
+    Some((start, clamped_segment_end_seconds(start, length)))
 }
 
 /// Estimated whole minutes of an activity, with a one-minute minimum.
@@ -191,17 +163,6 @@ pub fn hour_bucket(hour: u32) -> &'static str {
 pub fn day_of(rel: &str) -> Option<&str> {
     let (day, _) = rel.split_once('/')?;
     is_date_key(day).then_some(day)
-}
-
-fn has_word_boundary_before(bytes: &[u8], index: usize) -> bool {
-    if index == 0 {
-        return true;
-    }
-    !is_word_byte(bytes[index - 1]) && is_word_byte(bytes[index])
-}
-
-fn is_word_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
 }
 
 #[cfg(test)]

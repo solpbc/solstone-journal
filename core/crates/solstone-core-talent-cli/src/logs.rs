@@ -9,6 +9,7 @@ use std::time::SystemTime;
 use jiff::Timestamp;
 use serde_json::Value;
 use solstone_core_journal_config::{TimeZone, owner_zone};
+use solstone_core_journal_io::is_day_key;
 
 use crate::CliRun;
 use crate::args::LogsOptions;
@@ -36,7 +37,7 @@ pub(crate) fn run_logs(
         return success(String::new());
     }
     if let Some(day) = &options.day
-        && !valid_day(day)
+        && !is_day_key(day)
     {
         return failure(format!(
             "{}\n",
@@ -176,10 +177,6 @@ fn day_files(talents_dir: &Path, day: Option<&str>) -> Result<Vec<PathBuf>, Stri
         .collect::<Vec<_>>();
     files.sort_by(|left, right| right.file_name().cmp(&left.file_name()));
     Ok(files)
-}
-
-fn valid_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn resolved_count(options: &LogsOptions) -> i64 {

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use getrandom::fill as fill_random;
 
-use crate::{PathError, path_lexists};
+use crate::{PathError, is_segment_key, path_lexists};
 
 /// Failure while choosing an unused segment key.
 #[derive(Debug)]
@@ -103,36 +103,15 @@ struct SegmentKey {
 
 impl SegmentKey {
     fn parse(candidate: &str) -> Result<Self, SegmentDeconflictError> {
-        let Some((time, length)) = candidate.split_once('_') else {
-            return Err(SegmentDeconflictError::InvalidCandidate(
-                candidate.to_owned(),
-            ));
-        };
-        if time.len() != 6
-            || !time.bytes().all(|byte| byte.is_ascii_digit())
-            || length.is_empty()
-            || !length.bytes().all(|byte| byte.is_ascii_digit())
-        {
-            return Err(SegmentDeconflictError::InvalidCandidate(
-                candidate.to_owned(),
-            ));
+        let invalid = || SegmentDeconflictError::InvalidCandidate(candidate.to_owned());
+        if !is_segment_key(candidate) {
+            return Err(invalid());
         }
-        let hour: i32 = time[0..2]
-            .parse()
-            .map_err(|_| SegmentDeconflictError::InvalidCandidate(candidate.to_owned()))?;
-        let minute: i32 = time[2..4]
-            .parse()
-            .map_err(|_| SegmentDeconflictError::InvalidCandidate(candidate.to_owned()))?;
-        let second: i32 = time[4..6]
-            .parse()
-            .map_err(|_| SegmentDeconflictError::InvalidCandidate(candidate.to_owned()))?;
-        let length: i32 = length
-            .parse()
-            .map_err(|_| SegmentDeconflictError::InvalidCandidate(candidate.to_owned()))?;
+        let number = |digits: &str| digits.parse::<i32>().map_err(|_| invalid());
+        let (hour, minute) = (number(&candidate[0..2])?, number(&candidate[2..4])?);
+        let (second, length) = (number(&candidate[4..6])?, number(&candidate[7..])?);
         if hour > 23 || minute > 59 || second > 59 || length <= 0 {
-            return Err(SegmentDeconflictError::InvalidCandidate(
-                candidate.to_owned(),
-            ));
+            return Err(invalid());
         }
         Ok(Self {
             start_seconds: hour * 3600 + minute * 60 + second,

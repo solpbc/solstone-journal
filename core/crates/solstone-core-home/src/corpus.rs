@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::{Value, json};
+use solstone_core_journal_io::is_day_key;
 
 use crate::{
     briefing, formatting, health_glance,
@@ -349,7 +350,7 @@ fn is_url_delimiter(ch: char) -> bool {
 
 fn rewrite_sol_path(path: &str) -> Option<String> {
     if let Some((day, fragment)) = path.split_once('#')
-        && day_key(day)
+        && is_day_key(day)
     {
         let parts = fragment.split('/').collect::<Vec<_>>();
         return match parts.as_slice() {
@@ -360,14 +361,10 @@ fn rewrite_sol_path(path: &str) -> Option<String> {
             _ => None,
         };
     }
-    if day_key(path) {
+    if is_day_key(path) {
         return Some(format!("/app/thinking/#runs/{path}"));
     }
     (!path.is_empty() && !path.contains('/')).then(|| format!("/app/thinking/#runs/run/{path}"))
-}
-
-fn day_key(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn eq<T: serde::Serialize>(actual: &T, expected: &Value, group: &str) {

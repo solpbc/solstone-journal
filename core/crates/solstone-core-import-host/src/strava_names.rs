@@ -30,6 +30,7 @@
 //! hidden days can't be read, every workout waits.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -50,7 +51,7 @@ use solstone_core_import::strava_names::{
 };
 use solstone_core_import_sources::body_stream::WindowFile;
 use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkBand, WorkPriority};
-use solstone_core_journal_io::DEFAULT_LOCK_TIMEOUT;
+use solstone_core_journal_io::{DEFAULT_LOCK_TIMEOUT, is_not_there};
 use solstone_core_system::work_policy::WorkPolicy;
 
 use crate::body_activity::{TOMBSTONE, day_windows, window_facet, window_rows};
@@ -266,7 +267,7 @@ fn record_strava_names_keeping(
             return outcome;
         }
     };
-    let live = live_workouts(journal);
+    let (live, whole) = live_workouts(journal);
     outcome.workouts = live.len() as u64;
     // With the hidden days unreadable, or holding more than this version
     // reads, no workout's words are read or marked read, and no name is
@@ -284,7 +285,8 @@ fn record_strava_names_keeping(
         }
     }
     // Every live workout's line, with its gear, and no line for one that
-    // isn't live, before any call: a stop part way keeps these too.
+    // isn't live, before any call: a stop part way keeps these too. One that
+    // wasn't found keeps its line while there are workouts that can't be read.
     let mut pruned = 0;
     let mut earlier = BTreeMap::new();
     let stored = update_strava_names(journal, |lines| {
@@ -295,7 +297,7 @@ fn record_strava_names_keeping(
         let before = lines.len();
         lines.retain(|id, _| {
             live.get(id)
-                .is_some_and(|workout| still_live(&workout.window))
+                .map_or(!whole, |workout| still_live(&workout.window))
         });
         pruned = before - lines.len();
         for (activity_id, workout) in &live {
@@ -506,20 +508,21 @@ fn names_gate(journal: &Path, now: Timestamp) -> Result<(), NamesWait> {
 
 /// Every live Strava workout by activity id: its first tile, live and
 /// readable. A workout with that tile more than once is read from the first.
-fn live_workouts(journal: &Path) -> BTreeMap<String, LiveWorkout> {
+/// And whether that is all of them: `false` while anything can't be read.
+fn live_workouts(journal: &Path) -> (BTreeMap<String, LiveWorkout>, bool) {
     let mut live = BTreeMap::new();
-    let Ok(days) = std::fs::read_dir(journal.join("chronicle")) else {
-        return live;
-    };
-    let mut days = days
-        .flatten()
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .filter(|day| day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit()))
-        .collect::<Vec<_>>();
+    let days = solstone_core_journal_io::day_dirs(journal);
+    let mut whole = days.is_ok();
+    let mut days = days.unwrap_or_default().into_iter().collect::<Vec<_>>();
     days.sort();
-    for day in days {
-        for window in day_windows(journal, &day, STRAVA_STREAM).unwrap_or_default() {
+    for (day, path) in days {
+        let Some(windows) = day_windows(journal, &day, STRAVA_STREAM) else {
+            whole &= !fs::read_dir(path.join(STRAVA_STREAM)).is_err_and(|e| !is_not_there(&e));
+            continue;
+        };
+        for window in windows {
             let Some(rows) = window_rows(&window, WindowFile::StravaTile) else {
+                whole &= !fs::read(window.join(STRAVA_TILE_FILE)).is_err_and(|e| !is_not_there(&e));
                 continue;
             };
             for row in rows {
@@ -539,7 +542,7 @@ fn live_workouts(journal: &Path) -> BTreeMap<String, LiveWorkout> {
             }
         }
     }
-    live
+    (live, whole)
 }
 
 /// Whether a first tile found live still is: a delete since leaves only its

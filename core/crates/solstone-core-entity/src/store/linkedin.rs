@@ -306,7 +306,7 @@ fn stamp(journal: &Path) -> io::Result<Stamp> {
         if day
             .name
             .to_str()
-            .is_none_or(|name| name.len() != 8 || !name.bytes().all(|byte| byte.is_ascii_digit()))
+            .is_none_or(|name| !solstone_core_journal_io::is_day_key(name))
         {
             continue;
         }

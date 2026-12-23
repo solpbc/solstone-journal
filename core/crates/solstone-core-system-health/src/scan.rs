@@ -158,6 +158,9 @@ pub fn list_location_only_segments<S: SegmentSource>(
                 path: segment.path().to_path_buf(),
             });
         };
+        // Stricter than a recording's name has to be: these rows are placed on the
+        // day by the time and length in the name, so one that isn't a time of day
+        // has no place here.
         let Some((times, end_seconds)) = segment_start_and_end_seconds(raw_name) else {
             continue;
         };

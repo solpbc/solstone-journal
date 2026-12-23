@@ -614,21 +614,9 @@ fn iter_days(locale: &str, start_day: &str, end_day: &str) -> Result<Vec<String>
     Ok(days)
 }
 
+/// Stricter than a folder's name: someone typed it, so its time must be real.
 fn valid_segment_key(segment: &str) -> bool {
-    let Some((time_part, len_part)) = segment.split_once('_') else {
-        return false;
-    };
-    if time_part.len() != 6
-        || !time_part.chars().all(|ch| ch.is_ascii_digit())
-        || len_part.is_empty()
-        || !len_part.chars().all(|ch| ch.is_ascii_digit())
-    {
-        return false;
-    }
-    let hour = time_part[0..2].parse::<u8>().unwrap_or(24);
-    let minute = time_part[2..4].parse::<u8>().unwrap_or(60);
-    let second = time_part[4..6].parse::<u8>().unwrap_or(60);
-    hour <= 23 && minute <= 59 && second <= 59
+    solstone_core_format::segment::segment_start_and_length(segment).is_some()
 }
 
 fn stdin_create_payload(

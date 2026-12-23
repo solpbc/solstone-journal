@@ -27,12 +27,14 @@ use jiff::{SignedDuration, ZonedDateTime};
 use serde_json::{Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_format::calendar::segment_on_day;
 use solstone_core_format::content::body_hidden_days::read_hidden_days;
 use solstone_core_format::content::body_records::{
     BODY_RECORDS_FILE, BodyRow, RowKind, decode_rows, one_copy_per_row, parse_source_time,
     source_words,
 };
 use solstone_core_format::content::strava_body::{STRAVA_STREAM, STRAVA_TILE_FILE, strava_rows};
+use solstone_core_format::segment::segment_key;
 use solstone_core_time::{Precision, at_offset, from_local, zoned_rfc3339};
 
 use crate::fmt::{cardinal_quantity, clock, count_label, days_through, grouped};
@@ -174,23 +176,10 @@ fn window_instants(
     name: &str,
 ) -> Option<(ZonedDateTime, ZonedDateTime)> {
     let zone = zone?;
-    let (clock_text, length) = name.split_once('_')?;
-    if clock_text.len() != 6 || !clock_text.bytes().all(|byte| byte.is_ascii_digit()) {
-        return None;
-    }
-    let length = length.split('_').next()?.parse::<i64>().ok()?;
-    let date = solstone_core_time::parse_day(day)?;
-    let time = Time::new(
-        clock_text[0..2].parse().ok()?,
-        clock_text[2..4].parse().ok()?,
-        clock_text[4..6].parse().ok()?,
-        0,
-    )
-    .ok()?;
-    let start = from_local(zone, date.to_datetime(time)).earliest()?;
-    let end = start
-        .checked_add(SignedDuration::from_secs(length.max(1)))
-        .ok()?;
+    let (start, end) = segment_on_day(day, &segment_key(name)?)?;
+    let length = start.duration_until(end).max(SignedDuration::from_secs(1));
+    let start = from_local(zone, start).earliest()?;
+    let end = start.checked_add(length).ok()?;
     Some((fixed(&start), fixed(&end)))
 }
 

@@ -94,9 +94,7 @@ impl HiddenDays {
 /// Whether `day` names a calendar day as a journal day folder does.
 #[must_use]
 pub fn is_day(day: &str) -> bool {
-    day.len() == 8
-        && day.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(day).is_some()
+    solstone_core_time::parse_day(day).is_some()
 }
 
 /// The store's path in `journal`.

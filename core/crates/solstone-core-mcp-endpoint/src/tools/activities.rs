@@ -9,6 +9,7 @@ use jiff::Span;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use solstone_core_format::segment::{clamped_segment_end_seconds, segment_start_and_length};
 use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use solstone_core_transcripts::{MAX_TRANSCRIPT_PAGE_BYTES, MAX_TRANSCRIPT_PAGE_ITEMS};
 
@@ -449,25 +450,6 @@ pub(crate) fn activity_title(record: &Map<String, Value>) -> String {
     "untitled activity".to_string()
 }
 
-pub(crate) fn parse_segment_time(segment: &str) -> Option<(u32, u32, u32, u32)> {
-    let (time_part, length_part) = segment.split_once('_')?;
-    if time_part.len() != 6
-        || !time_part.bytes().all(|byte| byte.is_ascii_digit())
-        || length_part.is_empty()
-        || !length_part.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return None;
-    }
-    let hour = time_part[0..2].parse::<u32>().ok()?;
-    let minute = time_part[2..4].parse::<u32>().ok()?;
-    let second = time_part[4..6].parse::<u32>().ok()?;
-    if hour > 23 || minute > 59 || second > 59 {
-        return None;
-    }
-    let duration = length_part.parse::<u32>().ok()?;
-    Some((hour, minute, second, duration))
-}
-
 fn parse_time_string_to_seconds(s: &str) -> Option<u32> {
     let parts: Vec<&str> = s.split(':').collect();
     if parts.len() == 2 {
@@ -493,38 +475,16 @@ pub(crate) fn activity_times_and_duration(
     if let Some(segments) = record.get("segments").and_then(Value::as_array)
         && !segments.is_empty()
     {
-        let mut total_duration = 0u64;
-        let mut first_start: Option<(u32, u32, u32)> = None;
-        let mut last_end_seconds: Option<u32> = None;
-        let mut parsed_any = false;
-        for seg_val in segments {
-            if let Some(seg_str) = seg_val.as_str()
-                && let Some((h, m, s, dur)) = parse_segment_time(seg_str)
-            {
-                parsed_any = true;
-                if first_start.is_none() {
-                    first_start = Some((h, m, s));
-                }
-                let seg_end = h * 3600 + m * 60 + s + dur;
-                last_end_seconds = Some(last_end_seconds.map_or(seg_end, |cur| cur.max(seg_end)));
-                total_duration += dur as u64;
-            }
-        }
-        let start = first_start.map(|(h, m, s)| format!("{h:02}:{m:02}:{s:02}"));
-        let end = last_end_seconds.map(|sec| {
-            let clamped = sec.min(23 * 3600 + 59 * 60 + 59);
-            format!(
-                "{:02}:{:02}:{:02}",
-                clamped / 3600,
-                (clamped % 3600) / 60,
-                clamped % 60
-            )
-        });
-        let duration = if parsed_any {
-            Some(total_duration)
-        } else {
-            None
-        };
+        let spans: Vec<(u64, u64)> = (segments.iter())
+            .filter_map(|segment| segment_start_and_length(segment.as_str()?))
+            .collect();
+        let clock = |at: u64| format!("{:02}:{:02}:{:02}", at / 3600, at % 3600 / 60, at % 60);
+        let start = spans.first().map(|(start, _)| clock(*start));
+        let end = (spans.iter())
+            .map(|(start, length)| clamped_segment_end_seconds(*start, *length))
+            .max()
+            .map(clock);
+        let duration = (!spans.is_empty()).then(|| spans.iter().map(|(_, length)| length).sum());
         return (start, end, duration);
     }
 

@@ -169,9 +169,7 @@ fn is_false(value: &bool) -> bool {
 }
 
 pub(crate) fn valid_calendar_day(day: &str) -> bool {
-    day.len() == 8
-        && day.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(day).is_some()
+    solstone_core_time::parse_day(day).is_some()
 }
 
 pub(crate) fn valid_browser_stream(stream: &str) -> bool {
@@ -189,7 +187,7 @@ pub(crate) fn is_library_photos_stream(journal_root: &Path, stream: &str) -> boo
 }
 
 pub(crate) fn valid_clock_key(key: &str) -> bool {
-    crate::segment::valid_key(key) && segment_start_and_end_seconds(key).is_some()
+    segment_start_and_end_seconds(key).is_some()
 }
 
 /// Shared half-open interval `[from_sec, to_sec)` overlap check.

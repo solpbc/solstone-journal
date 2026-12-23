@@ -2,7 +2,6 @@
 // Copyright (c) 2026 sol pbc
 
 use std::ffi::OsStr;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::{env, io};
 
@@ -99,44 +98,6 @@ pub(crate) fn resolve_project_root_from_executable(
         .ok_or_else(|| ProjectRootError::Unclassified(executable.to_path_buf()))
 }
 
-pub(crate) fn inspect_journal_days(journal: &Path) -> Result<Option<usize>, io::Error> {
-    match fs::metadata(journal) {
-        Ok(metadata) => {
-            if !metadata.is_dir() {
-                return Ok(None);
-            }
-        }
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error),
-    }
-
-    let chronicle = journal.join("chronicle");
-    match fs::metadata(&chronicle) {
-        Ok(metadata) => {
-            if !metadata.is_dir() {
-                return Ok(Some(0));
-            }
-        }
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Some(0)),
-        Err(error) => return Err(error),
-    }
-
-    let mut days = 0;
-    for entry in fs::read_dir(chronicle)? {
-        let entry = entry?;
-        if !entry.file_name().to_str().is_some_and(is_day_dir_name) {
-            continue;
-        }
-        match entry.metadata() {
-            Ok(metadata) if metadata.is_dir() => days += 1,
-            Ok(_) => {}
-            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-            Err(error) => return Err(error),
-        }
-    }
-    Ok(Some(days))
-}
-
 fn discover_current_home() -> Result<PathBuf, HomeError> {
     solstone_core_journal::discover_current_home()
 }
@@ -148,8 +109,4 @@ fn detect_current_checkout_root() -> Option<PathBuf> {
         return None;
     }
     executable_dir.ancestors().find_map(detect_checkout_root)
-}
-
-fn is_day_dir_name(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }

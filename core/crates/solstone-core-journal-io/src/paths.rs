@@ -694,13 +694,15 @@ fn entry_is_dir(entry: &fs::DirEntry) -> io::Result<bool> {
 /// Map every direct `YYYYMMDD` chronicle directory to its path.
 ///
 /// A day that can't be looked at is listed, so reading that day fails and the
-/// others don't.
+/// others don't. Only a `chronicle` that isn't there has no days: one that
+/// isn't a folder is an error.
 pub fn day_dirs(journal: &Path) -> Result<HashMap<String, PathBuf>, PathError> {
     let chronicle = journal.join(CHRONICLE_DIR);
     let mut days = HashMap::new();
-    let Some(entries) = list_if_there(&chronicle).map_err(|source| path_io(&chronicle, source))?
-    else {
-        return Ok(days);
+    let entries = match fs::read_dir(&chronicle) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(days),
+        Err(source) => return Err(path_io(&chronicle, source)),
     };
     for entry in entries {
         let entry = entry.map_err(|source| path_io(&chronicle, source))?;
@@ -993,6 +995,13 @@ pub fn segment_key_os(name: &OsStr) -> Option<&str> {
     }
 }
 
+/// True when the whole of `name` is a segment key. A folder may carry more than
+/// its key (`093000_300_summary`), and [`segment_key_os`] is the rule for folders.
+/// This one is for a key that arrives as a key: in a record, a link or a request.
+pub fn is_segment_key(name: &str) -> bool {
+    segment_key_os(OsStr::new(name)) == Some(name)
+}
+
 fn segment_key_from_bytes(bytes: &[u8]) -> Option<&str> {
     let mut index = 0;
     while index + 8 <= bytes.len() {
@@ -1231,6 +1240,25 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_may_carry_more_than_its_key_and_a_key_may_not() {
+        for (name, key) in [
+            ("093000_300", Some("093000_300")),
+            ("093000_300_summary", Some("093000_300")),
+            ("093000_300-copy", Some("093000_300")),
+            // Not a time of day. Only a reader that needs the clock refuses it.
+            ("999999_1", Some("999999_1")),
+            ("copy_093000_300", None),
+            ("093000_300x", None),
+            ("093000_", None),
+            ("health", None),
+            ("", None),
+        ] {
+            assert_eq!(segment_key_os(OsStr::new(name)), key, "{name}");
+            assert_eq!(is_segment_key(name), key == Some(name), "{name}");
+        }
+    }
+
+    #[test]
     fn day_and_segment_helpers_match_chronicle_layout() {
         let temporary = TempDir::new();
         let journal = temporary.path().join("journal");
@@ -1424,10 +1452,16 @@ mod tests {
             1
         );
 
-        // The day that can't be looked at is listed, and only it fails.
+        // The day that can't be looked at is listed, and only it fails. So is a
+        // linked one, unless it leads nowhere.
+        let aside = |name: &str| journal.join("chronicle").join(name);
+        std::os::unix::fs::symlink(&day, aside("20260103")).unwrap();
+        std::os::unix::fs::symlink("nowhere", aside("20260104")).unwrap();
+        fs::write(aside("20260105"), "a file").unwrap();
+        fs::create_dir(aside("20260106 copy")).unwrap();
         let mut days: Vec<_> = day_dirs(&journal).unwrap().into_keys().collect();
         days.sort();
-        assert_eq!(days, ["20260101", "20260102"]);
+        assert_eq!(days, ["20260101", "20260102", "20260103"]);
         assert!(iter_segments(&journal, PathOrDay::Day("20260102")).is_err());
 
         let chronicle = journal.join("chronicle");
@@ -1442,6 +1476,8 @@ mod tests {
         fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(locked, (true, true, true));
         assert!(day_dirs(temporary.path()).unwrap().is_empty());
+        fs::write(temporary.path().join("chronicle"), "not a folder").unwrap();
+        assert!(day_dirs(temporary.path()).is_err());
     }
 
     #[test]

@@ -829,12 +829,7 @@ fn segment_reference(uri: &str) -> Option<(String, Option<String>, String)> {
         [day, stream, segment] if *stream != "talents" => (*day, Some(*stream), *segment),
         _ => return None,
     };
-    let is_segment = segment.split_once('_').is_some_and(|(time, length)| {
-        time.len() == 6
-            && time.bytes().all(|b| b.is_ascii_digit())
-            && !length.is_empty()
-            && length.bytes().all(|b| b.is_ascii_digit())
-    });
+    let is_segment = solstone_core_journal_io::is_segment_key(segment);
     (week_day(day).is_some() && is_segment && stream.is_none_or(|s| !s.is_empty())).then(|| {
         (
             day.to_owned(),

@@ -162,10 +162,6 @@ pub(crate) struct Report {
     pub(crate) eligible: Vec<Eligible>,
 }
 
-pub(crate) fn is_day_key(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
-}
-
 pub(crate) fn identity_error(error: &SegmentIdentityError) -> String {
     solstone_core_journal_io::cli_diagnostics::segment_identity(
         solstone_core_cli_copy::cli_locale(),

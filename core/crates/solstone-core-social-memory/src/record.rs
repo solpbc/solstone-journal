@@ -196,7 +196,7 @@ fn segment_summary(directory: &Path) -> Option<String> {
 }
 
 /// A segment key `HHMMSS_LEN` read as wall time in the owner's zone on `day`,
-/// with its length in seconds.
+/// with its length in seconds. More may follow the length.
 pub(crate) fn segment_bounds(
     zone: &TimeZone,
     day: &str,

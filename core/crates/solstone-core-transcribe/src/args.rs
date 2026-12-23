@@ -4,6 +4,7 @@
 //! CLI syntax, host preflight, and input guards without stage-machine wiring.
 
 use solstone_core_cli_copy::ENGLISH;
+use solstone_core_journal_io::is_day_key;
 use std::env;
 #[cfg(not(windows))]
 use std::fs;
@@ -458,35 +459,17 @@ fn journal_relative_candidate(audio_path: &Path, journal_path: &Path) -> PathBuf
             std::path::Component::Normal(part) => part.to_str(),
             _ => None,
         });
-    if first.is_some_and(is_day_name) {
+    if first.is_some_and(is_day_key) {
         journal_path.join("chronicle").join(audio_path)
     } else {
         journal_path.join(audio_path)
     }
 }
 
-fn is_day_name(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
-}
-
+/// Stricter than a recording's name has to be: the name's time must be a time of
+/// day, since every sentence is timed from it.
 fn is_segment_directory(value: &str) -> bool {
-    let Some((time, length)) = value.split_once('_') else {
-        return false;
-    };
-    if time.len() != 6
-        || length.is_empty()
-        || !time.bytes().all(|byte| byte.is_ascii_digit())
-        || !length.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return false;
-    }
-    let hour = time[0..2].parse::<u8>().ok();
-    let minute = time[2..4].parse::<u8>().ok();
-    let second = time[4..6].parse::<u8>().ok();
-    matches!(
-        (hour, minute, second),
-        (Some(0..=23), Some(0..=59), Some(0..=59))
-    )
+    solstone_core_format::segment::segment_parse(value).is_some()
 }
 
 /// A speakers-analyze generation write that failed.

@@ -179,9 +179,7 @@ fn validate_part(part: &AudioArchiveRecordPart) -> Result<(), AudioArchiveError>
 }
 
 pub(crate) fn validate_coordinates(day: &str, key: &str) -> Result<(), AudioArchiveError> {
-    if day.len() != 8
-        || !day.bytes().all(|byte| byte.is_ascii_digit())
-        || solstone_core_time::parse_day(day).is_none()
+    if solstone_core_time::parse_day(day).is_none()
         || solstone_core_format::segment::segment_parse(key).is_none()
         || !key.ends_with("_300")
     {

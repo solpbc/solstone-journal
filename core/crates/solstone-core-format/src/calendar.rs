@@ -15,7 +15,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use jiff::civil::{Date, DateTime};
+use jiff::civil::{Date, DateTime, Time};
 use jiff::tz::{Offset, TimeZone};
 use jiff::{SignedDuration, ZonedDateTime};
 use serde::Deserialize;
@@ -24,7 +24,7 @@ use solstone_core_time::{parse_day, parse_rfc3339, strftime_civil};
 
 use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, strings, text};
 
-use crate::segment::{is_date_key, segment_parse};
+use crate::segment::{is_date_key, segment_start_and_length};
 use crate::stored_markdown::imported::EventRecurrence;
 
 /// The ingest source a calendar stream is bound to.
@@ -424,46 +424,29 @@ pub fn read_calendar_notes(
 /// exclusive. Only an `HHMMSS_300` key starting on the 300-second grid names
 /// one.
 pub(crate) fn segment_window(day: &str, segment: &str) -> Option<(DateTime, DateTime)> {
-    if !is_date_key(day) {
+    let (start, _) = segment_start_and_length(segment)?;
+    if !segment.ends_with(&format!("_{WINDOW_SECONDS}")) || start % u64::from(WINDOW_SECONDS) != 0 {
         return None;
     }
-    let date = parse_day(day)?;
-    let times = segment_parse(segment)?;
-    let (clock, length) = segment.split_once('_')?;
-    if clock.len() != 6 || length != WINDOW_SECONDS.to_string() {
-        return None;
-    }
-    let (hour, minute, second) = (
-        u32::from(times.hour),
-        u32::from(times.minute),
-        u32::from(times.second),
-    );
-    if (hour * 3_600 + minute * 60 + second) % WINDOW_SECONDS != 0 {
-        return None;
-    }
-    let start = date.to_datetime(times.clock()?);
-    let end = start
-        .checked_add(SignedDuration::from_secs(i64::from(WINDOW_SECONDS)))
-        .ok()?;
-    Some((start, end))
+    segment_on_day(day, segment)
 }
 
 /// The span any segment key names on its day: its start, and its start plus
 /// its length.
 pub fn segment_span(day: &str, segment: &str) -> Option<(DateTime, DateTime)> {
+    segment_on_day(day, segment).filter(|(start, end)| end > start)
+}
+
+/// [`segment_span`], and for a `_0` key (a photo, a document) its one instant.
+pub fn segment_on_day(day: &str, segment: &str) -> Option<(DateTime, DateTime)> {
     if !is_date_key(day) {
         return None;
     }
-    let date = parse_day(day)?;
-    let times = segment_parse(segment)?;
-    let (clock, length) = segment.split_once('_')?;
-    if clock.len() != 6 {
-        return None;
-    }
-    let length: i64 = length.parse().ok().filter(|length| *length > 0)?;
-    let start = date.to_datetime(times.clock()?);
-    let end = start.checked_add(SignedDuration::from_secs(length)).ok()?;
-    Some((start, end))
+    let (start, length) = segment_start_and_length(segment)?;
+    let seconds = |count: u64| i64::try_from(count).ok().map(SignedDuration::from_secs);
+    let midnight = parse_day(day)?.to_datetime(Time::midnight());
+    let start = midnight.checked_add(seconds(start)?).ok()?;
+    Some((start, start.checked_add(seconds(length)?).ok()?))
 }
 
 /// Write calendar notes as calendar note files: compact JSON with sorted keys,

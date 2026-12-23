@@ -32,7 +32,7 @@ use solstone_core_import_sources::strava::{
     clear_strava_converted_marker, misread_tile_keys, strava_conversion_epoch,
 };
 use solstone_core_journal_io::{
-    AtomicWriteOptions, FileLock, LockOptions, atomic_replace, hold_lock,
+    AtomicWriteOptions, FileLock, LockOptions, atomic_replace, day_dirs, hold_lock,
 };
 
 use crate::body_activity::{
@@ -377,17 +377,10 @@ fn live_workouts(journal: &Path) -> (Vec<Workout>, u64) {
     let mut workouts: BTreeMap<String, Workout> = BTreeMap::new();
     let mut attempt_starts = BTreeMap::new();
     let mut unreadable = 0;
-    let days = match fs::read_dir(journal.join("chronicle")) {
-        Ok(days) => days,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return (Vec::new(), 0);
-        }
-        Err(_) => return (Vec::new(), 1),
+    let Ok(days) = day_dirs(journal) else {
+        return (Vec::new(), 1);
     };
-    let mut days = days
-        .flatten()
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .collect::<Vec<_>>();
+    let mut days = days.into_keys().collect::<Vec<_>>();
     days.sort();
     for day in days {
         let Some(windows) = day_windows(journal, &day, STRAVA_STREAM) else {

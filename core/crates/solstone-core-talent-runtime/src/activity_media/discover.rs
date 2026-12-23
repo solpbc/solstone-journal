@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use jiff::civil::{Date, DateTime};
+use jiff::civil::Time;
 use jiff::tz::TimeZone;
 use serde_json::Value;
 use solstone_core_entity::read_named_identity_groups;
@@ -19,13 +19,14 @@ use solstone_core_facets::{
     ActivityRecord, is_eligible_non_media_activity, list_admissible_activity_facets,
     read_activity_media_corrections, read_activity_records_readable,
 };
-use solstone_core_format::segment::is_date_key;
+use solstone_core_format::segment::{segment_start_and_end_seconds, segment_start_and_length};
 use solstone_core_indexer_query::find_visual_still_token_hits;
 use solstone_core_journal_io::{contained_path, read_bytes};
 use solstone_core_segment::visual_still::{
     VisualStillKey, VisualStillKind, VisualStillObservation, adjacent_days,
     read_segment_visual_still, scan_day_visual_stills,
 };
+use solstone_core_time::parse_day;
 
 /// Maximum distinctive literal tokens extracted per activity for FTS5 nomination.
 pub const FTS_MAX_TOKENS_PER_ACTIVITY: usize = 5;
@@ -146,29 +147,10 @@ fn clean_opt(raw: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn parse_day_date(day: &str) -> Option<Date> {
-    if !is_date_key(day) {
-        return None;
-    }
-    let y: i16 = day[0..4].parse().ok()?;
-    let m: i8 = day[4..6].parse().ok()?;
-    let d: i8 = day[6..8].parse().ok()?;
-    Date::new(y, m, d).ok()
-}
-
-fn parse_seg_clock(seg: &str) -> Option<(i8, i8, i8, i64)> {
-    let (clock, len_str) = seg.split_once('_')?;
-    if clock.len() != 6 || !clock.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let hh: i8 = clock[0..2].parse().ok()?;
-    let mm: i8 = clock[2..4].parse().ok()?;
-    let ss: i8 = clock[4..6].parse().ok()?;
-    let len: i64 = len_str.parse().ok()?;
-    if !(0..24).contains(&hh) || !(0..60).contains(&mm) || !(0..60).contains(&ss) {
-        return None;
-    }
-    Some((hh, mm, ss, len.max(1)))
+fn parse_seg_clock(seg: &str) -> Option<(Time, i64)> {
+    let (times, _) = segment_start_and_end_seconds(seg)?;
+    let (_, length) = segment_start_and_length(seg)?;
+    Some((times.clock()?, i64::try_from(length).ok()?.max(1)))
 }
 
 fn read_segment_explicit_offset(
@@ -194,9 +176,10 @@ fn read_segment_explicit_offset(
         .or_else(|| val.get("timezone"))
         .and_then(Value::as_str)
         && let Ok(tz) = TimeZone::get(tz_name)
-        && let (Some(date), Some((hh, mm, ss, _))) = (parse_day_date(day), parse_seg_clock(seg))
-        && let Ok(dt) = DateTime::new(date.year(), date.month(), date.day(), hh, mm, ss, 0)
-        && let Ok(zdt) = tz.to_ambiguous_zoned_datetime(dt).unambiguous()
+        && let (Some(date), Some((time, _))) = (parse_day(day), parse_seg_clock(seg))
+        && let Ok(zdt) = tz
+            .to_ambiguous_zoned_datetime(date.to_datetime(time))
+            .unambiguous()
     {
         return Some(zdt.offset().seconds());
     }
@@ -210,9 +193,8 @@ fn resolve_segment_interval_utc(
     stream: Option<&str>,
     seg: &str,
 ) -> Option<(i64, i64)> {
-    let date = parse_day_date(day)?;
-    let (hh, mm, ss, dur) = parse_seg_clock(seg)?;
-    let dt = DateTime::new(date.year(), date.month(), date.day(), hh, mm, ss, 0).ok()?;
+    let (time, dur) = parse_seg_clock(seg)?;
+    let dt = parse_day(day)?.to_datetime(time);
     if let Some(off_secs) = read_segment_explicit_offset(journal_root, day, stream, seg)
         && let Ok(offset) = jiff::tz::Offset::from_seconds(off_secs)
     {
@@ -421,20 +403,18 @@ fn normalized_device_prefix(stream: &str) -> Option<String> {
 }
 
 fn local_clock_label(segments: &[String]) -> String {
-    let mut min_start: Option<u32> = None;
-    let mut max_end: Option<u32> = None;
+    let mut min_start: Option<u64> = None;
+    let mut max_end: Option<u64> = None;
     for seg in segments {
-        if let Some((hh, mm, ss, dur)) = parse_seg_clock(seg) {
-            let start = u32::try_from(i64::from(hh) * 3600 + i64::from(mm) * 60 + i64::from(ss))
-                .unwrap_or(0);
-            let end = start.saturating_add(u32::try_from(dur).unwrap_or(1));
+        if let Some((start, length)) = segment_start_and_length(seg) {
+            let end = start.saturating_add(length.max(1));
             min_start = Some(min_start.map_or(start, |v| v.min(start)));
             max_end = Some(max_end.map_or(end, |v| v.max(end)));
         }
     }
     match (min_start, max_end) {
         (Some(s), Some(e)) => {
-            let fmt = |sec: u32| format!("{:02}:{:02}", (sec / 3600) % 24, (sec % 3600) / 60);
+            let fmt = |sec: u64| format!("{:02}:{:02}", (sec / 3600) % 24, (sec % 3600) / 60);
             format!("{}-{}", fmt(s), fmt(e))
         }
         _ => "unknown".to_owned(),

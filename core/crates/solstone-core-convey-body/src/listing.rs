@@ -24,13 +24,6 @@ pub(crate) fn body_streams() -> [(&'static str, &'static str); 4] {
     ]
 }
 
-/// `HHMMSS_<length>`, as window folders are named.
-fn is_window_name(name: &str) -> bool {
-    name.split_once('_').is_some_and(|(clock, rest)| {
-        clock.len() == 6 && clock.bytes().all(|byte| byte.is_ascii_digit()) && !rest.is_empty()
-    })
-}
-
 /// The window folders a stream holds on a day, by name. A deleted window keeps
 /// a tombstone folder, so it's left out by name where a caller needs that.
 pub(crate) fn window_names(root: &Path, day: &str, stream: &str) -> Vec<String> {
@@ -45,7 +38,8 @@ fn window_entries(root: &Path, day: &str, stream: &str) -> impl Iterator<Item = 
         .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
         .filter_map(|entry| {
             let name = entry.file_name().to_string_lossy().into_owned();
-            is_window_name(&name).then_some(name)
+            solstone_core_journal_io::segment_key_os(name.as_ref())?;
+            Some(name)
         })
 }
 

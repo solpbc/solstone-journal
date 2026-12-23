@@ -24,12 +24,14 @@ use solstone_core_convey_http::{
     window_catalog::{response_locale, strings, text},
 };
 use solstone_core_indexer_store::RetentionIndex;
+use solstone_core_journal_io::is_segment_key;
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::Target;
 use solstone_core_retention::recording_trash::Recordings;
 use solstone_core_retention::tombstone::TOMBSTONE_NAME;
 use solstone_core_trash::TrashError;
 
+use crate::day::valid_day;
 use crate::{AppState, legacy_error_response};
 
 /// Agent memories are segments on their own stream.
@@ -57,7 +59,7 @@ pub(crate) async fn delete_segment(
     if !valid_day(&day) {
         return invalid_day(locale);
     }
-    if !valid_key(&key) {
+    if !is_segment_key(&key) {
         return invalid_segment(
             locale,
             text(
@@ -218,7 +220,9 @@ pub(crate) async fn delete_segments(
     if request.segments.is_empty()
         || request.segments.len() > SET_LIMIT
         || request.segments.iter().any(|segment| {
-            !valid_day(&segment.day) || !valid_stream(&segment.stream) || !valid_key(&segment.key)
+            !valid_day(&segment.day)
+                || !valid_stream(&segment.stream)
+                || !is_segment_key(&segment.key)
         })
     {
         return invalid_segment(
@@ -386,7 +390,9 @@ pub(crate) async fn preview_imports(
     if request.segments.is_empty()
         || request.segments.len() > SET_LIMIT
         || request.segments.iter().any(|segment| {
-            !valid_day(&segment.day) || !valid_stream(&segment.stream) || !valid_key(&segment.key)
+            !valid_day(&segment.day)
+                || !valid_stream(&segment.stream)
+                || !is_segment_key(&segment.key)
         })
     {
         return invalid_segment(
@@ -669,10 +675,6 @@ fn finish_trash_sweep(journal_root: &Path) {
     }
 }
 
-pub(crate) fn valid_day(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
-}
-
 pub(crate) fn valid_stream(value: &str) -> bool {
     if value == solstone_core_journal_io::DEFAULT_STREAM {
         return true;
@@ -685,16 +687,6 @@ pub(crate) fn valid_stream(value: &str) -> bool {
         && bytes.all(|byte| {
             byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'.' | b'_' | b'-')
         })
-}
-
-pub(crate) fn valid_key(value: &str) -> bool {
-    let Some((time, length)) = value.split_once('_') else {
-        return false;
-    };
-    time.len() == 6
-        && time.bytes().all(|byte| byte.is_ascii_digit())
-        && !length.is_empty()
-        && length.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn invalid_day(locale: &str) -> Response {

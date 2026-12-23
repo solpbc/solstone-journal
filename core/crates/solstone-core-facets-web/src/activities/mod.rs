@@ -20,6 +20,7 @@ use solstone_core_facets::{
     read_detected_entities,
 };
 use solstone_core_format::content::{Family, produce_chunks_by_shape};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_time::{Precision, day_key, utc_z};
 
 use crate::{Clock, http};
@@ -198,7 +199,7 @@ async fn experiences_shell_route() -> Response {
 }
 
 async fn experiences_day_shell(RoutePath(day): RoutePath<String>) -> Response {
-    if crate::segments::is_day(&day) {
+    if is_day_key(&day) {
         crate::assets::shell()
     } else {
         invalid_day_not_found()
@@ -227,7 +228,7 @@ async fn activities_today_redirect(
 }
 
 async fn activities_day_shell(RoutePath(day): RoutePath<String>) -> Response {
-    if crate::segments::is_day(&day) {
+    if is_day_key(&day) {
         crate::assets::shell()
     } else {
         invalid_day_not_found()
@@ -443,7 +444,7 @@ async fn day_view(
     RoutePath(day): RoutePath<String>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    if !crate::segments::is_day(&day) {
+    if !is_day_key(&day) {
         return invalid_day_not_found();
     }
     let locale = solstone_core_convey_http::window_catalog::response_locale(locale);

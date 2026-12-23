@@ -624,7 +624,7 @@ pub fn catalog_state_at(
         let has_kept = read_state(root).ok().is_some_and(|st| {
             let imports_dir = root.join("imports");
             let has_live_run = st.runs.iter().any(|run| imports_dir.join(&run.id).is_dir());
-            has_live_run || (st.last_sync.is_some() && has_live_garmin_day(root))
+            has_live_run || (st.last_sync.is_some() && live_garmin_days(root).next().is_some())
         });
         return Some((
             if has_kept {
@@ -721,7 +721,7 @@ pub fn status(
     };
     let runs = live_runs(root, &state.runs);
     let workouts: u64 = runs.iter().map(|run| run.workouts).sum();
-    let days_covered = count_live_garmin_days(root);
+    let days_covered = live_garmin_days(root).count();
     Ok(GarminStatus {
         available,
         connected,
@@ -836,57 +836,18 @@ fn live_runs(root: &Path, recorded: &[RunRecord]) -> Vec<RunRecord> {
     runs
 }
 
-/// Short-circuiting check for at least one live `import.garmin` window under `chronicle/`.
-fn has_live_garmin_day(root: &Path) -> bool {
-    let Ok(days) = solstone_core_journal_io::day_dirs(root) else {
-        return false;
-    };
-    for day in days.into_keys() {
-        let dir = root.join("chronicle").join(&day).join("import.garmin");
-        let Ok(windows) = fs::read_dir(&dir) else {
-            continue;
-        };
-        let has_live = windows.flatten().any(|entry| {
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else {
-                return false;
-            };
-            !name.starts_with('.')
-                && entry.file_type().is_ok_and(|kind| kind.is_dir())
-                && !entry.path().join("tombstone.json").exists()
-        });
-        if has_live {
-            return true;
-        }
-    }
-    false
-}
-
-/// Directory-only count of distinct days holding at least one live `import.garmin` window.
-fn count_live_garmin_days(root: &Path) -> usize {
-    let Ok(days) = solstone_core_journal_io::day_dirs(root) else {
-        return 0;
-    };
-    let mut count = 0;
-    for day in days.into_keys() {
-        let dir = root.join("chronicle").join(&day).join("import.garmin");
-        let Ok(windows) = fs::read_dir(&dir) else {
-            continue;
-        };
-        let has_live = windows.flatten().any(|entry| {
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else {
-                return false;
-            };
-            !name.starts_with('.')
-                && entry.file_type().is_ok_and(|kind| kind.is_dir())
-                && !entry.path().join("tombstone.json").exists()
-        });
-        if has_live {
-            count += 1;
-        }
-    }
-    count
+/// The days holding at least one live `import.garmin` window, from folders alone.
+fn live_garmin_days(root: &Path) -> impl Iterator<Item = std::path::PathBuf> {
+    let days = solstone_core_journal_io::day_dirs(root).unwrap_or_default();
+    days.into_values().filter(|day| {
+        fs::read_dir(day.join("import.garmin")).is_ok_and(|windows| {
+            windows.flatten().any(|entry| {
+                !entry.file_name().to_string_lossy().starts_with('.')
+                    && entry.file_type().is_ok_and(|kind| kind.is_dir())
+                    && !entry.path().join("tombstone.json").exists()
+            })
+        })
+    })
 }
 
 /// Decode unverified JWT payload `iat` and `exp` claims using base64url.

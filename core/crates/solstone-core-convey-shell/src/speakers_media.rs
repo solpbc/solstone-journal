@@ -20,9 +20,10 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::media::{
     MediaBody, ParsedRange, media_response, mime_type, parse_range,
 };
+use solstone_core_journal_io::is_day_key;
 
 use crate::JournalRoot;
-use crate::speakers_calendar::{is_day, journal_principal_id, live_entities, value_truthy};
+use crate::speakers_calendar::{journal_principal_id, live_entities, value_truthy};
 use crate::window_catalog;
 
 const PEOPLE_SEARCH_LIMIT: usize = 8;
@@ -87,7 +88,7 @@ pub async fn serve_audio(
     headers: HeaderMap,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return media_error(
             locale,
             "invalid_day",

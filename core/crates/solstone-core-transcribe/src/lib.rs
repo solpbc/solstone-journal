@@ -731,7 +731,16 @@ fn discover_audio_files_in<'a>(
     on_day: &'a mut dyn FnMut(&Path),
     on_day_error: &'a mut dyn FnMut(&Path, String),
 ) -> impl Iterator<Item = PathBuf> + 'a {
-    let mut days = read_child_directories(&journal_path.join("chronicle"));
+    let mut days = match solstone_core_journal_io::day_dirs(journal_path) {
+        Ok(days) => days.into_values().collect::<Vec<_>>(),
+        Err(error) => {
+            on_day_error(
+                &journal_path.join("chronicle"),
+                solstone_core_journal_io::cli_diagnostics::path_detail(locale, &error),
+            );
+            Vec::new()
+        }
+    };
     days.sort_by(|left, right| right.cmp(left));
     days.into_iter().flat_map(move |day| {
         on_day(&day);
@@ -778,17 +787,6 @@ fn discover_audio_files_in<'a>(
         day_files.sort();
         day_files
     })
-}
-
-fn read_child_directories(parent: &Path) -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(parent) else {
-        return Vec::new();
-    };
-    entries
-        .flatten()
-        .filter(|entry| entry.file_type().ok().is_some_and(|kind| kind.is_dir()))
-        .map(|entry| entry.path())
-        .collect()
 }
 
 /// Errors currently emitted by the native transcription contract.
@@ -1832,6 +1830,15 @@ mod tests {
 
         // Restore permissions so the tempdir can be cleaned up.
         fs::set_permissions(&unreadable_dir, fs::Permissions::from_mode(0o755)).unwrap();
+
+        // Nor is a journal whose days can't be listed one with no audio.
+        let chronicle = journal.join("chronicle");
+        fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o000)).unwrap();
+        let mut unlisted = Vec::new();
+        let mut on_unlisted = |path: &Path, _: String| unlisted.push(path.to_path_buf());
+        let none = discover_audio_files(journal, &mut |_| {}, &mut on_unlisted).count();
+        fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!((none, unlisted), (0, vec![chronicle]));
 
         assert_eq!(
             files,

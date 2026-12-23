@@ -97,9 +97,7 @@ pub struct OldBundle {
 }
 
 fn valid_day(text: &str) -> bool {
-    text.len() == 8
-        && text.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(text).is_some()
+    solstone_core_time::parse_day(text).is_some()
 }
 
 fn read_manifest(path: &Path) -> Option<serde_json::Map<String, Value>> {

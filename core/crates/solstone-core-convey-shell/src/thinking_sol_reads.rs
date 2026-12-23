@@ -23,6 +23,7 @@ use solstone_core_facets::{list_declared_facet_names, read_facet_declaration};
 use solstone_core_facets_web::date_nav_index;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
 use solstone_core_journal_io::cortex_use::{CortexUseCandidateRead, parse_cortex_use_request};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::paths::resolve_journal_path;
 use solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation;
 use solstone_core_system::catchup::updated_days;
@@ -110,7 +111,7 @@ pub(crate) async fn api_talents_day(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(roots): Extension<Arc<TalentRoots>>,
 ) -> Response {
-    if !day_key(&day) {
+    if !is_day_key(&day) {
         return error(
             "invalid_day",
             "that day couldn't be used.",
@@ -214,7 +215,7 @@ pub(crate) async fn api_output_file(
     headers: axum::http::HeaderMap,
     Extension(journal): Extension<Arc<JournalRoot>>,
 ) -> Response {
-    if !day_key(&day) {
+    if !is_day_key(&day) {
         return error(
             "invalid_day",
             "that day couldn't be used.",
@@ -1078,7 +1079,7 @@ fn talent_use_counts_inner(
         else {
             continue;
         };
-        if !day_key(&day) || month.is_some_and(|prefix| !day.starts_with(prefix)) {
+        if !is_day_key(&day) || month.is_some_and(|prefix| !day.starts_with(prefix)) {
             continue;
         }
         let Ok(meta) = fs::metadata(&path) else {
@@ -1480,9 +1481,6 @@ fn use_id_to_day(use_id: &str, zone: &solstone_core_journal_config::TimeZone) ->
         .unwrap_or_default()
 }
 
-fn day_key(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
-}
 fn month_key(value: &str) -> bool {
     value.len() == 6 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
@@ -1758,7 +1756,7 @@ mod tests {
             panic!("run detail");
         };
         let day = run["day"].as_str().expect("day");
-        assert!(day_key(day), "{run}");
+        assert!(is_day_key(day), "{run}");
         let zone = owner_zone(root.path());
         assert_eq!(day, use_id_to_day(use_id, &zone));
 

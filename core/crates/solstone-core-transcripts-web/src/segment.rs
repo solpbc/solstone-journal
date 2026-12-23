@@ -34,6 +34,7 @@ use solstone_core_format::content::{
 use solstone_core_format::objects::objects_overlay_for_locale;
 use solstone_core_format::segment::{segment_parse, without_segment_prefix};
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
+use solstone_core_journal_io::is_segment_key;
 use solstone_core_processing_record::vocab;
 use solstone_core_system_health::{DataState, derive_modality_state};
 use solstone_core_time::Precision;
@@ -202,7 +203,7 @@ fn prepare_segment_localized_with(
             ),
         ));
     }
-    if !valid_key(key) {
+    if !is_segment_key(key) {
         return Err(invalid(
             locale,
             text(
@@ -2721,15 +2722,6 @@ pub(crate) fn valid_stream(value: &str) -> bool {
         && value
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
-}
-pub(crate) fn valid_key(value: &str) -> bool {
-    let Some((time, length)) = value.split_once('_') else {
-        return false;
-    };
-    time.len() == 6
-        && time.bytes().all(|byte| byte.is_ascii_digit())
-        && !length.is_empty()
-        && length.bytes().all(|byte| byte.is_ascii_digit())
 }
 fn invalid(locale: &str, detail: String) -> Response {
     legacy_error_response(

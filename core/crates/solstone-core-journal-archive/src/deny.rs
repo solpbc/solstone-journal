@@ -4,6 +4,7 @@
 use std::ffi::OsStr;
 
 use solstone_core_journal_io::copy_excludes::{copy_excluded, copy_file_excluded};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::operational_log::{
     OplogFormat, OplogNameClassification, classify_oplog_name,
 };
@@ -82,7 +83,7 @@ pub(crate) fn deny_top_level(name: &str) -> DenyAction {
 pub(crate) fn library_photo_segment(member: &str) -> bool {
     let mut parts = member.split('/');
     matches!((parts.next(), parts.next(), parts.next(), parts.next(), parts.next()),
-        (Some("chronicle"), Some(day), Some("photos"), Some(_), None) if is_eight_digit_day(day))
+        (Some("chronicle"), Some(day), Some("photos"), Some(_), None) if is_day_key(day))
 }
 
 pub(crate) fn kept_library_result(bytes: &[u8]) -> bool {
@@ -104,7 +105,7 @@ pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
     let components = member.split('/').collect::<Vec<_>>();
     if components.len() == 5
         && components[0] == "chronicle"
-        && is_eight_digit_day(components[1])
+        && is_day_key(components[1])
         && components[4].starts_with(".faces-v1-")
     {
         return true;
@@ -207,11 +208,7 @@ pub(crate) fn deny_legacy_symlink(member: &str) -> bool {
     let parts: Vec<&str> = member.split('/').collect();
     match parts.as_slice() {
         ["health" | "talents" | "agents", leaf] if is_nonempty_log_leaf(leaf) => true,
-        ["chronicle", day, "health", leaf]
-            if is_eight_digit_day(day) && is_nonempty_log_leaf(leaf) =>
-        {
-            true
-        }
+        ["chronicle", day, "health", leaf] if is_day_key(day) && is_nonempty_log_leaf(leaf) => true,
         ["apps", "chat", "bookmarks", leaf] if !leaf.is_empty() => true,
         _ => false,
     }
@@ -248,11 +245,9 @@ fn is_identified_runtime_lock(member: &str) -> bool {
         // Per-facet activity folder lock.
         ["facets", id, "activities", ".lock"] if !id.is_empty() => true,
         // Per-day location reconciliation & accuracy worker locks under `chronicle/<day>/health/`.
-        ["chronicle", day, "health", ".location-publication.lock"] if is_eight_digit_day(day) => {
-            true
-        }
+        ["chronicle", day, "health", ".location-publication.lock"] if is_day_key(day) => true,
         ["chronicle", day, "health", "accuracy", leaf]
-            if is_eight_digit_day(day)
+            if is_day_key(day)
                 && matches!(
                     *leaf,
                     ".worker.lock"
@@ -328,7 +323,7 @@ fn is_generated_leaf(member: &str) -> bool {
     let parts: Vec<&str> = member.split('/').collect();
     if parts.len() == 3
         && parts[0] == "chronicle"
-        && is_eight_digit_day(parts[1])
+        && is_day_key(parts[1])
         && (parts[2] == "task_log.txt" || parts[2] == "stats.json")
     {
         return true;
@@ -339,7 +334,7 @@ fn is_generated_leaf(member: &str) -> bool {
 fn is_canonical_oplog_log(member: &str) -> bool {
     let parts: Vec<&str> = member.split('/').collect();
     if parts.len() == 4
-        && is_eight_digit_day(parts[1])
+        && is_day_key(parts[1])
         && if cfg!(windows) {
             parts[0].eq_ignore_ascii_case("chronicle") && parts[2].eq_ignore_ascii_case("health")
         } else {
@@ -353,10 +348,6 @@ fn is_canonical_oplog_log(member: &str) -> bool {
         }
     }
     false
-}
-
-fn is_eight_digit_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 #[cfg(test)]

@@ -16,7 +16,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
-use solstone_core_journal_io::SegmentLayout;
+use solstone_core_journal_io::{SegmentLayout, is_day_key};
 use solstone_core_transcripts::VoiceNames;
 
 use crate::JournalRoot;
@@ -118,7 +118,7 @@ pub async fn segments(
     Query(query): Query<SegmentsQuery>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    if !is_day(&day) {
+    if !is_day_key(&day) {
         return refusal(
             "invalid_day",
             &window_catalog::text(
@@ -249,10 +249,6 @@ fn catalog_failure(locale: &str, error: CatalogBuildError) -> Response {
         StatusCode::INTERNAL_SERVER_ERROR,
     )
     .into_response()
-}
-
-pub(crate) fn is_day(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn is_month(value: &str) -> bool {
@@ -462,29 +458,11 @@ pub(crate) fn iter_segments(
 }
 
 pub(crate) fn parse_segment(key: &str) -> Option<(String, String, u64)> {
-    let (time, length) = key.split_once('_')?;
-    if time.len() != 6
-        || !time.bytes().all(|byte| byte.is_ascii_digit())
-        || length.is_empty()
-        || !length.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return None;
-    }
-    let hour = time[0..2].parse::<u64>().ok()?;
-    let minute = time[2..4].parse::<u64>().ok()?;
-    let second = time[4..6].parse::<u64>().ok()?;
-    if hour > 23 || minute > 59 || second > 59 {
-        return None;
-    }
-    let length = length.parse::<u64>().ok()?;
-    let start = hour * 3_600 + minute * 60 + second;
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(key)?;
     // One that runs past midnight ends on the next day's clock, at full length.
     let end = start.checked_add(length)? % 86_400;
-    Some((
-        format!("{hour:02}:{minute:02}"),
-        format!("{:02}:{:02}", end / 3_600, (end % 3_600) / 60),
-        length,
-    ))
+    let clock = |at: u64| format!("{:02}:{:02}", at / 3_600, at % 3_600 / 60);
+    Some((clock(start), clock(end), length))
 }
 
 pub(crate) fn has_audio_embedding_source(path: &Path) -> bool {

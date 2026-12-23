@@ -179,9 +179,7 @@ pub async fn run_maintenance_until_stopped(
 }
 
 pub(crate) fn valid_day(day: &str) -> bool {
-    day.len() == 8
-        && day.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(day).is_some()
+    solstone_core_time::parse_day(day).is_some()
 }
 
 pub(crate) fn invalid_day(locale: &str) -> Response {

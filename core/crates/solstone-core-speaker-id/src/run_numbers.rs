@@ -221,7 +221,8 @@ fn segment_clusters(segment: &Path, source: &str) -> Option<Vec<Cluster>> {
     (!clusters.is_empty()).then_some(clusters)
 }
 
-/// A segment key's start and end, in seconds of the day: `HHMMSS_LEN`.
+/// A segment key's start and end, in seconds of the day: `HHMMSS_LEN`. Read
+/// here because this crate doesn't build on `solstone-core-format`.
 fn segment_times(key: &str) -> Option<(i64, i64)> {
     let (clock, length) = key.split_once('_')?;
     if clock.len() != 6

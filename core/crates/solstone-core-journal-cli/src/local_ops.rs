@@ -5749,9 +5749,7 @@ fn safe_component(value: &str) -> bool {
 }
 
 fn valid_day(value: &str) -> bool {
-    value.len() == 8
-        && value.bytes().all(|byte| byte.is_ascii_digit())
-        && solstone_core_time::parse_day(value).is_some()
+    solstone_core_time::parse_day(value).is_some()
 }
 
 fn journal_root(token: &str) -> Result<PathBuf, Outcome> {

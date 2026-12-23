@@ -2193,19 +2193,10 @@ fn normalize_activity_refs(
 }
 
 pub(crate) fn parse_seg_bounds_secs(seg: &str) -> Option<(u32, u32)> {
-    let (hms, dur_str) = seg.split_once('_')?;
-    if hms.len() < 6 {
-        return None;
-    }
-    let hh: u32 = hms.get(0..2)?.parse().ok()?;
-    let mm: u32 = hms.get(2..4)?.parse().ok()?;
-    let ss: u32 = hms.get(4..6)?.parse().ok()?;
-    let dur: u32 = dur_str.split('_').next()?.parse().ok()?;
-    if hh >= 24 || mm >= 60 || ss >= 60 {
-        return None;
-    }
-    let start = hh * 3600 + mm * 60 + ss;
-    Some((start, start.saturating_add(dur)))
+    let key = solstone_core_format::segment::segment_key(seg)?;
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(&key)?;
+    let start = u32::try_from(start).ok()?;
+    Some((start, start.saturating_add(length.try_into().ok()?)))
 }
 
 pub(crate) fn activity_row_bounds_secs(row: &Map<String, Value>) -> Option<(u32, u32)> {

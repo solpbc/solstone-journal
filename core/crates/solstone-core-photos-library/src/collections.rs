@@ -379,17 +379,10 @@ pub(crate) fn count_apple_live_photos_with_coords(
     journal: &Path,
     scan: &AppleReceiptScan,
 ) -> (usize, HashSet<(String, String)>) {
-    let chronicle = journal.join("chronicle");
-    let Ok(days) = fs::read_dir(&chronicle) else {
-        return (0, HashSet::new());
-    };
-    let day_dirs: Vec<(String, PathBuf)> = days
-        .filter_map(Result::ok)
-        .filter_map(|day_entry| {
-            let day = day_entry.file_name().to_str()?.to_owned();
-            let photos_dir = day_entry.path().join("photos");
-            Some((day, photos_dir))
-        })
+    let day_dirs: Vec<(String, PathBuf)> = solstone_core_journal_io::day_dirs(journal)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(day, dir)| (day, dir.join("photos")))
         .collect();
 
     let scan_day = |(day, photos_dir): &(String, PathBuf)| -> (usize, Vec<(String, String)>) {

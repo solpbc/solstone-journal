@@ -69,21 +69,9 @@ impl ChangeFingerprint {
         let events_size = fs::metadata(journal.join("events.jsonl"))
             .map(|m| m.len())
             .unwrap_or(0);
-        let mut days = Vec::new();
-        if let Ok(entries) = fs::read_dir(journal.join("chronicle")) {
-            for entry in entries.flatten() {
-                if let Some(name) = entry.file_name().to_str()
-                    && name.len() == 8
-                    && name.bytes().all(|b| b.is_ascii_digit())
-                    && entry.file_type().is_ok_and(|ft| ft.is_dir())
-                {
-                    days.push(name.to_owned());
-                }
-            }
-        }
-        days.sort();
+        let days = solstone_core_journal_io::day_dirs(journal).unwrap_or_default();
         let chronicle_days = days.len();
-        let newest_day = days.pop();
+        let newest_day = days.into_keys().max();
         let newest_stream_marker = newest_day.as_ref().and_then(|day| {
             fs::read_to_string(
                 journal

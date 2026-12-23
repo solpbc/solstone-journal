@@ -2911,23 +2911,14 @@ fn segment_from_path(path: &Path) -> Option<String> {
     path.parent()?
         .file_name()?
         .to_str()
-        .filter(|name| is_segment_name(name))
+        .filter(|name| solstone_core_journal_io::is_segment_key(name))
         .map(str::to_owned)
 }
 fn day_from_path(path: &Path) -> Option<String> {
     path.components()
         .filter_map(|component| component.as_os_str().to_str())
-        .find(|part| part.len() == 8 && part.bytes().all(|byte| byte.is_ascii_digit()))
+        .find(|part| solstone_core_journal_io::is_day_key(part))
         .map(str::to_owned)
-}
-fn is_segment_name(value: &str) -> bool {
-    let Some((time, length)) = value.split_once('_') else {
-        return false;
-    };
-    time.len() == 6
-        && !length.is_empty()
-        && time.bytes().all(|byte| byte.is_ascii_digit())
-        && length.bytes().all(|byte| byte.is_ascii_digit())
 }
 fn journal_relative(journal: &Path, path: &Path) -> String {
     path.strip_prefix(journal)

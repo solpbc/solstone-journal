@@ -35,8 +35,8 @@ use solstone_core_ingest_resolve::segment_key_candidates;
 use solstone_core_journal_io::{
     AtomicWriteOptions, DirectoryIdentityWitness, FileLock, JournalRootError, LockError,
     LockOptions, PathOrDay, RecordIdentity, Segment, StagedDirOptions, StreamLocation,
-    append_jsonl, atomic_replace, contained_path, hold_lock, iter_segments, publish_staged_dir,
-    realpath_non_strict, write_bytes_exclusive,
+    append_jsonl, atomic_replace, contained_path, hold_lock, is_day_key, iter_segments,
+    publish_staged_dir, realpath_non_strict, write_bytes_exclusive,
 };
 use solstone_core_location::body_hidden::{BodyHiddenError, merge_hidden_body_days};
 use solstone_core_segment::touch_stream_health_marker;
@@ -479,7 +479,7 @@ fn plan_zip_archive(archive_path: &Path) -> Result<(ArchivePlan, bool), ImportSo
                             && manifest["exported_at"].is_string()
                     })
                 }),
-                ["chronicle", day, _, ..] => is_eight_digit_day(day),
+                ["chronicle", day, _, ..] => is_day_key(day),
                 [
                     "imports",
                     id,
@@ -491,7 +491,7 @@ fn plan_zip_archive(archive_path: &Path) -> Result<(ArchivePlan, bool), ImportSo
         if AUTHORED_TOP_LEVEL_PRUNES.contains(&first) {
             prune_warnings.insert(first.to_owned());
         }
-        if first == "chronicle" && components.get(1).copied().is_some_and(is_eight_digit_day) {
+        if first == "chronicle" && components.get(1).copied().is_some_and(is_day_key) {
             days.insert(components[1].to_owned());
         }
         if first == "entities" && components.len() == 3 && components[2] == "entity.json" && !is_dir
@@ -603,10 +603,6 @@ fn strip_archive_root<'a>(name: &'a str, root: &Path) -> &'a str {
         Some(rest) => rest.strip_prefix('/').unwrap_or(name),
         None => name,
     }
-}
-
-fn is_eight_digit_day(name: &str) -> bool {
-    name.len() == 8 && name.as_bytes().iter().all(|byte| byte.is_ascii_digit())
 }
 
 /// Validate an archive before admission without acquiring locks or creating directories.
@@ -2951,7 +2947,7 @@ fn body_seconds_staged(state: &MergeState, source: &str) -> i64 {
 }
 
 /// The stretch of the clock a window's key names, in seconds. `None` for a key
-/// that names no stretch, and for a whole-day window.
+/// that names no stretch, and for a whole-day window. More may follow the length.
 fn window_span(day: &str, key: &str) -> Option<(i64, i64)> {
     let (clock, rest) = key.split_once('_')?;
     let length = rest.split('_').next()?.parse::<i64>().ok()?;
@@ -3249,7 +3245,7 @@ fn touch_stream_markers(target: &Path, state: &MergeState) -> Result<(), ImportS
         .filter_map(|relative| {
             let mut components = relative.split('/');
             match (components.next(), components.next()) {
-                (Some("chronicle"), Some(day)) if is_eight_digit_day(day) => Some(day.to_owned()),
+                (Some("chronicle"), Some(day)) if is_day_key(day) => Some(day.to_owned()),
                 _ => None,
             }
         })

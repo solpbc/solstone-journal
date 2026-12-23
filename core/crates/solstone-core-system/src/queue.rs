@@ -164,12 +164,7 @@ impl DailyQueueWork {
             return None;
         }
         let day = day?;
-        if day.len() != 8
-            || !day.bytes().all(|c| c.is_ascii_digit())
-            || solstone_core_time::parse_day(day).is_none()
-        {
-            return None;
-        }
+        solstone_core_time::parse_day(day)?;
         let request_id = match command.len() {
             8 => {
                 let id = &command[7];

@@ -13,7 +13,7 @@ use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_journal_io::{
-    AtomicWriteError, AtomicWriteOptions, JsonWriteOptions, LockOptions, hold_lock,
+    AtomicWriteError, AtomicWriteOptions, JsonWriteOptions, LockOptions, hold_lock, is_day_key,
     write_bytes_exclusive, write_json,
 };
 use time::OffsetDateTime;
@@ -57,10 +57,6 @@ fn record_path(journal: &Path, week: &str) -> PathBuf {
 
 fn lock_path(journal: &Path) -> PathBuf {
     journal.join("health/weekly-heads-up.lock")
-}
-
-fn is_eight_digits(s: &str) -> bool {
-    s.len() == 8 && s.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Check whether reflections/weekly/<day>.json qualifies for heads-up notification.
@@ -187,7 +183,7 @@ pub(crate) fn observe_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) {
-    if name != "weekly_reflection" || !is_eight_digits(day) {
+    if name != "weekly_reflection" || !is_day_key(day) {
         return;
     }
 
@@ -632,7 +628,7 @@ pub(crate) fn scan_with_transport(
                     .get("day")
                     .or_else(|| request.as_ref()?.get("day"))
                     .and_then(Value::as_str)
-                && is_eight_digits(day)
+                && is_day_key(day)
             {
                 observe_with_transport(journal, portal, "weekly_reflection", day, now, transport);
             }

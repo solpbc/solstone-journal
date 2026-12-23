@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::window_catalog::strings;
 use solstone_core_entity::{EncoderIdentity, normalize_embedding};
-use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
+use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout, is_day_key};
 use solstone_core_speaker_resolve::OWNER_IDENTITY_INVALID_REASON;
 use solstone_core_speaker_resolve::owner_admission::{OwnerAdmission, admitted_owner_id};
 use solstone_core_speaker_resolve::owner_contamination_screen::{
@@ -1004,7 +1004,7 @@ pub(crate) fn line_fields(
     if !is_safe_source_component(source) {
         return Err(invalid_source(locale));
     }
-    if !valid_day(day) {
+    if !is_day_key(day) {
         return Err(invalid_day(
             locale,
             &window_catalog::text(
@@ -1081,7 +1081,7 @@ fn common_fields(locale: &str, value: &Value, correction: bool) -> Result<Fields
     if !is_safe_source_component(source) {
         return Err(invalid_source(locale));
     }
-    if !valid_day(day) {
+    if !is_day_key(day) {
         return Err(invalid_day(
             locale,
             &window_catalog::text(
@@ -1431,9 +1431,6 @@ fn layout_name(layout: SegmentLayout) -> &'static str {
         SegmentLayout::Direct => "direct",
         SegmentLayout::Named => "named",
     }
-}
-fn valid_day(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 fn valid_stream(value: &str) -> bool {
     let mut bytes = value.bytes();

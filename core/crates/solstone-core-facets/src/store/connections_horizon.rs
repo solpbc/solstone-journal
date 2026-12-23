@@ -7,7 +7,8 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 use solstone_core_journal_io::{
-    JsonWriteOptions, MalformedPolicy, contained_path, day_dirs, read_json, read_text, write_json,
+    JsonWriteOptions, MalformedPolicy, contained_path, day_dirs, is_day_key, read_json, read_text,
+    write_json,
 };
 
 use super::detected_entity_activity::detected_days;
@@ -124,10 +125,6 @@ fn listed_store_days(journal_root: &Path) -> Option<Vec<(String, String)>> {
 
 fn store_rel(facet: &str, day: &str) -> String {
     format!("facets/{facet}/entities/{day}.jsonl")
-}
-
-fn is_day_key(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn row_qualifies(entry: &Map<String, Value>) -> bool {

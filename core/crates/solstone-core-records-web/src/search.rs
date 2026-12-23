@@ -27,6 +27,7 @@ use solstone_core_indexer_query::{
     memory_row_matches_original, open_own_memory_index, read_own_memory_row,
 };
 use solstone_core_journal_io::bounded_read::{JournalReadError, MAX_BYTES, read_text};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_memory_original::{OriginalRead, read_original};
 
 use crate::talent_outputs;
@@ -700,7 +701,7 @@ async fn agents_api(
     locale: &'static str,
 ) -> Response {
     let day = query.day.unwrap_or_else(|| today_day(&journal_root));
-    if !valid_day(&day) {
+    if !is_day_key(&day) {
         return invalid_day(
             locale,
             text(locale, "journal.window.search.response.day.format"),
@@ -905,7 +906,7 @@ async fn read_api(
             );
         };
         let day = query.day.unwrap_or_else(|| today_day(&journal_root));
-        if !valid_day(&day) {
+        if !is_day_key(&day) {
             return invalid_day(
                 locale,
                 text(locale, "journal.window.search.response.day.format"),
@@ -972,7 +973,7 @@ fn parse_day_bound(
     if value.is_empty() || matches!(value, "00000000" | "99999999") {
         return Ok(None);
     }
-    if !valid_day(value) {
+    if !is_day_key(value) {
         return Err(strings(
             locale,
             "journal.window.search.response.date.format",
@@ -995,10 +996,6 @@ fn in_range(day: &str, from: Option<&str>, to: Option<&str>) -> bool {
 
 fn none_if_blank(value: Option<String>) -> Option<String> {
     value.and_then(|value| (!value.trim().is_empty()).then(|| value.trim().to_owned()))
-}
-
-fn valid_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 /// Today in the journal's owner zone.

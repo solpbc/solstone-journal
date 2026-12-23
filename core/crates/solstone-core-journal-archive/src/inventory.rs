@@ -221,7 +221,9 @@ fn walk_directory(
 fn count_directory(parent_components: &[OsString], name: &OsStr, inventory: &mut Inventory) {
     if first_component(parent_components) == Some(b"chronicle")
         && parent_components.len() == 1
-        && is_eight_digit_name(name)
+        && name
+            .to_str()
+            .is_some_and(solstone_core_journal_io::is_day_key)
     {
         inventory.day_count = inventory.day_count.saturating_add(1);
     }
@@ -245,11 +247,6 @@ fn count_file(parent_components: &[OsString], name: &OsStr, inventory: &mut Inve
 
 fn first_component(parent_components: &[OsString]) -> Option<&[u8]> {
     parent_components.first().map(|name| name.as_bytes())
-}
-
-fn is_eight_digit_name(name: &OsStr) -> bool {
-    let bytes = name.as_bytes();
-    bytes.len() == 8 && bytes.iter().all(u8::is_ascii_digit)
 }
 
 fn utf8_name(name: &OsStr, member: Option<&ArchiveMemberName>) -> Result<String, ArchiveError> {

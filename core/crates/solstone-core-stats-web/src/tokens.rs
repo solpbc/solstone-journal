@@ -2,7 +2,9 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::{Map, Value, json};
-use solstone_core_journal_io::{DirEntryKind, list_dir_entries, read_text, resolve_journal_path};
+use solstone_core_journal_io::{
+    DirEntryKind, is_day_key, list_dir_entries, read_text, resolve_journal_path,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -197,7 +199,7 @@ pub(super) fn usage_stats(root: &Path, month: Option<&str>) -> Result<Value, Str
         let Some(day) = path.file_stem().and_then(|v| v.to_str()) else {
             continue;
         };
-        if !is_day(day) || month.is_some_and(|value| !day.starts_with(value)) {
+        if !is_day_key(day) || month.is_some_and(|value| !day.starts_with(value)) {
             continue;
         }
         let (requests, tokens) = fold_day_tokens_kept(root, day, &path)?;
@@ -291,9 +293,6 @@ fn usage_number(usage: &Map<String, Value>, key: &str) -> f64 {
 /// Python's legacy and current talent prefixes are both `talent.` today.
 pub(super) fn normalize_legacy_context(context: &str) -> &str {
     context
-}
-fn is_day(value: &str) -> bool {
-    value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 fn round(value: f64, decimals: i32) -> f64 {
     let factor = 10_f64.powi(decimals);

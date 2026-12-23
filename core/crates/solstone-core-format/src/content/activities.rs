@@ -4,6 +4,8 @@
 use serde_json::Value;
 use solstone_core_window_catalog::{ENGLISH, list, strings, text};
 
+use crate::segment::{clamped_segment_end_seconds, segment_start_and_length};
+
 use super::{
     JsonObject, ProducedChunks, display_value, json_truthy, recorded_chunk_for_locale,
     stripped_truthy_display, titleize,
@@ -591,33 +593,11 @@ fn activity_time_range(value: Option<&Value>) -> Option<String> {
     };
     let first = segments.first()?.as_str()?;
     let last = segments.last()?.as_str()?;
-    let (start_hour, start_minute, _, _) = parse_segment(first)?;
-    let (_, _, end_second, duration) = parse_segment(last)?;
-    let end_second = (end_second + duration).min(23 * 3600 + 59 * 60 + 59);
-    Some(format!(
-        "{start_hour:02}:{start_minute:02}-{:02}:{:02}",
-        end_second / 3600,
-        (end_second % 3600) / 60
-    ))
-}
-
-fn parse_segment(segment: &str) -> Option<(u32, u32, u32, u32)> {
-    let (time_part, length_part) = segment.split_once('_')?;
-    if time_part.len() != 6
-        || !time_part.bytes().all(|byte| byte.is_ascii_digit())
-        || length_part.is_empty()
-        || !length_part.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return None;
-    }
-    let hour = time_part[0..2].parse::<u32>().ok()?;
-    let minute = time_part[2..4].parse::<u32>().ok()?;
-    let second = time_part[4..6].parse::<u32>().ok()?;
-    if hour > 23 || minute > 59 || second > 59 {
-        return None;
-    }
-    let duration = length_part.parse::<u32>().ok()?;
-    Some((hour, minute, hour * 3600 + minute * 60 + second, duration))
+    let (start, _) = segment_start_and_length(first)?;
+    let (last, length) = segment_start_and_length(last)?;
+    let end = clamped_segment_end_seconds(last, length);
+    let clock = |at: u64| format!("{:02}:{:02}", at / 3600, at % 3600 / 60);
+    Some(format!("{}-{}", clock(start), clock(end)))
 }
 
 #[cfg(test)]

@@ -35,7 +35,6 @@ use solstone_core_talent_config::get_output_path;
 
 use crate::content::JsonObject;
 use crate::paths::CHRONICLE_DIR;
-use crate::segment::is_date_key;
 
 const REQUIRED_ROOT_KEYS: [&str; 3] = ["metadata", "yesterday", "needs_attention"];
 
@@ -62,19 +61,8 @@ pub fn load_morning_briefing(journal: &Path, day: &str) -> Option<JsonObject> {
 
 /// Return the newest chronicle day whose morning briefing is loadable.
 pub fn most_recent_morning_briefing_day(journal: &Path) -> Option<String> {
-    let entries = fs::read_dir(journal.join(CHRONICLE_DIR)).ok()?;
-    let mut days = entries
-        .filter_map(Result::ok)
-        .filter_map(|entry| {
-            entry
-                .file_type()
-                .ok()
-                .filter(|file_type| file_type.is_dir())?;
-            let day = entry.file_name();
-            let day = day.to_str()?;
-            is_date_key(day).then(|| day.to_string())
-        })
-        .collect::<Vec<_>>();
+    let days = solstone_core_journal_io::day_dirs(journal).ok()?;
+    let mut days = days.into_keys().collect::<Vec<_>>();
     days.sort_unstable();
     days.into_iter()
         .rev()

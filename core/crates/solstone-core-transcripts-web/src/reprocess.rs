@@ -26,7 +26,8 @@ use solstone_core_convey_http::{
 use solstone_core_system_health::{DataState, derive_modality_state};
 use solstone_core_time::Precision;
 
-use crate::delete::{valid_day, valid_key, valid_stream};
+use crate::day::valid_day;
+use crate::delete::valid_stream;
 use crate::{AppState, legacy_error_response};
 
 const SENSE_BINARY: &str = "solstone-core";
@@ -170,7 +171,7 @@ pub(crate) async fn reprocess_segment(
             StatusCode::BAD_REQUEST,
         );
     }
-    if !valid_key(&key) {
+    if !solstone_core_journal_io::is_segment_key(&key) {
         return invalid_segment(
             locale,
             text(
@@ -213,7 +214,7 @@ pub(crate) async fn reprocess_segment(
             StatusCode::NOT_FOUND,
         );
     }
-    // valid_day/valid_stream/valid_key exclude a `..` path component, so this
+    // valid_day/valid_stream/is_segment_key exclude a `..` path component, so this
     // is defense in depth for a future validator regression, not reachable now;
     // retention also refuses per-entry removals outside the journal.
     if segment_dir.strip_prefix(&day_dir).is_err() {

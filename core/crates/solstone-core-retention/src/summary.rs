@@ -12,7 +12,7 @@ use serde_json::Value;
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement, is_audio_archive_transcript_name,
 };
-use solstone_core_journal_io::paths::{PathOrDay, iter_segments};
+use solstone_core_journal_io::paths::{PathOrDay, day_dirs, iter_segments};
 
 use crate::{
     ContentName, MediaClassifier, content::JournalMedia, original_deletion, original_trash,
@@ -218,25 +218,10 @@ impl StorageSummary {
 }
 
 pub fn compute_storage_summary(journal_root: &Path) -> io::Result<StorageSummary> {
-    let chronicle = journal_root.join("chronicle");
-    let days = match fs::read_dir(chronicle) {
-        Ok(days) => days,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            return Ok(StorageSummary::default());
-        }
-        Err(error) => return Err(error),
-    };
-    let mut day_dirs = Vec::new();
-    for day in days {
-        let day = day?;
-        if !day.file_type()?.is_dir() {
-            continue;
-        }
-        let Some(day_name) = day.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        day_dirs.push((day_name, day.path()));
-    }
+    let day_dirs = day_dirs(journal_root)
+        .map_err(io::Error::other)?
+        .into_iter()
+        .collect::<Vec<_>>();
     let import_no_media = import_segments_without_originals(journal_root);
     let trashed_segments = original_trash::segments_with_originals_in_trash(journal_root);
 

@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use solstone_core_format::segment::segment_key;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_offload::ledger::catalog_journal;
 use solstone_core_retention::content::{
@@ -144,7 +145,7 @@ fn parse_segment_member(member: &str) -> Option<(SegmentId, &str)> {
     let parts: Vec<&str> = member.split('/').collect();
     match parts.as_slice() {
         ["chronicle", day, dir, leaf]
-            if is_eight_digit_day(day)
+            if is_day_key(day)
                 && *dir != "health"
                 && *dir != "talents"
                 && segment_key(dir).is_some()
@@ -161,7 +162,7 @@ fn parse_segment_member(member: &str) -> Option<(SegmentId, &str)> {
             ))
         }
         ["chronicle", day, stream, dir, leaf]
-            if is_eight_digit_day(day)
+            if is_day_key(day)
                 && *stream != "health"
                 && *stream != "talents"
                 && segment_key(dir).is_some()
@@ -179,10 +180,6 @@ fn parse_segment_member(member: &str) -> Option<(SegmentId, &str)> {
         }
         _ => None,
     }
-}
-
-fn is_eight_digit_day(day: &str) -> bool {
-    day.len() == 8 && day.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Read the journal's offload catalog counts without missing v2 manifests.
@@ -642,6 +639,7 @@ impl LiveEstimateAcc<'_> {
     }
 }
 
+/// Unlike `day_dirs` it follows no link, as an archive doesn't.
 fn count_chronicle_days(journal: &Path, day_window: Option<&DayWindow>) -> u64 {
     let Ok(entries) = fs::read_dir(journal.join("chronicle")) else {
         return 0;
@@ -654,7 +652,7 @@ fn count_chronicle_days(journal: &Path, day_window: Option<&DayWindow>) -> u64 {
         let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        if !is_eight_digit_day(&name) {
+        if !is_day_key(&name) {
             continue;
         }
         if day_window.is_some_and(|w| !w.contains_day(&name)) {
@@ -710,7 +708,7 @@ fn walk_live_chronicle(
         if !ft.is_dir() {
             continue;
         }
-        if !is_eight_digit_day(&day) {
+        if !is_day_key(&day) {
             walk_live_dir(&day_path, &member, day_window, cancel, state, on_progress)?;
             continue;
         }

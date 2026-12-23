@@ -27,6 +27,7 @@ use solstone_core_facets::{
     ActivityRecord, ActivityRecordStoreError, EDIT_LINES, EDIT_SPEAKER, OWNER_LINES_ACTOR,
     edit_removed,
 };
+use solstone_core_journal_io::is_day_key;
 use solstone_core_speaker_id::owner_line_labels::{OwnerLineEntry, owner_line_entry_from_value};
 use solstone_core_speaker_resolve::owner_line_labels::{
     LineRevert, LineSpeaker, OwnerLine, OwnerLineLabelError, current_owner_line_entries,
@@ -62,7 +63,8 @@ impl LineKey {
         };
         let key = Self {
             stream: text("stream").filter(|stream| valid_stream(stream))?,
-            segment: text("segment").filter(|segment| valid_segment(segment))?,
+            segment: text("segment")
+                .filter(|segment| solstone_core_journal_io::is_segment_key(segment))?,
             source: text("source")?,
             sentence_id: object.get("sentence_id")?.as_i64()?,
         };
@@ -92,16 +94,6 @@ fn valid_stream(stream: &str) -> bool {
         && stream
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
-}
-
-fn valid_segment(segment: &str) -> bool {
-    let Some((time, length)) = segment.split_once('_') else {
-        return false;
-    };
-    time.len() == 6
-        && time.bytes().all(|byte| byte.is_ascii_digit())
-        && !length.is_empty()
-        && length.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn refused(reason_code: &str, detail: http::Detail, status: StatusCode) -> Response {
@@ -205,7 +197,7 @@ pub(super) fn set_lines_checked(
     body: &[u8],
     edit_check: impl FnOnce() -> Result<(), String>,
 ) -> Response {
-    if facet.is_empty() || !crate::segments::is_day(day) {
+    if facet.is_empty() || !is_day_key(day) {
         return not_found(span_id.to_owned());
     }
     let body = object_body(body);

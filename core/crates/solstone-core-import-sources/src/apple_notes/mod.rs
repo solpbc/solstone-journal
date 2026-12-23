@@ -27,7 +27,7 @@ use solstone_core_import::size::{ImportSize, Recording};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
 use crate::evernote::copy::{FinishCounts, FinishDisplay};
-use crate::shared::{self, WINDOW_SECONDS};
+use crate::shared::{self, same_window};
 
 pub use parse::{
     HeldImage, MANIFEST_ENTRY, MAX_EXPORT_BYTES, MAX_IMAGE_BYTES, MAX_IMAGES_PER_ARCHIVE,
@@ -702,30 +702,6 @@ fn changed_notes(before: &[StoredNote], after: &[StoredNote]) -> Vec<StoredNote>
         })
         .cloned()
         .collect()
-}
-
-fn same_window(day: &str, segment: &str, memory: Timestamp, zone: &TimeZone) -> bool {
-    if day.is_empty() || shared::day_key(memory, zone) != day {
-        return false;
-    }
-    let Some(start) = segment_start(segment) else {
-        return false;
-    };
-    let local = memory.to_zoned_datetime(zone.clone());
-    let seconds =
-        i64::from(local.hour()) * 3600 + i64::from(local.minute()) * 60 + i64::from(local.second());
-    seconds >= start && seconds - start < WINDOW_SECONDS
-}
-
-fn segment_start(segment: &str) -> Option<i64> {
-    let hhmmss = segment.split('_').next()?;
-    if hhmmss.len() != 6 {
-        return None;
-    }
-    let hour: i64 = hhmmss[0..2].parse().ok()?;
-    let minute: i64 = hhmmss[2..4].parse().ok()?;
-    let second: i64 = hhmmss[4..6].parse().ok()?;
-    Some(hour * 3600 + minute * 60 + second)
 }
 
 fn segment_live(journal: &Path, day: &str, segment: &str) -> Result<bool, String> {

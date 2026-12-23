@@ -162,9 +162,7 @@ fn path(journal: &Path) -> PathBuf {
 }
 
 fn valid_day(day: &str) -> bool {
-    day.len() == 8
-        && day.bytes().all(|c| c.is_ascii_digit())
-        && solstone_core_time::parse_day(day).is_some()
+    solstone_core_time::parse_day(day).is_some()
 }
 
 /// The identity rule activity work applies to its own records.

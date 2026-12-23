@@ -601,22 +601,9 @@ fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Op
 }
 
 fn parse_segment_key_timing(segment_key: &str) -> Option<(f64, Option<f64>)> {
-    let (time_part, rest) = segment_key.split_once('_')?;
-    if time_part.len() < 6 {
-        return None;
-    }
-    let hours = time_part[0..2].parse::<f64>().ok()?;
-    let minutes = time_part[2..4].parse::<f64>().ok()?;
-    let seconds = time_part[4..6].parse::<f64>().ok()?;
-    let start_s = hours * 3600.0 + minutes * 60.0 + seconds;
-
-    let duration_s = rest
-        .split('_')
-        .next()
-        .and_then(|d| d.parse::<f64>().ok())
-        .filter(|&d| d > 0.0);
-
-    Some((start_s, duration_s))
+    let key = solstone_core_format::segment::segment_key(segment_key)?;
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(&key)?;
+    Some((start as f64, (length > 0).then_some(length as f64)))
 }
 
 fn time_to_seconds(time: &str) -> Option<i64> {

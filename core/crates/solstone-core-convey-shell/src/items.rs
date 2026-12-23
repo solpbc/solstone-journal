@@ -1207,6 +1207,7 @@ fn parse_chronicle_coord_from_path(raw: &str) -> Option<(String, String, String)
     None
 }
 
+/// The days up to today. Unlike `day_dirs` it follows no link.
 fn list_live_days(root: &Path, today: &str, degraded: &mut bool) -> Vec<String> {
     let chronicle = root.join("chronicle");
     if !is_real_dir(&chronicle) {

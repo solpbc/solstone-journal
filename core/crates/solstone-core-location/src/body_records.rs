@@ -137,7 +137,8 @@ struct Window {
     held: Held,
 }
 
-/// `HHMMSS_<len>[_...]` as seconds of the day, start and exclusive end.
+/// `HHMMSS_<len>[_...]` as seconds of the day, start and exclusive end. The
+/// length is its grid's: a second window of the same slot has a longer name.
 fn window_span(name: &str) -> Option<(u32, u32)> {
     let (clock, rest) = name.split_once('_')?;
     if clock.len() != 6 || !clock.bytes().all(|byte| byte.is_ascii_digit()) {

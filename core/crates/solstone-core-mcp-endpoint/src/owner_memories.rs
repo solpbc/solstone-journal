@@ -20,6 +20,7 @@ use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
+use solstone_core_journal_io::is_day_key;
 use solstone_core_memory_original::{OriginalRead, read_original};
 use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 
@@ -39,19 +40,6 @@ struct Place {
 struct Found {
     by_source: BTreeMap<String, Vec<Place>>,
     complete: bool,
-}
-
-fn is_day(name: &str) -> bool {
-    name.len() == 8 && name.bytes().all(|byte| byte.is_ascii_digit())
-}
-
-fn is_segment(name: &str) -> bool {
-    name.split_once('_').is_some_and(|(time, length)| {
-        time.len() == 6
-            && time.bytes().all(|byte| byte.is_ascii_digit())
-            && !length.is_empty()
-            && length.bytes().all(|byte| byte.is_ascii_digit())
-    })
 }
 
 fn parse_source(component: &str) -> Option<SourceKey> {
@@ -87,7 +75,7 @@ fn find_memories(journal: &Path, only: Option<&str>) -> Found {
         }
     };
     for (day, day_path) in days {
-        if !is_day(&day) {
+        if !is_day_key(&day) {
             continue;
         }
         let Ok(streams) = child_dirs(&day_path) else {
@@ -106,7 +94,7 @@ fn find_memories(journal: &Path, only: Option<&str>) -> Found {
                 continue;
             };
             for (segment, segment_path) in segments {
-                if !is_segment(&segment) {
+                if !solstone_core_journal_io::is_segment_key(&segment) {
                     continue;
                 }
                 // A marker this can't read still lists the memory: its row says
@@ -284,7 +272,9 @@ pub(crate) async fn page(
     };
     let before = match (params.before_day, params.before_segment) {
         (None, None) => None,
-        (Some(day), Some(segment)) if is_day(&day) && is_segment(&segment) => {
+        (Some(day), Some(segment))
+            if is_day_key(&day) && solstone_core_journal_io::is_segment_key(&segment) =>
+        {
             Some(Place { day, segment })
         }
         _ => {

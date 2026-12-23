@@ -1000,16 +1000,10 @@ fn parse_segment_bounds(
     day: Date,
     zone: &TimeZone,
 ) -> Option<(Timestamp, Timestamp, DateTime, DateTime)> {
-    let (clock, duration) = raw.split_once('_')?;
-    if clock.len() != 6 || !clock.as_bytes().iter().all(u8::is_ascii_digit) {
-        return None;
-    }
-    let hour = clock[0..2].parse().ok()?;
-    let minute = clock[2..4].parse().ok()?;
-    let second = clock[4..6].parse().ok()?;
-    let duration = duration.parse::<i64>().ok()?;
-    let local_start = day.to_datetime(Time::new(hour, minute, second, 0).ok()?);
-    let duration = SignedDuration::from_secs(duration);
+    let (_, length) = solstone_core_format::segment::segment_start_and_length(raw)?;
+    let clock = solstone_core_format::segment::segment_parse(raw)?.clock()?;
+    let local_start = day.to_datetime(clock);
+    let duration = SignedDuration::from_secs(length.try_into().ok()?);
     let local_end = local_start.checked_add(duration).ok()?;
     let start = wall_instant(zone, local_start)?;
     let end = start.checked_add(duration).ok()?;
