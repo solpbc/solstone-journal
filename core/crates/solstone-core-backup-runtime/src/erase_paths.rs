@@ -72,8 +72,7 @@ pub fn open(journal: &Path, services: &BackupServices<'_>) -> Result<Option<Dest
         .ok()
         .and_then(|config| config.get("mode").cloned())
         == Some(Value::String("operated".into()));
-    Ok(runtime(journal, services, "maintenance", false)?
-        .map(|runtime| Destination { runtime, operated }))
+    Ok(runtime(journal, services, "maintenance")?.map(|runtime| Destination { runtime, operated }))
 }
 
 /// The roots a backup of this journal sits at in a snapshot: the path the

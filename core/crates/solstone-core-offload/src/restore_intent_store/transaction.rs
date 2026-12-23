@@ -7,7 +7,9 @@
 use std::ffi::OsStr;
 use std::sync::Arc;
 
-use solstone_core_backup::archive_readback::{ExactArchiveFile, ReadOperation, ReadbackFailure};
+use solstone_core_backup::archive_readback::{
+    ExactArchiveFile, OwnedReadOperation, ReadOperation, ReadbackFailure,
+};
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_journal_io::activity_obligations::observe_with_carrier;
 use solstone_core_journal_io::media::{
@@ -33,7 +35,6 @@ use crate::ledger::writer::{
     append_legacy_restore_operation, append_restore_operation,
 };
 use crate::restore::owned::RestoreRegisterRefusal;
-use crate::restore::owned::read::RestoreRead;
 use crate::restore_prepared::PreparedRestore;
 use solstone_core_retention::restore_intent::{
     AttemptEffects, CurrentContent, Obligation, PublicationDecision, RESTORE_DOWNLOAD_LEAF,
@@ -58,14 +59,14 @@ pub(super) enum Hold {
 mod observation;
 use observation::observe_restore_obligations;
 
-enum Admission<'operation, 'clock> {
-    Readback(&'operation ReadOperation<'clock>),
+enum Admission<'operation> {
+    Readback(&'operation ReadOperation),
     #[cfg(all(test, feature = "full-tests", any(unix, windows)))]
     LocalTest(&'operation std::cell::Cell<bool>),
 }
 
-impl Admission<'_, '_> {
-    fn operation(&self) -> Option<&ReadOperation<'_>> {
+impl Admission<'_> {
+    fn operation(&self) -> Option<&ReadOperation> {
         match self {
             Self::Readback(operation) => Some(operation),
             #[cfg(all(test, feature = "full-tests", any(unix, windows)))]
@@ -86,14 +87,14 @@ impl Admission<'_, '_> {
     }
 }
 
-struct Owner<'operation, 'clock> {
+struct Owner<'operation> {
     carrier: Arc<RootActivityCarrier>,
     destination: PreparedRestore,
-    admission: Admission<'operation, 'clock>,
+    admission: Admission<'operation>,
     media: Option<PreparedMedia>,
 }
 
-impl Owner<'_, '_> {
+impl Owner<'_> {
     fn root(&self) -> &Arc<JournalRoot> {
         self.carrier.journal_root()
     }
@@ -151,15 +152,15 @@ pub(crate) struct StagingFailure {
 }
 
 /// Minted only after an actual retained stage and exact neutral readback.
-pub(crate) struct StagedRestore<'operation, 'clock> {
-    owner: Owner<'operation, 'clock>,
+pub(crate) struct StagedRestore<'operation> {
+    owner: Owner<'operation>,
     witness: ArchiveWitness,
     stage: StageEvidence,
     legacy_binding: Option<LegacyRestoreBinding>,
 }
 
 fn catalog(
-    owner: &Owner<'_, '_>,
+    owner: &Owner<'_>,
     legacy_binding: Option<&LegacyRestoreBinding>,
     operation: Option<&RestoreOperation>,
 ) -> Result<SegmentCatalog, Hold> {
@@ -232,7 +233,7 @@ fn catalog(
 }
 
 fn current_mark<'a>(
-    owner: &Owner<'_, '_>,
+    owner: &Owner<'_>,
     witness: &ArchiveWitness,
     register: &'a Register,
 ) -> Result<Option<&'a Mark>, Hold> {
@@ -261,7 +262,7 @@ pub(super) fn related_mark<'a>(
     Ok(selected)
 }
 
-fn current_content(owner: &Owner<'_, '_>, intent: &RestoreIntent) -> Result<CurrentContent, Hold> {
+fn current_content(owner: &Owner<'_>, intent: &RestoreIntent) -> Result<CurrentContent, Hold> {
     use solstone_core_journal_io::journal_root::JournalEntryKind;
     let live = owner.destination.live();
     let before = live
@@ -295,10 +296,10 @@ fn current_content(owner: &Owner<'_, '_>, intent: &RestoreIntent) -> Result<Curr
     Ok(content)
 }
 
-impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
+impl<'operation> StagedRestore<'operation> {
     pub(crate) fn read(
         destination: PreparedRestore,
-        operation: &'operation mut impl RestoreRead<'clock>,
+        operation: &'operation mut OwnedReadOperation,
         witness: ArchiveWitness,
         required_capacity: u64,
     ) -> Result<Self, Box<StagingFailure>> {
@@ -307,7 +308,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
 
     pub(crate) fn read_legacy(
         destination: PreparedRestore,
-        operation: &'operation mut impl RestoreRead<'clock>,
+        operation: &'operation mut OwnedReadOperation,
         witness: ArchiveWitness,
         required_capacity: u64,
         binding: LegacyRestoreBinding,
@@ -323,7 +324,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
 
     fn read_source(
         destination: PreparedRestore,
-        operation: &'operation mut impl RestoreRead<'clock>,
+        operation: &'operation mut OwnedReadOperation,
         witness: ArchiveWitness,
         required_capacity: u64,
         legacy_binding: Option<LegacyRestoreBinding>,
@@ -391,7 +392,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
                 })
             }
         })();
-        let fail = |owner: Owner<'_, '_>, hold, evidence| {
+        let fail = |owner: Owner<'_>, hold, evidence| {
             Box::new(StagingFailure {
                 _carrier: owner.carrier,
                 _destination: owner.destination,
@@ -568,8 +569,8 @@ impl Record {
 }
 
 #[must_use = "retain native effects, receipts, owner and unresolved durable intent"]
-pub(crate) struct TransactionOutcome<'operation, 'clock> {
-    owner: Owner<'operation, 'clock>,
+pub(crate) struct TransactionOutcome<'operation> {
+    owner: Owner<'operation>,
     record: Option<Record>,
     store_failure: Option<StoreAdmissionFailure>,
     publication: Option<PublicationReceipt>,
@@ -592,8 +593,8 @@ pub(crate) struct TransactionOutcome<'operation, 'clock> {
     hold: Option<Hold>,
 }
 
-impl<'operation, 'clock> TransactionOutcome<'operation, 'clock> {
-    fn new(owner: Owner<'operation, 'clock>) -> Self {
+impl<'operation> TransactionOutcome<'operation> {
+    fn new(owner: Owner<'operation>) -> Self {
         Self {
             owner,
             record: None,
@@ -669,12 +670,8 @@ impl<'operation, 'clock> TransactionOutcome<'operation, 'clock> {
     }
 }
 
-impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
-    pub(crate) fn commit(
-        self,
-        time: u64,
-        options: LockOptions,
-    ) -> TransactionOutcome<'operation, 'clock> {
+impl<'operation> StagedRestore<'operation> {
+    pub(crate) fn commit(self, time: u64, options: LockOptions) -> TransactionOutcome<'operation> {
         self.commit_inner(time, options, None)
     }
 
@@ -683,7 +680,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         time: u64,
         options: LockOptions,
         expected: Option<Mark>,
-    ) -> TransactionOutcome<'operation, 'clock> {
+    ) -> TransactionOutcome<'operation> {
         self.commit_inner(time, options, Some(expected))
     }
 
@@ -692,7 +689,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         time: u64,
         options: LockOptions,
         reviewed_mark: Option<Option<Mark>>,
-    ) -> TransactionOutcome<'operation, 'clock> {
+    ) -> TransactionOutcome<'operation> {
         let Self {
             owner,
             witness,
@@ -815,7 +812,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
     }
 }
 
-impl TransactionOutcome<'_, '_> {
+impl TransactionOutcome<'_> {
     fn live_matches(&self) -> Result<MediaObservation, Hold> {
         let intent = &self.record()?.intent;
         let Some(expected) = &intent.confirmed else {

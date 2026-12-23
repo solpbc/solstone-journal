@@ -154,7 +154,6 @@ impl ArchiveCommandDiagnostic {
 }
 
 enum CreatorState {
-    Unknown,
     Admission,
     Direct(WriterProgress),
 }
@@ -188,17 +187,6 @@ pub(super) struct ArchivePredecessorCustody {
     finished: Option<super::OwnerObservation>,
 }
 impl ArchivePredecessorCustody {
-    pub(super) fn unknown(capture: ArchivePredecessorCapture) -> Self {
-        Self {
-            capture,
-            state: CreatorState::Unknown,
-            pending: 0,
-            #[cfg(any(target_os = "android", target_os = "ios"))]
-            bound: None,
-            #[cfg(any(target_os = "android", target_os = "ios"))]
-            finished: None,
-        }
-    }
     fn requested(capture: ArchivePredecessorCapture) -> Self {
         Self {
             capture,
@@ -210,18 +198,12 @@ impl ArchivePredecessorCustody {
             finished: None,
         }
     }
-    pub(super) fn creator_executor(&self) -> bool {
-        !matches!(self.state, CreatorState::Unknown)
-    }
     /// This creator never submitted an archive writer, and owes no earlier one.
     pub(super) fn unwritten(&self) -> bool {
-        self.creator_executor() && self.pending == 0 && self.capture.archives.is_empty()
+        self.pending == 0 && self.capture.archives.is_empty()
     }
     #[cfg(any(unix, windows))]
-    pub(super) fn validate_input(&self, input: &ReadAdmission<'_>) -> Result<(), ReadbackError> {
-        if !self.creator_executor() {
-            return Ok(());
-        }
+    pub(super) fn validate_input(&self, input: &ReadAdmission) -> Result<(), ReadbackError> {
         let capture = &self.capture;
         let configuration = input.operation.configuration();
         let binding = match (configuration.binding(), configuration.mode()) {
@@ -229,8 +211,7 @@ impl ArchivePredecessorCustody {
             (Some(binding), Some("operated")) => Some(binding),
             _ => return Err(ReadbackError::UnsupportedBackend),
         };
-        if input.operation.owned_clock().is_none()
-            || capture.broker_requested != binding.is_some()
+        if capture.broker_requested != binding.is_some()
             || capture.write_repository_requested
             || capture.read_repository_requested
             || capture.write_repository_id.is_some()
@@ -301,9 +282,6 @@ impl ArchivePredecessorCustody {
         &self,
         member: &CurrentInstalledMember,
     ) -> Result<(), ReadbackError> {
-        if !self.creator_executor() {
-            return Ok(());
-        }
         #[cfg(all(
             target_os = "linux",
             any(target_arch = "x86_64", target_arch = "aarch64")
@@ -464,7 +442,7 @@ impl ArchivePredecessorCustody {
 fn validate_operated_writer(
     capture: &ArchivePredecessorCapture,
     binding: &crate::HostedBinding,
-    input: &ReadAdmission<'_>,
+    input: &ReadAdmission,
 ) -> Result<(), ReadbackError> {
     let write = &capture.write;
     let read = &capture.read;
@@ -684,7 +662,7 @@ impl OwnedPreparedArchiveOperation {
         self,
         capture: ArchivePredecessorCapture,
     ) -> OwnedArchiveCreatorAdmission {
-        let (operation, clock) = self.into_parts();
+        let operation = self.into_prepared();
         #[cfg(target_os = "ios")]
         let mut input = if capture.linked {
             match capture.repository_id.clone() {
@@ -719,7 +697,7 @@ impl OwnedPreparedArchiveOperation {
         );
         input.predecessor = Some(ArchivePredecessorCustody::requested(capture));
         OwnedArchiveCreatorAdmission {
-            input: OwnedReadAdmission { input, clock },
+            input: OwnedReadAdmission { input },
         }
     }
 }
@@ -793,7 +771,7 @@ pub struct OwnedArchiveCreator {
     read: OwnedReadOperation,
 }
 impl OwnedArchiveCreator {
-    pub fn prepared_operation(&self) -> &PreparedArchiveOperation<'static> {
+    pub fn prepared_operation(&self) -> &PreparedArchiveOperation {
         &self.read.read.operation
     }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
@@ -838,10 +816,7 @@ impl OwnedArchiveCreator {
         target_identity: &str,
     ) -> Result<super::OwnerObservation, ReadbackError> {
         self.revalidate_local()?;
-        let clock = self
-            .prepared_operation()
-            .owned_clock()
-            .ok_or(ReadbackError::Unsupported)?;
+        let clock = self.prepared_operation().owned_clock();
         let budget = self.prepared_operation().budget();
         let cancelled = budget
             .cancellation()

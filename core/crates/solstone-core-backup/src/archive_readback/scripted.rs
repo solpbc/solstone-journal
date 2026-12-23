@@ -30,6 +30,10 @@ const SCRIPT: &str = r#"#!/bin/sh
 export PATH=/usr/bin:/bin
 here=${0%/*}
 printf '%s\n' "$*" >> "$here/log"
+printf '%s\n' "$RESTIC_REPOSITORY" >> "$here/repositories"
+nth=$(($(cat "$here/ran-$1" 2>/dev/null || echo 0) + 1))
+echo "$nth" > "$here/ran-$1"
+if [ -e "$here/during-$1-$nth" ]; then . "$here/during-$1-$nth"; fi
 if [ -e "$here/hold-$1" ]; then
     : > "$here/holding-$1"
     while [ -e "$here/hold-$1" ]; do sleep 0.02; done
@@ -144,6 +148,22 @@ impl ScriptedRestic {
             .iter()
             .filter(|line| line.split(' ').next() == Some(command))
             .count()
+    }
+
+    /// The repository each command so far was pointed at.
+    pub fn repositories(&self) -> Vec<String> {
+        std::fs::read_to_string(self.folder.join("repositories"))
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// Run `shell` inside the script when `command` runs for the `nth` time,
+    /// counting from 1. The usual answer follows unless `shell` exits.
+    /// `$here` is the script's folder.
+    pub fn during(&self, command: &str, nth: usize, shell: &str) -> io::Result<()> {
+        std::fs::write(self.folder.join(format!("during-{command}-{nth}")), shell)
     }
 
     /// From now on `command` fails.

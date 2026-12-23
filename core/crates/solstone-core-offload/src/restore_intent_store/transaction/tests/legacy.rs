@@ -80,7 +80,7 @@ fn staged<'a>(
     index: usize,
     allowed: &'a Cell<bool>,
     carrier: Arc<RootActivityCarrier>,
-) -> StagedRestore<'a, 'static> {
+) -> StagedRestore<'a> {
     f.witness = binding.legacy_manifest.files[index].clone();
     let mut result = f.staged_with_carrier(allowed, carrier);
     result.legacy_binding = Some(binding.clone());

@@ -3,10 +3,10 @@
 
 use super::*;
 
-pub(super) fn prepare<'clock, R: RestoreRead<'clock>>(
-    operation: R,
+pub(super) fn prepare(
+    operation: OwnedReadOperation,
     selection: LegacyRestoreSelection,
-) -> LegacyRestoreReview<R> {
+) -> LegacyRestoreReview {
     let mut outcome = LegacyRestoreReview {
         operation,
         selection,
@@ -28,11 +28,8 @@ pub(super) fn prepare<'clock, R: RestoreRead<'clock>>(
     outcome
 }
 
-impl<R> LegacyRestoreReview<R> {
-    fn prepare<'clock>(&mut self) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+impl LegacyRestoreReview {
+    fn prepare(&mut self) -> Result<(), LegacyRestoreRefusal> {
         self.census()?;
         let catalog = self.catalog()?;
         let mut manifests = catalog
@@ -197,10 +194,7 @@ impl<R> LegacyRestoreReview<R> {
         Ok(())
     }
 
-    fn create_probe<'clock>(&mut self, name: &str) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    fn create_probe(&mut self, name: &str) -> Result<(), LegacyRestoreRefusal> {
         let destination = self
             .destination
             .as_ref()
@@ -243,13 +237,10 @@ impl<R> LegacyRestoreReview<R> {
         self.qualification()
     }
 
-    fn verify_probe<'clock>(
+    fn verify_probe(
         &mut self,
         exact: &solstone_core_backup::archive_readback::ExactArchiveFile,
-    ) -> Result<(), LegacyRestoreRefusal>
-    where
-        R: RestoreRead<'clock>,
-    {
+    ) -> Result<(), LegacyRestoreRefusal> {
         self.qualification()?;
         let stage = match self.probe_owner.take() {
             Some(ProbeOwner::Stage(stage)) => stage,

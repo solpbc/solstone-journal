@@ -92,7 +92,7 @@ pub(crate) fn prepare_owned_offload_inputs(
 // Both exact creation and the planner use this one capture. The planner performs
 // its payload reserve only after inspecting actual current pending relief.
 pub(super) fn capture_inputs(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     carrier: Arc<RootActivityCarrier>,
     selections: &[OffloadOfferSelection],
     today: Date,

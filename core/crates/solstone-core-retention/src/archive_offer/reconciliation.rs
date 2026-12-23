@@ -127,7 +127,7 @@ impl OffloadReconciliationFailure {
 /// Only current kept empty audio and legacy unbound offload marks are
 /// withdrawn; no archive or raw file changes.
 pub fn reconcile_offload_empty(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     today: Date,
     now: Timestamp,
 ) -> Result<OffloadReconciliation, OffloadReconciliationFailure> {
@@ -185,8 +185,8 @@ pub(crate) mod unix {
     }
 
     /// Only the retained canonical observation below constructs this value.
-    pub(crate) struct ReconciliationObservation<'a, 'clock> {
-        operation: &'a PreparedArchiveOperation<'clock>,
+    pub(crate) struct ReconciliationObservation<'a> {
+        operation: &'a PreparedArchiveOperation,
         directory: &'a MediaDirectory,
         owner: &'a RetainedOwnerDeletion,
         scan: &'a CheckedSegment,
@@ -197,7 +197,7 @@ pub(crate) mod unix {
         plans: Vec<PlannedMarkMutation>,
     }
 
-    impl ReconciliationObservation<'_, '_> {
+    impl ReconciliationObservation<'_> {
         pub(crate) fn journal_root(&self) -> &JournalRoot {
             self.operation.journal_root()
         }
@@ -273,7 +273,7 @@ pub(crate) mod unix {
     /// row is removed, under the register lock, so the planner can offer those
     /// files again with proof.
     fn withdraw_unbound(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         mark: &Mark,
     ) -> OffloadReconciliationDisposition {
         if let Err(error) = operation.revalidate() {
@@ -431,7 +431,7 @@ pub(crate) mod unix {
     }
 
     fn reconcile_group(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         selection: &OffloadOfferSelection,
         marks: &[Mark],
         today: Date,
@@ -512,7 +512,7 @@ pub(crate) mod unix {
     }
 
     pub(super) fn reconcile(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         today: Date,
         now: Timestamp,
         hooks: &mut Hooks,
@@ -611,7 +611,7 @@ pub(crate) mod unix {
 
     #[cfg(all(test, unix, feature = "full-tests"))]
     pub(crate) fn reconcile_with_test_hook(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         today: Date,
         now: Timestamp,
         hook: Box<dyn FnMut()>,

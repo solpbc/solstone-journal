@@ -7,9 +7,8 @@
 
 use super::*;
 use serde::Deserialize;
-use solstone_core_backup::archive_activity::PreparedArchiveOperation;
+use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
 use solstone_core_backup::archive_admission::{ArchiveBudget, Clock};
-use solstone_core_backup::archive_readback::ReadAdmission;
 use solstone_core_retention::archive_catalog::codec::Event;
 use solstone_core_retention::mark_mutation::{PlannedMarkMutation, RestoredMarkRefusal};
 use solstone_core_retention::{MarkId, MarkState, Proposal};
@@ -159,7 +158,7 @@ fn packaged_native_restored_mark_entry() {
             plan.replacement().unwrap().clone(),
         )]),
     };
-    let clock = ProbeClock(
+    let clock = Arc::new(ProbeClock(
         i64::try_from(
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -167,23 +166,21 @@ fn packaged_native_restored_mark_entry() {
                 .as_secs(),
         )
         .unwrap(),
-    );
-    let prepared = PreparedArchiveOperation::prepare(
-        Arc::clone(&root),
-        ArchiveBudget::new(&clock).unwrap(),
-        &clock,
-    )
-    .unwrap_or_else(|error| panic!("prepare {error:?}"));
+    ));
+    let budget = ArchiveBudget::new(clock.as_ref()).unwrap();
+    let prepared = OwnedPreparedArchiveOperation::prepare(Arc::clone(&root), budget, clock)
+        .unwrap_or_else(|error| panic!("prepare {:?}", error.reason()));
     let destination = prepared.configuration().destination().unwrap();
     let password = prepared.configuration().keys().unwrap().unwrap().daily_key;
-    let mut read = ReadOperation::admit(ReadAdmission::bind(
-        prepared,
-        destination,
-        password,
-        input.repository_id.clone(),
-        input.expected_restic_path.clone(),
-    ))
-    .unwrap_or_else(|error| panic!("admit {error}"));
+    let mut read = prepared
+        .bind_read(
+            destination,
+            password,
+            input.repository_id.clone(),
+            input.expected_restic_path.clone(),
+        )
+        .admit()
+        .unwrap_or_else(|error| panic!("admit {}", error.reason()));
     let carrier = Arc::clone(read.carrier());
     cut(&input, b"admitted");
     let segment = iter_segments(root.canonical_path(), PathOrDay::Day(&proof.target.day))

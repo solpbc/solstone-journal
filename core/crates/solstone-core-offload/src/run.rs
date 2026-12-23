@@ -189,7 +189,7 @@ mod current {
         }
     }
     impl CurrentArchive<'_> {
-        pub(super) fn prepared_operation(&self) -> &PreparedArchiveOperation<'static> {
+        pub(super) fn prepared_operation(&self) -> &PreparedArchiveOperation {
             match self {
                 Self::Owned(operation) => operation.prepared_operation(),
                 #[cfg(test)]

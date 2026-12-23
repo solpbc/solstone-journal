@@ -344,7 +344,7 @@ fn begin_bound_optional(
 /// Withdraw only the strict subsets minted by retained kept-empty inspection.
 #[cfg(any(unix, windows))]
 pub(crate) fn reconcile_empty_observed(
-    observation: &crate::archive_offer::reconciliation::unix::ReconciliationObservation<'_, '_>,
+    observation: &crate::archive_offer::reconciliation::unix::ReconciliationObservation<'_>,
 ) -> Result<
     (
         BoundMutationOutcome,
@@ -674,8 +674,8 @@ pub fn conditional_mutate_at_root(
 
 /// Borrowed observations for retiring exactly one durably restored file.
 /// The owning verifier reads current native and catalog evidence independently.
-pub struct RestoredMarkMutation<'a, 'clock> {
-    pub read: &'a solstone_core_backup::archive_readback::ReadOperation<'clock>,
+pub struct RestoredMarkMutation<'a> {
+    pub read: &'a solstone_core_backup::archive_readback::ReadOperation,
     pub operation: &'a crate::archive_catalog::RestoreOperation,
     pub confirmed: &'a solstone_core_journal_io::media::MediaObservation,
     pub plan: &'a PlannedMarkMutation,
@@ -710,7 +710,7 @@ impl From<BoundMutationRefusal> for RestoredMarkRefusal {
 /// Retire only the deterministic remainder after exact durable restore evidence.
 /// Generic typed mutations remain held. This does not retire Native resources.
 pub fn conditional_retire_restored(
-    input: RestoredMarkMutation<'_, '_>,
+    input: RestoredMarkMutation<'_>,
 ) -> Result<BoundMutationOutcome, RestoredMarkRefusal> {
     #[cfg(not(any(unix, windows)))]
     {
@@ -725,7 +725,7 @@ pub fn conditional_retire_restored(
 
 #[cfg(any(unix, windows))]
 fn mutate_restored(
-    input: &RestoredMarkMutation<'_, '_>,
+    input: &RestoredMarkMutation<'_>,
 ) -> Result<BoundMutationOutcome, RestoredMarkRefusal> {
     use solstone_core_journal_io::media::MediaDirectory;
     use solstone_core_segment::RetainedOwnerDeletion;
@@ -821,7 +821,7 @@ fn mutate_restored(
 
 #[cfg(any(unix, windows))]
 fn revalidate_read(
-    read: &solstone_core_backup::archive_readback::ReadOperation<'_>,
+    read: &solstone_core_backup::archive_readback::ReadOperation,
 ) -> Result<(), RestoredMarkRefusal> {
     read.revalidate_admission()
         .map_err(RestoredMarkRefusal::Readback)
@@ -829,7 +829,7 @@ fn revalidate_read(
 
 #[cfg(any(unix, windows))]
 fn revalidate_restored(
-    input: &RestoredMarkMutation<'_, '_>,
+    input: &RestoredMarkMutation<'_>,
     file: &crate::archive_proof::ArchiveFileProof,
     directory: &solstone_core_journal_io::media::MediaDirectory,
     owner: &solstone_core_segment::RetainedOwnerDeletion,

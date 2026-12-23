@@ -22,7 +22,7 @@ pub(in crate::restore_intent_store) struct RetirementFacts {
     pub(in crate::restore_intent_store) retired: bool,
 }
 
-impl TransactionOutcome<'_, '_> {
+impl TransactionOutcome<'_> {
     /// Only an actual confirmed in-process store write supplies record continuity.
     pub(crate) fn retire_intent(mut self, options: LockOptions) -> Self {
         if self.hold.is_some() || self.retirement.is_some() {

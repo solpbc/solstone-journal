@@ -35,7 +35,7 @@ fn valid_selection(selector: &str, files: &[HistoricalArchiveFile<'_>]) -> bool 
         })
 }
 
-impl ReadOperation<'_> {
+impl ReadOperation {
     pub fn discover_historical_snapshot(
         &mut self,
         snapshot_selector: &str,

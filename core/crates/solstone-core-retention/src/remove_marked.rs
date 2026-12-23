@@ -656,7 +656,7 @@ pub enum ArchiveReadState<'a> {
 #[cfg(any(unix, windows))]
 fn preflight_archive_review(
     checked: &crate::review_context::CheckedReviewContext,
-    read: &solstone_core_backup::archive_readback::ReadOperation<'_>,
+    read: &solstone_core_backup::archive_readback::ReadOperation,
 ) -> Result<Vec<Mark>, ReviewedRemovalRefusal> {
     use crate::review_context::{check_marks, read_at_health, revalidate_health};
     use solstone_core_journal_io::media::MediaDirectory;

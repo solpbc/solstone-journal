@@ -296,7 +296,7 @@ mod native {
     }
 
     pub(super) fn capacity(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         observed: &ObservedOffloadOffers,
     ) -> Result<Arc<MediaDirectory>, OffloadCreationRefusal> {
         let mut total = 0u64;
@@ -314,7 +314,7 @@ mod native {
     }
 
     fn required_bytes(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         payload: u64,
     ) -> Result<u64, OffloadCreationRefusal> {
         let metadata = u64::try_from(MAX_REGISTER_BYTES)
@@ -330,7 +330,7 @@ mod native {
 
     /// Free space a payload copy needs beyond its own bytes: the floor and metadata.
     pub(super) fn staging_overhead(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
     ) -> Result<u64, OffloadCreationRefusal> {
         required_bytes(operation, 0)
     }
@@ -350,7 +350,7 @@ mod native {
     }
 
     pub(super) fn capacity_for_payload(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         payload: u64,
     ) -> Result<Arc<MediaDirectory>, OffloadCreationRefusal> {
         let required = required_bytes(operation, payload)?;
@@ -375,7 +375,7 @@ mod native {
     }
 
     pub(super) fn copy_inputs(
-        operation: &PreparedArchiveOperation<'_>,
+        operation: &PreparedArchiveOperation,
         parent: Arc<MediaDirectory>,
         resources: &mut Resources,
     ) -> Result<(), OffloadCreationRefusal> {

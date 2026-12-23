@@ -567,7 +567,7 @@ mod plan {
     }
 }
 
-#[cfg(all(test, unix, feature = "full-tests"))]
+#[cfg(all(test, target_os = "linux", feature = "full-tests"))]
 pub(crate) use unix::FileSyncUncertainty;
 #[cfg(unix)]
 mod unix {

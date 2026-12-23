@@ -402,18 +402,14 @@ fn execute(
     };
     let (admitted, outside) = installed.into_parts();
     let entrance = if !Arc::ptr_eq(admitted.journal_root(), &ticket.0.root)
-        || !admitted
-            .prepared_operation()
-            .owned_clock()
-            .is_some_and(|clock| Arc::ptr_eq(clock, &ticket.0.clock))
+        || !Arc::ptr_eq(admitted.prepared_operation().owned_clock(), &ticket.0.clock)
         || !Arc::ptr_eq(admitted.carrier(), ready.carrier())
         || !Arc::ptr_eq(admitted.carrier(), outside.carrier())
         || !Arc::ptr_eq(admitted.journal_root(), outside.journal_root())
-        || !admitted
-            .prepared_operation()
-            .owned_clock()
-            .is_some_and(|clock| Arc::ptr_eq(clock, outside.owned_clock()))
-    {
+        || !Arc::ptr_eq(
+            admitted.prepared_operation().owned_clock(),
+            outside.owned_clock(),
+        ) {
         Err("failed")
     } else {
         entry_current(slot, &ticket)

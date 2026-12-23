@@ -109,7 +109,7 @@ struct ApprovalOwner {
 }
 
 impl ApprovalResources {
-    fn revalidate_admission(&self, read: &ReadOperation<'_>) -> Result<(), ArchiveApprovalError> {
+    fn revalidate_admission(&self, read: &ReadOperation) -> Result<(), ArchiveApprovalError> {
         if !Arc::ptr_eq(read.carrier(), &self.carrier)
             || !Arc::ptr_eq(read.journal_root(), self.carrier.journal_root())
         {

@@ -160,17 +160,13 @@ impl IosReadContext {
             },
         })
     }
-    fn preflight(&self, read: &ReadOperation<'_>) -> Result<(), ReadbackError> {
+    fn preflight(&self, read: &ReadOperation) -> Result<(), ReadbackError> {
         self.revalidate()?;
         read.revalidate_local()?;
         read.operation.budget().remaining(read.operation.clock())?;
         Ok(())
     }
-    fn start_metadata(
-        &self,
-        read: &ReadOperation<'_>,
-        operation: i32,
-    ) -> Result<Call, ReadbackError> {
+    fn start_metadata(&self, read: &ReadOperation, operation: i32) -> Result<Call, ReadbackError> {
         self.preflight(read)?;
         let options = native::Options {
             version: 1,
@@ -218,7 +214,7 @@ impl IosReadContext {
         };
         call.map_err(|_| ReadbackError::ToolFailed)
     }
-    fn start_list(&self, read: &ReadOperation<'_>, snapshot: &str) -> Result<Call, ReadbackError> {
+    fn start_list(&self, read: &ReadOperation, snapshot: &str) -> Result<Call, ReadbackError> {
         self.preflight(read)?;
         let call = match self.repository()? {
             Repository::Local(path) => Call::list_local(self.password.as_bytes(), path, snapshot),
@@ -239,7 +235,7 @@ impl IosReadContext {
     }
     fn execute(
         &self,
-        read: &ReadOperation<'_>,
+        read: &ReadOperation,
         call: Call,
         selection: &str,
         bounded_query: bool,
@@ -322,7 +318,7 @@ impl IosReadContext {
             )),
         }
     }
-    fn resolve(&self, read: &ReadOperation<'_>, selector: &str) -> Result<String, ReadbackError> {
+    fn resolve(&self, read: &ReadOperation, selector: &str) -> Result<String, ReadbackError> {
         let phase = Some(NativeDiscoveryPhase::SnapshotCatalog);
         let incomplete = discovery_refusal(phase, NativeDiscoveryCheck::Decode, None);
         if selector.is_empty()
@@ -381,7 +377,7 @@ impl IosReadContext {
     }
     pub(super) fn query(
         &self,
-        read: &ReadOperation<'_>,
+        read: &ReadOperation,
         argv: &[OsString],
     ) -> Result<NativeQuery, ReadbackError> {
         let args: Vec<_> = argv
@@ -466,7 +462,7 @@ impl IosReadContext {
     }
     pub(super) fn download(
         &self,
-        read: &ReadOperation<'_>,
+        read: &ReadOperation,
         snapshot: &str,
         path: &str,
         target: BorrowedFd<'_>,
@@ -589,14 +585,14 @@ fn native_path(absolute: &str) -> Result<&str, ReadbackError> {
     Ok(relative)
 }
 fn observation(
-    read: &ReadOperation<'_>,
+    read: &ReadOperation,
     handle: u64,
     generation: u64,
     selection: &str,
     drained: bool,
 ) -> Result<super::OwnerObservation, ReadbackError> {
     read.revalidate_local()?;
-    let clock = read.owned_clock().ok_or(ReadbackError::Unsupported)?;
+    let clock = read.owned_clock();
     let budget = read.operation.budget();
     let repository = match &read.repository {
         RepositoryBinding::Expected(id) | RepositoryBinding::Confirmed(id) => id.clone(),
@@ -604,7 +600,7 @@ fn observation(
     };
     Ok(super::OwnerObservation {
         activity: Arc::as_ptr(read.activity()) as usize as u64,
-        admission: read as *const ReadOperation<'_> as usize as u64,
+        admission: read as *const ReadOperation as usize as u64,
         clock: Arc::as_ptr(clock).cast::<()>() as usize,
         deadline: budget.deadline(),
         journal: Arc::as_ptr(read.journal_root()) as usize as u64,

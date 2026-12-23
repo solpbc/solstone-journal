@@ -19,7 +19,7 @@ use std::fs;
 use std::time::Duration;
 
 fn reconciliation_mark(
-    operation: &PreparedArchiveOperation<'_>,
+    operation: &PreparedArchiveOperation,
     selected: &OffloadOfferSelection,
 ) -> Mark {
     let captured = capture(operation, std::slice::from_ref(selected)).unwrap();
@@ -53,7 +53,7 @@ fn reconciliation_keep(root: &JournalRoot) {
     .unwrap();
 }
 
-fn reconcile(operation: &PreparedArchiveOperation<'_>) -> OffloadReconciliation {
+fn reconcile(operation: &PreparedArchiveOperation) -> OffloadReconciliation {
     let (today, now) = time();
     reconcile_offload_empty(operation, today, now)
         .unwrap_or_else(|_| panic!("reconciliation failed"))
@@ -72,7 +72,7 @@ fn reconciliation_shrinks_typed_kept_empty_only_and_preserves_pending_consent() 
         let selected = selection(layout, &["empty.flac", "ordinary.flac"]);
         seed(&root, &selected, "empty.flac", "empty");
         seed(&root, &selected, "ordinary.flac", "analyzed");
-        let mark = reconciliation_mark(&operation, &selected);
+        let mark = reconciliation_mark(operation.as_prepared(), &selected);
         if unproven_sibling {
             seed(&root, &selected, "ordinary.flac", "pending");
         }
@@ -87,7 +87,7 @@ fn reconciliation_shrinks_typed_kept_empty_only_and_preserves_pending_consent() 
         .map(|name| fs::read(directory.join(name)).unwrap());
         reconciliation_keep(&root);
 
-        let result = reconcile(&operation);
+        let result = reconcile(operation.as_prepared());
         let expected = PlannedMarkMutation::remainder(&mark, &["ordinary.flac".into()]).unwrap();
         let remainder = result.register().marks.values().next().unwrap();
         assert_eq!(Some(remainder), expected.replacement());
@@ -117,7 +117,7 @@ fn reconciliation_shrinks_typed_kept_empty_only_and_preserves_pending_consent() 
         }
         assert!(!root.canonical_path().join("health/offload").exists());
         let bytes = fs::read(root.canonical_path().join("health/retention-marks.json")).unwrap();
-        let second = reconcile(&operation);
+        let second = reconcile(operation.as_prepared());
         assert_eq!(second.register(), result.register());
         assert!(matches!(
             second.groups()[0].disposition(),
@@ -151,7 +151,7 @@ fn reconciliation_resolves_all_kept_but_preserves_other_classes_and_failures() {
     let operation = operation(&root);
     let empty = selection(SegmentLayout::Direct, &["empty.flac"]);
     seed(&root, &empty, "empty.flac", "empty");
-    let mark = reconciliation_mark(&operation, &empty);
+    let mark = reconciliation_mark(operation.as_prepared(), &empty);
     let mut unrelated = mark.clone();
     unrelated.offload = None;
     unrelated.class = RemovalClass::PolicyRawRelease;
@@ -174,7 +174,7 @@ fn reconciliation_resolves_all_kept_but_preserves_other_classes_and_failures() {
     });
     reconciliation_register(&root, &[mark, unrelated.clone(), failed.clone()]);
     reconciliation_keep(&root);
-    let result = reconcile(&operation);
+    let result = reconcile(operation.as_prepared());
     assert_eq!(result.register().marks.len(), 2);
     assert_eq!(result.register().marks.get(&unrelated.id), Some(&unrelated));
     assert_eq!(result.register().marks.get(&failed.id), Some(&failed));
@@ -187,7 +187,7 @@ fn reconciliation_kept_and_eligible_empty_use_same_canonical_handler_evidence() 
         let operation = operation(&root);
         let selected = selection(SegmentLayout::Direct, &["empty.flac"]);
         seed(&root, &selected, "empty.flac", "empty");
-        let mark = reconciliation_mark(&operation, &selected);
+        let mark = reconciliation_mark(operation.as_prepared(), &selected);
         reconciliation_register(&root, std::slice::from_ref(&mark));
         if kept {
             reconciliation_keep(&root);
@@ -222,7 +222,7 @@ fn reconciliation_kept_and_eligible_empty_use_same_canonical_handler_evidence() 
         // Release the actual config guard before the separate owning entry.
         let _policy_observation = policy.observation().0.clone();
         std::mem::drop(policy);
-        let result = reconcile(&operation);
+        let result = reconcile(operation.as_prepared());
         if kept {
             assert!(result.register().marks.is_empty());
         } else {
@@ -247,7 +247,7 @@ fn reconciliation_withdraws_every_legacy_unbound_mark_and_keeps_media() {
         let selected = selection(SegmentLayout::Direct, &["empty.flac", "ordinary.flac"]);
         seed(&root, &selected, "empty.flac", "empty");
         seed(&root, &selected, "ordinary.flac", "analyzed");
-        let mut legacy = reconciliation_mark(&operation, &selected);
+        let mut legacy = reconciliation_mark(operation.as_prepared(), &selected);
         legacy.offload = None;
         legacy.target.dir = "120000_60".into();
         if case == "missing_day" {
@@ -273,7 +273,7 @@ fn reconciliation_withdraws_every_legacy_unbound_mark_and_keeps_media() {
         let directory = root.canonical_path().join(selection_path(&selected));
         let media =
             ["empty.flac", "ordinary.flac"].map(|name| fs::read(directory.join(name)).unwrap());
-        let result = reconcile(&operation);
+        let result = reconcile(operation.as_prepared());
         assert_eq!(result.register().version, 1, "{case}");
         for (name, bytes) in ["empty.flac", "ordinary.flac"].iter().zip(&media) {
             assert_eq!(&fs::read(directory.join(name)).unwrap(), bytes, "{case}");
@@ -301,7 +301,7 @@ fn reconciliation_legacy_withdrawal_lets_the_first_offer_switch_the_register() {
     let operation = operation(&root);
     let selected = selection(SegmentLayout::Direct, &["ordinary.flac"]);
     seed(&root, &selected, "ordinary.flac", "analyzed");
-    let offer = reconciliation_mark(&operation, &selected);
+    let offer = reconciliation_mark(operation.as_prepared(), &selected);
     let mut legacy = offer.clone();
     legacy.offload = None;
     legacy.target.dir = "120000_60".into();
@@ -309,7 +309,12 @@ fn reconciliation_legacy_withdrawal_lets_the_first_offer_switch_the_register() {
     reconciliation_register(&root, std::slice::from_ref(&legacy));
     // A legacy row cannot exist in a version 2 register, so no offer publishes.
     assert!(crate::mark_mutation::OfferMarkGuard::begin(&root, &[(None, &offer)]).is_err());
-    assert!(reconcile(&operation).register().marks.is_empty());
+    assert!(
+        reconcile(operation.as_prepared())
+            .register()
+            .marks
+            .is_empty()
+    );
     let published = crate::mark_mutation::OfferMarkGuard::begin(&root, &[(None, &offer)])
         .unwrap()
         .publish()
@@ -334,7 +339,7 @@ fn reconciliation_unknown_or_changed_evidence_and_exact_layouts_are_preserved() 
         let operation = operation(&root);
         let selected = selection(SegmentLayout::Named, &["empty.flac"]);
         seed(&root, &selected, "empty.flac", "empty");
-        let mark = reconciliation_mark(&operation, &selected);
+        let mark = reconciliation_mark(operation.as_prepared(), &selected);
         reconciliation_register(&root, std::slice::from_ref(&mark));
         let path = root.canonical_path().join(selection_path(&selected));
         match drift {
@@ -358,7 +363,7 @@ fn reconciliation_unknown_or_changed_evidence_and_exact_layouts_are_preserved() 
         }
         reconciliation_keep(&root);
         let before = fs::read(root.canonical_path().join("health/retention-marks.json")).unwrap();
-        let result = reconcile(&operation);
+        let result = reconcile(operation.as_prepared());
         assert_eq!(
             result.register().marks.get(&mark.id),
             Some(&mark),
@@ -381,16 +386,16 @@ fn reconciliation_unknown_or_changed_evidence_and_exact_layouts_are_preserved() 
     let mut marks = Vec::new();
     for selected in [&direct, &named, &same_key] {
         seed(&root, selected, "empty.flac", "empty");
-        marks.push(reconciliation_mark(&operation, selected));
+        marks.push(reconciliation_mark(operation.as_prepared(), selected));
     }
     // Mark IDs do not encode layout. Use disjoint names at identical typed coordinates.
     let mut named = named.clone();
     named.names = vec!["named.flac".into()];
     seed(&root, &named, "named.flac", "empty");
-    marks[1] = reconciliation_mark(&operation, &named);
+    marks[1] = reconciliation_mark(operation.as_prepared(), &named);
     reconciliation_register(&root, &marks);
     reconciliation_keep(&root);
-    let result = reconcile(&operation);
+    let result = reconcile(operation.as_prepared());
     assert_eq!(result.groups().len(), 3);
     assert!(result.register().marks.is_empty());
 }
@@ -405,7 +410,7 @@ fn reconciliation_busy_segment_does_not_block_unrelated_group() {
     let mut marks = Vec::new();
     for selected in [&busy, &ready] {
         seed(&root, selected, "empty.flac", "empty");
-        marks.push(reconciliation_mark(&operation, selected));
+        marks.push(reconciliation_mark(operation.as_prepared(), selected));
     }
     reconciliation_register(&root, &marks);
     reconciliation_keep(&root);
@@ -418,7 +423,7 @@ fn reconciliation_busy_segment_does_not_block_unrelated_group() {
         },
     )
     .unwrap();
-    let result = reconcile(&operation);
+    let result = reconcile(operation.as_prepared());
     assert_eq!(result.register().marks.len(), 1);
     assert_eq!(result.register().marks.get(&marks[0].id), Some(&marks[0]));
     assert!(
@@ -440,7 +445,7 @@ fn reconciliation_final_cut_preserves_newer_marks_and_refuses_changed_inputs() {
         let operation = operation(&root);
         let selected = selection(SegmentLayout::Direct, &["empty.flac"]);
         seed(&root, &selected, "empty.flac", "empty");
-        let mark = reconciliation_mark(&operation, &selected);
+        let mark = reconciliation_mark(operation.as_prepared(), &selected);
         reconciliation_register(&root, std::slice::from_ref(&mark));
         reconciliation_keep(&root);
 
@@ -449,7 +454,7 @@ fn reconciliation_final_cut_preserves_newer_marks_and_refuses_changed_inputs() {
         let selected_hook = selected.clone();
         let (today, now) = time();
         let result = reconciliation::unix::reconcile_with_test_hook(
-            &operation,
+            operation.as_prepared(),
             today,
             now,
             Box::new(move || match drift {
@@ -528,14 +533,14 @@ fn reconciliation_uncertain_second_write_retains_first_and_stops_before_third() 
         let mut selected = selection(SegmentLayout::Direct, &["empty.flac"]);
         selected.target.dir = dir.into();
         seed(&root, &selected, "empty.flac", "empty");
-        marks.push(reconciliation_mark(&operation, &selected));
+        marks.push(reconciliation_mark(operation.as_prepared(), &selected));
     }
     reconciliation_register(&root, &marks);
     reconciliation_keep(&root);
 
     let (result, consumed) =
         run_with_bound_publication_fault(BoundPublicationPrimitive::ParentSync, 2, 5, || {
-            reconcile_offload_empty(&operation, time().0, time().1)
+            reconcile_offload_empty(operation.as_prepared(), time().0, time().1)
         });
     assert!(consumed);
     let failure = result.err().unwrap();

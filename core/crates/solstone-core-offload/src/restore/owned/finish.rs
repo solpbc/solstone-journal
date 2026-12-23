@@ -95,10 +95,7 @@ fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
     }
 }
 
-fn qualify_native(
-    files: &[FileRecord],
-    operation: &ReadOperation<'_>,
-) -> Result<(), NativeRefusal> {
+fn qualify_native(files: &[FileRecord], operation: &ReadOperation) -> Result<(), NativeRefusal> {
     qualify_files(files, operation.carrier(), false)?;
     operation
         .revalidate_admission()
@@ -345,7 +342,7 @@ impl OwnedRestoreRunOutcome {
                 },
             }));
         }
-        let RestoreExecution {
+        let Self {
             report,
             files,
             _operation,

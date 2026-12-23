@@ -305,9 +305,7 @@ pub fn refused_by_archive(error: ArchiveError) -> RunEnd {
     RunEnd::Stalled(match error {
         ArchiveError::Cancelled | ArchiveError::ActivityBusy => return RunEnd::NotRun,
         ArchiveError::NotConfigured => OFFLOAD_STALL_BACKUP_NOT_READY,
-        ArchiveError::UnresolvedActivity | ArchiveError::ToolFailed { reason: "locked" } => {
-            OFFLOAD_STALL_LOCKED
-        }
+        ArchiveError::UnresolvedActivity => OFFLOAD_STALL_LOCKED,
         ArchiveError::Readback(error) => return refused_by_readback(error),
         ArchiveError::ConfigurationUnavailable
         | ArchiveError::ConfigurationChanged

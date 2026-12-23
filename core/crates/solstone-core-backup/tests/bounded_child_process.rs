@@ -334,10 +334,10 @@ fn active_cancellation_reaps_the_root_and_retains_parent_descriptor_flags() {
 #[test]
 #[ignore = "requires an admitted copied package and synthetic direct S3 fixture"]
 fn packaged_readback_entry() {
-    use solstone_core_backup::archive_activity::PreparedArchiveOperation;
+    use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
     use solstone_core_backup::archive_admission::{ArchiveBudget, ArchiveConfiguration, Clock};
     use solstone_core_backup::archive_readback::{
-        ExactArchiveFile, ReadAdmission, ReadOperation, ReadbackError, ReadbackFailure,
+        ExactArchiveFile, ReadbackError, ReadbackFailure,
     };
     use solstone_core_journal_io::media::{Cleanup, PreparedMedia};
     fn refused(result: Result<PreparedMedia, ReadbackFailure>) -> ReadbackFailure {
@@ -346,10 +346,10 @@ fn packaged_readback_entry() {
             Ok(_) => panic!("readback should refuse"),
         }
     }
-    struct ProbeClock(std::cell::Cell<i64>);
+    struct ProbeClock(std::sync::atomic::AtomicI64);
     impl Clock for ProbeClock {
         fn now_unix(&self) -> i64 {
-            self.0.get()
+            self.0.load(std::sync::atomic::Ordering::SeqCst)
         }
         fn iso_week(&self) -> u8 {
             1
@@ -371,7 +371,7 @@ fn packaged_readback_entry() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs() as i64;
-    let clock = ProbeClock(std::cell::Cell::new(started));
+    let clock = Arc::new(ProbeClock(std::sync::atomic::AtomicI64::new(started)));
     let refused_admission = |repository_id: String, expected_restic_path: std::path::PathBuf| {
         // Independent admission controls use fresh synthetic roots: a refusal
         // retains its original reservation and cannot be followed by rebinding.
@@ -384,21 +384,22 @@ fn packaged_readback_entry() {
         )
         .unwrap();
         let refusal_root = Arc::new(JournalRoot::open(directory.path()).unwrap());
-        let operation = PreparedArchiveOperation::prepare(
+        let operation = OwnedPreparedArchiveOperation::prepare(
             refusal_root,
-            ArchiveBudget::new(&clock).unwrap(),
-            &clock,
+            ArchiveBudget::new(clock.as_ref()).unwrap(),
+            clock.clone(),
         )
-        .unwrap();
-        let error = ReadOperation::admit(ReadAdmission::bind(
-            operation,
-            destination.clone(),
-            keys.daily_key.clone(),
-            repository_id,
-            expected_restic_path,
-        ))
-        .err()
-        .expect("archive admission should refuse");
+        .unwrap_or_else(|failure| panic!("prepare: {}", failure.reason()));
+        let error = operation
+            .bind_read(
+                destination.clone(),
+                keys.daily_key.clone(),
+                repository_id,
+                expected_restic_path,
+            )
+            .admit()
+            .err()
+            .expect("archive admission should refuse");
         (directory, error)
     };
     let (_tool_root, tool_refusal) = refused_admission(
@@ -417,22 +418,23 @@ fn packaged_readback_entry() {
         repository_refusal.reason(),
         ReadbackError::RepositoryIdentityChanged
     );
-    let original = PreparedArchiveOperation::prepare(
+    let original = OwnedPreparedArchiveOperation::prepare(
         root.clone(),
-        ArchiveBudget::new(&clock).unwrap(),
-        &clock,
+        ArchiveBudget::new(clock.as_ref()).unwrap(),
+        clock.clone(),
     )
-    .unwrap();
+    .unwrap_or_else(|failure| panic!("prepare: {}", failure.reason()));
     let carrier = original.carrier().clone();
     let activity = original.activity().clone();
-    let mut operation = ReadOperation::admit(ReadAdmission::bind(
-        original,
-        destination,
-        keys.daily_key,
-        input["repository_id"].as_str().unwrap().into(),
-        member.path().into(),
-    ))
-    .unwrap();
+    let mut operation = original
+        .bind_read(
+            destination,
+            keys.daily_key,
+            input["repository_id"].as_str().unwrap().into(),
+            member.path().into(),
+        )
+        .admit()
+        .unwrap_or_else(|failure| panic!("admit: {}", failure.reason()));
     assert!(Arc::ptr_eq(operation.carrier(), &carrier));
     let parent = MediaDirectory::open(root.clone(), Path::new("media")).unwrap();
     let fresh = || {
@@ -522,14 +524,16 @@ fn packaged_readback_entry() {
     assert_eq!(member_changed.reason(), ReadbackError::ToolChanged);
     assert_eq!(member_changed.cleanup(), Cleanup::Complete);
     fs::write(member.path(), original_member).unwrap();
-    clock.0.set(
+    clock.0.store(
         started + solstone_core_backup::archive_admission::ARCHIVE_BACKUP_TIMEOUT_SECONDS as i64
             - 60,
+        std::sync::atomic::Ordering::SeqCst,
     );
     let mut near_deadline = operation.read_exact(&file, fresh()).unwrap();
     assert_eq!(near_deadline.cleanup(), Cleanup::Complete);
-    clock.0.set(
+    clock.0.store(
         started + solstone_core_backup::archive_admission::ARCHIVE_BACKUP_TIMEOUT_SECONDS as i64,
+        std::sync::atomic::Ordering::SeqCst,
     );
     let mut exhausted = refused(operation.read_exact(&file, fresh()));
     assert_eq!(
@@ -552,18 +556,16 @@ fn packaged_readback_entry() {
 #[test]
 #[ignore = "requires an admitted copied package and controlled synthetic S3 fixture"]
 fn packaged_cancellation_entry() {
-    use solstone_core_backup::archive_activity::PreparedArchiveOperation;
+    use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
     use solstone_core_backup::archive_admission::{
         AdmissionError, ArchiveBudget, ArchiveConfiguration, Clock,
     };
-    use solstone_core_backup::archive_readback::{
-        ExactArchiveFile, ReadAdmission, ReadOperation, ReadbackError,
-    };
+    use solstone_core_backup::archive_readback::{ExactArchiveFile, ReadbackError};
     use solstone_core_journal_io::media::Cleanup;
-    struct LocalClock(std::cell::Cell<i64>);
+    struct LocalClock(std::sync::atomic::AtomicI64);
     impl Clock for LocalClock {
         fn now_unix(&self) -> i64 {
-            self.0.get()
+            self.0.load(std::sync::atomic::Ordering::SeqCst)
         }
         fn iso_week(&self) -> u8 {
             1
@@ -580,7 +582,7 @@ fn packaged_cancellation_entry() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs() as i64;
-    let clock = LocalClock(std::cell::Cell::new(started));
+    let clock = Arc::new(LocalClock(std::sync::atomic::AtomicI64::new(started)));
     let member =
         solstone_core_installed_payload::resolve_current_member("lib/solstone-restic/restic")
             .unwrap();
@@ -597,20 +599,21 @@ fn packaged_cancellation_entry() {
         let configuration = ArchiveConfiguration::capture(&owned_root).unwrap();
         let destination = configuration.destination().unwrap();
         let password = configuration.keys().unwrap().unwrap().daily_key;
-        let original = PreparedArchiveOperation::prepare(
+        let original = OwnedPreparedArchiveOperation::prepare(
             owned_root,
-            ArchiveBudget::new_cancellable(&clock, cancellation).unwrap(),
-            &clock,
+            ArchiveBudget::new_cancellable(clock.as_ref(), cancellation).unwrap(),
+            clock.clone(),
         )
-        .unwrap();
-        let operation = ReadOperation::admit(ReadAdmission::bind(
-            original,
-            destination,
-            password,
-            input["repository_id"].as_str().unwrap().into(),
-            member.path().into(),
-        ))
-        .unwrap();
+        .unwrap_or_else(|failure| panic!("prepare: {}", failure.reason()));
+        let operation = original
+            .bind_read(
+                destination,
+                password,
+                input["repository_id"].as_str().unwrap().into(),
+                member.path().into(),
+            )
+            .admit()
+            .unwrap_or_else(|failure| panic!("admit: {}", failure.reason()));
         (directory, operation)
     };
     let file = ExactArchiveFile {
