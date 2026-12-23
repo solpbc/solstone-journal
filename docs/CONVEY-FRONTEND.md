@@ -175,8 +175,8 @@ of the same addresses, so nothing is asked twice.
 - `route` is the address being opened. `route.entry` is the id of its history
   entry, so a view that still holds what that entry showed can skip the read.
 - A view that needs nothing registers a `needs` that reads nothing. One without
-  `needs` waits for its declared first reads. Those are a hint for speed and
-  prove nothing.
+  `needs` waits for its declared first reads. Those are a hint for speed, so
+  list in `needs` what the view must have.
 - With `staged: true`, `update(params, move)` reads a new day itself with
   `move.read` and draws once `move.commit()` returns true.
 
@@ -216,7 +216,8 @@ and changes only the query or the hash is the view's (a transcript segment),
 and the router leaves it to the view. A view whose state is its address's
 query (search), or its query and hash (entities), takes a click on a link to
 its own path with another query or hash itself, once the router has left it,
-through `ctx.move` (below); the same address again is
+and writes the entry through `ctx.history`, or through `ctx.move` (below) when
+it has something to read first; the same address again is
 still the router's fresh mount. A view builds its own entries on its own path,
 never `location.pathname`, and writes nothing once the address is another
 view's.
@@ -245,18 +246,22 @@ error state reads again when the live stream next connects, once per connect.
 
 **A move keeps the page until the next one is ready** (`static/moves.js`). From
 the press until `commit()`, the view, its address and its state stay as they are.
-- One move is out at a time. A newer one ends it, and so do cancel, Back and a
-  real lock.
-- A lost link holds the move. When the link returns, everything it needs is read
-  again.
+On Back the browser has already changed the address, and it is put back if the
+move ends.
+- One move is out at a time. A newer one ends it, and so do cancel, Escape while
+  its progress shows, Back, and the owner's lock coming up. The cover a move puts
+  up while it reads the lock's policy doesn't.
+- A lost link holds the move. When the link returns, everything in `needs` is read
+  again. In a move of the view's own, only the read that was out is.
 - A read that gets no answer on a link thought to work asks about the link first.
   If the journal answers, the move has failed: a notice says so over the view that
   stayed, with "try again".
 - A move that takes two seconds says where it is going, with "cancel".
-- A page load is held the same way until the journal has just answered, so a dead
-  link never replaces a page with the browser's error. Code that sends the owner
-  somewhere calls `solRouter.navigate(href)`, which returns false only for an
-  address that isn't the journal's.
+- A page load from a link or `solRouter.navigate(href)` is held the same way until
+  the journal has just answered, so a dead link doesn't replace the page with the
+  browser's error. Code that sends the owner somewhere calls `navigate`, never
+  `location.href`. It returns false for an address the browser should take itself:
+  one that isn't a page of the journal's views, or only a new hash on this page.
 - `ctx.move(url, { mode, label }, async (move) => {})` is a move of the view's own:
   a search, a filter, a year. Read with `move.read`, call `move.commit()`, and
   draw only if it returns true. `url` is null for something with no address.
@@ -265,8 +270,10 @@ the press until `commit()`, the view, its address and its state stay as they are
 address, read the new day on the page's return and replace the old one once it is
 there. An app that shows the page is answered after that. A day in the address
 stays. So does a page with a form, a dialog or anything filled in. Nobody pressed
-anything, so it never loads a new page, opens the dialog or says it is slow. If it
-can't be done, the old day stays under a notice with "try again".
+anything, so it never loads a new page, opens the connecting dialog or says it is
+slow. If the journal can't give the new day, the old one stays under a notice with
+"try again". A lost link ends it without a word, and the next return starts it
+again.
 
 **Loading states in a contract view** don't set `aria-busy`
 (`SurfaceState.loading({ text, busy: false })`), so they are announced as they
@@ -423,18 +430,19 @@ so when the failure lasts. The today view does this in `home.js`. An error that
 **What a failed write means is told by `window.writeOutcome(error, { refused })`.**
 `refused` lists the statuses and reason codes that the endpoint answers with
 before it changes anything, or is a function of the error. The answers are
-`refused`, `denied`, `not_sent` (the change never reached the journal) and
-`unknown`. A `500` is `unknown`, because the journal can save a change and then
-fail. So is a lost reply, and any status you didn't list. A bare status from 500
-up never counts as listed, because a gateway can send it. Don't tell the owner
-that an `unknown` change failed, and don't send it again. The journal finishes a
-change it was sent even after the connection goes, so a read that doesn't show
-it yet proves nothing.
+`refused`, `denied` (a `401` or `403` from the journal), `not_sent` (the change
+never reached the journal) and `unknown`. A `500` is `unknown`, because the
+journal can save a change and then fail. So is a lost reply, and any other status
+you didn't list. A bare status from 500 up never counts as listed, because a
+gateway can send it. Don't tell the owner that an `unknown` change failed, and
+don't send it again. The journal can still finish a change after the connection
+goes, so a read that doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
-it, reads the saved state when the reply is lost, and says which of the outcomes
-in that file it was. The page clears what it keeps on a lock and when access ends.
-Views don't call `lock` or `dropAll`.
+it, reads the saved state when the reply is lost, and says what became of it. Its
+answers are listed at the top of that file. On a lock the page forgets what was
+typed and keeps only which kind of change is in doubt; when access ends it forgets
+that too. Views don't call `lock` or `dropAll`.
 
 **A change pressed while the link is known lost isn't sent, then or later.** It
 rejects at once as `not_sent`, and the shell tells the owner that it wasn't saved.
@@ -446,7 +454,7 @@ is hidden, while its link is lost, and while the dashboard is locked. It has
 returned when none of those holds and the journal has answered since. Several
 that end together are one return.
 - Hiding the page or losing the link again ends a return that is still being
-  checked. A late answer from before then tells nobody and moves nothing.
+  checked. A late answer from before then is ignored.
 - `ctx.onReturn(fn)` runs `fn` once per return. Read again what is on screen. A
   return during `fn`'s promise runs it once more afterwards. A view whose first
   load failed is mounted again instead.
@@ -462,11 +470,14 @@ that end together are one return.
 
 **An app can say whether its page is on screen** (`window.solDashboardHost` in
 `static/dashboard-lock.js`, contract in `contracts/journal-web-host/continuity.json`).
-It is in the lock's file because only that one runs before the PIN. What the app
-says is a hint. It admits nobody and uncovers nothing. In a browser, or an app
+It is in the lock's file because only that one and the contract's own words run
+before the PIN. What the app says is a hint, and never unlocks or uncovers the
+page. In a browser, or an app
 that says nothing, `onScreen` is always true and nothing here happens.
 - **Hidden:** the stream closes, polls stop and open reads end. Those reads, and
-  any started while hidden, go once the page is shown, so no view sees an error.
+  any started while hidden, go once the page is shown, so a view rarely sees an
+  error. A `fetch` cut off in its body can't be asked again, and ends as
+  `transient`.
   Only a read is ever asked again. A change already sent is left to finish, and
   one that a view saves on being hidden still goes.
 - **Preparing:** the page was opened early and may never be seen. It reads and
@@ -474,9 +485,8 @@ that says nothing, `onScreen` is always true and nothing here happens.
   Don't count something as seen while `onScreen` is false.
 - **Shown:** the page answers `settled` with `content`, `empty`, `error` or
   `locked`. The app uncovers the page on that answer, so it needs a read of the
-  lock's policy that was started for this showing. A read started earlier, a
-  heartbeat and the clock prove nothing. Without one the page says `unverified`,
-  and goes on asking.
+  lock's policy that was started for this showing, not an earlier one, a heartbeat
+  or the clock. Without one the page says `unverified`, and goes on asking.
 - **A refusal by the phone's proxy** asks the app once to restore access, however
   many requests were refused together. Each read is then asked once more. If the
   app can't restore it, the page reloads once. A refused change isn't sent again
@@ -509,7 +519,8 @@ stays as it is. The connecting dialog opens 400 ms after the owner presses
 something that needs the journal, and goes when the journal answers or the owner
 cancels. It uses no file or web font, because it opens when neither can be loaded.
 `appEvents.want(cancel)` is how a press asks for it; moves do that themselves.
-`appEvents.checkLink()` asks whether the journal answers now.
+`appEvents.checkLink()` asks whether the journal answers now. On a link already
+known lost it answers false without asking.
 
 The `online` event, or the page coming back into view, asks at once when the
 stream is already known lost. Otherwise a page coming back into view gives

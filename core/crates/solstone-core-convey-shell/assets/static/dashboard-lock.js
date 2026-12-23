@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-// The protected HTML runs this file alone, then loads the normal boot bundle
-// after admission. The same file in that bundle also serves PIN-free pages.
+// The protected HTML runs only this file and the contract's words
+// (journal-web-host.js), then loads the normal boot bundle after admission. The same file in that bundle also serves PIN-free pages.
 (function () {
   if (window.solDashboardLock) return;
   const root = document.documentElement;
