@@ -80,7 +80,7 @@ journal.window.agents.accessible.name.where.is.this.agent = di mana agen ini
 
 journal.window.agents.accessible.name.which.agent = agen mana
 
-journal.window.agents.activity.asked.nothing = tidak ada kata pencarian atau tanggal yang diberikan.
+journal.window.agents.activity.asked.nothing = agen tidak memberikan kata pencarian atau tanggal.
 
 journal.window.agents.activity.asked.query = "{ $query }"
 
@@ -104,7 +104,7 @@ journal.window.agents.activity.item.entity = entitas: { $name }
 
 journal.window.agents.activity.item.facet = faset: { $name }
 
-journal.window.agents.activity.item.memory = ingatan tersimpan
+journal.window.agents.activity.item.memory = kenangan tersimpan
 
 journal.window.agents.activity.item.other = item di jurnal Anda
 
@@ -130,7 +130,7 @@ journal.window.agents.activity.outcome.stored = disimpan
 
 journal.window.agents.activity.reason.audit.unavailable = catatan audit tidak dapat ditulis
 
-journal.window.agents.activity.reason.cursor.unavailable = inisialisasi kursor ingatan tidak tersedia
+journal.window.agents.activity.reason.cursor.unavailable = inisialisasi kursor kenangan tidak tersedia
 
 journal.window.agents.activity.reason.different.bytes = pengenal operasi terikat pada byte yang berbeda
 
@@ -164,13 +164,13 @@ journal.window.agents.activity.reason.missing.week = koneksi ini tidak memiliki 
 
 journal.window.agents.activity.reason.no.read = koneksi ini tidak memiliki izin baca
 
-journal.window.agents.activity.reason.not.indexed = materi yang diminta belum diindeks
+journal.window.agents.activity.reason.not.indexed = materi yang diminta tidak diindeks
 
 journal.window.agents.activity.reason.operation.conflict = operasi dengan ID ini sudah diproses dengan argumen yang berbeda
 
-journal.window.agents.activity.reason.original.encoding = file asli ingatan bukan UTF-8 yang valid
+journal.window.agents.activity.reason.original.encoding = file asli kenangan bukan UTF-8 yang valid
 
-journal.window.agents.activity.reason.original.unconfirmed = file asli ingatan tidak dapat dikonfirmasi ulang sebelum diserahkan
+journal.window.agents.activity.reason.original.unconfirmed = file asli kenangan tidak dapat dikonfirmasi ulang sebelum diserahkan
 
 journal.window.agents.activity.reason.outside.permission = permintaan berada di luar izin koneksi ini
 
@@ -218,23 +218,23 @@ journal.window.agents.activity.reason.read.transcripts = koneksi ini tidak memil
 
 journal.window.agents.activity.reason.read.womens.health = koneksi ini tidak memiliki izin untuk membaca siklus dan kehamilan
 
-journal.window.agents.activity.reason.receipt.unconfirmed = penyiapan bukti ingatan tidak dapat dikonfirmasi; ulangi operasi yang sama
+journal.window.agents.activity.reason.receipt.unconfirmed = penyiapan bukti kenangan tidak dapat dikonfirmasi; ulangi operasi yang sama
 
-journal.window.agents.activity.reason.record.read = item ingatan tidak dapat dibaca
+journal.window.agents.activity.reason.record.read = item kenangan tidak dapat dibaca
 
-journal.window.agents.activity.reason.record.validation = validasi item ingatan gagal
+journal.window.agents.activity.reason.record.validation = validasi item kenangan gagal
 
 journal.window.agents.activity.reason.reference.missing = referensi tidak merujuk ke apa pun yang boleh dibaca koneksi ini
 
-journal.window.agents.activity.reason.reservation.publication = reservasi ingatan tidak dapat dipublikasikan
+journal.window.agents.activity.reason.reservation.publication = reservasi kenangan tidak dapat dipublikasikan
 
-journal.window.agents.activity.reason.response.preparation = respons ingatan tidak dapat disiapkan
+journal.window.agents.activity.reason.response.preparation = respons kenangan tidak dapat disiapkan
 
-journal.window.agents.activity.reason.response.serialization = respons ingatan tidak dapat diserialisasi
+journal.window.agents.activity.reason.response.serialization = respons kenangan tidak dapat diserialisasi
 
 journal.window.agents.activity.reason.unenforceable = izin tersimpan untuk koneksi ini tidak dapat diterapkan oleh build ini
 
-journal.window.agents.activity.reason.week.whole = koneksi ini hanya dapat membaca minggu atau rentang tanggal dengan akses ke seluruh jurnal.
+journal.window.agents.activity.reason.week.whole = koneksi ini dapat membaca minggu atau rentang tanggal hanya dengan akses ke seluruh jurnal.
 
 journal.window.agents.activity.reason.whole.place = memfilter berdasarkan tempat perlu akses seluruh jurnal
 
@@ -257,7 +257,7 @@ journal.window.agents.activity.tally.deleted = { $quantity ->
     }
 
 journal.window.agents.activity.tally.empty = { $quantity ->
-       *[other] { $number_start }{ $count }{ $number_end } tidak ada yang cocok
+       *[other] { $number_start }{ $count }{ $number_end } tanpa kecocokan
     }
 
 journal.window.agents.activity.tally.error = { $quantity ->
@@ -324,7 +324,7 @@ journal.window.agents.button.label.bring.my.address.back = kembalikan alamat say
 
 journal.window.agents.button.label.change.permissions = ubah izin
 
-journal.window.agents.button.label.change.what.it.may.see = ubah apa yang boleh dilihat
+journal.window.agents.button.label.change.what.it.may.see = ubah apa yang boleh dilihatnya
 
 journal.window.agents.button.label.check = periksa
 
@@ -342,7 +342,7 @@ journal.window.agents.button.label.dismiss = tutup
 
 journal.window.agents.button.label.done = selesai
 
-journal.window.agents.button.label.keep.it.on = tetap aktifkan
+journal.window.agents.button.label.keep.it.on = biarkan tetap aktif
 
 journal.window.agents.button.label.make.a.new.code = buat kode baru
 
@@ -350,7 +350,7 @@ journal.window.agents.button.label.make.a.pairing.code = buat kode pemasangan
 
 journal.window.agents.button.label.next = berikutnya
 
-journal.window.agents.button.label.not.now = nanti saja
+journal.window.agents.button.label.not.now = jangan sekarang
 
 journal.window.agents.button.label.remove = keluarkan
 
@@ -384,7 +384,7 @@ journal.window.agents.button.label.turn.off = nonaktifkan
 
 journal.window.agents.button.label.turn.off.solstone.me = nonaktifkan solstone.me
 
-journal.window.agents.byo.dns.address.mismatch.detail = nama ini mengarah ke{ $slot1 }{ $resolved_addresses }. nama ini seharusnya memiliki satu record A, untuk server Anda di{ $slot2 }{ $relay_address }, dan tidak ada record A atau AAAA lain. jika penyedia DNS Anda menyediakan proxy atau CDN untuk nama ini, nonaktifkan.
+journal.window.agents.byo.dns.address.mismatch.detail = nama ini mengarah ke{ $slot1 }{ $resolved_addresses }. nama ini seharusnya memiliki satu record A, untuk server Anda di{ $slot2 }{ $relay_address }, dan tidak ada record A atau AAAA lain. jika penyedia DNS Anda menyediakan proxy atau CDN untuk nama ini, nonaktifkan fitur itu.
 
 journal.window.agents.byo.dns.address.nonpublic.also = nama ini juga mengarah ke { $addresses }, yang tidak ada di internet. hapus record itu. Claude tidak akan terhubung ke nama yang memilikinya.
 
@@ -400,7 +400,7 @@ journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = re
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = nama ini adalah CNAME. ganti dengan record A untuk server Anda.
 
-journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = jurnal Anda tidak dapat memeriksa DNS baru saja. jurnal mencoba lagi.
+journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = jurnal Anda tadi tidak dapat memeriksa DNS. jurnal mencoba lagi.
 
 journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = pemeriksaan DNS memerlukan waktu terlalu lama. jurnal mencoba lagi.
 
@@ -416,25 +416,25 @@ journal.window.agents.byo.host.ready = { $domain } sudah siap.
 
 journal.window.agents.byo.off.action = nonaktifkan domain
 
-journal.window.agents.byo.off.receipt = domain Anda nonaktif. pemasangan agen dan pengaturan disimpan.
+journal.window.agents.byo.off.receipt = domain Anda nonaktif. pemasangan agen dan pengaturan tetap disimpan.
 
 journal.window.agents.byo.off.receipt.undo = aktifkan kembali
 
-journal.window.agents.byo.off.scope.note = menonaktifkan menghentikan agen di domain Anda sampai Anda mengaktifkannya kembali. pemasangan agen, pengaturan domain Anda, dan ingatan agen yang tersimpan tetap disimpan.
+journal.window.agents.byo.off.scope.note = menonaktifkannya akan menghentikan agen di domain Anda sampai Anda mengaktifkannya kembali. pemasangan agen, pengaturan domain Anda, dan kenangan yang disimpan agen tetap ada.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = jurnal Anda belum memiliki sertifikatnya.
 
 journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = alamat Anda terhubung ke jurnal Anda melalui server Anda. pemeriksaan ini berjalan dari perangkat ini, jadi jika agen masih tidak dapat terhubung, periksa firewall server Anda.
 
-journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = alamat Anda belum terhubung ke jurnal Anda. periksa bahwa port 443 terbuka di server Anda dan di firewall penyedia Anda.
+journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = alamat Anda belum terhubung ke jurnal Anda. pastikan port 443 terbuka di server Anda dan di firewall penyedia Anda.
 
-journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = ada hal lain yang menjawab di alamat Anda, bukan jurnal Anda. periksa bahwa record A mengarah ke server Anda dan tidak ada proxy atau CDN di depannya.
+journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = ada hal lain yang menjawab di alamat Anda, bukan jurnal Anda. pastikan record A mengarah ke server Anda dan tidak ada proxy atau CDN di depannya.
 
-journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = server Anda tidak menerima akses masuk jurnal Anda. tempel lagi perintahnya di server itu.
+journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = server Anda tidak menerima akun jurnal Anda. tempel lagi perintahnya di server itu.
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = menghubungkan ke server Anda…
 
-journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = server Anda tidak mengizinkan jurnal Anda menggunakan port 443. mungkin ada hal lain yang menggunakan port itu, atau perintahnya tidak selesai.
+journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = server Anda tidak mengizinkan jurnal Anda menggunakan port 443. mungkin ada hal lain di server itu yang menggunakan port tersebut, atau perintahnya tidak selesai.
 
 journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = identitas server Anda berubah sejak terakhir kali jurnal Anda terhubung. jika Anda membangun ulang server itu, pilih "percayai lagi". jika tidak, periksa apakah alamat tersebut masih milik server Anda.
 
@@ -442,9 +442,9 @@ journal.window.agents.byo.relay.copy.relay.not.configured.save.your.server.s.add
 
 journal.window.agents.byo.relay.copy.relay.ok.connected.to.your.server = terhubung ke server Anda.
 
-journal.window.agents.byo.relay.unreachable.address = jurnal Anda tidak dapat terhubung ke server Anda di { $server_address }. periksa alamatnya, dan bahwa server Anda menerima SSH.
+journal.window.agents.byo.relay.unreachable.address = jurnal Anda tidak dapat terhubung ke server Anda di { $server_address }. periksa alamatnya, dan pastikan server Anda menerima SSH.
 
-journal.window.agents.byo.relay.unreachable.unknown = jurnal Anda tidak dapat terhubung ke server Anda di alamat itu. periksa alamatnya, dan bahwa server Anda menerima SSH.
+journal.window.agents.byo.relay.unreachable.unknown = jurnal Anda tidak dapat terhubung ke server Anda di alamat itu. periksa alamatnya, dan pastikan server Anda menerima SSH.
 
 journal.window.agents.byo.unconnected = agen tidak membaca apa pun sampai Anda menghubungkannya dan memilih apa yang boleh dilihatnya.
 
@@ -502,7 +502,7 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = hubungkan { $agent_name } lagi
 
-journal.window.agents.connection.again.instructions = menyiapkan { $agent_name } lagi, atau memindahkannya ke perangkat lain? hubungkan lagi dari sini agar tetap menjadi agen ini, lengkap dengan ingatan dan apa yang boleh dilihatnya. yang terhubung sekarang berhenti bekerja setelah yang baru terhubung.
+journal.window.agents.connection.again.instructions = { $agent_name } disiapkan lagi, atau dipindahkan ke perangkat lain? hubungkannya lagi dari sini agar tetap menjadi agen ini, lengkap dengan kenangannya dan apa yang boleh dilihatnya. yang terhubung sekarang berhenti bekerja setelah yang baru terhubung.
 
 journal.window.agents.connection.agents.on.this.device.and.through = agen di perangkat ini, dan melalui solstone.me, tetap bekerja.
 
@@ -510,7 +510,7 @@ journal.window.agents.connection.agents.on.this.device.keep.working = agen di pe
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = agen melalui solstone.me tetap bekerja.
 
-journal.window.agents.connection.disconnect.agent.confirmation = putuskan koneksi agen ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.disconnect.agent.confirmation = putuskan koneksi agen ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.domain = domain Anda
 
@@ -520,7 +520,7 @@ journal.window.agents.connection.journals.computer = komputer jurnal Anda
 
 journal.window.agents.connection.label.unnamed = agen terhubung
 
-journal.window.agents.connection.memory.again.instructions = hubungkan { $agent_name } lagi dari sini agar dapat mencari ingatan ini kembali. pilih apa yang boleh dilihatnya saat menghubungkannya.
+journal.window.agents.connection.memory.again.instructions = hubungkan { $agent_name } lagi dari sini agar dapat menemukan kenangan ini lagi. pilih apa yang boleh dilihatnya saat menghubungkannya.
 
 journal.window.agents.connection.network = jaringan Anda
 
@@ -532,7 +532,7 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
        *[other] mencoba { $count } kali sejak itu, terakhir { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } tetap terhubung, lengkap dengan ingatan dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan ingatannya sampai Anda melanjutkannya.
+journal.window.agents.connection.pause.description = { $agent_name } tetap terhubung, lengkap dengan kenangannya dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan kenangannya sampai Anda melanjutkannya.
 
 journal.window.agents.connection.pause.named = jeda { $agent_name }
 
@@ -542,14 +542,14 @@ journal.window.agents.connection.permissions.heading = apa yang boleh dilihat { 
 
 journal.window.agents.connection.permissions.heading.all = izin untuk { $agent_name }
 
-journal.window.agents.connection.permissions.revoked = { $agent_name } kehilangan akses pada permintaan berikutnya. apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.permissions.revoked = { $agent_name } kehilangan akses pada permintaan berikutnya. apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->
-        [local] jurnal Anda memutuskan koneksi { $agent_name } di komputer jurnal Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [lan] jurnal Anda memutuskan koneksi { $agent_name } di jaringan Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [relay] jurnal Anda memutuskan koneksi { $agent_name } di solstone.me karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [byo] jurnal Anda memutuskan koneksi { $agent_name } di domain Anda sendiri karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-       *[other] jurnal Anda memutuskan koneksi { $agent_name } karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
+       [local] jurnal Anda memutuskan koneksi { $agent_name } di komputer jurnal Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [lan] jurnal Anda memutuskan koneksi { $agent_name } di jaringan Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [relay] jurnal Anda memutuskan koneksi { $agent_name } di solstone.me karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [byo] jurnal Anda memutuskan koneksi { $agent_name } di domain Anda sendiri karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       *[other] jurnal Anda memutuskan koneksi { $agent_name } karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
     }
 
 journal.window.agents.connection.request.more.count = { $quantity ->
@@ -558,11 +558,11 @@ journal.window.agents.connection.request.more.count = { $quantity ->
 
 journal.window.agents.connection.request.tool = menggunakan { $tool_name }
 
-journal.window.agents.connection.request.waiting = belum ada. tanyakan sesuatu yang dapat ditemukan { $agent_name } di jurnal Anda, dan setiap permintaan akan muncul di sini saat tiba.
+journal.window.agents.connection.request.waiting = belum ada. tanyakan kepada { $agent_name } sesuatu yang dapat ditemukannya di jurnal Anda, dan setiap permintaan akan muncul di sini saat tiba.
 
 journal.window.agents.connection.resume.named = lanjutkan { $agent_name }
 
-journal.window.agents.connection.revoke.key.confirmation = cabut kunci ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.revoke.key.confirmation = cabut kunci ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.route = { $route ->
         [local] terhubung di perangkat yang menjalankan jurnal Anda.
@@ -572,7 +572,7 @@ journal.window.agents.connection.route = { $route ->
        *[other] terhubung.
     }
 
-journal.window.agents.connection.solstone.me.address.returned = alamat solstone.me Anda { $address } kembali ke jurnal ini pada { $returned_at }. jika itu bukan Anda, beri tahu dukungan di portal layanan. jika agen tidak dapat terhubung ke jurnal Anda, hubungkan lagi dengan kode pemasangan baru.
+journal.window.agents.connection.solstone.me.address.returned = alamat solstone.me Anda { $address } kembali ke jurnal ini pada { $returned_at }. jika itu bukan Anda, beri tahu dukungan di portal layanan. jika agen tidak dapat terhubung ke jurnal Anda, hubungkannya lagi dengan kode pemasangan baru.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } terhubung
 
@@ -582,11 +582,11 @@ journal.window.agents.connection.status.again.heading.with.key = { $agent_name }
 
 journal.window.agents.connection.status.heading = { $agent_name } terhubung.
 
-journal.window.agents.connection.the.ones.you.connected.this.way = agen yang dihubungkan dengan cara ini tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
+journal.window.agents.connection.the.ones.you.connected.this.way = agen yang Anda hubungkan dengan cara ini tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
 
 journal.window.agents.connection.this.device = perangkat ini
 
-journal.window.agents.connection.to.bring.it.back.with.its = untuk mengembalikannya beserta ingatannya, hubungkan lagi dari agen sebelumnya.
+journal.window.agents.connection.to.bring.it.back.with.its = untuk mengembalikannya beserta kenangannya, hubungkannya lagi dari agen sebelumnya.
 
 journal.window.agents.connection.unreadable.support = jurnal Anda tidak dapat membaca pengaturan agennya, jadi tidak ada agen yang dapat menggunakan jurnal Anda sampai pengaturan itu terbaca. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah. coba lagi sebentar lagi, dan jika terus terjadi, { $support_link }.
 
@@ -596,9 +596,9 @@ journal.window.agents.disclosure.label.about.this.address = tentang alamat ini
 
 journal.window.agents.disclosure.label.certificate.fingerprint = sidik jari sertifikat
 
-journal.window.agents.disclosure.label.forward.port.yourself.instead = teruskan port 443 sendiri sebagai gantinya
+journal.window.agents.disclosure.label.forward.port.yourself.instead = teruskan sendiri port 443 sebagai gantinya
 
-journal.window.agents.disclosure.label.how.this.is.protected = cara ini dilindungi
+journal.window.agents.disclosure.label.how.this.is.protected = bagaimana ini dilindungi
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = biarkan agen di jaringan Anda memverifikasi alamat ini
 
@@ -638,7 +638,7 @@ journal.window.agents.ideas.prompt.people.circles = petakan orang-orang yang pal
 
 journal.window.agents.ideas.prompt.photos = ubah foto tahun ini menjadi lembar kontak hari demi hari, dengan satu baris singkat untuk setiap foto.
 
-journal.window.agents.ideas.prompt.places.list = buat daftar tempat dan perjalanan dari tahun saya.
+journal.window.agents.ideas.prompt.places.list = buat daftar tempat dan perjalanan saya sepanjang tahun ini.
 
 journal.window.agents.ideas.prompt.places.map = buat peta tempat saya menghabiskan tahun ini, beserta perjalanan yang saya lakukan.
 
@@ -666,7 +666,7 @@ journal.window.agents.lan.off.paired.closed = agar agen di perangkat lain pada W
 
 journal.window.agents.lan.on.confirm.action = buka di Wi-Fi atau VPN saya
 
-journal.window.agents.lan.on.confirm.body = mengaktifkan ini juga membuka akses jaringan lokal di pengaturan jaringan agar perangkat yang dipasangkan dapat terhubung melalui Wi-Fi atau VPN. agen tetap perlu kode pemasangan untuk terhubung.
+journal.window.agents.lan.on.confirm.body = mengaktifkan ini juga membuka akses jaringan lokal di pengaturan jaringan agar perangkat Anda yang dipasangkan dapat terhubung melalui Wi-Fi atau VPN. agen tetap perlu kode pemasangan untuk terhubung.
 
 journal.window.agents.lan.on.confirm.cancel = biarkan nonaktif
 
@@ -704,49 +704,49 @@ journal.window.agents.local.address.taken = aktif, tetapi ada hal lain yang mema
 
 journal.window.agents.local.addresses.one.taken = aktif, tetapi ada hal lain yang memakai salah satu alamat jurnal Anda
 
-journal.window.agents.local.taken.address.warning = ada hal lain di perangkat ini yang menggunakan { $address }. agen yang menggunakan alamat itu akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $address }, dan tutup jika ada yang terbuka.
+journal.window.agents.local.taken.address.warning = ada hal lain di perangkat ini yang menggunakan { $address }. agen yang menggunakan alamat itu akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $address }, dan tutup jika ada yang terbuka.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-       *[other] ada hal lain di perangkat ini yang menggunakan alamat ini. agen yang memakainya akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $addresses }. jika ada yang terbuka, tutup.
+       *[other] ada hal lain di perangkat ini yang menggunakan alamat ini. agen yang memakainya akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $addresses }. jika ada yang terbuka, tutup.
     }
 
 journal.window.agents.me.off.confirm.action = nonaktifkan solstone.me
 
 journal.window.agents.me.off.confirm.body = agen di perangkat ini, Wi-Fi atau VPN Anda, atau domain Anda sendiri tetap bekerja. agen yang terhubung ke jurnal Anda melalui solstone.me berhenti terhubung, dan jurnal Anda tetap tidak berubah. menonaktifkan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.agents.me.off.receipt = solstone.me nonaktif. alamat dan pemasangan agen Anda disimpan.
+journal.window.agents.me.off.receipt = solstone.me nonaktif. alamat dan pemasangan agen Anda tetap disimpan.
 
 journal.window.agents.me.pairing.cue = menghubungkan agen baru memerlukan kode pemasangan sekali pakai dari hubungkan agen terlebih dahulu.
 
-journal.window.agents.memories.agent.heading = ingatan { $agent_name }
+journal.window.agents.memories.agent.heading = kenangan { $agent_name }
 
-journal.window.agents.memories.empty.key = tidak ada ingatan di jurnal Anda dari kunci ini.
+journal.window.agents.memories.empty.key = tidak ada kenangan di jurnal Anda dari kunci ini.
 
-journal.window.agents.memories.empty.pairing = tidak ada ingatan di jurnal Anda dari pemasangan ini.
+journal.window.agents.memories.empty.pairing = tidak ada kenangan di jurnal Anda dari pemasangan ini.
 
-journal.window.agents.memory.agent.disconnected.lead = { $agent_name } sudah tidak terhubung. ingatannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
+journal.window.agents.memory.agent.disconnected.lead = { $agent_name } sudah tidak terhubung. kenangannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
 
-journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } sudah tidak terhubung. ingatannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
+journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } sudah tidak terhubung. kenangannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
 
 journal.window.agents.memory.agent.saved.lead = apa yang disimpan { $agent_name }, dengan kata-katanya sendiri. jurnal Anda menyimpan ini sebagaimana ditulis dan tidak memeriksanya.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
-       *[other] sudah tidak terhubung · { $count } ingatan
+       *[other] sudah tidak terhubung · { $count } kenangan
     }
 
 journal.window.agents.memory.disconnected.count.latest = { $quantity ->
-       *[other] sudah tidak terhubung · { $count } ingatan · terbaru { $day }
+       *[other] sudah tidak terhubung · { $count } kenangan · terbaru { $day }
     }
 
 journal.window.agents.memory.label.count = { $quantity ->
-       *[other] { $count } ingatan
+       *[other] { $count } kenangan
     }
 
 journal.window.agents.memory.recall.count = { $quantity ->
-       *[other] agen dapat mencari kembali { $count } ingatannya.
+       *[other] agen dapat menemukan lagi { $count } kenangannya.
     }
 
-journal.window.agents.memory.receipt.erase.failed = tidak dapat menghapus permanen ingatan itu
+journal.window.agents.memory.receipt.erase.failed = tidak dapat menghapus permanen kenangan itu
 
 journal.window.agents.memory.receipt.erase.when = { $when ->
         [today] dihapus permanen hari ini kecuali Anda memulihkannya.
@@ -754,17 +754,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
        *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
     }
 
-journal.window.agents.memory.receipt.erased = ingatan dihapus permanen dari jurnal Anda
+journal.window.agents.memory.receipt.erased = kenangan dihapus permanen dari jurnal Anda
 
-journal.window.agents.memory.receipt.recovered = ingatan dipulihkan
+journal.window.agents.memory.receipt.recovered = kenangan dipulihkan
 
-journal.window.agents.memory.receipt.recovery.failed = tidak dapat memulihkan ingatan itu
+journal.window.agents.memory.receipt.recovery.failed = tidak dapat memulihkan kenangan itu
 
 journal.window.agents.memory.see.all.count = { $quantity ->
        *[other] lihat semua { $count }
     }
 
-journal.window.agents.message.changing.your.journal.s.address.disconnects = mengubah alamat jurnal Anda memutuskan koneksi agen yang dipasangkan di alamat lama. lanjutkan?
+journal.window.agents.message.changing.your.journal.s.address.disconnects = mengubah alamat jurnal Anda akan memutuskan koneksi agen yang dipasangkan di alamat lama. lanjutkan?
 
 journal.window.agents.message.it.may.already.be.back.in = mungkin sudah kembali di jurnal Anda. muat ulang untuk memeriksa.
 
@@ -796,7 +796,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.name.tiles.run = Tiles (tiles.run)
 
-journal.window.agents.network.certificate.agent.variables = saat memulai Claude Code, atur { $claude_variable } ke file itu. untuk Codex CLI, atur { $codex_variable } ke file itu. biarkan verifikasi TLS tetap aktif. gunakan pengaturan ini hanya untuk agen yang memerlukan alamat ini: agen akan mempercayai setiap sertifikat yang ditandatangani CA jurnal Anda. pengaturan ini tidak membuat browser Anda mempercayai CA tersebut. jika alamat jaringan perangkat ini berubah, gunakan alamat barunya; CA yang sama menandatangani sertifikat barunya.
+journal.window.agents.network.certificate.agent.variables = saat memulai Claude Code, atur { $claude_variable } ke file itu. untuk Codex CLI, atur { $codex_variable } ke file itu. biarkan verifikasi TLS tetap aktif. gunakan pengaturan ini hanya untuk agen yang memerlukan alamat ini: agen itu akan memercayai setiap sertifikat yang ditandatangani CA jurnal Anda. pengaturan ini tidak membuat browser Anda memercayai CA tersebut. jika alamat jaringan perangkat ini berubah, gunakan alamat barunya; CA yang sama menandatangani sertifikat barunya.
 
 journal.window.agents.notice.connected.body = jika Anda yang menghubungkannya, tidak ada yang perlu dilakukan. jika bukan, putuskan koneksinya di tampilan agen.
 
@@ -830,11 +830,11 @@ journal.window.agents.pair.again.heading = hubungkan { $agent_name } lagi
 
 journal.window.agents.pair.again.heading.marked = hubungkan { $agent_name }{ $agent_key } lagi
 
-journal.window.agents.pair.again.keeps.memories = ingatannya tetap disimpan.
+journal.window.agents.pair.again.keeps.memories = kenangannya tetap disimpan.
 
-journal.window.agents.pair.again.replaces.current = ingatan dan apa yang boleh dilihatnya tetap disimpan. yang terhubung sekarang berhenti bekerja setelah yang baru ini terhubung.
+journal.window.agents.pair.again.replaces.current = kenangannya dan apa yang boleh dilihatnya tetap disimpan. yang terhubung sekarang berhenti bekerja setelah yang baru ini terhubung.
 
-journal.window.agents.pair.browser.check.prefix = browser Anda membuka halaman jurnal Anda. periksa bahwa alamatnya diawali dengan { $address } sebelum melanjutkan.
+journal.window.agents.pair.browser.check.prefix = browser Anda membuka halaman jurnal Anda. pastikan alamatnya diawali dengan { $address } sebelum melanjutkan.
 
 journal.window.agents.pair.chatgpt.add.server = di chatgpt.com, buka { $plugins_start }Plugins{ $plugins_end }, pilih { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, tempel alamatnya, pilih { $authorization_start }OAuth{ $authorization_end }, lalu { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
@@ -844,7 +844,7 @@ journal.window.agents.pair.chatgpt.plugin.setup = di chatgpt.com, buka { $plugin
 
 journal.window.agents.pair.chatgpt.short.address.label = alamat solstone.me Anda (untuk plugin solstone di ChatGPT)
 
-journal.window.agents.pair.claude.code.configure = jalankan { $command } { $copy_button } lalu, di Claude Code, ketik { $menu_command }, pilih { $server } dan autentikasi.
+journal.window.agents.pair.claude.code.configure = jalankan { $command } { $copy_button } lalu, di Claude Code, ketik { $menu_command }, pilih { $server } dan lakukan autentikasi.
 
 journal.window.agents.pair.code.copy.label = salin kode pemasangan
 
@@ -888,7 +888,7 @@ journal.window.agents.pair.open.code.for.route = { $route ->
 
 journal.window.agents.pair.pick.agent.first = pilih agen di atas untuk mendapatkan kode pemasangan dan langkah penyiapannya.
 
-journal.window.agents.pair.relay.turning.on = solstone.me masih diaktifkan. kembali ke sini setelah siap.
+journal.window.agents.pair.relay.turning.on = solstone.me masih dalam proses pengaktifan. kembali ke sini setelah siap.
 
 journal.window.agents.pair.route.label = rute koneksi
 
@@ -904,7 +904,7 @@ journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }dijeda p
 
 journal.window.agents.paused.by.owner.details = Anda menjeda{ $slot1 }{ $agent_name }{ $slot2 }pada{ $slot3 }{ $pause_day }.
 
-journal.window.agents.permission.changes.apply = perubahan berlaku sejak permintaan berikutnya.
+journal.window.agents.permission.changes.apply = perubahan berlaku mulai permintaan berikutnya.
 
 journal.window.agents.permission.facet.many = { $categories }{ $slot1 }di{ $slot2 }{ $count }{ $slot3 }faset yang dipilih
 
@@ -916,7 +916,7 @@ journal.window.agents.permission.kind.audio.media.description = agen ini dapat m
 
 journal.window.agents.permission.kind.audio.media.label = sertakan audio
 
-journal.window.agents.permission.kind.body.description = pengukuran, tidur, olahraga, sesi kesadaran penuh, dan yang Anda catat, seperti makanan atau gejala, yang diimpor dari aplikasi dan perangkat seperti Apple Health, Oura, atau Strava, beserta nilainya dan catatan yang Anda tulis di sana.
+journal.window.agents.permission.kind.body.description = pengukuran, tidur, olahraga, sesi kesadaran penuh, dan yang Anda catat, seperti makanan atau gejala, yang diimpor dari aplikasi dan perangkat seperti Apple Health, Oura, atau Strava, beserta nilainya dan catatan apa pun yang Anda tulis pada data tersebut.
 
 journal.window.agents.permission.kind.body.label = data tubuh
 
@@ -932,7 +932,7 @@ journal.window.agents.permission.kind.entities.description = orang, tempat, dan 
 
 journal.window.agents.permission.kind.entities.label = entitas
 
-journal.window.agents.permission.kind.facets.description = deskripsi faset, aktivitas, acara faset, dan ringkasan yang dibuat dari jenis lain di jurnal Anda. membaca detail aslinya memerlukan izin masing-masing.
+journal.window.agents.permission.kind.facets.description = deskripsi faset, aktivitas, acara faset, dan ringkasan yang dibuat dari jenis data lain di jurnal Anda. membaca detail aslinya memerlukan izin masing-masing.
 
 journal.window.agents.permission.kind.facets.label = ringkasan
 
@@ -944,7 +944,7 @@ journal.window.agents.permission.kind.home.description = kedatangan, keberangkat
 
 journal.window.agents.permission.kind.home.label = rumah
 
-journal.window.agents.permission.kind.messages.description = kata yang ditulis dan dikirim di obrolan dan obrolan AI yang diimpor, serta email yang Anda pilih untuk disimpan, ditambah detail yang diambil dari kata-kata tersebut. lampiran email hanya disebutkan namanya di sini; isinya tidak disertakan. agen perlu izin transkrip dan pesan keduanya untuk membaca percakapan saat jurnal Anda tidak dapat membedakan apakah percakapan itu diucapkan atau ditulis.
+journal.window.agents.permission.kind.messages.description = kata yang ditulis dan dikirim di obrolan dan obrolan AI yang diimpor, serta email yang Anda pilih untuk disimpan, ditambah detail yang diambil dari kata-kata tersebut. lampiran email hanya disebutkan namanya di sini; isinya tidak disertakan. agen perlu izin transkrip sekaligus izin pesan untuk membaca percakapan saat jurnal Anda tidak dapat membedakan apakah percakapan itu diucapkan atau ditulis.
 
 journal.window.agents.permission.kind.messages.label = pesan
 
@@ -968,7 +968,7 @@ journal.window.agents.permission.kind.screen.text.description = teks dan ringkas
 
 journal.window.agents.permission.kind.screen.text.label = teks layar
 
-journal.window.agents.permission.kind.screenshots.description = agen ini dapat melihat tangkapan layar Anda dan meminta gambar apa yang ada di layar Anda pada momen tertentu, jika jurnal Anda masih menyimpan rekamannya.
+journal.window.agents.permission.kind.screenshots.description = agen ini dapat melihat tangkapan layar Anda dan meminta gambar tampilan layar Anda pada momen tertentu, jika jurnal Anda masih menyimpan rekamannya.
 
 journal.window.agents.permission.kind.screenshots.label = sertakan tangkapan layar
 
@@ -988,7 +988,7 @@ journal.window.agents.permission.kind.transactions.description = ringkasan trans
 
 journal.window.agents.permission.kind.transactions.label = transaksi
 
-journal.window.agents.permission.kind.transcripts.description = kata yang diucapkan lantang, detail yang diambil dari kata-kata tersebut, dan catatan yang disimpan aplikasi rapat bersamanya.
+journal.window.agents.permission.kind.transcripts.description = kata yang diucapkan, detail yang diambil dari kata-kata tersebut, dan catatan yang disimpan aplikasi rapat bersamanya.
 
 journal.window.agents.permission.kind.transcripts.label = transkrip
 
@@ -1004,7 +1004,7 @@ journal.window.agents.permission.places.precision.full.description = nama tempat
 
 journal.window.agents.permission.places.precision.full.label = lokasi persis
 
-journal.window.agents.permission.places.precision.heading = tingkat detail lokasi saat tempat aktif
+journal.window.agents.permission.places.precision.heading = tingkat detail lokasi saat izin tempat aktif
 
 journal.window.agents.permission.places.precision.names.description = nama tempat, nama area, dan waktu, tanpa koordinat atau sel kisi.
 
@@ -1034,7 +1034,7 @@ journal.window.agents.section.heading.earlier.agents = agen sebelumnya
 
 journal.window.agents.section.heading.its.activity = aktivitasnya
 
-journal.window.agents.section.heading.its.memories = ingatannya
+journal.window.agents.section.heading.its.memories = kenangannya
 
 journal.window.agents.section.heading.no.agents.connected.yet = belum ada agen yang terhubung
 
@@ -1064,7 +1064,7 @@ journal.window.agents.section.heading.what.was.released = yang diserahkan
 
 journal.window.agents.section.heading.your.agents = agen Anda
 
-journal.window.agents.service.account.changed = { $slot1 } mengaitkan alamat Anda ke salinan lain dari jurnal ini, jadi alamat tersebut tetap nonaktif di sini. hal ini terjadi saat jurnal dipulihkan atau disiapkan ulang. kembalikan ke sini, dan salinan lainnya berhenti menggunakannya.
+journal.window.agents.service.account.changed = { $slot1 } mengaitkan alamat Anda ke salinan lain dari jurnal ini, jadi alamat tersebut tetap nonaktif di sini. hal ini terjadi saat jurnal dipulihkan atau disiapkan ulang. kembalikan alamat itu ke sini, dan salinan lainnya akan berhenti menggunakannya.
 
 journal.window.agents.service.address.not.ready = alamat { $slot1 } Anda belum siap. jurnal Anda terus mencoba sendiri.
 
@@ -1076,9 +1076,9 @@ journal.window.agents.service.certificate.wait = kuota otoritas sertifikat saat 
 
 journal.window.agents.service.not.accepted = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.service.not.accepted.address.kept = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. alamat Anda disimpan, dan jurnal Anda terus mencoba sendiri.
+journal.window.agents.service.not.accepted.address.kept = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. alamat Anda tetap disimpan, dan jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.service.offline = jurnal Anda sedang offline. agen Anda akan terhubung setelah kembali online
+journal.window.agents.service.offline = jurnal Anda sedang offline. agen Anda akan terhubung setelah jurnal kembali online
 
 journal.window.agents.service.retrying = jurnal terus mencoba sendiri
 
@@ -1086,7 +1086,7 @@ journal.window.agents.service.services.unavailable = komputer ini tidak dapat te
 
 journal.window.agents.service.subscription = { $slot1 } belum aktif. jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
 
-journal.window.agents.service.subscription.address.kept = { $slot1 } belum aktif. alamat Anda disimpan, dan jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
+journal.window.agents.service.subscription.address.kept = { $slot1 } belum aktif. alamat Anda tetap disimpan, dan jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
 
 journal.window.agents.service.update.required = { $slot1 } perlu versi jurnal Anda yang lebih baru. perbarui jurnal Anda di komputer tempat jurnal berjalan, dan alamat Anda akan aktif sendiri.
 
@@ -1206,7 +1206,7 @@ journal.window.agents.status.text.the.journal.did.not.return.its = jurnal tidak 
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi. penyimpanan ingatan mungkin sudah tercatat.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi. kenangan mungkin sudah tersimpan.
 
 journal.window.agents.status.text.turning.on = mengaktifkan
 
@@ -1232,7 +1232,7 @@ journal.window.agents.tiles.heading = saran petak
 
 journal.window.agents.tiles.open.link = buka petak
 
-journal.window.agents.tiles.permission.description = baca file di petak mana pun dan sarankan petak baru atau pembaruan untuk Anda tinjau di tampilan petak. tidak dapat membaca apa yang disimpan petak, dan hanya Anda yang dapat menambahkan atau memperbarui petak.
+journal.window.agents.tiles.permission.description = agen dapat membaca file di petak mana pun serta menyarankan petak baru atau pembaruan untuk Anda tinjau di tampilan petak. agen tidak dapat membaca apa yang disimpan petak, dan hanya Anda yang dapat menambahkan atau memperbarui petak.
 
 journal.window.agents.tiles.permission.heading = petak
 
@@ -1250,9 +1250,9 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
 
 journal.window.agents.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
 
-journal.window.agents.title.delete.this.memory = hapus ingatan ini?
+journal.window.agents.title.delete.this.memory = hapus kenangan ini?
 
-journal.window.agents.title.erase.this.memory.now = hapus permanen ingatan ini sekarang?
+journal.window.agents.title.erase.this.memory.now = hapus permanen kenangan ini sekarang?
 
 journal.window.agents.title.moved.to.the.trash = dipindahkan ke tong sampah
 
@@ -1270,9 +1270,9 @@ journal.window.agents.trash.copy.move.to.trash.move.to.trash = pindahkan ke tong
 
 journal.window.agents.trash.copy.open.trash.open.trash = buka tong sampah
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = kenangan ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = kenangan ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
 journal.window.agents.trash.copy.recover.recover = pulihkan
 
@@ -1280,7 +1280,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = rin
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = ringkasan yang dibuat darinya di tempat lain di jurnal Anda tetap di tempatnya dan mungkin masih menyebutkannya.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = kode sudah aktif, tetapi kode hanya ditampilkan sekali. buat kode baru, lalu hubungkan lagi dari agen Anda.
+journal.window.agents.visible.text.a.code.is.already.open.but = sudah ada kode yang aktif, tetapi kode hanya ditampilkan sekali. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = domain atau subdomain yang DNS-nya mengizinkan Anda menambahkan record A dan record CAA
 
@@ -1300,7 +1300,7 @@ journal.window.agents.visible.text.add.these.two.records.for = tambahkan kedua r
 
 journal.window.agents.visible.text.address = alamat
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = agen yang terhubung melalui solstone.me tidak dapat terhubung ke jurnal Anda selama solstone.me nonaktif. alamat dan agen Anda disimpan: mengaktifkan kembali menggunakan alamat yang sama, tanpa sertifikat baru selama sertifikat yang ada masih berlaku.
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = agen yang terhubung melalui solstone.me tidak dapat terhubung ke jurnal Anda selama solstone.me nonaktif. alamat dan agen Anda tetap disimpan: jika diaktifkan kembali, alamat yang sama digunakan, tanpa sertifikat baru selama sertifikat yang ada masih berlaku.
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = agen yang terhubung melalui solstone.me berhenti terhubung ke jurnal Anda pada permintaan berikutnya.
 
@@ -1308,7 +1308,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = agen di per
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agen di perangkat yang sama dengan jurnal Anda
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang Anda hubungkan disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
+journal.window.agents.visible.text.agents.on.this.device.can.t = agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang Anda hubungkan tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = agen di perangkat ini berhenti terhubung ke jurnal Anda dalam beberapa detik.
 
@@ -1322,7 +1322,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = agen 
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = agen di perangkat lain pada Wi-Fi atau VPN Anda · gunakan alamat di jaringan yang sama dengan perangkat itu
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = agen yang menggunakannya akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = agen yang menggunakannya akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda.
 
 journal.window.agents.visible.text.and = dan
 
@@ -1334,47 +1334,47 @@ journal.window.agents.visible.text.can.suggest.corrections = boleh menyarankan k
 
 journal.window.agents.visible.text.certificates.are.rationed.each.week.and = sertifikat dijatah setiap minggu, dan jatah minggu ini sudah habis. jurnal Anda mencoba lagi sendiri.
 
-journal.window.agents.visible.text.check.the.address.starts.with = periksa alamatnya diawali dengan
+journal.window.agents.visible.text.check.the.address.starts.with = pastikan alamatnya diawali dengan
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = hubungkan satu agar dapat mencari dan membaca jurnal Anda, dalam batas yang Anda pilih.
+journal.window.agents.visible.text.connect.one.to.let.it.search = hubungkan satu agen agar dapat mencari dan membaca jurnal Anda, dalam batas yang Anda pilih.
 
 journal.window.agents.visible.text.copied = disalin
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = tidak mengharapkan halaman itu? tutup saja. tidak ada yang terhubung sampai Anda memasukkan kodenya.
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = unduh sertifikat CA LAN publik jurnal Anda di sini, lalu pindahkan file itu ke komputer yang menjalankan agen Anda. sebelum mempercayainya di sana, periksa sidik jari SHA-256-nya terhadap nilai ini:
+journal.window.agents.visible.text.download.your.journal.s.public.lan = unduh sertifikat CA LAN publik jurnal Anda di sini, lalu pindahkan file itu ke komputer yang menjalankan agen Anda. sebelum memercayainya di sana, cocokkan sidik jari SHA-256-nya dengan nilai ini:
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = delapan karakter acak tanpa informasi apa pun milik Anda. karena alamat ini mendapat sertifikat asli, alamat ini ditulis ke log sertifikat publik. catatan itu permanen: tetap ada meskipun Anda menonaktifkan solstone.me, dan menunjukkan bahwa sebuah alamat pernah ada, bukan milik siapa.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = setiap agen dapat menyimpan dan mencari kembali catatannya sendiri, apa pun yang Anda pilih di sini.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = setiap agen dapat menyimpan dan menemukan lagi catatannya sendiri, apa pun yang Anda pilih di sini.
 
 journal.window.agents.visible.text.facets = faset
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = selesaikan pengaktifannya di portal layanan, dan jurnal Anda akan mengambilnya sendiri.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = selesaikan pengaktifannya di portal layanan, dan jurnal Anda akan mendeteksinya sendiri.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = dari perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.visible.text.how.your.agents.reach.your.journal = cara agen terhubung ke jurnal Anda
+journal.window.agents.visible.text.how.your.agents.reach.your.journal = cara agen Anda terhubung ke jurnal Anda
 
 journal.window.agents.visible.text.if.another.device.can.t.reach = jika perangkat lain tidak dapat terhubung ke alamat itu, periksa apakah firewall perangkat ini memblokir koneksi masuk.
 
-journal.window.agents.visible.text.if.the.device.running.your.journal = jika perangkat yang menjalankan jurnal Anda dapat menjalankan OpenSSH di sampingnya, teruskan port TCP 443 dari server publik yang Anda kendalikan ke alamat ini, dengan membiarkan byte terenkripsi tetap utuh.
+journal.window.agents.visible.text.if.the.device.running.your.journal = jika perangkat yang menjalankan jurnal Anda juga dapat menjalankan OpenSSH, teruskan port TCP 443 dari server publik yang Anda kendalikan ke alamat ini, dengan membiarkan byte terenkripsi tetap utuh.
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = jika Anda belum mengizinkan solstone.me untuk jurnal ini, nonaktifkan lalu aktifkan kembali untuk melakukannya. jurnal Anda terus mencoba sendiri, sekitar setiap lima menit.
 
-journal.window.agents.visible.text.if.your.dns.host.s.form = jika formulir penyedia DNS Anda memiliki kolom terpisah, gunakan flags 0, tag issue, dan teks di antara tanda kutip sebagai nilainya. jika menawarkan proxy atau CDN untuk nama ini, nonaktifkan. record CAA hanya mengizinkan jurnal Anda mendapatkan sertifikat untuk nama persis ini, meskipun siapa pun yang dapat mengubah DNS domain Anda tetap dapat mendapatkan sertifikat yang mencakupnya.
+journal.window.agents.visible.text.if.your.dns.host.s.form = jika formulir penyedia DNS Anda memiliki kolom terpisah, gunakan flags 0, tag issue, dan teks di antara tanda kutip sebagai nilainya. jika penyedia menawarkan proxy atau CDN untuk nama ini, nonaktifkan fitur itu. record CAA hanya mengizinkan jurnal Anda mendapatkan sertifikat untuk nama persis ini, meskipun siapa pun yang dapat mengubah DNS domain Anda tetap dapat memperoleh sertifikat yang mencakupnya.
 
-journal.window.agents.visible.text.in.your.agent.add.your.journal = di agen Anda, tambahkan alamat jurnal Anda dan mulai menghubungkan.
+journal.window.agents.visible.text.in.your.agent.add.your.journal = di agen Anda, tambahkan alamat jurnal Anda, lalu mulai koneksinya.
 
 journal.window.agents.visible.text.it.can.t.read.your.journal = agen tidak dapat membaca jurnal Anda lagi. aktivitasnya tetap di jurnal Anda.
 
 journal.window.agents.visible.text.it.hasn.t.tried.to.reach = agen belum mencoba terhubung ke jurnal Anda sejak saat itu.
 
-journal.window.agents.visible.text.it.may.see = boleh dilihat
+journal.window.agents.visible.text.it.may.see = boleh dilihatnya
 
-journal.window.agents.visible.text.it.prints.ready.when.it.s = akan mencetak "ready" setelah selesai.
+journal.window.agents.visible.text.it.prints.ready.when.it.s = perintah itu akan mencetak "ready" setelah selesai.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = tetap terhubung, lengkap dengan ingatan dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan ingatannya sampai Anda melanjutkannya.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = agen tetap terhubung, lengkap dengan kenangannya dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan kenangannya sampai Anda melanjutkannya.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = berlaku sekali dan kedaluwarsa setelah 10 menit.
 
@@ -1386,7 +1386,7 @@ journal.window.agents.visible.text.local.socket = socket lokal
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = buat kode pemasangan terlebih dahulu. jurnal Anda hanya mengizinkan agen mulai terhubung selama kode masih aktif.
 
-journal.window.agents.visible.text.none.of.the.ways.an.agent = tidak ada cara bagi agen untuk terhubung ke jurnal Anda yang siap saat ini.
+journal.window.agents.visible.text.none.of.the.ways.an.agent = saat ini belum ada cara yang siap bagi agen untuk terhubung ke jurnal Anda.
 
 journal.window.agents.visible.text.on.a.public.server.you.control = di server publik yang Anda kendalikan, teruskan port TCP 443 melalui OpenSSH ke socket ini di perangkat yang menjalankan jurnal Anda, dengan membiarkan byte terenkripsi tetap utuh. proses SSH harus berjalan di bawah akun yang sama dengan jurnal Anda.
 
@@ -1398,7 +1398,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = hanya agen di p
 
 journal.window.agents.visible.text.only.on.the.device.running.your = hanya di perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = menampilkan hingga 100 permintaan yang cocok pertama yang ditemukan sejauh ini. total hanya mencerminkan permintaan yang ditampilkan.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = menampilkan hingga 100 permintaan cocok pertama yang ditemukan sejauh ini. total hanya mencerminkan permintaan yang ditampilkan.
 
 journal.window.agents.visible.text.paused = dijeda
 
@@ -1410,21 +1410,21 @@ journal.window.agents.visible.text.socket = socket
 
 journal.window.agents.visible.text.something.else.is.using.this.address = ada hal lain yang menggunakan alamat ini.
 
-journal.window.agents.visible.text.that.memory.isn.t.in.your = ingatan itu sudah tidak ada di jurnal Anda.
+journal.window.agents.visible.text.that.memory.isn.t.in.your = kenangan itu sudah tidak ada di jurnal Anda.
 
-journal.window.agents.visible.text.the.address.and.your.agents.are = alamat dan agen Anda disimpan: mengaktifkan kembali menggunakan alamat yang sama, tanpa sertifikat baru selama sertifikat yang ada masih berlaku. catatan sertifikat publiknya tetap ada dalam kedua kasus.
+journal.window.agents.visible.text.the.address.and.your.agents.are = alamat dan agen Anda tetap disimpan: jika diaktifkan kembali, alamat yang sama digunakan, tanpa sertifikat baru selama sertifikat yang ada masih berlaku. catatan sertifikat publiknya tetap ada dalam kedua kasus.
 
 journal.window.agents.visible.text.the.address.is.eight.random.characters = alamat tersebut terdiri dari delapan karakter acak tanpa informasi apa pun milik Anda. karena mendapat sertifikat asli, alamat tersebut ditulis ke log sertifikat publik. catatan itu permanen, dan menunjukkan bahwa sebuah alamat pernah ada, bukan milik siapa.
 
 journal.window.agents.visible.text.the.address.s.certificate.is.past = sertifikat alamat sudah melewati masa perpanjangannya dan perpanjangannya belum berhasil. jurnal Anda terus mencoba sendiri. jika sertifikat kedaluwarsa lebih dulu, agen akan melihat peringatan dari sisinya.
 
-journal.window.agents.visible.text.the.browser.on.that.device.opens = browser di perangkat itu membuka halaman jurnal Anda. browser mungkin memperingatkan tentang sertifikat kecuali Anda sudah mempercayai CA LAN jurnal Anda di sana.
+journal.window.agents.visible.text.the.browser.on.that.device.opens = browser di perangkat itu membuka halaman jurnal Anda. browser mungkin memperingatkan tentang sertifikat kecuali Anda sudah memercayai CA LAN jurnal Anda di sana.
 
 journal.window.agents.visible.text.the.device.running.your.journal.on = jurnal Anda berjalan dan online saat agen Anda terhubung
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = kode terakhir terlalu sering salah dimasukkan, sehingga tidak berlaku lagi.
 
-journal.window.agents.visible.text.the.ones.you.connected.are.kept = agen yang Anda hubungkan disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali. aktivitasnya tetap di jurnal Anda.
+journal.window.agents.visible.text.the.ones.you.connected.are.kept = agen yang Anda hubungkan tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali. aktivitasnya tetap di jurnal Anda.
 
 journal.window.agents.visible.text.the.open.code.no.longer.works = kode yang aktif tidak berlaku lagi. buat yang baru untuk agen ini.
 
@@ -1446,7 +1446,7 @@ journal.window.agents.visible.text.this.device.has.no.local.network = perangkat 
 
 journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = perangkat ini tidak terhubung ke solstone.me saat ini, jadi agen tidak dapat terhubung ke jurnal Anda melaluinya. jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.visible.text.this.isn.t.available.in.this = ini belum tersedia di versi jurnal Anda ini.
+journal.window.agents.visible.text.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
 journal.window.agents.visible.text.this.isn.t.available.on.windows = ini belum tersedia di Windows.
 
@@ -1456,9 +1456,9 @@ journal.window.agents.visible.text.turn.this.on.for.agents.on = aktifkan ini unt
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = dua record di penyedia DNS Anda
 
-journal.window.agents.visible.text.until.it.can.these.addresses.stay = sampai dapat, alamat ini tetap tertutup. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
+journal.window.agents.visible.text.until.it.can.these.addresses.stay = sampai jurnal dapat membacanya, alamat ini tetap tertutup. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = sampai dapat, ini tetap seperti sebelumnya, dan saat ini agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
+journal.window.agents.visible.text.until.it.can.this.stays.as = sampai jurnal dapat membacanya, ini tetap seperti sebelumnya, dan saat ini agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui alamat ini, dan tutup jika ada yang terbuka.
 
@@ -1474,7 +1474,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = saat aktif, agen me
 
 journal.window.agents.visible.text.where.is.this.agent = di mana agen ini?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = cara apa pun yang digunakan agen, agen hanya membaca apa yang Anda izinkan untuk dilihat.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = cara apa pun yang digunakan agen, agen hanya membaca apa yang Anda izinkan untuk dilihatnya.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = Anda menyetujuinya di portal layanan, lalu fitur itu aktif di sini.
 
@@ -1490,9 +1490,9 @@ journal.window.agents.visible.text.your.journal.can.t.read.this = jurnal Anda ti
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = jurnal Anda tidak dapat membuka alamatnya di jaringan Anda. jurnal terus mencoba sendiri.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.its = jurnal Anda tidak dapat membaca ingatannya.
+journal.window.agents.visible.text.your.journal.couldn.t.read.its = jurnal Anda tidak dapat membaca kenangannya.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca ingatan ini.
+journal.window.agents.visible.text.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca kenangan ini.
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = jurnal Anda melakukannya sendiri. Anda dapat meninggalkan halaman ini.
 
@@ -1510,21 +1510,21 @@ journal.window.agents.visible.text.your.journal.s.address = alamat jurnal Anda
 
 journal.window.agents.visible.text.your.journal.s.certificate.for.these = sertifikat jurnal Anda untuk alamat ini memiliki sidik jari SHA-256 berikut:
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi opsi ini tetap dinonaktifkan. mengaktifkan ini mengganti nilai tersebut.
+journal.window.agents.visible.text.your.journal.s.settings.file.has = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi opsi ini tetap dinonaktifkan. jika Anda mengaktifkan opsi ini, nilai tersebut akan diganti.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi agen di perangkat ini tidak diberi akses. mengaktifkan ini mengganti nilai tersebut.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi agen di perangkat ini tidak diberi akses. jika Anda mengaktifkan opsi ini, nilai tersebut akan diganti.
 
 journal.window.agents.visible.text.your.server = server Anda
 
-journal.window.agents.visible.text.your.solstone.me.address.stays.yours = alamat solstone.me Anda tetap milik Anda. menonaktifkannya di sini tidak mengubah apa pun di portal layanan. kelola di sana, dan jika Anda kembali, alamatnya tetap sama.
+journal.window.agents.visible.text.your.solstone.me.address.stays.yours = bagaimanapun, alamat solstone.me Anda tetap milik Anda. menonaktifkan solstone.me di sini tidak mengubah apa pun di portal layanan. kelola di sana, dan jika Anda kembali, alamatnya tetap sama.
 
-journal.window.agents.visible.text.your.whole.journal.includes.everything.now = seluruh jurnal Anda mencakup semuanya sekarang dan apa pun yang ditambahkan nanti, termasuk faset yang Anda buat nanti. faset yang dipilih berkembang sesuai isinya; faset yang Anda buat nanti tidak disertakan.
+journal.window.agents.visible.text.your.whole.journal.includes.everything.now = seluruh jurnal Anda mencakup semuanya sekarang dan apa pun yang ditambahkan nanti, termasuk faset yang Anda buat nanti. faset yang dipilih ikut mencakup isi baru yang ditambahkan ke dalamnya; faset yang Anda buat nanti tidak disertakan.
 
 journal.window.agents.window.explanation.a.key.you.created.anyone.holding = kunci yang Anda buat. siapa pun yang memegangnya dapat membaca apa yang boleh dilihat kunci itu sampai Anda menjeda atau mencabutnya.
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = kode yang lebih baru sudah dibuat, jadi kode ini tidak berlaku lagi. buat kode baru di sini, lalu hubungkan lagi dari agen Anda.
 
-journal.window.agents.window.explanation.add.the.address.where.your.agent = tambahkan alamatnya di tempat agen Anda meminta server MCP, lalu minta agen terhubung. jika agen sudah memiliki alamatnya, minta terhubung lagi.
+journal.window.agents.window.explanation.add.the.address.where.your.agent = tambahkan alamatnya di tempat agen Anda meminta server MCP, lalu minta agen terhubung. jika agen sudah memiliki alamatnya, minta agen itu terhubung lagi.
 
 journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = agen di mana saja, seperti ChatGPT dan Claude, terhubung ke jurnal Anda di alamatnya sendiri, melalui relai yang dioperasikan { $slot1 } untuk Anda.
 
@@ -1574,7 +1574,7 @@ journal.window.agents.window.explanation.in.claude.if.solstone.is.in = di Claude
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = tidak ada opsi yang aktif saat ini.
 
-journal.window.agents.window.explanation.none.of.its.memories.are.left = tidak ada ingatannya yang tersisa di jurnal Anda.
+journal.window.agents.window.explanation.none.of.its.memories.are.left = tidak ada kenangannya yang tersisa di jurnal Anda.
 
 journal.window.agents.window.explanation.nothing.until.you.choose = tidak ada sampai Anda memilih
 
@@ -1588,7 +1588,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = aktif, menunggu An
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = dioperasikan oleh { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = dipasangkan di browser Anda. dapat membaca apa yang boleh dilihatnya sampai Anda menjeda atau memutuskan koneksinya. jika tidak menggunakan jurnal Anda selama 30 hari, agen dijeda sampai Anda melanjutkannya.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = dipasangkan di browser Anda. agen dapat membaca apa yang boleh dilihatnya sampai Anda menjeda atau memutuskan koneksinya. jika tidak menggunakan jurnal Anda selama 30 hari, agen dijeda sampai Anda melanjutkannya.
 
 journal.window.agents.window.explanation.paused.after.days.unused = dijeda setelah 30 hari tidak digunakan
 
