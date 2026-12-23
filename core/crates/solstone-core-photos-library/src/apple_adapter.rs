@@ -423,7 +423,7 @@ pub fn resolve_smart_album_mode(
 
 /// Preserved Apple PhotoKit flags attached to each adapted candidate so
 /// [`select_library_rows`] projects back to the exact legacy [`AssetDecision`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct AppleMembershipFlags {
     in_cbm: bool,
     in_saved: bool,
@@ -611,24 +611,21 @@ pub fn select_library_rows_with_options(
     let (candidates, mode) = adapt_library_rows_with_options(rows, smart_catalog, opts)?;
     let flags_by_id: BTreeMap<&str, AppleMembershipFlags> = rows
         .iter()
-        .map(|r| {
-            (
-                r.id.as_str(),
-                AppleMembershipFlags {
-                    in_cbm: has_smart_album(r, SMART_CAPTURED_BY_ME),
-                    in_saved: has_smart_album(r, SMART_RECENTLY_SAVED),
-                    in_cloud_shared: if mode == AppleSmartAlbumMode::CapturedByMe {
-                        is_cloud_shared(r)
-                    } else {
-                        is_cloud_shared_effective(r)
-                    },
-                },
-            )
-        })
+        .map(|row| (row.id.as_str(), membership_flags(row, mode)))
         .collect();
+    let output = select_apple_candidates(&candidates, &flags_by_id, config, corrections, resolver);
+    Ok((output, mode))
+}
 
+fn select_apple_candidates(
+    candidates: &[SelectionCandidate],
+    flags_by_id: &BTreeMap<impl Ord + std::borrow::Borrow<str>, AppleMembershipFlags>,
+    config: &SelectionConfig,
+    corrections: &OwnerCorrections,
+    resolver: &GeoResolver,
+) -> SelectionOutput {
     let out = select_candidates(
-        &candidates,
+        candidates,
         config,
         corrections,
         UndatedPolicy::LegacyEpochGroup,
@@ -639,14 +636,7 @@ pub fn select_library_rows_with_options(
         .decisions
         .into_iter()
         .map(|d| {
-            let flags = flags_by_id
-                .get(d.id.as_str())
-                .copied()
-                .unwrap_or(AppleMembershipFlags {
-                    in_cbm: false,
-                    in_saved: false,
-                    in_cloud_shared: false,
-                });
+            let flags = flags_by_id.get(d.id.as_str()).copied().unwrap_or_default();
             AssetDecision {
                 id: d.id,
                 cloud_id: d.cloud_id,
@@ -685,16 +675,13 @@ pub fn select_library_rows_with_options(
         ..out.summary
     };
 
-    Ok((
-        SelectionOutput {
-            summary,
-            decisions,
-            left_out: out.left_out,
-            moments: out.moments,
-            routine_places: out.routine_places,
-        },
-        mode,
-    ))
+    SelectionOutput {
+        summary,
+        decisions,
+        left_out: out.left_out,
+        moments: out.moments,
+        routine_places: out.routine_places,
+    }
 }
 
 /// One paired device's persisted scan inventory paired with its own smart-album catalog
@@ -866,25 +853,14 @@ where
     F: Fn(&str) -> String,
 {
     if slices.is_empty() {
-        let out = select_candidates(
-            &[],
-            config,
-            corrections,
-            UndatedPolicy::LegacyEpochGroup,
-            resolver,
-        );
-        let summary = SelectionSummary {
-            decisions_sha256: canonical_sha256(&Vec::<AssetDecision>::new()),
-            ..out.summary
-        };
         return Ok(MergedLibrarySelection {
-            output: SelectionOutput {
-                summary,
-                decisions: Vec::new(),
-                left_out: out.left_out,
-                moments: out.moments,
-                routine_places: out.routine_places,
-            },
+            output: select_apple_candidates(
+                &[],
+                &BTreeMap::<&str, _>::new(),
+                config,
+                corrections,
+                resolver,
+            ),
             merged_rows: Vec::new(),
             aliases: BTreeMap::new(),
             device_modes: BTreeMap::new(),
@@ -1081,69 +1057,8 @@ where
         candidates.push(slot.candidate);
     }
 
-    let out = select_candidates(
-        &candidates,
-        config,
-        corrections,
-        UndatedPolicy::LegacyEpochGroup,
-        resolver,
-    );
-    let decisions: Vec<AssetDecision> = out
-        .decisions
-        .into_iter()
-        .map(|d| {
-            let flags = flags_by_id
-                .get(d.id.as_str())
-                .copied()
-                .unwrap_or(AppleMembershipFlags {
-                    in_cbm: false,
-                    in_saved: false,
-                    in_cloud_shared: false,
-                });
-            AssetDecision {
-                id: d.id,
-                cloud_id: d.cloud_id,
-                media_type: d.media_type,
-                captured_at: d.captured_at,
-                captured_ts: d.captured_ts,
-                local_date: d.local_date,
-                local_iso: d.local_iso,
-                local_hm: d.local_hm,
-                timezone: d.timezone,
-                tz_source: d.tz_source,
-                utc_offset_seconds: d.utc_offset_seconds,
-                coarse_place: d.coarse_place,
-                place_cluster_id: d.place_cluster_id,
-                away_from_routine: d.away_from_routine,
-                in_cbm: flags.in_cbm,
-                in_saved: flags.in_saved,
-                in_cloud_shared: flags.in_cloud_shared,
-                admitted_via_owner_mark: d.admitted_via_owner_mark,
-                admitted_via_mark_source: d.admitted_via_mark_source,
-                screenshot: d.screenshot,
-                owner_marked: d.owner_marked,
-                owner_marks: d.owner_marks,
-                decision: d.decision,
-                reason: d.reason,
-                detail: d.detail,
-                moment_id: d.moment_id,
-                collapsed_into: d.collapsed_into,
-                near_moment_id: d.near_moment_id,
-            }
-        })
-        .collect();
-    let summary = SelectionSummary {
-        decisions_sha256: canonical_sha256(&decisions),
-        ..out.summary
-    };
     Ok(MergedLibrarySelection {
-        output: SelectionOutput {
-            summary,
-            decisions,
-            left_out: out.left_out,
-            moments: out.moments,
-            routine_places: out.routine_places,
-        },
+        output: select_apple_candidates(&candidates, &flags_by_id, config, corrections, resolver),
         merged_rows,
         aliases,
         device_modes,

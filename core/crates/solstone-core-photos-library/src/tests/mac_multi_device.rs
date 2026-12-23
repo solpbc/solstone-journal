@@ -3578,3 +3578,56 @@ fn strict_revocation_refuses_bad_migration_target_and_ambiguous_receipt() {
     crate::holding::rebuild_from_plain_json(journal).unwrap();
     verify_survivor();
 }
+
+#[test]
+fn apple_membership_follows_the_selected_id_and_device_mode() {
+    let mut z = make_row("z", "2026-01-01T00:00:00Z", &[SMART_RECENTS]);
+    z.source_type = Some("cloud_shared".into());
+    let a = make_row("a", "2026-01-02T00:00:00Z", &[SMART_CAPTURED_BY_ME]);
+    let phone = DeviceScanSlice {
+        cid: "phone",
+        rows: &[a, z.clone()],
+        smart_catalog: Some(&std_catalog()),
+        opts: &SmartAlbumContractOptions::strict(),
+    };
+    let mac = DeviceScanSlice {
+        cid: "mac",
+        rows: &[z],
+        smart_catalog: Some(&recents_only_catalog()),
+        opts: &SmartAlbumContractOptions {
+            os_major: Some(15),
+            client_platform: Some("macos".into()),
+            ..Default::default()
+        },
+    };
+    let select = |slices: &[DeviceScanSlice<'_>]| {
+        let result = select_multi_device_library_rows(
+            slices,
+            &SelectionConfig::v2(),
+            &OwnerCorrections::default(),
+            &Default::default(),
+            &Default::default(),
+            str::to_owned,
+            GeoResolver::shared(),
+        )
+        .unwrap();
+        assert_eq!(
+            result.output.summary.decisions_sha256,
+            crate::selection::canonical_sha256(&result.output.decisions)
+        );
+        result.output.decisions
+    };
+    let single = select(&[phone]);
+    assert_eq!(single[0].id, "z");
+    assert!(!single[0].in_cloud_shared);
+    assert_eq!(single[1].id, "a");
+    assert!(single[1].in_cbm);
+    assert!(select(&[mac])[0].in_cloud_shared);
+    let mixed = select(&[phone, mac]);
+    assert_eq!(mixed[0].id, "dev:mac:z");
+    assert!(mixed[0].in_cloud_shared);
+    assert_eq!(mixed[1].id, "z");
+    assert!(!mixed[1].in_cloud_shared);
+    assert!(mixed[2].in_cbm);
+    assert!(select(&[]).is_empty());
+}
