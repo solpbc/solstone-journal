@@ -1213,6 +1213,145 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "full-tests")]
+    fn planned_refresh_uses_the_active_selection_with_an_old_or_absent_record() {
+        use solstone_core_brain_owner::{
+            OwnerProbe, OwnerRefreshOptions, OwnerRefreshOutcome, OwnerSppPrerequisite, refresh,
+        };
+        use solstone_core_generate::{GenerateResponse, GeneratedResponse};
+        use std::path::Path;
+        struct Fixture {
+            switch_after_read: bool,
+        }
+        impl OwnerSppPrerequisite for Fixture {
+            fn assess(&self, _: &Path, _: &Map<String, Value>, now: Timestamp) -> Value {
+                serde_json::json!({"status":"ok","observed_at":solstone_core_time::utc_rfc3339(now),"expires_at":solstone_core_time::utc_rfc3339(now+SignedDuration::from_hours(24))})
+            }
+        }
+        impl OwnerProbe for Fixture {
+            fn process_overrides(&self) -> bool {
+                false
+            }
+            fn bundled_runtime_fingerprint(
+                &self,
+                journal: &Path,
+                _: &Map<String, Value>,
+            ) -> Option<String> {
+                if self.switch_after_read {
+                    // The owner has read the planned selection. The writer
+                    // must independently check the one it finds under lease.
+                    std::fs::write(journal.join("config/journal.json"), b"{}").unwrap();
+                }
+                None
+            }
+            fn assess_bundled_runtime(
+                &self,
+                _: &Path,
+                _: Option<&str>,
+            ) -> solstone_core_brain_owner::BundledRuntimePrerequisiteAssessment {
+                panic!("not bundled")
+            }
+            fn execute_generate(
+                &self,
+                _: &solstone_core_generate::GenerateRequest,
+                _: &Path,
+                _: &Map<String, Value>,
+                _: &solstone_core_generate::Cancellation,
+            ) -> Result<GenerateResponse, solstone_core_generate::ClientError> {
+                Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                    id: None,
+                    text: "OK".into(),
+                    model: "fixture".into(),
+                    usage: serde_json::json!({}),
+                    finish_reason: "stop".into(),
+                    thinking: None,
+                    schema_validation: None,
+                    input_budget: None,
+                    request_budget: None,
+                    inference: None,
+                    hints_applied: Vec::new(),
+                })))
+            }
+        }
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let brain = BrainAdapter::new(journal.to_owned());
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let save = |model: &str| {
+            std::fs::write(journal.join("config/journal.json"),serde_json::json!({
+            "providers":{"active":{"provider":"local","model":"local/qwen3.5-4b"},"local":{"endpoint_url":"https://example.invalid/v1","served_model_id":model,"credential":"test"}},
+            "services":{"confidential":{"endpoint_url":"https://example.invalid/v1","served_model_id":model,"credential_fingerprint_sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}}
+        }).to_string()).unwrap()
+        };
+        save("first");
+        solstone_core_brain::generate_fingerprint_key(journal).unwrap();
+        for model in ["first", "second"] {
+            save(model);
+            let now = Timestamp::now();
+            let prior = brain.inspect(now).unwrap();
+            assert_eq!(prior.record.is_some(), model == "second");
+            let PlanOutcome::Start {
+                kind,
+                observed_before,
+                expires_before,
+            } = RenewalMachine::default().plan(now, &prior, brain.active_fingerprint().unwrap())
+            else {
+                panic!("missing refresh")
+            };
+            let AttemptKind::RefreshExpectedFingerprint { ref fingerprint } = kind else {
+                panic!("expected active fingerprint")
+            };
+            let options = OwnerRefreshOptions {
+                expected_fingerprint: Some(fingerprint.clone()),
+                expected_active_fingerprint: true,
+                expect_active_fingerprint_absent: false,
+            };
+            let stable = Fixture {
+                switch_after_read: false,
+            };
+            let run = || refresh(journal, &options, &stable, &stable, &|| false);
+            assert!(matches!(
+                refresh(
+                    journal,
+                    &options,
+                    &Fixture {
+                        switch_after_read: true
+                    },
+                    &stable,
+                    &|| false
+                ),
+                OwnerRefreshOutcome::StaleExpectedFingerprint { .. }
+            ));
+            save("changed");
+            assert!(matches!(
+                run(),
+                OwnerRefreshOutcome::StaleExpectedFingerprint { .. }
+            ));
+            save(model);
+            let result = run();
+            assert!(
+                matches!(result, OwnerRefreshOutcome::PersistedReady { .. }),
+                "{result:?}"
+            );
+            let attempt = Attempt {
+                kind,
+                reference: "fixture".into(),
+                observed_before,
+                expires_before,
+            };
+            assert_eq!(
+                RenewalMachine::verification_result(
+                    &attempt,
+                    0,
+                    &brain.inspect(Timestamp::now()).unwrap(),
+                    brain.active_fingerprint().unwrap()
+                ),
+                VerificationResult::Verified
+            );
+        }
+    }
+
+    #[test]
     fn planner_returns_disabled_for_non_spp_lane() {
         assert_eq!(
             RenewalMachine::default().plan(

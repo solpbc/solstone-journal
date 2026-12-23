@@ -3,8 +3,8 @@
   "coverage_limits": {
     "mutation_census": {
       "cases_that_actually_mutated": 0,
-      "distinct_routes_probed_with_a_mutating_method": 4,
-      "mutating_method_cases": 36,
+      "distinct_routes_probed_with_a_mutating_method": 3,
+      "mutating_method_cases": 24,
       "routes_with_a_successful_mutation": {}
     },
     "named_hazards_a_replay_cannot_see": [
@@ -22,15 +22,13 @@
       "POST /app/backup/destination",
       "POST /app/backup/recovery-key/rotate",
       "POST /app/backup/teardown",
-      "POST /app/backup/restore-hosted",
       "POST /app/backup/offload/restore"
     ],
     "note": "A green replay proves the recorded GET bodies and the recorded rejection bodies. It proves nothing about any route below, and those routes must be checked by reading the reference.",
     "rejection_paths_only": [
       "POST /app/backup/retention",
       "POST /app/backup/confirm",
-      "POST /app/backup/offload/config",
-      "POST /app/backup/restore"
+      "POST /app/backup/offload/config"
     ]
   },
   "generator": "scripts/convey_backup_corpus.py",
@@ -311,37 +309,6 @@
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
       },
       {
-        "body_sha256": "592754cc9264054748fbc4d36be075ad2f65943de8d2bea28e34998ae9d80fe5",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing request body",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 400,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_sha256": "17ceb643ae1a3b52de008f61c9fb69962ca1e725108cbe08534590df4718b863",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing recovery_key",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 400,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
-      },
-      {
         "body_sha256": "e03cbf2f071d0642f3ae6504c2e3c9ffd64a85428ac4401818eb6a406eeceef1",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
@@ -495,35 +462,6 @@
         },
         "status": 500,
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
-      },
-      {
-        "body_bytes": 184,
-        "body_normalized": [
-          "<JOURNAL_ROOT>"
-        ],
-        "body_sha256_basis": "raw-body",
-        "body_text": "your settings file at <JOURNAL_ROOT>/config/journal.json couldn't be read. your settings were not changed. repair the file or restore config/journal.json from a backup, then try again.",
-        "content_type": "text/plain; charset=utf-8",
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 500,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_bytes": 184,
-        "body_normalized": [
-          "<JOURNAL_ROOT>"
-        ],
-        "body_sha256_basis": "raw-body",
-        "body_text": "your settings file at <JOURNAL_ROOT>/config/journal.json couldn't be read. your settings were not changed. repair the file or restore config/journal.json from a backup, then try again.",
-        "content_type": "text/plain; charset=utf-8",
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 500,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
       },
       {
         "body_bytes": 184,
@@ -816,37 +754,6 @@
         },
         "status": 400,
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
-      },
-      {
-        "body_sha256": "592754cc9264054748fbc4d36be075ad2f65943de8d2bea28e34998ae9d80fe5",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing request body",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 400,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_sha256": "17ceb643ae1a3b52de008f61c9fb69962ca1e725108cbe08534590df4718b863",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing recovery_key",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 400,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
       },
       {
         "body_sha256": "e03cbf2f071d0642f3ae6504c2e3c9ffd64a85428ac4401818eb6a406eeceef1",
@@ -1142,37 +1049,6 @@
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
       },
       {
-        "body_sha256": "592754cc9264054748fbc4d36be075ad2f65943de8d2bea28e34998ae9d80fe5",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing request body",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 400,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_sha256": "17ceb643ae1a3b52de008f61c9fb69962ca1e725108cbe08534590df4718b863",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing recovery_key",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 400,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
-      },
-      {
         "body_sha256": "e03cbf2f071d0642f3ae6504c2e3c9ffd64a85428ac4401818eb6a406eeceef1",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
@@ -1466,37 +1342,6 @@
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
       },
       {
-        "body_sha256": "592754cc9264054748fbc4d36be075ad2f65943de8d2bea28e34998ae9d80fe5",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing request body",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 400,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_sha256": "17ceb643ae1a3b52de008f61c9fb69962ca1e725108cbe08534590df4718b863",
-        "body_sha256_basis": "canonical-json",
-        "content_type": "application/json",
-        "json": {
-          "detail": "missing recovery_key",
-          "error": "a required field is missing.",
-          "reason_code": "missing_required_field"
-        },
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 400,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
-      },
-      {
         "body_sha256": "e03cbf2f071d0642f3ae6504c2e3c9ffd64a85428ac4401818eb6a406eeceef1",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
@@ -1620,29 +1465,6 @@
         },
         "status": 302,
         "why": "recovery-key mismatch: the refusal an owner can actually trigger"
-      },
-      {
-        "body_bytes": 197,
-        "body_sha256_basis": "raw-body",
-        "content_type": "text/html; charset=utf-8",
-        "location": "/init",
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "status": 302,
-        "why": "restore with no body: refuses before reaching the restore engine"
-      },
-      {
-        "body_bytes": 197,
-        "body_sha256_basis": "raw-body",
-        "content_type": "text/html; charset=utf-8",
-        "location": "/init",
-        "method": "POST",
-        "path": "/app/backup/restore",
-        "request_json": {
-          "recovery_key": "   "
-        },
-        "status": 302,
-        "why": "restore with a blank key: whitespace refuses before reaching the restore engine"
       },
       {
         "body_bytes": 197,

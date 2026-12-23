@@ -180,8 +180,6 @@ journal.window.backup.copy.action.labels.finishing.task = Aufgabe wird gestoppt�
 
 journal.window.backup.copy.action.labels.pause = Sicherung pausieren
 
-journal.window.backup.copy.action.labels.restore = wiederherstellen
-
 journal.window.backup.copy.action.labels.resume = Sicherung fortsetzen
 
 journal.window.backup.copy.action.labels.rotate.key = Wiederherstellungsschlüssel ersetzen
@@ -716,19 +714,11 @@ journal.window.backup.copy.restore.hosted.key.label = dein Wiederherstellungssch
 
 journal.window.backup.copy.restore.hosted.key.reassurance = dieses Journal nutzt deinen Schlüssel und sendet ihn nie an { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = gib deinen Wiederherstellungsschlüssel ein, bevor du fortfährst.
-
-journal.window.backup.copy.restore.hosted.lane.intro = gib deinen Wiederherstellungsschlüssel ein, melde dich im Diensteportal an und bestätige die Wiederherstellung.
-
-journal.window.backup.copy.restore.hosted.lane.title = von { $slot1 } wiederherstellen
-
 journal.window.backup.copy.restore.hosted.operated.desc = Speicher, den { $slot1 } betreibt, erreichbar über das Diensteportal.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = das Anmeldungsfenster hat sich nicht geöffnet. versuch es noch einmal und prüfe, ob dein Browser es blockiert hat.
 
 journal.window.backup.copy.restore.hosted.primary = zum Wiederherstellen anmelden →
-
-journal.window.backup.copy.restore.hosted.reopen = Anmeldefenster erneut öffnen
 
 journal.window.backup.copy.restore.hosted.state.b = wartet auf deine Freigabe der Wiederherstellung im Diensteportal…
 
@@ -846,8 +836,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstützter Speichertyp
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = nutze den Ablauf zum Vorbereiten der gehosteten Wiederherstellung
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = einer dieser Werte konnte nicht verwendet werden.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = Wiederherstellung konnte nicht starten.
@@ -871,8 +859,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = die Wiederherstellung aus der verschlüsselten Sicherung wurde nicht fertig.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = dieses Journal ist schon mit der verschlüsselten Sicherung verknüpft, die sol pbc betreibt.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Dieses Journal muss zuerst seine Übergabe der gehosteten Wiederherstellung starten.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = eine Sicherung dort lässt sich mit dem Schlüssel dieses Journals nicht öffnen
 

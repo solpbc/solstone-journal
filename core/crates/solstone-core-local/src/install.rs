@@ -1374,6 +1374,16 @@ fn local_target_for_key_with_probe(
             (identity, name, choice.reason)
         }
     };
+    llama_target(key, model_id, runtime_pin, backend_name, &backend_reason)
+}
+
+fn llama_target(
+    key: &str,
+    model_id: &str,
+    runtime_pin: Option<Value>,
+    backend_name: &str,
+    backend_reason: &str,
+) -> Result<Value, DispatchError> {
     let runtime_pin = runtime_pin.ok_or_else(|| {
         failure_detail(
             "platform",
@@ -2672,8 +2682,7 @@ fn install_model_with_cancel(
         .map_err(|error| failure_detail("state", "attempt_superseded", error.into_detail(), 74))?;
 
     if root == generation.directory(&pins::cache_root(journal).join("models")) {
-        generation
-            .seal_with_cancel(&root, cancelled)
+        manifest::seal_model(&generation, &root, cancelled)
             .map_err(|error| model_verification_failure("model_publish_failed", error))?;
     }
     checkpoint()?;

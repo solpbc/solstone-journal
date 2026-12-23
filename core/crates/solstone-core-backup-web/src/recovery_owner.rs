@@ -132,7 +132,7 @@ pub(crate) fn active(slot: &SharedOperationSlot) -> Result<bool, String> {
 }
 
 pub(crate) fn owns_recovery(kind: &str) -> bool {
-    matches!(kind, "restore" | "restore_hosted" | "restore_recovery")
+    matches!(kind, "restore_hosted" | "restore_recovery")
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn accepted_recovery_cannot_start_its_native_writer_after_stop_returns() {
         let mut observed = Vec::new();
-        for kind in ["restore", "restore_hosted", "restore_recovery"] {
+        for kind in ["restore_hosted", "restore_recovery"] {
             let journal = tempfile::tempdir().unwrap();
             let deps = crate::BackupWebDeps::new(journal.path().to_owned());
             let generation = operation::begin(&deps.operations, kind, None, None, None)

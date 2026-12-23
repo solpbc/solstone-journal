@@ -318,7 +318,6 @@ function fixture(document) {
   const panels = add(root, 'div', { class: 'backup-panels' });
   const intro = add(panels, 'article', { 'data-backup-panel': 'intro', hidden: '' });
   add(intro, 'div', { 'data-teardown-done-banner': '', hidden: '' });
-  const showRestore = add(intro, 'button', { 'data-action': 'show-restore' });
   const generateKey = add(intro, 'button', { 'data-action': 'understand' });
   const display = add(panels, 'article', { 'data-backup-panel': 'display', hidden: '' });
   add(display, 'button', { 'data-action': 'save-key' });
@@ -443,32 +442,7 @@ function fixture(document) {
   const existingCancel = add(existingGate, 'button', { type: 'button', 'data-action': 'existing-cancel' });
   add(destination, 'div', { 'data-mode-panel': 'hosted', hidden: '' });
 
-  const restore = add(panels, 'article', { 'data-backup-panel': 'restore', hidden: '' });
-  add(restore, 'h2', { 'data-copy': 'action_labels.restore' });
-  add(restore, 'p', { 'data-copy': 'restore.hosted.choose_lane' });
-  const lanes = add(restore, 'div', { class: 'backup-restore-lanes', role: 'radiogroup' });
-  const byoLane = add(lanes, 'button', { class: 'backup-restore-lane', 'data-restore-lane': 'byo', role: 'radio', 'aria-checked': 'false', tabindex: '0' });
-  byoLane.textContent = 'your own';
-  const operatedLane = add(lanes, 'button', { class: 'backup-restore-lane', 'data-restore-lane': 'operated', role: 'radio', 'aria-checked': 'false', tabindex: '-1' });
-  operatedLane.textContent = 'operated';
-  const operated = add(restore, 'div', { 'data-restore-lane-panel': 'operated', hidden: '' });
-  const heading = add(operated, 'h4', { id: 'backup-restore-hosted-heading', 'data-copy': 'restore.hosted.lane_title' });
-  const hint = add(operated, 'p', { 'data-hosted-restore-hint': '', 'data-copy': 'restore.hosted.lane_intro' });
-  hint.textContent = '';
-  const keyControl = add(operated, 'label', { 'data-hosted-restore-key-control': '' });
-  const key = add(keyControl, 'textarea', { 'data-restore-hosted-input': '', 'aria-describedby': heading.id });
-  const keyReassurance = add(operated, 'p', { 'data-hosted-restore-key-reassurance': '' });
-  const outcome = add(operated, 'p', { id: 'backup-restore-hosted-outcome', 'data-hosted-restore-outcome': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', hidden: '' });
-  outcome.textContent = '';
-  const primary = add(operated, 'button', { class: 'primary', 'data-action': 'restore-hosted-unbound-start', disabled: '' });
-  primary.disabled = true;
-  const attemptCancel = add(operated, 'button', { 'data-action': 'cancel-hosted-restore-attempt', hidden: '' });
-  const reopen = add(operated, 'a', { 'data-hosted-restore-reopen': '', 'data-solstone-outside': '', hidden: '' });
-  const byo = add(restore, 'div', { 'data-restore-lane-panel': 'byo', hidden: '' });
-  add(byo, 'form', { 'data-restore-form': '' });
-  const panelCancel = add(restore, 'button', { 'data-action': 'cancel-restore' });
-  panelCancel.textContent = 'cancel';
-  return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
+  return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, destinationByo, destinationHosted, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
 }
 
 function createHarness(options = {}) {
@@ -479,16 +453,9 @@ function createHarness(options = {}) {
   elements.root.appendChild(summary);
   const calls = [];
   const timers = [];
-  const popups = [];
   let nextTimer = 1;
   let now = 0;
   const statusQueue = (options.statusQueue || []).slice();
-  const popupFactory = options.popupFactory || (() => ({
-    closed: false,
-    opener: {},
-    location: { replaced: null, replace(value) { this.replaced = value; } },
-    close() { this.closed = true; },
-  }));
   const fetch = (url, request = {}) => {
     const call = { url: String(url), request };
     calls.push(call);
@@ -519,10 +486,13 @@ function createHarness(options = {}) {
     location,
     navigator,
     top: null,
-    open(...args) {
-      const popup = popupFactory(...args);
-      if (popup) popups.push(popup);
-      return popup;
+    open() {
+      return {
+        closed: false,
+        opener: {},
+        location: { replaced: null, replace(value) { this.replaced = value; } },
+        close() { this.closed = true; },
+      };
     },
     setTimeout(callback, delay) {
       const timer = { id: nextTimer++, callback, delay, due: now + Math.max(0, Number(delay) || 0), cleared: false };
@@ -558,9 +528,6 @@ function createHarness(options = {}) {
   const hostJs = fs.readFileSync(path.join(shellAssets, 'journal-web-host.js'), 'utf8');
   const navJs = fs.readFileSync(path.join(shellAssets, 'external-navigation.js'), 'utf8');
   vm.runInContext(hostJs, context, { filename: 'journal-web-host.js' });
-  if (options.capable) {
-    navigator.userAgent = `${navigator.userAgent} ${window.solstoneJournalWebHost.userAgentProduct}`;
-  }
   if (options.capability) {
     window[window.solstoneJournalWebHost.javascriptCapability] = 1;
   }
@@ -574,7 +541,6 @@ function createHarness(options = {}) {
     document,
     calls,
     timers,
-    popups,
     window,
     location,
     emit(message) { for (const listener of [...eventListeners]) listener(message); },
@@ -619,39 +585,6 @@ async function ready(harness) {
 
 function click(element) {
   element.dispatchEvent(event('click', { bubbles: true }));
-}
-
-function setKey(harness, value) {
-  harness.key.value = value;
-  harness.key.dispatchEvent(event('input'));
-}
-
-function selectOperated(harness) {
-  click(harness.operatedLane);
-}
-
-function hostedSequence(statusPayload) {
-  let statusRequests = 0;
-  return (call) => {
-    if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'capability' });
-    if (call.url === '/app/backup/restore-hosted/key') return response({ portal_url: 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore' });
-    if (call.url === '/app/backup/restore-hosted/arm') return response(status(restoreOperation('restoring')));
-    if (call.url === '/app/backup/restore-hosted/activate') return response(status(restoreOperation('restoring')));
-    if (call.url === '/app/backup/status') {
-      statusRequests += 1;
-      return response(statusRequests === 1 ? status() : statusPayload || status(restoreOperation('restoring')));
-    }
-    if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-    throw new Error('unexpected fetch ' + call.url);
-  };
-}
-
-async function startToPolling(harness) {
-  assert.ok(!harness.primary.disabled, 'hosted primary is enabled before starting');
-  click(harness.primary);
-  await settle();
-  await harness.runTimer(0);
-  await settle();
 }
 
 let cases = 0;
@@ -1187,37 +1120,6 @@ asyncCase('contended admission is visible and recoverable with no invented opera
   assert.deepStrictEqual(harness.calls.map((call) => call.url), ['/app/backup/api/cleanup/retry']);
 });
 
-for (const cancelFailure of ['busy', 'fetch']) {
-asyncCase(cancelFailure + ' cancellation keeps the hosted attempt and discovers pending cleanup', async () => {
-  const sequence = hostedSequence(Object.assign(
-    status(restoreOperation('cleanup_pending', 'cleanup_pending')), { cleanup_admission: 'pending' }));
-  const harness = createHarness({ respond(call) {
-    if (call.url === '/app/backup/restore-hosted/cancel') {
-      return cancelFailure === 'busy' ? response({ reason_code: 'backup_busy' }, 400)
-        : Promise.reject(new Error('temporary cancellation fetch failure'));
-    }
-    if (call.url === '/app/backup/restore-hosted/arm') {
-      return response(Object.assign(status(restoreOperation('restoring')), { cleanup_admission: 'ready' }));
-    }
-    return sequence(call);
-  } });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  click(harness.panelCancel);
-  await settle();
-  assert.ok(!harness.restore.hidden);
-  assert.ok(harness.primary.disabled || harness.primary.hidden);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.root.getAttribute('data-state'), 'cleanup_pending');
-  assert.ok(!harness.cleanupBanner.hidden && !harness.cleanup.disabled);
-  assert.ok(!harness.outcome.textContent.includes('cancelled'));
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/activate')).length, 1);
-});
-}
-
 asyncCase('Windows active state survives a fetch failure before cleanup publication', async () => {
   let reads = 0;
   const harness = createHarness({ respond(call) {
@@ -1260,9 +1162,6 @@ for (const scope of ['own', 'global', 'contended']) {
     harness.destinationForm.dispatchEvent(event('submit'));
     harness.enableBackup.disabled = false;
     click(harness.enableBackup);
-    setKey(harness, 'synthetic recovery key');
-    assert.ok(harness.primary.disabled, 'ordinary input render cannot reopen a blocked action');
-    click(harness.primary);
     // Programmatic activation cannot bypass the delegated pending guard.
     harness.backupNow.disabled = false;
     click(harness.backupNow);
@@ -1320,328 +1219,6 @@ asyncCase('failed cleanup request keeps recovery available without rerunning an 
   assert.strictEqual(harness.root.getAttribute('data-state'), 'cleanup_pending');
   assert.ok(!harness.cleanup.hidden && !harness.cleanup.disabled);
   assert.deepStrictEqual(harness.calls.map((call) => call.url), ['/app/backup/api/cleanup/retry']);
-});
-
-asyncCase('restore lanes start unselected, stay isolated, and use roving tabindex', async () => {
-  const harness = createHarness();
-  await ready(harness);
-  assert.strictEqual(harness.byoLane.getAttribute('aria-checked'), 'false');
-  assert.strictEqual(harness.operatedLane.getAttribute('aria-checked'), 'false');
-  assert.strictEqual(harness.byoLane.getAttribute('tabindex'), '0');
-  assert.strictEqual(harness.operatedLane.getAttribute('tabindex'), '-1');
-  assert.ok(harness.byo.hidden && harness.operated.hidden);
-  assert.ok(harness.panelCancel);
-  selectOperated(harness);
-  assert.strictEqual(harness.operatedLane.getAttribute('aria-checked'), 'true');
-  assert.ok(!harness.operated.hidden && harness.byo.hidden);
-  assert.strictEqual(harness.destinationByo.getAttribute('aria-checked'), 'true');
-  click(harness.destinationHosted);
-  assert.strictEqual(harness.destinationHosted.getAttribute('aria-checked'), 'true');
-  assert.strictEqual(harness.operatedLane.getAttribute('aria-checked'), 'true');
-  harness.operatedLane.dispatchEvent(event('keydown', { key: 'ArrowLeft' }));
-  assert.strictEqual(harness.byoLane.getAttribute('aria-checked'), 'true');
-  assert.strictEqual(harness.window.document.activeElement, harness.byoLane);
-});
-
-asyncCase('popup preflight failures make no server calls', async () => {
-  for (const popupFactory of [() => null, () => ({ closed: true }), () => { throw new Error('blocked'); }]) {
-    const harness = createHarness({ popupFactory });
-    await ready(harness);
-    selectOperated(harness);
-    setKey(harness, 'recovery key');
-    click(harness.primary);
-    await settle();
-    assert.strictEqual(harness.calls.length, 0);
-    assert.ok(!harness.heading.hidden && !harness.keyControl.hidden && !harness.primary.hidden);
-    assert.ok(!harness.outcome.hidden);
-    assert.strictEqual(harness.key.getAttribute('aria-invalid'), null);
-    assert.strictEqual(harness.key.getAttribute('aria-errormessage'), null);
-  }
-});
-
-asyncCase('rapid hosted restore clicks issue one prepare request', async () => {
-  let resolvePrepare;
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') {
-        return new Promise((resolve) => { resolvePrepare = resolve; });
-      }
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      if (call.url === '/app/backup/status') return response(status());
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  assert.ok(!harness.keyReassurance.hidden);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  click(harness.primary);
-  await settle();
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/prepare')).length, 1);
-  resolvePrepare(response({ capability: 'capability' }));
-});
-
-asyncCase('switching restore lanes cancels a prepare lease received after cancellation', async () => {
-  let resolvePrepare;
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') {
-        return new Promise((resolve) => { resolvePrepare = resolve; });
-      }
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      if (call.url === '/app/backup/status') return response(status());
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle();
-  click(harness.byoLane);
-  await settle();
-  resolvePrepare(response({ capability: 'late-capability' }));
-  await settle();
-  const cancel = harness.calls.find((call) => call.url === '/app/backup/restore-hosted/cancel');
-  assert.ok(cancel);
-  assert.deepStrictEqual(JSON.parse(cancel.request.body), { capability: 'late-capability' });
-  assert.ok(!harness.byo.hidden && harness.operated.hidden);
-});
-
-asyncCase('cancelling after key submission stops before arm', async () => {
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'capability' });
-      if (call.url === '/app/backup/restore-hosted/key') return response({ portal_url: 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore' });
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status(restoreOperation('error', 'cancelled')));
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle();
-  assert.ok(!harness.attemptCancel.hidden);
-  click(harness.attemptCancel);
-  await settle();
-  assert.deepStrictEqual(harness.calls.map((call) => call.url), [
-    '/app/backup/restore-hosted/prepare',
-    '/app/backup/restore-hosted/key',
-    '/app/backup/restore-hosted/cancel',
-  ]);
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/arm')).length, 0);
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/activate')).length, 0);
-});
-
-asyncCase('invalid hosted portal URL is cancelled before arm', async () => {
-  const invalidPortalUrl = 'http://services.solstone.app/enable/backup?nonce=nonce&intent=restore';
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'capability' });
-      if (call.url === '/app/backup/restore-hosted/key') return response({ portal_url: invalidPortalUrl });
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status(restoreOperation('error', 'cancelled')));
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle();
-  assert.deepStrictEqual(harness.calls.map((call) => call.url), [
-    '/app/backup/restore-hosted/prepare',
-    '/app/backup/restore-hosted/key',
-    '/app/backup/restore-hosted/cancel',
-  ]);
-  assert.strictEqual(harness.popups[0].location.replaced, null);
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/arm')).length, 0);
-  assert.strictEqual(harness.calls.filter((call) => call.url.endsWith('/activate')).length, 0);
-  await settle(32);
-  assert.strictEqual(harness.outcome.textContent, 'something went wrong. you can try again.');
-});
-
-asyncCase('switching restore lanes cancels an in-flight hosted attempt', async () => {
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'capability' });
-      if (call.url === '/app/backup/restore-hosted/key') return new Promise(() => {});
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status(restoreOperation('error', 'cancelled')));
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle();
-  assert.ok(!harness.attemptCancel.hidden);
-  click(harness.byoLane);
-  await settle();
-  const cancel = harness.calls.find((call) => call.url === '/app/backup/restore-hosted/cancel');
-  assert.ok(cancel);
-  assert.deepStrictEqual(JSON.parse(cancel.request.body), { capability: 'capability' });
-  assert.ok(harness.attemptCancel.hidden);
-  assert.ok(!harness.byo.hidden && harness.operated.hidden);
-});
-
-asyncCase('hosted restore follows prepare key arm activate and resumes status polling', async () => {
-  const harness = createHarness({ respond: hostedSequence() });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  assert.deepStrictEqual(harness.calls.slice(0, 4).map((call) => call.url), [
-    '/app/backup/restore-hosted/prepare',
-    '/app/backup/restore-hosted/key',
-    '/app/backup/restore-hosted/arm',
-    '/app/backup/restore-hosted/activate',
-  ]);
-  assert.deepStrictEqual(JSON.parse(harness.calls[1].request.body), { capability: 'capability', recovery_key: 'recovery key' });
-  assert.deepStrictEqual(JSON.parse(harness.calls[2].request.body), { capability: 'capability' });
-  assert.deepStrictEqual(JSON.parse(harness.calls[3].request.body), { capability: 'capability' });
-  assert.strictEqual(harness.popups[0].location.replaced, 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore');
-  assert.strictEqual(harness.popups[0].opener, null);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.calls[4].url, '/app/backup/status');
-});
-
-asyncCase('no hosted backup refusal is contained in the operated lane', async () => {
-  const harness = createHarness({ respond: hostedSequence(status(restoreOperation('refused', 'no_hosted_backup'))) });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.outcome.textContent, "sol pbc isn't holding an encrypted copy for the sign-in you used.");
-  assert.ok(harness.keyControl.hidden && harness.keyReassurance.hidden && harness.primary.hidden);
-  assert.strictEqual(harness.operatedLane.getAttribute('aria-checked'), 'true');
-  assert.ok(harness.panelCancel && harness.banner.hidden);
-});
-
-asyncCase('expired hosted backup refusal is contained in the operated lane', async () => {
-  const harness = createHarness({ respond: hostedSequence(status(restoreOperation('refused', 'hosted_backup_expired'))) });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.outcome.textContent, 'sol pbc deleted that copy once 30 days had passed since encrypted backup stopped.');
-  assert.ok(harness.keyControl.hidden && harness.keyReassurance.hidden && harness.primary.hidden && harness.banner.hidden);
-});
-
-asyncCase('needs subscription leaves the operated lane quiet', async () => {
-  const harness = createHarness({ respond: hostedSequence(status(restoreOperation('needs_subscription'))) });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  await harness.runTimer(800);
-  assert.ok(harness.outcome.hidden);
-  assert.ok(!harness.keyControl.hidden && !harness.primary.hidden);
-});
-
-asyncCase('operated auth failure uses copy distinct from the shared reason', async () => {
-  const harness = createHarness({ respond: hostedSequence(status(restoreOperation('error', 'auth_failed'))) });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.outcome.textContent, "that recovery key didn't unlock the backup. check the key, then try signing in again.");
-  assert.notStrictEqual(harness.outcome.textContent, "that recovery key didn't unlock the backup. check the key first, then the destination details.");
-});
-
-asyncCase('restore prepare consent-window expiry has its own copy', async () => {
-  const harness = createHarness({ respond: hostedSequence(status(restoreOperation('error', 'restore_prepare_expired'))) });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  await startToPolling(harness);
-  await harness.runTimer(800);
-  assert.strictEqual(harness.outcome.textContent, 'the approval took too long. try again.');
-  assert.notStrictEqual(harness.outcome.textContent, 'start with the recovery key. if it still fails, check the destination details.');
-});
-
-asyncCase('hosted recovery-key ARIA separates local validation from C3 failures', async () => {
-  const harness = createHarness({ popupFactory: () => null });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  assert.ok(harness.primary.disabled);
-  click(harness.primary);
-  await settle();
-  assert.strictEqual(harness.key.getAttribute('aria-describedby'), harness.heading.id);
-  assert.strictEqual(harness.key.getAttribute('aria-invalid'), 'true');
-  assert.strictEqual(harness.key.getAttribute('aria-errormessage'), harness.outcome.id);
-  setKey(harness, 'recovery key');
-  assert.ok(!harness.primary.disabled);
-  assert.strictEqual(harness.key.getAttribute('aria-describedby'), harness.heading.id);
-  click(harness.primary);
-  await settle();
-  assert.strictEqual(harness.key.getAttribute('aria-invalid'), null);
-  assert.strictEqual(harness.key.getAttribute('aria-errormessage'), null);
-  assert.strictEqual(harness.key.getAttribute('aria-describedby'), harness.heading.id);
-  assert.strictEqual(harness.root.querySelectorAll('[role="status"]').filter((element) => {
-    for (let current = element; current; current = current.parentElement) {
-      if (current.hidden) return false;
-    }
-    return true;
-  }).length, 1);
-});
-
-asyncCase('server invalid_key marks the hosted recovery key invalid', async () => {
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'capability' });
-      if (call.url === '/app/backup/restore-hosted/key') return response({ reason_code: 'invalid_key' }, 400);
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status());
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle(32);
-  assert.strictEqual(harness.key.getAttribute('aria-invalid'), 'true');
-  assert.strictEqual(harness.key.getAttribute('aria-errormessage'), harness.outcome.id);
-  assert.strictEqual(
-    harness.outcome.textContent,
-    'that recovery key didn\'t unlock the backup. re-enter the key from your saved copy.',
-  );
-});
-
-asyncCase('primary remains disabled through an in-flight attempt', async () => {
-  let resolvePrepare;
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return new Promise((resolve) => { resolvePrepare = resolve; });
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  selectOperated(harness);
-  setKey(harness, 'recovery key');
-  click(harness.primary);
-  await settle();
-  assert.ok(harness.primary.disabled);
-  harness.primary.disabled = false;
-  harness.key.dispatchEvent(event('input'));
-  assert.ok(harness.primary.disabled);
-  resolvePrepare(response({ capability: 'capability' }));
 });
 
 // F-1: 'checked_subset' is restic's --read-data-subset selector. The last ISO
@@ -1806,199 +1383,6 @@ asyncCase('a single-part verification says it covered everything', async () => {
   assert.strictEqual(subset.textContent, 'checked all of your backup this week.');
 });
 
-asyncCase('capable host unbound restore start assigns location, avoids window.open, and exposes reopen anchor', async () => {
-  const sequence = hostedSequence(status(restoreOperation('restoring')));
-  const harness = createHarness({
-    capable: true,
-    respond: sequence,
-  });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  setKey(harness, 'valid recovery key');
-  click(harness.primary);
-  await settle();
-  await harness.runTimer(0);
-  await settle();
-  assert.strictEqual(harness.popups.length, 0, 'capable host does not open popups');
-  assert.strictEqual(harness.location.assigned, 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore');
-  assert.ok(!harness.reopen.hidden, 'reopen anchor is visible while waiting for activation');
-  assert.strictEqual(harness.reopen.getAttribute('href'), 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore');
-
-  // Clicking reopen anchor navigates top-level location
-  harness.location.assigned = null;
-  click(harness.reopen);
-  assert.strictEqual(harness.location.assigned, 'https://services.solstone.app/enable/backup?nonce=nonce&intent=restore');
-});
-
-asyncCase('hosted restore key exchange rejecting unsafe portal URL cleans up attempt and shows error', async () => {
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') return response({ capability: 'cap123' });
-      if (call.url === '/app/backup/restore-hosted/key') return response({ portal_url: 'javascript:alert(1)' });
-      if (call.url === '/app/backup/restore-hosted/cancel') return response({ success: true });
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  setKey(harness, 'key for bad portal');
-  click(harness.primary);
-  await settle();
-  assert.strictEqual(harness.location.assigned, null, 'no location assigned on bad portal');
-  assert.strictEqual(harness.popups.length, 1, 'browser popup was created');
-  assert.strictEqual(harness.popups[0].closed, true, 'browser popup was closed');
-  assert.ok(!harness.outcome.hidden, 'outcome error is displayed');
-});
-
-asyncCase('cancel during restore-hosted prepare releases gate and drops attempt', async () => {
-  let prepareResolve;
-  const harness = createHarness({
-    respond(call) {
-      if (call.url === '/app/backup/restore-hosted/prepare') {
-        return new Promise((resolve) => { prepareResolve = resolve; });
-      }
-      if (call.url === '/app/backup/restore-hosted/cancel') return response(status());
-      if (call.url === '/app/backup/status') return response(status());
-      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: {}, days: [] });
-      throw new Error('unexpected fetch ' + call.url);
-    },
-  });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  setKey(harness, 'key for cancel test');
-  click(harness.primary);
-  await settle();
-  // Cancel while prepare is inflight
-  click(harness.attemptCancel);
-  await settle();
-  // Late resolution of prepare
-  prepareResolve(response({ capability: 'late_cap' }));
-  await settle();
-  // Verify cancel POST body has capability: 'late_cap' and no key/arm/activate was called
-  const cancelCalls = harness.calls.filter((c) => c.url === '/app/backup/restore-hosted/cancel');
-  assert.strictEqual(cancelCalls.length, 1, 'cancel was called for late prepare');
-  assert.deepStrictEqual(JSON.parse(cancelCalls[0].request.body), { capability: 'late_cap' });
-  assert.strictEqual(harness.calls.filter((c) => c.url.includes('/key')).length, 0, 'no key call after cancel');
-  assert.strictEqual(harness.calls.filter((c) => c.url.includes('/arm')).length, 0, 'no arm call after cancel');
-  assert.strictEqual(harness.calls.filter((c) => c.url.includes('/activate')).length, 0, 'no activate call after cancel');
-});
-
-for (const boundary of ['key', 'arm', 'activate']) {
-  for (const rejects of [false, true]) {
-    asyncCase(`late ${boundary} ${rejects ? 'failure' : 'success'} cannot change replacement restore`, async () => {
-      let completeOld;
-      let rejectOld;
-      let preparations = 0;
-      const url = (id) => `https://services.solstone.app/enable/backup?nonce=${id}&intent=restore`;
-      const harness = createHarness({ capable: true, respond(call) {
-        const body = call.request.body && JSON.parse(call.request.body);
-        if (call.url.endsWith('/prepare')) return response({ capability: ++preparations === 1 ? 'A' : 'B' });
-        if (call.url.endsWith('/' + boundary) && body.capability === 'A') {
-          return new Promise((resolve, reject) => { completeOld = resolve; rejectOld = reject; });
-        }
-        if (call.url.endsWith('/key')) return response({ portal_url: url(body.capability) });
-        if (call.url.endsWith('/arm') || call.url.endsWith('/activate')) {
-          return response(status(Object.assign(restoreOperation('restoring'), { portal_url: url(body.capability) })));
-        }
-        if (call.url.endsWith('/cancel')) return response(status());
-      } });
-      await ready(harness);
-      click(harness.showRestore);
-      selectOperated(harness);
-      setKey(harness, 'local key A');
-      click(harness.primary);
-      await settle();
-      if (boundary !== 'key') { await harness.runTimer(0); await settle(); }
-      assert.ok(completeOld, 'old request reached the held boundary');
-      click(harness.attemptCancel);
-      await settle();
-      setKey(harness, 'local key B');
-      click(harness.primary);
-      await settle();
-      await harness.runTimer(0);
-      await settle();
-      const before = harness.calls.length;
-      const outcome = harness.outcome.textContent;
-      const destination = harness.location.assigned;
-      if (rejects) rejectOld(new Error('old request failed'));
-      else completeOld(response(boundary === 'key' ? { portal_url: url('A') }
-        : status(Object.assign(restoreOperation('error', 'auth_failed'), { portal_url: url('A') }))));
-      await settle(40);
-      assert.strictEqual(harness.location.assigned, destination, 'old reply cannot launch');
-      assert.strictEqual(harness.outcome.textContent, outcome, 'old reply cannot set error or reset UI');
-      assert.strictEqual(harness.calls.length, before, 'old reply cannot poll, advance or cancel replacement');
-      assert.strictEqual(harness.calls.filter(c => c.url.endsWith('/cancel')).length, 1);
-      assert.deepStrictEqual(JSON.parse(harness.calls.find(c => c.url.endsWith('/cancel')).request.body), { capability: 'A' });
-    });
-  }
-}
-
-asyncCase('terminal arm reply stops activation and closes its browser reservation', async () => {
-  const harness = createHarness({ respond(call) {
-    if (call.url.endsWith('/prepare')) return response({ capability: 'terminal' });
-    if (call.url.endsWith('/key')) return response({ portal_url: 'https://services.solstone.app/enable/backup?nonce=terminal' });
-    if (call.url.endsWith('/arm')) return response(status(restoreOperation('error', 'restore_prepare_expired')));
-  } });
-  await ready(harness);
-  click(harness.showRestore);
-  selectOperated(harness);
-  setKey(harness, 'local key');
-  click(harness.primary);
-  await settle();
-  await harness.runTimer(0);
-  await settle();
-  assert.strictEqual(harness.calls.filter(c => c.url.endsWith('/activate')).length, 0);
-  assert.strictEqual(harness.popups[0].closed, true);
-  assert.strictEqual(harness.reopen.hidden, true);
-});
-
-for (const failure of ['reject', 'throw']) {
-  asyncCase(`outside dispatch ${failure} releases only its own restore capability before arm`, async () => {
-    const harness = createHarness({ capable: true, respond(call) {
-      if (call.url.endsWith('/prepare')) return response({ capability: 'dispatch' });
-      if (call.url.endsWith('/key')) return response({ portal_url: 'https://services.solstone.app/enable/backup?nonce=dispatch' });
-      if (call.url.endsWith('/cancel')) return response(status());
-    } });
-    await ready(harness);
-    harness.window.solstoneOutside.navigateReserved = () => {
-      if (failure === 'throw') throw new Error('dispatch failed');
-      return false;
-    };
-    click(harness.showRestore);
-    selectOperated(harness);
-    setKey(harness, 'local key');
-    click(harness.primary);
-    await settle();
-    await harness.runTimer(0);
-    await settle();
-    assert.strictEqual(harness.calls.filter(c => c.url.endsWith('/arm') || c.url.endsWith('/activate')).length, 0);
-    assert.deepStrictEqual(JSON.parse(harness.calls.find(c => c.url.endsWith('/cancel')).request.body), { capability: 'dispatch' });
-    assert.ok(!harness.outcome.hidden && harness.outcome.classList.contains('is-error'));
-  });
-}
-
-for (const phase of ['restoring', 'done', 'error', 'cleanup_pending', 'refused', 'needs_subscription']) {
-  asyncCase(`reopen after reload follows server operation eligibility: ${phase}`, async () => {
-    const operation = Object.assign(restoreOperation(phase), { portal_url: 'https://services.solstone.app/enable/backup?nonce=reloaded' });
-    const harness = createHarness({ capable: true, statusQueue: [status(operation)] });
-    await ready(harness);
-    click(harness.showRestore);
-    selectOperated(harness);
-    assert.strictEqual(harness.reopen.hidden, phase !== 'restoring');
-    if (phase === 'restoring') {
-      const before = harness.calls.length;
-      click(harness.reopen);
-      assert.strictEqual(harness.location.assigned, operation.portal_url);
-      assert.strictEqual(harness.calls.length, before, 'reopen repeats no preparation');
-    } else assert.strictEqual(harness.reopen.href, '');
-  });
-}
-
 asyncCase('general backup summary replaces a reassuring result after failed polling and recovers on reload', async () => {
   let reads = 0;
   const success = { status: 'ok', time: 1770000000, snapshot_id: 'copy-a' };
@@ -2124,11 +1508,9 @@ for (const [phase, deleted] of [['wiped', true], ['binding_superseded', false]])
     assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, !deleted);
     assert.strictEqual(harness.root.querySelector('[data-operation-error]').textContent, guidance || '');
 
-    // Anything that runs next replaces that result, and the page comes back here.
+    // Anything that runs next replaces that result, and the page still says it.
     current = status({ kind: 'restore_hosted', phase: 'error', reason_code: 'cancelled' });
     harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
-    await settle();
-    click(harness.panelCancel);
     await settle();
     assert.strictEqual(harness.root.querySelector('[data-backup-panel="intro"]').hidden, false);
     assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, !deleted);

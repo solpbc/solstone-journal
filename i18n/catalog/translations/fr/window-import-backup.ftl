@@ -206,8 +206,6 @@ journal.window.backup.copy.action.labels.finishing.task = arrêt de la tâche en
 
 journal.window.backup.copy.action.labels.pause = mettre la sauvegarde en pause
 
-journal.window.backup.copy.action.labels.restore = restaurer
-
 journal.window.backup.copy.action.labels.resume = reprendre la sauvegarde
 
 journal.window.backup.copy.action.labels.rotate.key = remplacer la clé de récupération
@@ -742,19 +740,11 @@ journal.window.backup.copy.restore.hosted.key.label = ta clé de récupération
 
 journal.window.backup.copy.restore.hosted.key.reassurance = ce journal utilise ta clé et ne l’envoie jamais à { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = saisis ta clé de récupération avant de continuer.
-
-journal.window.backup.copy.restore.hosted.lane.intro = saisis ta clé de récupération, connecte-toi au portail des services, puis confirme la restauration.
-
-journal.window.backup.copy.restore.hosted.lane.title = restaurer depuis { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = stockage exploité par { $slot1 }, accessible via le portail des services.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = la fenêtre de connexion ne s’est pas ouverte. réessaie et vérifie si ton navigateur l’a bloquée.
 
 journal.window.backup.copy.restore.hosted.primary = se connecter pour restaurer →
-
-journal.window.backup.copy.restore.hosted.reopen = rouvrir la fenêtre de connexion
 
 journal.window.backup.copy.restore.hosted.state.b = en attente de ton approbation de la restauration dans le portail des services…
 
@@ -876,8 +866,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = type de stockage non pris en charge
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = passe par la préparation de la restauration hébergée
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = impossible de démarrer la restauration.
@@ -901,8 +889,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = la restauration depuis la sauvegarde chiffrée n’a pas abouti.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ce journal est déjà lié à la sauvegarde chiffrée exploitée par sol pbc.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Ce journal doit d’abord lancer le transfert pour la restauration hébergée.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = la clé de ce journal n’ouvre pas la sauvegarde qui se trouve à cet endroit
 

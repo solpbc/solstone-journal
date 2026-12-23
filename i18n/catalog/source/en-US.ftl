@@ -8284,8 +8284,6 @@ journal.window.backup.copy.action.labels.finishing.task = stopping task…
 
 journal.window.backup.copy.action.labels.pause = pause backup
 
-journal.window.backup.copy.action.labels.restore = restore
-
 journal.window.backup.copy.action.labels.resume = resume backup
 
 journal.window.backup.copy.action.labels.rotate.key = replace recovery key
@@ -8798,19 +8796,11 @@ journal.window.backup.copy.restore.hosted.key.label = your recovery key
 
 journal.window.backup.copy.restore.hosted.key.reassurance = this journal uses your key and never sends it to { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = enter your recovery key before continuing.
-
-journal.window.backup.copy.restore.hosted.lane.intro = enter your recovery key, then sign in to the services portal and confirm the restore.
-
-journal.window.backup.copy.restore.hosted.lane.title = restore from { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = storage { $slot1 } runs, reached through the services portal.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = the sign-in window didn't open. try again, and check whether your browser blocked it.
 
 journal.window.backup.copy.restore.hosted.primary = sign in to restore →
-
-journal.window.backup.copy.restore.hosted.reopen = open sign-in again
 
 journal.window.backup.copy.restore.hosted.state.b = waiting for you to approve the restore in the services portal…
 
@@ -8860,8 +8850,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = unsupported backend
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = use the hosted restore prepare flow
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = one of those values couldn't be used.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = restore couldn't start.
@@ -8885,8 +8873,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = the restore from encrypted backup didn't finish.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = this journal is already linked to encrypted backup, operated by sol pbc.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = This journal must start its hosted restore handoff first.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = a backup there doesn't open with this journal's key
 

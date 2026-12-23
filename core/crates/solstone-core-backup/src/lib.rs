@@ -56,7 +56,8 @@ pub use archive_readback::SUPPORTED_RESTIC_VERSION;
 pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
 pub use hosted::{
-    delete_hosted_binding, load_hosted_binding, load_hosted_binding_at_root, save_hosted_binding,
+    delete_hosted_binding, delete_hosted_binding_if, load_hosted_binding,
+    load_hosted_binding_at_root, save_hosted_binding,
 };
 pub use keys::{
     CROCKFORD_ALPHABET, RECOVERY_KEY_LENGTH, confirm_recovery_key, format_recovery_key_display,

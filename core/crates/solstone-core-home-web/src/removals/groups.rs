@@ -207,7 +207,7 @@ fn agreed_set(journal_root: &Path, month: &str, device: &str) -> Result<Value, &
     let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let observation = root.identity().observation_id();
-    let mut marks = listed_marks(&register);
+    let mut marks = listed_marks(&root, &register);
     marks.retain(|mark| holds(month, device, mark));
     let (failed, segments) = by_segment(&marks);
     // What the context holds besides its marks.
@@ -227,13 +227,8 @@ fn agreed_set(journal_root: &Path, month: &str, device: &str) -> Result<Value, &
             let mark = serde_json::to_vec(mark).map_err(|_| OUTCOME_UNKNOWN)?;
             bytes = bytes.saturating_add(mark.len() + 1);
         }
-        // One approval proves one repository, and a review context holds only
-        // this journal's own offers.
-        if marks.len() > REVIEW_PAGE_SIZE
-            || bytes > room
-            || repositories.len() > 1
-            || offers().any(|offer| offer.proof.journal_id != observation)
-        {
+        // One approval proves one repository.
+        if marks.len() > REVIEW_PAGE_SIZE || bytes > room || repositories.len() > 1 {
             left_out.extend(
                 marks
                     .iter()

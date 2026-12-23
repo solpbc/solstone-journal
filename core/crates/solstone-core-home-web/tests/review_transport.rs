@@ -168,7 +168,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn copied_policy_context_changes_and_copied_bound_offer_refuses() {
+    async fn copied_policy_context_changes_and_copied_bound_offer_is_not_listed() {
         let original = journal();
         let copied = journal();
         let policy = mark(original.path(), "policy.flac", false);
@@ -183,8 +183,26 @@ mod tests {
         let bytes = save(original.path(), &[bound]);
         fs::write(copied.path().join("health/retention-marks.json"), &bytes).unwrap();
         let response = list(copied.path()).await;
-        assert_eq!(response["state"], "list.register_unavailable");
-        assert!(response["review_context"].is_null());
+        assert_eq!(response["state"], "list.empty");
+        assert_eq!(response["total_rows"], 0);
+        assert_eq!(
+            fs::read(copied.path().join("health/retention-marks.json")).unwrap(),
+            bytes
+        );
+
+        // The offer never hides what the owner can decide there.
+        let rows = [
+            mark(original.path(), "bound.flac", true),
+            mark(original.path(), "policy.flac", false),
+        ];
+        let bytes = save(original.path(), &rows);
+        fs::write(copied.path().join("health/retention-marks.json"), &bytes).unwrap();
+        let response = list(copied.path()).await;
+        assert_eq!(response["state"], "list.ready");
+        assert_eq!(response["total_rows"], 1);
+        assert_eq!(response["removals"].as_array().unwrap().len(), 1);
+        assert_eq!(response["removals"][0]["id"], rows[1].id.as_str());
+        assert_eq!(list(original.path()).await["total_rows"], 2);
         assert_eq!(
             fs::read(copied.path().join("health/retention-marks.json")).unwrap(),
             bytes

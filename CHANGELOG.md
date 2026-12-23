@@ -34,6 +34,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - this is a security fix. if you switched providers while a request was waiting for confidential processing, your journal could send that request to the new provider. your journal can't tell whether that happened. it now stops the request if the provider changes while it waits.
 - this is a security fix. if you changed the address for your own model, the new service could receive the key you saved for the previous one. your journal can't tell whether that happened. your journal now clears the old key when you change the address.
+- on your computer, the built-in model could stop waking up after several idle breaks. it now wakes when work is waiting. when the model stops for battery or schedule settings, it finishes the work it started first. plugging back in during that work no longer leaves thinking paused.
+- if setup for the built-in model or speech recognition stops unexpectedly and you already tried again, you no longer have to wait for the first attempt to time out. you can retry even if setup stopped while saving its progress or checking the model files. on a mac, you can also run setup again if a model file is missing or incomplete.
+- on linux and windows, speech recognition can start again when enough memory is free.
+- after you switch to confidential processing, your journal can now run its automatic check even if the last check was for a different provider.
+- when you turn on confidential processing in a terminal, the approval link now appears before the command waits for you. the time limit on the wait now works for both setup and a fresh check.
 - when you imported an audio recording, your journal could summarize it in English even if it was set to write in another language. those summaries now follow that setting more reliably.
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.
@@ -61,6 +66,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, changing where your backup is stored now tells you, even with media offload off, how many days of recordings are only in the old backup.
 - if you teach your journal a voice from a line and later say someone else said it, that line no longer counts toward the first person's voice, and the voice sample saved from it is removed. before, the line still counted and the sample stayed. lines you corrected before this version may still count until you correct them again. if the line was in your own saved voice, that voice doesn't change until you update it.
 - `solstone call speakers repair --commit` now runs even if past recordings still name someone you deleted.
+- after your journal's computer restarted or you moved your journal, the originals view could say "the list couldn't be loaded", so you couldn't decide on anything there. this happened when media offload had asked you about recordings before then. now the view lists everything you can decide on, and leaves out only what offload asked that can't be answered any more. leaving it out removes nothing.
 - if your journal stopped suddenly at just the wrong moment while restoring older originals from your backup, it refused to delete, restore or offload anything from then on. now it clears what was left behind and does what you asked. a journal that's already stuck is fixed the same way.
 - if a restore from the terminal was cut off, running it again said the backup destination couldn't be reached. now it goes on with the backup it started from and finishes.
 - if your backup is in your own storage and restoring it during setup was cut off, entering your recovery key to continue ended with "the restore didn't complete". now setup asks for your storage credentials too, and the restore goes on from there. in the terminal, `solstone journal recovery retry` now says how to give them.
@@ -94,6 +100,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, the line about switching away from your own endpoint no longer says "your" twice.
 - in the terminal, `solstone journal indexer status` and `solstone journal doctor` now show dates and times instead of long numbers.
 - in the terminal, bringing in a folder of recordings now says in words why any were left out, and says nothing when none were.
+- during setup, if you were restoring from encrypted backup, operated by sol pbc, and chose "start a new journal instead" right after you approved the restore, your newest backup could be restored anyway. now nothing is restored unless you choose a backup.
 
 ## [2.0.119] - 2026-12-23
 

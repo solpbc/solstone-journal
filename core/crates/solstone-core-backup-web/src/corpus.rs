@@ -188,7 +188,7 @@ async fn corpus_replays_all_cases() {
             }
         }
     }
-    assert_eq!((asserted, deferred, gate), (52, 0, 26));
+    assert_eq!((asserted, deferred, gate), (44, 0, 22));
 }
 
 fn copy_tree(source: &Path, destination: &Path) {
@@ -538,16 +538,6 @@ async fn engine_routes_are_no_longer_native_refusals() {
         ("/app/backup/destination", Some(destination.clone())),
         ("/app/backup/recovery-key/rotate", None),
         ("/app/backup/teardown", None),
-        (
-            "/app/backup/restore",
-            Some(
-                json!({"recovery_key":crate::test_support::RECOVERY_KEY,"repository":"s3:bucket","backend":"s3","credentials":{"access_key_id":"key","secret_access_key":"secret"}}),
-            ),
-        ),
-        (
-            "/app/backup/restore-hosted",
-            Some(json!({"recovery_key":crate::test_support::RECOVERY_KEY})),
-        ),
         ("/app/backup/offload/restore", Some(json!({"all":true}))),
     ];
     let retired = [
@@ -556,8 +546,6 @@ async fn engine_routes_are_no_longer_native_refusals() {
         "backup_destination_not_implemented_native",
         "backup_recovery_key_rotate_not_implemented_native",
         "backup_teardown_not_implemented_native",
-        "backup_restore_not_implemented_native",
-        "backup_restore_hosted_not_implemented_native",
         "backup_offload_restore_not_implemented_native",
     ];
     for (path, body) in cases {
@@ -585,7 +573,7 @@ async fn engine_routes_are_no_longer_native_refusals() {
         assert_ne!(status, 501, "{path}");
         let reason = response["reason_code"].as_str().unwrap_or("");
         assert!(!retired.contains(&reason), "{path} retired reason {reason}");
-        if path == "/app/backup/enable-hosted" || path == "/app/backup/restore-hosted" {
+        if path == "/app/backup/enable-hosted" {
             drain_hosted_wait(&deps).await;
         }
     }
@@ -766,7 +754,7 @@ fn corpus_declares_all_route_cases() {
             .values()
             .map(|value| value.as_array().expect("cases").len())
             .sum::<usize>(),
-        78
+        66
     );
 }
 
@@ -1442,7 +1430,6 @@ fn engine_deps(
         offload_dispatch_probe: None,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
-        restore_host: crate::first_restore::RestoreHost::Desktop(None),
     }
 }
 
@@ -1576,10 +1563,18 @@ fn restore_body() -> Value {
     })
 }
 
-#[cfg(unix)]
 #[cfg(feature = "full-tests")]
 const JOURNAL_SNAPSHOT_ID: &str =
     "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+/// Own storage, and the backup the owner chose there.
+#[cfg(feature = "full-tests")]
+fn chosen_backup() -> Value {
+    let mut body = restore_body();
+    body["snapshot_id"] = json!(JOURNAL_SNAPSHOT_ID);
+    body["subtree"] = json!("/original");
+    body
+}
 
 #[cfg(feature = "full-tests")]
 fn journal_catalog() -> &'static str {
@@ -1596,22 +1591,18 @@ fn init_outputs() -> Vec<ToolOutput> {
     vec![output(10, ""), output(0, ""), output(0, ""), output(0, "")]
 }
 
-#[cfg(feature = "full-tests")]
 struct NoPause;
 
-#[cfg(feature = "full-tests")]
 impl crate::PausedRestore for NoPause {
     fn resume(self: Box<Self>, _: &dyn Fn() -> bool) -> Result<(), String> {
         Ok(())
     }
 }
 
-#[cfg(feature = "full-tests")]
 fn no_pause() -> crate::init_restore::Drain {
     Box::new(|| Ok(Box::new(NoPause) as Box<dyn crate::PausedRestore>))
 }
 
-#[cfg(feature = "full-tests")]
 async fn init_api(deps: &crate::BackupWebDeps, op: &str, body: Value) -> (u16, Value) {
     let response = crate::init_restore::api(
         deps.clone(),
@@ -1651,10 +1642,7 @@ async fn setup_finds_backups_then_restores_the_chosen_one_on_the_recorded_path()
     assert_eq!(found["backups"][0]["id"], JOURNAL_SNAPSHOT_ID);
     assert_eq!(found["backups"][0]["subtree"], "/original");
 
-    let mut body = restore_body();
-    body["snapshot_id"] = json!(JOURNAL_SNAPSHOT_ID);
-    body["subtree"] = json!("/original");
-    let (status, started) = init_api(&deps, "start", body).await;
+    let (status, started) = init_api(&deps, "start", chosen_backup()).await;
     assert_eq!(status, 200, "{started}");
     assert!(
         runner
@@ -1692,6 +1680,7 @@ async fn a_hosted_choice_needs_a_held_approval_and_abandon_needs_a_setup_restore
     assert!(root.path().join("config/journal.json").exists());
 }
 
+#[cfg(unix)]
 #[cfg(feature = "full-tests")]
 fn restore_outputs() -> Vec<ToolOutput> {
     vec![
@@ -1701,7 +1690,6 @@ fn restore_outputs() -> Vec<ToolOutput> {
     ]
 }
 
-#[cfg(unix)]
 #[cfg(feature = "full-tests")]
 fn rotate_outputs() -> Vec<ToolOutput> {
     vec![
@@ -1733,14 +1721,6 @@ async fn engine_routes_return_running_while_restic_is_held() {
             phase: "setting_up",
             disable: true,
             outputs: init_outputs(),
-        },
-        Case {
-            path: "/app/backup/restore",
-            body: Some(restore_body()),
-            kind: "restore",
-            phase: "restoring",
-            disable: false,
-            outputs: restore_outputs(),
         },
         Case {
             path: "/app/backup/recovery-key/rotate",
@@ -1803,7 +1783,7 @@ async fn engine_route_missing_package_reports_terminal_before_hold_start() {
     let root = crate::test_support::root("healthy");
     let journal_path = root.path().to_path_buf();
     let hold = Hold::new();
-    let runner = Arc::new(ScriptRunner::with_hold(restore_outputs(), hold.clone()));
+    let runner = Arc::new(ScriptRunner::with_hold(rotate_outputs(), hold.clone()));
     let http = Arc::new(HttpScript::default());
     let deps = engine_deps(
         journal_path.clone(),
@@ -1817,7 +1797,7 @@ async fn engine_route_missing_package_reports_terminal_before_hold_start() {
         vec![http.clone()],
         vec![root],
         async {
-            let (status, _) = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
+            let (status, _) = post_json(&deps, "/app/backup/recovery-key/rotate", None).await;
             assert_eq!(status, 200);
             assert_eq!(
                 wait_started_or_terminal(&hold, &deps, fixture_generation(&deps).await).await,
@@ -1891,7 +1871,7 @@ async fn held_fixture_failure_releases_and_settles_before_dropping_roots() {
                 assert!(journal_path.exists() && package_path.exists());
                 if approved {
                     assert_eq!(poll_gets(&http).len(), 1);
-                    assert_credentials_requests(&http, Some("operated"));
+                    assert_credentials_requests(&http, &["operated"]);
                     assert_eq!(http.active_executions(), 1);
                     let worker_active = {
                         let guard = deps.operations.try_lock().expect("fixture slot");
@@ -1965,20 +1945,21 @@ async fn enable_init_failure_leaves_disabled_and_errors() {
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]
 #[tokio::test]
-async fn restore_success_records_snapshots_then_restore() {
-    let root = crate::test_support::root("healthy");
+async fn setup_restore_runs_exactly_these_commands_and_records_the_result() {
+    let root = crate::test_support::root("fresh");
     let runner = Arc::new(
         solstone_core_backup_runtime::test_support::ArgvResticFixture::new(
             journal_catalog(),
             output(0, restore_summary()),
             output(0, ""),
-        ),
+        )
+        .with_settings(crate::test_support::python_build_journal_bytes("healthy")),
     );
-    let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
-    let (status, body) = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
-    assert_eq!(status, 200);
-    assert_eq!(body["operation"]["kind"], "restore");
-    assert_eq!(body["operation"]["phase"], "restoring");
+    let (mut deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+    let http = Arc::new(HttpScript::default());
+    deps.http = http.clone();
+    let (status, body) = init_api(&deps, "start", chosen_backup()).await;
+    assert_eq!(status, 200, "{body}");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "done");
     assert_eq!(
@@ -1993,7 +1974,7 @@ async fn restore_success_records_snapshots_then_restore() {
                 "restore".into(),
                 format!("{JOURNAL_SNAPSHOT_ID}:/original"),
                 "--target".into(),
-                root.path().display().to_string(),
+                root.path().canonicalize().unwrap().display().to_string(),
                 "--exclude".into(),
                 "/health/supervisor.process_instance".into(),
                 "--exclude".into(),
@@ -2016,6 +1997,7 @@ async fn restore_success_records_snapshots_then_restore() {
         ]
     );
     assert!(runner.refusals().is_empty());
+    assert!(http.requests.lock().unwrap().is_empty());
     assert_eq!(done["last_restore"]["status"], "ok");
     assert_eq!(done["last_restore"]["scope"], "journal");
     let files = if cfg!(target_os = "linux") {
@@ -2028,104 +2010,17 @@ async fn restore_success_records_snapshots_then_restore() {
     assert_eq!(done["last_restore"]["bytes_restored"], 12);
 }
 
-#[cfg(all(test, feature = "full-tests"))]
-#[cfg(unix)]
-#[tokio::test]
-async fn embedded_first_restore_without_drain_cannot_copy_into_a_live_target() {
-    struct CopyRunner(ScriptRunner);
-    impl ToolRunner for CopyRunner {
-        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
-            if let Some(report) =
-                solstone_core_backup_runtime::test_support::dry_run_report(request)
-            {
-                return Ok(report);
-            }
-            if request.argv.first().is_some_and(|arg| arg == "restore") {
-                let target = request
-                    .argv
-                    .windows(2)
-                    .find(|pair| pair[0] == "--target")
-                    .expect("restore target")[1]
-                    .clone();
-                fs::write(Path::new(&target).join("restored-copy-witness"), b"copied")?;
-            }
-            self.0.run(request)
-        }
-
-        fn run_cancellable(
-            &self,
-            request: &ToolRequest<'_>,
-            cancellation: &solstone_core_backup::archive_admission::ArchiveCancellation,
-        ) -> io::Result<ToolOutput> {
-            if cancellation.is_cancelled() {
-                return Err(io::Error::new(
-                    io::ErrorKind::Interrupted,
-                    "fixture stopped",
-                ));
-            }
-            self.run(request)
-        }
-    }
-
-    for held in [false, true] {
-        let journal = crate::test_support::root("healthy");
-        let root = Arc::new(solstone_core_journal_io::JournalRoot::open(journal.path()).unwrap());
-        let admitted = held.then(|| {
-            solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(root.clone())
-                .unwrap()
-        });
-        let runner = Arc::new(CopyRunner(ScriptRunner::with_outputs(restore_outputs())));
-        let (prepared, _package) = prepared(journal.path().to_owned(), runner.clone());
-        let mut deps = if held {
-            crate::BackupWebDeps::with_root(root).unwrap()
-        } else {
-            crate::BackupWebDeps::new(journal.path().to_owned())
-        };
-        deps.runner = runner;
-        deps.executable = prepared.executable;
-        deps.clock = prepared.clock;
-        deps.journal_maintenance = Arc::new(OkMaintenance);
-
-        let (status, _) = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
-        assert_eq!(status, 200);
-        let terminal = wait_terminal(&deps).await;
-        let copied_while_admitted = journal.path().join("restored-copy-witness").exists();
-        drop(admitted);
-        let lifetime = deps.lifetime();
-        lifetime.request_stop();
-        let runtime = tokio::runtime::Handle::current();
-        let drained = tokio::task::spawn_blocking(move || {
-            lifetime.drain(&runtime, Instant::now() + FIXTURE_WAIT)
-        })
-        .await
-        .unwrap();
-        assert_eq!(drained, crate::BackupRouteDrain::Drained);
-        eprintln!("held={held} copied={copied_while_admitted} terminal={terminal}");
-        if !held {
-            assert!(
-                copied_while_admitted,
-                "unheld copy control did not run: {terminal}"
-            );
-            assert_eq!(terminal["operation"]["phase"], "done");
-            continue;
-        }
-        assert!(
-            !copied_while_admitted,
-            "first restore copied into an admitted target: {terminal}"
-        );
-        assert_eq!(terminal["operation"]["phase"], "error");
-    }
-}
-
 #[cfg(feature = "full-tests")]
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]
 #[tokio::test]
 async fn restore_empty_snapshots_records_journal_snapshot_not_found() {
-    let root = crate::test_support::root("healthy");
+    let root = crate::test_support::root("fresh");
     let runner = ScriptRunner::with_outputs(vec![output(0, "[]")]);
     let (deps, _restic) = prepared(root.path().to_path_buf(), Arc::new(runner));
-    let _ = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
+    let (status, body) = init_api(&deps, "start", chosen_backup()).await;
+    assert_eq!(status, 409, "{body}");
+    assert_eq!(body["reason_code"], "journal_snapshot_not_found");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
     assert_eq!(
@@ -2142,16 +2037,16 @@ async fn restore_empty_snapshots_records_journal_snapshot_not_found() {
 #[cfg(unix)]
 #[tokio::test]
 async fn restore_adapter_records_invalid_key_once_after_tool_resolution() {
-    let root = crate::test_support::root("healthy");
+    let root = crate::test_support::root("fresh");
     let runner = Arc::new(ScriptRunner::with_outputs(vec![]));
     let (mut deps, _restic) = prepared(root.path().to_path_buf(), runner);
     let recorder = Arc::new(solstone_core_backup_runtime::test_support::RestoreRecorderSpy::new());
     deps.restore_recorder = recorder.clone();
-    let mut body = restore_body();
+    let mut body = chosen_backup();
     body["recovery_key"] = Value::String("not a valid recovery key".into());
 
-    let (status, _) = post_json(&deps, "/app/backup/restore", Some(body)).await;
-    assert_eq!(status, 200);
+    let (status, _) = init_api(&deps, "start", body).await;
+    assert_eq!(status, 409);
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["reason_code"], "invalid_key");
     assert_eq!(recorder.calls().len(), 1);
@@ -2161,8 +2056,8 @@ async fn restore_adapter_records_invalid_key_once_after_tool_resolution() {
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]
 #[tokio::test]
-async fn restore_worker_panic_is_restore_failed_and_records_once() {
-    let root = crate::test_support::root("healthy");
+async fn a_panic_during_a_setup_restore_ends_it_as_failed() {
+    let root = crate::test_support::root("fresh");
     let restic = tempfile::tempdir().expect("restic");
     crate::test_support::write_ready_restic(restic.path());
     let runner = Arc::new(PanicAfterVersionRunner);
@@ -2175,29 +2070,32 @@ async fn restore_worker_panic_is_restore_failed_and_records_once() {
     let recorder = Arc::new(solstone_core_backup_runtime::test_support::RestoreRecorderSpy::new());
     deps.restore_recorder = recorder.clone();
 
-    let (status, _) = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
-    assert_eq!(status, 200);
+    let (status, _) = init_api(&deps, "start", chosen_backup()).await;
+    assert_eq!(status, 409);
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
     assert_eq!(done["operation"]["reason_code"], "restore_failed");
-    assert_eq!(recorder.calls().len(), 1);
+    assert!(!crate::operation::is_busy(&deps.operations));
+    assert!(recorder.calls().is_empty());
 }
 
 #[cfg(feature = "full-tests")]
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]
 #[tokio::test]
-async fn restore_check_failure_is_degraded() {
-    let root = crate::test_support::root("healthy");
+async fn a_failed_check_leaves_a_setup_restore_unfinished() {
+    let root = crate::test_support::root("fresh");
     let runner = ScriptRunner::with_outputs(vec![
         output(0, journal_catalog()),
         output(0, restore_summary()),
         output(11, ""),
     ]);
     let (deps, _restic) = prepared(root.path().to_path_buf(), Arc::new(runner));
-    let _ = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
+    let (status, body) = init_api(&deps, "start", chosen_backup()).await;
+    assert_eq!(status, 409, "{body}");
+    assert_eq!(body["reason_code"], "integrity_unverified");
     let done = wait_terminal(&deps).await;
-    assert_eq!(done["operation"]["phase"], "degraded");
+    assert_eq!(done["operation"]["phase"], "error");
     assert_eq!(done["operation"]["reason_code"], "integrity_unverified");
 }
 
@@ -3160,39 +3058,6 @@ fn status_reads_wait_out_a_held_operation_slot_instead_of_failing() {
 }
 
 #[cfg(feature = "full-tests")]
-// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
-#[cfg(unix)]
-#[tokio::test]
-async fn bound_restore_hosted_maps_broker_402_to_entitlement_error() {
-    let root = crate::test_support::hosted_bound_root();
-    let restic = tempfile::tempdir().unwrap();
-    crate::test_support::write_ready_restic(restic.path());
-    let http = HttpScript::with_responses(vec![Ok(HttpResponse {
-        status: 402,
-        headers: vec![],
-        body: vec![],
-    })]);
-    let deps = engine_deps(
-        root.path().to_path_buf(),
-        Arc::new(ScriptRunner::with_outputs(vec![])),
-        Arc::new(http),
-        Some(restic.path().to_path_buf()),
-    );
-    let _ = post_json(
-        &deps,
-        "/app/backup/restore-hosted",
-        Some(json!({"recovery_key": crate::test_support::RECOVERY_KEY})),
-    )
-    .await;
-    let done = wait_terminal(&deps).await;
-    assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(
-        done["operation"]["reason_code"],
-        "hosted_entitlement_inactive"
-    );
-}
-
-#[cfg(feature = "full-tests")]
 #[tokio::test]
 async fn unbound_restore_hosted_returns_portal_and_restoring_phase() {
     let root = crate::test_support::root("fresh");
@@ -3211,18 +3076,6 @@ async fn unbound_restore_hosted_returns_portal_and_restoring_phase() {
     assert_eq!(body["operation"]["phase"], "restoring");
     assert_restore_portal_url(body["operation"]["portal_url"].as_str().unwrap());
     drain_hosted_wait(&deps).await;
-}
-
-#[tokio::test]
-async fn unbound_restore_hosted_requires_prepare_flow() {
-    let root = crate::test_support::root("healthy");
-    let (deps, _restic) = prepared(
-        root.path().to_path_buf(),
-        Arc::new(ScriptRunner::with_outputs(vec![])),
-    );
-    let (status, body) = post_json(&deps, "/app/backup/restore-hosted", Some(json!({}))).await;
-    assert_eq!(status, 409);
-    assert_eq!(body["reason_code"], "restore_hosted_prepare_required");
 }
 
 #[tokio::test]
@@ -3450,17 +3303,40 @@ mod held_restore_tests {
     }
 
     #[tokio::test]
-    async fn ordinary_restore_still_requires_installed_tools() {
-        let root = crate::test_support::root("healthy");
+    async fn a_setup_restore_requires_installed_tools() {
+        let root = crate::test_support::root("fresh");
         let (deps, runner, http) = missing_tool_deps(root.path());
-        let (status, _) = post_json(&deps, "/app/backup/restore", Some(restore_body())).await;
-        assert_eq!(status, 200);
-        let terminal = wait_terminal(&deps).await;
-        assert_eq!(terminal["operation"]["kind"], "restore");
-        assert_eq!(terminal["operation"]["phase"], "error");
-        assert_eq!(terminal["operation"]["reason_code"], "restic_unavailable");
+        for (op, body) in [("find", restore_body()), ("start", chosen_backup())] {
+            let (status, answer) = init_api(&deps, op, body).await;
+            assert_eq!(status, 409, "{op}: {answer}");
+            assert_eq!(answer["reason_code"], "restic_unavailable", "{op}");
+        }
         assert!(runner.calls.lock().unwrap().is_empty());
         assert!(http.requests.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_setup_restore_refuses_a_missing_or_blank_key_before_anything_runs() {
+        let root = crate::test_support::root("fresh");
+        let (deps, runner, http) = missing_tool_deps(root.path());
+        let before = snapshot(root.path());
+        let mut blank = chosen_backup();
+        blank["recovery_key"] = json!("   ");
+        for op in ["find", "start"] {
+            for (body, detail) in [
+                (Value::Null, "missing request body"),
+                (blank.clone(), "missing recovery_key"),
+            ] {
+                let (status, answer) = init_api(&deps, op, body).await;
+                assert_eq!(status, 400, "{op}: {answer}");
+                assert_eq!(answer["reason_code"], "missing_required_field", "{op}");
+                assert_eq!(answer["detail"], detail, "{op}");
+            }
+        }
+        assert!(runner.calls.lock().unwrap().is_empty());
+        assert!(http.requests.lock().unwrap().is_empty());
+        // Not even setup's marker.
+        assert_eq!(snapshot(root.path()), before);
     }
 }
 
@@ -3509,14 +3385,16 @@ async fn enable_records_resolved_restic_program_not_path_decoy() {
     }
     solstone_core_backup::set_destination(path, &dest).unwrap();
     let restic = tempfile::tempdir().unwrap();
-    let expected = crate::test_support::write_ready_restic(restic.path());
+    // On macOS the package resolves to its real path, and /var links to /private/var.
+    let package = restic.path().canonicalize().unwrap();
+    let expected = crate::test_support::write_ready_restic(&package);
     let runner = ScriptRunner::with_outputs(init_outputs());
     let runner = Arc::new(runner);
     let deps = engine_deps(
         root.path().to_path_buf(),
         runner.clone(),
         Arc::new(HttpScript::default()),
-        Some(restic.path().to_path_buf()),
+        Some(package),
     );
     let _ = post_json(&deps, "/app/backup/enable", None).await;
     assert_eq!(wait_terminal(&deps).await["operation"]["phase"], "done");
@@ -3561,56 +3439,6 @@ async fn enable_success_response_shape_has_operation_without_secrets() {
     assert!(body.get("daily_key").is_none());
     assert!(body.get("broker_token").is_none());
     let _ = wait_terminal(&deps).await;
-}
-
-#[cfg(feature = "full-tests")]
-// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
-#[cfg(unix)]
-#[tokio::test]
-async fn bound_restore_hosted_returns_running_then_done_while_held() {
-    let root = crate::test_support::hosted_bound_root();
-    let journal_path = root.path().to_path_buf();
-    let hold = Hold::new();
-    let runner = ScriptRunner::with_hold(restore_outputs(), hold.clone());
-    let restic = tempfile::tempdir().unwrap();
-    crate::test_support::write_ready_restic(restic.path());
-    let http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
-    let deps = engine_deps(
-        journal_path.as_path().to_path_buf(),
-        Arc::new(runner),
-        http.clone(),
-        Some(restic.path().to_path_buf()),
-    );
-    held_fixture(
-        deps.clone(),
-        vec![hold.clone()],
-        vec![http.clone()],
-        vec![root, restic],
-        async {
-            let (status, body) = post_json(
-                &deps,
-                "/app/backup/restore-hosted",
-                Some(json!({"recovery_key": crate::test_support::RECOVERY_KEY})),
-            )
-            .await;
-            assert_eq!(status, 200);
-            assert_eq!(body["operation"]["kind"], "restore_hosted");
-            assert_eq!(body["operation"]["phase"], "restoring");
-            wait_started_or_terminal(&hold, &deps, fixture_generation(&deps).await)
-                .await
-                .expect("fixture did not enter Hold");
-            let (status, during) = get_status_json(&deps).await;
-            assert_eq!(status, 200);
-            assert_eq!(during["operation"]["phase"], "restoring");
-            assert_eq!(during["hosted"]["bound"], true);
-            assert_eq!(during["hosted"]["bucket"], "bucket");
-            assert_eq!(during["hosted"]["prefix"], "owner/prefix");
-            hold.release().await;
-            let done = wait_terminal(&deps).await;
-            assert_eq!(done["operation"]["phase"], "done");
-        },
-    )
-    .await;
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -3768,20 +3596,20 @@ fn portal_nonce(body: &Value) -> String {
 }
 
 async fn prepare_unbound_restore(deps: &crate::BackupWebDeps) -> String {
-    let (status, body) = post_json(deps, "/app/backup/restore-hosted/prepare", None).await;
+    let (status, body) = init_api(deps, "hosted/prepare", json!({})).await;
     assert_eq!(status, 200);
     assert_eq!(body["expires_in_seconds"], 180);
     body["capability"].as_str().unwrap().to_owned()
 }
 
 async fn key_unbound_restore(deps: &crate::BackupWebDeps, capability: &str) -> Value {
-    let (status, body) = post_json(
+    let (status, body) = init_api(
         deps,
-        "/app/backup/restore-hosted/key",
-        Some(json!({
+        "hosted/key",
+        json!({
             "capability": capability,
             "recovery_key": crate::test_support::RECOVERY_KEY,
-        })),
+        }),
     )
     .await;
     assert_eq!(status, 200);
@@ -3789,25 +3617,34 @@ async fn key_unbound_restore(deps: &crate::BackupWebDeps, capability: &str) -> V
 }
 
 async fn arm_unbound_restore(deps: &crate::BackupWebDeps, capability: &str) -> Value {
-    let (status, body) = post_json(
-        deps,
-        "/app/backup/restore-hosted/arm",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) = init_api(deps, "hosted/arm", json!({"capability": capability})).await;
     assert_eq!(status, 200);
     body
 }
 
 async fn activate_unbound_restore(deps: &crate::BackupWebDeps, capability: &str) -> Value {
-    let (status, body) = post_json(
-        deps,
-        "/app/backup/restore-hosted/activate",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) = init_api(deps, "hosted/activate", json!({"capability": capability})).await;
     assert_eq!(status, 200);
     body
+}
+
+/// Choose the backup an approved hosted sign-in listed. Answers with setup's
+/// status and the page's once the restore has ended.
+#[cfg(all(unix, feature = "full-tests"))]
+async fn choose_listed_backup(deps: &crate::BackupWebDeps) -> (u16, Value) {
+    let listed = wait_terminal(deps).await;
+    assert_eq!(listed["operation"]["phase"], "choose_backup", "{listed}");
+    let chosen = json!({"snapshot_id": JOURNAL_SNAPSHOT_ID});
+    let (status, _) = init_api(deps, "hosted/choose", chosen).await;
+    (status, wait_terminal(deps).await)
+}
+
+/// What the runner answers when a sign-in lists the backups first.
+#[cfg(all(unix, feature = "full-tests"))]
+fn listed_then(rest: Vec<ToolOutput>) -> Vec<ToolOutput> {
+    let mut outputs = vec![output(0, journal_catalog())];
+    outputs.extend(rest);
+    outputs
 }
 
 fn assert_handoff_state_cleared(deps: &crate::BackupWebDeps) {
@@ -3846,12 +3683,7 @@ async fn restore_prepare_does_not_allocate_an_enable_instance_id() {
     let capability = prepare_unbound_restore(&deps).await;
     let _ = key_unbound_restore(&deps, &capability).await;
     assert_eq!(crate::operation::instance_allocations(), 0);
-    let (status, _) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, _) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 200);
 
     let enabled_root = crate::test_support::root("healthy");
@@ -3881,12 +3713,7 @@ async fn restore_prepare_does_not_allocate_identity_before_activation() {
     let capability = prepare_unbound_restore(&deps).await;
     let _ = key_unbound_restore(&deps, &capability).await;
     assert_eq!(crate::operation::instance_allocations(), 0);
-    let (status, _) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, _) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 200);
     let (view, worker_active) = {
         let guard = deps.operations.lock().unwrap();
@@ -3913,7 +3740,7 @@ async fn restore_prepare_rejects_duplicate_prepares_and_reuses_an_expired_lease(
     let capability = prepare_unbound_restore(&deps).await;
     let (_, status_body) = get_status_json(&deps).await;
     assert!(!status_body.to_string().contains(&capability));
-    let (status, body) = post_json(&deps, "/app/backup/restore-hosted/prepare", None).await;
+    let (status, body) = init_api(&deps, "hosted/prepare", json!({})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_unavailable");
 
@@ -3923,21 +3750,16 @@ async fn restore_prepare_rejects_duplicate_prepares_and_reuses_an_expired_lease(
     );
     let replacement = prepare_unbound_restore(&deps).await;
     assert_ne!(replacement, capability);
-    let (status, _) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": replacement})),
-    )
-    .await;
+    let (status, _) = init_api(&deps, "hosted/cancel", json!({"capability": replacement})).await;
     assert_eq!(status, 200);
     assert!(crate::operation::current(&deps.operations).is_none());
-    let (status, body) = post_json(
+    let (status, body) = init_api(
         &deps,
-        "/app/backup/restore-hosted/key",
-        Some(json!({
+        "hosted/key",
+        json!({
             "capability": replacement,
             "recovery_key": crate::test_support::RECOVERY_KEY,
-        })),
+        }),
     )
     .await;
     assert_eq!(status, 409);
@@ -3965,13 +3787,13 @@ async fn restore_prepare_key_is_single_use_and_generation_bound() {
                 .enable_all()
                 .build()
                 .unwrap()
-                .block_on(post_json(
+                .block_on(init_api(
                     &deps,
-                    "/app/backup/restore-hosted/key",
-                    Some(json!({
+                    "hosted/key",
+                    json!({
                         "capability": capability,
                         "recovery_key": crate::test_support::RECOVERY_KEY,
-                    })),
+                    }),
                 ))
         })
     };
@@ -3985,13 +3807,13 @@ async fn restore_prepare_key_is_single_use_and_generation_bound() {
                 .enable_all()
                 .build()
                 .unwrap()
-                .block_on(post_json(
+                .block_on(init_api(
                     &deps,
-                    "/app/backup/restore-hosted/key",
-                    Some(json!({
+                    "hosted/key",
+                    json!({
                         "capability": capability,
                         "recovery_key": crate::test_support::RECOVERY_KEY,
-                    })),
+                    }),
                 ))
         })
     };
@@ -4005,12 +3827,7 @@ async fn restore_prepare_key_is_single_use_and_generation_bound() {
             .map(|operation| operation.kind.as_str()),
         Some("restore_hosted")
     );
-    let (status, _) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, _) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 200);
 
     let root = crate::test_support::root("fresh");
@@ -4023,23 +3840,18 @@ async fn restore_prepare_key_is_single_use_and_generation_bound() {
     let capability = prepare_unbound_restore(&deps).await;
     let competing = crate::operation::begin(&deps.operations, "rotate", None, None, None).unwrap();
     crate::operation::finish(&deps.operations, competing.generation, "done", None, None);
-    let (status, body) = post_json(
+    let (status, body) = init_api(
         &deps,
-        "/app/backup/restore-hosted/key",
-        Some(json!({
+        "hosted/key",
+        json!({
             "capability": capability,
             "recovery_key": crate::test_support::RECOVERY_KEY,
-        })),
+        }),
     )
     .await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_generation_changed");
-    let (status, _) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, _) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 200);
 }
 
@@ -4055,12 +3867,7 @@ async fn restore_prepare_arm_activate_and_cancel_enforce_the_lifecycle() {
         None,
     );
     let capability = prepare_unbound_restore(&deps).await;
-    let (status, body) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/arm",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) = init_api(&deps, "hosted/arm", json!({"capability": capability})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_wrong_stage");
     let _ = key_unbound_restore(&deps, &capability).await;
@@ -4071,20 +3878,11 @@ async fn restore_prepare_arm_activate_and_cancel_enforce_the_lifecycle() {
     let _ = wait_poll_get(&http).await;
     assert_eq!(poll_gets(&http).len(), 1);
 
-    let (status, body) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": "foreign"})),
-    )
-    .await;
+    let (status, body) = init_api(&deps, "hosted/cancel", json!({"capability": "foreign"})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_invalid_capability");
-    let (status, cancelled) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, cancelled) =
+        init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 200);
     assert!(matches!(
         cancelled["operation"]["phase"].as_str(),
@@ -4096,12 +3894,7 @@ async fn restore_prepare_arm_activate_and_cancel_enforce_the_lifecycle() {
     assert_eq!(cancelled["operation"]["reason_code"], "cancelled");
     assert_handoff_state_cleared(&deps);
     assert_eq!(credentials_posts(&http), 0);
-    let (status, body) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_invalid_capability");
 }
@@ -4122,12 +3915,8 @@ async fn restore_prepare_cancellation_and_expiry_clear_deferred_restore_state() 
         if stage == "armed" {
             let _ = arm_unbound_restore(&deps, &capability).await;
         }
-        let (status, body) = post_json(
-            &deps,
-            "/app/backup/restore-hosted/cancel",
-            Some(json!({"capability": capability})),
-        )
-        .await;
+        let (status, body) =
+            init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
         assert_eq!(status, 200, "{stage}");
         assert_eq!(body["operation"]["reason_code"], "cancelled", "{stage}");
         assert_handoff_state_cleared(&deps);
@@ -4164,12 +3953,8 @@ async fn restore_prepare_cancellation_and_expiry_clear_deferred_restore_state() 
         "restore_prepare_expired"
     );
     assert_handoff_state_cleared(&deps);
-    let (status, body) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/activate",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) =
+        init_api(&deps, "hosted/activate", json!({"capability": capability})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_invalid_capability");
 }
@@ -4221,12 +4006,7 @@ async fn restore_prepare_activated_lease_is_cleared_once_operation_terminates() 
     // Exercise cleanup with a poll after the worker has actually settled.
     let (status, _) = get_status_json(&deps).await;
     assert_eq!(status, 200);
-    let (status, body) = post_json(
-        &deps,
-        "/app/backup/restore-hosted/cancel",
-        Some(json!({"capability": capability})),
-    )
-    .await;
+    let (status, body) = init_api(&deps, "hosted/cancel", json!({"capability": capability})).await;
     assert_eq!(status, 409);
     assert_eq!(body["reason_code"], "restore_prepare_invalid_capability");
 }
@@ -4250,7 +4030,7 @@ async fn restore_prepare_prepare_self_heals_a_terminated_activated_lease() {
     crate::operation::finish(&deps.operations, generation, "done", None, None);
 
     let _ = wait_terminal(&deps).await;
-    let (status, body) = post_json(&deps, "/app/backup/restore-hosted/prepare", None).await;
+    let (status, body) = init_api(&deps, "hosted/prepare", json!({})).await;
     assert_eq!(status, 200);
     assert!(body["capability"].as_str().is_some());
 }
@@ -4446,14 +4226,15 @@ async fn restore_handoff_needs_subscription_can_retry_with_a_new_generation() {
     let root = crate::test_support::root("fresh");
     let restic = tempfile::tempdir().unwrap();
     crate::test_support::write_ready_restic(restic.path());
-    let runner = Arc::new(ScriptRunner::with_outputs(restore_outputs()));
+    let runner = Arc::new(ScriptRunner::with_outputs(listed_then(restore_outputs())));
     let http = Arc::new(
-        HttpScript::with_responses(vec![Ok(credentials_response())]).with_poll_responses(vec![
-            Ok(needs_subscription_poll_body(
-                "https://services.solstone.app/services/backup",
-            )),
-            Ok(approved_poll_response()),
-        ]),
+        HttpScript::with_responses(vec![Ok(credentials_response()), Ok(credentials_response())])
+            .with_poll_responses(vec![
+                Ok(needs_subscription_poll_body(
+                    "https://services.solstone.app/services/backup",
+                )),
+                Ok(approved_poll_response()),
+            ]),
     );
     let deps = engine_deps(
         root.path().to_path_buf(),
@@ -4478,13 +4259,14 @@ async fn restore_handoff_needs_subscription_can_retry_with_a_new_generation() {
     assert_ne!(first_keyed["portal_url"], second_keyed["portal_url"]);
     let _ = arm_unbound_restore(&deps, &second_capability).await;
     let _ = activate_unbound_restore(&deps, &second_capability).await;
-    let second = wait_terminal(&deps).await;
+    let (status, second) = choose_listed_backup(&deps).await;
+    assert_eq!(status, 200, "{second}");
     assert_eq!(second["operation"]["phase"], "done");
     assert_eq!(
         solstone_core_backup::load_hosted_binding(root.path()),
         Some(crate::test_support::hosted_binding())
     );
-    assert_eq!(credentials_posts(&http), 1);
+    assert_eq!(credentials_posts(&http), 2);
 
     let malformed_root = crate::test_support::root("fresh");
     let mut malformed = serde_json::from_slice::<Value>(
@@ -4519,49 +4301,6 @@ async fn restore_handoff_needs_subscription_can_retry_with_a_new_generation() {
     assert_eq!(malformed_runner.calls.lock().unwrap().len(), 0);
 }
 
-#[cfg(feature = "full-tests")]
-// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
-#[cfg(unix)]
-#[tokio::test]
-async fn bound_and_byo_restore_bypass_hosted_handoff_transport() {
-    let bound_root = crate::test_support::hosted_bound_root();
-    let bound_restic = tempfile::tempdir().unwrap();
-    crate::test_support::write_ready_restic(bound_restic.path());
-    let bound_http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
-    let bound_deps = engine_deps(
-        bound_root.path().to_path_buf(),
-        Arc::new(ScriptRunner::with_outputs(restore_outputs())),
-        bound_http.clone(),
-        Some(bound_restic.path().to_path_buf()),
-    );
-    let (status, _) = post_json(
-        &bound_deps,
-        "/app/backup/restore-hosted",
-        Some(json!({"recovery_key": crate::test_support::RECOVERY_KEY})),
-    )
-    .await;
-    assert_eq!(status, 200);
-    let bound_done = wait_terminal(&bound_deps).await;
-    assert_eq!(bound_done["operation"]["phase"], "done");
-    assert!(poll_gets(&bound_http).is_empty());
-
-    let byo_root = crate::test_support::root("fresh");
-    let byo_restic = tempfile::tempdir().unwrap();
-    crate::test_support::write_ready_restic(byo_restic.path());
-    let byo_http = Arc::new(HttpScript::default());
-    let byo_deps = engine_deps(
-        byo_root.path().to_path_buf(),
-        Arc::new(ScriptRunner::with_outputs(restore_outputs())),
-        byo_http.clone(),
-        Some(byo_restic.path().to_path_buf()),
-    );
-    let (status, _) = post_json(&byo_deps, "/app/backup/restore", Some(restore_body())).await;
-    assert_eq!(status, 200);
-    let byo_done = wait_terminal(&byo_deps).await;
-    assert_eq!(byo_done["operation"]["phase"], "done");
-    assert!(poll_gets(&byo_http).is_empty());
-}
-
 fn credentials_posts(http: &HttpScript) -> usize {
     http.requests
         .lock()
@@ -4572,7 +4311,7 @@ fn credentials_posts(http: &HttpScript) -> usize {
 }
 
 #[cfg(feature = "full-tests")]
-fn assert_credentials_requests(http: &HttpScript, expected_scope: Option<&str>) {
+fn assert_credentials_requests(http: &HttpScript, expected_scopes: &[&str]) {
     let requests = http
         .requests
         .lock()
@@ -4581,23 +4320,18 @@ fn assert_credentials_requests(http: &HttpScript, expected_scope: Option<&str>) 
         .filter(|request| request.url.contains("/backup/credentials"))
         .cloned()
         .collect::<Vec<_>>();
-    let Some(expected_scope) = expected_scope else {
-        assert!(
-            requests.is_empty(),
-            "unexpected broker request: {requests:?}"
+    assert_eq!(requests.len(), expected_scopes.len(), "{requests:?}");
+    for (request, scope) in requests.iter().zip(expected_scopes) {
+        assert_eq!(request.method, "POST");
+        assert_eq!(
+            request.url,
+            format!("{}/backup/credentials", crate::test_support::PORTAL_BASE)
         );
-        return;
-    };
-    assert_eq!(requests.len(), 1, "broker request count");
-    assert_eq!(requests[0].method, "POST");
-    assert_eq!(
-        requests[0].url,
-        format!("{}/backup/credentials", crate::test_support::PORTAL_BASE)
-    );
-    assert_eq!(
-        serde_json::from_slice::<Value>(&requests[0].body).unwrap(),
-        json!({"scope": expected_scope})
-    );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&request.body).unwrap(),
+            json!({"scope": scope})
+        );
+    }
 }
 
 #[cfg(feature = "full-tests")]
@@ -5201,7 +4935,7 @@ async fn hosted_poll_configured_portal_base_preflight_blocks_or_allows_transport
             "{portal_base}"
         );
         assert_eq!(poll_gets(&http), vec![request], "{portal_base}");
-        assert_credentials_requests(&http, None);
+        assert_credentials_requests(&http, &[]);
         assert_runner_argv(&runner, &[]);
         assert_no_sentinels(&done);
     }
@@ -5608,9 +5342,9 @@ async fn hosted_poll_restore_uses_slot_recovery_key() {
     let before = fs::read(root.path().join("config/journal.json")).unwrap();
     let restic = tempfile::tempdir().unwrap();
     crate::test_support::write_ready_restic(restic.path());
-    let runner = Arc::new(ScriptRunner::with_outputs(restore_outputs()));
+    let runner = Arc::new(ScriptRunner::with_outputs(listed_then(restore_outputs())));
     let http = Arc::new(
-        HttpScript::with_responses(vec![Ok(credentials_response())])
+        HttpScript::with_responses(vec![Ok(credentials_response()), Ok(credentials_response())])
             .with_poll_responses(vec![Ok(approved_poll_response())]),
     );
     let deps = engine_deps(
@@ -5633,7 +5367,8 @@ async fn hosted_poll_restore_uses_slot_recovery_key() {
         .to_owned();
     let _ = arm_unbound_restore(&deps, &capability).await;
     let _ = activate_unbound_restore(&deps, &capability).await;
-    let done = wait_terminal(&deps).await;
+    let (status, done) = choose_listed_backup(&deps).await;
+    assert_eq!(status, 200, "{done}");
     assert_eq!(done["operation"]["phase"], "done");
     assert_eq!(done["mode"], "operated");
     assert_ne!(
@@ -5672,8 +5407,11 @@ async fn hosted_poll_restore_uses_slot_recovery_key() {
         gets.iter()
             .all(|request| request.method == "GET" && request.url == expected_poll)
     );
-    assert_eq!(credentials_posts(&http), 1);
-    argv_in_order(&runner.argv_heads(), &["snapshots", "restore", "check"]);
+    assert_eq!(credentials_posts(&http), 2);
+    argv_in_order(
+        &runner.argv_heads(),
+        &["snapshots", "snapshots", "restore", "check"],
+    );
 }
 
 #[cfg(feature = "full-tests")]
@@ -5685,15 +5423,15 @@ async fn hosted_poll_restore_failure_records_without_publishing_destination_or_r
     let restic = tempfile::tempdir().unwrap();
     crate::test_support::write_ready_restic(restic.path());
     let http = Arc::new(
-        HttpScript::with_responses(vec![Ok(credentials_response())])
+        HttpScript::with_responses(vec![Ok(credentials_response()), Ok(credentials_response())])
             .with_poll_responses(vec![Ok(approved_poll_response())]),
     );
     let deps = engine_deps(
         root.path().to_path_buf(),
-        Arc::new(ScriptRunner::with_outputs(vec![
+        Arc::new(ScriptRunner::with_outputs(listed_then(vec![
             output(0, journal_catalog()),
             output(1, ""),
-        ])),
+        ]))),
         http,
         Some(restic.path().to_path_buf()),
     );
@@ -5701,7 +5439,8 @@ async fn hosted_poll_restore_failure_records_without_publishing_destination_or_r
     let _ = key_unbound_restore(&deps, &capability).await;
     let _ = arm_unbound_restore(&deps, &capability).await;
     let _ = activate_unbound_restore(&deps, &capability).await;
-    let done = wait_terminal(&deps).await;
+    let (status, done) = choose_listed_backup(&deps).await;
+    assert_eq!(status, 409, "{done}");
     assert_eq!(done["operation"]["phase"], "error");
     assert_ne!(done["operation"]["phase"], "degraded");
     assert_eq!(done["last_restore"]["reason"], "restore_failed");
@@ -5929,7 +5668,7 @@ async fn hosted_poll_broker_unreachable_matches_local_handoff_broker_unreachable
         let done = wait_terminal(&deps).await;
         assert!(!crate::operation::is_busy(&deps.operations));
         assert_runner_argv(&runner, &[]);
-        assert_credentials_requests(&http, Some("operated"));
+        assert_credentials_requests(&http, &["operated"]);
         assert_no_temporary_credentials_in_journal(root.path());
         let binding = solstone_core_backup::load_hosted_binding(root.path());
         (done, binding)
@@ -6012,7 +5751,7 @@ async fn hosted_poll_broker_error_matches_local_handoff_broker_error_contract() 
         let done = wait_terminal(&deps).await;
         assert!(!crate::operation::is_busy(&deps.operations));
         assert_runner_argv(&runner, &[]);
-        assert_credentials_requests(&http, Some("operated"));
+        assert_credentials_requests(&http, &["operated"]);
         assert_no_temporary_credentials_in_journal(root.path());
         let restic_calls = runner.calls.lock().unwrap().len();
         (
@@ -6588,7 +6327,7 @@ async fn hosted_poll_binding_write_failure_matches_local_handoff_contract() {
         let done = wait_terminal(&deps).await;
         assert!(!crate::operation::is_busy(&deps.operations));
         assert_runner_argv(&runner, &[]);
-        assert_credentials_requests(&http, None);
+        assert_credentials_requests(&http, &[]);
         assert_no_temporary_credentials_in_journal(root.path());
         (
             done,
@@ -6668,7 +6407,7 @@ async fn hosted_poll_repository_init_failure_matches_local_handoff_contract() {
             &runner,
             &[vec!["cat".into(), "config".into()], vec!["init".into()]],
         );
-        assert_credentials_requests(&http, Some("operated"));
+        assert_credentials_requests(&http, &["operated"]);
         assert_no_temporary_credentials_in_journal(root.path());
         (
             done,
@@ -6721,11 +6460,14 @@ async fn hosted_poll_restore_failure_matches_local_handoff_contract() {
         let root = crate::test_support::root("fresh");
         let restic = tempfile::tempdir().unwrap();
         crate::test_support::write_ready_restic(restic.path());
-        let runner = Arc::new(ScriptRunner::with_outputs(vec![
+        let runner = Arc::new(ScriptRunner::with_outputs(listed_then(vec![
             output(0, journal_catalog()),
             output(1, ""),
-        ]));
-        let mut script = HttpScript::with_responses(vec![Ok(credentials_response())]);
+        ])));
+        let mut script = HttpScript::with_responses(vec![
+            Ok(credentials_response()),
+            Ok(credentials_response()),
+        ]);
         if poll_approved {
             script = script.with_poll_responses(vec![Ok(approved_poll_response())]);
         }
@@ -6759,7 +6501,8 @@ async fn hosted_poll_restore_failure_matches_local_handoff_contract() {
             .await;
             assert_eq!(status, 200);
         }
-        let done = wait_terminal(&deps).await;
+        let (status, done) = choose_listed_backup(&deps).await;
+        assert_eq!(status, 409, "{done}");
         assert!(!crate::operation::is_busy(&deps.operations));
         assert_eq!(done["last_restore"]["status"], "error");
         assert_eq!(done["last_restore"]["reason"], "restore_failed");
@@ -6767,11 +6510,12 @@ async fn hosted_poll_restore_failure_matches_local_handoff_contract() {
             &runner,
             &[
                 vec!["snapshots".into(), "--json".into()],
+                vec!["snapshots".into(), "--json".into()],
                 vec![
                     "restore".into(),
                     format!("{JOURNAL_SNAPSHOT_ID}:/original"),
                     "--target".into(),
-                    root.path().display().to_string(),
+                    root.path().canonicalize().unwrap().display().to_string(),
                     "--exclude".into(),
                     "/health/supervisor.process_instance".into(),
                     "--exclude".into(),
@@ -6792,7 +6536,7 @@ async fn hosted_poll_restore_failure_matches_local_handoff_contract() {
                 ],
             ],
         );
-        assert_credentials_requests(&http, Some("maintenance"));
+        assert_credentials_requests(&http, &["maintenance", "maintenance"]);
         assert_no_temporary_credentials_in_journal(root.path());
         (
             done,
@@ -6819,8 +6563,8 @@ async fn hosted_poll_restore_failure_matches_local_handoff_contract() {
             Some(crate::test_support::hosted_binding()),
             "{label}"
         );
-        assert_eq!(creds, 1, "{label}");
-        assert_eq!(restic, 2, "{label}");
+        assert_eq!(creds, 2, "{label}");
+        assert_eq!(restic, 3, "{label}");
         assert_ne!(body["mode"], "operated", "{label}");
         assert!(!body.to_string().contains("broker-token-secret"), "{label}");
         assert!(
@@ -6843,8 +6587,11 @@ async fn handoff_restore_composition_nonce_one_use_and_command_order() {
     let root = crate::test_support::root("fresh");
     let restic = tempfile::tempdir().unwrap();
     crate::test_support::write_ready_restic(restic.path());
-    let runner = Arc::new(ScriptRunner::with_outputs(restore_outputs()));
-    let http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+    let runner = Arc::new(ScriptRunner::with_outputs(listed_then(restore_outputs())));
+    let http = Arc::new(HttpScript::with_responses(vec![
+        Ok(credentials_response()),
+        Ok(credentials_response()),
+    ]));
     let deps = engine_deps(
         root.path().to_path_buf(),
         runner.clone(),
@@ -6872,7 +6619,8 @@ async fn handoff_restore_composition_nonce_one_use_and_command_order() {
     )
     .await;
     assert_eq!(status, 200);
-    let done = wait_terminal(&deps).await;
+    let (status, done) = choose_listed_backup(&deps).await;
+    assert_eq!(status, 200, "{done}");
     assert_eq!(done["operation"]["phase"], "done");
     assert_eq!(done["mode"], "operated");
     assert_eq!(done["recovery_key_confirmed"], true);
@@ -6885,7 +6633,10 @@ async fn handoff_restore_composition_nonce_one_use_and_command_order() {
     let rendered = done.to_string();
     assert!(!rendered.contains(crate::test_support::RECOVERY_KEY));
     assert!(!rendered.contains("broker-token-secret"));
-    argv_in_order(&runner.argv_heads(), &["snapshots", "restore", "check"]);
+    argv_in_order(
+        &runner.argv_heads(),
+        &["snapshots", "snapshots", "restore", "check"],
+    );
     let (status, body) = post_json(
         &deps,
         "/app/backup/handoff",
@@ -7045,42 +6796,6 @@ fn invalidated_geometry_is_measured_again() {
     assert!(crate::measurement::snapshot(&cache)["total_bytes"].is_null());
 }
 
-#[cfg(all(feature = "full-tests", target_os = "linux"))]
-#[tokio::test]
-async fn embedded_first_restore_without_host_drain_cannot_copy_while_original_use_is_active() {
-    use solstone_core_journal_io::{JournalRoot, whole_journal_restore::begin_target_use_bound};
-    let journal = crate::test_support::root("healthy");
-    let retained = Arc::new(JournalRoot::open(journal.path()).unwrap());
-    let _admitted = begin_target_use_bound(retained.clone()).unwrap();
-    let runner = Arc::new(ScriptRunner::with_outputs(restore_outputs()));
-    let (prepared, _package) = prepared(journal.path().to_owned(), runner.clone());
-    let mut deps = crate::BackupWebDeps::with_root(retained).unwrap();
-    deps.runner = runner.clone();
-    deps.executable = prepared.executable;
-    deps.clock = prepared.clock;
-    deps.journal_maintenance = Arc::new(OkMaintenance);
-    assert_eq!(
-        post_json(&deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
-    let terminal = wait_terminal(&deps).await;
-    eprintln!(
-        "observed phase={} runner commands={:?}",
-        terminal["operation"]["phase"],
-        runner.argv_heads()
-    );
-    assert!(
-        !runner
-            .argv_heads()
-            .iter()
-            .any(|command| command == "restore"),
-        "embedded first restore copied while an original-root consumer remained admitted and no host drain was installed"
-    );
-    assert_eq!(terminal["operation"]["phase"], "error");
-}
-
 #[cfg(all(feature = "full-tests", unix))]
 #[tokio::test]
 async fn cancelled_restore_worker_does_not_cancel_later_idle_destination_validation() {
@@ -7108,7 +6823,7 @@ async fn cancelled_restore_worker_does_not_cancel_later_idle_destination_validat
             self.run(request)
         }
     }
-    for kind in ["restore", "restore_hosted", "restore_recovery"] {
+    for kind in ["restore_hosted", "restore_recovery"] {
         let root = crate::test_support::root("healthy");
         let runner = Arc::new(ScriptRunner::with_outputs(vec![output(0, "[]")]));
         let (deps, _package) = prepared(
@@ -7154,7 +6869,7 @@ async fn cancelled_restore_worker_does_not_cancel_later_idle_destination_validat
 }
 
 #[tokio::test]
-async fn post_setup_hosted_restore_routes_return_409_journal_already_set_up() {
+async fn a_finished_journal_refuses_a_hosted_restore_with_journal_already_set_up() {
     let root = crate::test_support::root("unestablished");
     std::fs::create_dir_all(root.path().join("config")).expect("config dir");
     std::fs::write(
@@ -7170,17 +6885,7 @@ async fn post_setup_hosted_restore_routes_return_409_journal_already_set_up() {
         None,
     );
 
-    let (status_bound, body_bound) = post_json(
-        &deps,
-        "/app/backup/restore-hosted",
-        Some(json!({ "recovery_key": crate::test_support::RECOVERY_KEY })),
-    )
-    .await;
-    assert_eq!(status_bound, 409, "{body_bound}");
-    assert_eq!(body_bound["reason_code"], "journal_already_set_up");
-
-    let (status_prep, body_prep) =
-        post_json(&deps, "/app/backup/restore-hosted/prepare", None).await;
+    let (status_prep, body_prep) = init_api(&deps, "hosted/prepare", json!({})).await;
     assert_eq!(status_prep, 409, "{body_prep}");
     assert_eq!(body_prep["reason_code"], "journal_already_set_up");
 }
