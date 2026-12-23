@@ -275,6 +275,15 @@
   // stay in the head. The view itself starts when it is mounted.
   const ranScripts = new Set();
 
+  // Whether an error event came from this script's own file.
+  function ranFrom(script, event) {
+    const src = script.getAttribute('src');
+    // An inline script runs as it is put in the page, so what is reported then
+    // is its own. Its file name is empty in some browsers and the page's
+    // address in others.
+    return !src || new URL(src, window.location.href).href === event.filename;
+  }
+
   async function runContractScripts(fragment, chain, path) {
     for (const script of Array.from(fragment.querySelectorAll('script'))) {
       if (!scriptRunsHere(script, path)) continue;
@@ -282,11 +291,22 @@
       if (ranScripts.has(key)) continue;
       const place = document.createElement('template');
       document.head.appendChild(place);
+      // A script that draws text as it runs stops at a missing message before
+      // it registers its view, and still counts as loaded. That miss is the
+      // mount's failure, and the script runs again when it is tried again.
+      let missed = null;
+      const noteMiss = (event) => {
+        if (event.error?.name === 'MissingMessageError' && ranFrom(script, event)) missed = event.error;
+      };
+      window.addEventListener('error', noteMiss);
       try {
         await runScript(script, chain, place);
+        if (missed) throw missed;
       } catch (error) {
         place.remove();
         throw error;
+      } finally {
+        window.removeEventListener('error', noteMiss);
       }
       ranScripts.add(key);
     }
@@ -304,14 +324,35 @@
     });
   }
 
+  // A fragment's markup in the page's language, once its messages are here.
+  // It changes nothing on the page, so a move can ask for it while the view
+  // on the page is still there, and that view and its draft stay when it
+  // fails. `allMessages` asks for every view's messages, for a second try
+  // after a message was missing.
+  async function prepareWorkspace(appName, html, { signal, allMessages = false } = {}) {
+    await window.JournalI18n.ready?.(appName, { signal, all: allMessages });
+    return window.JournalI18n.renderWorkspace(html);
+  }
+
+  // What a mount does by itself when it can't have what it needs. It puts a
+  // view where there is none, a page's first or one that failed, so nothing is
+  // lost by loading the page again, once, when the journal is another build or
+  // the phone app's proxy refused it. A denial leaves for the front door, as it
+  // does for any read.
+  function leavesFor(error) {
+    if (error?.reason === 'denied') {
+      window.accessEnded('/');
+      return true;
+    }
+    if (['build', 'stale'].includes(error?.reason)) return window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY) === true;
+    if (error?.reason === 'refused') return window.recoverFromLoopbackRefusal?.() === true;
+    return false;
+  }
+
   function isContractView(appName) {
     return !!(appName && window.SolViews && window.__SOL_ENTRY_TABLE__?.views?.[appName]?.contract);
   }
 
-  // Once any of a view's scripts has run, its listeners and timers are on the
-  // page, and running the fragment again would stack a second set on them.
-  // So "try again" after that point loads the whole page; before it, nothing
-  // was attached and the fragment is simply asked for again.
   // Once any of a view's scripts has run, a view off the contract has its
   // listeners and timers on the page, and running the fragment again would
   // stack a second set on them. So "try again" after that point loads the
@@ -386,11 +427,22 @@
   // A `build` error means the view's markup is from another build of the journal,
   // so this page can't show it. A file of its code that doesn't load says nothing
   // about that, and can be asked for again.
-  async function prepareContractView(appName, html, { path, chain, signal } = {}) {
-    const fragment = parseFragment(window.JournalI18n.renderWorkspace(html));
-    if (fromAnotherBuild(appName, fragment)) {
-      throw Object.assign(new Error('The view is from another build of the journal'), { reason: 'build' });
+  async function prepareContractView(appName, html, { path, chain, signal, allMessages } = {}) {
+    const checkBuild = (fragment) => {
+      if (fromAnotherBuild(appName, fragment)) {
+        throw Object.assign(new Error('The view is from another build of the journal'), { reason: 'build' });
+      }
+    };
+    let markup;
+    try {
+      markup = await prepareWorkspace(appName, html, { signal, allMessages });
+    } catch (error) {
+      // Another build's markup can name a message this one doesn't have.
+      if (error?.name === 'MissingMessageError') checkBuild(parseFragment(html));
+      throw error;
     }
+    const fragment = parseFragment(markup);
+    checkBuild(fragment);
     // The scripts of the view only register it, so they run first; the view
     // draws once it is mounted into its markup.
     await loadStylesheets(fragment);
@@ -439,7 +491,9 @@
           if (signal.aborted) return;
           window.SolViews.dispose();
           renderFailure(target, () => {
-            mountWorkspaceFragment(app.workspace_url, { appName: app.name, fragmentText: html }).catch(() => {});
+            mountWorkspaceFragment(app.workspace_url, {
+              appName: app.name, fragmentText: html, allMessages: error?.name === 'MissingMessageError'
+            }).catch(() => {});
           }, error);
           reportReady('error');
           window.logError?.(error, { context: 'workspace-fragment-mount', url: app.workspace_url });
@@ -458,6 +512,7 @@
   // - `fragmentText`: the fragment, when the caller holds it.
   // - `fragmentPending`: a read of the fragment already out, answering with
   //   its text or null; never rejects.
+  // - `allMessages`: load every view's messages first, not only this one's.
   // - `signal`: a newer navigation took over; stop without drawing.
   async function mountWorkspaceFragment(url, options = {}) {
     const target = getTarget(options);
@@ -476,11 +531,13 @@
     const startedEarly = window.claimEarlyView?.(options.appName || null) === true;
     activeMount = { view: options.appName || null, ready: false };
     const reportReady = window.createViewReady(activeMount.view);
-    const chain = { ran: false, contract };
+    const chain = { ran: false, contract, missing: false };
     const superseded = () => !!options.signal?.aborted;
     const retry = () => {
       retryAfter(chain, () => {
-        const again = Object.assign({}, options, { signal: null });
+        const again = Object.assign({}, options, {
+          signal: null, allMessages: options.allMessages || chain.missing
+        });
         mountWorkspaceFragment(url, again).catch((error) => {
           if (window.logError) {
             window.logError(error, { context: 'workspace-fragment-retry', url });
@@ -494,14 +551,9 @@
       if (!fetched || superseded()) return;
       const { html } = fetched;
       if (contract) {
-        let fragment;
-        try {
-          fragment = await prepareContractView(options.appName, html, { chain, signal: options.signal });
-        } catch (error) {
-          // No view is on the page yet, so one reload loses nothing.
-          if (error.reason === 'build' && window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
-          throw error;
-        }
+        const fragment = await prepareContractView(options.appName, html, {
+          chain, signal: options.signal, allMessages: options.allMessages
+        });
         if (!fragment || superseded()) return;
         await placeContractView(target, options.appName, fragment, reportReady);
         // The owner may have moved on while this view was still mounting.
@@ -509,7 +561,8 @@
         if (superseded()) return;
         window.solRouter?.keepFragment?.(options.appName, html);
       } else {
-        const markup = window.JournalI18n.renderWorkspace(html);
+        const markup = await prepareWorkspace(options.appName, html, options);
+        if (superseded()) return;
         const fragment = parseFragment(markup);
         // The head of the page already asked for these on a first mount.
         const preloads = startedEarly ? [] : preloadScripts(fragment);
@@ -531,6 +584,8 @@
       publishWorkspaceMount({ appName: options.appName || null, url: url });
     } catch (error) {
       if (superseded()) return;
+      if (leavesFor(error)) return;
+      chain.missing = error?.name === 'MissingMessageError';
       window.settleEarly?.();
       // The error state is this view's, at its address: the view it replaces
       // goes first, so nothing of it stays working behind the error, and a
@@ -551,4 +606,5 @@
   window.mountWorkspaceFragment = mountWorkspaceFragment;
   window.prepareView = prepareView;
   window.readFragment = readFragment;
+  window.prepareWorkspace = prepareWorkspace;
 })();

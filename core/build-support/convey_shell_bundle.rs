@@ -39,10 +39,8 @@ pub struct ShellPageTags {
 
 /// The exact catalog scripts the shell page declares ahead of its bundles.
 #[allow(dead_code)]
-pub const EXPECTED_SHELL_CATALOG_SCRIPTS: &[&str] = &[
-    "/static/journal-catalog/en-US.js",
-    "/static/journal-catalog.js",
-];
+pub const EXPECTED_SHELL_CATALOG_SCRIPTS: &[&str] =
+    &["/static/messages/en-US/core.js", "/static/messages.js"];
 
 /// Refuse any unrecognized or reordered `data-shell-part="catalog"` set so an
 /// added catalog script can never be silently dropped during page generation.

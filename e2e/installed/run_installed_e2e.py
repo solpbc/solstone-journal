@@ -50,7 +50,17 @@ TARGET_RE = re.compile(r"^(linux|windows)-[a-z0-9_]+$")
 SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-CATALOG_ROUTE_RE = re.compile(rb"/static/journal-catalog/([A-Za-z0-9_-]+)\.js")
+# Each language is served whole, and in the parts a page's views ask for.
+CATALOG_ROUTES = {
+    "core_catalog_routes": (
+        "/static/journal-catalog/<tag>.js",
+        re.compile(rb"/static/journal-catalog/([A-Za-z0-9_-]+)\.js"),
+    ),
+    "core_message_routes": (
+        "/static/messages/<tag>/core.js",
+        re.compile(rb"/static/messages/([A-Za-z0-9_-]+)/core\.js"),
+    ),
+}
 LAUNCHER_LANG_RE = re.compile(r"language='([A-Za-z0-9_-]+)'")
 BUILD_HOST_LEAK_RE = re.compile(
     r"(/var/tmp/|/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/)"
@@ -83,6 +93,7 @@ CLASSIFIER_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...], str], ...] = (
             "core/crates/solstone-core-convey-http",
             "core/crates/solstone-core-journal-app",
             "core/build-support/convey_journal_catalog.rs",
+            "core/build-support/convey_message_parts.rs",
         ),
         ("locale-withholding",),
         "i18n/catalog",
@@ -969,20 +980,19 @@ def check_locale_withholding(
     if core_bytes is None:
         return "FAIL", {**details, "errors": ["core binary missing from payload"]}
 
-    found_routes = sorted(
-        {m.group(1).decode("ascii") for m in CATALOG_ROUTE_RE.finditer(core_bytes)}
-    )
-    details["core_catalog_routes"] = found_routes
-    missing_routes = sorted(set(expected_released) - set(found_routes))
-    extra_routes = sorted(set(found_routes) - set(expected_released))
-    if missing_routes:
-        errors.append(
-            f"core binary missing shipped /static/journal-catalog/<tag>.js routes: {missing_routes}"
+    for detail, (route, pattern) in CATALOG_ROUTES.items():
+        found_routes = sorted(
+            {m.group(1).decode("ascii") for m in pattern.finditer(core_bytes)}
         )
-    if extra_routes:
-        errors.append(
-            f"core binary exposes unexpected/withheld /static/journal-catalog/<tag>.js routes: {extra_routes}"
-        )
+        details[detail] = found_routes
+        missing_routes = sorted(set(expected_released) - set(found_routes))
+        extra_routes = sorted(set(found_routes) - set(expected_released))
+        if missing_routes:
+            errors.append(f"core binary missing shipped {route} routes: {missing_routes}")
+        if extra_routes:
+            errors.append(
+                f"core binary exposes unexpected/withheld {route} routes: {extra_routes}"
+            )
 
     if platform == "linux":
         launcher_bytes = blobs.get("launcher")

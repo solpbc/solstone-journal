@@ -74,6 +74,17 @@ def _write_fake_repo(root: pathlib.Path, *, withheld_tag: str | None = None) -> 
     return repo
 
 
+def _catalog_strings(
+    routes: tuple[str, ...], message_routes: tuple[str, ...] | None = None
+) -> bytes:
+    """The addresses a core binary carries for each language it serves."""
+    parts = routes if message_routes is None else message_routes
+    return b"".join(
+        [f"/static/journal-catalog/{t}.js\x00".encode("ascii") for t in routes]
+        + [f"/static/messages/{t}/core.js\x00".encode("ascii") for t in parts]
+    )
+
+
 def _make_linux_dist(
     root: pathlib.Path,
     *,
@@ -81,6 +92,7 @@ def _make_linux_dist(
     target: str = "linux-x86_64",
     commit: str = "a" * 40,
     routes: tuple[str, ...] = ("en-US", "de"),
+    message_routes: tuple[str, ...] | None = None,
     launcher_langs: tuple[str, ...] = ("en-US", "de"),
     origin_host: str = "updates.solstone.app",
     extra_tar_member: tuple[tarfile.TarInfo, bytes] | None = None,
@@ -90,9 +102,7 @@ def _make_linux_dist(
     dist.mkdir(parents=True, exist_ok=True)
     tar_name = f"solstone-journal-{version}-{target}.tar.gz"
     tar_path = dist / tar_name
-    core_blob = b"\x7fELF" + b"".join(
-        f"/static/journal-catalog/{t}.js\x00".encode("ascii") for t in routes
-    )
+    core_blob = b"\x7fELF" + _catalog_strings(routes, message_routes)
     launcher_lines = [
         "#!/bin/sh",
         "case ${SOLSTONE_LOCALE-} in",
@@ -175,9 +185,7 @@ def _make_windows_dist(
     setup_name = f"solstone-journal-{version}-{target}-setup.exe"
     sha_name = f"solstone-journal-{version}-{target}.sha256"
 
-    core_blob = b"MZ" + b"".join(
-        f"/static/journal-catalog/{t}.js\x00".encode("ascii") for t in routes
-    )
+    core_blob = b"MZ" + _catalog_strings(routes)
     with zipfile.ZipFile(dist / nupkg_name, "w") as zf:
         zf.writestr("lib/app/bin/solstone-core.exe", core_blob)
         zf.writestr("lib/app/bin/journal-app.exe", journal_app_bytes)
@@ -316,6 +324,23 @@ class InstalledE2ETests(unittest.TestCase):
             )
             self.assertEqual(verdict, "FAIL")
             self.assertIn("ar-XB", str(details["errors"]))
+
+            # The same for a language served only in the parts views ask for,
+            # and for a released one that has no parts.
+            for n, (parts, tag) in enumerate(
+                [(("en-US", "de", "ar-XB"), "ar-XB"), (("en-US",), "de")]
+            ):
+                d_parts = _make_linux_dist(
+                    root, message_routes=parts, dir_name=f"d-parts-{n}"
+                )
+                _, pdoc = mod.select_manifest(d_parts, platform="linux")
+                verdict, details = mod.check_locale_withholding(
+                    repo_root=repo, dist_dir=d_parts, platform="linux", manifest=pdoc
+                )
+                self.assertEqual(verdict, "FAIL")
+                self.assertEqual(len(details["errors"]), 1)
+                self.assertIn("/static/messages/", details["errors"][0])
+                self.assertIn(tag, details["errors"][0])
 
             # 2. Missing en-US route (opaque/empty binary) fails positive control
             d_opaque = _make_linux_dist(root, routes=(), dir_name="d-opaque")

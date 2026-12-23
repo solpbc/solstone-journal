@@ -591,6 +591,13 @@ fn write_message_parts(
             assets.push((route, path));
         }
     }
+    for tag in &shell_tags.catalog {
+        assert!(
+            assets.iter().any(|(route, _)| route == &tag.path),
+            "{} is an embedded message file",
+            tag.path
+        );
+    }
     parts.into_keys().collect()
 }
 
@@ -606,13 +613,6 @@ fn shell_bundles(
     let page = fs::read_to_string(page_path).expect("shell page is readable");
     let tags = shell_page_tags(&page).unwrap_or_else(|error| panic!("{error}"));
     validate_shell_catalog_tags(&tags.catalog).unwrap_or_else(|error| panic!("{error}"));
-    for tag in &tags.catalog {
-        assert!(
-            assets.iter().any(|(route, _)| route == &tag.path),
-            "{} is an embedded shell catalog asset",
-            tag.path
-        );
-    }
     let read = |tag: &BundledTag| -> (BundledTag, String) {
         let (_, file) = assets
             .iter()
@@ -1190,11 +1190,14 @@ fn inventory(
     };
     let catalog_urls_of = |locale: &str, hashes: &BTreeMap<String, String>| -> Vec<String> {
         let mut urls = Vec::with_capacity(if locale == SOURCE_LOCALE { 2 } else { 3 });
-        urls.push(hashed_of(JOURNAL_CATALOG_ENGLISH, hashes));
+        urls.push(hashed_of(
+            &message_part_route(SOURCE_LOCALE, CORE_PART),
+            hashes,
+        ));
         if locale != SOURCE_LOCALE {
-            urls.push(hashed_of(&journal_catalog_locale_route(locale), hashes));
+            urls.push(hashed_of(&message_part_route(locale, CORE_PART), hashes));
         }
-        urls.push(hashed_of(JOURNAL_CATALOG_RUNTIME, hashes));
+        urls.push(hashed_of(MESSAGE_ENGINE, hashes));
         urls
     };
     // Every edit to a record's source, with each reference's hashed path. The

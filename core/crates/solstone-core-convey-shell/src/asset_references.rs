@@ -79,6 +79,10 @@ const KEPT_UNREFERENCED: &[(&str, &str)] = &[
         "license of Fluent distributed in the compiled journal catalog script",
     ),
     (
+        "/static/journal-catalog.js",
+        "the complete catalog, for setup, which the unrewritten /init page loads",
+    ),
+    (
         "/init",
         "the setup page, reached by navigation and the session gate",
     ),
@@ -318,10 +322,8 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
         .filter(|path| !path.starts_with("/static/tests/"))
         // Fetched by name, from the source the owner picks to import.
         .filter(|path| !path.starts_with("/app/import/api/guide/"))
-        // The message engine and each language's first part, until a page starts
-        // with them.
-        .filter(|path| *path != "/static/messages.js")
-        .filter(|path| !(path.starts_with("/static/messages/") && path.ends_with("/core.js")))
+        // The complete catalog's languages. /init loads English and its own.
+        .filter(|path| !path.starts_with("/static/journal-catalog/"))
         .filter(|path| !KEPT_UNREFERENCED.iter().any(|(kept, _)| kept == path))
         .collect();
     assert!(
@@ -435,12 +437,15 @@ fn no_shell_script_calls_render_markdown() {
 /// `/static/journal-catalog/en-US.js`, `/static/journal-catalog.js`, and
 /// `/static/convey_copy.js` first, in that order, so error handling and shared
 /// UI formatting never dereference an undefined catalog. Served shell pages
-/// (English, localized, and PIN-protected) must preserve that catalog order
-/// ahead of `/static/shell.js`.
+/// (English, localized, and PIN-protected) load their first messages and the
+/// message engine instead, in the same order, ahead of `/static/shell.js`.
 #[test]
 fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
-    const ENGLISH_CATALOG: &str = "/static/journal-catalog/en-US.js";
-    const CATALOG_RUNTIME: &str = "/static/journal-catalog.js";
+    const WHOLE: (&str, &str) = (
+        "/static/journal-catalog/en-US.js",
+        "/static/journal-catalog.js",
+    );
+    const FIRST_PARTS: (&str, &str) = ("/static/messages/en-US/core.js", "/static/messages.js");
     const COPY_RUNTIME: &str = "/static/convey_copy.js";
     let script_tag = Regex::new(r#"(?i)<script\b[^>]*\ssrc=(?:"([^"]+)"|'([^']+)')"#).unwrap();
     let boot_before_tag =
@@ -471,6 +476,11 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
         }
         checked_pages += 1;
         let html = source_of(asset.path);
+        let (english, runtime) = if asset.path == "/static/shell.html" {
+            FIRST_PARTS
+        } else {
+            WHOLE
+        };
         let mut saw_english = false;
         let mut saw_catalog = false;
         let mut saw_copy = false;
@@ -483,16 +493,13 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
             let Some(script_path) = resolve_reference(asset.path, raw_src) else {
                 continue;
             };
-            if script_path == ENGLISH_CATALOG {
+            if script_path == english {
                 saw_english = true;
                 continue;
             }
-            if script_path == CATALOG_RUNTIME {
+            if script_path == runtime {
                 if !saw_english {
-                    violations.push(format!(
-                        "{} loads {CATALOG_RUNTIME} before {ENGLISH_CATALOG}",
-                        asset.path
-                    ));
+                    violations.push(format!("{} loads {runtime} before {english}", asset.path));
                 }
                 saw_catalog = true;
                 continue;
@@ -500,7 +507,7 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
             if script_path == COPY_RUNTIME {
                 if !(saw_english && saw_catalog) {
                     violations.push(format!(
-                        "{} loads {COPY_RUNTIME} before {ENGLISH_CATALOG} and {CATALOG_RUNTIME}",
+                        "{} loads {COPY_RUNTIME} before {english} and {runtime}",
                         asset.path
                     ));
                 }
@@ -516,14 +523,14 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
             };
             if uses_catalog(&source_of(record.path)) && !(saw_english && saw_catalog && saw_copy) {
                 violations.push(format!(
-                    "{} loads {} before {ENGLISH_CATALOG}, {CATALOG_RUNTIME} and {COPY_RUNTIME}",
+                    "{} loads {} before {english}, {runtime} and {COPY_RUNTIME}",
                     asset.path, record.path
                 ));
             }
         }
         if uses_catalog(&html) && !(saw_english && saw_catalog && saw_copy) {
             violations.push(format!(
-                "{} uses the window catalog inline without loading {ENGLISH_CATALOG}, {CATALOG_RUNTIME} and {COPY_RUNTIME}",
+                "{} uses the window catalog inline without loading {english}, {runtime} and {COPY_RUNTIME}",
                 asset.path
             ));
         }
@@ -532,11 +539,11 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
     // Served English and localized shell pages must load the catalog scripts in
     // exact order ahead of /static/shell.js.
     let expected_shell_scripts = |locale: &str| -> Vec<String> {
-        let mut expected = vec![ENGLISH_CATALOG.to_owned()];
+        let mut expected = vec!["/static/messages/en-US/core.js".to_owned()];
         if locale != "en-US" {
-            expected.push(format!("/static/journal-catalog/{locale}.js"));
+            expected.push(format!("/static/messages/{locale}/core.js"));
         }
-        expected.push(CATALOG_RUNTIME.to_owned());
+        expected.push("/static/messages.js".to_owned());
         expected.push("/static/shell.js".to_owned());
         expected
     };
@@ -610,11 +617,11 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
         }
     }
 
-    // Inside /static/shell.js, journal-catalog* must not be bundled, and
+    // Inside /static/shell.js, no catalog may be bundled, and
     // convey_copy.js must still precede every boot script that uses it.
     let mut boot_saw_copy = false;
     for (bundle, file) in assets::shell_bundle_segments() {
-        if *file == CATALOG_RUNTIME || file.starts_with("/static/journal-catalog/") {
+        if file.starts_with("/static/journal-catalog") || file.starts_with("/static/messages") {
             violations.push(format!("{bundle} must not embed split catalog file {file}"));
         }
         if *bundle != "/static/shell.js" {

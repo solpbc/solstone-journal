@@ -91,6 +91,7 @@ installed_e2e_changed=$( { git diff --no-renames --name-only "$base" -- \
 	i18n tools/i18n core/crates/solstone-core-cli-copy core/crates/solstone-core-window-catalog \
 	core/crates/solstone-core-convey-shell core/crates/solstone-core-convey-http \
 	core/crates/solstone-core-journal-app core/build-support/convey_journal_catalog.rs \
+	core/build-support/convey_message_parts.rs \
 	core/crates/solstone-core-update contracts core/crates/solstone-core-cli \
 	core/crates/solstone-core-journal-cli scripts/root-launchers core/crates/solstone-core \
 	tests/systemd-test e2e/installed; \
@@ -99,6 +100,7 @@ installed_e2e_changed=$( { git diff --no-renames --name-only "$base" -- \
 	i18n tools/i18n core/crates/solstone-core-cli-copy core/crates/solstone-core-window-catalog \
 	core/crates/solstone-core-convey-shell core/crates/solstone-core-convey-http \
 	core/crates/solstone-core-journal-app core/build-support/convey_journal_catalog.rs \
+	core/build-support/convey_message_parts.rs \
 	core/crates/solstone-core-update contracts core/crates/solstone-core-cli \
 	core/crates/solstone-core-journal-cli scripts/root-launchers core/crates/solstone-core \
 	tests/systemd-test e2e/installed; } 2>/dev/null | head -n 1)

@@ -38,7 +38,7 @@
     })();
     // Everything the first view needs starts here, beside the shell's files
     // rather than after them: the shell's own state, the view's fragment, its
-    // code and its first reads. shell.js takes each answer by its exact
+    // messages, its code and its first reads. shell.js takes each answer by its exact
     // address, or asks again itself if an answer isn't a plain success. The
     // table is generated with the journal from each view's fragment.
     window.__SOL_ENTRY_TABLE__ = {/*entry-table*/};
@@ -123,6 +123,7 @@
         if (!found) return;
         early.view = found.name;
         ask(early, found.entry.fragment, 'html');
+        (found.entry.messages || []).forEach(function (href) { ask(early, href, 'json'); });
         found.entry.scripts.forEach(function (script) {
           if (!script.routePrefix || url.pathname.indexOf(script.routePrefix) === 0) preload(script.src, 'script');
         });
@@ -173,8 +174,8 @@
   <link rel="stylesheet" href="/static/app.css">
   <link rel="icon" href="/favicon.ico">
 
-  <script src="/static/journal-catalog/en-US.js" defer data-shell-part="catalog"></script>
-  <script src="/static/journal-catalog.js" defer data-shell-part="catalog"></script>
+  <script src="/static/messages/en-US/core.js" defer data-shell-part="catalog"></script>
+  <script src="/static/messages.js" defer data-shell-part="catalog"></script>
   <script src="/static/journal-web-host.js" defer data-shell-part="boot"></script>
   <script src="/static/dashboard-lock.js" defer data-shell-part="boot"></script>
   <script src="/static/convey_copy.js" defer data-shell-part="boot"></script>

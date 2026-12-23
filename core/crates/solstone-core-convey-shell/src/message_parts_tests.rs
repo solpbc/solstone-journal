@@ -317,6 +317,7 @@ fn a_page_names_its_own_languages_parts_and_no_others() {
         } else {
             vec!["en-US", locale]
         };
+        assert!(!page.contains("journal-catalog"), "{locale}: whole catalog");
         let table = table_of(page);
         let views = table["views"].as_object().unwrap();
         assert_eq!(views["home"]["messages"], serde_json::json!([]), "{locale}");

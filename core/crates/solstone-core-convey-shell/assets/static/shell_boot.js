@@ -719,7 +719,9 @@
     });
   }
 
-  async function boot() {
+  // `allMessages`: a message was missing the time before, so "try again" asks
+  // for every view's messages, not only this one's.
+  async function boot({ allMessages = false } = {}) {
     performance.mark('shell:scripts-loaded');
     if (!window.JournalI18n || !window.CONVEY_COPY) {
       clearTimeout(shellRestTimer);
@@ -782,7 +784,7 @@
       }
 
       try {
-        await window.mountWorkspaceFragment(app.workspace_url, { appName: app.name });
+        await window.mountWorkspaceFragment(app.workspace_url, { appName: app.name, allMessages });
       } finally {
         // A pilot view keeps the page from here on, even one whose first
         // load failed: it reads again when the live stream connects.
@@ -793,7 +795,8 @@
       if (window.logError) {
         window.logError(error, { context: 'shell-boot' });
       }
-      showShellError(boot, error);
+      const every = allMessages || error?.name === 'MissingMessageError';
+      showShellError(() => boot({ allMessages: every }), error);
     }
   }
 

@@ -743,8 +743,11 @@
     });
   }
 
-  // Another view. Its markup, its code and what it needs are all here before
-  // the page changes.
+  // The views that opened short of a message.
+  const incomplete = new Set();
+
+  // Another view. Its markup, its messages, its code and what it needs are all
+  // here before the page changes.
   async function change(move, target, app, mode, onPlace) {
     const { name } = app;
     clearMarks();
@@ -762,11 +765,25 @@
     // fragment: its scripts would otherwise wait for the fragment and then for
     // each other. A press that fetched ahead fetched the code.
     if (!kept) fetchCode(entryTable()[name], path, 'high');
+    // Its messages too. After one was missing, every view's are asked for.
+    const messages = move.attempt((signal) => window.JournalI18n.ready(name, { signal, all: incomplete.has(name) }));
+    messages.catch(() => {});
     const prepared = (async () => {
       const html = kept?.text ?? (await kept?.pending) ?? await move.attempt((signal) => window.readFragment(app.workspace_url, signal));
+      await messages;
       return window.prepareView(app, { html, path, signal: move.signal });
     })();
-    const [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
+    let view;
+    let early;
+    try {
+      [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
+    } catch (error) {
+      if (!move.signal.aborted) {
+        if (error?.name === 'MissingMessageError') incomplete.add(name);
+        if (error?.reason === 'denied') return window.accessEnded('/');
+      }
+      throw error;
+    }
     if (!view || move.signal.aborted) return;
     await swapWith(async () => {
       onPlace(() => window.installEarly(early));

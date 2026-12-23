@@ -20,6 +20,7 @@ use crate::registry::{served_apps, shell_payload_using, shell_registry, shell_re
 
 mod bundle {
     include!("../../../build-support/convey_journal_catalog.rs");
+    include!("../../../build-support/convey_message_parts.rs");
     include!("../../../build-support/convey_shell_bundle.rs");
     include!("../../../build-support/convey_entry_table.rs");
 }
@@ -85,6 +86,21 @@ fn source(path: &str) -> Cow<'static, str> {
     }
 }
 
+/// The served address of the messages a page starts with, in one language.
+fn core_messages(locale: &str) -> &'static str {
+    assets::record(&bundle::message_part_route(locale, bundle::CORE_PART))
+        .unwrap()
+        .hashed
+        .unwrap()
+}
+
+fn message_engine() -> &'static str {
+    assets::record(bundle::MESSAGE_ENGINE)
+        .unwrap()
+        .hashed
+        .unwrap()
+}
+
 fn files_of<'a>(tags: &'a [bundle::BundledTag], which: &str) -> Vec<&'a bundle::BundledTag> {
     tags.iter()
         .filter(|tag| bundle::script_bundle_of(tag) == which)
@@ -136,9 +152,10 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
     assert!(!rest_script.contains("SOL_SHELL_REGISTRY"));
     assert!(!script.contains("/* file: /static/journal-catalog.js */"));
     assert!(!script.contains("/* file: /static/journal-catalog/"));
+    assert!(!script.contains("/* file: /static/messages"));
     for (_, file) in assets::shell_bundle_segments() {
         assert!(
-            *file != "/static/journal-catalog.js" && !file.starts_with("/static/journal-catalog/"),
+            !file.starts_with("/static/journal-catalog") && !file.starts_with("/static/messages"),
             "split catalog asset {file} must not be embedded in shell bundles"
         );
     }
@@ -165,14 +182,8 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
 #[test]
 fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
     let page = String::from_utf8(assets::served_bytes("/static/shell.html")).unwrap();
-    let en_catalog = assets::record("/static/journal-catalog/en-US.js")
-        .unwrap()
-        .hashed
-        .unwrap();
-    let catalog_runtime = assets::record("/static/journal-catalog.js")
-        .unwrap()
-        .hashed
-        .unwrap();
+    let en_catalog = core_messages("en-US");
+    let catalog_runtime = message_engine();
     let script = assets::record("/static/shell.js").unwrap().hashed.unwrap();
     let rest = assets::record("/static/shell-rest.js")
         .unwrap()
@@ -196,8 +207,8 @@ fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
         .filter(|locale| *locale != "en-US")
     {
         assert!(
-            !page.contains(&format!("/journal-catalog/{locale}.js")),
-            "English shell must not load {locale} catalog"
+            !page.contains(&format!("/messages/{locale}/")),
+            "English shell must not name {locale} messages"
         );
     }
     assert!(!page.contains("{{journal.window."));
@@ -229,14 +240,8 @@ fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
 
 #[tokio::test]
 async fn localized_shell_pages_load_only_english_and_their_own_catalog_over_http() {
-    let en_catalog = assets::record("/static/journal-catalog/en-US.js")
-        .unwrap()
-        .hashed
-        .unwrap();
-    let catalog_runtime = assets::record("/static/journal-catalog.js")
-        .unwrap()
-        .hashed
-        .unwrap();
+    let en_catalog = core_messages("en-US");
+    let catalog_runtime = message_engine();
     let boot_js = assets::record("/static/shell.js").unwrap().hashed.unwrap();
     let rest_js = assets::record("/static/shell-rest.js")
         .unwrap()
@@ -252,8 +257,7 @@ async fn localized_shell_pages_load_only_english_and_their_own_catalog_over_http
 
     for (locale, bytes) in assets::LOCALIZED_SHELL_PAGES {
         let page = std::str::from_utf8(bytes).expect("localized shell UTF-8");
-        let locale_route = bundle::journal_catalog_locale_route(locale);
-        let locale_hashed = assets::record(&locale_route).unwrap().hashed.unwrap();
+        let locale_hashed = core_messages(locale);
         assert_eq!(page.matches("<script src=").count(), 4, "{locale}");
         let en_at = page
             .find(&format!(
@@ -291,7 +295,7 @@ async fn localized_shell_pages_load_only_english_and_their_own_catalog_over_http
             .filter(|other| *other != "en-US" && other != locale)
         {
             assert!(
-                !page.contains(&format!("/journal-catalog/{other}.js")),
+                !page.contains(&format!("/messages/{other}/")),
                 "{locale} must not load {other}"
             );
         }
@@ -327,10 +331,7 @@ async fn localized_shell_pages_load_only_english_and_their_own_catalog_over_http
     let (status, _, body) = get(&app, "/app/home/", &[("x-solstone-locale", "my")]).await;
     assert_eq!(status, StatusCode::OK);
     let page = std::str::from_utf8(&body).unwrap();
-    let my_hashed = assets::record("/static/journal-catalog/my.js")
-        .unwrap()
-        .hashed
-        .unwrap();
+    let my_hashed = core_messages("my");
     let expected = [en_catalog, my_hashed, catalog_runtime, boot_js];
     let positions: Vec<usize> = expected
         .iter()
@@ -534,16 +535,16 @@ fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
     };
     assert!(
         bundle::validate_shell_catalog_tags(&[
-            mk_tag("/static/journal-catalog/en-US.js"),
-            mk_tag("/static/journal-catalog.js"),
+            mk_tag("/static/messages/en-US/core.js"),
+            mk_tag("/static/messages.js"),
             mk_tag("/static/extra.js"),
         ])
         .is_err()
     );
     assert!(
         bundle::validate_shell_catalog_tags(&[
-            mk_tag("/static/journal-catalog.js"),
-            mk_tag("/static/journal-catalog/en-US.js"),
+            mk_tag("/static/messages.js"),
+            mk_tag("/static/messages/en-US/core.js"),
         ])
         .is_err()
     );
@@ -681,14 +682,8 @@ async fn dashboard_documents_recheck_pin_policy_before_using_any_cached_shell() 
             );
             assert!(!headers.contains_key(header::ETAG));
             let page = std::str::from_utf8(&bytes).unwrap();
-            let en_catalog = assets::record("/static/journal-catalog/en-US.js")
-                .unwrap()
-                .hashed
-                .unwrap();
-            let catalog_runtime = assets::record("/static/journal-catalog.js")
-                .unwrap()
-                .hashed
-                .unwrap();
+            let en_catalog = core_messages("en-US");
+            let catalog_runtime = message_engine();
             let boot_js = assets::record("/static/shell.js").unwrap().hashed.unwrap();
             let rest_js = assets::record("/static/shell-rest.js")
                 .unwrap()
@@ -715,12 +710,7 @@ async fn dashboard_documents_recheck_pin_policy_before_using_any_cached_shell() 
             let mut expected_before = vec![en_catalog];
             let negotiated = crate::window_catalog::packaged_locale(Some(locale));
             if negotiated != "en-US" {
-                expected_before.push(
-                    assets::record(&bundle::journal_catalog_locale_route(negotiated))
-                        .unwrap()
-                        .hashed
-                        .unwrap(),
-                );
+                expected_before.push(core_messages(negotiated));
             }
             expected_before.push(catalog_runtime);
             assert_eq!(

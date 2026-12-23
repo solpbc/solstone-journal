@@ -1408,6 +1408,44 @@ asyncCase('an undated route takes the address its first read names before the vi
   assert.deepStrictEqual(mountedAt, ['/app/transcripts/20260801'], 'the view runs with the day in its path');
 });
 
+asyncCase('a message missing on the first view: try again asks for every view\'s messages, and keeps asking for them', async () => {
+  const markup = (id) => ({ status: 200, body: `<div data-workspace="home"><p>{{${id}}}</p></div>` });
+  const fetchResponses = { ...bootFetches(), '/app/home/workspace': markup('journal.window.home.not.in.any.part') };
+  const harness = createHarness({ boot: true, fetchResponses });
+  const { window, document } = harness;
+  const asked = [];
+  let answer = () => {};
+  const i18n = window.JournalI18n;
+  window.JournalI18n = {
+    ...i18n,
+    async ready(view, { all }) { asked.push([view, all]); answer(); },
+    // The page here has the complete catalog. With parts, a miss has a name.
+    renderWorkspace(html) {
+      try { return i18n.renderWorkspace(html); } catch (error) { error.name = 'MissingMessageError'; throw error; }
+    },
+  };
+  const error = window.SurfaceState.error;
+  window.SurfaceState = {
+    ...window.SurfaceState,
+    error: (state) => error(state).replace('></div>', '><button class="surface-state-retry">try again</button></div>'),
+  };
+  const tryAgain = async () => {
+    document.querySelector('.surface-state-retry').dispatchEvent(event('click'));
+    for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  };
+  await harness.boot();
+  assert.deepStrictEqual(asked, [['home', false]]);
+  // Out of reach this time. That doesn't make the page forget what was missing.
+  answer = () => { throw Object.assign(new Error('no answer'), { name: 'MessagesError', reason: 'unreachable' }); };
+  await tryAgain();
+  assert.deepStrictEqual(asked.slice(1), [['home', true]]);
+  answer = () => {};
+  fetchResponses['/app/home/workspace'] = markup('journal.window.shared.shell.boot.button.label.try.again');
+  await tryAgain();
+  assert.deepStrictEqual(asked.slice(2), [['home', true]]);
+  assert.ok(document.querySelector('[data-workspace="home"]'), 'the view is drawn in the same page');
+});
+
 asyncCase('an open-day read that fails ends in the shell error state, not a mount', async () => {
   const harness = createHarness({
     boot: true,

@@ -15,6 +15,8 @@ const { journalContext } = require('./journal_catalog_dom.js');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
+// The message engine and every part the shell serves, by language.
+const partsDir = process.argv[3];
 const ORIGIN = 'http://journal.test';
 
 function staticSource(name) {
@@ -796,6 +798,10 @@ const VIEW_CODE = {
         return () => { window.__views.home.disposes += 1; };
       }
     });`,
+  // Draws a label as it runs, before the view registers.
+  '/t/labels.js': `
+    window.__labels = window.JournalI18n.render(window.__labelId);
+    window.__labelRuns = (window.__labelRuns || 0) + 1;`,
   '/t/transcripts.js': `
     window.SolViews.register('transcripts', {
       needs: (route, read) => read('/app/transcripts/api/day/' + route.day),
@@ -1005,10 +1011,51 @@ function headScript() {
     .replace('{/*entry-table*/}', JSON.stringify(ENTRY_TABLE));
 }
 
-function makePage({ pathname = '/app/home/', transitions = false, hosted = false } = {}) {
+// The page a build serves in one language: the engine and that language's
+// first messages, with every other view's part at its address.
+const partAddress = (locale, part) => `/static/0123456789abcdef/messages/${locale}/${part}.json`;
+const partText = (locale, part) => fs.readFileSync(path.join(partsDir, locale, `${part}.json`), 'utf8');
+
+function startWithParts(window, locale) {
+  vm.createContext(window);
+  window.document.documentElement.lang = locale;
+  for (const file of ['en-US/core.js', `${locale}/core.js`, 'messages.js']) {
+    vm.runInContext(fs.readFileSync(path.join(partsDir, file), 'utf8'), window, { filename: file });
+  }
+  vm.runInContext(staticSource('convey_copy.js'), window, { filename: 'convey_copy.js' });
+}
+
+function servePart(page, locale, part) {
+  page.server.answers.set(partAddress(locale, part), (call) => call.respond(200, partText(locale, part), { 'content-type': 'application/json' }));
+}
+
+function serveParts(page, locale) {
+  const table = page.window.__SOL_ENTRY_TABLE__;
+  const names = fs.readdirSync(path.join(partsDir, locale)).filter((name) => name.endsWith('.json')).map((name) => name.replace('.json', ''));
+  const both = (part) => ['en-US', locale].map((tag) => partAddress(tag, part));
+  for (const [name, row] of Object.entries(table.views)) row.messages = names.includes(name) ? both(name) : [];
+  // The parts of views this small page has no row for come with the last one.
+  table.restMessages = names.filter((name) => !table.views[name]).flatMap(both);
+  for (const name of names) for (const tag of ['en-US', locale]) servePart(page, tag, name);
+}
+
+// A plain message of one view's part, and its text: one that no other part
+// has, if there is one.
+function messageOf(locale, part) {
+  const arguments_ = JSON.parse(partText('en-US', part)).messages;
+  const texts = JSON.parse(partText(locale, part)).text;
+  const others = fs.readdirSync(path.join(partsDir, locale))
+    .filter((name) => name.endsWith('.json') && name !== `${part}.json`)
+    .map((name) => JSON.parse(partText(locale, name.replace('.json', ''))).text);
+  const plain = Object.keys(texts).filter((name) => !name.includes('/') && !arguments_[name] && /^[\p{L} ]+$/u.test(texts[name]));
+  const id = plain.find((name) => !others.some((text) => Object.hasOwn(text, name))) ?? plain[0];
+  return { id, text: texts[id] };
+}
+
+function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null } = {}) {
   const clock = makeClock();
   const server = makeServer();
-  const record = { goneScripts: new Set(), locks: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
+  const record = { goneScripts: new Set(), locks: 0, drops: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
   const storage = new Map();
   const writes = [];
   let current = new URL(pathname, ORIGIN);
@@ -1043,6 +1090,8 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
         vm.runInContext(node.text, window, { filename: 'inline' });
       } catch (error) {
         window.__scriptErrors.push(error);
+        // As a browser reports it: with no file name.
+        window.dispatchEvent({ type: 'error', target: window, error, message: String(error), filename: '' });
       }
     }
     if (node.tagName === 'SCRIPT' && node.hasAttribute('src')) {
@@ -1056,6 +1105,8 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
           vm.runInContext(VIEW_CODE[src] || '', window, { filename: src });
         } catch (error) {
           window.__scriptErrors.push(error);
+          // As a browser reports it: to the window, and the script still loads.
+          window.dispatchEvent({ type: 'error', target: window, error, message: String(error), filename: ORIGIN + src });
         }
         node.dispatchEvent({ type: 'load' });
       });
@@ -1170,7 +1221,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     performance: { mark() {} },
     console: { log() {}, debug() {}, info() {}, warn() {}, error: (...args) => window.__consoleErrors.push(args.map(String).join(' ')) },
-    AbortController, AbortSignal, DOMException, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
+    AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
     Promise, JSON, Map, Set, WeakMap, Error, TypeError, Math, Number, String, Object, Array, Date, structuredClone,
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
     __views: {
@@ -1196,8 +1247,9 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       })),
     },
     SurfaceState: { error: () => '<div class="surface-state surface-state--error" role="alert"><button class="surface-state-retry">try again</button></div>' },
-    SolWrites: { lock() { record.locks += 1; } },
+    SolWrites: { lock() { record.locks += 1; }, dropAll() { record.drops += 1; } },
   });
+  if (partsIn) startWithParts(window, partsIn);
   // An app around the page asks how its view stands (dashboard-lock.js).
   let describe = null;
   if (hosted) window.solDashboardHost = { onScreen: true, sending: () => 0, describeView(fn) { describe = fn; } };
@@ -2336,6 +2388,241 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   assert.ok(page.view('home'), 'and home is on the page until then');
   assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the other build\'s code never ran');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
+});
+
+// ---- a view's messages, with the parts the shell serves
+
+// A page in German with Today open. Transcripts draws one of its own messages.
+async function openInGerman(heading = messageOf('de', 'transcripts').id) {
+  const page = makePage({ partsIn: 'de' });
+  page.answerAll();
+  answerDays(page);
+  serveParts(page, 'de');
+  page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
+  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+    `<div class="tr"><h2>{{${heading}}}</h2><p data-day-heading></p><div id="tr-root"></div></div><script src="/t/transcripts.js"></script>`));
+  await page.boot('home');
+  return page;
+}
+const partsAsked = (page) => page.server.calls.filter((call) => call.url.includes('/messages/')).map((call) => call.url);
+const headingOf = (page) => page.main().querySelector('h2')?.textContent;
+// The view that was open stays, with a line over it that the new one didn't open.
+const failedOver = (page) => {
+  assert.ok(page.view('home'), 'Today is still there');
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  assert.strictEqual(page.window.location.pathname, '/app/home/');
+  assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'failed');
+};
+const pressRetry = async (page) => {
+  failedOver(page);
+  page.notice().walk().find((node) => node.tagName === 'BUTTON').click();
+  await page.clock.advance(10000);
+};
+const stayed = (page) => {
+  assert.deepStrictEqual(page.record.reloads, [], 'the page never reloaded');
+  assert.deepStrictEqual(page.record.assigned, [], 'the page never left');
+  assert.ok(!page.writes.some((key) => key.startsWith('solstone.')), 'nothing was kept for a later page');
+};
+
+asyncCase('messages: a move loads the view\'s own parts, once', async () => {
+  const page = await openInGerman();
+  const { text } = messageOf('de', 'transcripts');
+  assert.deepStrictEqual(partsAsked(page), [], 'Today asks for none');
+  for (const href of ['/app/transcripts/', '/app/home/', '/app/transcripts/']) {
+    page.click(href);
+    await page.clock.advance(1000);
+  }
+  assert.strictEqual(headingOf(page), text);
+  assert.deepStrictEqual(partsAsked(page).sort(), [partAddress('de', 'transcripts'), partAddress('en-US', 'transcripts')]);
+  stayed(page);
+});
+
+for (const [name, answer] of [
+  ['can\'t be reached', (call) => call.failTransport()],
+  ['is behind a gateway that fails', (call) => call.respond(503)],
+  ['is gone', (call) => call.respond(404)],
+  ['fails', (call) => call.respond(500)],
+  ['is refused by the phone app\'s proxy', (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' })],
+]) {
+  asyncCase(`messages: a part that ${name}: the open view and what is typed in it stay, and try again opens the new one in the same page`, async () => {
+    const page = await openInGerman();
+    const draft = typeInto(page, 'half a thought');
+    const asked = answering(page);
+    const kept = () => {
+      stayed(page);
+      assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought');
+      assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'nothing was drawn without its text');
+    };
+    page.server.answers.set(partAddress('de', 'transcripts'), answer);
+    page.click('/app/transcripts/');
+    await page.clock.advance(10000);
+    kept();
+    await pressRetry(page);
+    kept();
+    // The same build has it again.
+    servePart(page, 'de', 'transcripts');
+    await pressRetry(page);
+    assert.strictEqual(headingOf(page), messageOf('de', 'transcripts').text);
+    assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+    assert.deepStrictEqual(asked, [], 'a move inside the page asks nothing');
+    stayed(page);
+  });
+}
+
+asyncCase('messages: a part that is gone with its build: once the stream names the new build, what is typed is asked about before a page load', async () => {
+  const page = await openInGerman();
+  const draft = typeInto(page, 'half a thought');
+  const asked = answering(page, false, true);
+  page.server.answers.set(partAddress('de', 'transcripts'), (call) => call.respond(404));
+  page.click('/app/transcripts/');
+  await page.clock.advance(10000);
+  assert.strictEqual(asked.length, 0, 'a missing file alone says nothing of another build');
+  page.setBuildChanged(true);
+  await pressRetry(page);
+  assert.strictEqual(asked.length, 1);
+  stayed(page);
+  assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought');
+  page.click('/app/transcripts/');
+  await page.clock.advance(10000);
+  assert.strictEqual(asked.length, 2);
+  assert.strictEqual(page.record.assigned.length, 1);
+  assert.ok(page.record.assigned[0].startsWith('/app/transcripts/'));
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+});
+
+for (const status of [401, 403]) {
+  asyncCase(`messages: a ${status} from the journal leaves for the front door, and isn't taken for a refusal by the phone app`, async () => {
+    const page = await openInGerman();
+    page.server.answers.set(partAddress('de', 'transcripts'), (call) => call.respond(status));
+    page.click('/app/transcripts/');
+    await page.clock.advance(10000);
+    assert.deepStrictEqual(page.record.assigned, ['/']);
+    assert.deepStrictEqual(page.record.reloads, []);
+    assert.strictEqual(page.record.drops, 1, 'and what is known of changes goes with the access');
+    const asked = partsAsked(page).length;
+    await page.clock.advance(60000);
+    assert.strictEqual(partsAsked(page).length, asked, 'nothing is asked for again');
+    assert.strictEqual(partsAsked(page).filter((url) => url === partAddress('de', 'transcripts')).length, 1);
+  });
+}
+
+asyncCase('messages: a missing message loads nothing by itself; try again asks for every part and says when one is out of reach', async () => {
+  const other = messageOf('de', 'settings');
+  const page = await openInGerman(other.id);
+  page.click('/app/transcripts/');
+  await page.clock.advance(20000);
+  const own = [partAddress('de', 'transcripts'), partAddress('en-US', 'transcripts')];
+  assert.deepStrictEqual(partsAsked(page).sort(), own, 'only the view\'s own parts were asked for');
+  stayed(page);
+  // The part that has it can't be reached: that is a failure, not another build.
+  page.server.answers.set(partAddress('de', 'settings'), (call) => call.failTransport());
+  await pressRetry(page);
+  await pressRetry(page);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+  stayed(page);
+  servePart(page, 'de', 'settings');
+  await pressRetry(page);
+  assert.strictEqual(headingOf(page), other.text);
+  stayed(page);
+});
+
+asyncCase('messages: a message missing as a view\'s own script runs: try again runs that script again, with every part', async () => {
+  const other = messageOf('de', 'settings');
+  const page = await openInGerman();
+  page.window.__labelId = other.id;
+  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+    '<div class="tr"><p data-day-heading></p><div id="tr-root"></div></div><script src="/t/labels.js"></script><script src="/t/transcripts.js"></script>'));
+  page.click('/app/transcripts/');
+  await page.clock.advance(10000);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the view waits for its labels');
+  assert.strictEqual(page.window.__labelRuns, undefined);
+  assert.strictEqual(partsAsked(page).length, 2, 'only the view\'s own parts were asked for');
+  await pressRetry(page);
+  assert.strictEqual(page.window.__labels, other.text);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+  // The script is kept from here on, as any view's is.
+  page.click('/app/home/');
+  await page.clock.advance(1000);
+  page.click('/app/transcripts/');
+  await page.clock.advance(1000);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 2);
+  assert.strictEqual(page.window.__labelRuns, 1);
+  stayed(page);
+});
+
+asyncCase('messages: a message missing as an inline script runs: try again runs that script again too', async () => {
+  const other = messageOf('de', 'settings');
+  const page = await openInGerman();
+  page.window.__labelId = other.id;
+  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+    `<div class="tr"><p data-day-heading></p><div id="tr-root"></div></div><script>${VIEW_CODE['/t/labels.js']}</script><script src="/t/transcripts.js"></script>`));
+  page.click('/app/transcripts/');
+  await page.clock.advance(10000);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the view waits for its labels');
+  await pressRetry(page);
+  assert.strictEqual(page.window.__labels, other.text);
+  assert.strictEqual(page.window.__labelRuns, 1);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+  stayed(page);
+});
+
+asyncCase('messages: a message no part has never reloads the page, however often it is tried', async () => {
+  const page = await openInGerman('journal.window.transcripts.only.in.a.newer.build');
+  page.click('/app/transcripts/');
+  await page.clock.advance(10000);
+  await pressRetry(page);
+  const asked = partsAsked(page).length;
+  for (let i = 0; i < 3; i += 1) await pressRetry(page);
+  assert.strictEqual(partsAsked(page).length, asked, 'what is loaded is never asked for again');
+  stayed(page);
+});
+
+asyncCase('messages: getting a view ready leaves the open view and its draft alone when it fails', async () => {
+  const page = await openInGerman();
+  const field = page.document.createElement('textarea');
+  field.value = 'half a thought';
+  page.main().appendChild(field);
+  const open = page.window.SolViews.current();
+  // The view's own half-minute timer ends during the test.
+  const held = () => ({ ...footprint(page), timers: null });
+  const before = held();
+  const html = `<h2>{{${messageOf('de', 'transcripts').id}}}</h2>`;
+  for (const [answer, reason] of [
+    [(call) => call.failTransport(), 'unreachable'], [(call) => call.respond(404), 'stale'],
+    [(call) => call.respond(403), 'denied'], [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' }), 'refused'],
+  ]) {
+    page.server.answers.set(partAddress('de', 'transcripts'), answer);
+    const failed = page.window.prepareWorkspace('transcripts', html).then(() => null, (error) => error);
+    await page.clock.advance(10000);
+    assert.strictEqual((await failed)?.reason, reason);
+  }
+  servePart(page, 'de', 'transcripts');
+  assert.strictEqual(await page.window.prepareWorkspace('transcripts', html), `<h2>${messageOf('de', 'transcripts').text}</h2>`);
+  assert.strictEqual(page.window.SolViews.current(), open);
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  assert.ok(page.main().children.includes(field) && field.value === 'half a thought');
+  assert.deepStrictEqual(held(), before);
+  stayed(page);
+});
+
+asyncCase('messages: a page with no view on it yet reloads once for another build or a refusal, then says so', async () => {
+  for (const answer of [
+    (call) => call.respond(404),
+    (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' }),
+  ]) {
+    const page = makePage({ partsIn: 'de', pathname: '/app/transcripts/20260101' });
+    page.answerAll();
+    answerDays(page);
+    serveParts(page, 'de');
+    page.server.answers.set(partAddress('de', 'transcripts'), answer);
+    await page.boot('transcripts');
+    assert.deepStrictEqual(page.record.reloads, ['/app/transcripts/20260101']);
+    // The page that loads next meets the same answer.
+    await page.window.mountWorkspaceFragment('/app/transcripts/workspace', { appName: 'transcripts' }).catch(() => {});
+    await flush();
+    assert.strictEqual(page.record.reloads.length, 1);
+    assert.ok(page.main().querySelector('.surface-state-retry'));
+  }
 });
 
 // A field of the view on the page, as the view drew it, and what the owner types
