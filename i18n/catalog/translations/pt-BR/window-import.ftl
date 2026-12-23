@@ -1741,6 +1741,8 @@ journal.window.import.guide.facebook.encrypted = as conversas do { $slot1 } com 
 
 journal.window.import.guide.facebook.format = escolha { $slot1 } como formato e todo o período como intervalo de datas. eles podem estar definidos com outro valor.
 
+journal.window.import.guide.facebook.left = seu diário guarda cópias pequenas das imagens das suas publicações, e das que estão nas suas conversas se você quiser. esta importação não traz vídeos, mensagens de voz do { $slot1 } nem imagens em tamanho original.
+
 journal.window.import.guide.facebook.open = no { $slot1 }, abra as configurações e procure a opção de exportar suas informações. escolha exportar para o seu dispositivo.
 
 journal.window.import.guide.facebook.several = se você receber mais de um { $slot1 }, importe um de cada vez.

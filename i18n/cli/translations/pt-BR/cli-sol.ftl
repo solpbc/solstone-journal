@@ -3399,11 +3399,33 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }O reparo ainda pode estar em execução no diário. Não inicie outro.{ $line_break }Para verificar o estado:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
+journal.cli.sol.speakers.repair.refused.run.again = Depois que isso for corrigido, execute o reparo novamente.
+
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Iniciando o reparo da contaminação de falantes...
 
 journal.cli.sol.speakers.repair.status.clean = Limpo:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Última falha: { $stage } ({ $code })
+
+journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
+    [one] Deixado como estava: { $count } segmento em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+    [many] Deixados como estavam: { $count } de segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+   *[other] Deixados como estavam: { $count } segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+    }
+
+journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
+    [one] Deixado como estava: { $count } segmento com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+    [many] Deixados como estavam: { $count } de segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+   *[other] Deixados como estavam: { $count } segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+    }
+
+journal.cli.sol.speakers.repair.status.left.rerun = Executar o reparo novamente não vai alterar esses itens. Os registros do seu diário identificam cada um e dizem por quê.
+
+journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
+    [one] Deixado como estava: { $count } arquivo de impressão de voz que o reparo não consegue editar
+    [many] Deixados como estavam: { $count } de arquivos de impressão de voz que o reparo não consegue editar
+   *[other] Deixados como estavam: { $count } arquivos de impressão de voz que o reparo não consegue editar
+    }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmentos reparados: { $count }
 

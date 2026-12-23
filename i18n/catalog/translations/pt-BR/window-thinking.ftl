@@ -2650,7 +2650,16 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = Não foi poss�
 
 journal.window.thinking.keys.checking.provider = verificando a sua chave com { $provider_name }…
 
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
+    [rejected] esta chave não funcionou: { $provider_name } não aceitou. cole uma chave diferente, ou resolva com { $provider_name } e verifique novamente.
+    [quota] esta chave não funcionou: { $provider_name } diz que está sem cota no momento. cole uma chave diferente, ou resolva com { $provider_name } e verifique novamente.
+    [network] esta chave não funcionou: não foi possível conectar a { $provider_name }. verifique a sua conexão. cole uma chave diferente, ou resolva com { $provider_name } e verifique novamente.
+   *[other] esta chave não funcionou: não foi possível verificar { $provider_name }. cole uma chave diferente, ou resolva com { $provider_name } e verifique novamente.
+}
+
 journal.window.thinking.keys.failed.legacy = esta chave não funcionou: { $failure_reason }. cole uma chave diferente, ou resolva com { $provider_name } e verifique novamente.
+
+journal.window.thinking.keys.google.free.use = com uma chave grátis do Google (uma sem o faturamento da API ativado), o Google pode usar o que o seu diário envia para melhorar os próprios produtos e treinar a própria IA, e pessoas podem ler esse conteúdo. os termos do Google dizem para não usar chaves grátis para informações pessoais, confidenciais ou sensíveis, e o seu diário pode guardar os três tipos. sugerimos ativar o faturamento da API: o Google diz que, nesse caso, não usa o que o seu diário envia para melhorar os próprios produtos. no EEE, na Suíça e no Reino Unido, o Google também aplica isso às chaves grátis.
 
 journal.window.thinking.keys.in.use.manage = usando a chave de { $provider_name } · gerenciar →
 
@@ -2662,6 +2671,13 @@ journal.window.thinking.keys.model.absent = { $provider_name } não oferece "{ $
 
 journal.window.thinking.keys.model.checking = verificando { $model_name } com a sua chave…
 
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
+    [rejected] a sua chave funciona, mas { $model_name } não respondeu: { $provider_name } não aceitou.
+    [quota] a sua chave funciona, mas { $model_name } não respondeu: { $provider_name } diz que está sem cota no momento.
+    [network] a sua chave funciona, mas { $model_name } não respondeu: não foi possível conectar a { $provider_name }. verifique a sua conexão.
+   *[other] a sua chave funciona, mas { $model_name } não respondeu: não foi possível verificar { $provider_name }.
+}
+
 journal.window.thinking.keys.model.provider.instructions = digite o id do modelo exatamente como { $provider_name } o lista. o seu diário verifica com { $provider_name } antes de salvar, e você pode alterá-lo a qualquer momento.
 
 journal.window.thinking.keys.model.restored = { $model_name } lembrado. o processamento confidencial continua ativado.
@@ -2671,6 +2687,10 @@ journal.window.thinking.keys.model.unresponsive.legacy = a sua chave funciona, m
 journal.window.thinking.keys.openai.endpoint.option = use uma chave de API da OpenAI. isso conecta à própria OpenAI. para outro provedor compatível com a OpenAI, use { $endpoint_button }.
 
 journal.window.thinking.keys.paste.provider = cole a sua chave de { $provider_name }
+
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } vai ver as partes do seu diário que o processamento usa, conforme o seu próprio acordo com esse provedor. { $terms_link }
+
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } vai ver as partes do seu diário que o processamento usa, conforme o seu próprio acordo com esse provedor.
 
 journal.window.thinking.keys.reason.network = não foi possível acessar { $provider_name }. verifique a sua conexão
 
