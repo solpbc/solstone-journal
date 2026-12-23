@@ -2565,7 +2565,6 @@ asyncCase('a version the owner can act on shows outside the closed technical det
     return element;
   };
   const section = add('version-section', pane);
-  for (const id of ['version-text', 'security-text', 'automatic-update-text']) add(id, section);
   const door = document.createElement('div');
   pane.appendChild(door);
   add('notice-history-link', door);
@@ -2659,6 +2658,7 @@ asyncCase('an empty notification block has no heading', async () => {
     parts[id].id = id;
     pane.appendChild(parts[id]);
   }
+  parts['quiet-notifs-section'].getBoundingClientRect = () => ({ height: 0 });
   harness.window.setInterval = () => 0;
   harness.context.setTimeout = () => 0;
   Object.assign(harness.window.AppServices, {

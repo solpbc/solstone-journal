@@ -527,7 +527,7 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
       crashed: new Map(crashedEntries.map(name => [name, {}])),
       health: { stale_heartbeats: staleHeartbeats },
       searchIndex,
-      connected: true, heldWorkCurrent: true, heldWorkSnapshot: null, agentErrorsLoaded: true,
+      connected: true, heldWorkCurrent: true, heldWorkSnapshot: null, agentErrorsLoaded: true, registeredClients: [],
       backupView: { tone: 'neutral' },
     };
     ${extractGlanceFunction(loadHealthSource())}
@@ -1429,10 +1429,9 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   context.work.inventory.next_pass_ms = now + 600000;
   vm.runInContext('renderWorkProgress(work)', context);
   assert(history.textContent.includes((0.25).toLocaleString()));
-  // Which sentence it is, by the words before its numbers.
-  const throughDay = new Date(2026, 9, 11).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  // Which sentence it is, by the words before its day and numbers.
   const reads = (id) => history.textContent.startsWith(context.window.JournalI18n.render(
-    'journal.window.health.history.summary.' + id, [['metrics', '@'], ['through_day', throughDay]]).split('@')[0]);
+    'journal.window.health.history.summary.' + id, [['metrics', '@'], ['through_day', '@']]).split('@')[0]);
   assert(reads('current') && !reads('stale'));
   context.work.inventory.next_pass_ms = now - 180000;
   vm.runInContext('renderWorkProgress(work)', context);
@@ -1450,7 +1449,7 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   vm.runInContext('renderWorkProgress(work)', context);
   assert.strictEqual(history.hidden, false, 'how far back it is caught up is still news');
   assert(!history.textContent.includes(excluded));
-  Object.assign(context.work.inventory.history, { caught_up_since: null, through_day: '20000101' });
+  Object.assign(context.work.inventory.history, { caught_up_since: null, through_day: '19980101' });
   vm.runInContext('renderWorkProgress(work)', context);
   assert.strictEqual(history.hidden, true);
   Object.assign(context.work.inventory.history, { caught_up_since: '20260918', through_day: '20261011',
@@ -3311,6 +3310,7 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
     connected: true,
     heldWorkCurrent: true,
     agentErrorsLoaded: true,
+    registeredClients: [],
     health: {},
     backupView: { tone: 'neutral', text: '' },
     searchIndex: null,
