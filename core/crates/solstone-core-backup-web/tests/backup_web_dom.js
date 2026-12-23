@@ -4580,6 +4580,150 @@ asyncCase('only a reason the destination check gives is a refusal, and not the o
   }
 });
 
+asyncCase('a change refused as busy after the page was away is only a maybe', async () => {
+  const journal = backupJournal(on());
+  const h = await openBackup(journal);
+  journal.mode = 'held';
+  await h.press('rotate-key-confirm');
+  h.hide(true);
+  await settle();
+  h.hide(false);
+  await settle();
+  journal.reject({ error: 'x', reason_code: 'backup_busy' }, 400);
+  await settle(40);
+  assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+});
+
+asyncCase('what nobody could confirm is asked about now and then only when it runs on, and only until it is answered', async () => {
+  const asked = (h) => h.pendingTimers().includes(15000);
+  const unsure = async (action) => {
+    const journal = backupJournal(on(), rotates);
+    const h = await openBackup(journal);
+    journal.mode = 'lost';
+    await h.press(action);
+    assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+    return { journal, h };
+  };
+  assert.ok(!asked((await unsure('pause')).h), 'a setting is there at the next read');
+  const { journal, h } = await unsure('rotate-key-confirm');
+  assert.ok(asked(h));
+  h.window.SolQuestion.yes = true;
+  journal.away = true;
+  await h.press('rotate-key-confirm');
+  journal.away = false;
+  assert.ok(asked(h), 'one that never went changes nothing about it');
+  journal.refusal = [409, { error: 'in the journal\'s words' }];
+  await h.press('rotate-key-confirm');
+  assert.ok(!asked(h));
+  assert.strictEqual(h.note(), 'in the journal\'s words');
+  const left = (await unsure('rotate-key-confirm')).h;
+  left.detach();
+  assert.ok(!asked(left));
+});
+
+asyncCase('media turned on, found by a return and turned off elsewhere, is turned on again without a question', async () => {
+  const { journal, h } = await openChoices(CHOICES[1], 'offload-enable');
+  journal.mode = 'lost';
+  await h.choose('offload-enable');
+  journal.saved = media(true);
+  await comeBack(h, journal);
+  assert.ok(!h.offers('offload-enable'));
+  journal.saved = media(false);
+  h.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle(32);
+  assert.ok(h.offers('offload-enable'));
+  journal.mode = 'ok';
+  await h.choose('offload-enable');
+  assert.deepStrictEqual([journal.sent('offload/enable'), h.window.SolQuestion.asked], [2, 0]);
+});
+
+asyncCase('a day that is being brought back after all is shown, and not asked for twice', async () => {
+  const journal = backupJournal(on());
+  const { media: files } = journal;
+  journal.media = () => ({ ...files(), days: [{ day: '20260101', backup_only_bytes: 5e9, backup_only_segments: 2 }] });
+  const h = await openBackup(journal);
+  journal.mode = 'lost';
+  await h.press('offload-restore-day');
+  journal.saved = on({ operation: running('offload_restore', 'restoring') });
+  journal.mode = 'ok';
+  await h.press('offload-restore-day');
+  assert.strictEqual(journal.sent('offload/restore'), 1);
+  assert.ok(shows('restoring')(h));
+});
+
+asyncCase('a refusal that comes late, once the owner has left, is said where they are', async () => {
+  const journal = backupJournal(on());
+  const h = await openBackup(journal);
+  journal.mode = 'held';
+  await h.press('pause');
+  h.advance(61000);
+  await settle();
+  h.detach();
+  h.window.beginViewGeneration();
+  journal.reject({ error: 'in the journal\'s words' }, 409);
+  await settle(40);
+  assert.deepStrictEqual(h.notices, ['in the journal\'s words']);
+});
+
+asyncCase('settings found saved by a return are no longer typed, so the next ones from elsewhere are shown', async () => {
+  const make = away((url, body, it) => {
+    it.saved = { ...it.saved, ...(url.endsWith('/config') ? { offload: { ...it.saved.offload, ...body } } : { retention: { daily: Number(body.daily) } }) };
+  });
+  const journal = backupJournal(on(), make);
+  const h = await openBackup(journal);
+  const daily = add(h.retention, 'input', { 'data-retention-field': 'daily' });
+  const budget = h.root.querySelector('[data-offload-budget-input]');
+  await comeBack(h, journal);
+  journal.mode = 'made-lost';
+  for (const [field, typed, press, elsewhere, then] of [
+    [daily, '14', () => submit(h.retention), { retention: { daily: 30 } }, '30'],
+    [budget, '64', () => h.press('offload-save'), { offload: { ...journal.saved.offload, budget_bytes: 80e9 } }, '80'],
+  ]) {
+    field.value = typed;
+    await press();
+    await comeBack(h, journal);
+    assert.strictEqual(field.value, typed);
+    journal.saved = { ...journal.saved, ...elsewhere };
+    await comeBack(h, journal);
+    h.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+    await settle(32);
+    assert.strictEqual(field.value, then);
+  }
+});
+
+asyncCase('a pause looked for while its owner leaves is found all the same', async () => {
+  const journal = backupJournal(on(), pauses);
+  const respond = (call) => {
+    const reply = journal.respond(call);
+    const { signal } = call.request;
+    return signal ? Promise.race([reply, new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(signal.reason)); })]) : reply;
+  };
+  const h = await openBackup(journal, { respond });
+  journal.mode = 'made-lost';
+  journal.slow = true;
+  await h.press('pause');
+  assert.ok(journal.answerRead);
+  h.detach();
+  h.window.beginViewGeneration();
+  await settle();
+  journal.answerRead();
+  await settle(40);
+  assert.deepStrictEqual(h.notices, []);
+});
+
+lockCase('a key that nobody gives after the unlock leaves no empty panel', async () => {
+  const journal = backupJournal(on());
+  let silent = false;
+  const h = await openBackup(journal, { respond: (call) => (silent && call.url.endsWith('/reveal')
+    ? Promise.reject(new TypeError('Failed to fetch')) : journal.respond(call)) });
+  await h.press('view-key');
+  assert.ok(h.keyShown());
+  await h.lock();
+  silent = true;
+  await h.unlock();
+  assert.strictEqual(h.panelShown(), 'management');
+});
+
 asyncCase('no key and no password stays with a change that is told from the next one', async () => {
   for (const [name, secret] of [['a key confirmed', 'made up words'], ['a first destination', 'made-up-secret'], ['a destination moved', 'made-up-secret']]) {
     const { journal, h, press, path } = await openLocked(LOCKED[name]);

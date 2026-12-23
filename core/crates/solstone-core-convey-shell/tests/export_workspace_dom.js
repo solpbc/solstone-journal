@@ -1788,8 +1788,64 @@ async function run(name, fn) {
       await answer('twice', code);
       assert.ok(CHANGES[name].done(h) && h.notice() === '', name);
       assert.strictEqual(j.commits, 1);
+      if (name === 'a start') {
+        // Nor once that copy has gone.
+        j.state = idle;
+        h.poll().fn();
+        await flush();
+        assert.ok(h.root.querySelector('#exportPrepareBtn') && !failed(h));
+      }
       h.dispose();
     }
+  });
+
+  await run('what is said of a start goes once the page shows something else', async () => {
+    const j = exportJournal();
+    j.mode = 'never';
+    const h = await open(j);
+    await h.press('#exportPrepareBtn');
+    assert.strictEqual(h.notice(), h.unsettled());
+    // The other kind of copy, made from another window.
+    j.state = readyState('without_processed_media', 'exp_9');
+    h.poll().fn();
+    await flush();
+    assert.ok(h.root.querySelector('#exportDiscardOpenBtn'));
+    assert.strictEqual(h.notice(), '');
+    h.dispose();
+  });
+
+  await run('a start looked for while its owner leaves is found all the same', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'commit-lost';
+    let look;
+    h.sandbox.fetch = (url, init) => (j.sent.length && !look ? new Promise((resolve, reject) => {
+      look = () => resolve(j.fetch(url, init));
+      init?.signal?.addEventListener('abort', () => reject(init.signal.reason));
+    }) : j.fetch(url, init));
+    await h.press('#exportPrepareBtn');
+    assert.ok(look);
+    h.sandbox.beginViewGeneration();
+    await flush();
+    look();
+    await flush();
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && h.notice() === '');
+    h.dispose();
+  });
+
+  await run('a start whose own look comes back after its owner was told is not sent', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    let look;
+    h.sandbox.fetch = (url, init) => (url.endsWith('/state') && !look ? new Promise((resolve) => { look = () => resolve(j.fetch(url, init)); }) : j.fetch(url, init));
+    await h.press('#exportPrepareBtn');
+    assert.ok(look);
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled('not_sent'));
+    look();
+    await flush();
+    assert.strictEqual(j.sent.length, 0);
+    h.dispose();
   });
 
   console.log(`DOM CASES: ${passed} passed`);
