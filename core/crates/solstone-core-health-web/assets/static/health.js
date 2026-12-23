@@ -3806,12 +3806,12 @@
     const listed = [...holds];
     for (const row of state.legacyHolds || []) {
       const sameDay = listed.filter(hold => hold.day === row.day);
-      if (sameDay.length) {
-        // The day keeps failing while other work waits on it, so the waiting
-        // row stands for both. A day waiting on the owner can't be retried.
-        const waiting = sameDay.some(hold => hold.unit) ? null
-          : sameDay.find(hold => !unretryableHold(hold) && hold.reason !== 'awaits_owner');
-        if (waiting) Object.assign(waiting, { failed: true, displayReason: row.reason });
+      if (sameDay.some(failedHold)) continue;
+      // The day keeps failing while other work waits on it, so the waiting
+      // row stands for both. A file no retry can help never stands for the day.
+      const waiting = sameDay.find(hold => !unretryableHold(hold));
+      if (waiting) {
+        Object.assign(waiting, { failed: true, displayReason: row.reason });
         continue;
       }
       holds.push({ key: 'day:' + row.day, day: row.day, failed: true,

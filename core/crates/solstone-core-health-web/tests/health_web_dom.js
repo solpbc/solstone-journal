@@ -3840,14 +3840,22 @@ test('the note counts only set-aside work a retry can help', () => {
   const summary = env.doc.querySelector('[data-held-work-summary]').textContent;
   assert.ok(/\b2 can be tried again/.test(summary), `the list counts the same work as the headline: ${summary}`);
 
-  // A day that keeps failing still counts when other work waits on it, unless
-  // the day itself waits on the owner.
-  for (const [reason, count] of [['segment_prerequisites', 1], ['spending_confirmation', 1], ['awaits_owner', 0], ['corrupt_input', 0]]) {
-    env.state.legacyHolds = [{ day: '20260106', reason: 'processing failed three times' }];
-    env.state.work.inventory.holds = [{ day: '20260106', reason, count: 3 }];
+  // A day that keeps failing counts, and its row says why, whatever else is
+  // set aside on the same day.
+  const failing = 'processing failed three times';
+  const sameDay = [
+    ['segment_prerequisites', null, 1], ['spending_confirmation', null, 1], ['awaits_owner', null, 1],
+    ['corrupt_input', null, 2], ['no_audio_stream', null, 2], ['corrupt_input', 'u-corrupt', 2],
+  ];
+  for (const [reason, retry_unit, rows] of sameDay) {
+    env.state.legacyHolds = [{ day: '20260106', reason: failing }];
+    env.state.work.inventory.holds = [{ day: '20260106', reason, retry_unit, count: 3 }];
     env.receive({ held: [], queues: {} });
-    assert.strictEqual(env.verdict().vars?.count || 0, count, reason);
-    assert.strictEqual(env.doc.querySelectorAll('.held-work-row').length, 1, reason);
+    assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY', reason);
+    assert.strictEqual(env.verdict().vars.count, 1, reason);
+    const drawn = env.doc.querySelectorAll('.held-work-row');
+    assert.strictEqual(drawn.length, rows, reason);
+    assert.strictEqual(drawn.filter(row => row.querySelector('p').textContent.includes(failing)).length, 1, reason);
   }
 });
 
