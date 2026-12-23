@@ -1674,7 +1674,8 @@ asyncCase('mountPinOffer reads back a pin, its undo and a dismissal whose reply 
     };
     const host = offer('body');
     await press(host, 'pin');
-    assert.strictEqual(sent.filter(([url]) => url === '/api/shell/pins').length, 1, 'sent once');
+    assert.deepStrictEqual(sent.map(([url]) => url), lands ? ['/api/shell/pins', '/api/shell/pin-offers'] : ['/api/shell/pins'],
+      'the pin, once, and only then that the offer was seen');
     assert.strictEqual(railed(), lands);
     assert.strictEqual(Boolean(host.querySelector('[data-pin-offer-action="undo"]')), lands);
     if (lands) {

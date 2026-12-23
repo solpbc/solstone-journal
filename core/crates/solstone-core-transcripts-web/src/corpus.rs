@@ -1504,7 +1504,10 @@ mod tests {
                     "../../solstone-core-convey-shell/assets/static/shell.html"
                 ));
                 assert_eq!(&body[..], &shell[..]);
-                assert_eq!(headers["content-type"], "text/html; charset=utf-8");
+                assert_eq!(
+                    headers["content-type"],
+                    "text/html; charset=utf-8; solstone-continuity=1"
+                );
                 assert_eq!(headers["content-length"], shell.len().to_string());
                 continue;
             }
@@ -1609,7 +1612,10 @@ mod tests {
                     "../../solstone-core-convey-shell/assets/static/shell.html"
                 ));
                 assert_eq!(&body[..], &shell[..]);
-                assert_eq!(headers["content-type"], "text/html; charset=utf-8");
+                assert_eq!(
+                    headers["content-type"],
+                    "text/html; charset=utf-8; solstone-continuity=1"
+                );
                 assert_eq!(headers["content-length"], shell.len().to_string());
                 continue;
             }

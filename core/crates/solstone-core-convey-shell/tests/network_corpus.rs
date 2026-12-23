@@ -225,7 +225,11 @@ async fn network_corpus_replays_gated_cases_without_native_deferrals() {
             );
             assert_eq!(
                 response.1,
-                case["content_type"].as_str().expect("content type"),
+                solstone_core_convey_shell::assets::served_type(
+                    path,
+                    response.0.as_u16(),
+                    case["content_type"].as_str().expect("content type")
+                ),
                 "{phase} {path}"
             );
             assert_eq!(

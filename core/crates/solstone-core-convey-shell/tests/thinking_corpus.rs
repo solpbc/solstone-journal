@@ -1002,7 +1002,11 @@ fn replay_full_recorded_case(
     );
     assert_eq!(
         response.1,
-        case["content_type"].as_str().expect("content type"),
+        solstone_core_convey_shell::assets::served_type(
+            path,
+            response.0.as_u16(),
+            case["content_type"].as_str().expect("content type")
+        ),
         "{phase} {path} content type"
     );
     assert_eq!(
@@ -1234,7 +1238,11 @@ fn assert_superseded_presentation_case(
     assert_eq!(response.0, StatusCode::OK, "{phase} {path} status");
     assert_eq!(
         response.1,
-        case["content_type"].as_str().expect("content type"),
+        solstone_core_convey_shell::assets::served_type(
+            path,
+            response.0.as_u16(),
+            case["content_type"].as_str().expect("content type")
+        ),
         "{phase} {path} content type"
     );
     assert_eq!(response.2, None, "{phase} {path} location");
