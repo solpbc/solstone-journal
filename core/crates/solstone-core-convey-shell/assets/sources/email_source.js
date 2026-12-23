@@ -1171,18 +1171,16 @@
       letGo = null;
     });
 
-    // What works only once isn't drawn again after a lock. The attempt goes on.
+    // A short code isn't drawn again after a lock. The attempt goes on, and an
+    // address the owner entered stays in its field.
     function dropOneTime() {
       last.secret = '';
       const code = state.oauthDeviceCode;
-      if (!state.oauthPasteInput && !(code && code.userCode)) return;
-      state.oauthPasteInput = '';
-      if (code) {
-        clearDeviceCodeCopiedTimer();
-        Object.assign(code, { userCode: '', verificationUriComplete: null, copied: false });
-      }
+      if (!code || !code.userCode) return;
+      clearDeviceCodeCopiedTimer();
+      Object.assign(code, { userCode: '', verificationUriComplete: null, copied: false });
       // An open dialog stays, and holds the redraw back.
-      root.querySelectorAll('[data-microsoft-device-code], [data-oauth-waiting]').forEach((box) => box.parentNode.removeChild(box));
+      root.querySelectorAll('[data-microsoft-device-code]').forEach((box) => box.parentNode.removeChild(box));
       repaint();
     }
 
