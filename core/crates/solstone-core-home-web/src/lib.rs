@@ -444,12 +444,12 @@ mod tests {
         let paths: [(&str, &str, &[u8]); 6] = [
             (
                 "/app/home/",
-                "text/html; charset=utf-8",
+                "text/html; charset=utf-8; solstone-continuity=1",
                 include_bytes!("../../solstone-core-convey-shell/assets/static/shell.html"),
             ),
             (
                 "/app/home/originals/",
-                "text/html; charset=utf-8",
+                "text/html; charset=utf-8; solstone-continuity=1",
                 include_bytes!("../../solstone-core-convey-shell/assets/static/shell.html"),
             ),
             (

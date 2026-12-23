@@ -518,10 +518,11 @@
 
     pinBtn?.addEventListener('click', async () => {
       setBusy(true);
-      // The pin doesn't wait for this: a pinned view makes no offer anyway.
-      saveSeen();
       const state = await savePin(true);
       if (state !== 'saved') { stay(state); return; }
+      // After the pin, so that a question the owner still has to answer is about the
+      // pin. Nothing waits for it: a pinned view makes no offer anyway.
+      saveSeen();
       const seen = Array.isArray(shell.pin_offers_seen) ? shell.pin_offers_seen : [];
       if (!seen.includes(view)) updatePinOffersSeen(shell, [...seen, view]);
       renderPinnedState();

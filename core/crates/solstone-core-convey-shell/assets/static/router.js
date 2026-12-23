@@ -288,13 +288,27 @@
     return event.type === 'popstate' ? taken.has(event) : tookLast;
   }
 
+  // The view's own back counts before it is drawn. Until then the page is still
+  // where the first one began, however many follow, and so is what starts next.
+  function undrawn() {
+    const held = window.solMoves.current();
+    return held?.mode === 'pop' && !held.committed ? previous : null;
+  }
+
   function onPopState(event) {
     if (!active) return;
     tookLast = false;
     if (restoring) {
       take(event);
+      const at = window.history.state?.solRoute?.at;
+      // An entry of a link to a hash shares its neighbour's count, so the walk can
+      // end short.
+      if (Number.isInteger(at) && at !== position) {
+        window.history.go(position - at);
+        return;
+      }
       restoring.done();
-      if (window.history.state?.solRoute?.at === position) correctAddress();
+      if (at === position) correctAddress();
       return;
     }
     const path = window.location.pathname;
@@ -312,9 +326,7 @@
       putBack(stays);
       return;
     }
-    // The view's own back counts before it is drawn. Until then the page is still
-    // where the first one began, however many follow.
-    const began = held?.mode === 'pop' && !held.committed ? previous : null;
+    const began = undrawn();
     const current = window.SolViews?.current?.();
     if (path === mountedPath || (current?.ownsSubpaths && viewOf(path) === current.name)) {
       // The view's own entry: it restores itself. A back that was held is over.
@@ -566,7 +578,7 @@
   function holdAddress(mode, stays, asked) {
     nextMode = mode;
     // Off the contract nothing here hears a back, so it leaves such a page as ever.
-    if (active && asked && mode === 'push' && position === 0 && !onSpare()) {
+    if (active && asked && mode === 'push' && position === 0 && !onSpare() && !undrawn()) {
       window.history.pushState(spareState('router'), '', window.location.href);
       spareOut = true;
     }

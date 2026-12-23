@@ -106,7 +106,11 @@ async fn assert_case(router: axum::Router, case: &Value, phase: &str, root: &tem
                     .headers()
                     .get(header)
                     .and_then(|value| value.to_str().ok()),
-                Some(value),
+                Some(solstone_core_convey_shell::assets::served_type(
+                    path,
+                    response.status().as_u16(),
+                    value
+                )),
                 "{phase} {} header {header}",
                 case["name"]
             );

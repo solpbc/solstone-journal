@@ -83,7 +83,7 @@ async fn sweep_populated_corpus(app: axum::Router) -> usize {
             .expect("case content type is text");
         assert_eq!(
             response_headers[header::CONTENT_TYPE],
-            expected_content_type,
+            solstone_core_convey_shell::assets::served_type(path, status, expected_content_type),
             "{path}"
         );
 

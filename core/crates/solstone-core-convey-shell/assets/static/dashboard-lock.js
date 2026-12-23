@@ -487,12 +487,14 @@
     const sent = ++requests;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
+    // An answer, or none, counts only for the word it was asked under: a slow one
+    // to an earlier question says nothing against a newer one's.
+    const under = hostState?.sequence;
+    const heard = (answered) => { if (under === hostState?.sequence) answeredUnder = answered ? under : undefined; };
     try {
       const headers = { Accept: 'application/json' };
       if (options) headers['Content-Type'] = 'application/json';
       if (root.lang) headers['X-Solstone-Locale'] = root.lang;
-      const under = hostState?.sequence;
-      answeredUnder = undefined;
       const response = await fetch('/api/dashboard-lock' + path, {
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined
@@ -506,8 +508,11 @@
       }
       const data = await response.json();
       // The phone's proxy answers for a journal it can't reach with a 502.
-      if (response.status < (options ? 500 : 300)) answeredUnder = under;
+      heard(response.status < (options ? 500 : 300));
       return { status: response.status, data };
+    } catch (error) {
+      heard(false);
+      throw error;
     } finally { clearTimeout(deadline); }
   }
   function failed(invalid) {
