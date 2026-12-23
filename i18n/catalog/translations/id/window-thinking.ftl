@@ -30,7 +30,7 @@ journal.setup.installer.stopped = penginstal dihentikan
 
 journal.setup.installer.timed.out = admisi penginstal melewati batas waktu
 
-journal.setup.installer.tree.not.reaped = pohon proses belum dibersihkan (proses anak): { $reason }; survivors={ $survivors }
+journal.setup.installer.tree.not.reaped = pohon proses tidak dibersihkan: { $reason }; survivors={ $survivors }
 
 journal.setup.service.failed = pengaktifan layanan gagal (kode keluar { $status })
 
@@ -42,19 +42,19 @@ journal.setup.step.timeout = langkah { $step } melewati batas waktu setelah { $s
 
 journal.setup.step.warning = peringatan langkah
 
-journal.setup.welcome.body = aplikasi { $platform_name } menerima apa yang Anda bagikan, dan semuanya masuk ke jurnal Anda.
+journal.setup.welcome.body = aplikasi { $platform_name } menerima apa yang Anda bagikan dengannya, dan semuanya masuk ke jurnal Anda.
 
 journal.setup.welcome.title = selamat datang di { $platform_name }.
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = akun ChatGPT ini tidak dapat digunakan untuk pemikiran. pilih penyedia lain di halaman pemikiran
 
-journal.window.describe.notification.blocked.chatgpt.sign.in.required = keluar dari ChatGPT. masuk lagi di halaman pemikiran
+journal.window.describe.notification.blocked.chatgpt.sign.in.required = sudah keluar dari ChatGPT. masuk lagi di halaman pemikiran
 
 journal.window.describe.notification.blocked.confidential.access.ended = pemrosesan rahasia tidak aktif untuk jurnal ini. buka halaman pemikiran untuk melihat alasannya
 
-journal.window.describe.notification.blocked.provider.key.invalid = penyedia AI Anda menolak kunci Anda. periksa di halaman pemikiran
+journal.window.describe.notification.blocked.provider.key.invalid = penyedia AI Anda menolak kunci Anda. periksa kunci itu di halaman pemikiran
 
-journal.window.describe.notification.blocked.provider.key.missing = penyedia AI Anda memerlukan kunci. tambahkan di halaman pemikiran
+journal.window.describe.notification.blocked.provider.key.missing = penyedia AI Anda memerlukan kunci. tambahkan kunci di halaman pemikiran
 
 journal.window.describe.notification.blocked.title = deskripsi layar dijeda
 
@@ -104,7 +104,7 @@ journal.window.mcp.owner.diagnostic.facet.id = faset { $name } tidak memiliki ID
 
 journal.window.mcp.owner.diagnostic.facet.read = tidak dapat membaca faset { $name }: { $error }
 
-journal.window.mcp.owner.diagnostic.facet.unknown = faset tidak diketahui { $name }
+journal.window.mcp.owner.diagnostic.facet.unknown = faset { $name } tidak dikenal
 
 journal.window.mcp.owner.diagnostic.facets.list = tidak dapat menampilkan daftar faset yang dideklarasikan: { $error }
 
@@ -116,7 +116,7 @@ journal.window.mcp.owner.diagnostic.label.disallowed.byte = hanya huruf { $liter
 
 journal.window.mcp.owner.diagnostic.label.empty = label tidak boleh kosong
 
-journal.window.mcp.owner.diagnostic.label.too.long = label paling banyak 64 byte
+journal.window.mcp.owner.diagnostic.label.too.long = panjang label maksimal 64 byte
 
 journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = permintaan { $literal_oauth } tidak cocok dengan transaksi terkait
 
@@ -128,7 +128,7 @@ journal.window.mcp.owner.diagnostic.oauth.directory = tidak dapat menyiapkan dir
 
 journal.window.mcp.owner.diagnostic.oauth.entry.too.large = entri penyimpanan { $literal_oauth } melebihi batas ukurannya
 
-journal.window.mcp.owner.diagnostic.oauth.invalid.grant = grant { $literal_oauth } tidak valid
+journal.window.mcp.owner.diagnostic.oauth.invalid.grant = izin akses { $literal_oauth } tidak valid
 
 journal.window.mcp.owner.diagnostic.oauth.invalid.token = token { $literal_oauth } tidak valid
 
@@ -236,7 +236,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [agents] sematkan agen ke bilah samping
         [activities] sematkan aktivitas ke bilah samping
         [backup] sematkan cadangan ke bilah samping
-        [body] sematkan tubuh ke bilah samping
+        [body] sematkan tampilan tubuh ke bilah samping
         [curation] sematkan saran ke bilah samping
         [entities] sematkan entitas ke bilah samping
         [health] sematkan status ke bilah samping
@@ -261,7 +261,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [agents] lepas sematan agen dari bilah samping
         [activities] lepas sematan aktivitas dari bilah samping
         [backup] lepas sematan cadangan dari bilah samping
-        [body] lepas sematan tubuh dari bilah samping
+        [body] lepas sematan tampilan tubuh dari bilah samping
         [curation] lepas sematan saran dari bilah samping
         [entities] lepas sematan entitas dari bilah samping
         [health] lepas sematan status dari bilah samping
@@ -346,7 +346,7 @@ journal.window.speakers.accessible.name.sort.voices = urutkan suara
 
 journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = ada kolom wajib yang belum diisi.
 
-journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = atribusi tidak berkeyakinan sedang
+journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = tingkat keyakinan atribusi bukan sedang
 
 journal.window.speakers.attribution.attribution.response.detail.choose.two.different.speakers = Pilih dua pembicara yang berbeda.
 
@@ -356,7 +356,7 @@ journal.window.speakers.attribution.attribution.response.detail.entity.speaker.i
 
 journal.window.speakers.attribution.attribution.response.detail.entity.speaker.not.found = Entitas '{ $speaker }' tidak ditemukan
 
-journal.window.speakers.attribution.attribution.response.detail.invalid.day.format = Format hari tidak valid
+journal.window.speakers.attribution.attribution.response.detail.invalid.day.format = Format tanggal tidak valid
 
 journal.window.speakers.attribution.attribution.response.detail.invalid.segment.key.or.stream = Kunci segmen atau aliran tidak valid
 
@@ -386,9 +386,9 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.not.fou
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = source bukan string
 
-journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = alasan suara Anda tercampur tidak diketahui:{ $slot1 }{ $reason }
+journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = alasan suara Anda tercampur tidak dikenal:{ $slot1 }{ $reason }
 
-journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = Gunakan hari, aliran, dan segmen yang valid, lalu pilih satu kalimat.
+journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = Gunakan tanggal, aliran, dan segmen yang valid, lalu pilih satu kalimat.
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = gunakan satu nama file, tanpa jalur
 
@@ -410,7 +410,7 @@ journal.window.speakers.attribution.attribution.response.that.segment.or.stream.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = kalimat itu tidak dapat ditemukan. coba segarkan halaman.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = perintah pembicara itu tidak dapat berjalan sampai suara pemilik Anda disiapkan.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = perintah pembicara itu tidak dapat berjalan sampai suara Anda sebagai pemilik disiapkan.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = perintah pembicara itu tidak dapat berjalan karena identitas pemilik yang dikonfigurasi perlu perhatian.
 
@@ -426,7 +426,7 @@ journal.window.speakers.attribution.attribution.response.that.speaker.review.cou
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = suara itu tidak dapat disimpan karena terdengar terlalu mirip dengan suara Anda.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = suara itu tidak dapat disimpan karena referensi suara pemilik Anda perlu perhatian.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = suara itu tidak dapat disimpan karena referensi suara Anda sebagai pemilik perlu perhatian.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = suara itu tidak dapat diperbarui saat ini karena sedang sibuk. coba lagi sebentar lagi.
 
@@ -458,7 +458,7 @@ journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
           hari: { $days }
 }
 
-journal.window.speakers.cli.suggest.low.confidence = Tinjauan keyakinan rendah: { $day }/{ $segment_key } — { $medium } dari { $total } label berkeyakinan sedang/belum terselesaikan
+journal.window.speakers.cli.suggest.low.confidence = Tinjauan keyakinan rendah: { $day }/{ $segment_key } — { $medium } dari { $total } label dengan keyakinan sedang/belum terselesaikan
 
 journal.window.speakers.confidence.accessible = { $confidence ->
     [high] keyakinan tinggi
@@ -564,7 +564,7 @@ journal.window.speakers.copy.overview.owner.built.unknown = tidak diketahui
 
 journal.window.speakers.copy.overview.owner.cohesion.label = konsistensi
 
-journal.window.speakers.copy.overview.owner.help.label = ajarkan suara saya
+journal.window.speakers.copy.overview.owner.help.label = ajarkan jurnal mengenali suara saya
 
 journal.window.speakers.copy.overview.owner.progress.unknown = progres belajar tidak tersedia
 
@@ -576,7 +576,7 @@ journal.window.speakers.copy.overview.owner.samples.label = sampel suara
 
 journal.window.speakers.copy.overview.owner.status.error = tidak dapat memuat status suara
 
-journal.window.speakers.copy.overview.owner.streams.label = di mana suara ini muncul
+journal.window.speakers.copy.overview.owner.streams.label = tempat suara ini muncul
 
 journal.window.speakers.copy.overview.owner.streams.unknown = belum diketahui
 
@@ -588,7 +588,7 @@ journal.window.speakers.copy.overview.quality.high.label = bernama
 
 journal.window.speakers.copy.overview.quality.medium.label = nama disarankan, perlu diperiksa
 
-journal.window.speakers.copy.overview.quality.prebootstrap = suara Anda masih belajar
+journal.window.speakers.copy.overview.quality.prebootstrap = suara Anda masih dipelajari
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = belum ada nama
 
@@ -604,7 +604,7 @@ journal.window.speakers.copy.overview.your.voice.learning = belum dikonfirmasi
 
 journal.window.speakers.copy.owner.build.failed = tidak dapat menyimpan suara Anda. coba lagi sebentar lagi.
 
-journal.window.speakers.copy.owner.candidate.effect = jika itu Anda, percakapan lama menampilkan baris Anda sebagai "Anda". aktivitas dari hari ini dan 7 hari terakhir akan ditulis ulang bagian orang dan ceritanya agar cocok, sementara yang lebih lama tetap seperti tertulis.
+journal.window.speakers.copy.owner.candidate.effect = jika itu Anda, percakapan lama menampilkan baris Anda sebagai "Anda". orang dan cerita pada aktivitas dari hari ini dan 7 hari terakhir akan ditulis ulang agar cocok, sementara aktivitas yang lebih lama tetap seperti tertulis.
 
 journal.window.speakers.copy.owner.candidate.title = apakah ini suara Anda?
 
@@ -620,25 +620,25 @@ journal.window.speakers.copy.owner.identity.needed.label = tambahkan nama saya
 
 journal.window.speakers.copy.owner.not.ready.needs.more = jurnal Anda mencari suara Anda setiap hari dan menanyakannya kepada Anda saat menemukannya. Anda juga dapat mengajarkannya sekarang.
 
-journal.window.speakers.copy.owner.not.ready.short.or.mixed = sejauh ini ucapan Anda sebagian besar pendek atau tercampur dengan suara lain, sehingga mengajarkan suara Anda paling membantu.
+journal.window.speakers.copy.owner.not.ready.short.or.mixed = sejauh ini ucapan Anda sebagian besar pendek atau tercampur dengan suara lain, sehingga mengajarkan jurnal mengenali suara Anda paling membantu.
 
-journal.window.speakers.copy.owner.redo.body = tandai ucapan yang lebih panjang yang Anda katakan, lalu pilih "perbarui suara saya". suara tersimpan Anda hanya berubah jika baris baru cukup cocok dan lolos pemeriksaan kualitas.
+journal.window.speakers.copy.owner.redo.body = tandai ucapan lebih panjang yang Anda katakan, lalu pilih "perbarui suara saya". suara tersimpan Anda hanya berubah jika baris baru cukup cocok dan lolos pemeriksaan kualitas.
 
 journal.window.speakers.copy.owner.redo.done = suara Anda telah diperbarui
 
-journal.window.speakers.copy.owner.redo.label = ajarkan suara saya lagi
+journal.window.speakers.copy.owner.redo.label = ajarkan jurnal mengenali suara saya lagi
 
 journal.window.speakers.copy.owner.redo.not.enough = ajarkan beberapa ucapan yang lebih panjang lagi, lalu perbarui suara Anda.
 
-journal.window.speakers.copy.owner.redo.refused = ucapan yang Anda ajarkan tidak cukup cocok dengan suara tersimpan, sehingga jurnal Anda tetap menyimpannya. jika suara orang lain yang tersimpan, atau suara Anda berubah, hapus suara tersimpan terlebih dahulu lalu ajarkan lagi.
+journal.window.speakers.copy.owner.redo.refused = ucapan yang Anda ajarkan tidak cukup cocok dengan suara tersimpan, sehingga jurnal Anda tetap menyimpannya. jika suara orang lain yang tersimpan, atau suara Anda berubah, hapus suara tersimpan terlebih dahulu lalu ajarkan jurnal mengenali suara Anda lagi.
 
-journal.window.speakers.copy.owner.redo.refused.quality = ucapan yang Anda ajarkan tidak lolos pemeriksaan kualitas untuk menggantikan suara tersimpan Anda, sehingga jurnal Anda tetap menyimpannya. coba lagi dengan lebih banyak baris panjang saat hanya Anda yang berbicara.
+journal.window.speakers.copy.owner.redo.refused.quality = ucapan yang Anda ajarkan tidak lolos pemeriksaan kualitas untuk menggantikan suara tersimpan Anda, sehingga jurnal Anda tetap menyimpannya. coba lagi dengan lebih banyak baris yang lebih panjang saat hanya Anda yang berbicara.
 
 journal.window.speakers.copy.owner.redo.refused.title = suara tersimpan Anda tidak diubah
 
 journal.window.speakers.copy.owner.redo.save.label = perbarui suara saya
 
-journal.window.speakers.copy.owner.redo.title = ajarkan suara Anda lagi
+journal.window.speakers.copy.owner.redo.title = ajarkan jurnal mengenali suara Anda lagi
 
 journal.window.speakers.copy.owner.redo.unchanged = suara Anda sudah cocok dengan yang Anda ajarkan, jadi tidak ada yang berubah.
 
@@ -650,13 +650,13 @@ journal.window.speakers.copy.owner.reject.label = bukan, itu bukan saya
 
 journal.window.speakers.copy.owner.relabel.done = percakapan lama kini menampilkan baris mana yang milik Anda.
 
-journal.window.speakers.copy.owner.relabel.scope = aktivitas dari hari ini dan 7 hari terakhir akan ditulis ulang bagian orang dan ceritanya agar cocok, sementara yang lebih lama tetap seperti tertulis. percakapan baru menampilkan baris Anda sebagai "Anda" mulai sekarang.
+journal.window.speakers.copy.owner.relabel.scope = orang dan cerita pada aktivitas dari hari ini dan 7 hari terakhir akan ditulis ulang agar cocok, sementara aktivitas yang lebih lama tetap seperti tertulis. percakapan baru menampilkan baris Anda sebagai "Anda" mulai sekarang.
 
 journal.window.speakers.copy.owner.relabel.started = suara Anda disimpan. jurnal Anda sedang melabeli ulang percakapan lama di semua bulan sekarang, dan Anda dapat meninggalkan halaman ini.
 
 journal.window.speakers.copy.owner.relabel.waiting = percakapan lama akan diperbarui dalam satu hari.
 
-journal.window.speakers.copy.owner.replace.desc = hapus suara tersimpan terlebih dahulu, lalu ajarkan suara Anda. label pembicara otomatis dikosongkan sampai Anda mengajarkan suara baru.
+journal.window.speakers.copy.owner.replace.desc = hapus suara tersimpan terlebih dahulu, lalu ajarkan jurnal mengenali suara Anda. label pembicara otomatis dikosongkan sampai Anda mengajarkan jurnal mengenali suara baru.
 
 journal.window.speakers.copy.owner.replace.title = suara orang lain tersimpan, atau Anda ingin memulai dari awal
 
@@ -664,7 +664,7 @@ journal.window.speakers.copy.owner.reveal.close.label = lanjutkan
 
 journal.window.speakers.copy.owner.reveal.title = suara Anda dikonfirmasi
 
-journal.window.speakers.copy.owner.teach.body = beri tag pada ucapan yang lebih panjang yang Anda katakan. setelah lolos pemeriksaan kualitas, suara Anda disimpan secara otomatis dan mulai melabeli ulang percakapan lama di semua bulan.
+journal.window.speakers.copy.owner.teach.body = beri tag pada ucapan lebih panjang yang Anda katakan. setelah lolos pemeriksaan kualitas, suara Anda disimpan secara otomatis dan mulai melabeli ulang percakapan lama di semua bulan.
 
 journal.window.speakers.copy.owner.teach.busy = pembaruan suara sedang sibuk; coba ucapan berikutnya sebentar lagi
 
@@ -674,7 +674,7 @@ journal.window.speakers.copy.owner.teach.exhausted.title = itu saja untuk saat i
 
 journal.window.speakers.copy.owner.teach.failed = pembaruan suara tidak selesai; coba ucapan lain sebentar lagi
 
-journal.window.speakers.copy.owner.teach.instead.label = ajarkan suara saya saja
+journal.window.speakers.copy.owner.teach.instead.label = ajarkan jurnal mengenali suara saya saja
 
 journal.window.speakers.copy.owner.teach.loading = mencari ucapan yang dapat diajarkan...
 
@@ -696,19 +696,19 @@ journal.window.speakers.copy.owner.teach.skip.label = lewati untuk saat ini
 
 journal.window.speakers.copy.owner.teach.start.label = mulai mengajar
 
-journal.window.speakers.copy.owner.teach.title = ajarkan suara Anda
+journal.window.speakers.copy.owner.teach.title = ajarkan jurnal mengenali suara Anda
 
-journal.window.speakers.copy.owner.undo.cancel.label = simpan suara tersimpan
+journal.window.speakers.copy.owner.undo.cancel.label = pertahankan suara tersimpan
 
-journal.window.speakers.copy.owner.undo.confirm.body = ini menghapus suara tersimpan untuk selamanya dan mengosongkan label pembicara otomatis di percakapan lama, termasuk milik orang lain, sampai Anda mengajarkan suara baru.
+journal.window.speakers.copy.owner.undo.confirm.body = ini menghapus suara tersimpan untuk selamanya dan mengosongkan label pembicara otomatis di percakapan lama, termasuk milik orang lain, sampai Anda mengajarkan jurnal mengenali suara baru.
 
 journal.window.speakers.copy.owner.undo.confirm.label = hapus suara tersimpan
 
-journal.window.speakers.copy.owner.undo.confirm.safe = rekaman Anda, label yang Anda atur secara manual, dan suara tersimpan milik orang lain tetap utuh. mengajarkan suara Anda berikutnya akan melabeli ulang baris yang cocok secara otomatis di semua bulan.
+journal.window.speakers.copy.owner.undo.confirm.safe = rekaman Anda, label yang Anda atur secara manual, dan suara tersimpan milik orang lain tetap utuh. begitu Anda mengajarkan jurnal mengenali suara Anda setelah ini, baris yang suaranya cocok di semua bulan akan dilabeli ulang secara otomatis.
 
 journal.window.speakers.copy.owner.undo.confirm.title = hapus suara tersimpan Anda?
 
-journal.window.speakers.copy.owner.undo.done = suara tersimpan sudah dihapus. ajarkan suara Anda sekarang dan jurnal Anda akan melabeli ulang baris yang cocok secara otomatis di semua bulan.
+journal.window.speakers.copy.owner.undo.done = suara tersimpan sudah dihapus. ajarkan jurnal mengenali suara Anda sekarang, dan jurnal Anda akan melabeli ulang baris yang suaranya cocok di semua bulan secara otomatis.
 
 journal.window.speakers.copy.owner.undo.failed = tidak dapat menghapus suara Anda. coba lagi sebentar lagi.
 
@@ -718,11 +718,11 @@ journal.window.speakers.copy.owner.undo.fold.item2 = nama yang ditebak dari apa 
 
 journal.window.speakers.copy.owner.undo.fold.item3 = tulisan aktivitas dari hari ini dan 7 hari terakhir diperbarui sendiri; yang lebih lama tetap seperti tertulis kecuali Anda memproses ulang hari-hari itu.
 
-journal.window.speakers.copy.owner.undo.fold.item4 = Anda tidak perlu mengekspor terlebih dahulu: tidak ada di sini yang menghapus rekaman atau transkrip, dan mengimpor ekspor akan menambahkan ke jurnal Anda alih-alih mengembalikannya ke versi sebelumnya.
+journal.window.speakers.copy.owner.undo.fold.item4 = Anda tidak perlu mengekspor terlebih dahulu: tidak ada apa pun di sini yang menghapus rekaman atau transkrip, dan mengimpor ekspor akan menambah isi jurnal Anda, bukan mengembalikannya ke versi sebelumnya.
 
 journal.window.speakers.copy.owner.undo.fold.summary = tulisan lama, nama tebakan, dan ekspor
 
-journal.window.speakers.copy.owner.undo.hold.note = "ajarkan suara saya" siap kembali setelah proses ini selesai, dan Anda dapat meninggalkan halaman ini saat pengosongan berlangsung.
+journal.window.speakers.copy.owner.undo.hold.note = "ajarkan jurnal mengenali suara saya" siap kembali setelah proses ini selesai, dan Anda dapat meninggalkan halaman ini saat pengosongan berlangsung.
 
 journal.window.speakers.copy.owner.undo.label = hapus suara tersimpan
 
@@ -740,25 +740,25 @@ journal.window.speakers.copy.sample.unavailable = sampel ini tidak tersedia
 
 journal.window.speakers.copy.sample.unverified.evidence = bukti belum terverifikasi
 
-journal.window.speakers.copy.search.error = tidak dapat mencari orang Anda. coba lagi.
+journal.window.speakers.copy.search.error = tidak dapat mencari orang di jurnal Anda. coba lagi.
 
 journal.window.speakers.copy.search.label = orang lain
 
-journal.window.speakers.copy.search.placeholder = cari orang Anda
+journal.window.speakers.copy.search.placeholder = cari orang di jurnal Anda
 
 journal.window.speakers.copy.sheet.title = seseorang terus muncul
 
-journal.window.speakers.copy.shelf.candidates = orang-orang ini berada di sekitar suara ini:
+journal.window.speakers.copy.shelf.candidates = orang-orang ini ada di sekitar saat suara ini terdengar:
 
-journal.window.speakers.copy.shelf.mentions = juga di dekatnya, dari nama yang muncul di sekitar suara ini:
+journal.window.speakers.copy.shelf.mentions = juga ada di dekatnya, dari nama yang muncul di percakapan dengan suara ini:
 
-journal.window.speakers.copy.shelf.no.evidence = tidak ada orang lain di sekitar suara ini. cari orang Anda:
+journal.window.speakers.copy.shelf.no.evidence = tidak ada orang lain di sekitar saat suara ini terdengar. cari orang di jurnal Anda:
 
 journal.window.speakers.copy.this.is.me = ini saya
 
-journal.window.speakers.copy.this.is.me.guidance = suara Anda diajarkan di kartu "suara Anda" pada halaman ini, terpisah dari suara orang lain.
+journal.window.speakers.copy.this.is.me.guidance = jurnal diajari mengenali suara Anda di kartu "suara Anda" pada halaman ini, terpisah dari suara orang lain.
 
-journal.window.speakers.copy.this.is.me.jump = buka suara Anda
+journal.window.speakers.copy.this.is.me.jump = buka kartu suara Anda
 
 journal.window.speakers.copy.tr.not.in.new.voices = suara ini belum ada di bawah "suara tanpa nama". suara ini perlu muncul beberapa kali lagi.
 
@@ -803,7 +803,7 @@ journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
-       *[other] beberapa sampel suara tidak dapat dipakai ({ $samples })
+       *[other] ada sampel suara yang tidak dapat dipakai ({ $samples })
     }
 
 journal.window.speakers.discovery.voice.changed = suara itu telah berubah sejak halaman ini dimuat. coba segarkan halaman.
@@ -834,7 +834,7 @@ journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save =
 
 journal.window.speakers.error.files.busy = file pembicara sedang sibuk. coba lagi sebentar lagi.
 
-journal.window.speakers.error.invalid.day.format = Format hari tidak valid
+journal.window.speakers.error.invalid.day.format = Format tanggal tidak valid
 
 journal.window.speakers.error.invalid.limit.offset.parameter = Parameter limit/offset tidak valid
 
@@ -880,7 +880,7 @@ journal.window.speakers.error.wipe.busy = jurnal Anda sedang sibuk dengan rekama
 
 journal.window.speakers.error.wipe.held = suara Anda tidak dapat dihapus permanen saat ini, jadi tidak ada yang dihapus permanen.
 
-journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = suara pemilik Anda tidak dapat dimuat karena identitas pemilik yang dikonfigurasi perlu perhatian.
+journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = suara Anda sebagai pemilik tidak dapat dimuat karena identitas pemilik yang dikonfigurasi perlu perhatian.
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = cari suara berdasarkan nama
 
@@ -907,7 +907,7 @@ journal.window.speakers.heading.no.sentences.to.review = tidak ada kalimat untuk
 journal.window.speakers.heading.no.speakers.found = pembicara tidak ditemukan
 
 journal.window.speakers.known.all.samples = { $samples_quantity ->
-   *[other] semua { $samples } sampel
+   *[other] semua sampel ({ $samples })
 }
 
 journal.window.speakers.known.close.player = tutup pemutar
@@ -951,7 +951,7 @@ journal.window.speakers.known.samples.loading = memuat sampel suara…
 journal.window.speakers.known.search.empty = tidak ada suara yang dikenal yang cocok dengan "{ $query }"
 
 journal.window.speakers.known.show.all.count = { $count_quantity ->
-       *[other] tampilkan semua { $count } suara
+       *[other] tampilkan semua suara ({ $count })
     }
 
 journal.window.speakers.media.error.file.not.found = file itu tidak tersedia.
@@ -1003,7 +1003,7 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
     }
 
 journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
-       *[other] pada { $required } ucapan yang lebih panjang, pilih "perbarui suara saya". suara tersimpan Anda hanya berubah jika baris baru cukup cocok dan lolos pemeriksaan kualitas.
+       *[other] setelah ada { $required } ucapan yang lebih panjang, pilih "perbarui suara saya". suara tersimpan Anda hanya berubah jika baris baru cukup cocok dan lolos pemeriksaan kualitas.
     }
 
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
@@ -1033,7 +1033,7 @@ journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
 journal.window.speakers.owner.status.error = tidak dapat memuat status pemilik: { $detail }
 
 journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
-       *[other] beri tag pada { $required } ucapan yang lebih panjang yang Anda katakan. setelah lolos pemeriksaan kualitas, suara Anda disimpan secara otomatis dan mulai melabeli ulang percakapan lama di semua bulan.
+       *[other] beri tag pada { $required } ucapan lebih panjang yang Anda katakan. setelah lolos pemeriksaan kualitas, suara Anda disimpan secara otomatis dan mulai melabeli ulang percakapan lama di semua bulan.
     }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
@@ -1053,7 +1053,7 @@ journal.window.speakers.owner.teaching.statements = { $statements_quantity ->
     }
 
 journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
-       *[other] suara ini ada di { $statements } ucapan di jurnal Anda. putar beberapa sampel sebelum Anda memutuskan.
+       *[other] suara ini ada di { $statements } ucapan di jurnal Anda. putar sampelnya sebelum Anda memutuskan.
     }
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 harus berupa hash heksadesimal yang tidak kosong
@@ -1064,7 +1064,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.m
 
 journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = identitas pemilik yang dikonfigurasi tidak lolos admisi
 
-journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Format hari tidak valid
+journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Format tanggal tidak valid
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key = Kunci segmen tidak valid
 
@@ -1133,7 +1133,7 @@ journal.window.speakers.quality.segments.aside = { $count_quantity ->
     }
 
 journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
-       *[other] { $count } segmen belum diperiksa untuk nama.
+       *[other] { $count } segmen belum diperiksa namanya.
     }
 
 journal.window.speakers.quality.sentence.named = { $named_quantity ->
@@ -1141,7 +1141,7 @@ journal.window.speakers.quality.sentence.named = { $named_quantity ->
            *[other] { $days } hari
         } terakhir, { $named } dari { $total_quantity ->
            *[other] { $total } baris
-        } memiliki nama. tidak ada nama yang disarankan yang perlu diperiksa.
+        } memiliki nama. tidak ada saran nama yang perlu diperiksa.
     }
 
 journal.window.speakers.quality.sentence.none = { $days_quantity ->
@@ -1305,9 +1305,9 @@ journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
 journal.window.speakers.who.search.no.person = tidak ada seorang pun di jurnal Anda yang cocok dengan "{ $query }"
 
 journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
-       *[other] pengurungan memulihkan sebagian suara ini. { $restored } diubah kembali; { $skipped_quantity ->
+       *[other] hanya sebagian suara ini yang berhasil dipulihkan. { $restored } diubah kembali; { $skipped_quantity ->
            *[other] { $skipped }
-        } tetap seperti semula. coba lagi.
+        } tidak berubah. coba lagi.
     }
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = tidak dapat memuat suara yang dikenal
@@ -1322,13 +1322,13 @@ journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the 
 
 journal.window.speakers.window.explanation.look.for.new.voices = cari suara tanpa nama
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = mencari suara tanpa nama menunggu sampai Anda selesai dengan suara yang sedang Anda buka.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = pencarian suara tanpa nama baru berjalan setelah Anda selesai dengan suara yang sedang Anda buka.
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting = tidak ada suara tanpa nama yang menunggu.
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = tidak ada suara tanpa nama yang menunggu. periksa lagi kapan saja.
 
-journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = belum ada segmen pembicara yang ditemukan untuk hari ini
+journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = belum ada segmen pembicara yang ditemukan untuk tanggal ini
 
 journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = tidak ada suara pembicara yang terdeteksi di segmen ini
 
@@ -1382,19 +1382,19 @@ journal.window.stats.accessible.name.model.token.activity.table = tabel aktivita
 
 journal.window.stats.accessible.name.provider.token.activity.table = tabel aktivitas token penyedia
 
-journal.window.stats.accessible.name.selected.token.day = hari token dipilih
+journal.window.stats.accessible.name.selected.token.day = tanggal token yang dipilih
 
 journal.window.stats.activities.accessible = grafik batang aktivitas yang menampilkan jumlah aktivitas selama 30 hari terakhir
 
 journal.window.stats.activities.empty = belum ada data aktivitas
 
-journal.window.stats.backlog.action.contrast = proses sekarang menyelesaikan pekerjaan yang tertunda; buat ulang tulisan menulis ulang ringkasan hari itu.
+journal.window.stats.backlog.action.contrast = "proses sekarang" menyelesaikan pekerjaan yang masih menunggu; "buat ulang tulisan" menulis ulang ringkasan hari itu.
 
 journal.window.stats.backlog.automatic = pemrosesan berlanjut secara otomatis, dimulai dari hari terbaru.
 
 journal.window.stats.backlog.catching.up = mengejar ketertinggalan
 
-journal.window.stats.backlog.caught.up = jurnal Anda semua sudah terkini.
+journal.window.stats.backlog.caught.up = semua di jurnal Anda sudah terkini.
 
 journal.window.stats.backlog.details = detail pemrosesan
 
@@ -1436,16 +1436,16 @@ journal.window.stats.backlog.scope = 30 hari terakhir
 
 journal.window.stats.backlog.stuck.badge = macet
 
-journal.window.stats.backlog.stuck.description = beberapa hari mencoba lagi secara otomatis; yang lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
+journal.window.stats.backlog.stuck.description = sebagian hari dicoba lagi secara otomatis; sebagian lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
 
 journal.window.stats.backlog.stuck.heading = hari yang perlu bantuan
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
-       *[other] { $count } aktivitas tidak dapat menyelesaikan pemrosesan. terlama: { $oldest_day } →
+       *[other] { $count } aktivitas tidak dapat selesai diproses. terlama: { $oldest_day } →
     }
 
 journal.window.stats.backlog.unfinished.one.day = { $quantity ->
-       *[other] { $count } aktivitas dari { $oldest_day } tidak dapat menyelesaikan pemrosesan →
+       *[other] { $count } aktivitas dari { $oldest_day } tidak dapat selesai diproses →
     }
 
 journal.window.stats.backlog.unknown = tidak jelas apakah jurnal Anda sudah terkini saat ini.
@@ -1549,7 +1549,7 @@ journal.window.stats.pending.stats = statistik Anda belum siap. periksa lagi seb
 journal.window.stats.progress.audio = pemrosesan audio
 
 journal.window.stats.progress.count.pending = { $quantity ->
-       *[other] { $count } tertunda
+       *[other] { $count } menunggu
     }
 
 journal.window.stats.progress.count.processed = { $quantity ->
@@ -1560,13 +1560,13 @@ journal.window.stats.read.failure.retry = tidak dapat memuat statistik. coba lag
 
 journal.window.stats.refresh = segarkan
 
-journal.window.stats.refresh.checked = diperiksa baru saja
+journal.window.stats.refresh.checked = baru saja diperiksa
 
 journal.window.stats.reprocess.saved = permintaan disimpan.
 
 journal.window.stats.reprocess.unconfirmed = tidak dapat mengonfirmasi permintaan itu. coba lagi.
 
-journal.window.stats.response.invalid.day.detail = Format hari tidak valid
+journal.window.stats.response.invalid.day.detail = Format tanggal tidak valid
 
 journal.window.stats.response.invalid.day.error = hari itu tidak dapat dipakai.
 
@@ -1676,7 +1676,7 @@ journal.window.stats.visible.text.providers = penyedia
 
 journal.window.stats.visible.text.since.your.journal.began = sejak jurnal Anda dimulai
 
-journal.window.stats.visible.text.the.chart.shows.the.daily.summary = grafik menampilkan ringkasan harian. total hari yang dipilih mencakup entri terbaru, sehingga dapat berbeda sebentar dari grafik.
+journal.window.stats.visible.text.the.chart.shows.the.daily.summary = grafik menampilkan ringkasan harian. angka total untuk hari yang dipilih mencakup entri terbaru, sehingga untuk sementara dapat berbeda dari grafik.
 
 journal.window.stats.visible.text.the.last.days.split.two.ways = 30 hari terakhir, dibagi dua cara: berdasarkan faset di bawah, lalu berdasarkan aktivitas.
 
@@ -1684,7 +1684,7 @@ journal.window.thinking.accessible.name.provider = penyedia
 
 journal.window.thinking.accessible.name.provider.choices = pilihan penyedia
 
-journal.window.thinking.accessible.name.show.the.last = tampilkan selama
+journal.window.thinking.accessible.name.show.the.last = rentang waktu terakhir
 
 journal.window.thinking.accessible.name.thinking.options = opsi pemikiran
 
@@ -1740,7 +1740,7 @@ journal.window.thinking.button.label.days.variant2 = 30 hari
 
 journal.window.thinking.button.label.hours = 24 jam
 
-journal.window.thinking.button.label.instructions = petunjuk
+journal.window.thinking.button.label.instructions = instruksi
 
 journal.window.thinking.button.label.output = output
 
@@ -1764,9 +1764,9 @@ journal.window.thinking.button.label.turn.on.local = aktifkan lokal
 
 journal.window.thinking.byo.clear.key.confirm.action = hapus kunci
 
-journal.window.thinking.byo.clear.key.confirm.body = hapus permanen kunci { $provider } tersimpan dari jurnal Anda dan jeda pemikiran baru sampai Anda menambahkan kunci atau memilih penyiapan lain. semua yang sudah ada di jurnal Anda tetap tidak tersentuh, dan tindakan ini tidak mencabut kunci di { $provider }.
+journal.window.thinking.byo.clear.key.confirm.body = tindakan ini menghapus permanen kunci { $provider } tersimpan dari jurnal Anda dan menjeda pemikiran baru sampai Anda menambahkan kunci atau memilih penyiapan lain. semua yang sudah ada di jurnal Anda tetap tidak tersentuh, dan tindakan ini tidak mencabut kunci di { $provider }.
 
-journal.window.thinking.byo.clear.key.confirm.cancel = simpan kunci
+journal.window.thinking.byo.clear.key.confirm.cancel = pertahankan kunci
 
 journal.window.thinking.byo.clear.key.confirm.title = hapus kunci { $provider } Anda?
 
