@@ -3659,9 +3659,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = 导入未确认
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = 联系我们添加支持
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = 这个文件里没有找到各轮发言的时间，所以它按导入的开始时间归为一段，每一行都按原文保留。如果你的转写用 journal 还不能读取的方式标记时间，
+journal.window.import.strings.untimed.transcript = 这个文件里没有找到各轮发言的时间，所以它按导入的开始时间归为一段，每一行都按原文保留。如果你的转写用 journal 还不能读取的方式标记时间，{ $ask_start }联系我们添加支持{ $ask_end }。
 
 journal.window.import.strings.upload.facts.upload.facts = 上传信息
 

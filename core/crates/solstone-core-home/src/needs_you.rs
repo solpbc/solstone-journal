@@ -5,7 +5,7 @@ use crate::formatting::{cardinal_quantity, render_count};
 use serde_json::{Value, json};
 use solstone_core_speaker_resolve::owner_provisional::{OwnerTierOutcome, OwnerTierReason};
 use solstone_core_speaker_resolve::owner_voice::{NotYetReason, OwnerVoiceSetup};
-use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, strings, text};
+use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, list, render, strings, text};
 
 pub const SOURCE_ID_OWNER_VOICE_NOT_ESTABLISHED: &str = "owner_voice:not_established";
 pub const SOURCE_ID_OWNER_VOICE_CANDIDATE_READY: &str = "owner_voice:candidate_ready";
@@ -100,7 +100,7 @@ pub(crate) fn format_degraded_capture_line_in(capture: &Value, locale: &str) -> 
                     "journal.window.home.needs.devices.named",
                     &[
                         ("count", CatalogValue::String(&many.to_string())),
-                        ("names", CatalogValue::String(&labels.join(", "))),
+                        ("names", CatalogValue::String(&list(locale, labels))),
                         ("quantity", cardinal_quantity(many as i64)),
                     ],
                 ),
@@ -203,7 +203,7 @@ pub(crate) fn named_attention_sources(capture: &Value, locale: &str) -> Option<S
     if names.is_empty() {
         None
     } else {
-        Some(names.join(", "))
+        Some(list(locale, &names))
     }
 }
 

@@ -2377,8 +2377,6 @@ journal.window.stats.facets.empty = 还没有分面数据
 
 journal.window.stats.facets.unassigned = 未分配
 
-journal.window.stats.freshness = 更新于{ $slot1 }{ $age }{ $slot2 }前
-
 journal.window.stats.heatmap.accessible = 活动热图，按星期和小时显示活动
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

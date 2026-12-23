@@ -34,6 +34,7 @@ use solstone_core_format::content::body_records::BODY_RECORDS_FILE;
 use solstone_core_format::content::body_records::{
     BodyRow, RowKind, decode_rows, parse_source_time,
 };
+use solstone_core_format::stored_markdown::body_summary::FacetsSpec;
 use solstone_core_import::metadata::{
     AttemptFailureStage, AttemptRead, AttemptState, hold_import_lock, read_attempt_facts,
     read_provenance, record_continued_attempt_unlocked, record_unconfirmed_attempt_unlocked,
@@ -46,7 +47,7 @@ use solstone_core_import::publish::{
 };
 use solstone_core_import::text::TextCreated;
 use solstone_core_import_sources::apple_health::{
-    DayRows, Decision, SummaryCounts, WindowId, decide_filing, facet_file_text,
+    DayRows, Decision, SummaryCounts, UNNAMED_FILING, WindowId, decide_filing, facet_file_text,
     read_or_create_zone, settle_readings_noting, stored_rows, stored_windows_of_day, stream_days,
 };
 use solstone_core_import_sources::apple_health_run::{
@@ -62,6 +63,7 @@ use solstone_core_import_sources::save;
 use solstone_core_journal_io::{
     AtomicWriteOptions, LockOptions, atomic_replace, hold_lock, remove_dir_all,
 };
+use solstone_core_window_catalog::ENGLISH;
 
 use crate::body_activity::window_facet;
 use crate::import_publication::{
@@ -1845,7 +1847,7 @@ fn summary_of(state: &RunState) -> SummaryCounts {
         earlier_waiting: 0,
         kept_facet: state.totals.kept_facet,
         split_rows: state.totals.split_rows,
-        retained_revisions: state.totals.retained_revisions.clone(),
+        retained_revisions: BTreeMap::new(),
         kept_unfiled: state.totals.kept_unfiled,
         refiled: state.totals.refiled,
         activities: state.totals.activities,
@@ -2113,15 +2115,34 @@ fn summary_counts(journal: &Path, state: &RunState) -> SummaryCounts {
     };
     counts.listed_moved_from = titles(&counts.listed_moved_from);
     counts.activities_refused = titles(&counts.activities_refused);
-    let mut revisions = BTreeMap::new();
-    for (filing, count) in counts.retained_revisions {
-        *revisions.entry(filing_words(journal, &filing)).or_default() += count;
+    for (filing, count) in &state.totals.retained_revisions {
+        count_filing(
+            &mut counts.retained_revisions,
+            filing_facets(journal, filing),
+            *count,
+        );
     }
-    counts.retained_revisions = revisions;
     counts
 }
 
-pub(crate) fn filing_words(journal: &Path, filing: &str) -> String {
+/// Add to a filing's count. Filings that read the same share one.
+pub(crate) fn count_filing(
+    counts: &mut BTreeMap<String, (Option<FacetsSpec>, u64)>,
+    facets: Option<FacetsSpec>,
+    count: u64,
+) {
+    counts
+        .entry(filing_words(facets.as_ref()))
+        .or_insert((facets, 0))
+        .1 += count;
+}
+
+fn filing_words(facets: Option<&FacetsSpec>) -> String {
+    facets.map_or_else(|| "no facet".to_owned(), |facets| facets.render(ENGLISH))
+}
+
+/// The facets a filing names, or none when it has no facet.
+pub(crate) fn filing_facets(journal: &Path, filing: &str) -> Option<FacetsSpec> {
     let facets = serde_json::from_str::<serde_json::Value>(filing)
         .ok()
         .and_then(|value| value.as_array().cloned())
@@ -2130,11 +2151,7 @@ pub(crate) fn filing_words(journal: &Path, filing: &str) -> String {
         .filter_map(|item| item.get("facet").and_then(serde_json::Value::as_str))
         .map(|facet| crate::strava_convert::facet_title(journal, facet))
         .collect::<Vec<_>>();
-    if facets.is_empty() {
-        "no facet".to_owned()
-    } else {
-        solstone_core_import_sources::apple_health::facets_words(&facets)
-    }
+    (!facets.is_empty()).then(|| FacetsSpec::from_titles(&facets, UNNAMED_FILING))
 }
 
 fn owner_day(day: &str) -> String {
@@ -2722,7 +2739,7 @@ fn run_phases(
                                 } else {
                                     (format!("{count} entries were"), "they remain")
                                 };
-                                old.notes.push(format!("{subject} saved under {} by this earlier attempt; {remain} there.", filing_words(journal, &filing)));
+                                old.notes.push(format!("{subject} saved under {} by this earlier attempt; {remain} there.", filing_words(filing_facets(journal, &filing).as_ref())));
                             }
                         }
                     }

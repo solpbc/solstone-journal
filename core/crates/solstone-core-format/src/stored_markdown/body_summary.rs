@@ -255,7 +255,8 @@ impl FacetsSpec {
         }
     }
 
-    fn render(&self, locale: &str) -> String {
+    #[must_use]
+    pub fn render(&self, locale: &str) -> String {
         match self {
             Self::Another => text(locale, "journal.window.stored.body.summary.facets.another"),
             Self::EarlierOnly => text(
@@ -296,6 +297,33 @@ impl FacetsSpec {
                     [("named", named.as_str())],
                 )
             }
+        }
+    }
+}
+
+/// The facets entries stayed under. Summaries saved before the names were kept
+/// apart hold the finished English phrase instead.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum KeptFacets<T = String> {
+    Named(FacetsSpec<T>),
+    Phrase(T),
+}
+
+impl<T> KeptFacets<T> {
+    fn map_text<U>(&self, f: &mut impl FnMut(&T) -> Option<U>) -> Option<KeptFacets<U>> {
+        Some(match self {
+            Self::Named(facets) => KeptFacets::Named(facets.map_text(f)?),
+            Self::Phrase(phrase) => KeptFacets::Phrase(f(phrase)?),
+        })
+    }
+}
+
+impl KeptFacets {
+    fn render(&self, locale: &str) -> String {
+        match self {
+            Self::Named(facets) => facets.render(locale),
+            Self::Phrase(phrase) => phrase.clone(),
         }
     }
 }
@@ -400,7 +428,10 @@ pub enum Copy<T = String> {
     },
     RetainedRevisions {
         count: u64,
-        facets: T,
+        facets: KeptFacets<T>,
+    },
+    RetainedUnfiled {
+        count: u64,
     },
     KeptUnfiled,
     TookFacet {
@@ -551,7 +582,10 @@ pub enum Copy<T = String> {
     },
     StravaKeptFiled {
         count: u64,
-        facet: T,
+        facet: KeptFacets<T>,
+    },
+    StravaKeptUnfiled {
+        count: u64,
     },
     StravaKeptSensed {
         count: u64,
@@ -633,8 +667,9 @@ impl<T> Copy<T> {
             Self::SplitRows { count } => Copy::SplitRows { count: *count },
             Self::RetainedRevisions { count, facets } => Copy::RetainedRevisions {
                 count: *count,
-                facets: f(facets)?,
+                facets: facets.map_text(&mut f)?,
             },
+            Self::RetainedUnfiled { count } => Copy::RetainedUnfiled { count: *count },
             Self::KeptUnfiled => Copy::KeptUnfiled,
             Self::TookFacet { count } => Copy::TookFacet { count: *count },
             Self::KeptFacet { count } => Copy::KeptFacet { count: *count },
@@ -804,8 +839,9 @@ impl<T> Copy<T> {
             },
             Self::StravaKeptFiled { count, facet } => Copy::StravaKeptFiled {
                 count: *count,
-                facet: f(facet)?,
+                facet: facet.map_text(&mut f)?,
             },
+            Self::StravaKeptUnfiled { count } => Copy::StravaKeptUnfiled { count: *count },
             Self::StravaKeptSensed { count } => Copy::StravaKeptSensed { count: *count },
             Self::StravaKeptUnreadable { count } => Copy::StravaKeptUnreadable { count: *count },
             Self::StravaSectionActivities => Copy::StravaSectionActivities,
@@ -922,7 +958,13 @@ impl Copy {
                 locale,
                 "journal.window.stored.body.summary.retained.revisions",
                 *count,
-                &[("facets", facets.as_str())],
+                &[("facets", facets.render(locale).as_str())],
+            ),
+            Self::RetainedUnfiled { count } => render_cardinal(
+                locale,
+                "journal.window.stored.body.summary.retained.unfiled",
+                *count,
+                &[],
             ),
             Self::KeptUnfiled => text(locale, "journal.window.stored.body.summary.kept.unfiled"),
             Self::TookFacet { count } => render_cardinal(
@@ -1411,7 +1453,13 @@ impl Copy {
                 locale,
                 "journal.window.stored.body.summary.strava.kept.filed",
                 *count,
-                &[("facet", facet.as_str())],
+                &[("facet", facet.render(locale).as_str())],
+            ),
+            Self::StravaKeptUnfiled { count } => render_cardinal(
+                locale,
+                "journal.window.stored.body.summary.strava.kept.unfiled",
+                *count,
+                &[],
             ),
             Self::StravaKeptSensed { count } => render_cardinal(
                 locale,

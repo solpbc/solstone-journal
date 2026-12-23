@@ -191,3 +191,91 @@ fn a_rule_that_never_picks_ends_instead_of_stepping_on() {
         .unwrap();
     assert_eq!(recurrence.iter().next(), None);
 }
+
+#[test]
+fn a_described_weekday_position_holds_for_every_date_the_rule_gives() {
+    use solstone_core_format::stored_markdown::imported::{NthWeekday, Weekday, WeekdayPosition};
+
+    let nth = |position, weekday| NthWeekday { position, weekday };
+    let first_monday = nth(WeekdayPosition::First, Weekday::Mon);
+    let cases: &[(&str, &[NthWeekday])] = &[
+        ("FREQ=MONTHLY;BYDAY=1MO", &[first_monday]),
+        ("FREQ=MONTHLY;BYDAY=+1MO", &[first_monday]),
+        ("FREQ=MONTHLY;BYDAY=MO;BYSETPOS=1", &[first_monday]),
+        (
+            "FREQ=MONTHLY;BYDAY=5TH",
+            &[nth(WeekdayPosition::Fifth, Weekday::Thu)],
+        ),
+        (
+            "FREQ=MONTHLY;BYDAY=1SU,-1SU",
+            &[
+                nth(WeekdayPosition::First, Weekday::Sun),
+                nth(WeekdayPosition::Last, Weekday::Sun),
+            ],
+        ),
+        (
+            "FREQ=YEARLY;BYMONTH=11;BYDAY=TH;BYSETPOS=4",
+            &[nth(WeekdayPosition::Fourth, Weekday::Thu)],
+        ),
+        ("FREQ=YEARLY;BYMONTH=3,9;BYDAY=1MO", &[first_monday]),
+        // The first of the dates left by another part isn't the first Monday.
+        (
+            "FREQ=MONTHLY;BYDAY=MO;BYMONTHDAY=8,9,10,11,12,13,14;BYSETPOS=1",
+            &[],
+        ),
+        ("FREQ=WEEKLY;BYDAY=MO;BYSETPOS=1", &[]),
+        ("FREQ=YEARLY;BYMONTH=3,9;BYDAY=MO;BYSETPOS=1", &[]),
+        ("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", &[]),
+        ("FREQ=MONTHLY;BYDAY=1MO,-2FR", &[]),
+        ("FREQ=MONTHLY;BYDAY=1MO,WE", &[]),
+    ];
+    for (rule, expected) in cases {
+        let described = crate::ics::parse_rrule_structured(rule).unwrap();
+        assert_eq!(described.by_nth_day, *expected, "{rule}");
+        assert!(described.by_day.is_empty(), "{rule}");
+        assert_eq!(described.by_month_day, None, "{rule}");
+
+        let dates = instances(rule, "America/Denver", (2026, 1, 1, 9, 0, 0), 24)
+            .unwrap()
+            .into_iter()
+            .map(|time| time[..10].parse::<jiff::civil::Date>().unwrap())
+            .collect::<Vec<_>>();
+        assert!(expected.is_empty() || !dates.is_empty(), "{rule}");
+        let holds = |date: &jiff::civil::Date, day: &NthWeekday| {
+            let weekday = match day.weekday {
+                Weekday::Mon => jiff::civil::Weekday::Monday,
+                Weekday::Tue => jiff::civil::Weekday::Tuesday,
+                Weekday::Wed => jiff::civil::Weekday::Wednesday,
+                Weekday::Thu => jiff::civil::Weekday::Thursday,
+                Weekday::Fri => jiff::civil::Weekday::Friday,
+                Weekday::Sat => jiff::civil::Weekday::Saturday,
+                Weekday::Sun => jiff::civil::Weekday::Sunday,
+            };
+            let week = (date.day() - 1) / 7 + 1;
+            date.weekday() == weekday
+                && match day.position {
+                    WeekdayPosition::First => week == 1,
+                    WeekdayPosition::Second => week == 2,
+                    WeekdayPosition::Third => week == 3,
+                    WeekdayPosition::Fourth => week == 4,
+                    WeekdayPosition::Fifth => week == 5,
+                    WeekdayPosition::Last => date.day() + 7 > date.days_in_month(),
+                }
+        };
+        for date in &dates {
+            assert!(
+                expected.is_empty() || expected.iter().any(|day| holds(date, day)),
+                "{rule}: {date}"
+            );
+        }
+    }
+
+    // Without a position, a rule keeps its plain weekdays and its month days.
+    let plain = crate::ics::parse_rrule_structured("FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13").unwrap();
+    assert_eq!((plain.by_day.len(), plain.by_nth_day.len()), (1, 0));
+    assert_eq!(plain.by_month_day.as_deref(), Some("13"));
+    // Two months under one position could each be wrong, so neither is named.
+    let months =
+        crate::ics::parse_rrule_structured("FREQ=YEARLY;BYMONTH=3,9;BYDAY=MO;BYSETPOS=1").unwrap();
+    assert!(months.by_month.is_empty());
+}

@@ -1784,6 +1784,7 @@ mod tests {
                 frequency: RecurrenceFrequency::Weekly,
                 interval: 1,
                 by_day: vec![WeekdayToken::Mon],
+                by_nth_day: Vec::new(),
                 by_month_day: None,
                 by_month: Vec::new(),
                 count: Some(1),
@@ -1876,6 +1877,46 @@ mod tests {
                 .is_none()
             );
         }
+    }
+
+    #[test]
+    fn kept_facets_are_in_the_readers_language_and_older_summaries_keep_their_phrase() {
+        use body_summary::{Copy, FacetsSpec, KeptFacets};
+
+        // A summary and receipt as they were saved when the phrase was stored.
+        const OLDER: &str = "2 updated entries stayed under your work facet, where they were already filed.\n\n3 workouts stayed under your work facet, where they were already filed.\n\n";
+        const OLDER_RECEIPT: &str = r#"{"version":1,"source_sha256":"6826b09ea8930f575cabdefbb37f53f8c756f82082d1bb1ac5b372fd0695c975","spans":[{"start":0,"end":78,"copy":{"message":"body_summary","copy":{"kind":"retained_revisions","count":2,"facets":{"start":31,"end":46}}}},{"start":80,"end":151,"copy":{"message":"body_summary","copy":{"kind":"strava_kept_filed","count":3,"facet":{"start":24,"end":39}}}}]}"#;
+        const PHRASE: &str = "your work facet";
+
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("imports/20261123_120000/summary.md");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, OLDER).unwrap();
+        std::fs::write(display_receipt_path(&path), OLDER_RECEIPT).unwrap();
+        let older = project_talent_output(root.path(), &path, OLDER, "de").unwrap();
+        assert_ne!(older, OLDER);
+        assert_eq!(older.matches(PHRASE).count(), 2);
+
+        let named = FacetsSpec::One {
+            facet: "work".into(),
+        };
+        let mut doc = Document::default();
+        doc.push_body_summary(Copy::RetainedRevisions {
+            count: 2,
+            facets: KeptFacets::Named(named.clone()),
+        });
+        doc.push_str("\n\n");
+        doc.push_body_summary(Copy::StravaKeptFiled {
+            count: 3,
+            facet: KeptFacets::Named(named.clone()),
+        });
+        doc.push_str("\n\n");
+        assert_eq!(&*doc, OLDER);
+        std::fs::write(&path, doc.as_bytes()).unwrap();
+        doc.save_display_receipt_private(&path).unwrap();
+        let german = project_talent_output(root.path(), &path, &doc, "de").unwrap();
+        assert_eq!(german.matches(PHRASE).count(), 0);
+        assert_eq!(german.matches(&named.render("de")).count(), 2);
     }
 
     #[test]

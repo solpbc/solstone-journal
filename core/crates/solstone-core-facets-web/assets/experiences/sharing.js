@@ -721,8 +721,8 @@
     const exp = sheet.exp;
     const firsts = (record.people || []).map((n) => String(n).split(/\s+/)[0]);
     const meta = [app.formatDayHeading(exp.anchor_day), app.formatTimeRange(record.started_at, record.ended_at)];
-    if (firsts.length) meta.push(t('preview.with', [['names', firsts.join(', ')]]));
-    if (record.locations) meta.push(record.locations.join(', '));
+    if (firsts.length) meta.push(t('preview.with', [['names', window.JournalI18n.list(firsts)]]));
+    if (record.locations) meta.push(window.JournalI18n.list(record.locations));
     let html = `<div class="exp-share-rcard">`
       + `<h4 class="exp-share-rcard-title">${app.esc(record.title || '')}</h4>`
       + `<p class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</p>`

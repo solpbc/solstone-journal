@@ -54,6 +54,15 @@
     return Number.isFinite(ms) ? ms : null;
   }
 
+  // Null when formatDate leaves the date to this view.
+  function localDate(ms, timeZone, options) {
+    try {
+      return global.JournalI18n.formatDate(ms, { ...options, timeZone });
+    } catch (_) {
+      return global.JournalI18n.formatDate(ms, { ...options, timeZone: 'UTC' });
+    }
+  }
+
   function formatMonthYear(value, timeZone) {
     if (typeof value !== 'string' || !value.trim()) return '';
     const trimmed = value.trim();
@@ -61,10 +70,15 @@
     const months = monthNames();
     if (ym) {
       const m = Number(ym[2]);
-      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + ym[1];
+      if (m >= 1 && m <= 12) {
+        return localDate(Date.UTC(Number(ym[1]), m - 1), 'UTC', { month: 'long', year: 'numeric' })
+          || months[m - 1] + ' ' + ym[1];
+      }
     }
     const ms = parseIsoMs(trimmed);
     if (ms === null) return '';
+    const local = localDate(ms, timeZone, { month: 'long', year: 'numeric' });
+    if (local) return local;
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: timeZone,
@@ -92,10 +106,15 @@
     if (ymd) {
       const m = Number(ymd[2]);
       const day = Number(ymd[3]);
-      if (m >= 1 && m <= 12 && day >= 1 && day <= 31) return months[m - 1] + ' ' + day + ', ' + ymd[1];
+      if (m >= 1 && m <= 12 && day >= 1 && day <= 31) {
+        return localDate(Date.UTC(Number(ymd[1]), m - 1, day), 'UTC', { month: 'long', day: 'numeric', year: 'numeric' })
+          || months[m - 1] + ' ' + day + ', ' + ymd[1];
+      }
     }
     const ms = parseIsoMs(trimmed);
     if (ms === null) return '';
+    const local = localDate(ms, timeZone, { month: 'long', day: 'numeric', year: 'numeric' });
+    if (local) return local;
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: timeZone,
@@ -134,7 +153,7 @@
     const n = Number(value);
     if (!Number.isFinite(n)) return '0';
     try {
-      return new Intl.NumberFormat('en-US').format(Math.trunc(n));
+      return new Intl.NumberFormat(global.JournalI18n.formatLocale || 'en-US', { numberingSystem: 'latn' }).format(Math.trunc(n));
     } catch (_) {
       return String(Math.trunc(n));
     }
@@ -153,6 +172,8 @@
       const opts = sameDay
         ? { hour: 'numeric', minute: '2-digit', timeZone: tz }
         : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz };
+      const local = localDate(ms, tz, opts);
+      if (local) return local;
       return new Intl.DateTimeFormat('en-US', opts).format(new Date(ms)).toLowerCase();
     } catch (_) {
       return formatShortDate(iso, timeZone);
@@ -165,11 +186,20 @@
     if (!Number.isFinite(ms)) return '';
     try {
       const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+      const local = localDate(ms, timeZone, opts);
+      if (local) return local;
       if (timeZone) opts.timeZone = timeZone;
       return new Intl.DateTimeFormat('en-US', opts).format(new Date(ms)).toLowerCase();
     } catch (_) {
       return new Date(ms).toISOString().slice(0, 10);
     }
+  }
+
+  function formatDateTime(value, timeZone) {
+    const date = new Date(value);
+    return global.JournalI18n.formatDate(date, {
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone,
+    }) || date.toLocaleString(undefined, { timeZone });
   }
 
   function ymd(ms, timeZone) {
@@ -189,21 +219,27 @@
     return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
   }
 
+  function elapsed(id, count) {
+    return t(id, [['quantity', global.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]);
+  }
+
   function relativeTime(value, nowMs, timeZone) {
     const then = typeof value === 'number' ? value : parseIsoMs(value);
     if (then === null) return '';
     const nowRef = typeof nowMs === 'number' ? nowMs : Date.now();
     const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const delta = nowRef - then;
-    if (delta < 60000) return 'just now';
+    if (delta < 60000) return t('journal.window.shared.status.pane.visible.text.just.now');
     const minutes = Math.floor(delta / 60000);
-    if (minutes < 60) return minutes === 1 ? '1 min ago' : minutes + ' min ago';
+    if (minutes < 60) return elapsed('journal.window.shared.status.pane.age.elapsed.minute', minutes);
     const hours = Math.floor(delta / 3600000);
-    if (hours < 24) return hours === 1 ? '1 hour ago' : hours + ' hours ago';
+    if (hours < 24) return elapsed('journal.window.shared.status.pane.age.elapsed.hour', hours);
     const now = ymd(nowRef, tz);
     const day = ymd(then, tz);
     const prev = previousDay(now.y, now.m, now.d);
-    if (day.y === prev.y && day.m === prev.m && day.d === prev.d) return 'yesterday';
+    if (day.y === prev.y && day.m === prev.m && day.d === prev.d) return t('journal.window.date.yesterday');
+    const local = localDate(then, tz, { month: 'long', day: 'numeric', year: day.y === now.y ? undefined : 'numeric' });
+    if (local) return local;
     const months = monthNames();
     const month = months[day.m - 1];
     if (day.y === now.y) return month + ' ' + day.d;
@@ -659,6 +695,7 @@
     formatCount,
     formatShortDate,
     formatRetryTime,
+    formatDateTime,
     formatDayKey,
     formatBytes,
     relativeTime,

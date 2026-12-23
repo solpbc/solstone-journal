@@ -118,12 +118,16 @@
     return { from: dayKey(from), to: dayKey(to) };
   }
 
+  function localDay(day, options) {
+    return global.JournalI18n.formatDate(utc(day), { day: 'numeric', timeZone: 'UTC', ...options });
+  }
+
   function shortDate(day) {
-    return `${MONTHS[Number(day.slice(4, 6)) - 1]} ${Number(day.slice(6, 8))}`;
+    return localDay(day, { month: 'short' }) || `${MONTHS[Number(day.slice(4, 6)) - 1]} ${Number(day.slice(6, 8))}`;
   }
 
   function weekdayDate(day) {
-    return `${WEEKDAYS[weekday(day)]} ${Number(day.slice(6, 8))}`;
+    return localDay(day, { weekday: 'short' }) || `${WEEKDAYS[weekday(day)]} ${Number(day.slice(6, 8))}`;
   }
 
   function heat(count) {

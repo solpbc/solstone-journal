@@ -296,7 +296,7 @@ pub(crate) fn preview_apple(
         "journal.cli.importer.body.apple.reads.logged",
     ]
     .map(|id| solstone_core_cli_copy::render_for(locale, id, &[]));
-    let head = reads[..reads.len() - 1].join(", ");
+    let head = solstone_core_window_catalog::list(locale, &reads[..reads.len() - 1]);
     let tail = &reads[reads.len() - 1];
     let mut text = format!(
         "{}\n",

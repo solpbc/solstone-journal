@@ -357,8 +357,15 @@ fn equivalent_facet_files_do_not_lose_updated_entry_counts_when_named() {
         .totals
         .retained_revisions
         .insert(format!(" {work}"), 3);
+    state.totals.retained_revisions.insert("[]".to_owned(), 1);
+    state
+        .totals
+        .retained_revisions
+        .insert("unreadable".to_owned(), 1);
     let counts = summary_counts(journal.path(), &state);
-    assert_eq!(counts.retained_revisions["your work facet"], 5);
+    assert_eq!(counts.retained_revisions["your work facet"].1, 5);
+    assert_eq!(counts.retained_revisions["no facet"], (None, 2));
+    assert_eq!(counts.retained_revisions.len(), 2);
 }
 
 #[test]

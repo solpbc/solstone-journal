@@ -4416,10 +4416,6 @@ journal.window.sources.email.choose.confirm =
 
 journal.window.sources.email.choose.estimate.gloss1 = आस-पास के समय में भेजे संदेश एक ही खंड में रखे जाते हैं।
 
-journal.window.sources.email.choose.estimate.gloss2.before = आज की गतिविधि के बाद पुराने ईमेल की प्रोसेसिंग होती है, सबसे नए ईमेल से शुरू करके। किसी भी समय इसे रोकने या फिर शुरू करने के लिए देखें:
-
-journal.window.sources.email.choose.estimate.gloss2.link = स्थिति
-
 journal.window.sources.email.choose.estimate.zero = 0 पुराने खंड · 0 बीते दिन · बाकी काम के लिए 0 विचार
 
 journal.window.sources.email.choose.folder.cap = Gmail ने एक ठीक गोल संख्या लौटाई, जो IMAP फ़ोल्डर की सीमा हो सकती है। पुराने भेजे ईमेल गायब लगें तो Gmail की सेटिंग्स में "Forwarding and POP/IMAP" देखें।
@@ -7263,9 +7259,7 @@ journal.window.sources.bluesky.prog.col.repost = रीपोस्ट पढ़
 
 journal.window.sources.bluesky.prog.col.like = लाइक पढ़े जा रहे हैं
 
-journal.window.sources.bluesky.prog.sep.before = आइटम यहाँ लाए जाते हैं; पुराने इतिहास की प्रोसेसिंग अलग से चलती है। इसे रोकने के लिए देखें: 
-
-journal.window.sources.bluesky.prog.sep.after = । पुराने इतिहास की प्रोसेसिंग रुकी रहने पर भी आज के नए आइटम आते रहते हैं।
+journal.window.sources.bluesky.prog.separate = आइटम यहाँ लाए जाते हैं; पुराने इतिहास की प्रोसेसिंग अलग से चलती है। इसे रोकने के लिए देखें: { $status_start }स्थिति{ $status_end }। पुराने इतिहास की प्रोसेसिंग रुकी रहने पर भी आज के नए आइटम आते रहते हैं।
 
 journal.window.sources.bluesky.state.empty = कनेक्ट है और पूरी तरह अपडेट है। इस खाते में अब तक 0 मेल खाने वाले आइटम हैं।
 

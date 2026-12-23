@@ -841,29 +841,35 @@ pub(crate) fn parse_rrule_structured(
         .get("INTERVAL")
         .and_then(|value| value.parse::<u64>().ok())
         .unwrap_or(1);
-    let by_day = fields
+    // Each entry's number, such as the 1 in `1MO`, and its weekday.
+    let days = fields
         .get("BYDAY")
         .map(|days| {
             days.split(',')
                 .map(|day| {
-                    match day.trim_matches(|character: char| {
+                    let weekday = day.trim_matches(|character: char| {
                         character.is_ascii_digit() || character == '+' || character == '-'
-                    }) {
-                        "MO" => WeekdayToken::Mon,
-                        "TU" => WeekdayToken::Tue,
-                        "WE" => WeekdayToken::Wed,
-                        "TH" => WeekdayToken::Thu,
-                        "FR" => WeekdayToken::Fri,
-                        "SA" => WeekdayToken::Sat,
-                        "SU" => WeekdayToken::Sun,
-                        other => WeekdayToken::Other(other.to_owned()),
-                    }
+                    });
+                    (day.strip_suffix(weekday).unwrap_or_default(), weekday)
                 })
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    let by_month_day = fields.get("BYMONTHDAY").map(|days| (*days).to_owned());
-    let by_month = fields
+    let mut by_day = days
+        .iter()
+        .map(|(_, weekday)| match *weekday {
+            "MO" => WeekdayToken::Mon,
+            "TU" => WeekdayToken::Tue,
+            "WE" => WeekdayToken::Wed,
+            "TH" => WeekdayToken::Thu,
+            "FR" => WeekdayToken::Fri,
+            "SA" => WeekdayToken::Sat,
+            "SU" => WeekdayToken::Sun,
+            other => WeekdayToken::Other(other.to_owned()),
+        })
+        .collect::<Vec<_>>();
+    let mut by_month_day = fields.get("BYMONTHDAY").map(|days| (*days).to_owned());
+    let mut by_month = fields
         .get("BYMONTH")
         .map(|months| {
             months
@@ -886,6 +892,43 @@ pub(crate) fn parse_rrule_structured(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
+    // A part that can't be said truly is left out, so the description is less
+    // exact but never names a day the event isn't on.
+    let mut by_nth_day = Vec::new();
+    if let Some(position) = fields.get("BYSETPOS") {
+        // The position picks among the period's dates, which are one weekday's
+        // only when nothing but the month narrows them.
+        let one_month = match frequency {
+            RecurrenceFrequency::Monthly => true,
+            RecurrenceFrequency::Yearly => by_month.len() == 1,
+            RecurrenceFrequency::Daily | RecurrenceFrequency::Weekly => false,
+        };
+        let only_weekday = fields.keys().all(|name| {
+            !name.starts_with("BY") || matches!(*name, "BYDAY" | "BYMONTH" | "BYSETPOS")
+        });
+        if one_month
+            && only_weekday
+            && let [("", weekday)] = days.as_slice()
+        {
+            by_nth_day.extend(nth_weekday(position, weekday));
+        }
+        by_day.clear();
+        by_month_day = None;
+        if frequency == RecurrenceFrequency::Yearly && by_month.len() > 1 {
+            by_month.clear();
+        }
+    } else if matches!(
+        frequency,
+        RecurrenceFrequency::Monthly | RecurrenceFrequency::Yearly
+    ) && days.iter().any(|(number, _)| !number.is_empty())
+    {
+        by_nth_day = days
+            .iter()
+            .map(|(number, weekday)| nth_weekday(number, weekday))
+            .collect::<Option<Vec<_>>>()
+            .unwrap_or_default();
+        by_day.clear();
+    }
     let count = fields
         .get("COUNT")
         .and_then(|count| count.parse::<u64>().ok());
@@ -897,10 +940,40 @@ pub(crate) fn parse_rrule_structured(
         frequency,
         interval,
         by_day,
+        by_nth_day,
         by_month_day,
         by_month,
         count,
         until,
+    })
+}
+
+fn nth_weekday(
+    number: &str,
+    weekday: &str,
+) -> Option<solstone_core_format::stored_markdown::imported::NthWeekday> {
+    use solstone_core_format::stored_markdown::imported::{NthWeekday, Weekday, WeekdayPosition};
+
+    Some(NthWeekday {
+        position: match number.parse::<i32>().ok()? {
+            1 => WeekdayPosition::First,
+            2 => WeekdayPosition::Second,
+            3 => WeekdayPosition::Third,
+            4 => WeekdayPosition::Fourth,
+            5 => WeekdayPosition::Fifth,
+            -1 => WeekdayPosition::Last,
+            _ => return None,
+        },
+        weekday: match weekday {
+            "MO" => Weekday::Mon,
+            "TU" => Weekday::Tue,
+            "WE" => Weekday::Wed,
+            "TH" => Weekday::Thu,
+            "FR" => Weekday::Fri,
+            "SA" => Weekday::Sat,
+            "SU" => Weekday::Sun,
+            _ => return None,
+        },
     })
 }
 

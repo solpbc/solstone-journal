@@ -4357,7 +4357,7 @@
         sub: (lo.total || 0) > 0 ? leftOutInlineSummary(lo, frame) : '',
       });
       if (choice) {
-        const typesStr = (choice.types || []).map(typeLabel).join(', ');
+        const typesStr = global.JournalI18n.list((choice.types || []).map(typeLabel));
         facts.push({
           key: 'choice',
           label: t('journal.window.sources.email.steady.fact.choice'),

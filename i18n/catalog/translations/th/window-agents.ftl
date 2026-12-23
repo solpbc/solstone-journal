@@ -2377,8 +2377,6 @@ journal.window.stats.facets.empty = ยังไม่มีข้อมูล f
 
 journal.window.stats.facets.unassigned = ยังไม่ได้กำหนด
 
-journal.window.stats.freshness = อัปเดตเมื่อ{ $slot1 }{ $age }{ $slot2 }ที่แล้ว
-
 journal.window.stats.heatmap.accessible = แผนที่ความหนาแน่นของกิจกรรมตามวันในสัปดาห์และชั่วโมง
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

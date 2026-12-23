@@ -1267,8 +1267,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
        *[other] { $count } Tokens heute verwendet
     }
 
-journal.window.health.time.legacy.age = vor { $duration }
-
 journal.window.health.visible.text.active.imports = Aktive Importe
 
 journal.window.health.visible.text.active.runs = Aktive Läufe
@@ -4746,8 +4744,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = Warnungsde
 journal.window.transcripts.visible.text.workout = Training
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = Dein Browser unterstützt kein Audio.
-
-journal.window.transcripts.warning.age = { $age }{ $slot1 }her
 
 journal.window.transcripts.warning.audio.source = { $detail } Quelle: { $source_file }
 

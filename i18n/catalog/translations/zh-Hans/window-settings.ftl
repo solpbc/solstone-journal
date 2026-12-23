@@ -4241,10 +4241,6 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = 发送时间相近的邮件会共用一段。
 
-journal.window.sources.email.choose.estimate.gloss2.before = 较早的邮件会按从新到旧的顺序处理，排在今天的活动之后。你可以随时暂停或继续，入口在
-
-journal.window.sources.email.choose.estimate.gloss2.link = 状态
-
 journal.window.sources.email.choose.estimate.zero = 0 段较早内容 · 0 天历史 · 0 次待补处理的思考
 
 journal.window.sources.email.choose.folder.cap = Gmail 返回的邮件数恰好是个整量，可能达到了 IMAP 的文件夹上限。如果发现缺少较早发送的邮件，在 Gmail 设置中检查“转发和 POP/IMAP”标签页。
@@ -6987,9 +6983,7 @@ journal.window.sources.bluesky.prog.col.repost = 正在读取转发
 
 journal.window.sources.bluesky.prog.col.like = 正在读取点赞
 
-journal.window.sources.bluesky.prog.sep.before = 获取在此进行；较早历史的处理单独运行，可暂停，入口在 
-
-journal.window.sources.bluesky.prog.sep.after = 。暂停较早历史处理期间，今天的新内容仍会到达。
+journal.window.sources.bluesky.prog.separate = 获取在此进行；较早历史的处理单独运行，可暂停，入口在{ $status_start }状态{ $status_end }。暂停较早历史处理期间，今天的新内容仍会到达。
 
 journal.window.sources.bluesky.state.empty = 已连接且已是最新。此账户目前有 0 项符合条件的内容。
 

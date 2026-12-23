@@ -633,11 +633,8 @@ fn project_manifest_item(item: &mut Value, locale: &str) {
                 parts.push(location.to_owned());
             }
             if let Some(names) = meta.get("attendee_names").and_then(Value::as_array) {
-                let joined = names
-                    .iter()
-                    .filter_map(Value::as_str)
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                let names = names.iter().filter_map(Value::as_str).collect::<Vec<_>>();
+                let joined = solstone_core_convey_http::window_catalog::list(locale, &names);
                 if !joined.is_empty() {
                     parts.push(joined);
                 }
@@ -1366,6 +1363,7 @@ mod tests {
             frequency: RecurrenceFrequency::Weekly,
             interval: 1,
             by_day: vec![WeekdayToken::Mon],
+            by_nth_day: Vec::new(),
             by_month_day: None,
             by_month: Vec::new(),
             count: Some(1),

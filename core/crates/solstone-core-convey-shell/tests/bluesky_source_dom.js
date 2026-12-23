@@ -104,7 +104,7 @@ class Element extends Target {
   }
   replaceChildren(...nodes) {
     [...this.childNodes].forEach((n) => this.removeChild(n));
-    nodes.forEach((n) => this.appendChild(n));
+    nodes.forEach((n) => this.appendChild(typeof n === 'string' ? new TextNode(n) : n));
   }
   querySelectorAll(selector) {
     const parts = selector.split(',').map((one) => one.trim());
@@ -503,16 +503,15 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     const cards = env.root.querySelectorAll('.bsky-account-card');
     assert.strictEqual(cards.length, 2);
-    // Syncing card maps raw NSID `app.bsky.feed.post` to localized label and links to /app/health/ with a space before status
+    // Syncing card maps raw NSID `app.bsky.feed.post` to localized label and links to /app/health/
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.prog.col.post')));
     assert.strictEqual(cards[0].textContent.includes('app.bsky.feed.post'), false, 'raw NSID not shown directly in progress line');
     const healthLink = cards[0].querySelector('a[href="/app/health/"]');
     assert.notStrictEqual(healthLink, null, 'links to /app/health/ for older processing pause');
-    const expectedBefore = env.t('journal.window.sources.bluesky.prog.sep.before').trimEnd();
-    const expectedLinkText = env.t('journal.window.sources.email.choose.estimate.gloss2.link');
+    assert.ok(healthLink.textContent.trim(), 'the link has its words');
     assert.ok(
-      cards[0].textContent.includes(expectedBefore + ' ' + expectedLinkText),
-      'space preserved before status link on syncing card',
+      cards[0].textContent.includes(env.t('journal.window.sources.bluesky.prog.separate', [['status_start', ''], ['status_end', '']])),
+      'the link sits inside its sentence on the syncing card',
     );
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.fact.removed')));
     // DID fallback when handle is empty (never @null)

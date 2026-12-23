@@ -3673,9 +3673,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = ထည့်သွင်းမှုကို အတည်မပြုရသေးပါ
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = ထည့်ပေးရန် တောင်းဆိုပါ
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ဤဖိုင်ထဲတွင် ပြောဆိုချိန်များကို မတွေ့ပါ။ စာကြောင်းများကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်တတ်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားလျှင်၊
+journal.window.import.strings.untimed.transcript = ဤဖိုင်ထဲတွင် ပြောဆိုချိန်များကို မတွေ့ပါ။ စာကြောင်းများကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်တတ်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားလျှင်၊ { $ask_start }ထည့်ပေးရန် တောင်းဆိုပါ{ $ask_end }။
 
 journal.window.import.strings.upload.facts.upload.facts = အပ်လုဒ် အသေးစိတ်
 

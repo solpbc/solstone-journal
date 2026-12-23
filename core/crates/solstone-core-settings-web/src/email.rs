@@ -47,8 +47,9 @@ use axum::{
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::identity::AccessBasis;
-use solstone_core_convey_http::window_catalog::text;
+use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_email::attachment_sync;
 use solstone_core_email::choice::{AttachmentScope, Choice, range_cutoff_ms};
 use solstone_core_email::discovery::{self, DiscoveryResult};
@@ -530,7 +531,9 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         )
         .route(
             "/app/sources/api/email/oauth/start",
-            post(move |body| oauth_start_route(s_oauth_start.clone(), body)),
+            post(move |locale: Option<Extension<ResponseLocale>>, body| {
+                oauth_start_route(s_oauth_start.clone(), response_locale(locale), body)
+            }),
         )
         .route(
             "/app/sources/api/email/oauth/status/{attempt_id}",
@@ -546,7 +549,11 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         )
         .route(
             "/app/sources/api/email/gmail/start",
-            post(move |basis, body| gmail_start_route(s_gmail_start.clone(), basis, body)),
+            post(
+                move |locale: Option<Extension<ResponseLocale>>, basis, body| {
+                    gmail_start_route(s_gmail_start.clone(), response_locale(locale), basis, body)
+                },
+            ),
         )
         .route(
             "/app/sources/api/email/gmail/status/{attempt_id}",
@@ -564,7 +571,11 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         )
         .route(
             "/app/sources/api/email/microsoft/start",
-            post(move |basis, body| microsoft_start_route(s_ms_start.clone(), basis, body)),
+            post(
+                move |locale: Option<Extension<ResponseLocale>>, basis, body| {
+                    microsoft_start_route(s_ms_start.clone(), response_locale(locale), basis, body)
+                },
+            ),
         )
         .route(
             "/app/sources/api/email/microsoft/status/{attempt_id}",
@@ -701,6 +712,7 @@ fn parse_gmail_broker_redirect_uri(map: &serde_json::Map<String, Value>) -> Opti
 
 async fn gmail_start_route(
     svc: EmailService,
+    locale: &str,
     Extension(basis): Extension<AccessBasis>,
     body: Bytes,
 ) -> Response {
@@ -807,8 +819,8 @@ async fn gmail_start_route(
         let bg_svc = svc;
         let bg_attempt = attempt.clone();
         let copy = CallbackCopy {
-            success: text("en-US", "journal.window.oauth.callback.success"),
-            failure: text("en-US", "journal.window.oauth.callback.failure"),
+            success: text(locale, "journal.window.oauth.callback.success"),
+            failure: text(locale, "journal.window.oauth.callback.failure"),
         };
         let handle = tokio::runtime::Handle::current();
         std::thread::spawn(move || {
@@ -1229,6 +1241,7 @@ fn microsoft_switch_required_response(root: &Path) -> Result<Option<Response>, E
 
 async fn microsoft_start_route(
     svc: EmailService,
+    locale: &str,
     Extension(basis): Extension<AccessBasis>,
     body: Bytes,
 ) -> Response {
@@ -1483,8 +1496,8 @@ async fn microsoft_start_route(
                 let bg_svc = svc;
                 let bg_attempt = attempt.clone();
                 let copy = CallbackCopy {
-                    success: text("en-US", "journal.window.oauth.callback.success"),
-                    failure: text("en-US", "journal.window.oauth.callback.failure"),
+                    success: text(locale, "journal.window.oauth.callback.success"),
+                    failure: text(locale, "journal.window.oauth.callback.failure"),
                 };
                 let handle = tokio::runtime::Handle::current();
                 std::thread::spawn(move || {
@@ -2924,7 +2937,7 @@ fn finish_oauth_attempt_and_verify(
     Ok((started, status))
 }
 
-async fn oauth_start_route(svc: EmailService, body: Bytes) -> Response {
+async fn oauth_start_route(svc: EmailService, locale: &str, body: Bytes) -> Response {
     let JsonBody::Value(value) = json_body(body) else {
         return error_response(
             StatusCode::BAD_REQUEST,
@@ -2980,8 +2993,8 @@ async fn oauth_start_route(svc: EmailService, body: Bytes) -> Response {
         let bg_svc = svc;
         let bg_attempt = attempt.clone();
         let copy = CallbackCopy {
-            success: text("en-US", "journal.window.oauth.callback.success"),
-            failure: text("en-US", "journal.window.oauth.callback.failure"),
+            success: text(locale, "journal.window.oauth.callback.success"),
+            failure: text(locale, "journal.window.oauth.callback.failure"),
         };
         let handle = tokio::runtime::Handle::current();
         std::thread::spawn(move || {

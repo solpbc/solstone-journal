@@ -1743,8 +1743,6 @@ journal.window.stats.facets.empty = noch keine Facettendaten
 
 journal.window.stats.facets.unassigned = nicht zugeordnet
 
-journal.window.stats.freshness = aktualisiert{ $slot1 }vor{ $slot2 }{ $age }
-
 journal.window.stats.heatmap.accessible = Heatmap der Aktivität nach Wochentag und Stunde
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

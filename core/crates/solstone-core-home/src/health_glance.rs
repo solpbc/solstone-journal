@@ -10,7 +10,7 @@ use crate::formatting::{cardinal_quantity, render_count};
 use crate::model::{BacklogSource, BacklogValidity};
 use crate::needs_you::format_degraded_capture_line_in;
 use solstone_core_system_health::{IntegrityReceipt, IntegrityState, NotYet};
-use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, strings, text};
+use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, list, render, strings, text};
 
 const UNAVAILABLE_HEADLINE_ID: &str = "journal.window.home.health.unavailable.headline";
 const EMPTY_REGISTRY_HEADLINE_ID: &str = "journal.window.home.status.headline.ready.empty";
@@ -676,7 +676,7 @@ fn capture_issue(capture: &Value, locale: &str) -> Option<Value> {
                 strings(
                     locale,
                     "journal.window.home.health.device.sources",
-                    [("device", &name), ("sources", &sources.join(", "))],
+                    [("device", &name), ("sources", &list(locale, &sources))],
                 )
             }
         })
@@ -687,7 +687,7 @@ fn capture_issue(capture: &Value, locale: &str) -> Option<Value> {
         "journal.window.home.health.upload.devices",
         &[
             ("count", CatalogValue::String(&count.to_string())),
-            ("devices", CatalogValue::String(&labels.join(", "))),
+            ("devices", CatalogValue::String(&list(locale, &labels))),
             ("quantity", cardinal_quantity(count)),
         ],
     );

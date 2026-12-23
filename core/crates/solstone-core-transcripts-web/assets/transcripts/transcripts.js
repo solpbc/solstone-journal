@@ -1084,7 +1084,7 @@
     function warningTimestampLabel(ts) {
       const parsed = new Date(ts);
       if (Number.isNaN(parsed.getTime())) return window.JournalI18n.render('journal.window.transcripts.warning.time.unknown');
-      return window.JournalI18n.render('journal.window.transcripts.warning.age', [['age', relativeTime(Date.now() - parsed.getTime())]]);
+      return relativeTime(Date.now() - parsed.getTime(), 'journal.window.home.time.ago');
     }
 
     function renderWarningNotice(data) {
@@ -2375,7 +2375,7 @@
           breakdown.push(window.JournalI18n.render('journal.window.transcripts.media.size.photo', [['size', formatSize(sizes.image)]]));
         }
         if (total) {
-          const title = breakdown.join(', ');
+          const title = window.JournalI18n.list(breakdown);
           parts.push(`<span title="${escapeHtml(title)}">${formatSize(total)}</span>`);
         }
       }
@@ -2506,8 +2506,6 @@
       const humanizedStreams = sortedStreams.map(humanizeStreamName);
       const omitType = sortedStreams.length > 0 && sortedStreams.every(s => shouldOmitStreamType(s, type));
       const typeDisplay = segmentTypeLabel(type === 'desktop_activity' ? 'desktop activity' : type === 'image' ? 'photo' : type);
-      const typePart = omitType ? '' : ', ' + typeDisplay;
-      const labelPart = humanizedStreams.length ? ', ' + humanizedStreams.join(', ') : '';
       const rawSuffix = sortedStreams.length ? ' (' + sortedStreams.join(', ') + ')' : '';
       const stateLabel = state !== 'analyzed'
         ? modalityStateLabel(type, state, reason)
@@ -2515,8 +2513,11 @@
       const stateSuffix = stateLabel ? ' · ' + stateLabel : '';
       const isZeroLengthMoment = startMin === endMin && type === 'image';
       el.title = isZeroLengthMoment
-        ? hhmm(startMin) + ' (' + typeDisplay + labelPart + stateSuffix + ')' + rawSuffix
-        : hhmm(startMin) + ' – ' + hhmm(endMin) + ' (' + window.JournalI18n.render('journal.window.transcripts.timeline.duration.minute', [['quantity', window.JournalI18n.cardinalQuantity(endMin - startMin)], ['minutes', String(endMin - startMin)]]) + typePart + labelPart + stateSuffix + ')' + rawSuffix;
+        ? hhmm(startMin) + ' (' + window.JournalI18n.list([typeDisplay, ...humanizedStreams]) + stateSuffix + ')' + rawSuffix
+        : hhmm(startMin) + ' – ' + hhmm(endMin) + ' (' + window.JournalI18n.list([
+            window.JournalI18n.render('journal.window.transcripts.timeline.duration.minute', [['quantity', window.JournalI18n.cardinalQuantity(endMin - startMin)], ['minutes', String(endMin - startMin)]]),
+            ...(omitType ? [] : [typeDisplay]), ...humanizedStreams,
+          ]) + stateSuffix + ')' + rawSuffix;
       const activate = () => {
         if (segment) {
           selectSegment(segment);
@@ -4634,7 +4635,7 @@
           cwBar.dataset.cw = 'true';
           const cwLabel = document.createElement('span');
           cwLabel.className = 'tr-social-cw-label';
-          cwLabel.textContent = i18n.render('journal.window.transcripts.social.cw.note', [['labels', cwList.join(', ')]]);
+          cwLabel.textContent = i18n.render('journal.window.transcripts.social.cw.note', [['labels', window.JournalI18n.list(cwList)]]);
           const cwBtn = document.createElement('button');
           cwBtn.type = 'button';
           cwBtn.className = 'tr-social-cw-toggle';
@@ -6153,7 +6154,7 @@
       if (label?.acoustic_margin_declined) {
         parts.push(trCopy('TR_SPEAKER_MARGIN_ACOUSTIC'));
       }
-      return parts.filter(Boolean).join(', ');
+      return window.JournalI18n.list(parts.filter(Boolean));
     }
 
     function speakerVoiceChipModel(voice) {
@@ -6946,7 +6947,7 @@
         facts.push(`<dt>${escapeHtml(GRANOLA_COPY.calendar)}</dt><dd>${escapeHtml(note.calendar_title)}</dd>`);
       }
       if (Array.isArray(note.attendees) && note.attendees.length > 0) {
-        facts.push(`<dt>${escapeHtml(GRANOLA_COPY.attendees)}</dt><dd>${note.attendees.map(escapeHtml).join(', ')}</dd>`);
+        facts.push(`<dt>${escapeHtml(GRANOLA_COPY.attendees)}</dt><dd>${escapeHtml(window.JournalI18n.list(note.attendees))}</dd>`);
       }
       if (facts.length > 0) parts.push(`<dl class="tr-granola-facts">${facts.join('')}</dl>`);
       const link = note.web_url
@@ -9641,19 +9642,23 @@
     const DAY_PADDING = HEADER_HEIGHT + RAIL_BOTTOM;
     const ZOOM_PADDING = HEADER_HEIGHT + ZOOM_STREAMS_HEIGHT + RAIL_BOTTOM;
 
+    function listWithAnd(items) {
+      if (items.length < 2) return items.join('');
+      return window.JournalI18n.render('journal.window.map.list.conjunction', [
+        ['leading', window.JournalI18n.list(items.slice(0, -1))], ['last', items[items.length - 1]],
+      ]);
+    }
+
     // One quiet line when part of the day was recorded on another clock, so
     // the grid's times (each on its own recording's clock) read right.
     function dayZonesText(zones) {
       if (!zones || !Array.isArray(zones.zones) || zones.zones.length === 0) return '';
-      const list = items => items.length <= 1
-        ? items.join('')
-        : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
       const places = zones.zones.filter(zone => zone.place).map(zone => zone.label);
       const offsets = zones.zones.filter(zone => !zone.place).map(zone => zone.label);
       const named = places.length
-        ? [window.JournalI18n.render('journal.window.chrome.zone.time', [['label', list(places)]])]
+        ? [window.JournalI18n.render('journal.window.chrome.zone.time', [['label', listWithAnd(places)]])]
         : [];
-      const text = list(named.concat(offsets));
+      const text = listWithAnd(named.concat(offsets));
       if (!text) return '';
       const id = zones.all ? 'journal.window.chrome.day.zones.all' : 'journal.window.chrome.day.zones.part';
       return window.JournalI18n.render(id, [['zones', text]]);
@@ -11527,8 +11532,7 @@
     function stretchKindsText(kinds) {
       const words = STRETCH_KIND_ORDER.filter((kind) => kinds.includes(kind)).map((kind) => STRETCH_COPY.kindWords[kind]);
       if (!words.length) return '';
-      const list = words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
-      return renderTranscriptCopy(STRETCH_COPY.kinds, { kinds: list });
+      return renderTranscriptCopy(STRETCH_COPY.kinds, { kinds: listWithAnd(words) });
     }
 
     function minutesWall(dayKey, minutes) {

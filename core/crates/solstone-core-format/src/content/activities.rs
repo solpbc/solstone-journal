@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::Value;
-use solstone_core_window_catalog::{ENGLISH, strings, text};
+use solstone_core_window_catalog::{ENGLISH, list, strings, text};
 
 use super::{
     JsonObject, ProducedChunks, display_value, json_truthy, recorded_chunk_for_locale,
@@ -284,7 +284,7 @@ pub(super) fn render_for_locale(
             ),
             ("journal.window.content.activity.role.other", None),
         ] {
-            if let Some(names) = participation(record, role) {
+            if let Some(names) = participation(record, role, locale) {
                 lines.push(strings(locale, id, [("names", names.as_str())]));
             }
         }
@@ -309,7 +309,7 @@ pub(super) fn render_for_locale(
                     lines.push(strings(
                         locale,
                         "journal.window.content.activity.topics",
-                        [("topics", topic_values.join(", ").as_str())],
+                        [("topics", list(locale, &topic_values).as_str())],
                     ));
                 }
             }
@@ -551,7 +551,7 @@ fn activity_type(record: &JsonObject) -> Option<String> {
     stripped_truthy_display(record, "activity").or_else(|| stripped_truthy_display(record, "id"))
 }
 
-fn participation(record: &JsonObject, role: Option<&str>) -> Option<String> {
+fn participation(record: &JsonObject, role: Option<&str>, locale: &str) -> Option<String> {
     let proof = visual_input(record);
     let Value::Array(entries) = record.get("participation")? else {
         return None;
@@ -581,7 +581,7 @@ fn participation(record: &JsonObject, role: Option<&str>) -> Option<String> {
     if names.is_empty() {
         None
     } else {
-        Some(names.join(", "))
+        Some(list(locale, &names))
     }
 }
 
@@ -738,9 +738,9 @@ mod tests {
                 assert_eq!(content.matches("Mira").count(), 1);
             }
             record.insert("segments".into(), json!(["120000_60", "120100_60"]));
-            assert_eq!(participation(&record, Some(origin)), None);
+            assert_eq!(participation(&record, Some(origin), ENGLISH), None);
             assert_eq!(
-                participation(&record, Some("visible")).as_deref(),
+                participation(&record, Some("visible"), ENGLISH).as_deref(),
                 Some("Mira, Lee, Jo, Ren")
             );
         }

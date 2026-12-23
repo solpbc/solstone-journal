@@ -1127,8 +1127,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
        *[other] วันนี้ใช้ไป { $count } โทเคน
     }
 
-journal.window.health.time.legacy.age = { $duration } ที่แล้ว
-
 journal.window.health.visible.text.active.imports = รายการนำเข้าที่กำลังทำงาน
 
 journal.window.health.visible.text.active.runs = งานที่กำลังทำงาน
@@ -4312,8 +4310,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = ไม่�
 journal.window.transcripts.visible.text.workout = การออกกำลังกาย
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = เบราว์เซอร์ของคุณไม่รองรับเสียง
-
-journal.window.transcripts.warning.age = { $age }{ $slot1 }ที่แล้ว
 
 journal.window.transcripts.warning.audio.source = { $detail } ต้นทาง: { $source_file }
 

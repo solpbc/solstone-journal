@@ -4097,10 +4097,6 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = ข้อความที่ส่งใกล้กันจะอยู่ในช่วงเดียวกัน
 
-journal.window.sources.email.choose.estimate.gloss2.before = อีเมลเก่าจะประมวลผลจากใหม่ไปเก่า หลังจากกิจกรรมของวันนี้ คุณพักหรือทำต่อได้ทุกเมื่อในหน้า
-
-journal.window.sources.email.choose.estimate.gloss2.link = สถานะ
-
 journal.window.sources.email.choose.estimate.zero = ช่วงเก่า 0 ช่วง · วันย้อนหลัง 0 วัน · งานคิดย้อนหลัง 0 งาน
 
 journal.window.sources.email.choose.folder.cap = Gmail ส่งยอดที่เป็นตัวเลขกลมพอดี ซึ่งอาจเป็นขีดจำกัดของโฟลเดอร์ IMAP หากดูเหมือนว่าอีเมลที่ส่งไปนานแล้วหายไป ให้ตรวจการตั้งค่า Gmail ใน "การส่งต่อและ POP/IMAP"
@@ -6785,9 +6781,7 @@ journal.window.sources.bluesky.prog.col.repost = กำลังอ่านร�
 
 journal.window.sources.bluesky.prog.col.like = กำลังอ่านการถูกใจ
 
-journal.window.sources.bluesky.prog.sep.before = การดึงข้อมูลทำงานที่นี่ ส่วนการประมวลผลประวัติย้อนหลังทำงานแยกกันและพักไว้ได้ในหน้า 
-
-journal.window.sources.bluesky.prog.sep.after =  โดยรายการใหม่จากวันนี้จะยังเข้ามาขณะที่พักการประมวลผลข้อมูลเก่าไว้
+journal.window.sources.bluesky.prog.separate = การดึงข้อมูลทำงานที่นี่ ส่วนการประมวลผลประวัติย้อนหลังทำงานแยกกันและพักไว้ได้ในหน้า { $status_start }สถานะ{ $status_end } โดยรายการใหม่จากวันนี้จะยังเข้ามาขณะที่พักการประมวลผลข้อมูลเก่าไว้
 
 journal.window.sources.bluesky.state.empty = เชื่อมต่อและเป็นปัจจุบันแล้ว บัญชีนี้มีรายการที่ตรงเงื่อนไข 0 รายการจนถึงตอนนี้
 

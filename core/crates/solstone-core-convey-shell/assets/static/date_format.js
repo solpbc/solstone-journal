@@ -105,7 +105,20 @@
     return parsed ? formatAnchoredDay(parsed, sourceEnglish) : dateString;
   }
 
+  // A calendar day in another language, with the year when it isn't this one.
+  // Null when formatDate leaves it to the view.
+  // The day goes in and out as UTC, so no zone moves it.
+  function localCalendarDay(year, month, day, weekday) {
+    return window.JournalI18n.formatDate(Date.UTC(year, month, day), {
+      weekday, month: 'short', day: 'numeric', timeZone: 'UTC',
+      year: year === currentJournalYear() ? undefined : 'numeric',
+    });
+  }
+
   function formatAnchoredDay(parsed, sourceEnglish) {
+    const local = sourceEnglish ? null
+      : localCalendarDay(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 'short');
+    if (local) return local;
     const weekday = sourceEnglish
       ? window.JournalI18n.renderEnglish(WEEKDAYS_SHORT_IDS[parsed.getDay()])
       : WEEKDAYS_SHORT[parsed.getDay()];
@@ -479,29 +492,23 @@
   ];
   function sinceDay(input) {
     if (input === null || input === undefined || input === '') return '';
-    const thisYear = currentJournalYear();
     if (typeof input === 'string' && /^\d{8}$/.test(input)) {
-      const y = parseInt(input.slice(0, 4), 10);
-      const m = parseInt(input.slice(4, 6), 10) - 1;
-      const d = parseInt(input.slice(6, 8), 10);
-      const day = SINCE_MONTHS[m] + ' ' + d;
-      return y === thisYear ? day : day + " '" + String(y).slice(-2);
+      return sinceCalendarDay(Number(input.slice(0, 4)), Number(input.slice(4, 6)) - 1, Number(input.slice(6, 8)));
     }
     if (window.JournalClock) {
       const p = window.JournalClock.parts(input);
-      if (p && p.year > 0) {
-        const m = parseInt(p.month, 10) - 1;
-        const d = parseInt(p.day, 10);
-        const day = SINCE_MONTHS[m] + ' ' + d;
-        return p.year === thisYear ? day : day + " '" + String(p.year).slice(-2);
-      }
+      if (p && p.year > 0) return sinceCalendarDay(p.year, Number(p.month) - 1, Number(p.day));
     }
     const value = new Date(input);
     if (Number.isNaN(value.getTime())) return '';
-    const day = SINCE_MONTHS[value.getMonth()] + ' ' + value.getDate();
-    return value.getFullYear() === thisYear
-      ? day
-      : day + " '" + String(value.getFullYear()).slice(-2);
+    return sinceCalendarDay(value.getFullYear(), value.getMonth(), value.getDate());
+  }
+
+  function sinceCalendarDay(year, month, day) {
+    const local = localCalendarDay(year, month, day);
+    if (local) return local;
+    const label = SINCE_MONTHS[month] + ' ' + day;
+    return year === currentJournalYear() ? label : label + " '" + String(year).slice(-2);
   }
 
   const IMPORT_ITEM_COPY = 'journal.window.shared.import.item.';

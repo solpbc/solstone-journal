@@ -113,8 +113,6 @@
     unavailable_description: window.JournalI18n.render('journal.window.import.strings.unavailable.description.unavailable.description'),
     unavailable_pages: window.JournalI18n.render('journal.window.import.strings.unavailable.pages.unavailable.pages'),
     has_gaps: window.JournalI18n.render('journal.window.import.strings.has.gaps.contains.gaps'),
-    untimed_notice: window.JournalI18n.render('journal.window.import.strings.untimed.notice.no.turn.times.found.in.this'),
-    untimed_ask: window.JournalI18n.render('journal.window.import.strings.untimed.ask.ask.us.to.add.it'),
     delete_import: window.JournalI18n.render('journal.window.import.strings.delete.import.delete.this.import'),
     ready_to_review: window.JournalI18n.render('journal.window.import.ox.status.ready.to.review'),
     try_preview_again: window.JournalI18n.render('journal.window.import.ox.detail.try.preview.again'),
@@ -145,6 +143,13 @@
   // untimed notice links the same place (`cli_render::UNTIMED_TRANSCRIPT_SUPPORT_URL`).
   const UNTIMED_TRANSCRIPT_SUPPORT_URL =
     'https://support.solstone.app/#report=v1&app=import&state=transcript%20times%20not%20recognized';
+
+  function untimedNoticeHtml() {
+    return window.JournalI18n.renderHtml('journal.window.import.strings.untimed.transcript',
+      [['ask_start', '\uFDD0'], ['ask_end', '\uFDD1']])
+      .replace('\uFDD0', `<a href="${escapeHtml(UNTIMED_TRANSCRIPT_SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">`)
+      .replace('\uFDD1', '</a>');
+  }
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -663,7 +668,7 @@
       : '';
 
     const untimed = data?.untimed_transcript === true
-      ? `<p class="import-leads-notice">${escapeHtml(strings.untimed_notice)} <a href="${escapeHtml(UNTIMED_TRANSCRIPT_SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(strings.untimed_ask)}</a>.</p>`
+      ? `<p class="import-leads-notice">${untimedNoticeHtml()}</p>`
       : '';
     const photoFallback = photoDateSource(importJson) === 'date_source_fallback'
       ? `<p class="import-leads-notice" data-photo-date-source="upload_fallback">${escapeHtml(strings.photo_fallback_notice)}</p>`
@@ -1165,7 +1170,7 @@
     const extraLines = [];
     if (size.listed_moves?.count && Array.isArray(size.listed_moves.from)) {
       extraLines.push(window.JournalI18n.render('journal.window.import.preview.workouts.move.listed', [
-        ...quantityArgs(size.listed_moves.count), ['sources', String(size.listed_moves.from.join(', '))],
+        ...quantityArgs(size.listed_moves.count), ['sources', window.JournalI18n.list(size.listed_moves.from)],
       ]));
     }
     return {

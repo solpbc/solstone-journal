@@ -6,7 +6,7 @@
 //! refer to byte ranges inside the source Markdown when stored in a receipt.
 
 use serde::{Deserialize, Serialize};
-use solstone_core_window_catalog::{Value, packaged_locale, render, strings, text};
+use solstone_core_window_catalog::{Value, list, packaged_locale, render, strings, text};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -65,6 +65,66 @@ impl WeekdayToken {
             Self::Sun => text(locale, "journal.window.stored.event.rrule.weekday.sun"),
             Self::Other(other) => other.clone(),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Weekday {
+    Mon,
+    Tue,
+    Wed,
+    Thu,
+    Fri,
+    Sat,
+    Sun,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WeekdayPosition {
+    First,
+    Second,
+    Third,
+    Fourth,
+    Fifth,
+    Last,
+}
+
+/// One weekday of a month or year, such as the first Monday.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct NthWeekday {
+    pub position: WeekdayPosition,
+    pub weekday: Weekday,
+}
+
+impl NthWeekday {
+    // The weekday picks the message because the position's word agrees with it
+    // in some languages.
+    fn render(self, locale: &str) -> String {
+        strings(
+            locale,
+            match self.weekday {
+                Weekday::Mon => "journal.window.stored.event.rrule.nth.mon",
+                Weekday::Tue => "journal.window.stored.event.rrule.nth.tue",
+                Weekday::Wed => "journal.window.stored.event.rrule.nth.wed",
+                Weekday::Thu => "journal.window.stored.event.rrule.nth.thu",
+                Weekday::Fri => "journal.window.stored.event.rrule.nth.fri",
+                Weekday::Sat => "journal.window.stored.event.rrule.nth.sat",
+                Weekday::Sun => "journal.window.stored.event.rrule.nth.sun",
+            },
+            [(
+                "position",
+                match self.position {
+                    WeekdayPosition::First => "first",
+                    WeekdayPosition::Second => "second",
+                    WeekdayPosition::Third => "third",
+                    WeekdayPosition::Fourth => "fourth",
+                    WeekdayPosition::Fifth => "fifth",
+                    WeekdayPosition::Last => "last",
+                },
+            )],
+        )
     }
 }
 
@@ -132,6 +192,9 @@ pub struct EventRecurrence<T = String> {
     pub interval: u64,
     #[serde(default = "Vec::new", skip_serializing_if = "Vec::is_empty")]
     pub by_day: Vec<WeekdayToken<T>>,
+    /// Absent from events imported before the position was kept.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub by_nth_day: Vec<NthWeekday>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_month_day: Option<T>,
     #[serde(default = "Vec::new", skip_serializing_if = "Vec::is_empty")]
@@ -170,6 +233,7 @@ impl<T> EventRecurrence<T> {
             frequency: self.frequency,
             interval: self.interval,
             by_day,
+            by_nth_day: self.by_nth_day.clone(),
             by_month_day,
             by_month,
             count: self.count,
@@ -212,12 +276,23 @@ impl EventRecurrence {
                 .by_day
                 .iter()
                 .map(|day| day.render(locale))
-                .collect::<Vec<_>>()
-                .join(", ");
+                .collect::<Vec<_>>();
             description = strings(
                 locale,
                 "journal.window.stored.event.rrule.on.days",
-                [("base", &description), ("days", &days)],
+                [("base", &description), ("days", &list(locale, &days))],
+            );
+        }
+        if !self.by_nth_day.is_empty() {
+            let days = self
+                .by_nth_day
+                .iter()
+                .map(|day| day.render(locale))
+                .collect::<Vec<_>>();
+            description = strings(
+                locale,
+                "journal.window.stored.event.rrule.on.nth",
+                [("base", &description), ("days", &list(locale, &days))],
             );
         }
         if let Some(days) = &self.by_month_day {
@@ -232,12 +307,11 @@ impl EventRecurrence {
                 .by_month
                 .iter()
                 .map(|month| month.render(locale))
-                .collect::<Vec<_>>()
-                .join(", ");
+                .collect::<Vec<_>>();
             description = strings(
                 locale,
                 "journal.window.stored.event.rrule.in.months",
-                [("base", &description), ("months", &months)],
+                [("base", &description), ("months", &list(locale, &months))],
             );
         }
         if let Some(count) = self.count {

@@ -3155,9 +3155,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importación sin confirmar
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = pídenos que lo agreguemos
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = el archivo no indica cuándo habló cada persona. se importó como un solo segmento a la hora de inicio, con cada línea tal cual. si el diario aún no reconoce el formato de hora de tus transcripciones,
+journal.window.import.strings.untimed.transcript = el archivo no indica cuándo habló cada persona. se importó como un solo segmento a la hora de inicio, con cada línea tal cual. si el diario aún no reconoce el formato de hora de tus transcripciones, { $ask_start }pídenos que lo agreguemos{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = detalles de la subida
 

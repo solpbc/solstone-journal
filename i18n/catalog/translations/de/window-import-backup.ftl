@@ -3856,9 +3856,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = Import unbestätigt
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = frag uns, es hinzuzufügen
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = keine Zeiten zu Redebeiträgen gefunden. die Datei wurde Zeile für Zeile als ein Segment zum Importbeginn übernommen. wenn das Journal das Zeitformat deiner Transkripte noch nicht liest,
+journal.window.import.strings.untimed.transcript = keine Zeiten zu Redebeiträgen gefunden. die Datei wurde Zeile für Zeile als ein Segment zum Importbeginn übernommen. wenn das Journal das Zeitformat deiner Transkripte noch nicht liest, { $ask_start }frag uns, es hinzuzufügen{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = Details zum Upload
 

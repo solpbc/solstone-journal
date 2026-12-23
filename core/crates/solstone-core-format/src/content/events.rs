@@ -4,7 +4,7 @@
 use jiff::civil::Time;
 use jiff::tz::Offset;
 use serde_json::Value;
-use solstone_core_window_catalog::{ENGLISH, strings, text};
+use solstone_core_window_catalog::{ENGLISH, list, strings, text};
 
 use super::{
     JsonObject, ProducedChunks, capitalize, display_value, json_truthy, recorded_chunk_for_locale,
@@ -99,7 +99,11 @@ pub(super) fn render_for_locale(rel: &str, records: &[JsonObject], locale: &str)
                 } else {
                     "journal.window.content.event.participants.planned"
                 };
-                lines.push(strings(locale, id, [("names", names.join(", ").as_str())]));
+                lines.push(strings(
+                    locale,
+                    id,
+                    [("names", list(locale, &names).as_str())],
+                ));
             }
         }
 

@@ -2968,8 +2968,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
        *[other] { $count } tokens used today
     }
 
-journal.window.health.time.legacy.age = { $duration } ago
-
 journal.window.health.vitals.connection.quiet.since = no updates in { $duration }
 
 journal.window.health.vitals.connection.updated = updated { $age }
@@ -6748,6 +6746,8 @@ journal.window.shared.date.format.duration.second.count = { $quantity ->
 journal.window.shared.date.format.imported.source.label = { $source_name }{ $slot1 }· imported
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
+
+journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
         [one] couldn't count 1 day. still trying.
@@ -13210,7 +13210,6 @@ journal.window.shared.mount.workspace.button.label.try.again = try again
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = couldn't load this section
 
-
 journal.window.shared.question.visible.text.cancel = cancel
 
 journal.window.shared.question.visible.text.name = name
@@ -17173,8 +17172,6 @@ journal.window.stats.facets.empty = no facet data yet
 
 journal.window.stats.facets.unassigned = unassigned
 
-journal.window.stats.freshness = updated{ $slot1 }{ $age }{ $slot2 }ago
-
 journal.window.stats.heatmap.accessible = activity heatmap showing activity by day of week and hour
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }
@@ -19931,8 +19928,6 @@ journal.window.transcripts.visible.text.workout = workout
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = Your browser does not support audio.
 
-journal.window.transcripts.warning.age = { $age }{ $slot1 }ago
-
 journal.window.transcripts.warning.detail.label = warning
 
 journal.window.transcripts.warning.file.unknown = unknown file
@@ -20954,9 +20949,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = import unconfirmed
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = ask us to add it
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = no turn times found in this file, so it landed as one segment at the import's start time, each line as written. if your transcripts mark times in a way the journal doesn't read yet,
+journal.window.import.strings.untimed.transcript = no turn times found in this file, so it landed as one segment at the import's start time, each line as written. if your transcripts mark times in a way the journal doesn't read yet, { $ask_start }ask us to add it{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = upload facts
 
@@ -23344,6 +23337,8 @@ journal.window.stored.event.rrule.every.years = Every { $interval } years
 
 journal.window.stored.event.rrule.on.days = { $base } on { $days }
 
+journal.window.stored.event.rrule.on.nth = { $base } on { $days }
+
 journal.window.stored.event.rrule.on.monthday = { $base } on day { $days }
 
 journal.window.stored.event.rrule.in.months = { $base } in { $months }
@@ -23368,6 +23363,69 @@ journal.window.stored.event.rrule.weekday.fri = Fri
 journal.window.stored.event.rrule.weekday.sat = Sat
 
 journal.window.stored.event.rrule.weekday.sun = Sun
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] the first Monday
+    [second] the second Monday
+    [third] the third Monday
+    [fourth] the fourth Monday
+    [fifth] the fifth Monday
+   *[last] the last Monday
+}
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] the first Tuesday
+    [second] the second Tuesday
+    [third] the third Tuesday
+    [fourth] the fourth Tuesday
+    [fifth] the fifth Tuesday
+   *[last] the last Tuesday
+}
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] the first Wednesday
+    [second] the second Wednesday
+    [third] the third Wednesday
+    [fourth] the fourth Wednesday
+    [fifth] the fifth Wednesday
+   *[last] the last Wednesday
+}
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] the first Thursday
+    [second] the second Thursday
+    [third] the third Thursday
+    [fourth] the fourth Thursday
+    [fifth] the fifth Thursday
+   *[last] the last Thursday
+}
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] the first Friday
+    [second] the second Friday
+    [third] the third Friday
+    [fourth] the fourth Friday
+    [fifth] the fifth Friday
+   *[last] the last Friday
+}
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] the first Saturday
+    [second] the second Saturday
+    [third] the third Saturday
+    [fourth] the fourth Saturday
+    [fifth] the fifth Saturday
+   *[last] the last Saturday
+}
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] the first Sunday
+    [second] the second Sunday
+    [third] the third Sunday
+    [fourth] the fourth Sunday
+    [fifth] the fifth Sunday
+   *[last] the last Sunday
+}
 
 journal.window.stored.event.rrule.month.jan = Jan
 
@@ -23561,6 +23619,12 @@ journal.window.stored.body.summary.retained.revisions =
     { $quantity ->
         [one] 1 updated entry stayed under { $facets }, where it was already filed.
        *[other] { $count } updated entries stayed under { $facets }, where they were already filed.
+    }
+
+journal.window.stored.body.summary.retained.unfiled =
+    { $quantity ->
+        [one] 1 updated entry stayed without a facet.
+       *[other] { $count } updated entries stayed without a facet.
     }
 
 journal.window.stored.body.summary.kept.unfiled = some earlier entries stayed without a facet. only an agent that can read your whole journal can read them.
@@ -23873,6 +23937,12 @@ journal.window.stored.body.summary.strava.kept.filed =
     { $quantity ->
         [one] 1 workout stayed under { $facet }, where it was already filed.
        *[other] { $count } workouts stayed under { $facet }, where they were already filed.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled =
+    { $quantity ->
+        [one] 1 workout stayed without a facet.
+       *[other] { $count } workouts stayed without a facet.
     }
 
 journal.window.stored.body.summary.strava.kept.sensed =
@@ -26141,7 +26211,6 @@ journal.window.sources.email.gmail.signin.starting = opening Google sign-in...
 
 journal.window.sources.email.gmail.reassure = opens Google in your browser. nothing syncs until you review what was found and choose what comes in.
 
-
 journal.window.sources.email.gmail.trust.surface = your journal asks Google only to view your email messages and settings, and never sends, changes, or deletes anything in Gmail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
 journal.window.sources.email.gmail.fold.scan = your journal checks your mailbox through Google's mail interface to index headers first, and saves only the messages you choose. nothing lands in your journal until you choose.
@@ -26261,10 +26330,6 @@ journal.window.sources.email.gmail.needed.alert = sign in with Google again to r
 
 journal.window.sources.email.gmail.needed.alert.nooffer = connect with a Google app password to resume syncing. mail already in your journal stays.
 
-
-
-
-
 journal.window.sources.email.gmail.needed.memory.password.intro = an app password is saved in your journal's settings, so it keeps working after a restart. your messages and choice stay as they are.
 
 journal.window.sources.email.provider.microsoft = Outlook
@@ -26293,7 +26358,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = your Microsoft si
 
 journal.window.sources.email.microsoft.fold.storage.osstore = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
 
-
 journal.window.sources.email.microsoft.fold.revoke = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
 
 journal.window.sources.email.microsoft.sign.in = sign in with Microsoft
@@ -26301,7 +26365,6 @@ journal.window.sources.email.microsoft.sign.in = sign in with Microsoft
 journal.window.sources.email.microsoft.signin.starting = opening Microsoft sign-in...
 
 journal.window.sources.email.microsoft.reassure = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
-
 
 journal.window.sources.email.microsoft.code.entry = signing in on another device? use a short code
 
@@ -26358,8 +26421,6 @@ journal.window.sources.email.microsoft.needed.row = sign in with Microsoft again
 
 journal.window.sources.email.microsoft.needed.row.nooffer = email sync paused. Microsoft sign-in isn't available in this version of your journal.
 
-
-
 journal.window.sources.email.microsoft.row.attention.unreachable = couldn't reach Outlook right now. nothing new is coming in.
 
 journal.window.sources.email.microsoft.row.attention.general = Outlook needs attention before syncing can resume. nothing new is coming in.
@@ -26371,8 +26432,6 @@ journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft stopped
 journal.window.sources.email.microsoft.needed.alert = sign in with Microsoft again to resume syncing. mail already in your journal stays.
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
-
-
 
 journal.window.sources.email.microsoft.stopped.signin = sign in with Microsoft again
 
@@ -26430,9 +26489,7 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
 
 journal.window.sources.email.imap.row.attention.needed = sign in again to resume syncing.
 
-
 journal.window.sources.email.oauth.needed.alert = sign in again to resume syncing. mail already in your journal stays.
-
 
 journal.window.sources.email.provider.auth.kind = app password
 
@@ -26626,11 +26683,7 @@ journal.window.sources.email.choose.estimate.zero = 0 older segments · 0 past d
 
 journal.window.sources.email.choose.estimate.gloss1 = messages sent close together share one segment.
 
-journal.window.sources.email.choose.estimate.gloss2.before = older mail is processed newest first, behind today's activity. you can pause or resume it any time on
-
 journal.window.sources.email.choose.estimate.gloss2 = older mail is processed newest first, behind today's activity. you can pause or resume it any time on status.
-
-journal.window.sources.email.choose.estimate.gloss2.link = status
 
 journal.window.sources.email.choose.confirm = { $quantity ->
         [one] bring in 1 message
@@ -30623,7 +30676,6 @@ journal.window.agents.pair.chatgpt.plugin.setup = on chatgpt.com, open { $plugin
 
 journal.window.agents.pair.browser.check.prefix = your browser opens your journal's page. check that the address starts with { $address } before continuing.
 
-
 journal.window.home.languages.pilot.local.heading = { $language } speech is ready to try on your journal's computer
 
 journal.window.home.languages.pilot.local.body.model.only = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language }.
@@ -31460,8 +31512,7 @@ journal.window.sources.bluesky.prog.col.post = reading posts
 journal.window.sources.bluesky.prog.col.article = reading Standard.site articles
 journal.window.sources.bluesky.prog.col.repost = reading reposts
 journal.window.sources.bluesky.prog.col.like = reading likes
-journal.window.sources.bluesky.prog.sep.before = fetching happens here; older-history processing runs separately and can be paused on 
-journal.window.sources.bluesky.prog.sep.after = . new items from today still arrive while older processing is paused.
+journal.window.sources.bluesky.prog.separate = fetching happens here; older-history processing runs separately and can be paused on { $status_start }status{ $status_end }. new items from today still arrive while older processing is paused.
 journal.window.sources.bluesky.state.empty = connected and up to date. this account has 0 matching items so far.
 journal.window.sources.bluesky.state.partial = some history hasn't finished arriving yet. items already in your journal are ready to read.
 journal.window.sources.bluesky.state.media.pending = { $count } media attachments are still arriving or processing.

@@ -2419,8 +2419,6 @@ journal.window.stats.facets.empty = अभी पहलुओं का को�
 
 journal.window.stats.facets.unassigned = किसी को नहीं सौंपा गया
 
-journal.window.stats.freshness = अपडेट:{ $slot1 }{ $age }{ $slot2 }पहले
-
 journal.window.stats.heatmap.accessible = गतिविधि की सघनता का चार्ट, जिसमें हफ़्ते के दिन और घंटे के हिसाब से गतिविधि दिखती है
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

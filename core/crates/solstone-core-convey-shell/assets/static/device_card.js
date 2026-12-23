@@ -562,7 +562,7 @@
     if (isAttn) {
       const affected = attentionSources(client);
       const attnText = affected.length > 0
-        ? t('journal.window.sources.devices.attention.with.sources', [['sources', affected.join(', ')]])
+        ? t('journal.window.sources.devices.attention.with.sources', [['sources', global.JournalI18n.list(affected)]])
         : t('journal.window.sources.devices.attention');
       const attnP = makeEl(doc, 'p', 'sol-device-card-attn sources-device-attn', attnText);
       card.appendChild(attnP);

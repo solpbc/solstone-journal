@@ -4637,10 +4637,6 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = les messages envoyés peu de temps l’un après l’autre partagent un même segment.
 
-journal.window.sources.email.choose.estimate.gloss2.before = les anciens e-mails sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment dans
-
-journal.window.sources.email.choose.estimate.gloss2.link = l’état du journal
-
 journal.window.sources.email.choose.estimate.zero = 0 segment plus ancien · 0 jour passé · 0 réflexion à rattraper
 
 journal.window.sources.email.choose.folder.cap = Gmail a renvoyé un nombre rond exact, ce qui peut signaler une limite du dossier IMAP. si d’anciens messages envoyés semblent manquer, regarde dans les paramètres Gmail sous "Transfert et POP/IMAP".
@@ -7521,9 +7517,7 @@ journal.window.sources.bluesky.prog.col.repost = lecture des republications
 
 journal.window.sources.bluesky.prog.col.like = lecture des mentions j’aime
 
-journal.window.sources.bluesky.prog.sep.before = la récupération se fait ici ; le traitement de l’historique plus ancien s’exécute séparément et peut être mis en pause dans 
-
-journal.window.sources.bluesky.prog.sep.after = . les nouveaux éléments d’aujourd’hui continuent d’arriver pendant que le traitement plus ancien est en pause.
+journal.window.sources.bluesky.prog.separate = la récupération se fait ici ; le traitement de l’historique plus ancien s’exécute séparément et peut être mis en pause dans { $status_start }l’état du journal{ $status_end }. les nouveaux éléments d’aujourd’hui continuent d’arriver pendant que le traitement plus ancien est en pause.
 
 journal.window.sources.bluesky.state.empty = connecté et à jour. ce compte a 0 élément correspondant pour l’instant.
 

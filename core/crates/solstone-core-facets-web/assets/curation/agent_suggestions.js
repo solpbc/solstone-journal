@@ -203,7 +203,7 @@
   function namesList(names) {
     if (names.length <= 1) return names.join('');
     return window.JournalI18n.render('journal.window.facets.curation.list.items', [
-      ['preceding_items', names.slice(0, -1).join(', ')], ['last_item', String(names.at(-1))],
+      ['preceding_items', window.JournalI18n.list(names.slice(0, -1))], ['last_item', String(names.at(-1))],
     ]);
   }
 

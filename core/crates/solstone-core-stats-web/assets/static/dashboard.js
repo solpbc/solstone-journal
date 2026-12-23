@@ -177,6 +177,11 @@
     inspect(bars.length - 1);
   }
 
+  function updatedText(at) {
+    return window.JournalI18n.render('journal.window.health.vitals.connection.updated',
+      [['age', window.relativeTime(Date.now() - new Date(at).getTime(), 'journal.window.home.time.ago')]]);
+  }
+
   // Create a stat card
   function statCard(title, value, subtitle, color) {
     const children = [
@@ -631,7 +636,7 @@
             [['name', info.title || cat], ['count', String(d.counts[cat])]]);
         });
         stack.setAttribute('aria-label', window.JournalI18n.render('journal.window.stats.chart.categories.caption', [
-          ['day', fmtDay(d.day)], ['total', String(d.total)], ['categories', catParts.join(', ')]
+          ['day', fmtDay(d.day)], ['total', String(d.total)], ['categories', window.JournalI18n.list(catParts)]
         ]));
       }
 
@@ -1017,9 +1022,8 @@
     statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.tokens'), fmtTokens(totalTokens), ''));
     const diskCard = statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0), '');
     if (stats.disk_measured_at) {
-      const age = relativeTime(Date.now() - new Date(stats.disk_measured_at).getTime());
       diskCard.appendChild(el('time', {className: 'stat-subtitle', datetime: stats.disk_measured_at}, [
-        window.JournalI18n.render('journal.window.stats.freshness', [['age', String(age)]])
+        updatedText(stats.disk_measured_at)
       ]));
     }
     statsGrid.appendChild(diskCard);
@@ -1256,7 +1260,7 @@
     const hooks = {
       freshness(generatedAt) {
         const text = generatedAt
-          ? window.JournalI18n.render('journal.window.stats.freshness', [['age', String(relativeTime(Date.now() - new Date(generatedAt).getTime()))]])
+          ? updatedText(generatedAt)
           : '';
         if (freshnessText.textContent !== text) freshnessText.textContent = text;
         if (!refreshButton.isConnected) freshnessEl.append(refreshButton, refreshStatus);

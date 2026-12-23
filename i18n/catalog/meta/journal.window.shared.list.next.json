@@ -1,0 +1,25 @@
+{
+  "description": "Continue a list of names or labels with one more item.",
+  "context": "Used wherever the journal writes a list inside a sentence: devices, sources, weekdays, months, people. $items is the list so far, $next is the next item. The same message joins every item, the last one too, so it has no word for \"and\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "items",
+      "type": "string"
+    },
+    {
+      "name": "next",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "91a0cbc64510d4e293079c6bb0b84a1a8bdcc77f3dd361ac69d561344c98d580",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4982,10 +4982,6 @@ journal.window.sources.email.choose.confirm =
 
 journal.window.sources.email.choose.estimate.gloss1 = kurz nacheinander gesendete Nachrichten teilen sich ein Segment.
 
-journal.window.sources.email.choose.estimate.gloss2.before = ältere E-Mails werden nach den heutigen Aktivitäten verarbeitet, die neuesten zuerst. du kannst die Verarbeitung jederzeit pausieren oder fortsetzen unter
-
-journal.window.sources.email.choose.estimate.gloss2.link = Status
-
 journal.window.sources.email.choose.estimate.zero = 0 ältere Segmente · 0 vergangene Tage · 0 Gedanken nachzuholen
 
 journal.window.sources.email.choose.folder.cap = Gmail hat eine runde Zahl zurückgegeben. möglicherweise ist die Anzahl der Nachrichten pro IMAP-Ordner begrenzt. wenn ältere gesendete Nachrichten fehlen, prüfe in den Gmail-Einstellungen "Weiterleitung und POP/IMAP".
@@ -7879,9 +7875,7 @@ journal.window.sources.bluesky.prog.col.repost = Reposts werden gelesen
 
 journal.window.sources.bluesky.prog.col.like = Likes werden gelesen
 
-journal.window.sources.bluesky.prog.sep.before = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich pausieren unter 
-
-journal.window.sources.bluesky.prog.sep.after = . neue Einträge von heute kommen weiter an, während die Verarbeitung des älteren Verlaufs pausiert ist.
+journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich pausieren unter { $status_start }Status{ $status_end }. neue Einträge von heute kommen weiter an, während die Verarbeitung des älteren Verlaufs pausiert ist.
 
 journal.window.sources.bluesky.state.empty = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 

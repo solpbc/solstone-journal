@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, strings, text};
+use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, list, render, strings, text};
 use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
@@ -753,11 +753,7 @@ fn format_days_conjunction(days: &[impl AsRef<str>], locale: &str) -> String {
         [] => String::new(),
         [only] => only.as_ref().to_owned(),
         [rest @ .., last] => {
-            let leading = rest
-                .iter()
-                .map(AsRef::as_ref)
-                .collect::<Vec<_>>()
-                .join(", ");
+            let leading = list(locale, rest);
             strings(
                 locale,
                 "journal.window.home.week.days.conjunction",

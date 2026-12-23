@@ -100,6 +100,25 @@ pub fn strings<const N: usize>(locale: &str, id: &str, args: [(&str, &str); N]) 
     )
 }
 
+/// One list for a sentence, such as "phone, laptop". The message owns the comma
+/// and the space. The items lose the isolation marks it adds, so a list reads
+/// the same in a terminal; the sentence it goes into isolates it whole.
+pub fn list<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
+    let Some((first, rest)) = items.split_first() else {
+        return String::new();
+    };
+    rest.iter().fold(first.as_ref().to_owned(), |joined, next| {
+        let next = next.as_ref();
+        strings(
+            locale,
+            "journal.window.shared.list.next",
+            [("items", &joined), ("next", next)],
+        )
+        .replacen(&format!("\u{2068}{joined}\u{2069}"), &joined, 1)
+        .replacen(&format!("\u{2068}{next}\u{2069}"), next, 1)
+    })
+}
+
 /// Resolve message IDs in a trusted copy table while preserving its keys.
 pub fn resolve_table(locale: &str, table: &mut serde_json::Value) {
     match table {
@@ -152,6 +171,20 @@ pub fn html(locale: &str, id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_joins_every_item() {
+        assert_eq!(list::<&str>(ENGLISH, &[]), "");
+        assert_eq!(list(ENGLISH, &["phone"]), "phone");
+        assert_eq!(
+            list(ENGLISH, &["phone", "laptop", "watch"]),
+            "phone, laptop, watch"
+        );
+        assert_eq!(
+            list("fr", &["phone", "phone", "watch"]),
+            "phone, phone, watch"
+        );
+    }
 
     #[test]
     fn tentative_names_stay_tentative_in_clipped_terminal_text() {

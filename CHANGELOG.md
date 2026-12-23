@@ -68,6 +68,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the next-day arrow and the calendar no longer open days that haven't happened yet.
 - on the activities view, if hiding an activity doesn't work and your journal gives no reason, the view now says it's still showing and to try again. "request failed" is now a plain sentence in most views too.
 - on the experiences view, starting one from an activity now opens on the form, with that activity in view.
+- when you import a calendar, an event on the first monday of each month now says "Monthly on the first Monday", and the same goes for any other week and day. before, it said only "Monthly on Mon", though its dates were right. events you've already imported keep the old wording.
+- in languages other than English, when you connect email, the page you see after signing in is now in your language.
+- in most languages other than English, the date at the top of a view, and the dates and times on the sources view, are now written the way that language writes them. in Telugu, how long ago something happened now reads correctly.
 
 ## [2.0.118] - 2026-12-22
 

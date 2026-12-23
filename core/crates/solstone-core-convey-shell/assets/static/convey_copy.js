@@ -21,6 +21,25 @@
     return renderMessage(sourceLocale, id, args);
   }
 
+  // One list for a sentence, such as "phone, laptop". The message owns the
+  // comma and the space.
+  function list(items) {
+    return items.length < 2 ? items.join('') : items.map(String).reduce((joined, next) =>
+      bundle.render(language, 'journal.window.shared.list.next',
+        [['items', joined], ['next', next]], { useIsolating: false }));
+  }
+
+  // A date in the reader's own order and marks, or null when the view sets the
+  // date out itself: in English, and in a language this browser has no dates
+  // for (Chrome has none for Burmese, and would answer in its own language).
+  // Years and digits match the ones in the messages.
+  const hasLocalDates = language !== sourceLocale
+    && Intl.DateTimeFormat.supportedLocalesOf(language).length > 0;
+  function formatDate(date, options) {
+    return hasLocalDates ? new Intl.DateTimeFormat(language,
+      { calendar: 'gregory', numberingSystem: 'latn', ...options }).format(date) : null;
+  }
+
   function cardinalQuantity(value) {
     if (!Number.isInteger(value) || value < 0) return 0;
     // Preserve the plural family of large counts within the cardinal range.
@@ -112,6 +131,8 @@
   window.JournalI18n = Object.freeze({
     render,
     renderEnglish,
+    list,
+    formatDate,
     renderMarkup,
     renderEnglishMarkup: (id, args, bindings) => renderMarkup(id, args, bindings, sourceLocale),
     cardinalQuantity,

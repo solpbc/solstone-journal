@@ -1140,6 +1140,7 @@ test('photos sync row stays visible across empty, folder/import, legacy, disable
     const calls = [];
     globalThis.JournalI18n = {
       cardinalQuantity: (n) => realI18n.cardinalQuantity(n),
+      list: (items) => realI18n.list(items),
       render: (key, args) => {
         calls.push([key, args || []]);
         return realI18n.render(key, args);
@@ -1734,6 +1735,7 @@ test('device kind badge, scope note, and photos ready row route through catalog 
   const calls = [];
   globalThis.JournalI18n = {
     cardinalQuantity: (n) => realI18n.cardinalQuantity(n),
+    list: (items) => realI18n.list(items),
     render: (key, args) => {
       calls.push([key, args || []]);
       if (key === 'journal.window.sources.devices.kind.label') {

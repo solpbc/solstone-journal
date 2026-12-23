@@ -160,7 +160,7 @@
     } else {
       rangePart = frame.rangeLabel('all');
     }
-    return kindNames.length > 0 ? rangePart + ' · ' + kindNames.join(', ') : rangePart;
+    return kindNames.length > 0 ? rangePart + ' · ' + global.JournalI18n.list(kindNames) : rangePart;
   }
 
   function pageStateFor(accounts, step) {
@@ -1121,11 +1121,11 @@
       return fold;
     }
 
-    function renderStatusGloss(beforeKey, afterKey) {
+    function renderStatusGloss() {
       const p = frame.el(doc, 'p', 'ss-helper-note');
-      p.appendChild(doc.createTextNode(t(beforeKey).trimEnd() + ' '));
-      p.appendChild(frame.link(doc, 'ss-inline-link', t('journal.window.sources.email.choose.estimate.gloss2.link'), HEALTH_HREF));
-      p.appendChild(doc.createTextNode(afterKey ? t(afterKey) : '.'));
+      p.replaceChildren(...global.JournalI18n.renderMarkup('journal.window.sources.bluesky.prog.separate', [], {
+        elements: { status: frame.link(doc, 'ss-inline-link', '', HEALTH_HREF) },
+      }));
       return p;
     }
 
@@ -1346,10 +1346,7 @@
           max: target !== null ? target : 3,
           label: headline,
         }));
-        card.appendChild(renderStatusGloss(
-          'journal.window.sources.bluesky.prog.sep.before',
-          'journal.window.sources.bluesky.prog.sep.after',
-        ));
+        card.appendChild(renderStatusGloss());
       } else if (acct.phase === 'empty') {
         card.appendChild(frame.renderNotice(doc, { tone: 'ok', text: t('journal.window.sources.bluesky.state.empty') }));
       } else if (acct.phase === 'partial') {

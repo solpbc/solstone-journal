@@ -3021,8 +3021,6 @@ journal.window.stats.facets.empty = todavía no hay datos de facetas
 
 journal.window.stats.facets.unassigned = sin asignar
 
-journal.window.stats.freshness = actualizado{ $slot1 }hace{ $slot2 }{ $age }
-
 journal.window.stats.heatmap.accessible = mapa de calor de actividad por día de la semana y hora
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

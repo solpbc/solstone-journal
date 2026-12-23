@@ -1127,8 +1127,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
     *[other] 今天已用 { $count } 个词元
 }
 
-journal.window.health.time.legacy.age = { $duration }前
-
 journal.window.health.visible.text.active.imports = 进行中的导入
 
 journal.window.health.visible.text.active.runs = 正在运行的任务
@@ -4312,8 +4310,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = 警告详�
 journal.window.transcripts.visible.text.workout = 体能训练
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = 你的浏览器不支持音频。
-
-journal.window.transcripts.warning.age = { $age }{ $slot1 }前
 
 journal.window.transcripts.warning.audio.source = { $detail } 来源：{ $source_file }
 

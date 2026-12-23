@@ -1127,8 +1127,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
        *[other] ယနေ့ တိုကင် { $count } ခု သုံးပြီး
     }
 
-journal.window.health.time.legacy.age = လွန်ခဲ့သည့် { $duration } က
-
 journal.window.health.visible.text.active.imports = လုပ်ဆောင်နေသည့် ထည့်သွင်းမှုများ
 
 journal.window.health.visible.text.active.runs = လုပ်ဆောင်နေသည့် လုပ်ငန်းစဉ်များ
@@ -4320,8 +4318,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = သတိ�
 journal.window.transcripts.visible.text.workout = ကိုယ်လက်လေ့ကျင့်ခန်း
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = ဘရောက်ဇာက အသံဖွင့်ခြင်းကို မပံ့ပိုးပါ။
-
-journal.window.transcripts.warning.age = လွန်ခဲ့သည့်{ $slot1 }{ $age } က
 
 journal.window.transcripts.warning.audio.source = { $detail } ရင်းမြစ်: { $source_file }
 

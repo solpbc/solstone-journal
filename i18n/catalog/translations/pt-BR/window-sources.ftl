@@ -406,9 +406,7 @@ journal.window.sources.bluesky.prog.known = importando { $fetched } de { $target
 
 journal.window.sources.bluesky.prog.open = importando itens ({ $fetched } até agora)
 
-journal.window.sources.bluesky.prog.sep.after = . itens novos de hoje continuam chegando enquanto o processamento mais antigo está em pausa.
-
-journal.window.sources.bluesky.prog.sep.before = a busca acontece aqui; o processamento do histórico mais antigo roda à parte e pode ser pausado no
+journal.window.sources.bluesky.prog.separate = a busca acontece aqui; o processamento do histórico mais antigo roda à parte e pode ser pausado no { $status_start }estado{ $status_end }. itens novos de hoje continuam chegando enquanto o processamento mais antigo está em pausa.
 
 journal.window.sources.bluesky.row.action.choose = escolher o que entra
 
@@ -707,10 +705,6 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 journal.window.sources.email.choose.estimate.gloss1 = mensagens enviadas em horários próximos dividem um mesmo segmento.
 
 journal.window.sources.email.choose.estimate.gloss2 = o e-mail mais antigo é processado do mais recente para o mais antigo, atrás da atividade de hoje. você pode pausar ou retomar quando quiser no estado.
-
-journal.window.sources.email.choose.estimate.gloss2.before = o e-mail mais antigo é processado do mais recente para o mais antigo, atrás da atividade de hoje. você pode pausar ou retomar quando quiser no
-
-journal.window.sources.email.choose.estimate.gloss2.link = estado
 
 journal.window.sources.email.choose.estimate.zero = 0 segmento antigo · 0 dia anterior · 0 pensamento para pôr em dia
 

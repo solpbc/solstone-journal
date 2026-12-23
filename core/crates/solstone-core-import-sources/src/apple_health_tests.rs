@@ -467,8 +467,10 @@ fn a_window_that_cant_be_read_is_left_alone_and_counted() {
 
 #[test]
 fn facets_are_named_once_each_with_a_noun() {
-    let words =
-        |titles: &[&str]| facets_words(&titles.iter().map(ToString::to_string).collect::<Vec<_>>());
+    let words = |titles: &[&str]| {
+        let titles = titles.iter().map(ToString::to_string).collect::<Vec<_>>();
+        FacetsSpec::from_titles(&titles, UNNAMED_FILING).render("en-US")
+    };
     assert_eq!(words(&["Work"]), "your Work facet");
     assert_eq!(words(&["Work", "Work"]), "your Work facet");
     assert_eq!(words(&["Home", "Work"]), "your Home and Work facets");

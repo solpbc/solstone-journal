@@ -5387,10 +5387,6 @@ journal.window.sources.email.choose.estimate.zero = 0 segmentos anteriores · 0 
 
 journal.window.sources.email.choose.estimate.gloss1 = los mensajes enviados en momentos cercanos comparten un segmento.
 
-journal.window.sources.email.choose.estimate.gloss2.before = el correo anterior se procesa del más reciente al más antiguo, después de la actividad de hoy. puedes pausarlo o reanudarlo cuando quieras en
-
-journal.window.sources.email.choose.estimate.gloss2.link = estado
-
 journal.window.sources.email.choose.confirm = { $quantity ->
     [one] agregar 1 mensaje
     [many] agregar { $count } mensajes
@@ -8091,9 +8087,7 @@ journal.window.sources.bluesky.prog.col.repost = leyendo republicaciones
 
 journal.window.sources.bluesky.prog.col.like = leyendo me gusta
 
-journal.window.sources.bluesky.prog.sep.before = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en 
-
-journal.window.sources.bluesky.prog.sep.after = . los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
+journal.window.sources.bluesky.prog.separate = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en { $status_start }estado{ $status_end }. los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
 
 journal.window.sources.bluesky.state.empty = conectada y al día. esta cuenta tiene 0 elementos que coincidan hasta ahora.
 

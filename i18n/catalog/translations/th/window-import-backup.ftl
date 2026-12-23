@@ -3659,9 +3659,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = ยังไม่ได้ยืนยันการนำเข้า
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = ขอให้เราเพิ่มรูปแบบนั้น
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ไม่พบเวลาของแต่ละช่วงที่พูดในไฟล์นี้ จึงนำเข้าเป็นช่วงเดียวตามเวลาเริ่มนำเข้า โดยเก็บทุกบรรทัดตามที่เขียนไว้ หากข้อความถอดเสียงระบุเวลาด้วยรูปแบบที่ journal ยังอ่านไม่ได้
+journal.window.import.strings.untimed.transcript = ไม่พบเวลาของแต่ละช่วงที่พูดในไฟล์นี้ จึงนำเข้าเป็นช่วงเดียวตามเวลาเริ่มนำเข้า โดยเก็บทุกบรรทัดตามที่เขียนไว้ หากข้อความถอดเสียงระบุเวลาด้วยรูปแบบที่ journal ยังอ่านไม่ได้ { $ask_start }ขอให้เราเพิ่มรูปแบบนั้น{ $ask_end }
 
 journal.window.import.strings.upload.facts.upload.facts = ข้อมูลการอัปโหลด
 

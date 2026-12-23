@@ -642,9 +642,13 @@ fn load_generation_in(
     };
     #[cfg(windows)]
     let owner = solstone_core_installation_identity::owner_base().map_err(|error| {
-        SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::LoadFailed(format!(
-            "owner storage: {error}"
-        )))
+        SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::LoadFailed(
+            solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.host.supervisor.binding.owner.storage",
+                [("error", &(error))],
+            ),
+        ))
     })?;
     let root = crate::installation_context::identity_root_from_current_executable_in(locale)
         .map_err(|error| {
@@ -678,9 +682,13 @@ fn load_generation_at_in(
         SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::ProgramFolderJournal)
     })?;
     let root_token = root_token_from_path(root).map_err(|error| {
-        SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::LoadFailed(format!(
-            "root token: {error}"
-        )))
+        SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::LoadFailed(
+            solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.host.supervisor.binding.root.token",
+                [("error", &(error))],
+            ),
+        ))
     })?;
     let binding = load_installation_binding(owner, &root_token).map_err(|error| {
         SupervisorBootRefusal::InstallationBinding(InstallationBindingRefusal::LoadFailed(

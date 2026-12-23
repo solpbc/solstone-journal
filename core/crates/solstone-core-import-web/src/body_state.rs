@@ -154,7 +154,10 @@ fn when(locale: &str, root: &Path, started_ms: u64) -> String {
                 [
                     ("month", &text(locale, MONTHS[at.month() as usize - 1])),
                     ("day", &at.day().to_string()),
-                    ("clock", &at.strftime("%-I:%M %p").to_string()),
+                    (
+                        "clock",
+                        &solstone_core_format::calendar::describe_clock(at, locale),
+                    ),
                 ],
             )
         })

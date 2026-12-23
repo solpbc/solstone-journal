@@ -1743,8 +1743,6 @@ journal.window.stats.facets.empty = ఇంకా ఫాసెట్ డేటా
 
 journal.window.stats.facets.unassigned = కేటాయించబడలేదు
 
-journal.window.stats.freshness = అప్‌డేట్ అయింది{ $slot1 }{ $age }{ $slot2 }క్రితం
-
 journal.window.stats.heatmap.accessible = వారంలోని రోజు, గంట వారీగా కార్యకలాపాల హీట్‌మ్యాప్
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

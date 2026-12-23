@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::Value;
-use solstone_core_window_catalog::{ENGLISH, strings, text};
+use solstone_core_window_catalog::{ENGLISH, list, strings, text};
 
 use super::{
     JsonObject, ProducedChunks, display_value, json_falsy, recorded_chunk_for_locale,
@@ -102,7 +102,7 @@ fn format_calendar_event(entry: &JsonObject, locale: &str) -> String {
         ));
     }
 
-    if let Some(attendees) = display_attendees(entry.get("attendees")) {
+    if let Some(attendees) = display_attendees(entry.get("attendees"), locale) {
         lines.push(strings(
             locale,
             "journal.window.content.import.attendees",
@@ -123,7 +123,7 @@ fn format_note(entry: &JsonObject, locale: &str) -> String {
         .unwrap_or_else(|| text(locale, "journal.window.content.import.note.untitled"));
     let mut lines = vec![format!("## {title}")];
 
-    if let Some(tags) = display_array(entry.get("tags")) {
+    if let Some(tags) = display_array(entry.get("tags"), locale) {
         lines.push(strings(
             locale,
             "journal.window.content.import.tags",
@@ -131,7 +131,7 @@ fn format_note(entry: &JsonObject, locale: &str) -> String {
         ));
     }
 
-    if let Some(wikilinks) = display_array(entry.get("wikilinks")) {
+    if let Some(wikilinks) = display_array(entry.get("wikilinks"), locale) {
         lines.push(strings(
             locale,
             "journal.window.content.import.links",
@@ -209,7 +209,7 @@ fn format_generic(entry: &JsonObject) -> String {
     lines.join("\n")
 }
 
-fn display_array(value: Option<&Value>) -> Option<String> {
+fn display_array(value: Option<&Value>, locale: &str) -> Option<String> {
     let Value::Array(values) = value? else {
         return None;
     };
@@ -226,11 +226,11 @@ fn display_array(value: Option<&Value>) -> Option<String> {
     if rendered.is_empty() {
         None
     } else {
-        Some(rendered.join(", "))
+        Some(list(locale, &rendered))
     }
 }
 
-fn display_attendees(value: Option<&Value>) -> Option<String> {
+fn display_attendees(value: Option<&Value>, locale: &str) -> Option<String> {
     let Value::Array(values) = value? else {
         return None;
     };
@@ -251,7 +251,7 @@ fn display_attendees(value: Option<&Value>) -> Option<String> {
     if names.is_empty() {
         None
     } else {
-        Some(names.join(", "))
+        Some(list(locale, &names))
     }
 }
 

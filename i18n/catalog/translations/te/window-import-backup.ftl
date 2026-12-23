@@ -3990,9 +3990,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = దిగుమతి నిర్ధారించబడలేదు
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = దీన్ని చేర్చమని మమ్మల్ని అడగండి
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ఈ ఫైల్‌లో మాట్లాడిన వంతులకు సమయాలు కనిపించలేదు. అందుకే ప్రతి పంక్తినీ అలాగే ఉంచి, దిగుమతి మొదలైన సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది. మీ ట్రాన్‌స్క్రిప్ట్‌లలోని సమయాల ఫార్మాట్‌ను జర్నల్ ఇంకా చదవలేకపోతే,
+journal.window.import.strings.untimed.transcript = ఈ ఫైల్‌లో మాట్లాడిన వంతులకు సమయాలు కనిపించలేదు. అందుకే ప్రతి పంక్తినీ అలాగే ఉంచి, దిగుమతి మొదలైన సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది. మీ ట్రాన్‌స్క్రిప్ట్‌లలోని సమయాల ఫార్మాట్‌ను జర్నల్ ఇంకా చదవలేకపోతే, { $ask_start }దీన్ని చేర్చమని మమ్మల్ని అడగండి{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = అప్‌లోడ్ వివరాలు
 

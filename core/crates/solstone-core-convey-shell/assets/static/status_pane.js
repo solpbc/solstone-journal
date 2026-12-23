@@ -556,7 +556,7 @@ window.whenShellReady(() => {
       ]));
     return window.JournalI18n.render('journal.window.home.health.quiet.devices', [
       ['quantity', window.JournalI18n.cardinalQuantity(named.length)],
-      ['count', String(named.length)], ['devices', devices.join(', ')]
+      ['count', String(named.length)], ['devices', window.JournalI18n.list(devices)]
     ]);
   }
 

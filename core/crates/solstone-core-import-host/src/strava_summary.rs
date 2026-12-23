@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 use solstone_core_format::stored_markdown::{
     Document,
-    body_summary::{Copy, FacetsSpec, StravaWaitReason},
+    body_summary::{Copy, FacetsSpec, KeptFacets, StravaWaitReason},
 };
 use solstone_core_import_sources::apple_health::UNNAMED_FILING;
 
@@ -132,10 +132,13 @@ impl StravaRunSummary {
             });
             doc.push_str("\n\n");
         }
-        for (earlier, count) in &filing.kept_filed {
-            doc.push_body_summary(Copy::StravaKeptFiled {
-                count: *count,
-                facet: earlier.clone(),
+        for (earlier, count) in filing.kept_filed.values() {
+            doc.push_body_summary(match earlier {
+                Some(facets) => Copy::StravaKeptFiled {
+                    count: *count,
+                    facet: KeptFacets::Named(facets.clone()),
+                },
+                None => Copy::StravaKeptUnfiled { count: *count },
             });
             doc.push_str("\n\n");
         }
@@ -279,7 +282,11 @@ impl StravaRunSummary {
             self.filing.filed,
             self.filing.moved,
             self.filing.kept_sensed,
-            self.filing.kept_filed.values().sum::<u64>(),
+            self.filing
+                .kept_filed
+                .values()
+                .map(|(_, count)| count)
+                .sum::<u64>(),
             self.filing.kept_unreadable,
             self.names.calls,
             self.names.failed,

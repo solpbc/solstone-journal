@@ -1267,8 +1267,6 @@ journal.window.health.thinking.tokens.today = { $quantity ->
        *[other] { $count } టోకెన్‌లు ఈ రోజు వాడబడ్డాయి
     }
 
-journal.window.health.time.legacy.age = { $duration } క్రితం
-
 journal.window.health.visible.text.active.imports = యాక్టివ్ దిగుమతులు
 
 journal.window.health.visible.text.active.runs = యాక్టివ్ రన్‌లు
@@ -4744,8 +4742,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = హెచ�
 journal.window.transcripts.visible.text.workout = వ్యాయామం
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = మీ బ్రౌజర్ ఆడియోకు మద్దతు ఇవ్వదు.
-
-journal.window.transcripts.warning.age = { $age }{ $slot1 }క్రితం
 
 journal.window.transcripts.warning.audio.source = { $detail } మూలం: { $source_file }
 

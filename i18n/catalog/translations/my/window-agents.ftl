@@ -2378,8 +2378,6 @@ journal.window.stats.facets.empty = ကဏ္ဍ ဒေတာ မရှိသေ
 
 journal.window.stats.facets.unassigned = မသတ်မှတ်ရသေးပါ
 
-journal.window.stats.freshness = လွန်ခဲ့သည့်{ $slot1 }{ $age }{ $slot2 }က အပ်ဒိတ်လုပ်ခဲ့သည်
-
 journal.window.stats.heatmap.accessible = အပတ်ရက်နှင့် နာရီအလိုက် လုပ်ဆောင်ချက်များကို အရောင်ဖြင့် ပြသည့် ဇယား
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

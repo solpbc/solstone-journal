@@ -3410,9 +3410,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importação não confirmada
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = peça para adicionarmos
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = nenhum horário de turno foi encontrado neste arquivo, por isso ele entrou como um único segmento no horário de início da importação, com cada linha como está escrita. se suas transcrições marcam horários de um jeito que o diário ainda não lê,
+journal.window.import.strings.untimed.transcript = nenhum horário de turno foi encontrado neste arquivo, por isso ele entrou como um único segmento no horário de início da importação, com cada linha como está escrita. se suas transcrições marcam horários de um jeito que o diário ainda não lê, { $ask_start }peça para adicionarmos{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = dados do envio
 

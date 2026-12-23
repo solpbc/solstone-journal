@@ -9,6 +9,8 @@ use std::io::{BufRead, Write};
 use std::path::Path;
 
 use solstone_core_facets::{BodyFacetAsk, apply_body_facet_answer, body_facet_ask};
+use solstone_core_format::stored_markdown::body_summary::FacetsSpec;
+use solstone_core_import_sources::apple_health::UNNAMED_FILING;
 use solstone_core_import_sources::strava;
 use solstone_core_journal_config::PREFERRED_BODY_FACET;
 use solstone_core_journal_config_write::record_body_facet;
@@ -127,7 +129,10 @@ fn ask_facet(
     );
     if let Some((count, from)) = &moves {
         let count_str = count.to_string();
-        let from_words = solstone_core_import_sources::apple_health::facets_words(from);
+        // Terminal text carries no isolation marks.
+        let from_words = FacetsSpec::from_titles(from, UNNAMED_FILING)
+            .render(locale)
+            .replace(['\u{2068}', '\u{2069}'], "");
         let _ = writeln!(
             output,
             "{}",

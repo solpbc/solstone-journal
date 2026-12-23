@@ -1283,8 +1283,6 @@ journal.window.health.thinking.tokens.today =
        *[other] आज इस्तेमाल हुए टोकन: { $count }
     }
 
-journal.window.health.time.legacy.age = { $duration } पहले
-
 journal.window.health.visible.text.active.imports = जारी इंपोर्ट
 
 journal.window.health.visible.text.active.runs = अभी चल रहे काम
@@ -4867,8 +4865,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = चेत�
 journal.window.transcripts.visible.text.workout = कसरत
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = आपके ब्राउज़र में ऑडियो चलाने की सुविधा नहीं है।
-
-journal.window.transcripts.warning.age = { $age }{ $slot1 }पहले
 
 journal.window.transcripts.warning.audio.source = { $detail } मूल: { $source_file }
 

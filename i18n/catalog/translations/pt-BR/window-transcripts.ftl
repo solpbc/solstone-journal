@@ -3793,8 +3793,6 @@ journal.window.transcripts.visible.text.workout = treino
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = O seu navegador não é compatível com áudio.
 
-journal.window.transcripts.warning.age = há{ $slot1 }{ $age }
-
 journal.window.transcripts.warning.audio.source = { $detail } fonte: { $source_file }
 
 journal.window.transcripts.warning.detail.label = aviso

@@ -1,0 +1,34 @@
+{
+  "description": "Which Monday of the month or year a calendar event repeats on.",
+  "context": "Imported calendar events and their preview. Fills $days in \"{ $base } on { $days }\", as in \"Monthly on the first Monday\". Can be one item of a list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "position",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "b6cf55c798db7e5c184277b34c439bb8a12b5e131e1c7634b80e2363f169ebd6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "position",
+    "type": "string",
+    "enum_values": [
+      "first",
+      "second",
+      "third",
+      "fourth",
+      "fifth",
+      "last"
+    ],
+    "enum_default": "last"
+  }
+}

@@ -3857,9 +3857,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = इंपोर्ट की पुष्टि नहीं हुई
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = इसे जोड़ने के लिए हमसे कहें
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = इस फ़ाइल में बोलने की बारी के समय नहीं मिले। इसलिए इसे इंपोर्ट शुरू होने के समय एक खंड में रखा गया, हर पंक्ति जैसी लिखी थी वैसी ही। अगर बातचीत के टेक्स्ट में समय ऐसे लिखे हों जिन्हें जर्नल अभी नहीं पढ़ता, तो
+journal.window.import.strings.untimed.transcript = इस फ़ाइल में बोलने की बारी के समय नहीं मिले। इसलिए इसे इंपोर्ट शुरू होने के समय एक खंड में रखा गया, हर पंक्ति जैसी लिखी थी वैसी ही। अगर बातचीत के टेक्स्ट में समय ऐसे लिखे हों जिन्हें जर्नल अभी नहीं पढ़ता, तो { $ask_start }इसे जोड़ने के लिए हमसे कहें{ $ask_end }।
 
 journal.window.import.strings.upload.facts.upload.facts = अपलोड का विवरण
 

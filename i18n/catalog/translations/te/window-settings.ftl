@@ -4976,10 +4976,6 @@ journal.window.sources.email.choose.confirm =
 
 journal.window.sources.email.choose.estimate.gloss1 = దగ్గరి సమయాల్లో పంపిన సందేశాలు ఒకే సెగ్మెంట్‌లో చేరతాయి.
 
-journal.window.sources.email.choose.estimate.gloss2.before = ఈ రోజు కార్యకలాపం తర్వాత పాత మెయిల్ ప్రాసెస్ అవుతుంది. అందులో కొత్తవి ముందు వస్తాయి. ఎప్పుడైనా పాజ్ చేయడానికి లేదా కొనసాగించడానికి తెరవండి:
-
-journal.window.sources.email.choose.estimate.gloss2.link = స్థితి
-
 journal.window.sources.email.choose.estimate.zero = 0 పాత సెగ్మెంట్‌లు · 0 గత రోజులు · పూర్తి చేయడానికి 0 ఆలోచనలు
 
 journal.window.sources.email.choose.folder.cap = Gmail ఇచ్చిన సంఖ్య సరిగ్గా రౌండ్ ఫిగర్‌గా ఉంది. అది IMAP ఫోల్డర్ పరిమితి వల్ల కావచ్చు. మీరు పంపిన పాత మెయిల్ కనిపించకపోతే Gmail సెట్టింగ్‌లలో Forwarding and POP/IMAP కింద సరిచూడండి.
@@ -7892,9 +7888,7 @@ journal.window.sources.bluesky.prog.col.repost = రీపోస్ట్‌ల�
 
 journal.window.sources.bluesky.prog.col.like = లైక్‌లను చదువుతోంది
 
-journal.window.sources.bluesky.prog.sep.before = తీసుకురావడం ఇక్కడ జరుగుతుంది; పాత చరిత్ర ప్రాసెసింగ్ వేరుగా నడుస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
-
-journal.window.sources.bluesky.prog.sep.after = . పాత ప్రాసెసింగ్ పాజ్ అయి ఉన్నప్పటికీ ఈ రోజు కొత్త అంశాలు వస్తూనే ఉంటాయి.
+journal.window.sources.bluesky.prog.separate = తీసుకురావడం ఇక్కడ జరుగుతుంది; పాత చరిత్ర ప్రాసెసింగ్ వేరుగా నడుస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: { $status_start }స్థితి{ $status_end }. పాత ప్రాసెసింగ్ పాజ్ అయి ఉన్నప్పటికీ ఈ రోజు కొత్త అంశాలు వస్తూనే ఉంటాయి.
 
 journal.window.sources.bluesky.state.empty = కనెక్ట్ అయి తాజాగా ఉంది. ఈ ఖాతాలో ఇప్పటివరకు సరిపోలే అంశాలు 0 ఉన్నాయి.
 

@@ -456,8 +456,6 @@ journal.window.health.thinking.tokens.today =
        *[other] { $count } tokens usados hoy
     }
 
-journal.window.health.time.legacy.age = hace { $duration }
-
 journal.window.health.vitals.connection.quiet.since = sin actualizaciones en { $duration }
 
 journal.window.health.vitals.connection.updated = se actualizó { $age }
@@ -4424,8 +4422,6 @@ journal.window.transcripts.visible.text.warning.details.unavailable = detalles d
 journal.window.transcripts.visible.text.workout = entrenamiento
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = Tu navegador no admite audio.
-
-journal.window.transcripts.warning.age = hace{ $slot1 }{ $age }
 
 journal.window.transcripts.warning.detail.label = advertencia
 

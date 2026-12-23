@@ -4031,9 +4031,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importation non confirmée
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = demande-nous de l’ajouter
-
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = aucune heure de tour trouvée dans ce fichier, placé en un segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent des heures que le journal ne lit pas encore,
+journal.window.import.strings.untimed.transcript = aucune heure de tour trouvée dans ce fichier, placé en un segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent des heures que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = détails du téléversement
 

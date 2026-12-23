@@ -1195,7 +1195,9 @@ fn describe_date(date: Date, locale: &str) -> String {
     )
 }
 
-fn describe_clock(time: DateTime, locale: &str) -> String {
+/// A time of day, such as "2:05 PM".
+#[must_use]
+pub fn describe_clock(time: DateTime, locale: &str) -> String {
     let hour = match time.hour() % 12 {
         0 => 12,
         hour => hour,

@@ -8,7 +8,7 @@ use std::{collections::HashMap, path::Path};
 
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
-use solstone_core_window_catalog::{Value, render, strings, text};
+use solstone_core_window_catalog::{Value, list, render, strings, text};
 
 use crate::calendar::{MONTHS, WEEKDAYS};
 
@@ -151,7 +151,7 @@ impl Landmarks<String> {
             [leading @ .., last] => Some(strings(
                 locale,
                 "journal.window.location.day.nearby.list",
-                [("leading", &leading.join(", ")), ("last", last)],
+                [("leading", &list(locale, leading)), ("last", last)],
             )),
         };
         match (at, near) {

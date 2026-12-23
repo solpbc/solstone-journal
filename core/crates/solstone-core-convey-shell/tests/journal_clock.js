@@ -117,9 +117,10 @@ const clockSrc = fs.readFileSync(
   'utf8'
 );
 
-function createBaseContext(customIntl) {
+function createBaseContext(customIntl, lang) {
   const windowObj = {
     document: {
+      documentElement: { lang },
       createElement: (tag) => new MockElement(tag),
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -384,6 +385,57 @@ if (!isReverse) {
   const heading = DateNav.headingLabel('20260930');
   assert.ok(heading.includes('30'), `headingLabel must contain 30: ${heading}`);
   assert.ok(!heading.includes('29'), `headingLabel must not contain 29: ${heading}`);
+}
+
+// Another language writes the same calendar day its own way. Both passes run
+// this: a dropped zone moves the day one way in Denver and the other in Tokyo.
+{
+  const asset = (...parts) => fs.readFileSync(path.join(crateDir, 'assets', ...parts), 'utf8');
+  const dateFormatSrc = asset('static', 'date_format.js');
+  const dateNavSrc = asset('static', 'date-nav.js');
+  const zh = createBaseContext(undefined, 'zh-Hans');
+  zh.window.JournalClock.seed({ tz: 'America/Denver', label: 'Denver' });
+  zh.window.JournalClock.setNow(() => Date.parse('2026-10-20T18:00:00.000Z'));
+  vm.runInContext(dateFormatSrc, zh, { filename: 'date_format.js' });
+  const calendarDay = options => new Intl.DateTimeFormat('zh-Hans', { month: 'short', day: 'numeric', timeZone: 'UTC', ...options });
+  assert.strictEqual(zh.window.JournalFormat.dayFull('20260930'),
+    calendarDay({ weekday: 'short' }).format(Date.UTC(2026, 8, 30)));
+  assert.strictEqual(zh.window.JournalFormat.sinceDay('20250930'),
+    calendarDay({ year: 'numeric' }).format(Date.UTC(2025, 8, 30)));
+  vm.runInContext(dateNavSrc, zh, { filename: 'date-nav.js' });
+  assert.strictEqual(zh.window.DateNav.headingLabel('20260930'),
+    calendarDay({ weekday: 'long', month: 'long' }).format(Date.UTC(2026, 8, 30)));
+  assert.strictEqual(zh.window.DateNav.controlLabel('20260930', undefined, true),
+    calendarDay({}).format(Date.UTC(2026, 8, 30)));
+
+  // Chrome has no Burmese dates and would answer in its own language, so
+  // the view keeps the catalog's own weekday and month names.
+  const withoutBurmese = Object.create(Intl, { DateTimeFormat: { value: class extends Intl.DateTimeFormat {
+    static supportedLocalesOf(locales, options) {
+      return super.supportedLocalesOf(locales, options).filter(tag => tag !== 'my');
+    }
+  } } });
+  const my = createBaseContext(withoutBurmese, 'my');
+  my.window.JournalClock.seed({ tz: 'America/Denver', label: 'Denver' });
+  my.window.JournalClock.setNow(() => Date.parse('2026-10-20T18:00:00.000Z'));
+  vm.runInContext(dateFormatSrc, my, { filename: 'date_format.js' });
+  vm.runInContext(dateNavSrc, my, { filename: 'date-nav.js' });
+  const wednesday = my.window.JournalI18n.render('journal.window.date.weekdays.wednesday');
+  assert.ok(my.window.DateNav.headingLabel('20260930').startsWith(wednesday));
+  assert.ok(my.window.JournalFormat.dayFull('20260930').startsWith(
+    my.window.JournalI18n.render('journal.window.date.weekdays.short.wed')));
+
+  // The source pages' dates hold to the journal's zone, not the browser's.
+  zh.URLSearchParams = URLSearchParams;
+  vm.runInContext(asset('sources', 'selective_sync_frame.js'), zh, { filename: 'selective_sync_frame.js' });
+  const frame = zh.window.SolSelectiveSync;
+  assert.strictEqual(frame.formatFullDate('2024-03-01T00:00:00Z', 'America/Denver'),
+    calendarDay({ month: 'long', year: 'numeric' }).format(Date.UTC(2024, 1, 29)));
+  assert.strictEqual(frame.formatFullDate('2024-03-01', 'America/Denver'),
+    calendarDay({ month: 'long', year: 'numeric' }).format(Date.UTC(2024, 2, 1)));
+  const now = Date.parse('2026-10-20T18:00:00.000Z');
+  const minutes = zh.window.JournalI18n.render('journal.window.shared.status.pane.age.elapsed.minute', [['quantity', 5], ['count', '5']]);
+  assert.strictEqual(frame.relativeTime(now - 5 * 60000, now, 'America/Denver'), minutes);
 }
 
 console.log(`CLOCK CASES: ${passedCases} passed`);

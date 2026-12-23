@@ -1,0 +1,25 @@
+{
+  "description": "Calendar recurrence suffix for days such as \"the first Monday\".",
+  "context": "Imported calendar events and their preview. $base is the frequency, such as \"Monthly\" or \"Every 2 months\". $days is one or more phrases such as \"the first Monday\". Plain weekdays use a separate message, so word this one for these phrases only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "base",
+      "type": "string"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b0366b475c271197d2bacdc3f7c4773b26712647d360f74de2354d24cd9a9ff4",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

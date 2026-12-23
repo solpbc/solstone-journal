@@ -41,6 +41,8 @@
       try {
         const dOpts = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false };
         if (timeZone) dOpts.timeZone = timeZone;
+        const local = global.JournalI18n.formatDate(ms, dOpts);
+        if (local) return local;
         const parts = new Intl.DateTimeFormat('en-US', dOpts).formatToParts(new Date(ms));
         const mon = (parts.find((p) => p.type === 'month') || {}).value || '';
         const day = (parts.find((p) => p.type === 'day') || {}).value || '';
@@ -82,12 +84,12 @@
     const names = deviceNames(devices);
     if (names.length === 0) return '';
     if (names.length === 1) return names[0];
-    return t('journal.window.sources.photos.devices.multi', [['devices', names.join(', ')]]);
+    return t('journal.window.sources.photos.devices.multi', [['devices', global.JournalI18n.list(names)]]);
   }
 
   function primaryDevice(devices) {
     const names = deviceNames(devices);
-    return names.length > 0 ? names.join(', ') : '';
+    return names.length > 0 ? global.JournalI18n.list(names) : '';
   }
 
   function singleDeviceName(devices) {
@@ -1432,7 +1434,7 @@
           label: t(names.length > 1
             ? 'journal.window.sources.photos.fact.devices'
             : 'journal.window.sources.photos.fact.device'),
-          value: names.join(', '),
+          value: global.JournalI18n.list(names),
         });
       }
       if (lastAdded !== null) {
@@ -1592,7 +1594,7 @@
           label: t(names.length > 1
             ? 'journal.window.sources.photos.fact.devices'
             : 'journal.window.sources.photos.fact.device'),
-          value: names.join(', '),
+          value: global.JournalI18n.list(names),
         });
       }
       if (lastAdded !== null) {

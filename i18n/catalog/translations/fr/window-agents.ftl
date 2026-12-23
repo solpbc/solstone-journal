@@ -2461,8 +2461,6 @@ journal.window.stats.facets.empty = aucune donnée de facette pour le moment
 
 journal.window.stats.facets.unassigned = sans facette
 
-journal.window.stats.freshness = mis à jour{ $slot1 }il y a{ $slot2 }{ $age }
-
 journal.window.stats.heatmap.accessible = carte thermique de l’activité par jour de la semaine et par heure
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }

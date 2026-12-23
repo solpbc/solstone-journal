@@ -1,0 +1,25 @@
+{
+  "description": "Where to pause processing of older Bluesky history while posts are being fetched.",
+  "context": "Bluesky source page, under the progress line. The words between $status_start and $status_end link to the status page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "status_start",
+      "type": "string"
+    },
+    {
+      "name": "status_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5122f65892219592a3655d13198effd300c99d7f5be37f3c3aa19be956967d61",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

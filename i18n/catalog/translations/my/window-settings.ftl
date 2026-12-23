@@ -4121,10 +4121,6 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = အချိန်နီးနီးတွင် ပို့ခဲ့သည့် စာများကို အပိုင်းတစ်ခုတည်းတွင် ထားသည်။
 
-journal.window.sources.email.choose.estimate.gloss2.before = အီးမေးလ်အဟောင်းများကို ယနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
-
-journal.window.sources.email.choose.estimate.gloss2.link = အခြေအနေ
-
 journal.window.sources.email.choose.estimate.zero = အပိုင်းအဟောင်း 0 ခု · ယခင်ရက် 0 ရက် · အမီလိုက် စဉ်းစားချက် 0 ခု
 
 journal.window.sources.email.choose.folder.cap = Gmail က အဝိုင်းကိန်း အတိအကျ ပြန်ပေးခဲ့သည်။ IMAP ဖိုင်တွဲ ကန့်သတ်ချက်ကြောင့် ဖြစ်နိုင်သည်။ ပို့ခဲ့သည့် စာအဟောင်းများ ပျောက်နေသလို ထင်ရလျှင် Gmail ဆက်တင်များရှိ Forwarding and POP/IMAP ကို စစ်ဆေးပါ။
@@ -6813,9 +6809,7 @@ journal.window.sources.bluesky.prog.col.repost = ပြန်မျှဝေမ�
 
 journal.window.sources.bluesky.prog.col.like = နှစ်သက်မှုများ ဖတ်နေသည်
 
-journal.window.sources.bluesky.prog.sep.before = ဒေတာရယူမှုကို ဤနေရာတွင် လုပ်ဆောင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို သီးခြား လုပ်ဆောင်ပြီး 
-
-journal.window.sources.bluesky.prog.sep.after = တွင် ခဏရပ်နိုင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို ခဏရပ်ထားစဉ် ယနေ့မှ အသစ်များ ဆက်ဝင်လာမည်။
+journal.window.sources.bluesky.prog.separate = ဒေတာရယူမှုကို ဤနေရာတွင် လုပ်ဆောင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို သီးခြား လုပ်ဆောင်ပြီး { $status_start }အခြေအနေ{ $status_end } တွင် ခဏရပ်နိုင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို ခဏရပ်ထားစဉ် ယနေ့မှ အသစ်များ ဆက်ဝင်လာမည်။
 
 journal.window.sources.bluesky.state.empty = ချိတ်ဆက်ထားပြီး နောက်ဆုံးအခြေအနေအထိ ဖြစ်သည်။ ဤအကောင့်တွင် ယခုအထိ ကိုက်ညီသည့်အရာ 0 ခုသာ ရှိသည်။
 

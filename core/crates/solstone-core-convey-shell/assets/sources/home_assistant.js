@@ -22,7 +22,7 @@
       else global.clearTimeout(id);
     };
     const format = value => value
-      ? new Date(value).toLocaleString(undefined, { timeZone: ctx.timeZone }) : t('never');
+      ? frame.formatDateTime(value, ctx.timeZone) : t('never');
 
     async function request(action, values = {}) {
       const response = await ctx.fetch(endpoint, action ? {

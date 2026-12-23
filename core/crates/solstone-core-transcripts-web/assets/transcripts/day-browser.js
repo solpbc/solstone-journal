@@ -369,7 +369,7 @@
           const text = typeof host.kindLabel === 'function' ? host.kindLabel(k) : k;
           if (text && !labels.includes(text)) labels.push(text);
         }
-        const suffix = labels.join(', ');
+        const suffix = window.JournalI18n.list(labels);
         const name = device ? (suffix ? device + ' · ' + suffix : device) : (suffix || host.sourceLabel(source));
         return { name, kind: 'multi' };
       }

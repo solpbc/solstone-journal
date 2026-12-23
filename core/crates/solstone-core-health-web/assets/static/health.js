@@ -1979,7 +1979,7 @@
     const days = uncheckedDayKeys(errors);
     if (!days.length) return '';
     const NAMED = 3;
-    const named = days.slice(0, NAMED).map(formatDay).join(', ');
+    const named = window.JournalI18n.list(days.slice(0, NAMED).map(formatDay));
     const more = days.length - NAMED;
     return more > 0
       ? window.JournalI18n.render('journal.window.health.work.unchecked.more', [['days', named], ['count', String(more)], ['quantity', window.JournalI18n.cardinalQuantity(more)]])
@@ -3452,8 +3452,8 @@
 
   // One relative-time ladder for the whole page: the shared helper in
   // /static/relative-time.js (loaded by the shell), never a compact shadow.
-  function relativeTime(ms) {
-    if (typeof window.relativeTime === 'function') return window.relativeTime(ms);
+  function relativeTime(ms, messageFamily) {
+    if (typeof window.relativeTime === 'function') return window.relativeTime(ms, messageFamily);
     return formatElapsed(Math.floor(ms / 1000));
   }
 
@@ -3464,7 +3464,7 @@
   function ageAgo(ms) {
     const value = Number.isFinite(ms) && ms > 0 ? ms : 0;
     if (value < 60000) return window.JournalI18n.render('journal.window.health.status.just.now');
-    return window.JournalI18n.render('journal.window.health.time.legacy.age', [['duration', relativeTime(value)]]);
+    return relativeTime(value, 'journal.window.home.time.ago');
   }
 
   // A duration that is still running is not an age, so it gets the ladder
@@ -3622,7 +3622,7 @@
 
   function describeRejectedClient(client, counts) {
     const sources = rejectedClientSources(client).map(([name]) => name || window.JournalI18n.render('journal.window.health.status.default'));
-    return registeredClientDisplayName(client, counts) + (sources.length ? ` (${sources.join(', ')})` : '');
+    return registeredClientDisplayName(client, counts) + (sources.length ? ` (${window.JournalI18n.list(sources)})` : '');
   }
 
   // The device-delivery half of the verdict. Returns null when device delivery
@@ -3663,7 +3663,7 @@
     if (failing.length > 1) {
       return {
         key: 'HEALTH_GLANCE_DEVICES_FAILING',
-        vars: { count: failing.length, devices: failing.map(c => describeRejectedClient(c, nameCounts)).join(', ') },
+        vars: { count: failing.length, devices: window.JournalI18n.list(failing.map(c => describeRejectedClient(c, nameCounts))) },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -3683,7 +3683,7 @@
         key: 'HEALTH_GLANCE_DEVICES_SECURITY',
         vars: {
           count: securityFlagged.length,
-          devices: securityFlagged.map(c => registeredClientDisplayName(c, nameCounts)).join(', '),
+          devices: window.JournalI18n.list(securityFlagged.map(c => registeredClientDisplayName(c, nameCounts))),
         },
         action: GLANCE_DEVICES_ACTION,
       };
@@ -3704,7 +3704,7 @@
     if (silent.length > 1) {
       return {
         key: 'HEALTH_GLANCE_DEVICES_SILENT',
-        vars: { count: silent.length, devices: silent.map(c => describeRegisteredClient(c, nameCounts)).join(', ') },
+        vars: { count: silent.length, devices: window.JournalI18n.list(silent.map(c => describeRegisteredClient(c, nameCounts))) },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -3830,7 +3830,7 @@
       const steps = [...new Set(hold.items.map(item => item.step).filter(Boolean))];
       const args = [['day', hold.label], ['count', String(hold.items.length)], quantity];
       return steps.length
-        ? window.JournalI18n.render('journal.window.health.work.hold.day.steps', [...args, ['steps', steps.join(', ')]])
+        ? window.JournalI18n.render('journal.window.health.work.hold.day.steps', [...args, ['steps', window.JournalI18n.list(steps)]])
         : window.JournalI18n.render('journal.window.health.work.hold.day.count', args);
     }
     const files = { corrupt_input: 'journal.window.health.work.hold.unreadable.files', no_audio_stream: 'journal.window.health.work.hold.silent.files' }[hold.reason];
@@ -4281,7 +4281,7 @@
         key: names.length === 1 ? 'HEALTH_GLANCE_SERVICE_ATTENTION' : 'HEALTH_GLANCE_SERVICES_ATTENTION',
         vars: names.length === 1
           ? { services: serviceName(names[0]) }
-          : { count: names.length, services: names.map(serviceName).join(', ') },
+          : { count: names.length, services: window.JournalI18n.list(names.map(serviceName)) },
       };
     }
 
@@ -4293,7 +4293,7 @@
       const names = Array.from(new Set(staleHeartbeats.map(String))).sort();
       return names.length === 1
         ? { key: 'HEALTH_GLANCE_CHECKIN_STALE', vars: { run: names[0] } }
-        : { key: 'HEALTH_GLANCE_CHECKINS_STALE', vars: { count: names.length, runs: names.join(', ') } };
+        : { key: 'HEALTH_GLANCE_CHECKINS_STALE', vars: { count: names.length, runs: window.JournalI18n.list(names) } };
     }
 
     if (brainSnapshot && ['blocked', 'unhealthy', 'unknown'].includes(brainSnapshot.state)) {
@@ -4475,10 +4475,8 @@
     if (identity.lane && identity.provider && identity.model) {
       if (brain.state === 'ready') {
         // age_text is the server's compact form ("10h"); the page speaks one
-        // vocabulary, so derive from age_seconds and fall back only if absent.
-        const checkedAge = Number.isFinite(evidence.age_seconds)
-          ? ageAgo(evidence.age_seconds * 1000)
-          : (evidence.age_text ? window.JournalI18n.render('journal.window.health.time.legacy.age', [['duration', evidence.age_text]]) : '');
+        // vocabulary, so derive from age_seconds, which always comes with it.
+        const checkedAge = Number.isFinite(evidence.age_seconds) ? ageAgo(evidence.age_seconds * 1000) : '';
         const lane = window.JournalFormat.processingLane(identity.lane);
         lines.push(checkedAge ? window.JournalI18n.render('journal.window.health.thinking.brain.checked', [['lane', lane], ['age', checkedAge]]) : lane);
       } else {
@@ -5060,7 +5058,7 @@
     if (runningCount > 0) serviceParts.push(renderCount('journal.window.health.vitals.services.active', runningCount));
     if (retryingCount > 0) serviceParts.push(renderCount('journal.window.health.vitals.services.retrying', retryingCount));
     if (crashedCount > 0) serviceParts.push(renderCount('journal.window.health.vitals.services.attention', crashedCount));
-    const services = state.supervisorSeen ? serviceParts.join(', ') || window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel();
+    const services = state.supervisorSeen ? window.JournalI18n.list(serviceParts) || window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel();
     sections[0]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.services.accessible', [['status', services]]));
     const cortexUp = state.services.has('cortex') && !state.crashed.has('cortex');
     const thinking = state.crashed.has('cortex')
@@ -5227,7 +5225,7 @@
         staleListSpan.textContent = '';
         staleListSpan.style.display = '';
         const parts = window.JournalI18n.renderMarkup('journal.window.health.vitals.heartbeat.stopped', [
-          ['count', String(staleCount)], ['run_names', staleHeartbeats.map(String).join(', ')],
+          ['count', String(staleCount)], ['run_names', window.JournalI18n.list(staleHeartbeats)],
           ['quantity', window.JournalI18n.cardinalQuantity(staleCount)]
         ], {elements: {warning: mainSpan, runs: staleListSpan}});
         hv.replaceChildren(...parts);
@@ -6351,7 +6349,7 @@
 
     // Current agents
     if (d.current_agents && d.current_agents.length > 0) {
-      elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.thinking.check.running', [['agents', d.current_agents.join(', ')]]);
+      elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.thinking.check.running', [['agents', window.JournalI18n.list(d.current_agents)]]);
     } else {
       elements.thinkAgents.textContent = '';
     }

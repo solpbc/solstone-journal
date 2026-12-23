@@ -19,6 +19,7 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_format::content::strava_body::{STRAVA_STREAM, STRAVA_TILE_FILE};
+use solstone_core_format::stored_markdown::body_summary::FacetsSpec;
 use solstone_core_import_sources::apple_health::facet_file_text;
 use solstone_core_import_sources::apple_health_run::sync_folder;
 use solstone_core_import_sources::body_stream::WindowFile;
@@ -191,7 +192,9 @@ pub(crate) struct Filing {
     /// facet beside that record, so a listing and its workout never split.
     pub kept_sensed: u64,
     /// Earlier tile filings retained even when the activity record is absent.
-    pub kept_filed: BTreeMap<String, u64>,
+    /// Keyed by the English phrase, so filings that read the same are one line.
+    /// None is a filing with no facet.
+    pub kept_filed: BTreeMap<String, (Option<FacetsSpec>, u64)>,
     /// Workouts whose day file couldn't be read to tell, which keep their
     /// tiles' facet.
     pub kept_unreadable: u64,
@@ -287,10 +290,11 @@ pub(crate) fn file_strava_workouts(
         if kept && listed.is_some() {
             filing.kept_sensed += 1;
         } else if kept && Some(target.as_str()) != wanted.as_deref() {
-            *filing
-                .kept_filed
-                .entry(crate::body_segments::filing_words(journal, &target))
-                .or_default() += 1;
+            crate::body_segments::count_filing(
+                &mut filing.kept_filed,
+                crate::body_segments::filing_facets(journal, &target),
+                1,
+            );
         }
         let counts_as_filed = facet.is_some()
             && (!kept || (listed.is_none() && Some(target.as_str()) == wanted.as_deref()));

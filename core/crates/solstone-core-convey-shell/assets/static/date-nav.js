@@ -239,8 +239,13 @@
     // Within the week a day is its bare weekday, as every view says it.
     if (delta >= -6 && delta <= -2) return WEEKDAYS[target.getDay()];
 
+    const otherYear = target.getFullYear() !== nowYear(activeNow);
+    const local = window.JournalI18n.formatDate(target, {
+      weekday: 'long', month: 'long', day: 'numeric', year: otherYear ? 'numeric' : undefined,
+    });
+    if (local) return local;
     let label = `${WEEKDAYS[target.getDay()]}, ${MONTHS[target.getMonth()]} ${target.getDate()}`;
-    if (target.getFullYear() !== nowYear(activeNow)) {
+    if (otherYear) {
       label += `, ${target.getFullYear()}`;
     }
     return label;
@@ -250,10 +255,16 @@
     const activeNow = now !== undefined ? now : currentNow();
     const target = dateFromDay(day);
     if (!target) return '';
+    const otherYear = target.getFullYear() !== nowYear(activeNow);
+    const local = window.JournalI18n.formatDate(target, {
+      month: 'short', day: 'numeric',
+      ...(compact ? {} : { weekday: 'short', year: otherYear ? 'numeric' : undefined }),
+    });
+    if (local) return local;
     const date = `${MONTHS_SHORT[target.getMonth()]} ${target.getDate()}`;
     if (compact) return date;
     let label = `${WEEKDAYS_SHORT[target.getDay()]}, ${date}`;
-    if (target.getFullYear() !== nowYear(activeNow)) {
+    if (otherYear) {
       label += ` '${String(target.getFullYear()).slice(-2)}`;
     }
     return label;
@@ -936,7 +947,8 @@
     if (state.zoom === 'years') return window.JournalI18n.render('journal.window.transcripts.date.years');
     if (state.zoom === 'months') return String(state.year);
     const date = new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(4, 6)) - 1, 1);
-    return `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+    return window.JournalI18n.formatDate(date, { month: 'long', year: 'numeric' })
+      || `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   }
 
   function maxPositive(values) {

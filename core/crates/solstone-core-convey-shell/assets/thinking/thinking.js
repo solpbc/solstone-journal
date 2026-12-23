@@ -3045,10 +3045,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (Number.isNaN(stamp)) return '';
     const seconds = Math.max(0, Math.floor((Date.now() - stamp) / 1000));
     if (seconds < 60) return window.JournalI18n.render('journal.window.thinking.window.state.text.just.now');
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} min ago`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hours ago`;
+    if (seconds < 86400) return window.relativeTime(seconds * 1000, 'journal.window.home.time.ago');
     return shortDate(iso);
   }
 

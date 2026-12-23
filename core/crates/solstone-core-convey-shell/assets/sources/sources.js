@@ -574,7 +574,7 @@
       const n = d && typeof d.name === 'string' ? d.name.trim() : '';
       if (n && seen.indexOf(n) === -1) seen.push(n);
     });
-    return seen.join(', ');
+    return global.JournalI18n.list(seen);
   }
 
   function attentionPhotosDevices(devices, isAlbum) {
@@ -2806,7 +2806,7 @@
               doc,
               'p',
               'sources-discovery-active',
-              t('journal.window.sources.discovery.device.active', [['devices', names.join(', ')]]),
+              t('journal.window.sources.discovery.device.active', [['devices', global.JournalI18n.list(names)]]),
             ));
           }
         }

@@ -531,7 +531,7 @@
       for (const [key, name] of Object.entries(b.accounts)) note(body, key === 'cash' ? t('cash') : name);
       if (b.checked) body.appendChild(frame.renderFactsList(doc, [{
         label: msg('sources.email.steady.fact.last.checked'),
-        value: new Date(b.checked * 1000).toLocaleString(undefined, { timeZone: ctx.timeZone }),
+        value: frame.formatDateTime(b.checked * 1000, ctx.timeZone),
       }]));
       if (b.paused) {
         note(body, state('paused'));

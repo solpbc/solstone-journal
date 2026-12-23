@@ -23,6 +23,7 @@ use solstone_core_format::content::body_records::{
     BODY_RECORDS_FILE, BodyRow, DATED_WINDOW, RowKind, decode_rows, encode_rows, parse_source_time,
     plain_words, sort_rows, source_words,
 };
+use solstone_core_format::stored_markdown::body_summary::FacetsSpec;
 use solstone_core_import::BodyIngestError;
 use solstone_core_journal_config::{owner_zone, parse_zone, zone_name};
 use solstone_core_journal_io::{AtomicWriteOptions, day_dirs, write_bytes_exclusive};
@@ -1602,7 +1603,9 @@ pub struct SummaryCounts {
     #[serde(default)]
     pub split_rows: u64,
     #[serde(default)]
-    pub retained_revisions: BTreeMap<String, u64>,
+    /// Keyed by the English phrase, so filings that read the same are one line.
+    /// None is a filing with no facet.
+    pub retained_revisions: BTreeMap<String, (Option<FacetsSpec>, u64)>,
     pub kept_unfiled: bool,
     pub refiled: u64,
     /// Activity records created for workouts, nights and mindfulness sessions.
@@ -1690,36 +1693,6 @@ impl SummaryCounts {
 /// An assignment whose facet names cannot all be identified.
 pub const UNNAMED_FILING: &str = "\0";
 
-/// Facet titles as an owner would say them: "your work facet", "your work and
-/// home facets".
-#[must_use]
-pub fn facets_words(titles: &[String]) -> String {
-    if titles.iter().any(|title| title == UNNAMED_FILING) {
-        let named = titles
-            .iter()
-            .filter(|title| title.as_str() != UNNAMED_FILING)
-            .cloned()
-            .collect::<Vec<_>>();
-        return if named.is_empty() {
-            "an earlier filing".to_owned()
-        } else {
-            format!("{} and an earlier filing", facets_words(&named))
-        };
-    }
-    // Two facets can share a title.
-    let unique = titles
-        .iter()
-        .collect::<std::collections::BTreeSet<_>>()
-        .into_iter()
-        .cloned()
-        .collect::<Vec<_>>();
-    match unique.as_slice() {
-        [] => "another facet".to_owned(),
-        [one] => format!("your {one} facet"),
-        [rest @ .., last] => format!("your {} and {last} facets", rest.join(", ")),
-    }
-}
-
 /// A source's own name for a kind of thing, as an owner would say it.
 #[must_use]
 pub fn name_words(name: &str) -> String {
@@ -1804,7 +1777,7 @@ pub fn summary_document(
 ) -> solstone_core_format::stored_markdown::Document {
     use solstone_core_format::stored_markdown::{
         Document,
-        body_summary::{Copy, FacetsSpec, MetricLabel, StageLabel},
+        body_summary::{Copy, KeptFacets, MetricLabel, StageLabel},
     };
 
     let source = source_words(source.source);
@@ -1857,10 +1830,13 @@ pub fn summary_document(
         });
         doc.push_str("\n\n");
     }
-    for (facets, count) in &counts.retained_revisions {
-        doc.push_body_summary(Copy::RetainedRevisions {
-            count: *count,
-            facets: facets.clone(),
+    for (facets, count) in counts.retained_revisions.values() {
+        doc.push_body_summary(match facets {
+            Some(facets) => Copy::RetainedRevisions {
+                count: *count,
+                facets: KeptFacets::Named(facets.clone()),
+            },
+            None => Copy::RetainedUnfiled { count: *count },
         });
         doc.push_str("\n\n");
     }

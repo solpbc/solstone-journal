@@ -2017,8 +2017,6 @@ journal.window.health.thinking.tokens.today =
        *[other] { $count } tokens usados hoje
     }
 
-journal.window.health.time.legacy.age = há { $duration }
-
 journal.window.health.visible.text.active.imports = importações ativas
 
 journal.window.health.visible.text.active.runs = execuções ativas

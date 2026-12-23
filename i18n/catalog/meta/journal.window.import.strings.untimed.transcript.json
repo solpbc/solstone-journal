@@ -1,0 +1,25 @@
+{
+  "description": "An imported transcript had no times the journal could read, and how to ask for its format.",
+  "context": "Import page, for a finished text import. The words between $ask_start and $ask_end link to support.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "ask_start",
+      "type": "string"
+    },
+    {
+      "name": "ask_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "74160a16846330325720f7b9bc48b889429c7d46d1b287636513255a6652d431",
+  "max_length": 900,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
