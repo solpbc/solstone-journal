@@ -504,8 +504,9 @@ that says nothing, `onScreen` is always true and nothing here happens.
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
 - On connect: `event: hello`, `retry: 2000` and
   `data: {"server_build":"<16 hex>"}`. `server_build` changes when the version
-  or any recorded asset changes. A page that sees it change does one full load
-  on its next in-page mount.
+  or any recorded asset changes. The shell page carries the name of the build
+  that served it (`data-build`), so a page also knows when the first stream it
+  opens is another build's. The owner's next move then loads the whole page.
 - Every 5 s: `event: heartbeat` with `data: {"at":<unix ms>}`, in the same
   frame as a `: heartbeat` comment. The 15 s keep-alive comment also stays.
 - No `id:`. The stream has no replay, so it doesn't promise a resume.

@@ -1043,6 +1043,7 @@ fn inventory(
         visit(tree, &depends, &mut state, &mut Vec::new(), &mut order);
     }
 
+    let build = server_build(&records);
     let mut hashes: BTreeMap<String, String> = BTreeMap::new();
     // Set once every tree is hashed; only the shell page reads it, and the
     // shell page is in no tree.
@@ -1122,6 +1123,15 @@ fn inventory(
                 edits.push((at, at + ENTRY_TABLE_MARKER.len(), table.clone()));
             }
             edits.extend(shell_message_edits(page, locale));
+            const BUILD_ATTR: &str = "data-build=\"\"";
+            let build_at = page
+                .find(BUILD_ATTR)
+                .expect("the shell page has a place for its build");
+            edits.push((
+                build_at,
+                build_at + BUILD_ATTR.len(),
+                format!("data-build={build:?}"),
+            ));
             if protected {
                 const SPA_ATTR: &str = r#"data-solstone-shell="spa""#;
                 let spa_at = page
@@ -1198,7 +1208,8 @@ fn inventory(
     fs::create_dir_all(&brotli_directory).expect("Brotli directory");
     let mut shared_statics = String::new();
     let mut compressed_own: BTreeMap<String, (String, usize)> = BTreeMap::new();
-    let mut generated = String::from("pub static INVENTORY: &[AssetRecord] = &[\n");
+    let mut generated = format!("pub static SERVER_BUILD: &str = {build:?};\n");
+    generated.push_str("pub static INVENTORY: &[AssetRecord] = &[\n");
     let mut hashed_index = Vec::new();
     for (position, record) in records.iter().enumerate() {
         let raw = format!("{:x}", Sha256::digest(&record.bytes));
@@ -1319,6 +1330,21 @@ fn inventory(
     }
     generated.push_str("];\n");
     (shared_statics, generated, compressed_own)
+}
+
+/// One name for this build of the dashboard: the journal's version and every
+/// embedded shell asset's own hash.
+fn server_build(records: &[Record]) -> String {
+    let mut digest = Sha256::new();
+    digest.update(env!("CARGO_PKG_VERSION").as_bytes());
+    digest.update(b"\n");
+    for record in records {
+        digest.update(record.route.as_bytes());
+        digest.update(b"\0");
+        digest.update(format!("{:x}", Sha256::digest(&record.bytes)).as_bytes());
+        digest.update(b"\n");
+    }
+    format!("{:x}", digest.finalize())[..16].to_owned()
 }
 
 fn shell_message_edits(page: &str, locale: &str) -> Vec<(usize, usize, String)> {

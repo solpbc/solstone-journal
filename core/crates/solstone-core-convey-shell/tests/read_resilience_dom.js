@@ -278,7 +278,7 @@ function makeDocument(context) {
 
 // ---- one page: the shell scripts under test, on the simulated clock
 
-function makePage({ scripts = ['api.js'] } = {}) {
+function makePage({ scripts = ['api.js'], servedBy = '' } = {}) {
   const clock = makeClock();
   const server = makeServer();
   const reloads = [];
@@ -352,6 +352,7 @@ function makePage({ scripts = ['api.js'] } = {}) {
   });
   journalContext(context);
   const document = makeDocument(context);
+  document.documentElement = { getAttribute: (name) => (name === 'data-build' ? servedBy : null) };
   context.document = document;
   window.document = document;
   const windowEvents = new FakeEventTarget();
@@ -1489,6 +1490,17 @@ asyncCase('stream: a handled loss is not logged as an error', async () => {
   page.eventSources[0].error(true);
   await flush();
   assert.deepStrictEqual(page.consoleErrors, []);
+});
+
+asyncCase('stream: a page served by one build that first hears another knows it', async () => {
+  // A page prepared out of sight opens its stream long after it was loaded.
+  for (const [first, changed] of [['build-a', false], ['build-b', true]]) {
+    const page = makePage({ scripts: ['api.js', 'websocket.js'], servedBy: 'build-a' });
+    assert.strictEqual(page.window.appEvents.buildChanged(), false);
+    openStream(page.eventSources[0], first);
+    assert.strictEqual(page.window.appEvents.buildChanged(), changed);
+    assert.strictEqual(page.reloads.length, 0);
+  }
 });
 
 asyncCase('stream: a new build on reconnect marks the page stale', async () => {

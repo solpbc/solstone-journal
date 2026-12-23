@@ -831,7 +831,9 @@
   let probeAttempt = 0;
   let probeTimer = null;
   let visibleSince = 0;
-  let serverBuild = null;
+  // The build this page was served by, which the page itself names. Without a
+  // name, the first build the stream reports stands in for it.
+  let serverBuild = document.documentElement?.getAttribute?.('data-build') || null;
   let buildChanged = false;
   let marksPrefetched = false;
 
