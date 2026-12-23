@@ -2600,3 +2600,167 @@ fn failed_cluster_state_revision_unlocks_legacy_caps_and_recaps_at_current_revis
     }
     assert!(loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp));
 }
+
+/// A plan made from part of the pictures would take saved links off.
+#[cfg(unix)]
+mod unreadable_folder {
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::PathBuf;
+
+    use super::*;
+
+    const DAY: &str = "20261115";
+
+    /// Unreadable until dropped.
+    struct Locked(PathBuf);
+    impl Locked {
+        fn new(path: PathBuf) -> Self {
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(&path).is_err(), "run this without root");
+            Self(path)
+        }
+    }
+    impl Drop for Locked {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+        }
+    }
+
+    /// An activity that names an invoice, and that invoice's picture.
+    fn seed(root: &Path, picture_day: &str, time: Option<&str>) -> PathBuf {
+        init_journal(root, "UTC");
+        write_activity_rows(
+            root,
+            "work",
+            DAY,
+            &[json!({
+                "id": "a_inv",
+                "title": "reviewed invoice INV-88412",
+                "stream": "watch",
+                "activity": "meeting",
+                "segments": ["140000_1800"]
+            })],
+        );
+        write_photo(
+            root,
+            picture_day,
+            "import.image",
+            "140500_1",
+            b"invoice",
+            time,
+            time.map(|_| 0),
+            "capture",
+            PhotoTimeProvenance::Exif,
+            PhotoObservationState::Ready,
+            Some("Scanned receipt"),
+            Some("Total due INV-88412"),
+            None,
+            &[],
+            true,
+        );
+        root.join("chronicle").join(picture_day)
+    }
+
+    /// How many groups of pictures the day's plan would send for matching.
+    fn planned(root: &Path) -> Result<usize, String> {
+        plan_day_media(
+            root,
+            DAY,
+            DEFAULT_WINDOW_MIN,
+            None,
+            None,
+            D2_ENABLED,
+            "2026-11-15T15:00:00Z",
+        )
+        .map(|plan| plan.clusters.len())
+    }
+
+    #[test]
+    fn any_of_the_three_days_stops_the_plan() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        seed(root, DAY, Some("2026-11-15T14:05:00Z"));
+        for day in ["20261114", DAY, "20261116"] {
+            let photos = root.join("chronicle").join(day).join("photos");
+            fs::create_dir_all(&photos).unwrap();
+            let lock = Locked::new(photos);
+            let error = planned(root).unwrap_err();
+            assert!(error.contains(day), "{error}");
+            drop(lock);
+            assert_eq!(planned(root), Ok(1));
+        }
+    }
+
+    #[test]
+    fn a_picture_found_by_search_stops_the_plan_only_when_it_cant_be_read() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        let far = seed(root, "20261001", None);
+        assert_eq!(planned(root), Ok(0), "no index yet");
+        solstone_core_indexer_store::db::open_index(root)
+            .unwrap()
+            .execute(
+                "INSERT INTO chunks (content, path, day, facet, agent, stream, idx, time_bucket) \
+                 VALUES ('Total due INV-88412', '20261001/import.image/140500_1/image_transcript.md', \
+                         '20261001', 'work', 'image_transcript', 'import.image', 0, '20261001')",
+                [],
+            )
+            .unwrap();
+        assert_eq!(planned(root), Ok(1));
+
+        let stream = far.join("import.image");
+        for shut in [&far, &stream, &stream.join("140500_1")] {
+            let _lock = Locked::new(shut.clone());
+            assert!(planned(root).is_err(), "{shut:?}");
+        }
+        assert_eq!(planned(root), Ok(1));
+
+        // The index still names it after it's deleted, gone, or under a file.
+        fs::write(stream.join("140500_1/tombstone.json"), b"{}").unwrap();
+        assert_eq!(planned(root), Ok(0));
+        fs::remove_dir_all(&stream).unwrap();
+        assert_eq!(planned(root), Ok(0));
+        fs::write(&stream, b"").unwrap();
+        assert_eq!(planned(root), Ok(0));
+    }
+
+    #[test]
+    fn a_group_whose_pictures_cant_be_read_again_fails_and_is_not_skipped() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        let day = seed(root, DAY, Some("2026-11-15T14:05:00Z"));
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let paths = crate::prepare::RuntimePaths {
+            talent_root: base.join("talent"),
+            apps_root: base.join("apps"),
+            templates_dir: base.join("think/templates"),
+        };
+        let context = crate::ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let mut prepared = crate::prepare::prepare(
+            Map::from_iter([
+                ("name".to_owned(), json!(super::super::TALENT)),
+                ("day".to_owned(), json!(DAY)),
+            ]),
+            &paths,
+            &context,
+            crate::prepare::PrepareMode::Preview,
+        )
+        .unwrap();
+        let mut build = || {
+            super::super::build(
+                &mut prepared,
+                &context,
+                &solstone_core_generate::Cancellation::never(),
+            )
+        };
+        let lock = Locked::new(day.join("import.image"));
+        assert!(matches!(
+            build(),
+            Err(crate::RuntimeOutcome::StageFailed(_))
+        ));
+        drop(lock);
+        assert!(build().is_ok());
+    }
+}
