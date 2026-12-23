@@ -1657,6 +1657,186 @@ test('a reply that redraws the page leaves an address being typed alone', async 
   env.leave();
 });
 
+const dropFile = (env, name) => {
+  const zone = env.modalRoot.querySelector('[data-tile-dropzone]');
+  zone.fire('drop', { dataTransfer: { files: [{ name, size: 11, lastModified: 2 }] } });
+};
+const stuck = (env) => Array.from(env.modalRoot.querySelectorAll('button')).filter((b) => b.disabled).map((b) => b.getAttribute('data-action') || (b.hasAttribute('data-modal-close') ? 'close' : b.getAttribute('data-add-tab')));
+
+for (const mode of ['ok', 'held-refused', 'never-held']) {
+  test(`another file dropped while the first is on its way (${mode}): it isn't taken, and the dialog can be used after the ending`, async () => {
+    const { env, journal } = await tilePage();
+    const fetch = journal.fetch;
+    let end;
+    journal.mode = mode === 'ok' ? 'held' : 'held-refused';
+    env.win.fetch = (url, opts = {}) => {
+      if ((opts.method || 'GET') === 'GET') return fetch(url, opts);
+      if (mode === 'never-held') return new Promise((_r, reject) => { end = () => reject(new TypeError('Failed to fetch')); });
+      return fetch(url, opts);
+    };
+    TILE_CHANGES['add a file'](env);
+    await flush();
+    dropFile(env, 'second.tile');
+    await flush();
+        if (end) end(); else journal.late.splice(0).forEach((land) => land());
+    await flush(); await flush();
+    if (mode === 'ok') assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'), 'added, and closed');
+    else assert.ok(env.modalRoot.textContent.includes('new.tile'), 'still the file that was sent');
+    assert.deepStrictEqual(stuck(env), []);
+    env.leave();
+  });
+}
+
+test('a lost add of one address, then a tile with the same last part from another maker: it isn\'t taken for the one asked for', async () => {
+  const { env, journal, band } = await tilePage();
+  const mine = 'at://did:plc:example0000000000000009/ing.dasl.masl/self';
+  const other = { ...sampleInstalledAtproto(), tile_id: 'tl_b2000000000000000000000c' };
+  other.origin = { ...other.origin, uri: 'at://did:plc:example0000000000000005/ing.dasl.masl/self', did: 'did:plc:example0000000000000005', handle_hint: 'bob.example', rkey: 'self' };
+  other.active = { ...other.active, name: 'the other tile' };
+  journal.mode = 'never';
+  typeAddress(env, mine);
+  submitAdd(env);
+  await flush();
+  assert(env.modalRoot.querySelector('[data-add-error]'));
+  journal.installed.push(other); // from another window
+  await lookAway(env);
+  assert.notStrictEqual(band()?.getAttribute('role'), 'status');
+  env.leave();
+});
+
+test('a refusal that may be of the second copy, and the read after it is missed: not told as refused', async () => {
+  for (const name of ['add a file', 'remove']) {
+    const { env, journal, said } = await tilePage();
+    const real = env.win.setTimeout;
+    env.win.setTimeout = (fn, ms, ...a) => real(fn, 0, ...a);
+    const fetch = journal.fetch;
+    env.win.fetch = (url, opts = {}) => {
+      if ((opts.method || 'GET') === 'GET') return fetch(url, opts);
+      journal.mode = 'commit-500';
+      return fetch(url, opts).then(() => {
+        journal.readFails = true;
+        return name === 'remove'
+          ? jsonResp(404, { error: 'that tile is not here', reason_code: 'tile_not_found' })
+          : jsonResp(409, { error: 'already present', reason_code: 'duplicate_tile', meta: { existing_tile_id: 'tl_b2000000000000000000000e' } });
+      });
+    };
+    TILE_CHANGES[name](env);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    await flush();
+    assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')), name);
+    env.leave();
+  }
+});
+
+test('a device whose access has ended: denied, so its access is looked at', async () => {
+  const { env, journal, said } = await tilePage();
+  const asked = [];
+  const fetch = journal.fetch;
+  env.win.fetch = (url, opts = {}) => {
+    asked.push(`${opts.method || 'GET'} ${url}`);
+    if ((opts.method || 'GET') === 'GET') return url === '/api/shell' ? jsonResp(403, { error: 'access ended', reason_code: 'pl_revoked' }) : fetch(url, opts);
+    return jsonResp(403, { error: 'access ended', reason_code: 'pl_revoked' });
+  };
+  const states = [];
+  const settle = env.win.SolWrites.settle;
+  env.win.SolWrites.settle = async (...a) => { const r = await settle(...a); states.push(r.state); return r; };
+  TILE_CHANGES.pin(env);
+  await flush(); await flush();
+  assert.deepStrictEqual(states, ['denied']);
+  assert(asked.includes('GET /api/shell'));
+  env.leave();
+});
+
+test('an open that is answered after the add dialog was opened leaves what is typed', async () => {
+  const journal = tileJournal();
+  let answer;
+  const env = makeEnv({ fetchImpl: journal.fetch, hostImpl: { types: ['tile.open'], send: (m) => new Promise((resolve) => { answer = () => resolve({ type: 'tile.result', id: m.id, status: 'opened' }); }) } });
+  await env.mount();
+  env.root.querySelector('[data-action="open"]').click();
+  await flush();
+  typeAddress(env, ADDRESS);
+  answer();
+  await flush();
+  assert.strictEqual(typed(env), ADDRESS);
+  env.leave();
+});
+
+test('pressing a lost add and pin again, once it is there: told as pinned, by its name', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'late';
+  typeAddress(env, ADDRESS);
+  const pin = env.modalRoot.querySelector('#tiles-add-pin');
+  pin.checked = true; pin.fire('change');
+  submitAdd(env);
+  await flush();
+  journal.late.shift()();
+  submitAdd(env);
+  await flush(); await flush();
+  assert(band()?.getAttribute('data-tiles-receipt').includes('pinned'));
+  assert(band().textContent.includes('minesweeper'));
+  env.leave();
+});
+
+test('two pins out at a lock, one made and one never: something still says the other is in doubt', async () => {
+  const { env, journal, band } = await tilePage();
+  const other = journal.installed[1].tile_id;
+  const fetch = journal.fetch;
+  env.win.fetch = (url, opts = {}) => {
+    if ((opts.method || 'GET') === 'GET') return fetch(url, opts);
+    if (url.includes(other)) { fetch(url, opts); return new Promise(() => {}); }
+    return new Promise(() => {}); // never made
+  };
+  journal.mode = 'commit-held';
+  TILE_CHANGES.pin(env); // never made
+  env.root.querySelector(`[data-action="pin"][data-tile-id="${other}"]`).click();
+  await flush();
+  lock(env); unlock(env);
+  await flush(); await flush();
+  assert(env.root.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')));
+  env.leave();
+});
+
+test('the look for one change is overtaken by the read after another: no doubt about what the page shows', async () => {
+  const { env, journal, band } = await tilePage();
+  const other = journal.installed[1].tile_id;
+  const fetch = journal.fetch;
+  let give; let hold = false; const held = [];
+  env.win.fetch = (url, opts = {}) => {
+    if ((opts.method || 'GET') === 'GET') {
+      if (hold) { hold = false; const now = fetch(url, opts); return new Promise((resolve) => { held.push(() => resolve(now)); }); }
+      return fetch(url, opts);
+    }
+    if (url.includes(other)) { journal.mode = 'commit-500'; const p = fetch(url, opts); hold = true; return p; }
+    return new Promise((resolve) => { give = () => { journal.mode = 'commit-500'; fetch(url, opts); resolve(jsonResp(200, {})); }; });
+  };
+  TILE_CHANGES.pin(env);
+  await flush();
+  env.root.querySelector(`[data-action="pin"][data-tile-id="${other}"]`).click();
+  await flush();
+  assert.strictEqual(held.length, 1, 'the look for the second is out');
+  give(); // the first is answered, and its read overtakes
+  await flush();
+  held[0]();
+  await flush(); await flush();
+  const shown = env.root.querySelector(`[data-action="pin"][data-tile-id="${other}"]`).getAttribute('aria-pressed');
+  assert.strictEqual(shown, 'true');
+  assert.notStrictEqual(band()?.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')), true);
+  env.leave();
+});
+
+test('two pins with no answer, then the second is saved: the first is still in doubt', async () => {
+  const { env, journal, band } = await tilePage();
+  const [a, b] = journal.installed.map((tile) => tile.tile_id);
+  journal.mode = 'never';
+  env.root.querySelector(`[data-action="pin"][data-tile-id="${a}"]`).click();
+  await flush();
+  journal.mode = 'ok';
+  env.root.querySelector(`[data-action="pin"][data-tile-id="${b}"]`).click();
+  await flush(); await flush();
+  assert(env.root.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')), 'the first is still in doubt, and nothing says so');
+  env.leave();
+});
+
 (async () => {
   let passed = 0;
   for (const tc of cases) {

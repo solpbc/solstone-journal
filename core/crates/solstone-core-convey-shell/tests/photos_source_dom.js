@@ -1923,6 +1923,31 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     poll.h.dispose();
   });
 
+  await test('a range the owner picked after one was sent stays while that one is brought in, and the one that was sent closes', async () => {
+    const steady = (range, more) => ({ ...STEADY, choice: { range, range_start_at: null, can_widen: true, ...more } });
+    for (const [newer, choice, stays] of [[true, {}, true], [false, {}, false], [true, { can_widen: false }, false]]) {
+      const { h, j } = await open(CHANGES.widen);
+      j.fate = 'late';
+      await CHANGES.widen.press(h);
+      assert.ok(says(h, UNSURE));
+      if (newer) {
+        const pickRange = h.root.querySelector('[data-range="all"]').querySelector('input');
+        pickRange.checked = true;
+        pickRange.fire({ type: 'change', target: pickRange });
+      }
+      j.land();
+      await h.shell.show(false);
+      await h.shell.show(true);
+      assert.strictEqual(status(h), 'bringing_in');
+      j.snap = { ...j.snap, ...steady('1y', choice) };
+      await h.shell.tick();
+      assert.strictEqual(status(h), 'steady');
+      assert.strictEqual(Boolean(h.root.querySelector('[data-action="widen-confirm"]')), stays, `${newer} ${stays}`);
+      if (stays) assert.ok(h.root.querySelector('[data-range="all"]').querySelector('input').checked);
+      h.dispose();
+    }
+  });
+
   await test('a late reply ends the doubt, and leaves what is newer as it is', async () => {
     const inDoubt = async (name) => {
       const box = await open(CHANGES[name]);

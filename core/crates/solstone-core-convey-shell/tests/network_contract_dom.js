@@ -1925,15 +1925,16 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(p.byId('link-local-network-error').hidden, true, 'error alert clears after recovery');
 
     // Pairing recovery hides this-computer when POST /open leaves bind_failed: true.
+    let local = {
+      open: false,
+      can_change: true,
+      windows_asks: true,
+      listening_on: 'this_pc',
+      bind_failed: false,
+      host_capabilities: { same_computer_pairing: true },
+    };
     const pairAnswers = journal(copy, {
-      'GET /app/network/api/local-network': {
-        open: false,
-        can_change: true,
-        windows_asks: true,
-        listening_on: 'this_pc',
-        bind_failed: false,
-        host_capabilities: { same_computer_pairing: true },
-      },
+      'GET /app/network/api/local-network': () => local,
       'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
     });
     const pm = await boot(env, '/app/network/', { answers: pairAnswers });
@@ -1947,6 +1948,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     pm.holds.push((call) => call.method === 'POST' && call.url.endsWith('/app/network/local-network/open'));
     pm.press(openBtn);
     await settle();
+    local = { ...local, listening_on: 'not_listening', bind_failed: true };
     lastCall(pm, 'POST', '/app/network/local-network/open').answer({
       open: false,
       can_change: true,
@@ -2500,7 +2502,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
   function keeping(start = {}) {
     const j = {
       devices: [DELIVERED, NEVER].map((row) => Object.assign({ description_revision: 1 }, row)),
-      home: '192.168.1.5:7657', open: true, free: false, link: { state: 'not_enabled' },
+      home: '192.168.1.5:7657', open: true, free: false, link: { state: 'not_enabled', posture: 'direct' },
       ending: 'ok', commits: 0, changes: [], used: false, invitations: new Set(), codes: 0,
       ...start,
     };
@@ -2511,14 +2513,16 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       return { open, can_change: true, windows_asks: true, listening_on: open || j.closing ? 'local_network' : 'this_pc', agents_on_network: j.agents === true };
     };
     j.local = local;
+    // A private network that lapsed isn't enabled, and its posture is still `spl`.
+    const spl = () => (j.link.posture || (j.link.state === 'enabled' ? 'spl' : 'direct'));
     const link = (next) => { j.link = next; return { ok: true, state: next.state, status: next, operation: next.operation }; };
     const base = journal(copy, {
-      'GET /app/network/api/state': () => ({ posture: j.link.state === 'enabled' ? 'spl' : 'direct', link_copy: copy, free_private_network: j.free, keyed_pairing: j.keyed === true }),
+      'GET /app/network/api/state': () => ({ posture: spl(), link_copy: copy, free_private_network: j.free, keyed_pairing: j.keyed === true }),
       'GET /app/network/api/status': () => ({
-        posture: j.link.state === 'enabled' ? 'spl' : 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: j.home, home_candidates: [],
+        posture: spl(), reachability: 'online', device_addresses: [], vpn: null, home_address: j.home, home_candidates: [],
       }),
       'GET /app/network/api/clients': () => ({ clients: j.devices }),
-      'GET /app/network/api/private-link': () => j.link,
+      'GET /app/network/api/private-link': () => ({ posture: spl(), ...j.link }),
       'GET /app/network/api/local-network': local,
       'GET /app/network/api/pair/nonce-status': () => ({ present: true, used: j.used, device: j.used ? { cid: DELIVERED.cid, display_label: 'suze' } : undefined }),
     });
@@ -2549,7 +2553,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     j.answers = (url, opts, call) => {
       const { pathname } = new URL(url, ORIGIN);
       const body = opts?.body ? JSON.parse(opts.body) : {};
-      if (body.invitation === 'check') return { present: j.invitations.has(body.window), pending: false, used: false };
+      if (body.invitation === 'check') return { present: j.invitations.has(body.window), pending: false, used: j.usedKeyed === true, device: j.usedKeyed ? { cid: DELIVERED.cid, display_label: 'suze' } : undefined };
       const hit = changes.find(([method, path]) => method === call.method && path.test(pathname));
       if (!hit) return base(url, opts);
       j.changes.push(call);
@@ -3382,6 +3386,134 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     await pass(p, 5000);
     assert.ok(!dialog('complete').hidden, 'paired');
     assert.ok(p.reads('/app/network/api/pair/nonce-status').length === 1, 'asked once');
+  });
+
+  await test('an updated app\'s link that ran out is asked about once more, and one used in time says so', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const mark = { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] };
+    for (const how of ['out of reach', 'a check out', 'on the page']) {
+      for (const used of [false, true]) {
+        const said = `${how}, ${used ? 'used' : 'unused'}`;
+        const { p, j, dialog, open } = await openCode({ keyed: true });
+        j.ending = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark } : body); };
+        await open();
+        p.press(p.q('[data-pairing-action="updated"]'));
+        await settle();
+        assert.ok(!dialog('material').hidden && dialog('link-value').textContent !== '', `${said}: shown`);
+        const checks = () => p.writes().filter((call) => call.body && JSON.parse(call.body).invitation === 'check');
+        if (how === 'out of reach') {
+          p.setLink(true);
+          j.usedKeyed = used;
+          await pass(p, 126000);
+          assert.ok(!dialog('expired').hidden && dialog('link-value').textContent === '', `${said}: its time is over`);
+          p.setLink(false);
+          await pass(p, 5000);
+        } else if (how === 'a check out') {
+          await pass(p, 100000);
+          p.holds.push((call) => call.body && JSON.parse(call.body).invitation === 'check');
+          await pass(p, 27000);
+          p.holds.length = 0;
+          j.usedKeyed = used;
+          // It was asked before the device paired.
+          const waiting = checks().filter((call) => !call.settled);
+          assert.ok(waiting.length === 1, `${said}: one is out (${waiting.length})`);
+          waiting[0].answer({ present: true, pending: false, used: false });
+          await settle();
+        } else {
+          await pass(p, 100000);
+          j.usedKeyed = used;
+          await pass(p, 27000);
+        }
+        assert.ok(dialog('complete').hidden === !used && dialog('expired').hidden === used, `${said}: ${used ? 'paired' : 'expired'}`);
+        const asked = checks().length;
+        p.setLink(true);
+        await pass(p, 1000);
+        p.setLink(false);
+        await pass(p, 5000);
+        assert.ok(checks().length === asked, `${said}: and not asked again`);
+        const sent = j.changes.length;
+        p.press(p.q('[data-pairing-action="close"]'));
+        await settle();
+        assert.ok(p.byId('link-pairing-dialog').hidden && j.changes.length === sent, `${said}: closed, with nothing left to end`);
+      }
+    }
+  });
+
+  await test('opening the network for one pairing does nothing to another, whatever its answer', async () => {
+    for (const how of ['ok', 'never', 'commit-lost-body']) {
+      for (const second of ['ok', 'refused']) {
+        const said = `${how}, then ${second}`;
+        const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+        const { p, j, dialog, open, reason } = await openCode({ open: false, ending: closed });
+        await open();
+        j.ending = 'held';
+        p.press(p.q('[data-pairing-action="local-network-open"]'));
+        await settle();
+        const opening = j.changes.at(-1);
+        p.press(p.q('[data-pairing-action="close"]'));
+        await settle();
+        j.ending = second === 'ok' ? 'ok' : (call) => call.answer({ reason_code: 'pairing_key_invalid', error: 'journal says no' }, 400);
+        await open();
+        const shown = () => [dialog('material').hidden, dialog('unavailable').hidden, dialog('link-value').textContent, reason(), j.changes.length].join('|');
+        const before = shown();
+        assert.ok(dialog('material').hidden === (second !== 'ok'), `${said}: the other one is there`);
+        ENDINGS[how](opening, () => { j.open = true; return j.local(); });
+        await pass(p, 3000);
+        assert.ok(shown() === before, `${said}: it stays as it was (${before} → ${shown()})`);
+      }
+    }
+  });
+
+  await test('a private network that lapsed or was suspended is called off or off only once the journal\'s own posture says so', async () => {
+    const offered = (condition) => ({ state: 'not_enabled', reach_condition: condition, posture: 'spl', actions: { enable: condition === 'lapsed', disable: false, cancel: false } });
+    for (const condition of ['lapsed', 'suspended']) {
+      for (const ending of ['never', (call) => call.answer({ reason_code: 'service_operation_failed', error: 'journal says no' }, 500)]) {
+        const { p, j, open } = await openCode({ free: true, link: offered(condition), ending: (call) => call.answer({ reason_code: 'relay_pairing_unavailable', error: 'journal says no' }, 503) });
+        await open();
+        j.ending = ending;
+        p.press(p.q('[data-pairing-action="private-link-disable"]'));
+        await settle();
+        answerQuestion(p);
+        await pass(p, 3000);
+        const sent = j.changes.filter((call) => call.url.endsWith('/disable')).length;
+        assert.ok(sent === 1 && headline(p) === unsettled(p), `${condition}: it can't tell (says "${headline(p)}")`);
+        await pass(p, 40000);
+        assert.ok(headline(p) === unsettled(p), `${condition}: nor later (says "${headline(p)}")`);
+        j.link = { state: 'not_enabled', reach_condition: 'off', posture: 'direct', actions: { enable: true } };
+        await pass(p, 40000);
+        assert.ok(headline(p) === copy.PRIVATE_LINK_DISABLE_SUCCESS, `${condition}: off, once it is (says "${headline(p)}")`);
+      }
+    }
+    // A turn-on that ends by itself wasn't called off.
+    const { p, j } = await keepingPage('/app/network/', { free: true, ending: 'never', link: { state: 'pending', reach_condition: 'off', posture: 'spl', actions: { cancel: true } } });
+    CHANGES['private network called off'].act(p);
+    j.link = offered('lapsed');
+    for (const ms of [3000, 40000]) {
+      await pass(p, ms);
+      assert.ok(j.changes.length === 1 && headline(p) === unsettled(p), `called off: it can't tell (says "${headline(p)}")`);
+    }
+  });
+
+  await test('a refusal\'s own picture of the network never takes the place of a newer read', async () => {
+    const { p, j } = await keepingPage('/app/network/', { open: true });
+    const drawn = () => `${p.byId('link-local-network-state').textContent}|${p.byId('link-local-network-toggle').textContent}`;
+    const before = drawn();
+    const told = { ...j.local(), error: 'x', detail: 'could not close' };
+    const press = async (then) => {
+      j.ending = (call) => { call.answer(told, 500); then(); };
+      CHANGES['local network off'].act(p);
+      await settle();
+    };
+    // The choice is saved while the answer is on its way.
+    await press(() => { j.open = false; j.closing = true; });
+    assert.ok(drawn() !== before, 'the page shows what the journal listed last');
+    assert.ok(p.byId('link-local-network-error').textContent === unsettled(p), p.byId('link-local-network-error').textContent);
+    // Where the read says the same, the journal's reason stands.
+    const { p: q, j: k } = await keepingPage('/app/network/', { open: true });
+    k.ending = (call) => call.answer(told, 500);
+    CHANGES['local network off'].act(q);
+    await settle();
+    assert.ok(q.byId('link-local-network-error').textContent === 'could not close', q.byId('link-local-network-error').textContent);
   });
 
   return cases;

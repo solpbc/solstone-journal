@@ -22,13 +22,14 @@ const MORE_STATE_FIELDS = [
 // runs when the script loads. The backup helper is the fragment's, loaded
 // once for the page, and dispose does not remove it.
 (function () {
-  // A pin write outlives the view. This holds its outcome, not the page, so
-  // the owner can leave while it is in flight. The next mount reads the shell
-  // and paints that when this view did not.
-  let pinWrite = null;
+  // A pin outlives the view: the owner can leave while it is on its way. Its
+  // answer is drawn on whichever page is open by then, and one that got none
+  // is looked up by the next page.
+  const pinWrites = new Set();
+  let page = null; // the page as it is drawn now: { ctx, root, settle }
   // Counts every change of a pin that goes out or is answered.
   let pinMoves = 0;
-  // How long the page waits for that last pin before it draws the cards.
+  // How long the page waits for those pins before it draws the cards.
   const PIN_WAIT_MS = 1000;
   const STATE_CACHE_TTL_MS = 30000;
   const STATE_CONCURRENCY = 3;
@@ -249,13 +250,15 @@ const MORE_STATE_FIELDS = [
   // Draws a list of pins, asked for when the count above was `since`. Answers can
   // come in any order: with a change since then, the list says only what became of
   // `view`, the pin it was asked about.
-  function drawPins(root, shell, pinned, since, view) {
+  function drawPins(shell, pinned, since, view) {
     if (since !== pinMoves) {
       const now = Array.from(shell.pinned || []);
       if (!view || now.includes(view) === pinned.includes(view)) return;
       pinned = pinned.includes(view) ? now.concat(view) : now.filter((name) => name !== view);
     }
-    applyPinned(root, shell, pinned);
+    const open = page && here(page.ctx, page.root) ? page : null;
+    applyPinned(open && open.root, shell, pinned);
+    if (open) open.settle();
   }
 
   // On the card whose pin was pressed: the page can be scrolled far from its
@@ -316,25 +319,29 @@ const MORE_STATE_FIELDS = [
     const busy = new Set();
     // The pins the owner was told couldn't be confirmed, and what they asked for.
     const unsure = new Map();
-    // Drawn as the pins the journal names, wherever the owner is by then.
-    const show = (pinned, since, view) => drawPins(here(ctx, root) ? root : null, shell, pinned, since, view);
+    page = {
+      ctx,
+      root,
+      // Whatever the pins drawn now answer is no longer in doubt.
+      settle() {
+        const pins = pinnedSet(shell);
+        unsure.forEach(({ button, want }, name) => {
+          if (busy.has(name) || pins.has(name) !== want) return;
+          unsure.delete(name);
+          clearSaveError(button);
+          window.SolWrites.settled(ctx, `pin:${name}`);
+        });
+      },
+    };
     const readPins = async (view) => {
       const since = pinMoves;
       const fresh = await ctx.read('/api/shell', { fresh: true, noAuthRedirect: true });
       if (!Array.isArray(fresh?.pinned)) throw new Error('shell response');
-      show(fresh.pinned, since, view);
+      drawPins(shell, fresh.pinned, since, view);
       return fresh.pinned;
     };
     ctx.onReturn(async () => {
-      if (!unsure.size || busy.size) return;
-      const pinned = await readPins().catch(() => null);
-      if (!pinned || busy.size) return;
-      unsure.forEach(({ button, want }, name) => {
-        if (pinned.includes(name) !== want) return;
-        unsure.delete(name);
-        clearSaveError(button);
-        window.SolWrites.settled(ctx, `pin:${name}`);
-      });
+      if (unsure.size && !busy.size) await readPins().catch(() => {});
     });
     root.querySelectorAll('[data-pin-view]').forEach((button) => {
       ctx.on(button, 'click', async () => {
@@ -369,13 +376,12 @@ const MORE_STATE_FIELDS = [
               noAuthRedirect: true
             }).then((response) => {
               if (!response || !Array.isArray(response.pinned)) throw new Error('pins response');
-              show(response.pinned, since, name);
+              drawPins(shell, response.pinned, since, name);
               pinMoves += 1;
               return response;
             });
-            // For the next mount, if the owner leaves before the answer.
-            write = request.then(() => { if (pinWrite === write) pinWrite = null; }, () => {});
-            pinWrite = write;
+            write = request.then(() => { pinWrites.delete(write); return true; }, () => false);
+            pinWrites.add(write);
             return request;
           },
           check: () => readPins(name),
@@ -384,7 +390,7 @@ const MORE_STATE_FIELDS = [
         });
         busy.delete(name);
         if (!here(ctx, root)) return;
-        if (pinWrite === write) pinWrite = null;
+        pinWrites.delete(write);
         button.removeAttribute('aria-disabled');
         tell(result);
       });
@@ -442,7 +448,9 @@ const MORE_STATE_FIELDS = [
             slot.hidden = true;
           }
         } catch (error) {
-          if (here(ctx, root) && window.readOutcome(error) !== 'transient') slot.hidden = true;
+          // One that took too long is stopped here: it says nothing either.
+          const missed = controller.signal.aborted || window.readOutcome(error) === 'transient';
+          if (here(ctx, root) && !missed) slot.hidden = true;
         } finally {
           ctx.clearTimeout(timer);
         }
@@ -462,18 +470,18 @@ const MORE_STATE_FIELDS = [
     const shell = await shellFromPage();
     if (!shell || ctx.disposed) return;
 
-    let painted = false;
-    if (pinWrite) {
-      const pending = pinWrite;
-      pinWrite = null;
-      const corrected = pending.then(async () => {
-        if (ctx.disposed) return;
+    if (pinWrites.size) {
+      const looked = Array.from(pinWrites, async (write) => {
+        if (await write || ctx.disposed) return;
         const since = pinMoves;
         const fresh = await window.apiJson('/api/shell', { scope: 'shell', noAuthRedirect: true, signal: ctx.signal });
-        if (!ctx.disposed && Array.isArray(fresh?.pinned)) drawPins(painted ? root : null, shell, fresh.pinned, since);
-      }).catch(() => {
-        // The shell already in hand still paints. The write was not shown as failed.
+        if (ctx.disposed || !Array.isArray(fresh?.pinned)) return;
+        pinWrites.delete(write);
+        drawPins(shell, fresh.pinned, since);
       });
+      // The shell already in hand still paints. A pin nobody could look up is
+      // left for the next page.
+      const corrected = Promise.all(looked.map((look) => look.catch(() => {})));
       let timer;
       await Promise.race([corrected, new Promise((resolve) => { timer = ctx.setTimeout(resolve, PIN_WAIT_MS); })]);
       ctx.clearTimeout(timer);
@@ -481,7 +489,6 @@ const MORE_STATE_FIELDS = [
     if (ctx.disposed) return;
 
     paint(root, shell, PIN_ICON);
-    painted = true;
     rememberApps(root, shell);
     const input = root.querySelector('#more-filter');
     if (input) ctx.on(input, 'input', () => applyFilter(root));

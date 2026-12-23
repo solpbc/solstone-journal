@@ -296,7 +296,8 @@
     const status = Number(error && error.status) || 0;
     const reason = (error && error.reasonCode) || '';
     if (status === 405 || status === 413) return true;
-    if (!reason || reason === 'local_access_closed') return false;
+    // Access that has ended says nothing about this change.
+    if (!reason || status === 401 || status === 403) return false;
     return (status >= 400 && status < 500) || REFUSED_WITH_5XX.includes(reason);
   }
 
@@ -335,7 +336,7 @@
       modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, about, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
       drawn: false, // the library has been read at least once
-      unconfirmed: null, // a change nothing has settled yet: { subject, shown, receipt }
+      doubts: new Map(), // by subject, the changes nothing has settled yet: { shown, receipt, name, text, key }
       readySent: false,
     };
 
@@ -372,7 +373,6 @@
     }
 
     function setReceipt(tone, key, args, rawText) {
-      state.unconfirmed = null;
       state.receipt = {
         tone,
         key: key || '',
@@ -392,13 +392,21 @@
     const now = () => (typeof ctx.now === 'function' ? ctx.now() : Date.now());
 
     // Reads the library into the page. Rejects as `ctx.read` does. False when
-    // a newer read, or something the owner has open, means it isn't drawn.
-    async function readList(background, returned = false) {
+    // something the owner has open means it isn't drawn. One overtaken by a
+    // newer read ends as that one does.
+    let newestRead = null;
+    function readList(background, returned = false) {
+      newestRead = readOnce(background, returned);
+      return newestRead;
+    }
+
+    async function readOnce(background, returned) {
       const seq = ++listSeq;
       inFlightCount += 1;
       try {
         const body = await ctx.read(API_LIST, { fresh: true });
-        if (!alive() || seq !== listSeq) return false;
+        if (!alive()) return false;
+        if (seq !== listSeq) return newestRead;
         if (!body || !Array.isArray(body.suggested) || !Array.isArray(body.installed)) throw new Error('tiles list');
         if (returned && inUse()) {
           owesRead = true;
@@ -415,14 +423,15 @@
         if (state.expandedId && !findInstalled(state.expandedId)) state.expandedId = null;
         if (state.modal && state.modal.tileId && !findInstalled(state.modal.tileId)) state.modal = null;
         // One that landed after its own check.
-        const { unconfirmed } = state;
-        if (unconfirmed && unconfirmed.shown(state)) {
-          unconfirmed.receipt();
-          global.SolWrites.settled(ctx, unconfirmed.subject);
-        }
+        state.doubts.forEach((doubt, subject) => {
+          if (!doubt.shown || !doubt.shown(state)) return;
+          state.doubts.delete(subject);
+          doubt.receipt();
+          global.SolWrites.settled(ctx, subject);
+        });
         return true;
       } catch (error) {
-        if (seq !== listSeq) return false;
+        if (seq !== listSeq) return newestRead;
         throw error;
       } finally {
         inFlightCount = Math.max(0, inFlightCount - 1);
@@ -430,6 +439,7 @@
       }
     }
 
+    // True once the page shows the library as just read.
     async function loadList(options) {
       const background = Boolean(options && options.background);
       if (options && options.initial) {
@@ -437,10 +447,12 @@
         state.loadError = null;
         render();
       }
+      let fresh = false;
       try {
-        if (!await readList(background, options?.returned)) return;
+        fresh = await readList(background, options?.returned);
+        if (!fresh) return false;
       } catch (error) {
-        if (!alive() || background) return;
+        if (!alive() || background) return false;
         // No answer says nothing about the library already on the page.
         if (!state.drawn || global.readOutcome(error) !== 'transient') {
           state.loadError = {
@@ -452,17 +464,28 @@
       state.loading = false;
       render();
       markReady();
+      return fresh;
     }
 
     // Sends one change and says what became of it: true once the journal
     // holds it. `what` names it for the write helper. `shown` tells whether a
     // library as read shows it, `receipt` says it is done, `failed` says it
-    // isn't, with the journal's reason. `already` tells whether the library shows
+    // isn't, with the journal's reason and, if it can't tell, the doubt. `name`
+    // is what the owner calls it. `already` tells whether the library shows
     // it once the journal has refused this, where that alone can say so.
-    async function change(what, url, options, { shown, already = shown, receipt, failed }) {
+    async function change(what, url, options, { shown, already = shown, receipt, failed, name }) {
       // Told by a read alone, or found to be done by an earlier press.
       async function draw(result) {
         if (!alive() || result.state === 'dropped') return false;
+        const doubtful = () => {
+          const text = global.SolWrites.unsettledText('unconfirmed');
+          const doubt = { shown, receipt, name, text, key: result.error?.reasonCode || 'err' };
+          state.doubts.set(what.subject, doubt);
+          failed(text, result.error, doubt);
+          return false;
+        };
+        if (result.state === 'unconfirmed') return doubtful();
+        if (['saved', 'refused'].includes(result.state)) state.doubts.delete(what.subject);
         if (result.state === 'saved') {
           receipt(result.value);
           if (result.value) await loadList();
@@ -477,9 +500,10 @@
           // What the owner asked for may already be so, from another window or
           // from a first copy of this change: a browser may send one twice.
           if (already && ['invalid_state', 'tile_not_found', 'duplicate_tile'].includes(result.error.reasonCode)) {
-            await loadList();
+            const fresh = await loadList();
             if (!alive()) return false;
-            if (!state.loadError && already(state, result.error)) {
+            if (!fresh) return doubtful();
+            if (already(state, result.error)) {
               receipt();
               return true;
             }
@@ -492,7 +516,6 @@
           return false;
         }
         failed(global.SolWrites.unsettledText(result.state), result.error);
-        if (result.state === 'unconfirmed' && shown) state.unconfirmed = { subject: what.subject, shown, receipt };
         return false;
       }
 
@@ -509,7 +532,13 @@
       }));
     }
 
-    function failedReceipt(text, error) {
+    // A doubt has a band of its own, which stays until that change is settled.
+    function failedReceipt(text, error, doubt) {
+      if (doubt) {
+        doubt.band = true;
+        state.receipt = null;
+        return;
+      }
       setReceipt('err', (error && error.reasonCode) || '', null, text);
     }
 
@@ -586,10 +615,11 @@
                 : 'journal.window.tiles.suggested.receipt.added', [['name', pkg.name]]);
             }
           },
-          failed: (text, error) => {
+          failed: (text, error, doubt) => {
             state.cardReceipts.set(id, text);
-            failedReceipt(text, error);
+            failedReceipt(text, error, doubt);
           },
+          name: pkg.name,
         });
       });
     }
@@ -610,6 +640,7 @@
           ? 'journal.window.tiles.receipt.pinned'
           : 'journal.window.tiles.receipt.unpinned', [['name', name]]),
         failed: failedReceipt,
+        name,
       }));
     }
 
@@ -629,6 +660,7 @@
           ? setCommittedReceipt(answer, 'ok', 'journal.window.tiles.update.receipt.applied', [['name', name]])
           : setCommittedReceipt(answer, 'calm', 'journal.window.tiles.update.receipt.dismissed', [['name', name]])),
         failed: failedReceipt,
+        name,
       }));
     }
 
@@ -655,6 +687,7 @@
               else setCommittedReceipt(answer, 'calm', 'journal.window.tiles.receipt.update.found', [['name', name]]);
             },
             failed: failedReceipt,
+            name,
           });
         } finally {
           state.checkingId = null;
@@ -683,6 +716,7 @@
           else setCommittedReceipt(answer, 'calm', 'journal.window.tiles.update.file.loaded', [['name', name]]);
         },
         failed: failedReceipt,
+        name,
       }));
     }
 
@@ -707,6 +741,7 @@
             setCommittedReceipt(answer, 'calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
           },
           failed: failedReceipt,
+          name,
         });
         closeQuestion();
       });
@@ -716,6 +751,12 @@
     const addIntent = (m) => (m.tab === 'file'
       ? m.file ? `${fileIntent(m.file)} ${Boolean(m.pin)}` : ''
       : JSON.stringify({ uri: String(m.address || '').trim(), pin: Boolean(m.pin) }));
+
+    const fromAddress = (list, uri) => {
+      const [, , who, , rkey] = uri.split('/');
+      return list.installed.filter(({ origin }) => origin?.kind === 'atproto_record' && origin.rkey === rkey
+        && (origin.did === who || String(origin.handle_hint || '').toLowerCase() === who.toLowerCase()));
+    };
 
     async function handleSubmitAdd() {
       const m = state.modal;
@@ -738,6 +779,7 @@
       let url;
       let options;
       let fallbackName;
+      let address = '';
       let shown;
       let already;
       let found = null;
@@ -767,13 +809,14 @@
           fail('invalid_at_uri', t('journal.window.tiles.add.address.invalid'));
           return;
         }
+        address = uri;
         fallbackName = uri;
         url = API_IMPORT_ATPROTO;
         options = { method: 'POST', headers: JSON_HEADERS, body: intent };
-        // The one this added: not here before, and from the same address.
+        // The one this added: not here before, and from the same address. A handle
+        // the journal knows by another name leaves it open.
         shown = (list) => {
-          found = list.installed.find((tile) => !known.has(tile.tile_id)
-            && tile.origin?.kind === 'atproto_record' && tile.origin.rkey === uri.split('/').pop());
+          found = fromAddress(list, uri).find((tile) => !known.has(tile.tile_id)) || null;
           return Boolean(found) && (!pin || isPinned(found));
         };
       }
@@ -784,6 +827,8 @@
         shown,
         already,
         receipt: (answer) => {
+          // An earlier press can have added it, and this one only found it.
+          if (!answer && !found && address) [found = null] = fromAddress(state, address);
           const name = tileName((answer && answer.tile) || answer || found) || fallbackName;
           // The dialog may be gone, or hold the next one the owner is adding.
           if (mine()) state.modal = null;
@@ -797,9 +842,10 @@
             ? 'journal.window.tiles.add.receipt.pinned'
             : 'journal.window.tiles.add.receipt', [['name', name]]);
         },
-        failed: (text, error) => {
+        name: fallbackName,
+        failed: (text, error, doubt) => {
           if (!mine()) {
-            failedReceipt(text, error);
+            failedReceipt(text, error, doubt);
             return;
           }
           const existing = error && error.status === 409 && error.payload && error.payload.meta && error.payload.meta.existing_tile_id;
@@ -808,9 +854,11 @@
         },
       });
       if (!alive()) return;
+      const undrawn = m.busy;
       m.busy = false;
       if (state.readOnly && state.modal === m) state.modal = null;
       render();
+      if (undrawn && state.modal === m) renderModal();
     }
 
     async function handleOpenTile(tile) {
@@ -833,6 +881,10 @@
       }
 
       const reqId = `tile-${++openSeq}-${Date.now()}`;
+      const before = state.modal;
+      const show = (modal) => {
+        if (state.modal === before) state.modal = modal;
+      };
       await runBusy(`open:${tile.tile_id}`, async () => {
         try {
           const reply = await Promise.resolve(host.send({
@@ -842,7 +894,7 @@
           }));
           if (!alive()) return;
           if (reply && reply.id !== undefined && reply.id !== reqId) {
-            state.modal = { kind: 'placeholder', tileId: tile.tile_id, variant: 'unavailable' };
+            show({ kind: 'placeholder', tileId: tile.tile_id, variant: 'unavailable' });
             return;
           }
           if (
@@ -850,28 +902,28 @@
             && (reply.type === unsupportedType
               || (reply.type === resultType && reply.status === 'unsupported'))
           ) {
-            state.modal = { kind: 'placeholder', tileId: tile.tile_id, variant: 'unsupported' };
+            show({ kind: 'placeholder', tileId: tile.tile_id, variant: 'unsupported' });
             return;
           }
           if (reply && reply.type === resultType && reply.status === 'opened') {
-            state.modal = null;
+            show(null);
             setReceipt('ok', 'journal.window.tiles.receipt.opened', [['name', tileName(tile)]]);
             return;
           }
           if (reply && reply.type === resultType && reply.status === 'unavailable') {
             const variant = reply.reason === 'journal_offline' ? 'offline' : 'unavailable';
-            state.modal = { kind: 'placeholder', tileId: tile.tile_id, variant };
+            show({ kind: 'placeholder', tileId: tile.tile_id, variant });
             return;
           }
-          state.modal = { kind: 'placeholder', tileId: tile.tile_id, variant: 'unavailable' };
+          show({ kind: 'placeholder', tileId: tile.tile_id, variant: 'unavailable' });
         } catch (err) {
           if (!alive()) return;
           const isTypeErr = err instanceof TypeError || (err && err.name === 'TypeError');
-          state.modal = {
+          show({
             kind: 'placeholder',
             tileId: tile.tile_id,
             variant: isTypeErr ? 'unsupported' : 'unavailable',
-          };
+          });
         }
       });
     }
@@ -1497,7 +1549,7 @@
           fileInput.setAttribute('hidden', '');
           fileInput.addEventListener('change', () => {
             const chosen = fileInput.files && fileInput.files[0];
-            if (!chosen) return;
+            if (!chosen || m.busy) return;
             m.file = chosen;
             m.duplicateId = null;
             if (Number(chosen.size) > MAX_CAR_UPLOAD_BYTES) {
@@ -1520,7 +1572,7 @@
             event.preventDefault();
             drop.className = 'tiles-dropzone';
             const chosen = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-            if (!chosen) return;
+            if (!chosen || m.busy) return;
             m.file = chosen;
             m.duplicateId = null;
             if (Number(chosen.size) > MAX_CAR_UPLOAD_BYTES) {
@@ -1698,6 +1750,18 @@
       modalRoot.appendChild(backdrop);
     }
 
+    function closeButton(onClose) {
+      const button = el(doc, 'button', 'tiles-band-close');
+      button.setAttribute('type', 'button');
+      button.setAttribute('aria-label', t('journal.window.tiles.action.close'));
+      button.appendChild(iconEl(doc, 'x', 16));
+      button.addEventListener('click', () => {
+        onClose();
+        render();
+      });
+      return button;
+    }
+
     function render() {
       while (root.firstChild) {
         root.removeChild(root.firstChild);
@@ -1750,18 +1814,28 @@
           warning.setAttribute('data-tiles-cleanup-warning', 'true');
           band.appendChild(warning);
         }
-        const dismissBtn = el(doc, 'button', 'tiles-band-close');
-        dismissBtn.setAttribute('type', 'button');
-        dismissBtn.setAttribute('aria-label', t('journal.window.tiles.action.close'));
-        dismissBtn.appendChild(iconEl(doc, 'x', 16));
-        dismissBtn.addEventListener('click', () => {
+        band.appendChild(closeButton(() => {
           state.receipt = null;
           state.cardReceipts.clear();
-          render();
-        });
-        band.appendChild(dismissBtn);
+        }));
         root.appendChild(band);
       }
+
+      state.doubts.forEach((doubt) => {
+        if (!doubt.band) return;
+        const band = el(doc, 'div', 'tiles-band is-err');
+        band.setAttribute('role', 'alert');
+        band.setAttribute('data-tiles-receipt', doubt.key);
+        const words = el(doc, 'span');
+        if (doubt.name) words.appendChild(el(doc, 'strong', null, doubt.name + ' '));
+        words.appendChild(el(doc, 'span', null, doubt.text));
+        band.appendChild(words);
+        band.appendChild(closeButton(() => {
+          doubt.band = false;
+          state.cardReceipts.clear();
+        }));
+        root.appendChild(band);
+      });
 
       if (state.loading) {
         const loadingEl = el(doc, 'p', 'tiles-loading', t('journal.window.tiles.loading'));

@@ -1351,6 +1351,8 @@ module.exports = async function agentsContractCases(manifestDir) {
   const DOOR_OFF = { enabled: false, listening: false, address: 'http://127.0.0.1:7659/mcp' };
   const DOOR_ON = { enabled: true, listening: true, address: 'http://127.0.0.1:7659/mcp' };
   const LAN_OFF = { enabled: false, listening: false, port: 7660, fingerprint: 'AA:BB', addresses: [{ url: 'https://192.168.4.47:7660/mcp', listening: false }] };
+  // Turned off and not closed yet, as the journal lists it.
+  const LAN_CLOSING = { enabled: false, listening: false, port: 7660, reason: 'disabled', addresses: [{ url: 'https://192.168.4.47:7660/mcp', listening: false, reason: 'tls_unavailable' }] };
   const LAN_ON = { ...LAN_OFF, enabled: true, listening: true, addresses: [{ url: 'https://192.168.4.47:7660/mcp', listening: true }] };
   const ME_ON = { enabled: true, status: 'on', owner_state: { address: 'abcd1234.solstone.me', status: 'on' } };
   const BYO = { hostname: 'journal.example.test', enabled: false, account_uri: 'https://acme.example.test/acct/1', caa_record: '0 issue "example.test"',
@@ -2729,7 +2731,14 @@ module.exports = async function agentsContractCases(manifestDir) {
   const place = (memory) => `${memory.day}/${memory.stream}/${memory.segment}`;
   const recoverIn = (p) => p.notices.flatMap((notice) => notice.buttons || []).filter((button) => button.label === said(p, 'journal.window.agents.trash.copy.recover.recover')).at(-1);
 
-  // `done` is what the owner sees of a change that was made, `typed` what has
+  // On an agent's page still, with what the journal lists for it told once.
+  const stays = (p, name) => {
+    const notices = p.notices.filter((notice) => !notice.gone && notice.title === name);
+    return Boolean(p.q('[data-save-permission]')) && notices.length === 1 && notices[0].message !== unsettled(p);
+  };
+
+  // `done` is what the owner sees of a change that was made, `late` the same where
+  // that came once the page couldn't tell, if it differs, and `typed` what has
   // to outlive a bad ending, and `about` whom a notice names once the owner
   // has gone somewhere else. `replyOnly`: no read can show that it was made.
   const CHANGES = {
@@ -2764,12 +2773,14 @@ module.exports = async function agentsContractCases(manifestDir) {
       before: async (p) => { await agentPage('oauth:g1')(p); tick(p, 'places', true); tick(p, 'notes', false); },
       act: (p) => p.press(p.q('[data-save-permission]')),
       done: (p, j) => listed(p, 'oauth:g1') && j.agents[0].permission.read.categories.includes('places') && !j.agents[0].permission.read.categories.includes('notes'),
+      late: (p, j) => stays(p, CLAUDE.name) && j.agents[0].permission.read.categories.includes('places'),
       typed: (p) => ticked(p, 'places') && !ticked(p, 'notes') && ticked(p, 'transcripts'), about: CLAUDE.name, repeatable: true,
       refusal: ['permission_conflict', 409],
     },
     'a key\'s name': {
       before: agentPage('bearer:k1'), act: (p) => { p.press(p.q('[data-rename]')); answerQuestion(p, 'my  script'); },
       done: (p) => listed(p, 'bearer:k1') && p.q('.ag-row[data-connection="bearer:k1"]').textContent.includes('my script'), about: KEY.name, repeatable: true,
+      late: (p) => stays(p, 'my script') && p.q('h1').textContent.includes('my script'),
       refusal: ['connection_rename_unsupported', 409],
     },
     pause: {
@@ -2894,7 +2905,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       const held = j.changes[0];
       held.answer(j.make(held));
       await pass(p, 1000);
-      assert.ok(change.done(p, j), `shown as made (says "${told(p)}")`);
+      assert.ok((change.late || change.done)(p, j), `shown as made (says "${told(p)}")`);
     });
 
     await test(`${name}: an answer that access has ended is that, and nothing was removed or changed`, async () => {
@@ -3159,22 +3170,26 @@ module.exports = async function agentsContractCases(manifestDir) {
       await pass(p, 21000);
       assert.ok(onOff(p, which) === 'false', `${name}: the next read shows it`);
       // Saved, and still open when the journal answers.
-      let open = true;
-      const slow = keeping(change.start);
-      const answers = (url, opts, call) => {
-        const answer = slow.answers(url, opts, call);
-        const off = answer?.[door] && !answer[door].enabled && open;
-        return off ? { ...answer, [door]: { ...answer[door], listening: true } } : answer;
-      };
-      const q = await boot(env, '/app/agents/', { answers });
-      await change.before(q, slow);
-      await settle();
-      change.act(q);
-      await settle();
-      assert.ok(onOff(q, which) === 'true', `${name}: still open, and shown so`);
-      open = false;
-      await pass(q, 21000);
-      assert.ok(onOff(q, which) === 'false' && slow.changes.length === 1, `${name}: closed, once it has`);
+      for (const ending of ['ok', 'commit-no-answer']) {
+        let open = true;
+        const slow = keeping({ ...change.start, ending });
+        const answers = (url, opts, call) => {
+          const answer = slow.answers(url, opts, call);
+          const off = answer?.[door] && !answer[door].enabled && open;
+          return off ? { ...answer, [door]: door === 'lan_door' ? LAN_CLOSING : { ...answer[door], listening: true } } : answer;
+        };
+        const q = await boot(env, '/app/agents/', { answers });
+        await change.before(q, slow);
+        await settle();
+        change.act(q);
+        await pass(q, 1000);
+        assert.ok(onOff(q, which) === 'true', `${name}, ${ending}: still open, and shown so`);
+        assert.ok(standing(q).join() === unsettled(q), `${name}, ${ending}: and it says it can't tell (${standing(q)})`);
+        open = false;
+        await pass(q, 21000);
+        assert.ok(onOff(q, which) === 'false' && slow.changes.length === 1, `${name}, ${ending}: closed, once it has`);
+        assert.ok(standing(q).length === 0, `${name}, ${ending}: and nothing is in doubt (${standing(q)})`);
+      }
     }
   });
 
@@ -3215,6 +3230,207 @@ module.exports = async function agentsContractCases(manifestDir) {
     answerQuestion(p, 'fine');
     await settle();
     assert.ok(told(p).at(-1) === unsettled(p), told(p).at(-1));
+  });
+
+  // Whether what a notice says of an agent is what its row says.
+  const onRow = async (p, key, name) => {
+    const message = p.notices.filter((notice) => !notice.gone && notice.title === name).at(-1)?.message;
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    return Boolean(message) && p.q(`.ag-row[data-connection="${key}"]`).textContent.includes(message);
+  };
+
+  await test('what is said of access found saved later is what the list of agents says', async () => {
+    const { p, j } = await pressed(CHANGES['what an agent may see'], 'held');
+    await pass(p, 65000);
+    j.changes[0].answer(j.make(j.changes[0]));
+    await pass(p, 1000);
+    assert.ok(ticked(p, 'places') && !ticked(p, 'notes'), 'untouched, the page stays too');
+    assert.ok(await onRow(p, 'oauth:g1', CLAUDE.name), `(${standing(p)})`);
+  });
+
+  await test('the same access saved again, found saved from the press before, says so and stays', async () => {
+    const { p, j } = await pressed(CHANGES['what an agent may see'], 'never');
+    await pass(p, 1000);
+    j.make(j.changes[0]);
+    p.press(p.q('[data-save-permission]'));
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && stays(p, CLAUDE.name), `nothing more is sent (${j.changes.length}, says "${standing(p)}")`);
+  });
+
+  await test('picks for the next visit to an agent\'s page come from the journal alone', async () => {
+    const { p, j } = await pressed(CHANGES['what an agent may see'], 'never');
+    await pass(p, 1000);
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    await agentPage('oauth:g1')(p);
+    assert.ok(!ticked(p, 'places') && ticked(p, 'notes'), 'what the journal lists');
+    j.make(j.changes[0]);
+    p.setLink(true);
+    await pass(p, 1000);
+    p.setLink(false);
+    await pass(p, 3000);
+    assert.ok(ticked(p, 'places') && !ticked(p, 'notes'), 'and what it lists now');
+  });
+
+  await test('an older change stays in doubt while the next one never went', async () => {
+    const { p, j } = await pressed(CHANGES['what an agent may see'], 'never');
+    await pass(p, 1000);
+    assert.ok(standing(p).join() === unsettled(p));
+    tick(p, 'transcripts', false);
+    p.setLink(true);
+    p.press(p.q('[data-save-permission]'));
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && standing(p).at(-1) === unsettled(p, 'not_sent'), `not sent (${standing(p)})`);
+    j.make(j.changes[0]);
+    p.setLink(false);
+    await pass(p, 3000);
+    assert.ok(!standing(p).includes(unsettled(p)) && standing(p).includes(unsettled(p, 'not_sent')), `the first is shown as made, the second still as not sent (${standing(p)})`);
+    assert.ok(!p.window.sessionStorage.getItem('solstone.openWrites'), 'and nothing is left open');
+  });
+
+  await test('a memory\'s deletion stays in doubt while the next one never went', async () => {
+    const { p, j } = await pressed(CHANGES['a memory moved to the trash'], 'never');
+    await pass(p, 1000);
+    const doubt = () => p.notices.filter((notice) => !notice.gone).length;
+    assert.ok(doubt() === 1);
+    p.setLink(true);
+    CHANGES['a memory erased'].act(p);
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && doubt() === 2, `not sent (${standing(p)})`);
+    j.make(j.changes[0]);
+    p.setLink(false);
+    await pass(p, 3000);
+    const now = p.notices.filter((notice) => !notice.gone);
+    assert.ok(CHANGES['a memory erased'].done(p) && p.notices[0].gone && Boolean(recoverIn(p)) && now.length === 2, `the first is shown as made (${now.map((notice) => notice.title)})`);
+  });
+
+  await test('a refusal is told also to an owner who left while it was read back', async () => {
+    for (const made of [false, true]) {
+      const { p, j } = await pressed(CHANGES['what an agent may see'], 'held');
+      p.holds.push((call) => call.url === '/app/agents/api/state');
+      j.changes[0].answer({ reason_code: 'permission_facets_invalid', error: 'journal says no' }, 400);
+      await settle();
+      p.leave();
+      p.holds.length = 0;
+      // The refusal can be for a second copy of one that was made.
+      if (made) j.make(j.changes[0]);
+      p.calls.filter((call) => call.url === '/app/agents/api/state' && !call.settled).forEach((call) => call.answer(j.answers(call.url, {}, call)));
+      await pass(p, 1000);
+      assert.ok(told(p).join() === (made ? '' : 'journal says no'), `${made}: says "${told(p)}"`);
+      if (!made) assert.ok(p.notices[0].title === CLAUDE.name, 'and whom it was about');
+    }
+  });
+
+  await test('a code on the page goes once a newer one may have been made', async () => {
+    for (const ending of ['commit-500', 'never', 'commit-no-answer']) {
+      const { p, j } = await connecting('ok');
+      const old = codeShown(p);
+      assert.ok(old !== '');
+      // Nothing can be read any more, either.
+      j.ending = (call, commit) => { p.setLink(true); ENDINGS[ending](call, commit); };
+      p.press(p.q('[data-action="new-code"]'));
+      await pass(p, 70000);
+      assert.ok(told(p).at(-1) === unsettled(p), `${ending}: it can't tell (${told(p)})`);
+      const gone = () => codeShown(p) === '' && !p.q('[data-copy-code]') && !minting(p) && openKind(p) === 'same';
+      assert.ok(gone(), `${ending}: the old one isn't shown, and one is said to be open (${codeShown(p)}, ${openKind(p)})`);
+      p.setLink(false);
+      await pass(p, 6000);
+      assert.ok(gone() && j.changes.length === 2, `${ending}: nor on the return`);
+    }
+  });
+
+  await test('a registration replaced with no word on the domain\'s door leaves the door in doubt', async () => {
+    const change = { ...CHANGES['the certificate registration replaced'], start: { byo: { ...BYO, enabled: true, next_action: 'account_key_lost' } } };
+    const off = (j) => { j.byo = { ...j.byo, enabled: false }; };
+    const doubt = (p) => Boolean(p.q('[data-byo-unproved]')) && Boolean(p.q('[data-action="byo-off"]')) && !p.q('[data-action="byo-on"]');
+    for (const [name, ending, open] of [
+      ['cutover', (call, _commit, j) => { off(j); call.answer({ reason_code: 'byo_cutover_unconfirmed', error: 'journal says no' }, 503); }, true],
+      ['no answer', (call, _commit, j) => { off(j); call.fail(new TypeError('Failed to fetch')); }, true],
+      // These come only once the door has closed.
+      ['registration', (call, _commit, j) => { off(j); call.answer({ reason_code: 'acme_registration_failed', error: 'journal says no' }, 500); }, false],
+      ['made, no answer', (call, commit) => { commit(); call.fail(new TypeError('Failed to fetch')); }, false],
+      // And this one before anything is done.
+      ['refused', (call) => call.answer({ reason_code: 'byo_transition_failed', error: 'journal says no' }, 409), false],
+    ]) {
+      let kept;
+      const { p, j } = await pressed({ ...change, before: async (q, journalNow) => { kept = journalNow; await change.before(q, journalNow); } }, (call, commit) => ending(call, commit, kept));
+      await pass(p, 1000);
+      assert.ok(j.changes.length === 1 && doubt(p) === open, `${name}: ${open ? 'it can\'t tell' : 'no doubt'} (says "${told(p)}")`);
+      if (open) {
+        j.ending = 'ok';
+        p.press(p.q('[data-action="byo-off"]'));
+        await pass(p, 1000);
+      }
+      assert.ok(!p.q('[data-byo-unproved]'), `${name}: nothing in doubt once the door has answered`);
+      assert.ok(name !== 'refused' || Boolean(p.q('[data-action="byo-off"]')), `${name}: on, as before`);
+    }
+  });
+
+  await test('a registration the page has seen change is not replaced by a press that waited', async () => {
+    const change = CHANGES['the certificate registration replaced'];
+    const { p, j } = await pressed(change, 'held');
+    const other = async (number) => { j.byo = { ...j.byo, account_uri: `https://acme.example.test/acct/${number}` }; await pass(p, 21000); };
+    // The owner comes back to it. Another window has replaced it, and lost that one too.
+    p.leave();
+    await p.arrive('/app/agents/');
+    await LANE('byo')(p);
+    await other(8);
+    change.act(p);
+    await settle();
+    assert.ok(j.changes.length === 1, 'the second waits for the first');
+    await other(9);
+    j.ending = 'ok';
+    j.changes[0].answer({ reason_code: 'byo_transition_failed', error: 'journal says no' }, 409);
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && told(p).includes(unsettled(p, 'not_sent')), `${j.changes.length} sent (says "${told(p)}")`);
+    assert.ok(j.byo.account_uri.endsWith('/9'), 'and the journal keeps the one it has');
+  });
+
+  await test('an earlier answer never passes for the press just made, where no read could show it', async () => {
+    // A key trusted again, and another one at the server since.
+    const start = { byo: { ...BYO, enabled: true, relay: { ...BYO.relay, state: 'connecting' } } };
+    const j = keeping({ ...start, ending: 'held' });
+    const p = await boot(env, '/app/agents/', { answers: (url, opts, call) => (url.endsWith('/relay/check') ? { code: 'relay_host_key_changed' } : j.answers(url, opts, call)) });
+    const warned = async () => { await LANE('byo')(p); p.press(p.q('[data-action="byo-relay-check"]')); await settle(); };
+    const again = () => p.q('[data-action="byo-relay-trust-again"]');
+    await warned();
+    p.press(again());
+    await pass(p, 65000);
+    p.leave();
+    j.changes[0].answer({ ok: true });
+    await settle();
+    await p.arrive('/app/agents/');
+    await warned();
+    p.notices.length = 0;
+    j.ending = 'ok';
+    p.press(again());
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && Boolean(again()), 'nothing was sent, and the warning stays');
+    assert.ok(told(p).join() === unsettled(p, 'not_sent'), `says "${told(p)}"`);
+    p.press(again());
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 2 && !again(), 'the next press sends it');
+
+    // The domain removed, and set up again from another window since.
+    const remove = CHANGES['your domain removed'];
+    const { p: q, j: k } = await pressed(remove, 'held');
+    await pass(q, 65000);
+    q.leave();
+    k.changes[0].answer(k.make(k.changes[0]));
+    await settle();
+    k.byo = { ...BYO, enabled: true };
+    await q.arrive('/app/agents/');
+    await LANE('byo')(q);
+    q.notices.length = 0;
+    k.ending = 'ok';
+    remove.act(q);
+    await pass(q, 1000);
+    assert.ok(k.changes.length === 1 && Boolean(q.q('[data-action="byo-remove"]')) && !q.q('[data-byo-removed]'), 'nothing was sent, and it is still listed');
+    assert.ok(told(q).join() === unsettled(q, 'not_sent'), `says "${told(q)}"`);
+    remove.act(q);
+    await pass(q, 1000);
+    assert.ok(k.changes.length === 2 && remove.done(q, k), 'the next press removes it');
   });
 
   await test('memories already read stay while nothing answers, with the way to older ones', async () => {
@@ -3544,6 +3760,56 @@ module.exports = async function agentsContractCases(manifestDir) {
     await pass(p, 1);
   };
 
+  // The rest of a page the owner is still working on is theirs.
+  const HOWS = {
+    'a late reply': { ending: 'held', wait: 65000, then: async (p, j) => j.changes[0].answer(j.make(j.changes[0])) },
+    'another press\'s read': { ending: 'never', wait: 1000, then: async (p, j) => { j.make(j.changes[0]); j.ending = 'ok'; p.press(p.q('[data-suggestions-switch]')); } },
+    'a read on the return': { ending: 'never', wait: 1000, then: async (p, j) => { j.make(j.changes[0]); p.setLink(true); await pass(p, 1000); p.setLink(false); } },
+    'a read after a lock': { ending: 'held', wait: 0, then: async (p, j) => { await cover(p); await uncover(p); j.make(j.changes[0]); await cover(p); await uncover(p); } },
+    'its own reply, in time': { ending: 'held', wait: 0, then: async (p, j) => j.changes[0].answer(j.make(j.changes[0])) },
+  };
+
+  await test('access found saved later leaves the page, and what was picked since, as they are', async () => {
+    for (const [how, { ending, wait, then }] of Object.entries(HOWS)) {
+      const { p, j } = await keepingPage();
+      await agentPage('oauth:g1')(p);
+      tick(p, 'places', true);
+      j.ending = ending;
+      p.press(p.q('[data-save-permission]'));
+      await pass(p, wait);
+      // The owner thinks again: no places after all, and no transcripts.
+      tick(p, 'places', false);
+      tick(p, 'transcripts', false);
+      await then(p, j);
+      await pass(p, 1000);
+      const given = () => j.agents.find((row) => row.id === 'g1').permission.read.categories;
+      assert.ok(given().includes('places'), `${how}: it is saved`);
+      assert.ok(Boolean(p.q('[data-save-permission]')) && p.window.location.hash.includes('g1'), `${how}: the page stays (${p.window.location.hash})`);
+      assert.ok(!ticked(p, 'places') && !ticked(p, 'transcripts') && ticked(p, 'notes'), `${how}: with the last picks`);
+      assert.ok(stays(p, CLAUDE.name) && !standing(p).includes(unsettled(p)), `${how}: and says what is saved (${standing(p)})`);
+      j.ending = 'ok';
+      const sent = j.changes.length;
+      p.press(p.q('[data-save-permission]'));
+      await settle();
+      if (p.q('.convey-question')) answerQuestion(p);
+      await pass(p, 1000);
+      assert.ok(j.changes.length === sent + 1 && !given().includes('places') && !given().includes('transcripts'), `${how}: saved, they are what the agent has (${given()})`);
+      assert.ok(listed(p, 'oauth:g1'), `${how}: and that leads home`);
+    }
+  });
+
+  await test('a key\'s new name takes no picks away, whenever it is found saved', async () => {
+    for (const [how, { ending, wait, then }] of Object.entries(HOWS).filter(([name]) => name !== 'another press\'s read')) {
+      const { p, j } = await pressed(CHANGES['a key\'s name'], ending);
+      await pass(p, wait);
+      tick(p, 'transcripts', false);
+      await then(p, j);
+      await pass(p, 1000);
+      assert.ok(Boolean(p.q('[data-save-permission]')) && !ticked(p, 'transcripts') && ticked(p, 'notes'), `${how}: the page and its picks stay`);
+      assert.ok(p.q('h1').textContent.includes('my script') && !standing(p).includes(unsettled(p)), `${how}: under the new name (${standing(p)})`);
+    }
+  });
+
   await test('a code on the page when a lock comes is not there after it, nor one that comes behind it or later', async () => {
     for (const late of ['', 'behind it', 'after it']) {
       const { p, j } = await connecting(late ? 'held' : 'ok');
@@ -3630,7 +3896,7 @@ module.exports = async function agentsContractCases(manifestDir) {
           assert.ok(!change.done(p, j) && standing(p).at(-1) === unsettled(p), 'no read can show it, so it can\'t tell');
           continue;
         }
-        assert.ok(change.done(p, j), `${answered}: shown as made (says "${standing(p)}")`);
+        assert.ok((change.late || change.done)(p, j), `${answered}: shown as made (says "${standing(p)}")`);
         assert.ok(!standing(p).includes(unsettled(p)), `${answered}: with no doubt left (${standing(p)})`);
         assert.ok(p.opened.length === 0, 'and nothing opens by itself');
       }
@@ -3653,7 +3919,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       await cover(p);
       const reads = await readsIn(p, () => uncover(p));
       assert.ok(once(reads), `read once (${reads})`);
-      assert.ok(change.done(p, j) && !standing(p).includes(unsettled(p)), `the next return's read shows it (says "${standing(p)}")`);
+      assert.ok((change.late || change.done)(p, j) && !standing(p).includes(unsettled(p)), `the next return's read shows it (says "${standing(p)}")`);
       assert.ok(settled.length === 1 && j.changes.length === 1, `settled once (${settled}), sent once`);
     });
   }

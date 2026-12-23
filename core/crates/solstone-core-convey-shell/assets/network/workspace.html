@@ -2093,7 +2093,7 @@ solstone-linux setup &lt; pairing-link.txt
             latestPrivateLink.actions?.cancel === false ? {} : { cancelAction: cancelPrivateLinkPending },
           );
         } else if (cond === 'paused' || cond === 'suspended') {
-          setPrivateLinkOperation('');
+          if (!privateLinkDoubt) setPrivateLinkOperation('');
         } else if (latestPrivateLink.state === 'inconsistent') {
           setPrivateLinkOperation(
             linkCopy.PRIVATE_LINK_NEEDS_REPAIR || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.needs.setting.up'),
@@ -2101,7 +2101,7 @@ solstone-linux setup &lt; pairing-link.txt
             { retryAction: startPrivateLinkSetup },
           );
         } else if (privateLinkCancelAction) {
-          setPrivateLinkOperation('');
+          setPrivateLinkOperation(privateLinkDoubt && latestPrivateLink.state !== 'enabled' ? window.SolWrites.unsettledText('unconfirmed') : '');
         }
         if (latestStatus) {
           setStatusSentence(selectStatusSentenceKey(latestStatus));
@@ -2252,9 +2252,12 @@ solstone-linux setup &lt; pairing-link.txt
       }
     }
 
+    // A private network that lapsed or is suspended isn't enabled either, and still on.
+    const privateLinkOff = (data) => data?.state === 'not_enabled' && data.posture === 'direct';
+
     function cancelPrivateLinkPending() {
       return changePrivateLink('cancel', {
-        shown: (data) => data?.state === 'not_enabled',
+        shown: privateLinkOff,
         retry: cancelPrivateLinkPending,
         // It was on before it could be called off, which the page now shows.
         failed: ({ error }) => {
@@ -2353,7 +2356,7 @@ solstone-linux setup &lt; pairing-link.txt
 
     function disablePrivateLink() {
       return changePrivateLink('disable', {
-        shown: (data) => data?.state === 'not_enabled',
+        shown: privateLinkOff,
         retry: disablePrivateLink,
         done: async (answer, readStatusAgain) => {
           const status = answer ? (answer.status || {}) : latestPrivateLink;
@@ -2555,11 +2558,15 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     let localNetworkAsked = 0;
+    let localNetworkReads = 0; // those drawn
     async function readLocalNetwork() {
       const asked = ++localNetworkAsked;
       began(refreshLocalNetwork);
       const data = await ctx.read('/app/network/api/local-network', { headers: { accept: 'application/json' }, fresh: true });
-      if (asked === localNetworkAsked) renderLocalNetwork(data);
+      if (asked === localNetworkAsked) {
+        localNetworkReads += 1;
+        renderLocalNetwork(data);
+      }
       return data;
     }
 
@@ -2599,6 +2606,7 @@ solstone-linux setup &lt; pairing-link.txt
       // Closed is what it listens on: the choice alone is saved before that.
       const shown = (data) => data?.open === open && data.bind_failed !== true
         && (open || data.listening_on !== 'local_network');
+      let answeredAt = 0;
       function draw({ state, value, error }) {
         if (state === 'dropped') return false;
         localNetworkDoubt = state === 'unconfirmed' ? { shown, draw } : null;
@@ -2616,11 +2624,11 @@ solstone-linux setup &lt; pairing-link.txt
         window.logError?.(error || new Error(state), { context: `link: local network change ${state}` });
         // An answer that carries the whole status is certain, even where the
         // choice was saved and something else keeps the journal open or shut.
-        const told = typeof error?.payload?.open === 'boolean' ? error.payload : null;
-        if (told) {
+        let told = typeof error?.payload?.open === 'boolean' ? error.payload : null;
+        if (told && answeredAt === localNetworkReads) {
           localNetworkAsked += 1;
           renderLocalNetwork(told);
-        }
+        } else if (told?.open !== localNetworkOpen) told = null; // a newer read says otherwise
         let text = window.SolWrites.unsettledText(state);
         if (state === 'denied') text = error.serverMessage;
         else if (told) text = told.detail || linkCopy.LOCAL_NETWORK_FAILED || '';
@@ -2641,7 +2649,7 @@ solstone-linux setup &lt; pairing-link.txt
             headers: { 'content-type': 'application/json', accept: 'application/json' },
             body: '{}',
             noAuthRedirect: true,
-          }),
+          }).finally(() => { answeredAt = localNetworkReads; }),
           check: readLocalNetwork,
           shown,
           late: draw,
