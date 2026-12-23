@@ -638,6 +638,10 @@ make_tree_tar "$ARCHIVE" "$STAGE"
 sha_sidecar "$ARCHIVE" "$SHA"
 make_release "$REL" 1.0.22 "$TARGET"
 
+# The loopback case below builds with cargo, which finds its toolchain and
+# offline registry under the real home.
+REAL_CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}
+REAL_RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}
 HOME=$BASE/home
 mkdir -p "$HOME"
 PREFIX=$BASE/prefix
@@ -2635,7 +2639,8 @@ rm -rf "$MALFORM_PREFIX"
 BIN=$ROOT/core/target/debug/solstone-distribution
 BUILD_LOG=$BASE/solstone-dist-build.log
 if [ ! -x "$BIN" ]; then
-	cargo build --manifest-path "$ROOT/core/Cargo.toml" -p solstone-core-distribution --bin solstone-distribution --offline >"$BUILD_LOG" 2>&1 || true
+	CARGO_HOME=$REAL_CARGO_HOME RUSTUP_HOME=$REAL_RUSTUP_HOME \
+		cargo build --manifest-path "$ROOT/core/Cargo.toml" -p solstone-core-distribution --bin solstone-distribution --offline >"$BUILD_LOG" 2>&1 || true
 fi
 if [ -x "$BIN" ]; then
 	SERVE=$BASE/origin
