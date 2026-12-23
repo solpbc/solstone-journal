@@ -985,7 +985,8 @@
         fetchPreview();
       } else if (snap && (snap.phase === 'steady' || snap.phase === 'scanning') && prevPhase !== snap.phase) {
         clearChooseDraft(snap);
-        state.widenMode = false;
+        // Picks newer than the choice that is being brought in are still there.
+        if (prevPhase !== 'fetching') state.widenMode = false;
         state.reconnectMode = false;
         if (!fromPoll) state.switchMode = false;
       } else if (snap && snap.phase !== 'awaiting_choice' && prevPhase === 'awaiting_choice') {
@@ -1099,20 +1100,24 @@
         ends: begin(busy, close),
         words: (error) => (error.payload.code ? mapErrorCode(error.payload.code, mode) : ''),
         shown,
-        async saved(answer) {
+        async saved(answer, { newest, stands, read }) {
           let snap = answer.phase ? answer : answer.status;
           if (!snap) {
             // It was stopped part-way, and answers with that.
-            snap = await readStatus(true).catch(() => null);
+            snap = read || await readStatus(true).catch(() => null);
             if (ended()) return;
             if (!snap || !shown(snap)) {
-              fail(mapErrorCode(answer.code, mode));
+              if (newest) fail(mapErrorCode(answer.code, mode));
               return;
             }
           }
+          if (newest) state.errorMsg = '';
+          if (stands) done();
+          if (read) {
+            repaint();
+            return;
+          }
           state.statusSeq += 1;
-          state.errorMsg = '';
-          done();
           applyStatus(snap, false);
         },
         failed: fail,
@@ -2152,6 +2157,8 @@
       };
       const before = state.status && state.status.choice && state.status.choice.updated_at;
       const listed = (types) => (Array.isArray(types) ? types.slice().sort().join() : '');
+      const picks = () => [state.selectedRange, listed(state.selectedTypes), state.selectedFiles, state.keepOriginals].join(' ');
+      const pressed = picks();
       await change({
         busy: 'choice',
         subject: 'email choice ' + mailboxOf(state.status),
@@ -2166,7 +2173,8 @@
           && normalizeFiles(saved.attachments) === normalizeFiles(choice.attachments)
           && Boolean(saved.keep_originals) === choice.keep_originals,
         done() {
-          state.widenMode = false;
+          // Newer picks stay open.
+          if (picks() === pressed) state.widenMode = false;
           state.noticeTone = '';
           state.noticeText = '';
         },
@@ -2241,6 +2249,7 @@
     }
 
     function askDisconnect() {
+      if (state.busy) return;
       closeModal();
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
@@ -2276,6 +2285,7 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
+          const signIns = state.oauthSeq;
           await change({
             busy: 'disconnect',
             close,
@@ -2286,7 +2296,8 @@
             refused: [],
             shown: (status) => status.connected === false,
             done() {
-              cancelEmailOAuth(true);
+              // One that was begun since goes on.
+              if (state.oauthSeq === signIns) cancelEmailOAuth(true);
               state.widenMode = false;
               state.replacePwOpen = false;
               state.reconnectMode = false;
@@ -2320,9 +2331,10 @@
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
       const msMode = isMicrosoftMailbox(snap);
+      if (state.busy) return;
       state.errorMsg = '';
       const previewRes = await apiRequest(EMAIL_API + '/runs/' + encodeURIComponent(run.id) + '/delete', 'GET');
-      if (ended() || !previewRes) return;
+      if (ended() || !previewRes || state.busy) return;
       if (!previewRes.ok || !previewRes.body) {
         state.errorMsg = t('journal.window.sources.email.error.action');
         paint();
@@ -2365,9 +2377,9 @@
             refused: refusedFor(['invalid_input', 'not_found']),
             words: (error) => (error.payload.code ? t('journal.window.sources.email.error.action') : ''),
             shown: (status) => !listedRun(status, run.id) && !listIsFull(status),
-            async saved(answer) {
-              state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
-              if (answer.moved_segments !== 0) {
+            async saved(answer, { newest, read }) {
+              if (newest) state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
+              if (answer.moved_segments !== 0 && (newest || !state.runReceipt)) {
                 const moved = Number(answer.moved_messages || msgCount);
                 state.runReceipt = {
                   messages: moved,
@@ -2378,7 +2390,7 @@
                 };
               }
               // A read showed it, and is drawn.
-              if (answer.phase) repaint();
+              if (answer.phase || read) repaint();
               else await fetchStatus(false);
             },
             failed(text) {
@@ -2425,9 +2437,9 @@
           return before;
         },
         shown: isBack,
-        async saved(answer) {
-          state.errorMsg = '';
-          if (!answer.phase) await fetchStatus(false);
+        async saved(answer, { newest, read }) {
+          if (newest) state.errorMsg = '';
+          if (!answer.phase && !read) await fetchStatus(false);
           // Those it couldn't find in trash can be back already.
           const missed = Array.isArray(answer.failed) && answer.failed.length > 0 && !isBack(state.status);
           draw(missed ? { recoverError: true } : { recovered: true, recoverError: false });

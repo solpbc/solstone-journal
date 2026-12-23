@@ -599,9 +599,10 @@
       if (typeof opts.onConfirm === 'function') {
         sending = true;
         hold(cancelBtn, true);
-        Promise.resolve(opts.onConfirm(close)).catch(() => hold(confirmBtn, false)).then(() => {
+        Promise.resolve(opts.onConfirm(close)).catch(() => {}).then(() => {
           sending = false;
           hold(cancelBtn, false);
+          hold(confirmBtn, false);
         });
       } else {
         close(false);
@@ -648,6 +649,8 @@
     const out = new Set();
     let owed = false;
     let reads = 0;
+    // The newest change. The page's words are about that one.
+    let newest = null;
     ctx.onReturn(() => { owed = out.size > 0; });
 
     function confirmBy(read, change, subject) {
@@ -663,11 +666,19 @@
     // reply or from that read, and `failed` that it isn't. `already` are refusals
     // that say it was so before.
     //
+    // `saved` is also told how things stand by then:
+    //   newest  no other change has gone from this page since: the words on it
+    //           are about this one
+    //   read    what `check` has read since the reply, when that came too late to
+    //           be drawn: `take` isn't called with it, and only what it says of
+    //           the change itself still holds
+    //   stands  false when that read shows that it isn't so any more
+    //
     // `first` is for what is done anew each time, such as a check. It reads what
     // is there right before the change goes, for `shown` to compare with, and is
     // answered also when the view has gone. Without that nothing goes. With
-    // `again` a press goes also when the one before it was made after all, and a
-    // refusal stands. `intent` stands for a body that mustn't be kept.
+    // `again` a press goes also when the one before it was made after all.
+    // `intent` stands for a body that mustn't be kept.
     async function send({
       subject, kind, repeatable, url, method = 'POST', body, intent = JSON.stringify([method, url, body]),
       refused, already = () => false, first = null, again = false,
@@ -684,6 +695,10 @@
         ends();
       }
 
+      const prior = newest;
+      newest = end;
+      const tell = (answer, more) => saved(answer, { newest: newest === end, stands: true, ...more });
+
       let before = null;
       let unsent = false;
       const holds = shown && ((now) => (!first || before !== null) && shown(now, before));
@@ -692,32 +707,59 @@
         read = await check();
         return read;
       };
-      async function draw({ state, value, error }) {
+      async function draw({ state, value, error, earlier }) {
         if (ctx.disposed || state === 'dropped') return;
         if (unsent) state = 'not_sent';
         // Nothing of this press went, so what is open is still the one before it.
         const older = state === 'unconfirmed' && first && before === null;
         if (!older) open.delete(subject);
+        else if (newest === end) newest = prior;
         if (state === 'saved') {
           end();
+          if (earlier && value) {
+            await anew(value);
+            return;
+          }
           if (value && take) take(value);
-          await saved(value || read);
+          await tell(value || read);
           return;
         }
         if (state === 'refused') {
           // What the owner asked for may be so already, from another window.
-          const there = already(error) || (Boolean(shown) && !again && await look().then(holds, () => false));
+          const there = already(error) || (Boolean(shown) && await look().then(holds, () => false));
           if (ctx.disposed) return;
           if (there) {
             end();
             global.SolWrites.settled(ctx, subject);
-            await saved(read);
+            await tell(read);
             return;
           }
         }
         end();
-        if (state === 'unconfirmed' && shown && !older) open.set(subject, { check, shown: holds, saved });
+        if (state === 'unconfirmed' && shown && !older) open.set(subject, { check, shown: holds, saved: tell });
         failed(global.SolWrites.unsettledText(state) || error.serverMessage, error, state);
+      }
+
+      // For a reply that nobody was waiting for any more. This page or another
+      // window can have changed more since, so the state is read once more, now or
+      // with the page's next read.
+      async function anew(value) {
+        const change = {
+          check,
+          shown: () => true,
+          saved: (now) => tell(value, { read: now, stands: !shown || holds(now) }),
+        };
+        open.set(subject, change);
+        if (global.solContinuity.resting()) return;
+        const now = await check().catch(() => null);
+        if (now && !ctx.disposed && open.get(subject) === change) await confirmBy(now, change, subject);
+      }
+
+      async function late(answer) {
+        if (ctx.disposed || answer.state === 'dropped') return;
+        if (answer.state === 'saved' && answer.value) await anew(answer.value);
+        else if (newest === end) await draw(answer);
+        else open.delete(subject);
       }
 
       const request = { method, noAuthRedirect: true };
@@ -751,7 +793,7 @@
             throw error;
           });
         },
-        late: draw,
+        late,
       });
       out.add(end);
       let result = await settle();

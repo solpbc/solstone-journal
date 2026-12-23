@@ -1237,19 +1237,277 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.ok(unsure(env));
     env.shell.dispose();
 
-    // It can say that the sign-in is over because a first copy of the request
-    // finished it. The account is as the owner asked.
-    const twice = await open({
-      accounts: [mkAccount({ did: 'did:plc:new1', handle: 'new.example', selection: { kinds: ['post', 'article', 'repost', 'like'], since: null, future_only: false } })],
+  });
+
+  const ALL = { kinds: ['post', 'article', 'repost', 'like'], since: null, future_only: false };
+  const NEW = (patch) => mkAccount({ did: 'did:plc:new1', handle: 'new.example', selection: ALL, ...patch });
+  const SICK = NEW({ state: 'needs_attention', phase: 'needs_attention', error: { code: 'account' } });
+  const GONE = NEW({ connected: false, state: 'off', phase: 'disconnected' });
+  const SYNCING = NEW({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
+  const EXPIRED = 'journal.window.sources.bluesky.err.expired';
+  const OVER = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+  const phaseOf = (env) => env.root.querySelector('.bsky-account-card').getAttribute('data-phase');
+  const accountReads = (env) => env.requests.filter((one) => one.method === 'GET' && one.url === API).length;
+  // An account on the page, and its sign-in done once more.
+  const verified = async (account) => {
+    const { env, j } = await open({ accounts: [account] });
+    await press(env, account === SICK ? 'verify-again' : 'show-add-another');
+    await CHANGES.signIn.press(env);
+    await CHANGES.callback.press(env);
+    Object.assign(j, { sent: [], made: 0 });
+    return { env, j };
+  };
+
+  await test('a sign-in that is over by the time it is confirmed: the accounts say whether it is as the owner asked', async () => {
+    for (const [was, now, done] of [
+      // A first copy of the request connected it.
+      [SICK, SYNCING, true],
+      [NEW(), NEW(), true],
+      // Called off or replaced in another window.
+      [SICK, SICK, false],
+      [NEW(), GONE, false],
+      [NEW(), SICK, false],
+      [NEW(), NEW({ selection: { ...ALL, kinds: ['post'] } }), false],
+    ]) {
+      const { env, j } = await verified(was);
+      j.accounts = [now];
+      j.pending = null;
+      j.fate = OVER;
+      const before = accountReads(env);
+      await press(env, 'confirm-account');
+      const name = `${was.phase} then ${now.phase}`;
+      assert.strictEqual(accountReads(env) - before, 1, 'one new read');
+      assert.strictEqual(says(env, EXPIRED), !done, name);
+      assert.strictEqual(phaseOf(env), now.phase, name);
+      assert.ok(!env.root.querySelector('[data-section="confirm"]') && !unsure(env));
+      assert.strictEqual(env.timers.size, now === SYNCING ? 1 : 0, 'what is running is followed');
+      env.shell.dispose();
+    }
+
+    const { env, j } = await verified(SICK);
+    j.accounts = [NEW()];
+    j.pending = null;
+    j.fate = OVER;
+    j.readFails = LOST;
+    await press(env, 'confirm-account');
+    assert.ok(unsure(env) && !says(env, EXPIRED), 'nothing could say what came of it');
+    j.readFails = null;
+    await env.shell.show(false);
+    await env.shell.show(true);
+    assert.strictEqual(phaseOf(env), 'steady');
+    env.shell.dispose();
+  });
+
+  await test('a confirm in doubt whose sign-in is found to be over leads to the accounts, not to an expired sign-in', async () => {
+    const counting = { ...VERIFIED('att-0'), counts: { post: null, article: null, repost: null, like: null }, estimate: null, preview_done: false };
+    for (const [now, done] of [[NEW(), true], [SYNCING, true], [SICK, false], [GONE, false]]) {
+      const { env, j } = await open({ accounts: [NEW()], pending: counting });
+      j.fate = '500';
+      await press(env, 'confirm-account');
+      assert.ok(unsure(env) && env.root.querySelector('[data-section="confirm"]'));
+      j.accounts = [now];
+      // It is asked again after a read that failed.
+      env.responders.push((url, method) => (method === 'GET' && url === API && !j.back ? LOST : undefined));
+      await env.shell.tick();
+      assert.ok(env.root.querySelector('[data-section="confirm"]') && !says(env, EXPIRED));
+      j.back = true;
+      await env.shell.tick();
+      assert.ok(!says(env, EXPIRED), now.phase);
+      assert.strictEqual(unsure(env), !done, now.phase);
+      assert.ok(!env.root.querySelector('[data-section="confirm"]'));
+      assert.strictEqual(phaseOf(env), now.phase);
+      env.shell.dispose();
+    }
+
+    // With no change in doubt it has expired.
+    const { env, j } = await open({ accounts: [NEW()], pending: counting });
+    j.pending = null;
+    await env.shell.tick();
+    assert.ok(says(env, EXPIRED));
+    env.shell.dispose();
+
+    const found = await open({ accounts: [NEW()], pending: VERIFIED('att-0') });
+    found.j.pending = null;
+    found.j.accounts = [SICK];
+    found.j.fate = OVER;
+    await press(found.env, 'confirm-account');
+    assert.ok(says(found.env, EXPIRED) && phaseOf(found.env) === 'needs_attention');
+    found.env.shell.dispose();
+  });
+
+  await test('a sign-in called off in doubt is over, not expired, when the journal has it no more', async () => {
+    const { env, j } = await open(CHANGES.callback);
+    j.fate = 'late';
+    await press(env, 'cancel-signin');
+    assert.ok(unsure(env));
+    j.land();
+    await env.shell.tick();
+    assert.ok(CHANGES.cancel.made(env) && !says(env, EXPIRED) && !unsure(env), env.root.textContent.slice(0, 300));
+    env.shell.dispose();
+  });
+
+  // A press the owner is told is in doubt, and what answers it afterwards.
+  const inDoubt = async (change, name) => {
+    const box = await open(change);
+    let answer = null;
+    box.j.fate = new Promise((resolve) => { answer = resolve; });
+    await CHANGES[name].press(box.env);
+    await box.env.shell.wait(31000);
+    await box.env.shell.wait(31000);
+    assert.ok(unsure(box.env), name);
+    box.j.fate = null;
+    return { ...box, async reply(body) { answer({ body }); await box.env.settle(); } };
+  };
+
+  await test('a reply that comes after the owner was told of the doubt ends it, and what the journal has by now is drawn', async () => {
+    for (const [name, old] of [
+      ['pause', { paused: true, state: 'paused', phase: 'paused' }],
+      ['selection', { selection: { ...ALL, kinds: ['post'] } }],
+      ['disconnect', { connected: false, state: 'off', phase: 'disconnected' }],
+    ]) {
+      const { env, j, reply } = await inDoubt({}, name);
+      // Another window has changed it again.
+      j.accounts = [mkAccount({ handle: 'since.example', phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } })];
+      const before = accountReads(env);
+      await reply({ accounts: [mkAccount(old)] });
+      assert.strictEqual(accountReads(env) - before, 1, 'one new read');
+      assert.ok(env.root.textContent.includes('since.example') && phaseOf(env) === 'syncing', name);
+      assert.ok(!unsure(env), name);
+      assert.ok(!says(env, 'journal.window.sources.bluesky.disc.receipt', ALICE), 'it isn’t disconnected any more');
+      assert.strictEqual(env.timers.size, 1, 'what is running is followed');
+      env.shell.dispose();
+    }
+
+    // As the owner asked, and still so.
+    const { env, j, reply } = await inDoubt({}, 'disconnect');
+    j.accounts = [mkAccount({ connected: false, state: 'off', phase: 'disconnected' })];
+    await reply({ accounts: j.accounts });
+    assert.ok(CHANGES.disconnect.made(env));
+    env.shell.dispose();
+  });
+
+  await test('a reply that comes while the page is hidden, unread or left waits for the next read, and that is drawn', async () => {
+    const since = () => [mkAccount({ handle: 'since.example' })];
+    const old = { accounts: [mkAccount({ paused: true, state: 'paused', phase: 'paused' })] };
+    const hidden = await inDoubt({}, 'pause');
+    await hidden.env.shell.show(false);
+    hidden.j.accounts = since();
+    const before = accountReads(hidden.env);
+    await hidden.reply(old);
+    assert.strictEqual(accountReads(hidden.env), before, 'nothing is read while it is hidden');
+    await hidden.env.shell.show(true);
+    assert.strictEqual(accountReads(hidden.env) - before, 1, 'one new read');
+    assert.ok(phaseOf(hidden.env) === 'steady' && !unsure(hidden.env));
+    hidden.env.shell.dispose();
+
+    const unread = await inDoubt({}, 'pause');
+    unread.j.readFails = LOST;
+    await unread.reply(old);
+    assert.ok(phaseOf(unread.env) === 'steady' && unsure(unread.env));
+    unread.j.readFails = null;
+    unread.j.accounts = since();
+    await unread.env.shell.show(false);
+    await unread.env.shell.show(true);
+    assert.ok(unread.env.root.textContent.includes('since.example') && !unsure(unread.env));
+    unread.env.shell.dispose();
+
+    // Left, and answered meanwhile. The same press again asks about that one.
+    const same = {};
+    const left = await inDoubt(same, 'selection');
+    left.env.shell.dispose();
+    await left.reply({ accounts: [mkAccount({ handle: 'old.example' })] });
+    left.j.accounts = since();
+    left.env.mount();
+    await left.env.settle();
+    await CHANGES.selection.press(left.env);
+    assert.ok(left.env.root.textContent.includes('since.example') && !left.env.root.textContent.includes('old.example'));
+    left.env.shell.dispose();
+  });
+
+  await test('a late reply leaves a newer change, and the words about it, as they are', async () => {
+    const { env, j, reply } = await inDoubt({}, 'selection');
+    const old = j.accounts;
+    await press(env, 'pause');
+    assert.strictEqual(phaseOf(env), 'paused');
+    j.fate = 'gone';
+    await press(env, 'resume');
+    assert.ok(unsure(env));
+    await reply({ accounts: old });
+    assert.strictEqual(phaseOf(env), 'paused');
+    assert.ok(unsure(env), 'the newer one is still in doubt');
+    env.shell.dispose();
+
+    // A reason for the older one says nothing about the newer.
+    const other = await inDoubt({}, 'selection');
+    await press(other.env, 'pause');
+    await other.reply({ accounts: other.j.accounts });
+    assert.strictEqual(phaseOf(other.env), 'paused');
+    other.env.shell.dispose();
+  });
+
+  await test('a sign-in the journal began late is waited for only while it is still there', async () => {
+    for (const there of [true, false]) {
+      const { env, j, reply } = await inDoubt(CHANGES.signIn, 'signIn');
+      const started = { attempt_id: 'att-9', state: 'pending', handle: 'new.example', authorize_url: 'https://bsky.social/auth' };
+      j.pending = there ? { ...started, handle: '@new.example' } : null;
+      await reply(started);
+      assert.strictEqual(CHANGES.signIn.made(env), there);
+      assert.ok(!unsure(env));
+      env.shell.dispose();
+    }
+  });
+
+  await test('a check answered with a reason after it was made is shown as made', async () => {
+    const { env, j } = await open({});
+    j.fate = new Promise((resolve) => {
+      j.answer = () => {
+        j.accounts = [mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } })];
+        resolve({ status: 503, body: { error: 'storage', error_code: 'storage' } });
+      };
     });
-    await press(twice.env, 'show-add-another');
-    await CHANGES.signIn.press(twice.env);
-    await CHANGES.callback.press(twice.env);
-    twice.j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
-    await press(twice.env, 'confirm-account');
-    assert.ok(CHANGES.confirm.made(twice.env));
-    assert.ok(!says(twice.env, 'journal.window.sources.bluesky.err.expired'));
-    twice.env.shell.dispose();
+    await press(env, 'check-now');
+    j.answer();
+    await env.settle();
+    assert.ok(!says(env, 'journal.window.sources.bluesky.err.storage') && phaseOf(env) === 'syncing');
+    env.shell.dispose();
+  });
+
+  await test('a dialog that is still open when its answer has been dealt with can be answered again', async () => {
+    const { env } = await open({});
+    let asked = 0;
+    for (const fails of [false, true]) {
+      const { confirmBtn, cancelBtn, close } = env.win.SolSelectiveSync.openConfirmModal(env.doc, null, env.root, {
+        title: 'x',
+        body: 'x',
+        confirmLabel: 'x',
+        async onConfirm() {
+          asked += 1;
+          if (fails) throw new Error('x');
+        },
+      });
+      confirmBtn.click();
+      assert.ok(confirmBtn.disabled && cancelBtn.disabled);
+      await env.settle();
+      assert.ok(!confirmBtn.disabled && !cancelBtn.disabled);
+      confirmBtn.click();
+      await env.settle();
+      close(false);
+    }
+    assert.strictEqual(asked, 4);
+    env.shell.dispose();
+  });
+
+  await test('a disconnect isn’t asked about while another change is on its way', async () => {
+    const { env, j } = await open({});
+    j.fate = 'slow';
+    await press(env, 'pause');
+    await press(env, 'disconnect');
+    assert.ok(!env.root.querySelector('[data-modal-confirm="true"]'));
+    j.answer();
+    await env.settle();
+    await press(env, 'disconnect');
+    assert.ok(env.root.querySelector('[data-modal-confirm="true"]'));
+    env.shell.dispose();
   });
 
   await test('a sign-in that was over before isn’t called canceled, and an account it connected is shown', async () => {
@@ -1603,6 +1861,8 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.deepStrictEqual(ready, ['error', 'content']);
     env.shell.dispose();
   });
+
+
 
   return cases;
 };

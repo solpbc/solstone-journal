@@ -334,10 +334,7 @@
           state.verified = body;
           if (changed) render();
         } else if (body.state === 'expired') {
-          clearConfirmDraft(attempt.id);
-          state.openFolds.delete('confirm-unsupported');
-          state.verified = null;
-          endAttempt(t('journal.window.sources.bluesky.err.expired'));
+          await endGone(attempt, t('journal.window.sources.bluesky.err.expired'));
           return;
         }
         if (previewSettledFor(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) stopPoll('stopPreviewPoll');
@@ -353,7 +350,7 @@
       state.stopSigninPoll = frame.pollWith(ctx, async () => {
         const body = await readAttempt(attempt.id).catch(() => null);
         if (body && !ended() && state.step === 'waiting' && state.pendingAttempt === attempt && !attempt.leaving) {
-          handleAttemptProgress(body, attempt);
+          await handleAttemptProgress(body, attempt);
         }
       }, POLL_SIGNIN_MS);
     }
@@ -379,7 +376,30 @@
       state.step = 'list';
       state.pendingAttempt = null;
       state.connectError = text;
+      // The words are on the form, and a sign-in found on arrival never opened it.
+      if (text) state.showAddForm = true;
       render();
+    }
+
+    // The journal has no such attempt any more. While a change of it is in doubt,
+    // that one can be why, so the page looks at what came of it.
+    async function endGone(attempt, text) {
+      attempt.gone = true;
+      if (attempt.inDoubt) {
+        const read = !(await changes.lookAgain()) || await readAccounts().catch(() => null);
+        // It asks again.
+        if (!read || ended() || state.pendingAttempt !== attempt) return;
+      }
+      clearConfirmDraft(attempt.id);
+      state.openFolds.delete('confirm-unsupported');
+      state.verified = null;
+      if (attempt.inDoubt) endInDoubt();
+      else endAttempt(text);
+    }
+
+    function endInDoubt() {
+      state.actionNotice = { tone: 'err', text: global.SolWrites.unsettledText('unconfirmed') };
+      endAttempt('');
     }
 
     const readAttempt = (id) => ctx.read(API_BASE + '/signin/' + encodeURIComponent(id), { fresh: true, noAuthRedirect: true })
@@ -450,10 +470,12 @@
         if (body.state === 'signed_in') {
           global.SolWrites.settled(ctx, callbackOf(attempt));
           enterVerifiedStep(body);
-        } else endAttempt(errorMessageFor(body.state === 'failed' ? body.error_code || body.error : 'expired', attempt.handle));
-        return;
+        } else if (body.state === 'failed') endAttempt(errorMessageFor(body.error_code || body.error, attempt.handle));
+        else return endGone(attempt, errorMessageFor('expired', attempt.handle));
+        return undefined;
       }
       if (!state.stopSigninPoll) scheduleSigninPoll();
+      return undefined;
     }
 
     const attemptFrom = (body, handle) => ({
@@ -548,8 +570,9 @@
           endAttempt(canceled && !silent ? t('journal.window.sources.bluesky.err.canceled') : '');
           return canceled ? undefined : fetchAccounts(true);
         },
-        failed(text) {
+        failed(text, error, how) {
           attempt.leaving = false;
+          attempt.inDoubt = how === 'unconfirmed';
           state.busy = false;
           state.actionNotice = { tone: 'err', text };
           render();
@@ -575,7 +598,7 @@
         // One that comes back to an address of the app's own isn't in the status.
         shown: redirectUri ? null : ({ pending_setup: setup }) => Boolean(setup)
           && setup.state === 'pending' && setup.handle === handle && setup.attempt_id !== before,
-        saved(answer) {
+        saved(answer, { newest, read }) {
           const started = answer.attempt_id ? answer : answer.pending_setup;
           if (!started || !started.attempt_id) {
             reason = errorMessageFor('network', handle);
@@ -583,7 +606,12 @@
           }
           attempt = attemptFrom(started, handle);
           // Found after the owner was told that it couldn't be confirmed.
-          if (reason === null || redirectUri || state.step !== 'list' || state.busy) return;
+          if (reason === null || redirectUri || !newest || state.step !== 'list' || state.busy) return;
+          // It is over by now.
+          if (read && !(read.pending_setup && read.pending_setup.attempt_id === attempt.id)) {
+            endAttempt('');
+            return;
+          }
           waitFor(attempt);
           scheduleSigninPoll();
         },
@@ -614,7 +642,8 @@
         refused: [400, 410],
         check: () => readAttempt(attempt.id),
         shown: (read) => ['signed_in', 'failed'].includes(read.state),
-        saved(body) {
+        saved(reply, { read }) {
+          const body = read || reply;
           answer = body;
           attempt.callbackUrl = '';
           if (!waiting()) return;
@@ -777,7 +806,9 @@
       const futureOnly = state.chosenRange === 'future';
       const since = futureOnly ? null : sinceForRange(state.chosenRange, nowFn());
       const selection = { kinds, since, future_only: futureOnly };
-      const had = holds(state.accounts, did, selection);
+      const well = (accounts) => holds(accounts, did, selection) && accountIn({ accounts }, did).state !== 'needs_attention';
+      const had = well(state.accounts);
+      let judged = false;
       const leave = () => {
         clearConfirmDraft(attempt.id);
         state.openFolds.delete('confirm-unsupported');
@@ -790,15 +821,20 @@
         path: '/confirm',
         body: { attempt_id: attempt.id, selection },
         who: state.handleDraft,
-        refused: [400, 409, 410],
+        refused(error) {
+          if (error.status === 410) attempt.gone = true;
+          return [400, 409, 410].includes(error.status);
+        },
         // The setup goes in the same step that connects the account, and also
         // when it is called off. An account that was connected this way before
-        // doesn't tell which, but it is as the owner asked.
-        already: (error) => error.status === 410 && had,
-        shown: had ? null
-          : (read) => (!read.pending_setup || read.pending_setup.attempt_id !== attempt.id)
-            && holds(read.accounts, did, selection),
-        saved() {
+        // doesn't tell which. Once the setup is known to be gone, it is as the
+        // owner asked either way.
+        shown(read) {
+          judged = true;
+          return (!read.pending_setup || read.pending_setup.attempt_id !== attempt.id)
+            && well(read.accounts) && (Boolean(attempt.gone) || !had);
+        },
+        saved(answer, { newest }) {
           frame.notifyBadgesRefresh();
           scheduleSyncPollIfNeeded();
           if (state.pendingAttempt === attempt) {
@@ -809,16 +845,20 @@
             state.actionNotice = null;
             endAttempt('');
           } else {
+            if (newest) state.actionNotice = null;
             render();
           }
         },
-        failed(text, error) {
+        failed(text, error, how) {
           const code = codeOf(error);
           if (state.pendingAttempt !== attempt) return;
           state.busy = false;
+          attempt.inDoubt = how === 'unconfirmed';
           if (code === 'expired' || code === 'proof_required') {
             leave();
-            endAttempt(text);
+            // The accounts couldn't be read to see what came of it.
+            if (attempt.gone && !judged) endInDoubt();
+            else endAttempt(text);
           } else {
             state.actionNotice = { tone: 'err', text };
             render();
@@ -852,8 +892,8 @@
         refused: [400, 409],
         // A choice that was there before shows nothing about this press.
         shown: holds(state.accounts, acct.did, selection) ? null : (read) => holds(read.accounts, acct.did, selection),
-        saved() {
-          state.actionNotice = null;
+        saved(answer, { newest }) {
+          if (newest) state.actionNotice = null;
           // Another account's choice, or a newer one, stays open.
           if (state.editingDid === acct.did && picks() === pressed) state.editingDid = null;
           frame.notifyBadgesRefresh();
@@ -893,12 +933,12 @@
           return Boolean(now && was) && was.phase !== 'syncing'
             && (now.phase === 'syncing' || now.last_checked !== was.last_checked);
         },
-        async saved(answer) {
-          const paused = answer.accepted === false && answer.phase === 'paused';
-          state.actionNotice = paused ? { tone: '', text: t('journal.window.sources.bluesky.state.paused') } : null;
+        async saved(answer, { newest, read }) {
+          const paused = !read && answer.accepted === false && answer.phase === 'paused';
+          if (newest) state.actionNotice = paused ? { tone: '', text: t('journal.window.sources.bluesky.state.paused') } : null;
           render();
           scheduleSyncPollIfNeeded();
-          if (!paused && !answer.accounts) await fetchAccounts(false);
+          if (!paused && !read && !answer.accounts) await fetchAccounts(false);
         },
         ends: idle,
         failed: failedNotice,
@@ -921,8 +961,8 @@
           const now = accountIn(read, acct.did);
           return Boolean(now) && now.connected && Boolean(now.paused) === paused;
         },
-        saved() {
-          state.actionNotice = null;
+        saved(answer, { newest }) {
+          if (newest) state.actionNotice = null;
           frame.notifyBadgesRefresh();
           render();
           scheduleSyncPollIfNeeded();
@@ -933,6 +973,7 @@
     }
 
     function openDisconnectModal(acct) {
+      if (state.busy) return;
       closeModal();
       const label = accountLabel(acct);
       const done = (close) => {
@@ -973,12 +1014,13 @@
               const now = accountIn(read, acct.did);
               return !now || !now.connected;
             },
-            saved() {
-              if (state.editingDid === acct.did) state.editingDid = null;
-              state.actionNotice = {
-                tone: 'ok',
-                text: t('journal.window.sources.bluesky.disc.receipt', [['account', label]]),
-              };
+            saved(answer, { newest, stands }) {
+              if (stands && state.editingDid === acct.did) state.editingDid = null;
+              if (newest) {
+                state.actionNotice = stands
+                  ? { tone: 'ok', text: t('journal.window.sources.bluesky.disc.receipt', [['account', label]]) }
+                  : null;
+              }
               frame.notifyBadgesRefresh();
               render();
               scheduleSyncPollIfNeeded();

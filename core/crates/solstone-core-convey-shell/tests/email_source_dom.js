@@ -4840,5 +4840,160 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     late.h.handle.dispose();
   });
 
+  // A press the owner is told is in doubt, and what answers it afterwards.
+  const inDoubt = async (name, snap) => {
+    const box = await open(snap || MADE[name].snap);
+    let answer = null;
+    box.j.fate = new Promise((resolve) => { answer = resolve; });
+    await MADE[name].press(box.h);
+    await box.h.shell.wait(31000);
+    await box.h.shell.wait(31000);
+    assert.ok(says(box.h, UNSURE), name);
+    box.j.fate = null;
+    return { ...box, async reply(body, status = 200) { answer({ status, body }); await settle(); } };
+  };
+  const statusReads = (h) => h.requests.filter((one) => one.method === 'GET' && one.url === '/app/sources/api/email').length;
+  const pickType = async (h, type, on) => {
+    const box = h.root.querySelector(`[data-type="${type}"]`).querySelector('input');
+    box.checked = on;
+    box.change();
+    await settle();
+  };
+  const isEditing = (h) => Boolean(h.root.querySelector('[data-email-action="cancel-widen"]'));
+
+  await test('a reply that comes after the owner was told of the doubt ends it, and what the journal has by now is drawn', async () => {
+    const { h, j, reply } = await inDoubt('choice');
+    await MADE.disconnect.press(h);
+    const before = statusReads(h);
+    await reply({ success: true, status: { ...STEADY, syncing: true } });
+    assert.strictEqual(pill(h), 'off');
+    assert.strictEqual(statusReads(h) - before, 1, 'one new read');
+    assert.strictEqual(h.timers.size, 0);
+    assert.ok(!says(h, UNSURE));
+    assert.strictEqual(j.sent.length, 2);
+    h.handle.dispose();
+
+    // The words are about the newest press.
+    const two = await inDoubt('check');
+    two.j.fate = 'gone';
+    await MADE.disconnect.press(two.h);
+    assert.ok(says(two.h, UNSURE));
+    await two.reply({ success: true, status: { ...STEADY, syncing: true } });
+    assert.ok(says(two.h, UNSURE), 'the newer one is still in doubt');
+    await two.h.shell.show(false);
+    await two.h.shell.show(true);
+    two.h.handle.dispose();
+
+    // A reason for the older one says nothing about the newer.
+    const late = await inDoubt('check');
+    await MADE.disconnect.press(late.h);
+    await late.reply({ code: 'busy' }, 409);
+    assert.ok(pill(late.h) === 'off' && !says(late.h, 'journal.window.sources.email.error.busy'));
+    late.h.handle.dispose();
+
+    // Stopped part-way.
+    const part = await inDoubt('choice');
+    await part.reply({ code: 'cancelled', error: 'x' });
+    assert.ok(says(part.h, FAILED) && !says(part.h, UNSURE) && !MADE.choice.made(part.h, part.j));
+    part.h.handle.dispose();
+  });
+
+  await test('messages moved to trash with a late reply can be brought back, and a newer move keeps its own line', async () => {
+    const LINES = 'journal.window.sources.email.runs.receipt';
+    const { h, j, reply } = await inDoubt('trash', { ...STEADY, runs: [...RUNS, { ...RUNS[0], id: 'run_2' }] });
+    j.snap = { ...j.snap, runs: [{ ...RUNS[0], id: 'run_2' }] };
+    await reply({ success: true, moved_messages: 12, moved_segments: 3, failed_segments: 0, trash_ids: ['t1', 't2', 't3'] });
+    assert.ok(h.root.querySelector('[data-email-action="recover-run"]') && !says(h, UNSURE), LINES);
+    h.handle.dispose();
+
+    const two = await inDoubt('trash', { ...STEADY, runs: [...RUNS, { ...RUNS[0], id: 'run_2' }] });
+    await press(two.h, '[data-trash-run="run_2"]');
+    await press(two.h, '[data-modal-confirm]');
+    two.j.snap = { ...two.j.snap, runs: [] };
+    await two.reply({ success: true, moved_messages: 7, moved_segments: 1, failed_segments: 0, trash_ids: ['old'] });
+    await act(two.h, 'recover-run');
+    assert.deepStrictEqual(two.h.requests.filter((one) => one.url.endsWith('/trash/recover')).map((one) => one.body.ids), [['t1', 't2', 't3']]);
+    two.h.handle.dispose();
+  });
+
+  await test('a disconnect that turns out to be made leaves a sign-in begun since alone', async () => {
+    const { h, j, reply } = await inDoubt('disconnect', { ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'gmail_sign_in_stopped', auth_mode: 'gmail_api', gmail_sign_in_offered: true });
+    j.fate = { status: 200, body: { attempt_id: 'at-1', authorize_url: 'https://accounts.example/auth', expected_state: 's', redirect_uri: 'r' } };
+    await act(h, 'gmail-reconnect');
+    j.snap = { ...STEADY, connected: false, state: 'off', phase: 'disconnected' };
+    await reply({ success: true, status: { ...STEADY, connected: false, state: 'off', phase: 'disconnected' } });
+    assert.strictEqual(pill(h), 'off');
+    assert.deepStrictEqual(j.sent, ['disconnect', 'gmail/start'], 'it isn’t called off');
+    h.handle.dispose();
+  });
+
+  await test('picks the owner changed after a choice was sent stay open, and those that were sent close', async () => {
+    for (const how of ['slow', 'late']) {
+      for (const newer of [true, false]) {
+        const { h, j } = await open(STEADY);
+        await act(h, 'open-widen');
+        await pickType(h, 'forwards', false);
+        j.fate = how;
+        await act(h, 'confirm-choice');
+        if (newer) await pickType(h, 'new_messages', false);
+        if (how === 'slow') j.answer();
+        else {
+          j.land();
+          await h.shell.show(false);
+          await h.shell.show(true);
+        }
+        await settle();
+        assert.strictEqual(isEditing(h), newer, `${how} ${newer}`);
+        assert.strictEqual(j.snap.choice.types.join(), 'replies,new_messages');
+        if (newer) {
+          assert.ok(!h.root.querySelector('[data-type="new_messages"]').querySelector('input').checked);
+          // Nor do they go while the sent choice is brought in.
+          j.snap = { ...j.snap, phase: 'fetching' };
+          await h.shell.tick();
+          j.snap = { ...j.snap, phase: 'steady', syncing: false };
+          await h.shell.tick();
+          assert.ok(isEditing(h) && !h.root.querySelector('[data-type="new_messages"]').querySelector('input').checked);
+        }
+        h.handle.dispose();
+      }
+    }
+  });
+
+  await test('a disconnect or a move to trash isn’t asked about while another change is on its way', async () => {
+    for (const ask of ['[data-email-action="disconnect"]', '[data-trash-run="run_1"]']) {
+      const { h, j } = await open(STEADY);
+      j.fate = 'slow';
+      await act(h, 'check-now');
+      const asked = h.root.querySelector(ask);
+      asked.click();
+      await settle();
+      assert.ok(!h.root.querySelector('[data-modal-confirm]'), ask);
+      j.answer();
+      await settle();
+      j.snap = CHECKED;
+      await h.shell.tick();
+      j.fate = null;
+      await press(h, ask);
+      await press(h, '[data-modal-confirm]');
+      assert.strictEqual(j.sent.length, 2, ask);
+      h.handle.dispose();
+    }
+  });
+
+  await test('a check answered busy after a first copy began it is shown as made, and one that found another running isn’t', async () => {
+    const BUSY = 'journal.window.sources.email.error.busy';
+    const begun = await open(STEADY);
+    begun.j.fate = { status: 409, body: { code: 'busy' }, made: true };
+    await act(begun.h, 'check-now');
+    assert.ok(MADE.check.made(begun.h) && !says(begun.h, BUSY));
+    begun.h.handle.dispose();
+
+    const { h, j } = await open(STEADY);
+    j.fate = { status: 409, body: { code: 'busy' } };
+    await act(h, 'check-now');
+    assert.ok(says(h, BUSY) && !says(h, UNSURE) && !MADE.check.made(h));
+    h.handle.dispose();
+  });
+
   return cases;
 };
