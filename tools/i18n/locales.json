@@ -236,6 +236,17 @@
       "android_qualifier": "pt-rBR",
       "webextension_folder": "pt_BR",
       "description": "Brazilian Portuguese production translation."
+    },
+    {
+      "tag": "id",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "in",
+      "webextension_folder": "id",
+      "description": "Indonesian draft translation."
     }
   ],
   "namespaces": [
@@ -318,7 +329,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -375,7 +387,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -391,7 +404,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -407,7 +421,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -423,7 +438,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -439,7 +455,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -455,7 +472,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -471,7 +489,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -487,7 +506,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -503,7 +523,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -519,7 +540,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -535,7 +557,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -551,7 +574,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -567,7 +591,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -583,7 +608,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -599,7 +625,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -615,7 +642,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     },
     {
@@ -631,7 +659,8 @@
         "hi",
         "zh-Hans",
         "fr",
-        "pt-BR"
+        "pt-BR",
+        "id"
       ]
     }
   ]

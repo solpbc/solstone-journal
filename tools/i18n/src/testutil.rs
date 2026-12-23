@@ -2496,6 +2496,19 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
+    let id = reg
+        .locales
+        .iter()
+        .find(|l| l.tag == "id")
+        .expect("id registered");
+    assert_eq!(id.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(id.development, crate::vocab::ReleaseState::Released);
+    assert_eq!(id.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(id.cardinal.as_deref(), Some("other"));
+    assert_eq!(id.android_qualifier.as_deref(), Some("in"));
+    assert_eq!(id.webextension_folder.as_deref(), Some("id"));
+    assert!(crate::locale::is_standard_formatting_locale("id"));
+
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2524,6 +2537,10 @@ fn test_draft_registry_and_formatting_locales() {
             "de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
+        assert!(
+            !prod.iter().any(|l| l == "id"),
+            "prod bundle {bundle_id} admitted id: {prod:?}"
+        );
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
@@ -2535,6 +2552,10 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
+        assert!(
+            dev.iter().any(|l| l == "id"),
+            "dev bundle {bundle_id} missing id: {dev:?}"
+        );
     }
     for bundle_id in [
         "synth-app",
@@ -2550,6 +2571,10 @@ fn test_draft_registry_and_formatting_locales() {
         assert!(
             !dev.iter().any(|l| l == "zh-Hans"),
             "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
+        );
+        assert!(
+            !dev.iter().any(|l| l == "id"),
+            "test bundle {bundle_id} must not admit id: {dev:?}"
         );
     }
 }
