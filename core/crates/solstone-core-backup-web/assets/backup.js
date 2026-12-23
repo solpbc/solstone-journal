@@ -2119,8 +2119,8 @@
       return returnOwed || (statusRead && statusRead !== readAtRest) ? undefined : refreshChangedStatus();
     }));
     realtimeCleanup.push(page.onReturn(checkShownKey));
-    window.addEventListener('sol-dashboard-lock-engaged', coverKey);
-    realtimeCleanup.push(() => window.removeEventListener('sol-dashboard-lock-engaged', coverKey));
+    window.addEventListener('sol-dashboard-pin-needed', coverKey);
+    realtimeCleanup.push(() => window.removeEventListener('sol-dashboard-pin-needed', coverKey));
     document.addEventListener('workspace:mounted', workspaceMounted);
   }
 

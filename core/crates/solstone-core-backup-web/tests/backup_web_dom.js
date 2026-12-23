@@ -490,7 +490,7 @@ function createHarness(options = {}) {
   };
   const navigator = { userAgent: options.userAgent || 'Mozilla/5.0 (X11; Linux x86_64)', ...options.navigator };
   const windowListeners = new Set();
-  const fire = (name) => { for (const entry of [...windowListeners]) if (entry[0] === name) entry[1]({ type: name }); };
+  const fire = (name, listeners = windowListeners) => { for (const entry of [...listeners]) if (entry[0] === name) entry[1]({ type: name }); };
   const window = { createViewReady: () => () => {},
     crypto: require('crypto').webcrypto,
     document,
@@ -604,6 +604,7 @@ function createHarness(options = {}) {
     },
   };
   vm.runInContext(fs.readFileSync(path.join(shellAssets, 'focus.js'), 'utf8'), context, { filename: 'focus.js' });
+  const shellListeners = [...windowListeners];
   const source = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets', 'backup-status.js'), 'utf8'), context, { filename: 'backup-status.js' });
   vm.runInContext(source, context, { filename: 'backup.js' });
@@ -620,11 +621,12 @@ function createHarness(options = {}) {
       harnessLink(!connected);
     },
     link: harnessLink,
-    // As the shell does it: "lock now", the time limit or an expired PIN.
+    // As the shell does it. "lock now" is told twice. When the PIN's time runs
+    // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
       window.solDashboardLock = { covered: true };
       fire('sol-dashboard-pin-needed');
-      fire('sol-dashboard-lock-engaged');
+      fire('sol-dashboard-lock-engaged', pinRanOut ? shellListeners : windowListeners);
       window.SolWrites.lock();
       await settle();
     },
@@ -689,6 +691,17 @@ function testCase(name, fn) {
   } catch (error) {
     error.message = name + ': ' + error.message;
     throw error;
+  }
+}
+
+let pinRanOut = false;
+// Once for "lock now", and once for a PIN whose time ran out.
+function lockCase(name, fn) {
+  for (const ranOut of [false, true]) {
+    asyncCase(ranOut ? `${name} (the PIN's time ran out)` : name, async () => {
+      pinRanOut = ranOut;
+      try { await fn(); } finally { pinRanOut = false; }
+    });
   }
 }
 
@@ -3618,7 +3631,7 @@ const busy = (h) => h.root.querySelectorAll('[aria-busy]').length > 0 || h.saveD
 
 for (const [name, change] of Object.entries(LOCKED)) {
   for (const answered of [false, true]) {
-    asyncCase(`${name}, made and ${answered ? 'answered behind' : 'its answer lost to'} the lock: one read shows it, sent once`, async () => {
+    lockCase(`${name}, made and ${answered ? 'answered behind' : 'its answer lost to'} the lock: one read shows it, sent once`, async () => {
       const { journal, h, press, done, says, quiet, path } = await openLocked(change);
       journal.mode = 'held';
       await press(h);
@@ -3637,7 +3650,7 @@ for (const [name, change] of Object.entries(LOCKED)) {
     });
   }
 
-  asyncCase(`${name}, made only after the unlock: not confirmed at first, and shown by the next return`, async () => {
+  lockCase(`${name}, made only after the unlock: not confirmed at first, and shown by the next return`, async () => {
     const { journal, h, press, done, says, quiet, path } = await openLocked(change);
     const before = journal.saved;
     journal.mode = 'held';
@@ -3680,7 +3693,7 @@ for (const [name, change] of Object.entries(LOCKED)) {
   });
 }
 
-asyncCase('a run asked for under a lock stays unconfirmed, and goes again only with a yes', async () => {
+lockCase('a run asked for under a lock stays unconfirmed, and goes again only with a yes', async () => {
   for (const answered of [false, true]) {
     const journal = backupJournal(on());
     const harness = await openBackup(journal);
@@ -3704,8 +3717,31 @@ asyncCase('a run asked for under a lock stays unconfirmed, and goes again only w
   }
 });
 
+lockCase('a read still out from before the lock is followed by a newer one', async () => {
+  const journal = backupJournal(on(), pauses);
+  const harness = await openBackup(journal);
+  journal.slow = true;
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+  await settle();
+  const [reads, older] = [journal.reads, journal.answerRead];
+  assert.ok(older);
+  journal.slow = false;
+  await harness.lock();
+  // Paused from another window meanwhile.
+  const before = journal.saved;
+  pauses('/pause', {}, journal);
+  const now = journal.saved;
+  await harness.unlock();
+  journal.saved = before;
+  older();
+  journal.saved = now;
+  await settle(40);
+  assert.strictEqual(journal.reads, reads + 1);
+  assert.ok(!harness.pausedSection.hidden);
+});
+
 for (const [name, from, watched] of [['nothing running', on, []], ['something running', () => on({ operation: running('rotate', 'rotating') }), [800]]]) {
-  asyncCase(`a lock with no change out and ${name}: one read, and the next press works`, async () => {
+  lockCase(`a lock with no change out and ${name}: one read, and the next press works`, async () => {
     const journal = backupJournal(from(), pauses);
     const harness = await openBackup(journal);
     const reads = journal.reads;
@@ -3722,7 +3758,7 @@ for (const [name, from, watched] of [['nothing running', on, []], ['something ru
   });
 }
 
-asyncCase('what a read from before a lock says is asked again after it', async () => {
+lockCase('what a read from before a lock says is asked again after it', async () => {
   const journal = backupJournal(on());
   const harness = await openBackup(journal);
   journal.slow = true;
@@ -3738,7 +3774,7 @@ asyncCase('what a read from before a lock says is asked again after it', async (
   assert.ok(!harness.pausedSection.hidden);
 });
 
-asyncCase('a lock while the status is read before a change: it is not sent, then or later', async () => {
+lockCase('a lock while the status is read before a change: it is not sent, then or later', async () => {
   for (const back of ['behind', 'after']) {
     const journal = backupJournal(on(), rotates);
     const harness = await openBackup(journal);
@@ -3760,7 +3796,7 @@ asyncCase('a lock while the status is read before a change: it is not sent, then
   }
 });
 
-asyncCase('what was typed and what was asked is still there after a lock, and can be closed', async () => {
+lockCase('what was typed and what was asked is still there after a lock, and can be closed', async () => {
   const journal = backupJournal(on());
   const harness = await openBackup(journal);
   const daily = add(harness.retention, 'input', { 'data-retention-field': 'daily' });
@@ -4040,7 +4076,7 @@ asyncCase('a key that was replaced since it was written down does not match, and
   assert.ok(!waits(h));
 });
 
-asyncCase('a key leaves the page behind a lock, and is drawn again only as the journal gives it', async () => {
+lockCase('a key leaves the page behind a lock, and is drawn again only as the journal gives it', async () => {
   for (const [name, meanwhile] of [['the same', () => {}], ['another', (journal) => journal.ends()], ['no answer', (journal, keys) => { keys.lost = true; }]]) {
     const { journal, keys, h, blank, current } = await openKeys({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
     await h.press('view-key');
@@ -4059,7 +4095,7 @@ asyncCase('a key leaves the page behind a lock, and is drawn again only as the j
   }
 });
 
-asyncCase('a key asked for just before a lock is not drawn behind it', async () => {
+lockCase('a key asked for just before a lock is not drawn behind it', async () => {
   const { keys, h, blank, current } = await openKeys();
   keys.hold = true;
   await h.press('view-key');
@@ -4073,7 +4109,7 @@ asyncCase('a key asked for just before a lock is not drawn behind it', async () 
   assert.ok(current());
 });
 
-asyncCase('a key that was made and ended behind a lock is one press away', async () => {
+lockCase('a key that was made and ended behind a lock is one press away', async () => {
   const { journal, h, blank, current } = await openKeys();
   journal.mode = 'held';
   await h.press('rotate-key-confirm');
@@ -4088,7 +4124,7 @@ asyncCase('a key that was made and ended behind a lock is one press away', async
   assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
 });
 
-asyncCase('a key change nobody can confirm after a lock asks before another one is made', async () => {
+lockCase('a key change nobody can confirm after a lock asks before another one is made', async () => {
   const { journal, h, current, polls } = await openKeys();
   const before = journal.saved;
   journal.mode = 'held';
