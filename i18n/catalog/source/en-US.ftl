@@ -3201,6 +3201,14 @@ journal.window.health.work.hold.silent.files = { $quantity ->
        *[other] { $day }: { $count } files have no audio track, so trying again won't help.
     }
 
+journal.window.health.work.hold.files.aside = { $quantity ->
+        [one] { $count } file can't be processed, and trying again won't help.
+       *[other] { $days_quantity ->
+            [one] { $count } files from { $days } day can't be processed, and trying again won't help.
+           *[other] { $count } files over { $days } days can't be processed, and trying again won't help.
+        }
+    }
+
 journal.window.health.work.hold.day.steps = { $quantity ->
         [one] { $day }: { $count } step didn't finish ({ $steps }).
        *[other] { $day }: { $count } steps didn't finish ({ $steps }).
@@ -11208,7 +11216,7 @@ journal.window.health.button.label.try.again = try again
 
 journal.window.health.disclosure.label.inspection.details = inspection details
 
-journal.window.health.disclosure.label.review.items.on.hold = review items on hold
+journal.window.health.disclosure.label.review.items.on.hold = review set-aside items
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = no devices are paired yet.
 
@@ -25032,9 +25040,14 @@ journal.window.health.work.hold.summary.all = { $quantity ->
        *[other] { $total } items on hold across your journal.
     }
 
+journal.window.health.work.hold.summary.aside = { $quantity ->
+        [one] { $total } item set aside across your journal.
+       *[other] { $total } items set aside across your journal.
+    }
+
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-        [one] { $total } item on hold across your journal · { $retryable } can be tried again.
-       *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+        [one] { $total } item set aside across your journal · { $retryable } can be tried again.
+       *[other] { $total } items set aside across your journal · { $retryable } can be tried again.
     }
 
 journal.window.health.work.hold.retry.all.body = { $quantity ->

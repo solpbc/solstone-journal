@@ -977,6 +977,31 @@ test('rejection details preserve disclosure and keyboard focus without taking ou
   assert.strictEqual(env.doc.activeElement, env.doc.body);
 });
 
+// The two parts of the set-aside list, as the page's markup has them: what can
+// be tried again or is waiting, and the files no retry can help.
+function addHeldLists(doc, section) {
+  for (const [part, line, rows] of [['work', 'data-held-work-label', 'data-held-work-rows'], ['files', 'data-held-files-line', 'data-held-file-rows']]) {
+    const list = doc.createElement('details'); list.setAttribute('data-held-list', part);
+    const summary = doc.createElement('summary'); summary.setAttribute(line, '');
+    const host = doc.createElement('div'); host.setAttribute(rows, '');
+    const pager = doc.createElement('nav');
+    for (const attr of ['data-held-previous', null, 'data-held-next']) {
+      const element = doc.createElement(attr ? 'button' : 'span');
+      if (attr) element.setAttribute(attr, '');
+      pager.appendChild(element);
+    }
+    list.append(summary, host, pager);
+    section.appendChild(list);
+  }
+}
+
+function heldPart(env, part) {
+  const list = env.doc.querySelector(`[data-held-list="${part}"]`);
+  return { list, line: list.querySelector('summary').textContent, pager: list.querySelector('nav'),
+    previous: list.querySelector('[data-held-previous]'), next: list.querySelector('[data-held-next]'),
+    keys: () => list.querySelectorAll('.held-work-row').map(row => row.dataset.key) };
+}
+
 function createHeldWorkEnvironment() {
   const env = createDeviceEnvironment();
   const { doc, context, state } = env;
@@ -984,11 +1009,12 @@ function createHeldWorkEnvironment() {
   state.heldWorkCurrent = false;
   const section = doc.createElement('section');
   section.id = 'processingHolds';
-  for (const attr of ['summary', 'notice', 'rows', 'support']) {
+  for (const attr of ['summary', 'notice', 'support']) {
     const child = doc.createElement('div');
     child.setAttribute('data-held-work-' + attr, '');
     section.appendChild(child);
   }
+  addHeldLists(doc, section);
   doc.body.appendChild(section);
   context.scheduleName = () => null;
   context.updateVitals = () => {
@@ -1013,21 +1039,9 @@ function createHeldWorkEnvironment() {
   return env;
 }
 
-function addHeldPager(env) {
-  const pager = env.doc.createElement('nav');
-  pager.setAttribute('data-held-work-pages', '');
-  for (const attr of ['data-held-previous', null, 'data-held-next']) {
-    const element = env.doc.createElement(attr ? 'button' : 'span');
-    if (attr) element.setAttribute(attr, '');
-    pager.appendChild(element);
-  }
-  env.section.appendChild(pager);
-  return pager;
-}
-
 test('large hold lists stay bounded and every page is reachable', async () => {
   const env = createHeldWorkEnvironment();
-  const pager = addHeldPager(env);
+  const { pager } = heldPart(env, 'work');
   env.state.work = { inventory: { as_of_ms: env.clock.now, holds: Array.from({length: 75}, (_, i) => ({
     day: String(i), reason: 'spending_confirmation', count: 1000,
   })) } };
@@ -1143,7 +1157,7 @@ test('failed or expired status retains dated hold evidence and only a snapshot c
   env.receive({ held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });
   assert.strictEqual(env.section.scrolledIntoView, true);
   const at = env.state.heldWorkSnapshot.observedAt;
-  const details = env.doc.querySelector('details');
+  const details = env.doc.querySelector('.held-work-row details');
   details.open = true;
   details.querySelector('summary').focus();
   env.clock.now += 1000;
@@ -1151,7 +1165,7 @@ test('failed or expired status retains dated hold evidence and only a snapshot c
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
   assert.strictEqual(env.state.heldWorkSnapshot.observedAt, at);
   assert.strictEqual(env.section.dataset.current, 'false');
-  assert.strictEqual(env.doc.querySelector('details'), details);
+  assert.strictEqual(env.doc.querySelector('.held-work-row details'), details);
   assert.strictEqual(details.open, true);
   assert.strictEqual(env.doc.activeElement, details.querySelector('summary'));
   env.receive({ event: 'held', service: 'daily', reasons: ['root_live'] });
@@ -3184,16 +3198,9 @@ test('processing holds hide try again for unretryable corrupt_input and no_audio
   const doc = new Document();
   const section = doc.createElement('section'); section.id = 'processingHolds';
   const notice = doc.createElement('p'); notice.setAttribute('data-held-work-notice', '');
-  const list = doc.createElement('details'); list.setAttribute('data-held-work-list', '');
-  const rows = doc.createElement('div'); rows.setAttribute('data-held-work-rows', '');
-  const pages = doc.createElement('nav'); pages.setAttribute('data-held-work-pages', '');
-  const prev = doc.createElement('button'); prev.setAttribute('data-held-previous', '');
-  const span = doc.createElement('span');
-  const next = doc.createElement('button'); next.setAttribute('data-held-next', '');
-  pages.append(prev, span, next);
-  list.append(rows, pages);
   const support = doc.createElement('p'); support.setAttribute('data-held-work-support', '');
-  section.append(notice, list, support);
+  section.append(notice, support);
+  addHeldLists(doc, section);
   doc.body.appendChild(section);
 
   const context = vm.createContext({
@@ -3235,7 +3242,7 @@ test('processing holds hide try again for unretryable corrupt_input and no_audio
     + sourceBlock(source, 'function queuedWorkHolds(', 'function selectIntegrityGlance('), context);
   vm.runInContext('renderHeldWork();', context);
 
-  const rowEls = rows.children;
+  const rowEls = section.querySelectorAll('.held-work-row');
   assert.strictEqual(rowEls.length, 3);
   const corruptRow = rowEls.find(r => r.dataset.key === 'unit:u1');
   const noAudioRow = rowEls.find(r => r.dataset.key === 'unit:u2');
@@ -3284,10 +3291,7 @@ function createSetAsideEnvironment(work = {}, history = undefined) {
   const section = doc.createElement('section'); section.id = 'processingHolds';
   const summary = doc.createElement('p'); summary.setAttribute('data-held-work-summary', ''); summary.hidden = true;
   const notice = doc.createElement('p'); notice.setAttribute('data-held-work-notice', '');
-  const list = doc.createElement('details'); list.setAttribute('data-held-work-list', '');
-  const rows = doc.createElement('div'); rows.setAttribute('data-held-work-rows', '');
   const support = doc.createElement('p'); support.setAttribute('data-held-work-support', '');
-  list.append(rows);
   const retryAll = doc.createElement('div'); retryAll.setAttribute('data-held-retry-all', ''); retryAll.hidden = true;
   const retryConfirm = doc.createElement('div'); retryConfirm.setAttribute('data-held-retry-all-confirm', ''); retryConfirm.hidden = true;
   const retryBody = doc.createElement('p'); retryBody.setAttribute('data-held-retry-all-body', '');
@@ -3297,7 +3301,9 @@ function createSetAsideEnvironment(work = {}, history = undefined) {
   retryConfirm.append(retryBody, retryGo, retryCancel);
   retryAll.append(retryOpen, retryConfirm);
   const retryResult = doc.createElement('p'); retryResult.setAttribute('data-held-retry-all-result', ''); retryResult.hidden = true;
-  section.append(summary, notice, list, retryAll, retryResult, support);
+  section.append(summary, notice, retryAll, retryResult, support);
+  addHeldLists(doc, section);
+  const list = section.querySelector('[data-held-list="work"]');
   const progress = doc.createElement('section'); progress.id = 'workProgress';
   for (const key of ['allow', 'allow-confirm', 'allow-confirm-btn', 'allow-cancel-btn']) {
     const child = doc.createElement(key === 'allow-confirm' ? 'div' : 'button');
@@ -3438,19 +3444,71 @@ test('without the confirm markup the allow link never saves on its own', async (
   assert.strictEqual(env.doc.activeElement, env.progress.querySelector('[data-work-allow]'));
 });
 
-test('work no retry can help is listed after the work an owner can act on', async () => {
+test('what can be tried again comes first, and files no retry can help are one closed line', async () => {
   const env = createSetAsideEnvironment();
   env.context.state.work.inventory.holds = [
+    { day: '20261118', reason: 'segment_prerequisites', count: 1 },
+    { day: '20261119', reason: 'corrupt_input', count: 1200 },
     { retry_unit: 'u1', day: '20261120', reason: 'corrupt_input', count: 1 },
-    { retry_unit: 'u2', day: '20261121', reason: 'no_audio_stream', count: 1 },
+    { retry_unit: 'u2', day: '20261120', reason: 'no_audio_stream', count: 1 },
     { retry_unit: 'u3', day: '20261122', reason: 'analysis_failed', count: 1 },
   ];
+  env.context.state.work.backfill = { consolidation_error: 'unreadable entry', consolidation_error_kind: 'failed' };
   env.context.state.legacyHolds = [{ day: '20261123', reason: 'a processing step keeps failing. try again' }];
   env.context.state.heldWorkSnapshot = { held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 }, observedAt: Date.now() };
   env.render();
-  const keys = env.doc.querySelectorAll('.held-work-row').map((row) => row.dataset.key);
-  assert.strictEqual(keys[0], 'partition:daily', keys.join());
-  assert.deepStrictEqual(keys.slice(-4), ['unit:u3', 'day:20261123', 'unit:u1', 'unit:u2']);
+  const work = heldPart(env, 'work');
+  const files = heldPart(env, 'files');
+  assert.deepStrictEqual(work.keys(), ['partition:daily', 'unit:u3', 'day:20261123', 'work:20261118:::segment_prerequisites', 'backfill:consolidation']);
+  assert.deepStrictEqual(files.keys(), ['work:20261119:::corrupt_input', 'unit:u1', 'unit:u2']);
+  assert.notStrictEqual(files.list.open, true);
+  const { render, cardinalQuantity } = env.context.window.JournalI18n;
+  assert.strictEqual(files.line, render('journal.window.health.work.hold.files.aside', [
+    ['count', '1,202'], ['quantity', cardinalQuantity(1202)], ['days', '2'], ['days_quantity', cardinalQuantity(2)]]));
+  assert.strictEqual(work.line, render('journal.window.health.disclosure.label.review.items.on.hold'));
+
+  // Work that fails later joins at its place, and the row in use stays put.
+  const button = work.list.querySelectorAll('.held-work-row')[1].querySelector('button');
+  button.focus();
+  env.context.state.work.inventory.holds.push({ retry_unit: 'u4', day: '20261101', reason: 'analysis_failed', count: 1 });
+  env.render();
+  assert.deepStrictEqual(work.keys().slice(0, 3), ['partition:daily', 'unit:u4', 'unit:u3']);
+  assert.strictEqual(env.doc.activeElement, button);
+
+  // With nothing set aside, what the queue holds goes by its own name.
+  env.context.state.work = { inventory: { as_of_ms: Date.now(), holds: [] } };
+  env.context.state.legacyHolds = [];
+  env.render();
+  assert.strictEqual(files.list.hidden, true);
+  assert.strictEqual(heldPart(env, 'work').line, render('journal.window.health.label.view.queued.work'));
+});
+
+test('turning a page brings the top of that part into view and keeps focus on a button that works', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.state.work.inventory.holds = [
+    { retry_unit: 'u1', day: '20261122', reason: 'analysis_failed', count: 1 },
+    ...Array.from({ length: 65 }, (_, i) => ({ day: String(20260101 + i), reason: 'corrupt_input', count: 1 })),
+  ];
+  env.render();
+  const work = heldPart(env, 'work');
+  const files = heldPart(env, 'files');
+  assert.strictEqual(work.pager.hidden, true, 'one page needs no buttons');
+  assert.strictEqual(files.pager.hidden, false);
+  assert.deepStrictEqual([files.previous.disabled, files.next.disabled], [true, false]);
+  const turn = (button) => { files.list.scrolledIntoView = false; button.focus(); button.onclick(); };
+  turn(files.next);
+  assert.strictEqual(files.keys()[0], 'work:20260131:::corrupt_input');
+  assert.strictEqual(files.list.scrolledIntoView, true);
+  assert.deepStrictEqual([files.previous.disabled, files.next.disabled], [false, false]);
+  assert.strictEqual(env.doc.activeElement, files.next);
+  turn(files.next);
+  assert.strictEqual(files.keys().length, 5);
+  assert.strictEqual(files.next.disabled, true);
+  assert.strictEqual(env.doc.activeElement, files.previous, 'the last page has no next');
+  turn(files.previous);
+  turn(files.previous);
+  assert.strictEqual(env.doc.activeElement, files.next, 'the first page has no previous');
+  assert.deepStrictEqual(work.keys(), ['unit:u1'], 'the other part never moved');
 });
 
 test('steps that failed on one day share a row, and one press retries each of them', async () => {
@@ -3491,12 +3549,11 @@ test('an unreadable day opens at its first recording, and back returns to its ro
     day: String(20260101 + i), reason: 'corrupt_input', count: 3, first: { stream: 'desk', segment: '101500_60' },
   }));
   const env = createSetAsideEnvironment();
-  const pager = addHeldPager(env);
   env.context.state.work.inventory.holds = holds;
   let saved = null;
   env.context.window.history = { state: { solRoute: { id: 'entry-1' } }, replaceState(next) { saved = next; } };
   env.render();
-  pager.querySelector('[data-held-next]').onclick();
+  heldPart(env, 'files').next.onclick();
   const row = env.doc.querySelectorAll('.held-work-row')[2];
   const link = row.querySelector('[data-hold-guidance] a');
   assert.strictEqual(link.getAttribute('href'), `/app/transcripts/${holds[32].day}?stream=desk#101500_60`);
@@ -3504,10 +3561,9 @@ test('an unreadable day opens at its first recording, and back returns to its ro
   assert.strictEqual(saved.solRoute.id, 'entry-1', 'the entry keeps what the router put there');
 
   const back = createSetAsideEnvironment({}, { state: saved });
-  addHeldPager(back);
   back.context.state.work.inventory.holds = holds;
   back.render();
-  assert.strictEqual(back.list.open, true);
+  assert.strictEqual(heldPart(back, 'files').list.open, true);
   const landed = back.doc.querySelectorAll('.held-work-row').find(item => item.dataset.key === row.dataset.key);
   assert.strictEqual(landed?.scrolledIntoView, true);
   const landedLink = landed.querySelector('[data-hold-guidance] a');
@@ -3516,10 +3572,9 @@ test('an unreadable day opens at its first recording, and back returns to its ro
 
   // A later visit copies the state but is another entry, so it opens as usual.
   const later = createSetAsideEnvironment({}, { state: { ...saved, solRoute: { id: 'entry-2' } } });
-  addHeldPager(later);
   later.context.state.work.inventory.holds = holds;
   later.render();
-  assert.notStrictEqual(later.list.open, true);
+  assert.notStrictEqual(heldPart(later, 'files').list.open, true);
 });
 
 test('the note counts only set-aside work a retry can help', () => {
@@ -4317,9 +4372,9 @@ test('SPA initHealthRealtime refuses to replay cached cortex when supervisor rep
   }
 });
 
-test('held work summary includes retryable queued holds and verdict routing respects single-day vs multi-day scope', () => {
+test('held work summary counts queued holds apart from set-aside work and verdict routing respects single-day vs multi-day scope', () => {
   const env = createSetAsideEnvironment();
-  // One retryable queued hold + one unretryable set-aside hold: 2 total, 1 can be tried again.
+  // One queued hold and one file no retry can help.
   env.context.state.heldWorkSnapshot = {
     queues: { daily_pass: 1 },
     held: [{ partition: 'daily_pass', reason: 'safety_paused', detail: 'paused' }],
@@ -4332,7 +4387,9 @@ test('held work summary includes retryable queued holds and verdict routing resp
   env.render();
   const summaryEl = env.section.querySelector('[data-held-work-summary]');
   assert.strictEqual(summaryEl.hidden, false);
-  assert.ok(summaryEl.textContent.includes('2') && summaryEl.textContent.includes('1'), `expected total=2 and retryable=1, got: ${summaryEl.textContent}`);
+  const { render, cardinalQuantity } = env.context.window.JournalI18n;
+  const total = (id, count) => render('journal.window.health.work.hold.summary.' + id, [['total', String(count)], ['quantity', cardinalQuantity(count)]]);
+  assert.strictEqual(summaryEl.textContent, `${total('aside', 1)} ${total('all', 1)}`, 'held work and set-aside work keep their own names');
 
   // Simultaneous queueHold + partition holds must not double-count queued items in summary.
   env.context.state.heldWorkSnapshot = {
@@ -4346,8 +4403,7 @@ test('held work summary includes retryable queued holds and verdict routing resp
   };
   env.context.state.work.inventory.holds = [];
   env.render();
-  assert.ok(summaryEl.textContent.includes('3') && !summaryEl.textContent.includes('6'),
-    `expected aggregate count 3 without double counting, got: ${summaryEl.textContent}`);
+  assert.strictEqual(summaryEl.textContent, total('all', 3), 'the aggregate alone, without double counting');
 
   // Single pending day with no hold for that day and no queued hold -> jumps to #workProgress.
   env.context.state.heldWorkSnapshot = null;

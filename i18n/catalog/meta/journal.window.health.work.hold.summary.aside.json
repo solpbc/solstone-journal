@@ -1,0 +1,30 @@
+{
+  "description": "Total line of the set-aside work section, when either all of it or none of it can be tried again.",
+  "context": "Journal window, status view. Total line of the set-aside work section, when either all of it or none of it can be tried again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "10daa8f2617658098e3d7c4bc485065aaaa0fcdcdd944c5a0065b0abcaf97e6f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

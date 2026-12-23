@@ -300,8 +300,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }：自 { $
 
 journal.window.health.disclosure.label.inspection.details = 检查详细信息
 
-journal.window.health.disclosure.label.review.items.on.hold = 检查暂留项
-
 journal.window.health.errors.advice.import = 导入失败。检查源文件并重试，或{ $log_link_start }查看文件导入器日志{ $log_link_end }。
 
 journal.window.health.errors.advice.import.stage = 在 { $stage } 阶段导入失败。检查源文件并重试，或{ $log_link_start }查看文件导入器日志{ $log_link_end }。
@@ -4558,9 +4556,6 @@ journal.window.transcripts.social.filter.reactions = 互动
 journal.window.transcripts.social.trash.note = Bluesky 或你的账户不会有任何更改。已移除的内容不会在之后的同步中重新出现，即使被抹掉之后也不会。
 journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] 你的 journal 中共有 { $total } 项暂留。
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] 你的 journal 中共有 { $total } 项暂留 · { $retryable } 项可以重试。
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
    *[other] 已检查 { $checked } / { $total } 天（{ $range }）。{ $unreadable_quantity ->

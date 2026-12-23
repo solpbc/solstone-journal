@@ -300,8 +300,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: { $day }
 
 journal.window.health.disclosure.label.inspection.details = စစ်ဆေးမှု အသေးစိတ်
 
-journal.window.health.disclosure.label.review.items.on.hold = ဆိုင်းငံ့ထားသည့် အရာများကို ပြန်စစ်
-
 journal.window.health.errors.advice.import = ထည့်သွင်း၍မရပါ။ မူရင်းဖိုင်ကို စစ်ပြီး ထပ်စမ်းပါ၊ သို့မဟုတ် { $log_link_start }ဖိုင်ထည့်သွင်းမှု လုပ်ဆောင်မှုမှတ်တမ်းများကို ကြည့်ပါ{ $log_link_end }။
 
 journal.window.health.errors.advice.import.stage = { $stage } အဆင့်တွင် ထည့်သွင်း၍မရပါ။ မူရင်းဖိုင်ကို စစ်ပြီး ထပ်စမ်းပါ၊ သို့မဟုတ် { $log_link_start }ဖိုင်ထည့်သွင်းမှု လုပ်ဆောင်မှုမှတ်တမ်းများကို ကြည့်ပါ{ $log_link_end }။
@@ -4566,9 +4564,6 @@ journal.window.transcripts.social.filter.reactions = တုံ့ပြန်မ
 journal.window.transcripts.social.trash.note = Bluesky သို့မဟုတ် သင့်အကောင့်တွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ဖယ်ရှားလိုက်သည့် အရာများသည် အပြီးဖျက်ပြီးနောက်တွင်ပင် နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ။
 journal.window.health.work.hold.summary.all = { $quantity ->
     *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည်။
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည် · { $retryable } ခုကို ထပ်စမ်းနိုင်သည်။
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     *[other] ရက် { $total } ရက်အနက် { $checked } ရက် စစ်ဆေးပြီး ({ $range })။ { $unreadable_quantity ->

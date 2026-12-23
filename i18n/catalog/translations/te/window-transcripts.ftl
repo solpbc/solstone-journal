@@ -328,8 +328,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: ఒక �
 
 journal.window.health.disclosure.label.inspection.details = పరిశీలన వివరాలు
 
-journal.window.health.disclosure.label.review.items.on.hold = నిలిపిన అంశాలను సమీక్షించండి
-
 journal.window.health.errors.advice.import = దిగుమతి విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ దిగుమతి సాధనం లాగ్‌లు చూడండి{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = దిగుమతి { $stage } వద్ద విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ దిగుమతి సాధనం లాగ్‌లు చూడండి{ $log_link_end }.
@@ -4993,10 +4991,6 @@ journal.window.transcripts.social.trash.note = Blueskyలో గానీ మీ
 journal.window.health.work.hold.summary.all = { $quantity ->
         [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది.
        *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి.
-    }
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-        [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
-       *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
     }
 journal.window.health.work.inspection.unreadable = { $quantity ->
         [one] తనిఖీ చేసిన రోజులు: { $checked } / { $total } ({ $range }). { $unreadable_quantity ->

@@ -945,8 +945,6 @@ journal.window.health.button.label.try.again = reintentar
 
 journal.window.health.disclosure.label.inspection.details = detalles de la inspección
 
-journal.window.health.disclosure.label.review.items.on.hold = revisar elementos retenidos
-
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = todavía no hay dispositivos vinculados.
 
 journal.window.health.glance.devices.manage.manage.in.network = administrar en la red →
@@ -5545,11 +5543,6 @@ journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } elemento en espera en tu diario.
     [many] { $total } de elementos en espera en tu diario.
    *[other] { $total } elementos en espera en tu diario.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } elemento en espera en tu diario · puedes reintentar { $retryable }.
-    [many] { $total } de elementos en espera en tu diario · puedes reintentar { $retryable }.
-   *[other] { $total } elementos en espera en tu diario · puedes reintentar { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } de { $total } día revisado ({ $range }). { $unreadable_quantity ->

@@ -337,8 +337,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: { $day }
 
 journal.window.health.disclosure.label.inspection.details = निरीक्षण का विवरण
 
-journal.window.health.disclosure.label.review.items.on.hold = रोके गए आइटम की समीक्षा करें
-
 journal.window.health.errors.advice.import = इंपोर्ट नहीं हो सका। मूल फ़ाइल जाँचें और फिर कोशिश करें, या { $log_link_start }फ़ाइल इंपोर्टर के लॉग देखें{ $log_link_end }।
 
 journal.window.health.errors.advice.import.stage = { $stage } पर इंपोर्ट नहीं हो सका। मूल फ़ाइल जाँचें और फिर कोशिश करें, या { $log_link_start }फ़ाइल इंपोर्टर के लॉग देखें{ $log_link_end }।
@@ -5111,10 +5109,6 @@ journal.window.transcripts.social.trash.note = Bluesky या आपके ख�
 journal.window.health.work.hold.summary.all = { $quantity ->
     [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है।
    *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं।
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है · { $retryable } की फिर कोशिश हो सकती है।
-   *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं · { $retryable } की फिर कोशिश हो सकती है।
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $total } दिन में से { $checked } की जाँच हुई ({ $range })। { $unreadable_quantity ->

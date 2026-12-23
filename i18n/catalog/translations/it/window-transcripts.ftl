@@ -340,8 +340,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: un caric
 
 journal.window.health.disclosure.label.inspection.details = dettagli dell'ispezione
 
-journal.window.health.disclosure.label.review.items.on.hold = controlla gli elementi trattenuti
-
 journal.window.health.errors.advice.import = importazione non riuscita. controlla il file di origine e riprova, oppure { $log_link_start }vedi i registri dell'importatore di file{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = importazione non riuscita nella fase { $stage }. controlla il file di origine e riprova, oppure { $log_link_start }vedi i registri dell'importatore di file{ $log_link_end }.
@@ -5422,11 +5420,6 @@ journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } elemento trattenuto nel tuo diario.
     [many] { $total } di elementi trattenuti nel tuo diario.
    *[other] { $total } elementi trattenuti nel tuo diario.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } elemento trattenuto nel tuo diario · puoi riprovarne { $retryable }.
-    [many] { $total } di elementi trattenuti nel tuo diario · puoi riprovarne { $retryable }.
-   *[other] { $total } elementi trattenuti nel tuo diario · puoi riprovarne { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } su { $total } giorno controllato ({ $range }). { $unreadable_quantity ->

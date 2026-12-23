@@ -776,8 +776,6 @@ journal.window.health.devices.recently.quiet = sem atividade recente
 
 journal.window.health.disclosure.label.inspection.details = detalhes do exame
 
-journal.window.health.disclosure.label.review.items.on.hold = revisar itens em espera
-
 journal.window.health.errors.advice.import = a importação falhou. verifique o arquivo de origem e tente novamente ou { $log_link_start }veja os registros do importador de arquivos{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = a importação falhou na etapa { $stage }. verifique o arquivo de origem e tente novamente ou { $log_link_start }veja os registros do importador de arquivos{ $log_link_end }.
@@ -2602,13 +2600,6 @@ journal.window.health.work.hold.summary.all =
         [one] { $total } item em espera em todo o seu diário.
         [many] { $total } de itens em espera em todo o seu diário.
        *[other] { $total } itens em espera em todo o seu diário.
-    }
-
-journal.window.health.work.hold.summary.retryable =
-    { $total_quantity ->
-        [one] { $total } item em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
-        [many] { $total } de itens em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
-       *[other] { $total } itens em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
     }
 
 journal.window.health.work.hold.tasks.current =

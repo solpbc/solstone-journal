@@ -300,8 +300,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: มี�
 
 journal.window.health.disclosure.label.inspection.details = รายละเอียดการตรวจสอบ
 
-journal.window.health.disclosure.label.review.items.on.hold = ตรวจทานรายการที่พักไว้
-
 journal.window.health.errors.advice.import = นำเข้าไม่สำเร็จ ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
 
 journal.window.health.errors.advice.import.stage = นำเข้าไม่สำเร็จในขั้นตอน { $stage } ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
@@ -4558,9 +4556,6 @@ journal.window.transcripts.social.filter.reactions = การโต้ตอบ
 journal.window.transcripts.social.trash.note = ไม่มีอะไรเปลี่ยนแปลงบน Bluesky หรือบัญชีของคุณ รายการที่นำออกแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป แม้จะลบถาวรไปแล้วก็ตาม
 journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ · ลองอีกครั้งได้ { $retryable } รายการ
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
    *[other] ตรวจสอบแล้ว { $checked } จาก { $total } วัน ({ $range }) { $unreadable_quantity ->

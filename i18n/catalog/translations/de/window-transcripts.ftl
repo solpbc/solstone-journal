@@ -328,8 +328,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: ein Uplo
 
 journal.window.health.disclosure.label.inspection.details = Details der Prüfung
 
-journal.window.health.disclosure.label.review.items.on.hold = zurückgehaltene Elemente prüfen
-
 journal.window.health.errors.advice.import = der Import ist nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = der Import ist bei { $stage } nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
@@ -4995,10 +4993,6 @@ journal.window.transcripts.social.trash.note = auf Bluesky und in deinem Konto �
 journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } zurückgestelltes Element in deinem ganzen Journal.
    *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
-   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } von { $total } Tag geprüft ({ $range }). { $unreadable_quantity ->

@@ -360,8 +360,6 @@ journal.window.health.device.upload.unknown.source.since = { $source } : un env
 
 journal.window.health.disclosure.label.inspection.details = détails de l’inspection
 
-journal.window.health.disclosure.label.review.items.on.hold = vérifier les éléments suspendus
-
 journal.window.health.errors.advice.import = échec de l’importation. vérifie le fichier source et réessaie, ou { $log_link_start }consulte les logs de l’importateur de fichiers{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = échec de l’importation à l’étape { $stage }. vérifie le fichier source et réessaie, ou { $log_link_start }consulte les logs de l’importateur de fichiers{ $log_link_end }.
@@ -5419,11 +5417,6 @@ journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } élément mis en attente dans tout ton journal.
     [many] { $total } d’éléments mis en attente dans tout ton journal.
    *[other] { $total } éléments mis en attente dans tout ton journal.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } élément mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-    [many] { $total } d’éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-   *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } sur { $total } jour vérifié ({ $range }). { $unreadable_quantity ->
