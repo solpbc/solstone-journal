@@ -186,6 +186,8 @@
     // Read or unread changes nobody could confirm, until a list or a notice
     // shows them.
     let unsure = [];
+    // The ones a batch never got to, because the one before them had no answer.
+    let unsent = [];
     let weekPhase = null;
     let weekModel = null;
     let weekDay = null;
@@ -248,18 +250,26 @@
       return !result || result.uncertain || result.status >= 500;
     }
 
-    function noteText(note) {
-      if (note !== 'unconfirmed') return text('journal.window.notifications.' + note);
+    // What a note still has to say: nothing once the list shows the change,
+    // unless the batch it stopped left some unread.
+    function noteNow(note) {
+      if (note !== 'unconfirmed') return note;
       const shown = unsure.every((row) => {
         const item = findItem(row.id);
         return row.op === 'read' && (!item || item.read === row.read);
       });
-      return shown ? '' : text('journal.window.shared.write.unconfirmed');
+      if (!shown) return note;
+      return unsent.some((id) => findItem(id)?.read === false) ? 'unsent' : null;
     }
 
     function noteHtml(note, attribute) {
-      const words = note ? noteText(note) : '';
-      return words ? '<p role="status" ' + attribute + '="' + esc(note) + '">' + esc(words) + '</p>' : '';
+      const now = noteNow(note);
+      if (!now) return '';
+      const words = text(({
+        unconfirmed: 'journal.window.shared.write.unconfirmed',
+        unsent: 'journal.window.shared.write.not.sent',
+      })[now] || 'journal.window.notifications.' + now);
+      return '<p role="status" ' + attribute + '="' + esc(now) + '">' + esc(words) + '</p>';
     }
 
     function liveText() {
@@ -1294,6 +1304,7 @@
       batchBusy = true;
       batchNote = null;
       unsure = [];
+      unsent = [];
       batchStartRev = typeof listRevision === 'number' ? listRevision : null;
       batchOwnRevs = new Set();
       batchSseEvents = [];
@@ -1367,7 +1378,10 @@
         }
         if (closed) break;
         const outcome = recordBatchResponse(result, { id: row.id, read: true }, prevRev);
-        if (outcome === 'silent') break;
+        if (outcome === 'silent') {
+          unsent = snapshot.slice(snapshot.indexOf(row) + 1).map((left) => left.id);
+          break;
+        }
         if (outcome !== 'ok') continue;
         const item = result.body && result.body.item;
         const accepted = Boolean(item
@@ -1580,13 +1594,18 @@
       }
     }
 
-    // Back in use: what a missed read left out of date or in error is read again.
+    // Back in use, after a lock too: the list and the open notice are read again,
+    // and with them whatever became of a change nobody could confirm.
     function onReturn() {
-      if (closed || batchBusy) return;
-      if (stale || phase === 'offline') refreshList();
+      if (closed) return;
+      if (batchBusy) {
+        batchNeedsRefresh = true;
+        return;
+      }
+      refreshList();
       if (!openId) return;
       if (weekPhase === 'failed' && weekDay) loadWeek(openId, navStamp, weekDay, false, true);
-      else if (stale || detailPhase === 'failed') loadDetail(openId, { focus: false, view: false });
+      else if (!weekDay) loadDetail(openId, { focus: false, view: false });
     }
 
     async function setHost(next) {
