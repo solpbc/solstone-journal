@@ -1,0 +1,38 @@
+{
+  "description": "When the last backup finished and when the schedule says the next one is due. Passed means its time has gone by and no run has finished since.",
+  "context": "Journal window, Backup and Status. completed_at and due_at are dates with a time, such as today, 2:00 PM.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "completed_at",
+      "type": "string"
+    },
+    {
+      "name": "due_at",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "91c121fd11a6d87d0c125e56829e94f97497a1ae6359841af68f1418645362c5",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "state",
+    "type": "string",
+    "enum_values": [
+      "passed",
+      "ahead"
+    ],
+    "enum_default": "ahead"
+  }
+}

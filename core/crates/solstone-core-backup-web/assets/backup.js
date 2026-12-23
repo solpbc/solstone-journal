@@ -1691,7 +1691,7 @@
   }
 
   function renderStatus() {
-    window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
+    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
     const schedule = root.querySelector('[data-backup-schedule-note]');
     if (schedule) {
       schedule.textContent = backupStatusCurrent ? window.BackupStatus.scheduleNote(state) : '';
@@ -1728,13 +1728,16 @@
     // An absent history field can still have an intact successful attempt.
     // Explicit null means success history is unknown, not "never backed up".
     const success = window.BackupStatus.lastSuccessfulCopy(lastBackup);
+    const latestIsSuccess = Boolean(success && lastBackup.status === 'ok'
+      && lastBackup.time === success.time
+      && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
+      && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
     const attempt = root.querySelector('[data-backup-attempt]');
-    if (attempt) {
-      attempt.hidden = Boolean(success && lastBackup.status === 'ok'
-        && lastBackup.time === success.time
-        && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
-        && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
-    }
+    if (attempt) attempt.hidden = latestIsSuccess;
+    // The summary already says when this copy finished. The tile stays for
+    // anything the summary doesn't say about it.
+    setElementHidden('[data-backup-success]', latestIsSuccess && Boolean(summary.saysFinished)
+      && state.last_success_current_setup === true);
     setTextWithTitle('[data-last-successful-backup]', success
       ? timestampDisplay(success.time)
       : { text: statusLabels.backup_history_unknown || '', title: '' });
@@ -2028,6 +2031,7 @@
           window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null);
           setElementHidden('[data-backup-schedule-note]', true);
           setElementHidden('[data-last-successful-backup-setup]', true);
+          setElementHidden('[data-backup-success]', false);
         }
       } while (statusReadAgain && workspaceCurrent());
       if (failure) throw failure;

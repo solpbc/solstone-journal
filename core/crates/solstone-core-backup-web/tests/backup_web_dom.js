@@ -341,10 +341,11 @@ function fixture(document) {
   const managementGrid = add(management, 'div', { class: 'backup-management-grid' });
   const attempt = add(managementGrid, 'section', { 'data-backup-attempt': '' });
   const lastBackup = add(attempt, 'p', { 'data-last-backup': '' });
-  add(managementGrid, 'p', { 'data-last-successful-backup': '' });
-  add(managementGrid, 'p', { 'data-last-successful-backup-reason': '', hidden: '' });
-  add(managementGrid, 'p', { 'data-last-successful-backup-setup': '', hidden: '' });
-  const history = add(managementGrid, 'details', { 'data-backup-history-details': '', hidden: '' });
+  const success = add(managementGrid, 'section', { 'data-backup-success': '' });
+  add(success, 'p', { 'data-last-successful-backup': '' });
+  add(success, 'p', { 'data-last-successful-backup-reason': '', hidden: '' });
+  add(success, 'p', { 'data-last-successful-backup-setup': '', hidden: '' });
+  const history = add(success, 'details', { 'data-backup-history-details': '', hidden: '' });
   add(history, 'summary', { 'data-copy': 'management.status_labels.backup_history_details' });
   add(history, 'p', { 'data-backup-history-note': '', hidden: '', 'data-copy': 'management.status_labels.backup_history_note' });
   const backupNow = add(management, 'button', { 'data-action': 'backup-now' });
@@ -1476,6 +1477,119 @@ asyncCase('refresh advances attempt history without presenting retained evidence
   const reloaded = createHarness({ statusQueue: [changed] });
   await settle();
   assert.strictEqual(reloaded.root.querySelector('[data-last-successful-backup]').title, initialTitle);
+});
+
+// Which message an element shows, whatever its words are.
+function trackMessages(harness) {
+  const catalog = harness.window.JournalI18n;
+  const shown = new Map();
+  harness.window.JournalI18n = { ...catalog, render(id, args) {
+    const text = catalog.render(id, args);
+    shown.set(text, { id, ...Object.fromEntries(args || []) });
+    return text;
+  } };
+  return element => shown.get(element.textContent);
+}
+
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+const FINISHED = 'journal.window.backup.status.last.attempt.completed.date';
+const FINISHED_AND_NEXT = 'journal.window.backup.status.last.attempt.completed.next.due';
+const NEXT = 'journal.window.backup.status.schedule.next.due';
+const SCHEDULE = 'journal.window.backup.status.schedule.configuration';
+
+function finishedBackup(ago, extra = {}) {
+  const copy = { status: 'ok', time: nowSeconds() - ago, snapshot_id: 'copy-a', error_reason: null };
+  return { ...status(), enabled: true, last_backup: { ...copy, last_success: copy }, last_success_current_setup: true,
+    schedule: { enabled: true, every: 'hourly', next_due: nowSeconds() + 1800 }, ...extra };
+}
+
+for (const [name, payload, expected] of [
+  ['a time ahead', finishedBackup(600),
+    { summary: FINISHED_AND_NEXT, state: 'ahead', note: null, tile: false }],
+  ['a time gone by with nothing finished since',
+    finishedBackup(7200, { schedule: { enabled: true, every: 'hourly', next_due: nowSeconds() - 600 } }),
+    { summary: FINISHED_AND_NEXT, state: 'passed', note: null, tile: false }],
+  ['a time the last backup already met',
+    finishedBackup(60, { schedule: { enabled: true, every: 'hourly', next_due: nowSeconds() - 600 } }),
+    { summary: FINISHED, note: SCHEDULE, noteState: 'scheduled', tile: false }],
+  ['a schedule without a time', finishedBackup(600, { schedule: { enabled: true, every: 'hourly' } }),
+    { summary: FINISHED, note: SCHEDULE, noteState: 'scheduled', tile: false }],
+  ['no schedule', finishedBackup(600, { schedule: { enabled: false, every: null, next_due: nowSeconds() + 1800 } }),
+    { summary: FINISHED, note: SCHEDULE, noteState: 'off', tile: false }],
+  ['a schedule that is not known', finishedBackup(600, { schedule: null }),
+    { summary: FINISHED, note: SCHEDULE, noteState: 'unknown', tile: false }],
+  ['a copy at an earlier destination', finishedBackup(600, { last_success_current_setup: false }),
+    { summary: FINISHED_AND_NEXT, state: 'ahead', note: null, tile: true }],
+]) {
+  asyncCase(`one line says when the last backup finished and when the next is due: ${name}`, async () => {
+    const harness = createHarness({ statusQueue: [payload] });
+    const messageIn = trackMessages(harness);
+    await ready(harness);
+    const summary = messageIn(harness.root.querySelector('[data-backup-summary]'));
+    assert.strictEqual(summary.id, expected.summary);
+    assert.strictEqual(summary.state, expected.state);
+    const note = harness.root.querySelector('[data-backup-schedule-note]');
+    assert.strictEqual(note.hidden, expected.note === null);
+    if (expected.note) {
+      assert.strictEqual(messageIn(note).id, expected.note);
+      assert.strictEqual(messageIn(note).state, expected.noteState);
+    }
+    assert.strictEqual(!harness.root.querySelector('[data-backup-success]').hidden, expected.tile);
+  });
+}
+
+asyncCase('a failed, incomplete, paused or running backup keeps its own state and its last good copy', async () => {
+  const backedUp = finishedBackup(7200);
+  const good = backedUp.last_backup.last_success;
+  const read = async (payload) => {
+    const harness = createHarness({ statusQueue: [payload] });
+    const messageIn = trackMessages(harness);
+    await ready(harness);
+    const note = harness.root.querySelector('[data-backup-schedule-note]');
+    return {
+      summary: messageIn(harness.root.querySelector('[data-backup-summary]'))?.id,
+      note: note.hidden ? null : messageIn(note).id,
+      tile: !harness.root.querySelector('[data-backup-success]').hidden,
+      tone: harness.root.querySelector('[data-backup-summary]').dataset.tone,
+    };
+  };
+  const failed = await read({ ...backedUp,
+    last_backup: { status: 'error', time: nowSeconds() - 60, error_reason: 'timeout', last_success: good } });
+  assert.deepStrictEqual(failed, { tone: 'attention', tile: true, note: NEXT,
+    summary: 'journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed' });
+  const partial = { ...good, error_reason: 'incomplete' };
+  const incomplete = await read({ ...backedUp, last_backup: { ...partial, last_success: partial } });
+  assert.deepStrictEqual(incomplete, { tone: 'attention', tile: true, note: NEXT,
+    summary: 'journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is' });
+  const paused = await read({ ...backedUp, paused_at: nowSeconds() - 60 });
+  assert.deepStrictEqual(paused, { tone: 'neutral', tile: true, note: null,
+    summary: 'journal.window.backup.status.paused.on.date' });
+  // Other work comes first in the line, and no next time is given while it runs.
+  const running = await read({ ...backedUp, operation: restoreOperation('restoring') });
+  assert.strictEqual(running.note, SCHEDULE);
+  assert.notStrictEqual(running.summary, FINISHED);
+  assert.notStrictEqual(running.summary, FINISHED_AND_NEXT);
+});
+
+asyncCase('a failed read takes the next time away and leaves the last good copy', async () => {
+  let fail = false;
+  const harness = createHarness({ realtime: true, respond(call) {
+    if (call.url !== '/app/backup/status') return undefined;
+    return fail ? response({ success: false }, 500) : response(finishedBackup(600));
+  } });
+  const messageIn = trackMessages(harness);
+  await ready(harness);
+  const tile = harness.root.querySelector('[data-backup-success]');
+  assert.ok(tile.hidden);
+  fail = true;
+  harness.connection(false);
+  harness.connection(true);
+  await settle(32);
+  const summary = harness.root.querySelector('[data-backup-summary]');
+  assert.strictEqual(summary.dataset.tone, 'unavailable');
+  assert.ok(![FINISHED, FINISHED_AND_NEXT].includes(messageIn(summary)?.id));
+  assert.ok(harness.root.querySelector('[data-backup-schedule-note]').hidden);
+  assert.ok(!tile.hidden && tile.querySelector('[data-last-successful-backup]').title);
 });
 
 asyncCase('a single-part verification says it covered everything', async () => {

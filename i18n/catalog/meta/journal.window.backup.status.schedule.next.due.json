@@ -1,0 +1,34 @@
+{
+  "description": "When the schedule says the next backup is due, under a line about a backup that failed, is incomplete or needs attention.",
+  "context": "Journal window, Backup and Status. due_at is a date with a time, such as today, 2:00 PM.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "due_at",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "04bfeb64de8bb58ffc7d98eddb227ac2591fba9d6e3c57f4d69a2d056fa36ac7",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "state",
+    "type": "string",
+    "enum_values": [
+      "passed",
+      "ahead"
+    ],
+    "enum_default": "ahead"
+  }
+}
