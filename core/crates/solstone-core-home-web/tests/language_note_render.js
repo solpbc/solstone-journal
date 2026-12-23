@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { withViewRuntime, EXPORT_ANCHOR } = require('./view_runtime');
+const { withWrites } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 
 const manifestDir = process.argv[2];
@@ -120,7 +121,7 @@ loadWindowCatalog(ctx);
 const wrapped = withViewRuntime(source).replace(
   'read(url, opts) { return window.apiJson(url, opts); }',
   'read(url, opts) { window.__reads.push({ url, opts }); return Promise.resolve({}); }',
-);
+).replace(source, `(${withWrites})(window);\n${source}`);
 window.__reads = reads;
 vm.runInContext(wrapped, ctx, { filename: 'home.js' });
 

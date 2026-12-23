@@ -879,7 +879,7 @@ button.map-month-row:hover { background: var(--cream); }
   let ctx = null;
   let epoch = 0;
   let pageAbort = null;
-  let accuracyTimer = null;
+  let stopAccuracyPoll = null;
   let monthOff = [];
   let monthObserver = null;
   const STALE = Object.freeze({ stale: true });
@@ -935,8 +935,8 @@ button.map-month-row:hover { background: var(--cream); }
       pageAbort = null;
     }
     removeMap();
-    if (accuracyTimer != null && ctx && typeof ctx.clearTimeout === "function") ctx.clearTimeout(accuracyTimer);
-    accuracyTimer = null;
+    stopAccuracyPoll?.();
+    stopAccuracyPoll = null;
     releaseMonth();
   }
 
@@ -1117,8 +1117,8 @@ button.map-month-row:hover { background: var(--cream); }
     return [within.neighbourhood, within.locality].filter(Boolean).join(", ");
   }
 
-  function pathView() {
-    const parts = String(window.location?.pathname || "").split("/");
+  function pathView(pathname = window.location?.pathname) {
+    const parts = String(pathname || "").split("/");
     if (parts[1] !== "app" || parts[2] !== "map") return {};
     if (parts[3] === "places") return { page: "places" };
     if (parts[3] === "place" && parts[4]) return { page: "place", id: decodeURIComponent(parts[4]) };
@@ -1129,6 +1129,14 @@ button.map-month-row:hover { background: var(--cream); }
       if (mo >= 1 && mo <= 12) return { page: "month", month: m };
     }
     return {};
+  }
+
+  function pageUrl(view) {
+    if (view.page === "places") return "/app/map/api/places";
+    if (view.page === "place") return `/app/map/api/place/${encodeURIComponent(view.id)}`;
+    if (view.page === "month") return `/app/map/api/month/${encodeURIComponent(view.month)}`;
+    const { day } = view;
+    return `/app/map/api/week/${day}`;
   }
 
   function placeLink(ref) {
@@ -1542,22 +1550,47 @@ button.map-month-row:hover { background: var(--cream); }
 
   async function accuracyAction(action, data) {
     const mine = epoch;
+    const url = "/app/map/api/accuracy";
+    const wanted = {
+      download: (status) => ["downloading", "verifying"].includes(status?.job?.state) || Boolean(status?.installed && status.current),
+      remove: (status) => Boolean(status) && !status.installed,
+    };
     root.querySelectorAll("[data-accuracy]").forEach((button) => { button.disabled = true; });
-    try {
-      const status = await window.apiJson(`/app/map/api/accuracy/${action}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
+    const tell = async ({ state, value, error }) => {
+      if (state === "dropped" || mine !== epoch || !alive()) return;
+      if (error && window.logError) window.logError(error, { context: "map:accuracy" });
+      // What the journal says it has now is the answer, whatever became of this one.
+      const status = value || await ctx.read(url, { fresh: true }).catch(() => null);
       if (mine !== epoch || !alive()) return;
-      showAccuracy(status, data);
-    } catch (err) {
-      if (mine !== epoch || !alive()) return;
-      if (window.logError) window.logError(err, { context: "map:accuracy" });
-      const status = await readJson("/app/map/api/accuracy").catch(() => null);
-      if (!status || status === STALE || mine !== epoch || !alive()) return;
-      showAccuracy(status, data);
-    }
+      showAccuracy(status || data.accuracy, data);
+      const text = status ? "" : window.SolWrites.unsettledText(state);
+      if (!text) return;
+      const line = document.createElement("p");
+      line.className = "map-status-error";
+      line.setAttribute("role", "alert");
+      line.textContent = text;
+      root.querySelector("[data-accuracy-card]")?.appendChild(line);
+    };
+    await tell(await window.SolWrites.settle(ctx, {
+      subject: "accuracy",
+      intent: action,
+      kind: "accuracy",
+      refused: ["accuracy_busy", "accuracy_not_offered"],
+      send: () => post(`${url}/${action}`, {}),
+      check: () => ctx.read(url, { fresh: true }),
+      shown: wanted[action],
+      late: tell,
+    }));
+  }
+
+  // A change goes out once. What became of it is `SolWrites`' to say.
+  function post(url, body) {
+    return ctx.write(url, {
+      method: "POST",
+      noAuthRedirect: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
   }
 
   function showAccuracy(status, data) {
@@ -1570,20 +1603,21 @@ button.map-month-row:hover { background: var(--cream); }
     root.querySelectorAll("[data-accuracy]").forEach((button) => {
       button.addEventListener("click", () => accuracyAction(button.getAttribute("data-accuracy"), data));
     });
-    if (accuracyTimer != null) ctx.clearTimeout(accuracyTimer);
-    accuracyTimer = null;
+    stopAccuracyPoll?.();
+    stopAccuracyPoll = null;
+    const mine = epoch;
     if (["downloading", "verifying"].includes(status?.job?.state)) {
-      const mine = epoch;
-      accuracyTimer = ctx.setTimeout(async () => {
-        accuracyTimer = null;
-        if (mine !== epoch || !alive()) return;
+      // A read with no answer changes nothing: the next one asks again.
+      stopAccuracyPoll = ctx.visibleInterval(async () => {
         const next = await readJson("/app/map/api/accuracy").catch(() => null);
-        if (!next || next === STALE || mine !== epoch || !alive()) return;
-        showAccuracy(next, data);
+        if (next && next !== STALE && mine === epoch && alive()) showAccuracy(next, data);
       }, 2000);
     } else if (before && JSON.stringify(before.installed) !== JSON.stringify(status?.installed)) {
-      // Names change with the download, so the day is read again.
-      loadDay(data.day);
+      // Names change with the download, so the day is read again. Without an
+      // answer the names shown stay.
+      readJson(dayUrl(data.day)).then((next) => {
+        if (next !== STALE && mine === epoch && alive()) loadDay(data.day, false, false, next);
+      }, () => {});
     }
   }
 
@@ -1995,7 +2029,12 @@ button.map-month-row:hover { background: var(--cream); }
     });
   }
 
-  async function loadDay(day, arrive, centerLink = false) {
+  const INDEX_URL = "/app/map/api/index";
+  const dayUrl = (day) => `/app/map/api/day/${day}`;
+
+  // `given` is the day when it has been read already: the day on the page has
+  // stayed until then, and is replaced in one go.
+  async function loadDay(day, arrive, centerLink = false, given = null) {
     if (!alive() || !DAY_RE.test(String(day || ""))) return;
     // The link that opened this day, or what had focus in the day a step
     // leaves, is about to leave the page. Focus moves before that, or it
@@ -2005,9 +2044,9 @@ button.map-month-row:hover { background: var(--cream); }
     const mine = beginPage();
     showDayChrome();
     if (refocus) focusNode(document.getElementById("main-content"));
-    setGate(window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.map.text.loading.this.day.s.location') }));
+    if (!given) setGate(window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.map.text.loading.this.day.s.location') }));
     try {
-      const data = await readJson(`/app/map/api/day/${day}`);
+      const data = given || await readJson(dayUrl(day));
       if (data === STALE || mine !== epoch || !alive()) return;
       const entries = asArray(data.entries);
       if (!entries.length && !asArray(data.devices).length && !data.unread) {
@@ -2266,38 +2305,71 @@ button.map-month-row:hover { background: var(--cream); }
     aliasSelect?.addEventListener("change", () => {
       if (ctx) window.SolFocus.keepAfterPick(aliasSelect, ctx);
     });
+    const typed = () => ({
+      name: form.elements.name.value.trim() || null,
+      alias: form.elements.alias.value || null,
+      hidden: form.elements.hidden.checked,
+    });
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const mine = epoch;
       const placeId = place.id;
       const status = root.querySelector("[data-place-status]");
-      const values = {
-        name: form.elements.name.value.trim() || null,
-        alias: form.elements.alias.value || null,
-        hidden: form.elements.hidden.checked,
-      };
-      try {
-        const next = await window.apiJson(`/app/map/api/place/${encodeURIComponent(place.id)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        });
-        const here = pathView();
-        if (mine !== epoch || !alive() || here.page !== "place" || here.id !== placeId) return;
-        renderPlace(next);
-        const saved = root.querySelector("[data-place-status]");
-        if (saved) {
-          saved.classList.remove("map-status-error");
-          saved.textContent = window.JournalI18n.render('journal.window.map.visible.text.saved');
+      const values = typed();
+      const intent = JSON.stringify(values);
+      const url = `/app/map/api/place/${encodeURIComponent(placeId)}`;
+      let seen = null;
+      const tell = ({ state, value, error }) => {
+        if (state === "dropped" || !alive()) return;
+        const said = window.SolWrites.unsettledText(state) || window.JournalI18n.render('journal.window.map.visible.text.that.change.couldn.t.be.saved');
+        // The owner has gone on to another page of the map: it's said over that.
+        if (mine !== epoch) {
+          if (state !== "saved") {
+            window.AppServices.notifications?.show({
+              app: "map", icon: "triangle-alert", title: said, action: `/app/map/place/${placeId}`, dismissible: true,
+            });
+          }
+          return;
         }
-      } catch (err) {
-        if (mine !== epoch || !alive()) return;
-        if (window.logError) window.logError(err, { context: "map:place" });
+        const here = pathView();
+        if (state === "saved") {
+          if (here.page !== "place" || here.id !== placeId) return;
+          // What was typed since stays, and hasn't been saved.
+          if (!form.isConnected || JSON.stringify(typed()) !== intent) {
+            if (status?.isConnected) {
+              status.classList.remove("map-status-error");
+              status.textContent = "";
+            }
+            return;
+          }
+          renderPlace(value || seen);
+          const saved = root.querySelector("[data-place-status]");
+          if (saved) {
+            saved.classList.remove("map-status-error");
+            saved.textContent = window.JournalI18n.render('journal.window.map.visible.text.saved');
+          }
+          return;
+        }
+        if (error && window.logError) window.logError(error, { context: "map:place" });
         if (status && status.isConnected) {
           status.classList.add("map-status-error");
-          status.textContent = window.JournalI18n.render('journal.window.map.visible.text.that.change.couldn.t.be.saved');
+          status.textContent = said;
         }
-      }
+      };
+      tell(await window.SolWrites.settle(ctx, {
+        subject: `place ${placeId}`,
+        intent,
+        // The form sends all three as they are to be, so twice is once.
+        repeatable: true,
+        refused: ["invalid_place_edit"],
+        send: () => post(url, values),
+        check: async () => {
+          seen = await ctx.read(url, { fresh: true });
+          return seen;
+        },
+        shown: (now) => (now?.name || null) === values.name && (now.alias || null) === values.alias && Boolean(now.hidden) === values.hidden,
+        late: tell,
+      }));
     });
   }
 
@@ -2379,19 +2451,19 @@ button.map-month-row:hover { background: var(--cream); }
       let hasContent;
       let offerMode = null;
       if (view.page === "places") {
-        const data = await readJson("/app/map/api/places");
+        const data = await readJson(pageUrl(view));
         if (data === STALE || !still()) return;
         renderPlaces(data);
         hasContent = asArray(data.places).length > 0;
         offerMode = hasContent ? "places" : null;
       } else if (view.page === "place") {
-        const data = await readJson(`/app/map/api/place/${encodeURIComponent(view.id)}`);
+        const data = await readJson(pageUrl(view));
         if (data === STALE || !still()) return;
         renderPlace(data);
         hasContent = true;
         offerMode = "places";
       } else if (view.page === "month") {
-        const data = await readJson(`/app/map/api/month/${encodeURIComponent(view.month)}`);
+        const data = await readJson(pageUrl(view));
         if (data === STALE || !still()) return;
         await renderMonth(data);
         if (!still()) return;
@@ -2399,8 +2471,7 @@ button.map-month-row:hover { background: var(--cream); }
         const hasStops = asArray(data.choices).length > 0 || asArray(data.days).some(day => day.state === "stops");
         offerMode = hasStops ? "places" : (hasContent ? "location" : null);
       } else {
-        const day = view.day;
-        const data = await readJson(`/app/map/api/week/${day}`);
+        const data = await readJson(pageUrl(view));
         if (data === STALE || !still()) return;
         renderWeek(data);
         hasContent = asArray(data.days).some(day => day.readings || asArray(day.items).length);
@@ -3920,21 +3991,20 @@ button.map-month-row:hover { background: var(--cream); }
     renderAll();
   }
 
-  function showDay(day) {
-    if (!DAY_RE.test(String(day || ""))) return;
+  function showDay(day, given) {
     // A week, a month, places or a place is a different page, so becoming a
     // day is an arrival. A step from one day to the next is already the day
     // and leaves focus where it is.
     const arrive = !!(shell && (shell.hasAttribute("data-map-page") || shell.hasAttribute("data-map-empty")));
     if (window.DateNav && typeof window.DateNav.setDay === "function") window.DateNav.setDay(day);
-    loadDay(day, arrive);
+    loadDay(day, arrive, false, given);
   }
 
   async function openUndated() {
     const mine = beginPage();
     setGate(window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.map.text.loading.your.journal.s.location') }));
     try {
-      const index = await readJson("/app/map/api/index");
+      const index = await readJson(INDEX_URL);
       if (index === STALE || mine !== epoch || !alive()) return;
       const path = String(window.location?.pathname || "");
       if (path !== "/app/map" && path !== "/app/map/") return;
@@ -3964,6 +4034,14 @@ button.map-month-row:hover { background: var(--cream); }
     entryTitle, entryTime, entryMeta, entryWhere, entryWhy, accuracyCard, moment, thinned,
   };
 
+  // An address with no day opens the last day that has a location.
+  async function needs(route, read) {
+    const page = pathView(route.pathname);
+    if (page.page) return void await read(pageUrl(page));
+    const day = route.day || (await read(INDEX_URL)).coverage?.end;
+    if (DAY_RE.test(String(day || ""))) await read(dayUrl(day));
+  }
+
   async function mount(mountCtx) {
     ctx = mountCtx;
     shell = document.getElementById("map-shell");
@@ -3981,9 +4059,15 @@ button.map-month-row:hover { background: var(--cream); }
       // positions on in-place day steps, including a return via Back.
       loadDay(mountCtx.route.day, false, window.solRouter?.arrival?.() !== "pop");
     } else await openUndated();
-    return { update(params) { showDay(params && params.day); } };
+    return {
+      async update(params, move) {
+        const day = String((params && params.day) || "");
+        const data = DAY_RE.test(day) ? await move.read(dayUrl(day)) : null;
+        if (move.commit() && data) showDay(day, data);
+      },
+    };
   }
 
-  window.SolViews.register("map", { mount });
+  window.SolViews.register("map", { needs, mount, staged: true });
 })();
 </script>

@@ -5,6 +5,8 @@ const assert = require('assert');
 const path = require('path');
 const { journalContext } = require('./journal_catalog_dom.js');
 globalThis.JournalI18n = journalContext({}).JournalI18n;
+const { addMoves } = require('./view_moves.js');
+const { firstReads } = require('./view_needs.js');
 const year = require(path.join(__dirname, '../assets/year/year.js'));
 
 function matches(node, sel) {
@@ -169,12 +171,15 @@ function mounted(search, answers) {
   };
   const ctx = {
     disposed: false,
-    fetch: (url) => {
+    read: (url) => {
       asked.push(url);
       const answer = answers.shift();
-      const wait = (answer.after || Promise.resolve()).then(() => ({ status: answer.status, json: async () => answer.body }));
+      const wait = answer.after || Promise.resolve();
       waits.push(wait);
-      return wait;
+      return wait.then(() => {
+        if (answer.status !== 200) throw Object.assign(new Error('no'), { status: answer.status });
+        return answer.body;
+      });
     },
     ready: (state) => ready.push(state),
     on: (target, type, fn) => { listeners[type] = fn; },
@@ -184,6 +189,7 @@ function mounted(search, answers) {
       replace: (url) => { entries.push(['replace', url]); globalThis.location.search = url.includes('?') ? url.slice(url.indexOf('?')) : ''; },
     },
   };
+  addMoves(ctx);
   year.mount(ctx);
   const settle = async () => {
     await Promise.all(waits.slice());
@@ -204,6 +210,13 @@ test('week columns start on sunday and january 1 is in the first', () => {
   assert.deepStrictEqual(year.weekSpan('2025', 0), { from: '20250101', to: '20250104' });
   assert.deepStrictEqual(year.weekSpan('2025', 1), { from: '20250105', to: '20250111' });
   assert.deepStrictEqual(year.weekSpan('2025', 52), { from: '20251228', to: '20251231' });
+});
+
+test('what it needs to open is the read it then makes', async () => {
+  for (const search of ['', '?year=2025', '?year=2025&view=threads', '?year=nope&layer=people']) {
+    const { asked } = mounted(search, [{ status: 500 }]);
+    assert.deepStrictEqual(await firstReads(year.needs, `/app/year/${search}`), asked);
+  }
 });
 
 test('the address query is the state, and defaults stay out of it', () => {
@@ -432,14 +445,19 @@ test('nothing held, a year with nothing, and a failed read are three states', ()
 
 test('a failed read is asked again on retry, and draws when it answers', async () => {
   const asked = [];
-  const answers = [{ status: 503, json: async () => ({}) }, { status: 200, json: async () => PAYLOAD }];
-  const fetch = async (url) => { asked.push(url); return answers.shift(); };
-  const first = await year.load({ fetch }, '2025');
+  const answers = [Object.assign(new Error('busy'), { status: 503 }), PAYLOAD];
+  const read = async (url) => {
+    asked.push(url);
+    const answer = answers.shift();
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
+  const first = await year.load({ read }, '2025');
   assert.strictEqual(first.status, 503);
-  const second = await year.load({ fetch }, '2025');
+  const second = await year.load({ read }, '2025');
   assert.deepStrictEqual(asked, ['/app/year/api/view?year=2025&part=days', '/app/year/api/view?year=2025&part=days']);
   assert.strictEqual(draw(second, '').readiness, 'content');
-  const thrown = await year.load({ fetch: async () => { throw new Error('offline'); } }, null);
+  const thrown = await year.load({ read: async () => { throw new Error('offline'); } }, null);
   assert.deepStrictEqual(thrown, { status: 0, body: null, error: 'offline' });
 });
 
@@ -452,12 +470,14 @@ test('a mounted view reads once, moves by its own links, and keeps focus on them
   // The same view again takes the entry's place and reads nothing.
   const days = page.root.querySelector('[data-view="days"]');
   days.click();
+  await page.settle();
   assert.deepStrictEqual(page.entries, [['replace', '/app/year/?year=2025']]);
 
   // Another view is a new entry, drawn from the read it has, with focus kept.
   const threads = page.root.querySelector('[data-view="threads"]');
   threads.focus();
   threads.click();
+  await page.settle();
   assert.deepStrictEqual(page.entries[1], ['push', '/app/year/?year=2025&view=threads']);
   assert.ok(page.root.querySelector('.year-threads'));
   assert.strictEqual(focused.getAttribute('data-view'), 'threads');
@@ -468,6 +488,7 @@ test('a mounted view reads once, moves by its own links, and keeps focus on them
   // Going back restores what the address says.
   globalThis.location.search = '?year=2025';
   page.listeners.popstate();
+  await page.settle();
   assert.ok(page.root.querySelector('.year-days'));
   assert.strictEqual(page.root.querySelector('.year-threads'), null);
 });
@@ -486,6 +507,7 @@ test('the days view reads only its counts, and threads reads the rest when shown
   // Back to days draws from the full read it now has.
   globalThis.location.search = '?year=2025';
   page.listeners.popstate();
+  await page.settle();
   assert.strictEqual(page.asked.length, 2);
   assert.ok(page.root.querySelector('.year-days'));
 });
@@ -497,6 +519,7 @@ test('a mounted view ends its grid when it draws again and when it goes', async 
   const ended = () => page.grids.filter((options) => !options.data).length;
   assert.strictEqual(live(), 1);
   page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
   assert.strictEqual(live(), 1);
   assert.ok(ended() >= 2);
   const before = ended();
@@ -529,13 +552,34 @@ test('a mounted view that failed reads again on retry, and one that has gone dra
   await page.settle();
   assert.strictEqual(page.asked.length, 2);
   assert.ok(page.root.querySelector('.year-days'));
-  assert.deepStrictEqual(page.ready, ['error']);
+  assert.deepStrictEqual(page.ready, ['error', 'content']);
 
   const gone = mounted('', [{ status: 200, body: PAYLOAD }]);
   gone.ctx.disposed = true;
   await gone.settle();
   assert.strictEqual(gone.root.children.length, 0);
   assert.deepStrictEqual(gone.ready, []);
+});
+
+test('an answer that cannot be drawn says so and is asked for again on retry', async () => {
+  const { error } = console;
+  console.error = () => {};
+  try {
+    const page = mounted('?year=2025&view=threads', [
+      { status: 200, body: Object.assign({}, PAYLOAD, { names: [null] }) },
+      { status: 200, body: PAYLOAD },
+    ]);
+    await page.settle();
+    assert.deepStrictEqual(page.ready, ['error']);
+    assert.strictEqual(page.root.querySelector('.year-loading'), null);
+    assert.ok(page.root.querySelector('.year-switch'));
+    page.root.querySelector('.year-retry').click();
+    await page.settle();
+    assert.strictEqual(page.root.querySelector('.year-error'), null);
+    assert.ok(page.root.querySelector('.year-threads'));
+  } finally {
+    console.error = error;
+  }
 });
 
 test('kinds of name are in the order of their headings', () => {
@@ -549,20 +593,37 @@ test('kinds of name are in the order of their headings', () => {
   assert.strictEqual(titles.length, 4);
 });
 
-test('a failed threads switch keeps the year header and lets days reopen without reload', async () => {
+test('a switch or a step that fails or is cancelled leaves the view and the address as they are', async () => {
   const daysOnly = Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] });
-  const page = mounted('', [{ status: 200, body: daysOnly }, { status: 503, body: {} }]);
+  let release;
+  const slow = new Promise((resolve) => { release = resolve; });
+  const page = mounted('', [
+    { status: 200, body: daysOnly },
+    { status: 503, body: {} },
+    { status: 200, body: Object.assign({}, daysOnly, { year: '2024' }), after: slow },
+    { status: 200, body: PAYLOAD },
+  ]);
   await page.settle();
-  assert.ok(page.root.querySelector('.year-days'));
+  const stays = (why) => {
+    assert.ok(page.root.querySelector('.year-days'), why);
+    assert.strictEqual(page.root.querySelector('.year-error'), null, why);
+    assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025', why);
+    assert.deepStrictEqual(page.entries, [], why);
+  };
   page.root.querySelector('[data-view="threads"]').click();
   await page.settle();
-  assert.ok(page.root.querySelector('.year-error'));
-  assert.ok(page.root.querySelector('.year-switch'), 'view switch stays visible on error');
-  assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
-  page.root.querySelector('[data-view="days"]').click();
+  stays('failed');
+
+  page.root.querySelector('.year-step-link').click();
+  stays('held');
+  page.ctx.cancelMove();
+  release();
   await page.settle();
-  assert.ok(page.root.querySelector('.year-days'), 'switching back to days restores the prior days view');
-  assert.strictEqual(page.root.querySelector('.year-error'), null);
+  stays('cancelled');
+
+  page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
+  assert.ok(page.root.querySelector('.year-threads'), 'and the next press works');
 });
 
 test('threads paginates long groups at 50 rows, filters across all rows, and formats large counts', () => {
@@ -594,34 +655,22 @@ test('threads paginates long groups at 50 rows, filters across all rows, and for
   assert.ok(!shown(moreBtn), 'show more hides when all matches fit');
 });
 
-test('switching to threads keeps the year header and view switch mounted while loading', async () => {
+test('days stays while threads is read, and pressing it again takes the switch back', async () => {
   const daysOnly = Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] });
-  let releaseThreads;
-  const threadsReady = new Promise((resolve) => { releaseThreads = resolve; });
-  globalThis.SurfaceState = {
-    loading: ({ text }) => `<div class="surface-state--loading">${text}</div>`,
-  };
-  try {
-    const page = mounted('', [
-      { status: 200, body: daysOnly },
-      { status: 200, body: PAYLOAD, after: threadsReady },
-    ]);
-    await page.settle();
-    assert.ok(page.root.querySelector('.year-days'));
-    page.root.querySelector('[data-view="threads"]').click();
-    assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
-    assert.ok(page.root.querySelector('.year-switch'), 'days/threads switcher stays mounted while loading');
-    assert.ok(page.root.querySelector('.year-loading'), 'loading state renders below the header');
-    // Switching back to days while threads is still in flight restores days and ignores the stale threads reply.
-    page.root.querySelector('[data-view="days"]').click();
-    assert.ok(page.root.querySelector('.year-days'));
-    releaseThreads();
-    await page.settle();
-    assert.ok(page.root.querySelector('.year-days'), 'stale threads response does not replace days');
-    assert.strictEqual(page.root.querySelector('.year-threads'), null);
-  } finally {
-    delete globalThis.SurfaceState;
-  }
+  let release;
+  const slow = new Promise((resolve) => { release = resolve; });
+  const page = mounted('', [
+    { status: 200, body: daysOnly },
+    { status: 200, body: PAYLOAD, after: slow },
+  ]);
+  await page.settle();
+  page.root.querySelector('[data-view="threads"]').click();
+  assert.ok(page.root.querySelector('.year-days'));
+  page.root.querySelector('[data-view="days"]').click();
+  release();
+  await page.settle();
+  assert.ok(page.root.querySelector('.year-days'), 'the late answer draws nothing');
+  assert.strictEqual(page.root.querySelector('.year-threads'), null);
 });
 
 test('threads opened directly has its heading and switcher before it is read', async () => {
@@ -642,10 +691,9 @@ test('threads opened directly has its heading and switcher before it is read', a
     // The owner moves on before it answers, and the late answer draws nothing.
     days.focus();
     days.click();
-    assert.strictEqual(focused.getAttribute('data-view'), 'days');
-    assert.ok(focused.parent, 'focus is on a control that is on the page');
     release();
     await page.settle();
+    assert.ok(focused.parent, 'focus is on a control that is on the page');
     assert.ok(page.root.querySelector('.year-days'));
     assert.strictEqual(page.root.querySelector('.year-threads'), null);
     assert.strictEqual(page.root.querySelector('.year-loading'), null);

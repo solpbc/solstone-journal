@@ -4,12 +4,8 @@
 (function () {
   // The week page is part of home. Home's mount hands it its context, and
   // what the page adds goes with home.
-  let reportHomeReady = function () {};
-  let weekCtx = null;
+  const WEEK_URL = '/app/home/api/week/';
 
-  function read(url, init) {
-    return weekCtx ? weekCtx.fetch(url, init) : fetch(url, init);
-  }
   function esc(s) {
     return String(s ?? '')
       .replace(/&/g, '&amp;')
@@ -309,9 +305,7 @@
     return html;
   }
 
-  function wireWeekEvents(container, model, opts) {
-    const day = model.day;
-
+  function wireWeekEvents(container, change) {
     // Menu toggle
     container.querySelectorAll('.week-menu-wrapper').forEach(function (wrapper) {
       const btn = wrapper.querySelector('.week-menu-btn');
@@ -332,92 +326,11 @@
     });
 
     // Leave-out and undo buttons
-    function sendLeaveOut(key, undo, triggerBtn) {
-      closeOpenMenu();
-      const escapedKey = cssEscape(key);
-      const row = container.querySelector('[data-memory-key="' + escapedKey + '"]');
-      if (row) {
-        const existingErr = row.querySelector('.week-row-error');
-        if (existingErr) existingErr.remove();
-      }
-
-      fetch('/app/home/api/week/' + encodeURIComponent(day) + '/leave-out', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ key: key, undo: undo })
-      })
-        .then(function (res) {
-          if (!res.ok) {
-            return res.json().then(function (data) {
-              throw new Error(data.error || (undo ? window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.bring.this.back.nothing') : window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.leave.this.out.nothing')));
-            }).catch(function (err) {
-              throw new Error(err.message || (undo ? window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.bring.this.back.nothing') : window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.leave.this.out.nothing')));
-            });
-          }
-          return res.json();
-        })
-        .then(function (newModel) {
-          renderWeekPage(container, newModel, opts);
-          if (undo) {
-            const restoredRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
-            const menuBtn = restoredRow ? restoredRow.querySelector('.week-menu-btn') : null;
-            if (menuBtn) menuBtn.focus();
-          } else {
-            const undoBtn = container.querySelector('[data-action="undo"][data-key="' + escapedKey + '"]');
-            if (undoBtn) undoBtn.focus();
-          }
-        })
-        .catch(function (_postErr) {
-          // POST failed: re-fetch to see if disk state changed
-          read('/app/home/api/week/' + encodeURIComponent(day))
-            .then(function (res) {
-              if (!res.ok) {
-                throw new Error(window.JournalI18n.render('journal.window.home.week.load.failed'));
-              }
-              return res.json();
-            })
-            .then(function (freshModel) {
-              const matchingRow = rowForKey(freshModel, key);
-              const expectedLeftOut = !undo;
-              if (matchingRow && matchingRow.left_out === expectedLeftOut) {
-                // State changed on disk despite error response
-                renderWeekPage(container, freshModel, opts);
-                if (undo) {
-                  const restoredRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
-                  const menuBtn = restoredRow ? restoredRow.querySelector('.week-menu-btn') : null;
-                  if (menuBtn) menuBtn.focus();
-                } else {
-                  const undoBtn = container.querySelector('[data-action="undo"][data-key="' + escapedKey + '"]');
-                  if (undoBtn) undoBtn.focus();
-                }
-              } else {
-                // State did not change: show inline row error
-                const targetRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
-                if (targetRow) {
-                  const errP = document.createElement('p');
-                  errP.className = 'week-row-error';
-                  errP.setAttribute('role', 'alert');
-                  errP.textContent = undo ? window.JournalI18n.render('journal.window.home.week.leave.out.undo.failed') : window.JournalI18n.render('journal.window.home.week.leave.out.apply.failed');
-                  targetRow.appendChild(errP);
-                }
-                if (triggerBtn) triggerBtn.focus();
-              }
-            })
-            .catch(function () {
-              container.innerHTML = '<div class="surface-state surface-state--error" role="alert">'
-                + `<h2 class="surface-state-heading">${window.JournalI18n.renderHtml('journal.window.home.week.load.failed')}</h2>`
-                + '</div>';
-            });
-        });
-    }
-
     container.querySelectorAll('[data-action="leave-out"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         const key = btn.getAttribute('data-key');
-        if (key) sendLeaveOut(key, false, btn);
+        if (key) change?.(key, false);
       });
     });
 
@@ -425,73 +338,252 @@
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         const key = btn.getAttribute('data-key');
-        if (key) sendLeaveOut(key, true, btn);
+        if (key) change?.(key, true);
       });
     });
   }
 
-  function renderWeekPage(container, model, opts) {
+  function drawWeek(container, model, opts, change) {
     container.innerHTML = renderWeekHtml(model, opts);
-    wireWeekEvents(container, model, opts);
+    wireWeekEvents(container, change);
   }
 
-  function initWeek(stem) {
-    const surface = document.querySelector('[data-pulse-surface]') || document.querySelector('[data-home-root]');
-    if (!surface) return;
-    surface.innerHTML = '<div class="surface-state surface-state--loading" role="status">'
-      + '<div class="surface-state-spinner" aria-hidden="true"></div>'
-      + `<span class="surface-state-text">${window.JournalI18n.renderHtml('journal.window.home.visible.text.loading.your.week')}</span>`
-      + `<span class="surface-state-still" data-role="still-working" aria-hidden="true">${window.JournalI18n.renderHtml('journal.window.chrome.still.working')}</span>`
-      + '</div>';
-    read('/app/home/api/week/' + encodeURIComponent(stem))
-      .then(function (res) {
-        if (!res.ok) {
-          throw new Error(window.JournalI18n.render('journal.window.home.week.load.failed'));
-        }
-        return res.json();
-      })
-      .then(function (model) {
-        renderWeekPage(surface, model);
-        reportHomeReady('content');
-      })
-      .catch(function () {
-        surface.innerHTML = '<div class="surface-state surface-state--error" role="alert">'
-          + `<h2 class="surface-state-heading">${window.JournalI18n.renderHtml('journal.window.home.week.load.failed')}</h2>`
-          + '</div>';
-        reportHomeReady('error');
+  // The view another surface draws a week in, from bindDocument. A line left
+  // out there is that view's change.
+  let host = null;
+
+  // A week drawn by another surface, from a model it has read.
+  function renderWeekPage(container, model, opts) {
+    if (host) weekPage(host, container, model.day, { model, opts });
+    else drawWeek(container, model, opts);
+  }
+
+  // One week on the page: what it shows, and what became of each change made
+  // to it here. `given` is a week another surface has read and keeps current.
+  const weekUrl = (stem) => WEEK_URL + encodeURIComponent(stem);
+
+  function weekPage(ctx, container, stem, given) {
+    const url = weekUrl(stem);
+    let model = null;
+    // Rises with each drawing, so an answer asked for before one is known to
+    // be older than what the page shows.
+    let drawings = 0;
+    let changes = 0;
+    const waiting = new Set();
+    // Lines whose change was refused, or can't be confirmed, and which way
+    // it was meant to go.
+    const notes = new Map();
+
+    function rowOf(key) {
+      return container.querySelector('[data-memory-key="' + cssEscape(key) + '"]');
+    }
+
+    function mark() {
+      container.querySelectorAll('[data-memory-key]').forEach(function (row) {
+        const key = row.getAttribute('data-memory-key');
+        if (waiting.has(key)) row.setAttribute('aria-busy', 'true');
+        else row.removeAttribute('aria-busy');
+        const text = notes.get(key)?.text || '';
+        const old = row.querySelector('.week-row-error');
+        if (old && old.textContent === text) return;
+        if (old) old.remove();
+        if (!text) return;
+        const line = document.createElement('p');
+        line.className = 'week-row-error';
+        line.setAttribute('role', 'alert');
+        line.textContent = text;
+        row.appendChild(line);
       });
+    }
+
+    function draw(next) {
+      const active = document.activeElement;
+      const within = Boolean(active) && container.contains(active);
+      const line = within ? active.closest('[data-memory-key]')?.getAttribute('data-memory-key') : null;
+      const href = within && active.tagName === 'A' ? active.getAttribute('href') : null;
+      const openDays = Array.from(container.querySelectorAll('details[open]')).map(function (days) {
+        return days.closest('[data-week-day-entry]')?.getAttribute('data-week-day-entry');
+      });
+      closeOpenMenu();
+      model = next;
+      drawings += 1;
+      drawWeek(container, model, given?.opts, change);
+      notes.forEach(function (note, key) {
+        if (rowForKey(model, key)?.left_out === note.out) notes.delete(key);
+      });
+      mark();
+      container.querySelectorAll('[data-week-day-entry]').forEach(function (day) {
+        const days = day.querySelector('details');
+        if (days && openDays.includes(day.getAttribute('data-week-day-entry'))) days.setAttribute('open', '');
+      });
+      if (!within) return;
+      const same = href
+        ? Array.from(container.querySelectorAll('a')).find(function (link) { return link.getAttribute('href') === href; })
+        : null;
+      if (same) same.focus({ preventScroll: true });
+      else if (line) focusLine(line);
+    }
+
+    // The control a line has now: its menu, or undo.
+    function focusLine(key) {
+      rowOf(key)?.querySelector('.week-undo-btn, .week-menu-btn')?.focus({ preventScroll: true });
+    }
+
+    function failure(error) {
+      return window.SurfaceState.error({
+        heading: window.JournalI18n.render('journal.window.home.week.load.failed'),
+        serverMessage: error?.serverMessage,
+        detail: error,
+        retry: true
+      });
+    }
+
+    async function load() {
+      container.innerHTML = window.SurfaceState.loading({
+        text: window.JournalI18n.render('journal.window.home.visible.text.loading.your.week'), busy: false
+      });
+      try {
+        const next = await ctx.read(url);
+        if (ctx.disposed) return;
+        draw(next);
+        ctx.ready('content');
+      } catch (error) {
+        if (ctx.disposed) return;
+        container.innerHTML = failure(error);
+        container.querySelector('.surface-state-retry')?.addEventListener('click', load);
+        ctx.ready('error');
+      }
+    }
+
+    // Reads the week again without taking it away: only an answer that differs
+    // is drawn, and never under an open menu or a change still waiting.
+    async function readAgain() {
+      if (!model) return load();
+      const from = drawings;
+      try {
+        const next = await ctx.read(url, { fresh: true });
+        if (ctx.disposed || from !== drawings || activeMenu || waiting.size) return;
+        above(() => container.querySelector('.surface-state-refresh-error')?.remove());
+        if (JSON.stringify(next) !== JSON.stringify(model)) draw(next);
+      } catch (error) {
+        if (ctx.disposed || from !== drawings || window.readOutcome(error) === 'transient') return;
+        const note = document.createElement('div');
+        note.className = 'surface-state-refresh-error';
+        note.innerHTML = failure(error);
+        note.querySelector('.surface-state-retry')?.addEventListener('click', readAgain);
+        above(() => {
+          container.querySelector('.surface-state-refresh-error')?.remove();
+          container.prepend(note);
+        });
+      }
+    }
+
+    // Changes what is above the week. Not every browser keeps what is being
+    // read where it is by itself.
+    function above(change) {
+      const week = container.lastElementChild;
+      const top = week?.getBoundingClientRect().top;
+      change();
+      const moved = week?.isConnected ? week.getBoundingClientRect().top - top : 0;
+      if (moved && window.scrollY > 0) window.scrollBy(0, moved);
+    }
+
+    // The journal can save a change and still answer with an error, or not at
+    // all. So the page says a line is left out only when an answer or a read
+    // shows it, says nothing changed only when the journal refused, and
+    // otherwise says it can't tell. It never sends the change again.
+    async function change(key, undo) {
+      closeOpenMenu();
+      if (waiting.has(key)) return;
+      const out = !undo;
+      const sent = ++changes;
+      const subject = 'week ' + stem + ' ' + key;
+      let seen = null;
+      notes.delete(key);
+      waiting.add(key);
+      mark();
+      const tell = async function (result) {
+        if (ctx.disposed || result.state === 'dropped') return;
+        waiting.delete(key);
+        const active = document.activeElement;
+        const stayed = !active || active === document.body || Boolean(rowOf(key)?.contains(active));
+        if (result.state === 'saved') {
+          draw(await latest(result.value || seen, key, out, sent));
+        } else {
+          const text = result.state === 'refused'
+            ? window.JournalI18n.render(out ? 'journal.window.home.week.leave.out.apply.failed' : 'journal.window.home.week.leave.out.undo.failed')
+            : window.SolWrites.unsettledText(result.state);
+          if (text) notes.set(key, { text, out });
+          mark();
+        }
+        if (stayed) focusLine(key);
+      };
+      await tell(await window.SolWrites.settle(ctx, {
+        subject,
+        intent: out ? 'out' : 'in',
+        repeatable: true,
+        refused: [400],
+        send: function () {
+          return ctx.write(url + '/leave-out', {
+            method: 'POST',
+            noAuthRedirect: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, undo })
+          });
+        },
+        check: async function () {
+          seen = await ctx.read(url, { fresh: true });
+          return seen;
+        },
+        shown: (next) => rowForKey(next, key)?.left_out === out,
+        late: tell
+      }));
+    }
+
+    // An answer to one change can be older than another change made since. The
+    // week read again shows both, unless another was drawn while it was read.
+    // Then, or with no answer, only this line is shown as saved.
+    async function latest(answer, key, out, sent) {
+      if (sent === changes && !waiting.size) return answer;
+      const from = drawings;
+      const read = await ctx.read(url, { fresh: true }).catch(() => null);
+      if (read && from === drawings) return read;
+      const next = JSON.parse(JSON.stringify(model));
+      const row = rowForKey(next, key);
+      if (row) row.left_out = out;
+      return next;
+    }
+
+    if (given) return draw(given.model);
+    ctx.onReturn(readAgain);
+    load();
   }
 
   function mount(ctx, stem) {
-    weekCtx = ctx;
-    reportHomeReady = ctx.ready;
     ctx.on(document, 'click', onDocumentClick);
     ctx.on(document, 'keydown', onDocumentKeydown);
-    ctx.onDispose(function () {
-      activeMenu = null;
-      if (weekCtx === ctx) {
-        weekCtx = null;
-        reportHomeReady = function () {};
-      }
-    });
-    initWeek(stem);
+    ctx.onDispose(function () { activeMenu = null; });
+    const surface = document.querySelector('[data-pulse-surface]') || document.querySelector('[data-home-root]');
+    if (surface) weekPage(ctx, surface, stem);
   }
 
   // Document listeners for the open menu. Home's mount uses them, and another
   // surface that renders a week can use the same ones without mounting Home.
   function bindDocument(target, sink) {
-    const host = target || document;
+    const page = target || document;
     const bind = function (type, fn) {
-      if (sink && typeof sink.on === 'function') sink.on(host, type, fn);
-      else if (host && typeof host.addEventListener === 'function') host.addEventListener(type, fn);
+      if (sink && typeof sink.on === 'function') sink.on(page, type, fn);
+      else if (page && typeof page.addEventListener === 'function') page.addEventListener(type, fn);
     };
     bind('click', onDocumentClick);
     bind('keydown', onDocumentKeydown);
+    if (sink) host = sink;
     const dispose = function () {
+      if (host === sink) host = null;
       if (!sink || typeof sink.on !== 'function') {
-        if (host && typeof host.removeEventListener === 'function') {
-          host.removeEventListener('click', onDocumentClick);
-          host.removeEventListener('keydown', onDocumentKeydown);
+        if (page && typeof page.removeEventListener === 'function') {
+          page.removeEventListener('click', onDocumentClick);
+          page.removeEventListener('keydown', onDocumentKeydown);
         }
       }
       closeOpenMenu();
@@ -500,8 +592,7 @@
     return dispose;
   }
 
-  window.HomeWeek = { mount, bindDocument };
-  window.initWeek = initWeek;
+  window.HomeWeek = { mount, bindDocument, needs: (stem, read) => read(weekUrl(stem)) };
   window.renderWeekPage = renderWeekPage;
   window.renderWeekHtml = renderWeekHtml;
 })();

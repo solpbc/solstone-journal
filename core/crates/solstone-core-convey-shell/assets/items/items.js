@@ -12,6 +12,7 @@
   const ITEM_API = '/app/items/api/item';
   const SOURCES_PATH = '/app/sources/';
   const IMPORT_PATH = '/app/import/';
+  const SLOW_MS = 1000;
   const PAGE_LIMIT = 200;
   const PHONE_PAGE_LIMIT = 50;
   const GALLERY_PAGE_LIMIT = 48;
@@ -538,6 +539,18 @@
     bar.setAttribute('data-at-end', left + bar.clientWidth >= bar.scrollWidth - 2 ? 'true' : 'false');
   }
 
+  function renderListError(doc, opts) {
+    const box = el(doc, 'div', 'items-state items-error');
+    box.setAttribute('role', 'alert');
+    box.appendChild(el(doc, 'p', '', t('journal.window.items.error.list')));
+    const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
+    retry.setAttribute('type', 'button');
+    retry.setAttribute('data-focus-key', 'retry');
+    retry.addEventListener('click', () => opts.reload());
+    box.appendChild(retry);
+    return box;
+  }
+
   function render(doc, root, model, opts) {
     const before = root.querySelector('.items-kind-bar');
     const slid = (before && before.scrollLeft) || 0;
@@ -582,30 +595,22 @@
     pinHost.setAttribute('hidden', '');
     root.appendChild(pinHost);
 
-    const isReloading = model.listStatus === 'loading' && Boolean(model.payload);
     if (model.listStatus === 'loading' && !model.payload) {
       root.appendChild(renderLoadingBox(doc, false));
       return 'loading';
     }
 
-    if (model.listStatus === 'error' || !model.payload) {
-      const box = el(doc, 'div', 'items-state items-error');
-      box.setAttribute('role', 'alert');
-      box.appendChild(el(doc, 'p', '', t('journal.window.items.error.list')));
-      const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
-      retry.setAttribute('type', 'button');
-      retry.addEventListener('click', () => opts.reload());
-      box.appendChild(retry);
-      root.appendChild(box);
+    if (!model.payload) {
+      root.appendChild(renderListError(doc, opts));
       return 'error';
     }
 
     const payload = model.payload;
     const state = model.state;
-    const activeKind = (isReloading && state.kind) ? state.kind : (payload.kind || 'documents');
-    const activeSub = isReloading ? (state.sub || 'all') : (payload.sub || 'all');
+    const activeKind = payload.kind || 'documents';
+    const activeSub = payload.sub || 'all';
     const counts = payload.counts || {};
-    const subCounts = (isReloading && state.kind && state.kind !== payload.kind) ? {} : (payload.sub_counts || {});
+    const subCounts = payload.sub_counts || {};
     const items = model.items || [];
 
     if (
@@ -747,19 +752,16 @@
         btn.setAttribute('data-focus-key', `sub:${s}`);
         btn.setAttribute('aria-selected', s === activeSub ? 'true' : 'false');
         btn.appendChild(el(doc, 'span', '', subLabel(activeKind, s)));
-        if (!isReloading || Object.prototype.hasOwnProperty.call(subCounts, s)) {
-          btn.appendChild(el(doc, 'span', 'items-sub-count', formatCount(subCounts[s])));
-        }
+        btn.appendChild(el(doc, 'span', 'items-sub-count', formatCount(subCounts[s])));
         btn.addEventListener('click', () => opts.setSub(s));
         subBar.appendChild(btn);
       });
       root.appendChild(subBar);
     }
 
-    if (isReloading) {
-      root.appendChild(renderLoadingBox(doc, true));
-      return 'content';
-    }
+    // The list under these is still the last one read.
+    if (model.listStatus === 'loading' && model.slow) root.appendChild(renderLoadingBox(doc, true));
+    if (model.listStatus === 'error') root.appendChild(renderListError(doc, opts));
 
     if (items.length === 0) {
       root.appendChild(renderEmptyState(doc, payload, state, opts));
@@ -807,7 +809,7 @@
         grid.appendChild(tile);
       });
       wrap.appendChild(grid);
-      if (payload.has_more) {
+      if (payload.has_more && model.listStatus !== 'error') {
         const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
         const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
         moreBtn.setAttribute('type', 'button');
@@ -863,7 +865,7 @@
       listCol.appendChild(row);
     });
 
-    if (payload.has_more) {
+    if (payload.has_more && model.listStatus !== 'error') {
       const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
       const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
       moreBtn.setAttribute('type', 'button');
@@ -891,6 +893,8 @@
     return 'content';
   }
 
+  const needs = (route, read) => read(listApiUrl(stateFromSearch(route.search), 0));
+
   function mount(ctx) {
     const doc = global.document;
     const root = doc.getElementById('items-root');
@@ -907,7 +911,9 @@
     let listSerial = 0;
     let itemSerial = 0;
     let debounceTimer = 0;
-    let reported = false;
+    let slowTimer = 0;
+    let slow = false;
+    let reported = null;
 
     // Every paint draws the controls again. Put focus back on the one that had
     // it, or on the nearest one still there.
@@ -935,10 +941,12 @@
       const focusKey = activeEl && activeEl.getAttribute ? activeEl.getAttribute('data-focus-key') : null;
       const selStart = focusKey === 'query' ? activeEl.selectionStart : null;
       const selEnd = focusKey === 'query' ? activeEl.selectionEnd : null;
+      const typed = focusKey === 'query' ? activeEl.value : '';
 
       const readiness = render(doc, root, {
         state,
         listStatus,
+        slow,
         loadMoreError,
         payload,
         items,
@@ -950,12 +958,14 @@
       if (focusKey) restoreFocus(focusKey);
       if (selStart != null && selEnd != null) {
         const nextInput = root.querySelector('[data-focus-key="query"]');
+        // A space at the end of what is being typed isn't part of the filter.
+        if (nextInput && typed.trim() === nextInput.value) nextInput.value = typed;
         if (nextInput && nextInput === doc.activeElement && typeof nextInput.setSelectionRange === 'function') {
           nextInput.setSelectionRange(selStart, selEnd);
         }
       }
-      if (!reported && readiness !== 'loading') {
-        reported = true;
+      if (readiness !== 'loading' && readiness !== reported) {
+        reported = readiness;
         ctx.ready(readiness);
       }
     }
@@ -1014,92 +1024,127 @@
       detail = { status: 'loading', id, data: null };
       if (!paintDetailOnly()) paint();
       try {
-        const response = await ctx.fetch(itemApiUrl(id), { method: 'GET' });
-        if (ctx.disposed || ask !== itemSerial) return;
-        if (response.status !== 200) {
-          detail = { status: 'error', id, data: null };
-          if (!paintDetailOnly()) paint();
-          return;
-        }
-        const body = await response.json();
+        const body = await ctx.read(itemApiUrl(id));
         if (ctx.disposed || ask !== itemSerial) return;
         detail = { status: 'ready', id, data: body };
-        if (!paintDetailOnly()) paint();
       } catch (_) {
         if (ctx.disposed || ask !== itemSerial) return;
         detail = { status: 'error', id, data: null };
-        if (!paintDetailOnly()) paint();
+      }
+      if (!paintDetailOnly()) paint();
+    }
+
+    function setListStatus(next) {
+      listStatus = next;
+      slow = false;
+      if (slowTimer) ctx.clearTimeout(slowTimer);
+      slowTimer = 0;
+    }
+
+    // Draws a first page of the list, and what it leaves selected.
+    function takeList(body) {
+      listSerial += 1;
+      payload = body;
+      setListStatus('ready');
+      loadMoreError = false;
+      if (!state.kind && body.kind) state = Object.assign({}, state, { kind: body.kind });
+      items = (body.items || []).slice();
+      const isGallery = body.kind === 'photos' || body.kind === 'screenshots';
+      if (!selectedId || !items.some((row) => row.id === selectedId)) {
+        selectedId = !isGallery && !isNarrowListViewport() && items.length > 0 ? items[0].id : null;
+      }
+      paint();
+      if (selectedId) fetchDetail(selectedId);
+      else {
+        itemSerial += 1;
+        detail = { status: 'idle', id: null, data: null };
       }
     }
 
-    async function fetchList(append) {
+    // Reads the list for the state as it is. What is drawn stays until the
+    // answer is here, and stays under a note when none comes.
+    async function readList() {
       listSerial += 1;
       const ask = listSerial;
-      const offset = append ? items.length : 0;
       loadMoreError = false;
-      if (!append) {
-        listStatus = 'loading';
-        paint();
+      const noted = listStatus === 'error';
+      setListStatus('loading');
+      if (!payload || noted) paint();
+      if (payload) {
+        slowTimer = ctx.setTimeout(() => {
+          slowTimer = 0;
+          slow = true;
+          paint();
+        }, SLOW_MS);
       }
       try {
-        const response = await ctx.fetch(listApiUrl(state, offset), { method: 'GET' });
+        const body = await ctx.read(listApiUrl(state, 0));
         if (ctx.disposed || ask !== listSerial) return;
-        if (response.status !== 200) {
-          if (!append) {
-            listStatus = 'error';
-            payload = null;
-            items = [];
-          } else {
-            loadMoreError = true;
-          }
-          paint();
-          return;
-        }
-        const body = await response.json();
+        takeList(body);
+      } catch (error) {
         if (ctx.disposed || ask !== listSerial) return;
-        payload = body;
-        listStatus = 'ready';
-        loadMoreError = false;
-        if (!state.kind && body.kind) {
-          state = Object.assign({}, state, { kind: body.kind });
-        }
-        items = append ? items.concat(body.items || []) : (body.items || []).slice();
-
-        const isGallery = body.kind === 'photos' || body.kind === 'screenshots';
-        const hasSelected = selectedId && items.some((row) => row.id === selectedId);
-        if (!hasSelected) {
-          selectedId = !isGallery && !isNarrowListViewport() && items.length > 0 ? items[0].id : null;
-        }
-        paint();
-        if (selectedId) {
-          fetchDetail(selectedId);
-        } else {
-          detail = { status: 'idle', id: null, data: null };
-        }
-      } catch (_) {
-        if (ctx.disposed || ask !== listSerial) return;
-        if (!append) {
-          listStatus = 'error';
+        setListStatus('error');
+        if (global.readOutcome(error) === 'denied') {
           payload = null;
           items = [];
-        } else {
-          loadMoreError = true;
+          itemSerial += 1;
+          detail = { status: 'idle', id: null, data: null };
         }
         paint();
       }
     }
 
-    function commitState(next, mode, reloadList) {
-      state = next;
-      const href = urlFor(state);
-      if (mode === 'push') ctx.history.push(href);
-      else ctx.history.replace(href);
-      if (reloadList) {
-        selectedId = state.item;
-        fetchList(false);
-      } else {
-        paint();
+    async function readMore() {
+      if (listStatus !== 'ready') return;
+      listSerial += 1;
+      const ask = listSerial;
+      loadMoreError = false;
+      try {
+        const body = await ctx.read(listApiUrl(state, items.length));
+        if (ctx.disposed || ask !== listSerial) return;
+        payload = body;
+        items = items.concat(body.items || []);
+      } catch (_) {
+        if (ctx.disposed || ask !== listSerial) return;
+        loadMoreError = true;
       }
+      paint();
+    }
+
+    function stopTyping() {
+      const typing = Boolean(debounceTimer);
+      if (typing) ctx.clearTimeout(debounceTimer);
+      debounceTimer = 0;
+      return typing;
+    }
+
+    // Filtering as the owner types is a read of its own, not a move: it must
+    // never put anything over the text being typed.
+    function filterNow() {
+      stopTyping();
+      selectedId = null;
+      ctx.history.replace(urlFor(state));
+      readList();
+    }
+
+    // Another tab, source or entry. The one shown stays until the next is read.
+    async function go(next, mode) {
+      const typing = stopTyping();
+      const { q } = state;
+      let label = null;
+      if (next.kind) label = next.sub === 'all' ? kindLabel(next.kind) : subLabel(next.kind, next.sub);
+      const result = await ctx.move(urlFor(next), { mode, label }, async (move) => {
+        const body = await move.read(listApiUrl(next, 0));
+        if (!move.commit()) return;
+        stopTyping();
+        // Words typed while this waited are looked for in what it opens.
+        const typed = state.q === q ? null : state.q;
+        state = typed === null ? next : Object.assign({}, next, { q: typed, item: null });
+        selectedId = state.item;
+        takeList(body);
+        if (typed !== null) filterNow();
+      });
+      if (typing && !debounceTimer && !ctx.disposed && (result === 'cancelled' || result === 'failed')) filterNow();
     }
 
     const opts = {
@@ -1109,31 +1154,25 @@
         root.querySelector('#items-controls').setAttribute('data-open', filtersOpen ? 'true' : 'false');
       },
       setScope(scope) {
-        commitState({ scope, kind: null, sub: 'all', q: state.q, item: null }, 'push', true);
+        go({ scope, kind: null, sub: 'all', q: state.q, item: null }, 'push');
       },
       setKind(kind) {
         if (state.kind === kind && state.sub === 'all') return;
-        commitState({ scope: state.scope, kind, sub: 'all', q: state.q, item: null }, 'push', true);
+        go({ scope: state.scope, kind, sub: 'all', q: state.q, item: null }, 'push');
       },
       setSub(sub) {
         if (state.sub === sub) return;
-        commitState({ scope: state.scope, kind: state.kind || (payload && payload.kind) || 'documents', sub, q: state.q, item: null }, 'push', true);
+        go({ scope: state.scope, kind: state.kind || (payload && payload.kind) || 'documents', sub, q: state.q, item: null }, 'push');
       },
       setQuery(raw) {
         const q = String(raw || '').trim();
         state = Object.assign({}, state, { q, item: null });
-        if (debounceTimer) ctx.clearTimeout(debounceTimer);
-        debounceTimer = ctx.setTimeout(() => {
-          debounceTimer = 0;
-          commitState(state, 'replace', true);
-        }, 160);
+        stopTyping();
+        debounceTimer = ctx.setTimeout(filterNow, 160);
       },
       clearFilter() {
-        if (debounceTimer) {
-          ctx.clearTimeout(debounceTimer);
-          debounceTimer = 0;
-        }
-        commitState(Object.assign({}, state, { q: '', item: null }), 'replace', true);
+        state = Object.assign({}, state, { q: '', item: null });
+        filterNow();
       },
       selectItem(id, selectOpts) {
         selectedId = id;
@@ -1160,10 +1199,10 @@
         }
       },
       loadMore() {
-        fetchList(true);
+        readMore();
       },
       reload() {
-        fetchList(false);
+        readList();
       },
       retryItem() {
         if (selectedId) {
@@ -1173,13 +1212,15 @@
       },
     };
 
-    ctx.on(global, 'popstate', () => {
-      state = stateFromSearch(global.location.search);
-      selectedId = state.item;
-      fetchList(false);
+    ctx.on(global, 'popstate', () => go(stateFromSearch(global.location.search), 'pop'));
+
+    // What had no answer is asked again once the journal answers.
+    ctx.onReturn(() => {
+      if (payload && listStatus === 'error') readList();
+      else if (selectedId && detail.status === 'error') fetchDetail(selectedId);
     });
 
-    fetchList(false);
+    readList();
   }
 
   const api = {
@@ -1190,11 +1231,12 @@
     listApiUrl,
     itemApiUrl,
     render,
+    needs,
     mount,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('items', { mount });
+    global.SolViews.register('items', { needs, mount });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

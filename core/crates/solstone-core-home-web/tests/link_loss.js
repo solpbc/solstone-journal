@@ -797,7 +797,8 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
   const page = { get scrollHeight() { return tall; } };
   const act = (run) => { run(); if (scrolled) { scrolled = false; (on.scroll || []).forEach((fn) => fn()); } };
   const make = (text, top, { height = 20, tagName = 'P' } = {}) => ({
-    tagName, textContent: text, isConnected: true, height, at: top + window.scrollY,
+    tagName, textContent: text, isConnected: true, height, at: top + window.scrollY, list: null,
+    closest() { return this.list; },
     getBoundingClientRect() { const t = this.at - window.scrollY; return { top: t, bottom: t + this.height, height: this.height }; },
     getClientRects() { return this.height ? [1] : []; },
   });
@@ -819,18 +820,38 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
     get children() { return [0, this.stacked ? 416 : 0].map((down) => ({ getBoundingClientRect: () => box(this.at + down, 400) })); },
     getBoundingClientRect() { return box(this.at, this.stacked ? 816 : 400); }, getClientRects: () => [1],
   });
-  const root = { querySelectorAll: () => elements, querySelector: () => row };
-  home.keepPlace(ctx, root);
+  // A list that shows only its first few, one row each. Drawing it again makes
+  // a new list and new rows, as a live refresh does.
+  let lists = [];
+  const ROW_TALL = 92;
+  const drawList = (key, top, names, shows = names.length) => {
+    lists.filter((one) => one.key === key).forEach((one) => { one.isConnected = false; one.rows.forEach((name) => { name.isConnected = false; }); });
+    const list = { key, isConnected: true, at: top + window.scrollY, getAttribute: () => key, getClientRects: () => [1],
+      getBoundingClientRect() { return box(this.at, this.rows.length * ROW_TALL); } };
+    list.rows = names.slice(0, shows).map((name, n) => Object.assign(make(name, top + n * ROW_TALL, { height: ROW_TALL, tagName: 'A' }), { list }));
+    lists = [...lists.filter((one) => one.key !== key), list];
+    return list;
+  };
+  const root = {
+    querySelectorAll: (selector) => (selector.startsWith('[data-') ? lists : [...elements, ...lists.flatMap((list) => list.rows)]),
+    querySelector: () => row,
+  };
+  const place = home.keepPlace(ctx, root);
   return {
     window, make,
     // The page gets this much shorter, and the browser clamps where it was.
     shorten(by) { tall -= by; const end = tall - window.innerHeight; if (window.scrollY > end) { window.scrollY = end; scrolled = true; } },
     set(...next) { elements = next; },
+    list: drawList,
+    // Takes a list off the page.
+    unlist(key) { lists.filter((one) => one.key === key).forEach((one) => { one.isConnected = false; one.rows.forEach((name) => { name.isConnected = false; }); }); lists = lists.filter((one) => one.key !== key); },
     // Draws the row again, as a live refresh does.
     row(top, stacked, ...lines) { if (row) row.isConnected = false; row = top === null ? null : makeRow(top, stacked, lines); return row; },
     fire: (type) => (on[type] || []).forEach((fn) => fn()),
     rest: (ms = 150) => timers.splice(0).forEach((timer) => { if (timer && timer.ms <= ms) timer.fn(); }),
     resize: () => act(resized),
+    // The page was drawn again by the view itself, and is now laid out.
+    redrawn: () => act(() => { place.check(); resized(); }),
     top: (el) => el.getBoundingClientRect().top,
   };
 }
@@ -1127,6 +1148,130 @@ const places = {
     p.resize();
     assert.strictEqual(p.top(line), 240);
   },
+  'the last name shown is pushed off by a new one, and the page stays, then and when it goes again'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -240, six, 6); // the reading line, at 240, falls on the last
+    p.fire('wheel'); p.rest();
+    for (let turn = 0; turn < 3; turn += 1) {
+      p.list('names', -240, ['new', ...six], 6);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, `the name came, turn ${turn}`);
+      p.list('names', -240, six, 6);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, `and went, turn ${turn}`);
+    }
+  },
+  'a name that is still there is followed, and so is its way back'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -56, six, 6); // the fourth is being read
+    p.fire('wheel'); p.rest();
+    p.list('names', -56, ['new', ...six], 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 592);
+    p.list('names', -148, six, 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500);
+  },
+  'text that arrives over the list moves the page with it, even as the name being read is pushed off'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -240, six, 6);
+    p.fire('wheel'); p.rest();
+    p.list('names', -240 + 120, ['new', ...six], 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 620, 'both at once');
+    p.list('names', -240 + 60, ['newer', 'new', ...six], 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 680, 'and again, held by the list');
+    p.list('names', -240 - 180, six, 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500, 'and all of it back');
+  },
+  'after a name is pushed off, the reader moving on is what counts'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -240, six, 6);
+    p.fire('wheel'); p.rest();
+    p.list('names', -240, ['new', ...six], 6);
+    p.resize();
+    p.window.scrollY -= 184; p.fire('wheel'); p.fire('scroll'); p.rest(); // two names back up, to the third
+    const top = -240 + 184;
+    p.list('names', top, six, 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 316 - 92, 'the name being read now is followed');
+  },
+  'a changed line under the list is held by the end of the list, not by a name in it'() {
+    for (const shows of [6, 7]) { // the last name pushed off, or room for one more
+      const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+      const p = placed();
+      p.list('names', -352, six, shows);
+      const line = p.make('the week', 240);
+      p.set(line); p.fire('wheel'); p.rest();
+      line.isConnected = false;
+      const more = (shows - 6) * 92;
+      p.list('names', -352, ['new', ...six], shows);
+      const reworded = p.make('the week, reworded', 240 + more);
+      p.set(reworded);
+      p.resize();
+      assert.strictEqual(p.top(reworded), 240, `${shows} shown`);
+    }
+  },
+  'a list that goes leaves an unchanged line above it to stand in'() {
+    const p = placed();
+    const line = p.make('a line of the story', 40);
+    p.set(line);
+    p.list('names', 100, ['one', 'two'], 6);
+    p.fire('wheel'); p.rest();
+    p.unlist('names');
+    line.at += 120;
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 620);
+  },
+  'two lists that push off the same way are told apart'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -240, six, 6);
+    p.list('calendar', 400, ['someone'], 6);
+    p.fire('wheel'); p.rest();
+    p.list('names', -240 + 92, ['new', ...six], 6);
+    p.list('calendar', 400 + 92, ['someone'], 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 592, 'held by its own list, not by the one drawn after it');
+  },
+  'a list held on a page too short for it finds its way back'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed({ y: 4000 });
+    p.list('names', -240, six, 6);
+    p.fire('wheel'); p.rest();
+    p.list('names', -240, ['new', ...six], 6);
+    p.shorten(500);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 3700, 'control: the page cannot reach');
+    p.shorten(-500);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 4000);
+  },
+  'in a redraw of the page\'s own, a browser that followed something else is put right'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -56, six, 6); // the fourth is being read, at 220
+    p.fire('wheel'); p.rest();
+    p.list('names', -56 + 120, ['new', ...six], 6);
+    p.window.scrollY = 620; // the browser kept to the list, not to the name
+    p.redrawn();
+    assert.strictEqual(p.window.scrollY, 712);
+
+    p.window.scrollY = 650; // a move with no redraw is someone's, and stands
+    p.resize(); p.rest();
+    assert.strictEqual(p.window.scrollY, 650);
+
+    p.fire('touchstart');
+    p.window.scrollY = 400; // so does the reader's during one
+    p.redrawn();
+    assert.strictEqual(p.window.scrollY, 400);
+  },
   'words that arrive are held by too'() {
     const p = placed();
     const line = p.make('the line being read', 240);
@@ -1266,6 +1411,14 @@ const places = {
 v8.setFlagsFromString('--expose-gc');
 const clearPages = vm.runInNewContext('gc');
 
+// A case that waits for something that never comes would end the run quietly.
+let ended = false;
+process.on('exit', (code) => {
+  if (ended || code) return;
+  console.error('stopped before the last case ended');
+  process.exitCode = 1;
+});
+
 (async () => {
   const only = process.argv[3];
   let ran = 0;
@@ -1278,5 +1431,6 @@ const clearPages = vm.runInNewContext('gc');
   }
   if (!ran) throw new Error('no case ran');
   if (failures) { console.error(`${failures} of ${ran} failed`); process.exit(1); }
+  ended = true;
   console.log(`${ran} link loss and reading place cases passed`);
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -1,0 +1,1310 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// The experiences page under plain Node with a stand-in DOM: what stays on the
+// page while something else is read, what it says without an answer, and how it
+// follows an experience the journal is still writing up. Its reads and changes
+// go through the shell's own api.js, store.js, views.js and writes.js, on a
+// simulated clock.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
+const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
+const { Document, Element, parseHtml } = require('./page_dom.js');
+
+const crateDir = process.argv[2];
+assert.ok(crateDir, 'crate directory argument is required');
+const pageHtml = fs.readFileSync(path.join(crateDir, 'assets/experiences/workspace.html'), 'utf8');
+const markup = pageHtml.slice(pageHtml.indexOf('</style>') + '</style>'.length, pageHtml.indexOf('<script>'));
+const pageScript = pageHtml.slice(pageHtml.indexOf('<script>') + '<script>'.length, pageHtml.lastIndexOf('</script>'));
+const sharingSource = fs.readFileSync(path.join(crateDir, 'assets/experiences/sharing.js'), 'utf8');
+const shellSources = ['api.js', 'store.js', 'views.js', 'writes.js']
+  .map((name) => fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'));
+Element.prototype.getAttributeNames ||= function getAttributeNames() { return Object.keys(this.attributes); };
+
+const DAY = '20261029';
+const NEXT_DAY = '20261030';
+
+function experience(id, overrides = {}) {
+  return {
+    id, primary_facet: 'work', anchor_day: DAY, title: `the ${id}`, summary: '',
+    started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T11:00:00', composed_at: 'one', updated_at: 'one',
+    moments: [], activity_refs: [], activities: [], owner_holds: {}, hidden: false, ...overrides,
+  };
+}
+
+function listOf(experiences, overrides = {}) {
+  return {
+    experiences, facets: [{ name: 'work', title: 'Work', count: 1 }, { name: 'home', title: 'Home', count: 1 }],
+    hidden_count: 1, has_more: false, next_before: null, ...overrides,
+  };
+}
+
+const respond = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const answered = (status, error, reasonCode) => respond(status, { error, reason_code: reasonCode });
+
+function makeClock() {
+  let now = Date.now();
+  let last = 0;
+  const timers = new Map();
+  const flush = async () => { for (let i = 0; i < 25; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
+  return {
+    now: () => now,
+    setTimeout(fn, ms, ...args) {
+      last += 1;
+      timers.set(last, { at: now + (Number(ms) || 0), fn: () => fn(...args) });
+      return last;
+    },
+    clearTimeout: (id) => timers.delete(id),
+    async advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        await flush();
+        const due = [...timers].filter(([, timer]) => timer.at <= end).sort(([, a], [, b]) => a.at - b.at)[0];
+        if (!due) break;
+        now = Math.max(now, due[1].at);
+        timers.delete(due[0]);
+        due[1].fn();
+      }
+      now = end;
+    },
+  };
+}
+
+// `answers` holds what the journal says, by address, or by method and address:
+// a body, a response, or a function that gives either or throws for no answer.
+async function createPage({ url = '/app/experiences/', list = listOf([experience('standup')]), wide = false, sharing = null } = {}) {
+  const doc = new Document();
+  parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
+  const clock = makeClock();
+  const polls = new Set();
+  const returns = new Set();
+  const listeners = new Map();
+  const ready = [];
+  const env = { doc, ready, clock, reads: [], posts: [], questions: [], notices: [], list, answers: { ...sharing }, offline: false, polls };
+  const timers = { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, setInterval() {}, clearInterval() {} };
+  const fetch = async (target, { method = 'GET', body } = {}) => {
+    const at = String(target);
+    if (at === '/api/shell') return respond(200, {});
+    let answer = env.answers[`${method} ${at}`] || env.answers[at];
+    if (method === 'GET') {
+      env.reads.push(at);
+      if (env.offline) throw new TypeError('offline');
+      const one = at.match(/\/api\/day\/\d+\/experience\/([^?/]+)\?/);
+      if (!answer && at.startsWith('/app/activities/api/experiences?')) answer = env.list;
+      else if (!answer && one) answer = { experience: env.list.experiences.find((exp) => exp.id === one[1]) };
+      else if (!answer) answer = respond(404, {});
+    } else {
+      env.posts.push({ url: at, method, body: body && JSON.parse(body) });
+    }
+    const said = await (typeof answer === 'function' ? answer() : answer) || {};
+    return said instanceof Response ? said : respond(200, said);
+  };
+  const win = {
+    crypto,
+    ...timers,
+    fetch,
+    location: new URL(url, 'https://journal.example'),
+    addEventListener(type, fn) { listeners.set(type, [...(listeners.get(type) || []), fn]); },
+    removeEventListener() {},
+    matchMedia: (query) => ({ matches: query.includes('min-width') === wide }),
+    JournalClock: { today: () => '20261031' },
+    SurfaceState: {
+      loading: () => '<div class="is-loading"></div>',
+      error: () => '<div class="is-error"><button type="button" class="surface-state-retry"></button></div>',
+    },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
+    solContinuity: { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } },
+    AppServices: {
+      visibleInterval(fn) { polls.add(fn); return () => polls.delete(fn); },
+      notifications: { show: (notice) => env.notices.push(notice) },
+    },
+    SolQuestion: { ask: async (question) => { env.questions.push(question); return false; } },
+  };
+  win.window = win;
+  win.document = doc;
+  const go = (_state, _title, next) => { win.location = new URL(next, win.location.href); };
+  win.history = { pushState: go, replaceState: go };
+  class PageDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock.now()])); }
+    static now() { return clock.now(); }
+  }
+  const context = vm.createContext({
+    ...timers, window: win, document: doc, fetch, Date: PageDate,
+    URL, URLSearchParams, Headers, Response, ReadableStream, TextDecoder, AbortController, AbortSignal, DOMException,
+    console: { ...console, log() {}, warn() {}, error() {} },
+    Intl, Element, CSS: { escape: (value) => value },
+  });
+  loadWindowCatalog(context);
+  shellSources.forEach((source) => vm.runInContext(source, context));
+  let handle = null;
+  let definition = null;
+  const { register } = win.SolViews;
+  win.SolViews = {
+    ...win.SolViews,
+    register(name, view) {
+      definition = view;
+      register(name, { ...view, mount(ctx) { env.ctx = addMoves(ctx); handle = view.mount(ctx); return handle; } });
+    },
+  };
+  if (sharing) vm.runInContext(sharingSource, context);
+  vm.runInContext(pageScript, context);
+  await win.SolViews.mount('experiences', { reportReady: (state) => ready.push(state) });
+  // Without an answer, a read is asked for twice more before it is given up.
+  const settle = () => clock.advance(env.offline ? 20000 : 0);
+  await settle();
+  const the = (found) => {
+    const el = typeof found === 'string' ? doc.querySelector(found) : found;
+    assert.ok(el, `${found} is there`);
+    return el;
+  };
+  const fire = async (found, type) => {
+    const el = the(found);
+    // As in a browser, a control that is off can't be pressed.
+    if (type === 'click' && el.disabled) return;
+    el.dispatchEvent({ type, bubbles: true, preventDefault() {} });
+    await settle();
+  };
+  return Object.assign(env, {
+    win,
+    settle,
+    fire,
+    needs: definition.needs,
+    q: (selector) => doc.querySelector(selector),
+    click: (found) => fire(found, 'click'),
+    async typeInto(selector, value) {
+      the(selector).focus();
+      the(selector).value = value;
+      await fire(selector, 'input');
+    },
+    // What is asked for at `sent` is answered only once told what to say.
+    hold(sent) {
+      let say;
+      const answer = new Promise((resolve) => { say = resolve; });
+      env.answers[sent] = () => answer;
+      return async (said) => { say(said); await settle(); };
+    },
+    // Until the page has told the owner it can't say.
+    giveUp: () => clock.advance(61000),
+    async lockAndUnlock(meanwhile = () => {}) {
+      win.SolWrites.lock();
+      await meanwhile();
+      (listeners.get('sol-dashboard-unlocked') || []).forEach((fn) => fn({ type: 'sol-dashboard-unlocked' }));
+      await settle();
+    },
+    cards: () => doc.querySelectorAll('[data-exp-card-id]').map((card) => card.getAttribute('data-exp-card-id')),
+    step: (day) => env.ctx.move(day ? `/app/experiences/${day}` : '/app/experiences/', { mode: 'push' }, (move) => handle.update({ day }, move)),
+    async poll() { const asked = [...polls].map((fn) => fn()); await settle(); await Promise.all(asked); await settle(); },
+    async returned() { const asked = [...returns].map((fn) => fn()); await settle(); await Promise.all(asked); await settle(); },
+  });
+}
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+test('the list and a form in progress stay until another day, facet, hidden records or more are read', async () => {
+  const env = await createPage({ list: listOf([experience('standup')], { has_more: true, next_before: 'x' }) });
+  await env.click('[data-exp-new]');
+  await env.typeInto('[data-create-title]', 'typed');
+  const stays = () => {
+    assert.deepStrictEqual(env.cards(), ['standup']);
+    assert.strictEqual(env.q('[data-create-title]').value, 'typed');
+    assert.strictEqual(env.win.location.pathname + env.win.location.search, '/app/experiences/');
+    assert.strictEqual(env.q('[data-exp-load-more]').hasAttribute('disabled'), false);
+  };
+  const facet = '.exp-scope-option[data-facet="home"]';
+  for (const press of [() => env.step(NEXT_DAY), () => env.click(facet), () => env.click('[data-exp-toggle-hidden]'), () => env.click('[data-exp-load-more]')]) {
+    env.offline = true;
+    await press();
+    env.offline = false;
+    await env.settle();
+    stays();
+  }
+  env.list = listOf([experience('older')]);
+  await env.click('[data-exp-load-more]');
+  assert.deepStrictEqual(env.cards(), ['standup', 'older']);
+  env.list = listOf([experience('chores', { primary_facet: 'home' })]);
+  await env.click(facet);
+  assert.deepStrictEqual(env.cards(), ['chores']);
+  assert.strictEqual(env.win.location.search, '?facet=home');
+  await env.click('[data-exp-toggle-hidden]');
+  assert.ok(env.reads.some((url) => url.includes('facet=home') && url.includes('include_hidden=1')));
+  env.list = listOf([experience('fresh', { anchor_day: NEXT_DAY })]);
+  assert.strictEqual(await env.step(NEXT_DAY), 'committed');
+  await env.settle();
+  assert.deepStrictEqual(env.cards(), ['fresh']);
+  assert.strictEqual(env.q('[data-exp-create-form]'), null);
+});
+
+test('what it needs to open is the list it then asks for', async () => {
+  for (const url of ['/app/experiences/', `/app/experiences/${DAY}?facet=home work#work/standup`]) {
+    const env = await createPage({ url });
+    assert.deepStrictEqual(await firstReads(env.needs, url), env.reads.slice(0, 1));
+  }
+});
+
+test('a day without experiences is only called empty once its activities have been read', async () => {
+  const env = await createPage({ url: `/app/experiences/${DAY}`, list: listOf([]) });
+  assert.strictEqual(env.q('[data-quiet-day]'), null, 'nothing is known of its activities yet');
+  assert.ok(env.q('[data-exp-stream] .surface-state-retry'));
+  env.answers[`/app/activities/api/day/${DAY}/view`] = { items: [{ id: 'a', facet: 'work' }] };
+  await env.returned();
+  assert.strictEqual(env.q('[data-quiet-day]').getAttribute('data-quiet-day'), 'with-activities');
+  const reads = env.reads.length;
+  await env.returned();
+  assert.strictEqual(env.reads.length, reads, 'nothing is left to ask again');
+});
+
+test('a new experience keeps what was typed while its activities are read again', async () => {
+  const env = await createPage({ url: `/app/experiences/${DAY}` });
+  await env.click('[data-exp-new]');
+  await env.typeInto('[data-create-title]', 'typed');
+  assert.ok(env.q('[data-exp-create-form] .surface-state-retry'), 'it does not say the day has none');
+  env.answers[`/app/activities/api/day/${DAY}/view`] = { items: [{ id: 'a', facet: 'work', title: 'a walk' }] };
+  await env.returned();
+  assert.ok(env.q('[data-create-act-idx]'));
+  assert.strictEqual(env.q('[data-create-title]').getAttribute('value'), 'typed');
+});
+
+test('a change whose list got no answer keeps the page, and is read, not sent, on the return', async () => {
+  const env = await createPage();
+  await env.click('[data-exp-card-id="standup"]');
+  const drawn = env.ready.length;
+  env.offline = true;
+  await env.click('[data-exp-hide]');
+  env.offline = false;
+  assert.strictEqual(env.posts.length, 1);
+  assert.deepStrictEqual(env.cards(), ['standup']);
+  assert.ok(!env.ready.slice(drawn).includes('error'), 'a page with something on it is not a failed page');
+  env.list = listOf([experience('left')]);
+  await env.returned();
+  assert.deepStrictEqual(env.cards(), ['left']);
+  assert.strictEqual(env.posts.length, 1);
+});
+
+const plain = (text) => text.replaceAll('&#39;', "'").replaceAll('&#039;', "'");
+const said = (env) => plain(env.doc.body.textContent);
+const unsure = (env) => said(env).includes(env.win.SolWrites.unsettledText('unconfirmed'));
+const noted = (env) => plain(env.notices.map((notice) => notice.title).join('\n'));
+const submit = (env, form) => env.fire(form, 'submit');
+// No answer at all, and one that says only that something went wrong.
+// The last is what the journal says to a request that reaches it a second time
+// under one name: the first may have done its work (change_once.rs).
+const LOST = [
+  () => { throw new TypeError('offline'); },
+  () => answered(500, 'that did not work'),
+  () => new Response('{"reason_code":"change_already_taken"}', { status: 500, headers: { 'Content-Type': 'application/json; solstone-change=taken' } }),
+];
+
+// The changes an owner makes to an experience. `press` makes one, from where the
+// last left off if need be. `made` is what the journal then has, and `done` and
+// `kept` what the page shows once it is made, or while it may not be.
+const recordUrl = (id, action) => `/app/activities/api/day/${DAY}/experience/${id}/${action}?facet=work`;
+const DETAIL = `/app/activities/api/day/${DAY}/experience/standup?facet=work`;
+const CREATE = '/app/activities/api/experiences/create';
+const MOMENT = {
+  id: 'm1', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:10:00', summary: 'said hello',
+  activity_refs: [], segment_refs: [], media_refs: [],
+};
+const part = (id) => ({ ref: { day: DAY, stream: 'room', id }, title: `part ${id}` });
+const made = (parts, near = []) => ({ activities: parts.map((id) => part(id).ref), hydrated: { activities: parts.map(part) }, nearby_candidates: near.map(part) });
+const edit = async (env) => { if (!env.q('[data-exp-edit-form]')) await env.click('[data-exp-edit]'); };
+const activities = async (env) => { if (!env.q('[data-exp-activities-done]')) await env.click('[data-exp-open-activities]'); };
+const titleIs = (words) => (env) => assert.strictEqual(env.q('.exp-detail-title').textContent, words);
+const CHANGES = {
+  'new words': {
+    url: recordUrl('standup', 'update'),
+    press: async (env) => {
+      await edit(env);
+      await env.typeInto('#exp-edit-title', 'new words');
+      await submit(env, '[data-exp-edit-form]');
+    },
+    made: { title: 'new words', revision: 2 },
+    done: titleIs('new words'),
+    kept: (env) => assert.strictEqual(env.q('#exp-edit-title').value, 'new words'),
+  },
+  'a moment at another time': {
+    url: recordUrl('standup', 'update'),
+    start: { moments: [MOMENT] },
+    press: async (env) => {
+      await edit(env);
+      await env.typeInto('[data-moment-start]', '10:05');
+      await submit(env, '[data-exp-edit-form]');
+    },
+    made: { revision: 2, moments: [{ ...MOMENT, started_at: '2026-10-29T10:05:00' }] },
+    done: titleIs('the standup'),
+    kept: (env) => assert.strictEqual(env.q('[data-moment-start]').value, '10:05'),
+  },
+  'words given back': {
+    url: recordUrl('standup', 'update'),
+    start: { title: 'mine', owner_holds: { title: true } },
+    press: async (env) => {
+      await edit(env);
+      if (!env.q('[data-exp-release-confirm]')) await env.click('[data-exp-release-hold]');
+      await env.click('[data-exp-release-confirm]');
+    },
+    made: { revision: 2, title: 'theirs', owner_holds: {} },
+    done: (env) => {
+      assert.strictEqual(env.q('#exp-edit-title').value, 'theirs');
+      assert.ok(!env.q('[data-exp-release-hold]'));
+    },
+    kept: (env) => assert.strictEqual(env.q('#exp-edit-title').value, 'mine'),
+  },
+  'another activity': {
+    url: recordUrl('standup', 'activities'),
+    start: made(['a'], ['b']),
+    press: async (env) => { await activities(env); await env.click('[data-exp-add-cand]'); },
+    made: made(['a', 'b']),
+    done: (env) => assert.ok(env.q('[data-exp-remove-act="1"]')),
+    kept: (env) => assert.ok(env.q('[data-exp-add-cand]')),
+  },
+  'one activity less': {
+    url: recordUrl('standup', 'activities'),
+    start: made(['a', 'b']),
+    press: async (env) => { await activities(env); await env.click('[data-exp-remove-act="1"]'); },
+    made: made(['a']),
+    done: (env) => assert.ok(!env.q('[data-exp-remove-act="1"]')),
+    kept: (env) => assert.ok(env.q('[data-exp-remove-act="1"]')),
+  },
+  hide: {
+    url: recordUrl('standup', 'mute'),
+    press: (env) => env.click('[data-exp-hide]'),
+    made: { hidden: true },
+    done: (env) => assert.ok(!env.q('[data-exp-hide]')),
+    kept: (env) => assert.ok(env.q('[data-exp-hide]')),
+  },
+  unhide: {
+    url: recordUrl('standup', 'unmute'),
+    start: { hidden: true },
+    press: (env) => env.click('[data-exp-unhide]'),
+    made: { hidden: false },
+    done: (env) => assert.ok(env.q('[data-exp-hide]')),
+    kept: (env) => assert.ok(env.q('[data-exp-unhide]')),
+  },
+  'a new experience': {
+    url: CREATE,
+    // Nothing the page can read says which one it made.
+    unproven: true,
+    press: async (env) => {
+      if (!env.q('[data-exp-create-form]')) {
+        env.answers[`/app/activities/api/day/${DAY}/view`] = { items: [{ id: 'a', facet: 'work', title: 'a walk' }] };
+        await env.click('[data-exp-new]');
+        env.q('[data-create-day]').value = '2026-10-29';
+        await env.fire('[data-create-day]', 'change');
+        env.q('[data-create-act-idx]').checked = true;
+        await env.fire('[data-create-act-idx]', 'change');
+        await env.typeInto('[data-create-title]', 'typed');
+      }
+      await submit(env, '[data-exp-create-form]');
+    },
+    answer: { experience: experience('walk', { title: 'typed' }) },
+    done: titleIs('typed'),
+    kept: (env) => assert.strictEqual(env.q('[data-create-title]').value, 'typed'),
+  },
+};
+for (const [name, change] of Object.entries(CHANGES)) {
+  const before = experience('standup', { revision: 1, ...change.start });
+  const after = { ...before, ...change.made };
+  const answer = change.answer || { experience: after };
+  const open = async (reply) => {
+    const env = await createPage({ list: listOf([before, experience('chores')]) });
+    if (reply) env.answers[change.url] = () => reply(env);
+    await env.click('[data-exp-card-id="standup"]');
+    return env;
+  };
+  const make = (env) => { env.list = listOf([...(change.answer ? [before, change.answer.experience] : [after]), experience('chores')]); };
+
+  if (!change.unproven) {
+    test(`${name}: made without saying so is shown as made, and sent once`, async () => {
+      for (const lose of LOST) {
+        const env = await open((page) => { make(page); return lose(); });
+        await change.press(env);
+        assert.strictEqual(env.posts.length, 1);
+        assert.ok(!unsure(env));
+        assert.ok(!env.q('.exp-error'));
+        change.done(env);
+      }
+    });
+  }
+
+  test(`${name}: one that can't be told is said as one, and the same again asks the owner first`, async () => {
+    for (const lose of LOST) {
+      const env = await open(lose);
+      await change.press(env);
+      assert.ok(unsure(env));
+      change.kept(env);
+      await change.press(env);
+      assert.strictEqual(env.posts.length, 1);
+      assert.strictEqual(env.questions.length, 1);
+    }
+  });
+
+  test(`${name}: a refusal is said as one, and it can be sent again`, async () => {
+    const env = await open(() => answered(404, 'that is gone', 'activity_not_found'));
+    await change.press(env);
+    assert.ok(env.q('.exp-error'));
+    assert.ok(!unsure(env));
+    change.kept(env);
+    env.answers[change.url] = () => { make(env); return answer; };
+    await change.press(env);
+    assert.strictEqual(env.posts.length, 2);
+    assert.strictEqual(env.questions.length, 0);
+    assert.ok(!env.q('.exp-error'));
+    change.done(env);
+  });
+
+  test(`${name}: pressed twice, it is sent once`, async () => {
+    const env = await open();
+    const reply = env.hold(change.url);
+    await change.press(env);
+    await change.press(env);
+    assert.strictEqual(env.posts.length, 1);
+    make(env);
+    await reply(answer);
+    assert.strictEqual(env.posts.length, 1);
+    change.done(env);
+  });
+
+  test(`${name}: an answer that comes late is taken where the change was made`, async () => {
+    const env = await open();
+    let reply = env.hold(change.url);
+    await change.press(env);
+    await env.giveUp();
+    assert.ok(unsure(env));
+    change.kept(env);
+    make(env);
+    await reply(answer);
+    assert.ok(!unsure(env));
+    assert.ok(!env.q('.exp-error'));
+    change.done(env);
+
+    const refused = await open();
+    reply = refused.hold(change.url);
+    await change.press(refused);
+    await refused.giveUp();
+    await reply(answered(400, 'that can not be done'));
+    assert.ok(refused.q('.exp-error'));
+    assert.ok(!unsure(refused));
+    change.kept(refused);
+  });
+
+  test(`${name}: an answer that comes late leaves another experience's form, and what is typed in it, alone`, async () => {
+    for (const outcome of ['made', 'refused']) {
+      const env = await open();
+      const reply = env.hold(change.url);
+      await change.press(env);
+      await env.giveUp();
+      await env.click('[data-exp-card-id="chores"]');
+      const hash = env.win.location.hash;
+      await edit(env);
+      await env.typeInto('#exp-edit-title', 'typed for chores');
+      const field = env.q('#exp-edit-title');
+      if (outcome === 'made') make(env);
+      await reply(outcome === 'made' ? answer : answered(400, 'that can not be done'));
+      assert.ok(env.q('#exp-edit-title') === field, 'the form is not drawn again');
+      assert.strictEqual(field.value, 'typed for chores');
+      assert.ok(env.doc.activeElement === field, 'it keeps the focus');
+      assert.ok(!env.q('.exp-error'));
+      assert.strictEqual(env.win.location.hash, hash);
+      assert.strictEqual(env.notices.length, outcome === 'made' ? 0 : 1, 'a refusal still reaches the owner');
+      await submit(env, '[data-exp-edit-form]');
+      assert.strictEqual(env.posts.length, 2);
+      assert.strictEqual(env.posts[1].url, recordUrl('chores', 'update'));
+      assert.deepStrictEqual(env.posts[1].body, { title: 'typed for chores' });
+    }
+  });
+
+  test(`${name}: an answer that comes late opens nothing in the list, or on another day`, async () => {
+    for (const go of ['list', 'day']) {
+      const env = await open();
+      const reply = env.hold(change.url);
+      await change.press(env);
+      await env.giveUp();
+      if (go === 'list') await env.click('[data-exp-back]');
+      else {
+        env.list = listOf([experience('fresh', { anchor_day: NEXT_DAY })]);
+        await env.step(NEXT_DAY);
+        await env.settle();
+      }
+      const { href } = env.win.location;
+      if (go === 'list') make(env);
+      await reply(answer);
+      assert.ok(!env.q('.exp-detail-title'));
+      assert.ok(!env.q('.exp-card--selected'));
+      assert.strictEqual(env.win.location.href, href);
+      if (go === 'day') assert.deepStrictEqual(env.cards(), ['fresh']);
+    }
+  });
+
+  test(`${name}: a lock and unlock while it is out leaves it usable`, async () => {
+    for (const answered of [false, true]) {
+      const env = await open();
+      const reply = env.hold(change.url);
+      await change.press(env);
+      await env.lockAndUnlock(() => (answered ? reply(answer) : null));
+      assert.ok(unsure(env));
+      change.kept(env);
+      await change.press(env);
+      assert.strictEqual(env.questions.length, 1, 'the control can be pressed again');
+    }
+  });
+}
+
+test('words typed for one experience are never saved to another', async () => {
+  const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
+  const reply = env.hold(recordUrl('standup', 'update'));
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'typed for standup');
+  await submit(env, '[data-exp-edit-form]');
+  await env.giveUp();
+  await env.click('[data-exp-card-id="chores"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-summary', 'typed for chores');
+  const now = experience('standup', { title: 'typed for standup' });
+  env.answers[DETAIL] = { experience: now };
+  env.hold(env.reads[0]); // the list is slower than all else
+  await reply({ experience: now });
+  await submit(env, '[data-exp-edit-form]');
+  assert.deepStrictEqual(env.posts.map(({ url, body }) => ({ url, body })), [
+    { url: recordUrl('standup', 'update'), body: { title: 'typed for standup' } },
+    { url: recordUrl('chores', 'update'), body: { summary: 'typed for chores' } },
+  ]);
+  assert.ok(env.q('[data-exp-card-id="standup"]').textContent.includes('typed for standup'));
+});
+
+test('what is typed after a save was pressed stays, and is still to be saved', async () => {
+  const env = await createPage();
+  const reply = env.hold(recordUrl('standup', 'update'));
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'first');
+  await submit(env, '[data-exp-edit-form]');
+  await env.typeInto('#exp-edit-summary', 'and more');
+  await reply({ experience: experience('standup', { title: 'first', revision: 2 }) });
+  assert.strictEqual(env.q('#exp-edit-summary').value, 'and more');
+  assert.ok(env.doc.activeElement === env.q('#exp-edit-summary'), 'it keeps the focus');
+  await submit(env, '[data-exp-edit-form]');
+  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more' });
+});
+
+test('what is typed after create was pressed goes on as an edit of what was made', async () => {
+  const change = CHANGES['a new experience'];
+  const env = await createPage();
+  const reply = env.hold(CREATE);
+  await change.press(env);
+  await env.typeInto('[data-create-summary]', 'and more');
+  const made = experience('walk', { title: 'typed' });
+  env.list = listOf([made]);
+  await reply({ experience: made });
+  assert.ok(!env.q('[data-exp-create-form]'), 'it is made, so there is nothing to create');
+  assert.strictEqual(env.q('#exp-edit-summary').value, 'and more');
+  assert.ok(env.doc.activeElement === env.q('#exp-edit-summary'), 'it keeps the focus');
+  await submit(env, '[data-exp-edit-form]');
+  assert.deepStrictEqual(env.posts.map(({ url }) => url), [CREATE, recordUrl('walk', 'update')]);
+  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more' });
+});
+
+test('a change nobody can tell of is looked for on the return', async () => {
+  const change = CHANGES.hide;
+  const env = await createPage({ list: listOf([experience('standup')]) });
+  await env.click('[data-exp-card-id="standup"]');
+  env.hold(change.url);
+  await change.press(env);
+  await env.lockAndUnlock();
+  assert.ok(unsure(env));
+  env.list = listOf([experience('standup', change.made)]);
+  await env.returned();
+  change.done(env);
+  assert.strictEqual(env.posts.length, 1);
+});
+
+test('moments that only look alike do not say that new ones were saved', async () => {
+  const start = experience('standup', { revision: 1, moments: [MOMENT] });
+  const env = await createPage({ list: listOf([start]) });
+  env.answers[recordUrl('standup', 'update')] = () => {
+    env.list = listOf([{ ...start, revision: 2, title: 'changed elsewhere' }]);
+    return answered(500, 'that did not work');
+  };
+  await env.click('[data-exp-card-id="standup"]');
+  await CHANGES['a moment at another time'].press(env);
+  assert.ok(unsure(env));
+  assert.strictEqual(env.q('[data-moment-start]').value, '10:05');
+});
+
+test('a read that was out while a change was answered is not taken for what there is now', async () => {
+  const old = experience('standup');
+  const env = await createPage({ list: listOf([old]) });
+  await env.click('[data-exp-card-id="standup"]');
+  const reply = env.hold(DETAIL);
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'new words');
+  const now = experience('standup', { title: 'new words' });
+  env.answers[recordUrl('standup', 'update')] = { experience: now };
+  await submit(env, '[data-exp-edit-form]');
+  env.list = listOf([now]);
+  env.answers = {};
+  await reply({ experience: old });
+  titleIs('new words')(env);
+});
+
+test('reading an open experience again keeps it without an answer, and says so when the journal can not read it', async () => {
+  const env = await createPage();
+  await env.click('[data-exp-card-id="standup"]');
+  env.offline = true;
+  await env.click('[data-exp-card-id="standup"]');
+  titleIs('the standup')(env);
+  assert.ok(!env.q('.exp-error'));
+  env.offline = false;
+  env.answers[DETAIL] = () => answered(500, 'that did not work');
+  await env.click('[data-exp-card-id="standup"]');
+  titleIs('the standup')(env);
+  assert.ok(env.q('.exp-error'));
+});
+
+test('another facet keeps the address of the experience opened while it was read', async () => {
+  const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
+  await env.click('[data-exp-card-id="standup"]');
+  const reply = env.hold(env.reads[0].replace('?', '?facet=home&'));
+  await env.click('.exp-scope-option[data-facet="home"]');
+  await env.click('[data-exp-card-id="chores"]');
+  const { hash } = env.win.location;
+  assert.ok(hash.endsWith('chores'));
+  await reply(listOf([experience('chores')]));
+  assert.strictEqual(env.win.location.search, '?facet=home');
+  assert.strictEqual(env.win.location.hash, hash);
+});
+
+test('an experience being written up is followed past no answer, and never takes the page from another', async () => {
+  const env = await createPage({ list: listOf([experience('one'), experience('two')]) });
+  env.answers['/app/activities/api/day/20261029/view'] = { items: [{ id: 'a', facet: 'work', title: 'a walk' }] };
+  env.answers['/app/activities/api/experiences/create'] = { experience: experience('one'), asked: true };
+  await env.click('[data-exp-new]');
+  env.q('[data-create-day]').value = '2026-10-29';
+  env.q('[data-create-day]').dispatchEvent({ type: 'change', bubbles: true });
+  await env.settle();
+  const row = env.q('[data-create-act-idx]');
+  row.checked = true;
+  row.dispatchEvent({ type: 'change', bubbles: true });
+  env.q('[data-exp-create-form]').dispatchEvent({ type: 'submit', bubbles: true, preventDefault() {} });
+  await env.settle();
+  assert.strictEqual(env.posts.length, 1);
+  assert.strictEqual(env.polls.size, 1);
+
+  env.offline = true;
+  for (let i = 0; i < 20; i += 1) await env.poll();
+  env.offline = false;
+  assert.strictEqual(env.polls.size, 1, 'reads with no answer do not use up the wait');
+
+  await env.click('[data-exp-card-id="two"]');
+  const hash = env.win.location.hash;
+  await env.poll();
+  assert.strictEqual(env.q('.exp-card--selected').getAttribute('data-exp-card-id'), 'two');
+  assert.strictEqual(env.win.location.hash, hash);
+  env.list = listOf([experience('one', { composed_at: 'later', title: 'written up' }), experience('two')]);
+  await env.poll();
+  assert.strictEqual(env.polls.size, 0, 'it is done');
+  assert.ok(env.q('[data-exp-card-id="one"]').textContent.includes('written up'));
+  assert.strictEqual(env.q('.exp-card--selected').getAttribute('data-exp-card-id'), 'two');
+});
+
+// Sharing: what a change says when the journal made it without saying so, and
+// that nothing reaches someone else twice on a guess.
+const SOCIAL = '/app/experiences/api/social';
+const SHARES = `${SOCIAL}/experience/${DAY}/standup/shares?facet=work`;
+const shareUrl = (id) => `${SOCIAL}/experience/${DAY}/standup/shares/${id}?facet=work`;
+const LINKS = `${SOCIAL}/links`;
+const RECEIVED = `${SOCIAL}/received?limit=30`;
+const STATUS = `${SOCIAL}/status`;
+const BEN = { handle: 'ben.example', name: 'Benvolio', can_share: true };
+const JULIET = { handle: 'juliet.example', name: 'Juliet', can_share: true };
+const FRIEND = { id: 'l1', kind: 'person', name: 'Benvolio', handle: 'ben.example', role: 'authority', members: [BEN] };
+const OTHER = { ...FRIEND, id: 'l2', name: 'Juliet', handle: 'juliet.example', members: [JULIET] };
+const GROUP = { id: 'g1', kind: 'group', name: 'Choir', role: 'authority', members: [BEN] };
+const SHARED = { link_id: 'l1', tier: 'moments', mask: { people: [], places: [], moments: [], media: [], activities: [] }, state: 'up_to_date' };
+const RECORD = { id: 'r1', link_id: 'l1', by: { name: 'Benvolio' }, title: 'a walk' };
+const social = (overrides = {}) => ({
+  [STATUS]: { signed_in: true, handle: 'me.example' },
+  [LINKS]: { links: [FRIEND] },
+  [RECEIVED]: { items: [RECORD], access_lost: [] },
+  [SHARES]: { shares: [] },
+  ...overrides,
+});
+const openLink = async (env, id) => { if (!env.q('[data-share-link-end]')) await env.click(`[data-share-link="${id}"]`); };
+
+// As above. `at` is the tab a change is made on, and `refusal` what the journal
+// says before it changes anything. `doubtful` is said by one it may have made.
+const SHARING = {
+  share: {
+    sent: `PUT ${shareUrl('l1')}`,
+    at: 'yours',
+    press: async (env) => {
+      if (!env.q('[data-share-send]')) {
+        await env.click('[data-share-open]');
+        await env.fire('[data-share-pick]', 'change');
+      }
+      await env.click('[data-share-send]');
+    },
+    answer: { share: SHARED },
+    made: { [SHARES]: { shares: [SHARED] } },
+    done: (env) => {
+      assert.ok(!env.q('[data-share-send]'), 'the sheet has closed');
+      assert.ok(env.q('[data-share-unshare]'));
+    },
+    stays: (env) => assert.ok(env.q('[data-share-send]'), 'the sheet is still there'),
+    refusal: 400,
+    asks: true,
+  },
+  'other parts of what is shared': {
+    sent: `PUT ${shareUrl('l1')}`,
+    at: 'yours',
+    start: { [SHARES]: { shares: [SHARED] } },
+    press: async (env) => {
+      if (!env.q('[data-share-send]')) {
+        await env.click('[data-share-change]');
+        env.q('[data-share-tier][value="overview"]').checked = true;
+        await env.fire('[data-share-tier][value="overview"]', 'change');
+      }
+      await env.click('[data-share-send]');
+    },
+    answer: { share: { ...SHARED, tier: 'overview' } },
+    made: { [SHARES]: { shares: [{ ...SHARED, tier: 'overview' }] } },
+    done: (env) => assert.ok(!env.q('[data-share-send]')),
+    stays: (env) => assert.ok(env.q('[data-share-send]')),
+    refusal: 404,
+    doubtful: [400, 409],
+    asks: true,
+  },
+  unshare: {
+    sent: `DELETE ${shareUrl('l1')}`,
+    at: 'yours',
+    start: { [SHARES]: { shares: [SHARED] } },
+    press: async (env) => {
+      if (!env.q('[data-share-confirm]')) await env.click('[data-share-unshare]');
+      await env.click('[data-share-confirm]');
+    },
+    made: { [SHARES]: { shares: [] } },
+    done: (env) => assert.ok(!env.q('[data-share-unshare]')),
+    stays: (env) => assert.ok(env.q('[data-share-unshare]')),
+    refusal: 409,
+    doubtful: [400, 404],
+    unusable: SHARES,
+  },
+  'a new link': {
+    sent: `POST ${LINKS}/person`,
+    at: 'people',
+    start: { [LINKS]: { links: [] } },
+    press: async (env) => {
+      if (!env.q('[data-share-person-form]')) await env.click('[data-share-flow="person"]');
+      await env.typeInto('#exp-share-handle', 'ben.example');
+      await submit(env, '[data-share-person-form]');
+    },
+    answer: { link: FRIEND },
+    made: { [LINKS]: { links: [FRIEND] } },
+    done: (env) => assert.ok(env.q('[data-share-link="l1"]')),
+    stays: (env) => assert.strictEqual(env.q('#exp-share-handle').value, 'ben.example'),
+    refusal: 404,
+    asks: true,
+  },
+  'a new group': {
+    sent: `POST ${LINKS}/group`,
+    at: 'people',
+    start: { [LINKS]: { links: [] } },
+    press: async (env) => {
+      if (!env.q('[data-share-group-form]')) await env.click('[data-share-flow="group"]');
+      await env.typeInto('#exp-share-gname', 'Choir');
+      await submit(env, '[data-share-group-form]');
+    },
+    answer: { link: { ...GROUP, members: [] } },
+    made: { [LINKS]: { links: [{ ...GROUP, members: [] }] } },
+    done: (env) => assert.ok(env.q('[data-share-link="g1"]')),
+    stays: (env) => assert.strictEqual(env.q('#exp-share-gname').value, 'Choir'),
+    refusal: 400,
+    asks: true,
+  },
+  'someone new in a group': {
+    sent: `POST ${LINKS}/g1/members`,
+    at: 'people',
+    start: { [LINKS]: { links: [GROUP] } },
+    press: async (env) => {
+      await openLink(env, 'g1');
+      await env.typeInto('#exp-share-member-add', 'juliet.example');
+      await submit(env, '[data-share-member-form]');
+    },
+    answer: { link: { ...GROUP, members: [BEN, JULIET] } },
+    made: { [LINKS]: { links: [{ ...GROUP, members: [BEN, JULIET] }] } },
+    done: async (env) => {
+      await openLink(env, 'g1');
+      assert.ok(env.q('[data-share-member-remove="juliet.example"]'));
+    },
+    stays: (env) => assert.strictEqual(env.q('#exp-share-member-add').value, 'juliet.example'),
+    refusal: 404,
+    asks: true,
+  },
+  'someone taken out of a group': {
+    sent: `DELETE ${LINKS}/g1/members/ben.example`,
+    at: 'people',
+    start: { [LINKS]: { links: [GROUP] } },
+    press: async (env) => {
+      await openLink(env, 'g1');
+      if (!env.q('[data-share-confirm]')) await env.click('[data-share-member-remove]');
+      await env.click('[data-share-confirm]');
+    },
+    answer: { link: { ...GROUP, members: [] } },
+    made: { [LINKS]: { links: [{ ...GROUP, members: [] }] } },
+    done: async (env) => {
+      await openLink(env, 'g1');
+      assert.ok(!env.q('[data-share-member-remove]'));
+    },
+    stays: (env) => assert.ok(env.q('[data-share-member-remove]')),
+    refusal: 409,
+    doubtful: [404],
+    asks: true,
+  },
+  'ending a link': {
+    sent: `DELETE ${LINKS}/l1`,
+    at: 'people',
+    press: async (env) => { await openLink(env, 'l1'); await env.click('[data-share-link-end]'); },
+    made: { [LINKS]: { links: [] } },
+    done: (env) => assert.ok(!env.q('[data-share-link="l1"]')),
+    stays: (env) => assert.ok(env.q('[data-share-link-end]')),
+    refusal: 409,
+    doubtful: [404],
+    unusable: LINKS,
+    asks: true,
+  },
+  'leaving a group': {
+    sent: `POST ${LINKS}/g1/leave`,
+    at: 'people',
+    start: { [LINKS]: { links: [{ ...GROUP, role: 'writer' }] } },
+    press: async (env) => { await openLink(env, 'g1'); await env.click('[data-share-link-end]'); },
+    made: { [LINKS]: { links: [] } },
+    done: (env) => assert.ok(!env.q('[data-share-link="g1"]')),
+    stays: (env) => assert.ok(env.q('[data-share-link-end]')),
+    refusal: 409,
+    doubtful: [404],
+    unusable: LINKS,
+    asks: true,
+  },
+  'joining someone': {
+    sent: `POST ${LINKS}/join`,
+    at: 'people',
+    start: { [LINKS]: { links: [] } },
+    // No read says which invite a link came from.
+    unproven: true,
+    press: async (env) => {
+      if (!env.q('[data-share-join-go]')) {
+        await env.click('[data-share-flow="join"]');
+        await env.typeInto('#exp-share-join-ref', 'ben.example');
+        await submit(env, '[data-share-join-form]');
+      }
+      await env.click('[data-share-join-go]');
+    },
+    answer: { link: FRIEND },
+    made: { [LINKS]: { links: [FRIEND] } },
+    done: (env) => assert.ok(env.q('[data-share-link="l1"]')),
+    stays: (env) => assert.ok(env.q('[data-share-join-go]')),
+    refusal: 404,
+    asks: true,
+  },
+  'signing in': {
+    sent: `POST ${SOCIAL}/signin/finish`,
+    at: 'people',
+    start: {
+      [STATUS]: { signed_in: false },
+      [`${SOCIAL}/signin`]: { attempt_id: 'one', authorize_url: 'https://host.example/authorize' },
+      [`${SOCIAL}/signin/status/one`]: { state: 'waiting' },
+    },
+    press: async (env) => {
+      if (!env.q('[data-share-signin-paste]')) await submit(env, '[data-share-signin-form]');
+      await env.typeInto('[data-share-signin-paste-input]', 'https://journal.example/back?code=1');
+      await submit(env, '[data-share-signin-paste]');
+    },
+    answer: { status: { signed_in: true, handle: 'me.example' } },
+    made: { [STATUS]: { signed_in: true, handle: 'me.example' } },
+    done: (env) => assert.ok(env.q('[data-share-signout]')),
+    stays: (env) => assert.ok(env.q('[data-share-signin-paste-input]').value),
+    refusal: 410,
+    doubtful: [409],
+    asks: true,
+  },
+  'signing out': {
+    sent: `POST ${SOCIAL}/signout`,
+    at: 'people',
+    press: (env) => env.click('[data-share-signout]'),
+    made: { [STATUS]: { signed_in: false } },
+    done: (env) => assert.ok(!env.q('[data-share-signout]')),
+    stays: (env) => assert.ok(env.q('[data-share-signout]')),
+    asks: true,
+  },
+  'hiding what was shared': {
+    sent: `POST ${SOCIAL}/received/r1/hide`,
+    at: 'received',
+    press: async (env) => {
+      if (!env.q('[data-share-recv-hide]')) await env.click('[data-share-recv]');
+      await env.click('[data-share-recv-hide]');
+    },
+    made: { [RECEIVED]: { items: [], access_lost: [] } },
+    done: (env) => assert.ok(!env.q('[data-share-recv]')),
+    stays: (env) => assert.ok(env.q('[data-share-recv-hide]')),
+    refusal: 404,
+    unusable: RECEIVED,
+  },
+};
+for (const [name, change] of Object.entries(SHARING)) {
+  const open = async (reply) => {
+    const env = await createPage({ list: listOf([experience('standup'), experience('chores')]), sharing: social(change.start) });
+    if (reply) env.answers[change.sent] = () => reply(env);
+    await env.click('[data-exp-card-id="standup"]');
+    if (change.at !== 'yours') await env.click(`[data-share-tab="${change.at}"]`);
+    return env;
+  };
+  const sends = (env) => env.posts.filter(({ method, url }) => `${method} ${url}` === change.sent).length;
+  const make = (env) => Object.assign(env.answers, change.made);
+  const answer = change.answer || {};
+  const leave = async (env) => {
+    for (const way of ['[data-share-confirm-cancel]', '[data-share-join-close]', '[data-share-close]']) if (env.q(way)) await env.click(way);
+  };
+
+  if (!change.unproven) {
+    test(`sharing, ${name}: made without saying so is shown as made, and sent once`, async () => {
+      for (const lose of LOST) {
+        const env = await open((page) => { make(page); return lose(); });
+        await change.press(env);
+        assert.strictEqual(sends(env), 1);
+        assert.ok(!unsure(env));
+        await change.done(env);
+      }
+    });
+  }
+
+  test(`sharing, ${name}: nothing is claimed of one that doesn't show, and only the owner sends it again`, async () => {
+    for (const lose of LOST) {
+      const env = await open(lose);
+      await change.press(env);
+      assert.ok(unsure(env));
+      change.stays(env);
+      await env.returned();
+      assert.strictEqual(sends(env), 1, 'a return sends nothing');
+      await change.press(env);
+      assert.strictEqual(env.questions.length, change.asks ? 1 : 0);
+      assert.strictEqual(sends(env), change.asks ? 1 : 2);
+    }
+  });
+
+  test(`sharing, ${name}: the journal's own reason is what is said`, async () => {
+    const env = await open(() => answered(502, 'the other side has not answered'));
+    await change.press(env);
+    assert.ok(said(env).includes('the other side has not answered'));
+    assert.ok(!unsure(env));
+  });
+
+  if (change.refusal) {
+    test(`sharing, ${name}: a refusal is said as one, and it can be sent again`, async () => {
+      const env = await open(() => answered(change.refusal, 'that can not be done'));
+      await change.press(env);
+      assert.ok(said(env).includes('that can not be done'));
+      assert.ok(!unsure(env));
+      change.stays(env);
+      env.answers[change.sent] = () => { make(env); return answer; };
+      await change.press(env);
+      assert.strictEqual(sends(env), 2);
+      assert.strictEqual(env.questions.length, 0);
+      await change.done(env);
+    });
+  }
+
+  if (change.doubtful) {
+    test(`sharing, ${name}: what may have been made is never called refused`, async () => {
+      for (const status of change.doubtful) {
+        const env = await open(() => answered(status, 'that can not be done'));
+        await change.press(env);
+        assert.ok(said(env).includes('that can not be done'));
+        assert.ok(unsure(env), `${status}`);
+        change.stays(env);
+
+        const gone = await open((page) => { make(page); return answered(status, 'that can not be done'); });
+        await change.press(gone);
+        assert.ok(!said(gone).includes('that can not be done'), `${status}`);
+        await change.done(gone);
+      }
+    });
+  }
+
+  if (change.unusable) {
+    test(`sharing, ${name}: a read that holds no list doesn't say it was done`, async () => {
+      const env = await open((page) => {
+        page.answers[change.unusable] = {};
+        return answered(500, 'that did not work');
+      });
+      await change.press(env);
+      assert.ok(unsure(env));
+      change.stays(env);
+    });
+  }
+
+  test(`sharing, ${name}: pressed twice, it is sent once`, async () => {
+    const env = await open();
+    const reply = env.hold(change.sent);
+    await change.press(env);
+    await change.press(env);
+    assert.strictEqual(sends(env), 1);
+    make(env);
+    await reply(answer);
+    assert.strictEqual(sends(env), 1);
+    await change.done(env);
+  });
+
+  test(`sharing, ${name}: an answer that comes late is taken where the change was made`, async () => {
+    const env = await open();
+    const reply = env.hold(change.sent);
+    await change.press(env);
+    await env.giveUp();
+    assert.ok(unsure(env));
+    change.stays(env);
+    make(env);
+    await reply(answer);
+    await change.done(env);
+
+    if (!change.refusal) return;
+    const refused = await open();
+    const refuse = refused.hold(change.sent);
+    await change.press(refused);
+    await refused.giveUp();
+    await refuse(answered(change.refusal, 'that can not be done'));
+    assert.ok(said(refused).includes('that can not be done'));
+    change.stays(refused);
+  });
+
+  test(`sharing, ${name}: an answer that comes late leaves alone what the owner is typing by then`, async () => {
+    for (const place of ['an experience', 'a handle']) {
+      for (const outcome of change.refusal ? ['made', 'refused'] : ['made']) {
+        const env = await open();
+        const reply = env.hold(change.sent);
+        await change.press(env);
+        await env.giveUp();
+        await leave(env);
+        let field = '#exp-share-join-ref';
+        if (place === 'an experience') {
+          await env.click('[data-share-tab="yours"]');
+          field = '#exp-edit-title';
+          await edit(env);
+        } else {
+          await env.click('[data-share-tab="people"]');
+          await env.click('[data-share-flow="join"]');
+        }
+        await env.typeInto(field, 'half typed');
+        const typing = env.q(field);
+        if (outcome === 'made') make(env);
+        await reply(outcome === 'made' ? answer : answered(change.refusal, 'that can not be done'));
+        assert.ok(env.q(field) === typing, 'it is not drawn again');
+        assert.strictEqual(typing.value, 'half typed');
+        assert.ok(env.doc.activeElement === typing, 'it keeps the focus');
+        if (outcome === 'refused') assert.ok(`${said(env)}${noted(env)}`.includes('that can not be done'));
+        else {
+          await env.click(place === 'an experience' ? '[data-exp-edit-cancel]' : '[data-share-flow-close]');
+          await env.click(`[data-share-tab="${change.at}"]`);
+          await change.done(env);
+        }
+      }
+    }
+  });
+
+  test(`sharing, ${name}: a lock and unlock while it is out leaves it usable`, async () => {
+    for (const answered of [false, true]) {
+      const env = await open();
+      const reply = env.hold(change.sent);
+      await change.press(env);
+      await env.lockAndUnlock(() => (answered ? reply(answer) : null));
+      assert.ok(unsure(env));
+      change.stays(env);
+      const before = env.questions.length + env.posts.length;
+      await change.press(env);
+      // One that does no harm twice is sent again without a question.
+      assert.ok(env.questions.length + env.posts.length > before, 'the control can be pressed again');
+    }
+  });
+}
+
+test('sharing: what became of a share with one person is never said of the next one picked', async () => {
+  for (const outcome of ['made', 'refused']) {
+    const env = await createPage({ sharing: social({ [LINKS]: { links: [FRIEND, OTHER] } }) });
+    const reply = env.hold(`PUT ${shareUrl('l1')}`);
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click('[data-share-open]');
+    await env.fire('[data-share-pick][value="l1"]', 'change');
+    await env.click('[data-share-send]');
+    await env.fire('[data-share-pick][value="l2"]', 'change');
+    if (outcome === 'made') env.answers[SHARES] = { shares: [SHARED] };
+    await reply(outcome === 'made' ? { share: SHARED } : answered(400, 'that can not be done'));
+    assert.ok(env.q('[data-share-pick][value="l2"]').checked, 'the sheet is still open for the next');
+    assert.ok(!env.q('.exp-share-sheet').textContent.includes('that can not be done'));
+    assert.strictEqual(noted(env).includes('that can not be done'), outcome === 'refused');
+    env.answers[`PUT ${shareUrl('l2')}`] = { share: { ...SHARED, link_id: 'l2' } };
+    await env.click('[data-share-send]');
+    assert.deepStrictEqual(env.posts.map(({ url }) => url), [shareUrl('l1'), shareUrl('l2')]);
+    assert.ok(!env.q('[data-share-send]'));
+  }
+});
+
+test('sharing: what was done before the journal asks for a sign-in is shown', async () => {
+  for (const [name, now, shown] of [
+    ['unshare', { [SHARES]: { shares: [{ ...SHARED, state: 'signin' }] } }, '[data-share-goto-signin]'],
+    ['someone taken out of a group', { [LINKS]: { links: [{ ...GROUP, members: [JULIET] }] } }, '[data-share-member-remove="juliet.example"]'],
+  ]) {
+    const change = SHARING[name];
+    const env = await createPage({ sharing: social(change.start) });
+    env.answers[change.sent] = () => { Object.assign(env.answers, now); return answered(401, 'sign in to finish it'); };
+    await env.click('[data-exp-card-id="standup"]');
+    if (change.at !== 'yours') await env.click(`[data-share-tab="${change.at}"]`);
+    assert.ok(!env.q(shown));
+    await change.press(env);
+    assert.ok(said(env).includes('sign in to finish it'));
+    assert.ok(env.q(shown));
+  }
+});
+
+test('sharing: once someone is joined, what they shared is read where it is being looked at', async () => {
+  const env = await createPage({ sharing: social({ [LINKS]: { links: [] }, [RECEIVED]: { items: [], access_lost: [] } }) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  const reply = env.hold(`POST ${LINKS}/join`);
+  await SHARING['joining someone'].press(env);
+  await env.click('[data-share-join-close]');
+  await env.click('[data-share-tab="received"]');
+  assert.ok(!env.q('[data-share-recv]'));
+  env.answers[RECEIVED] = { items: [RECORD], access_lost: [] };
+  await reply({ link: FRIEND });
+  assert.ok(env.q('[data-share-recv]'));
+});
+
+test('sharing: a handle changed while its link was being made stays in the form', async () => {
+  const env = await createPage({ sharing: social({ [LINKS]: { links: [] } }) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  const reply = env.hold(`POST ${LINKS}/person`);
+  await SHARING['a new link'].press(env);
+  await env.typeInto('#exp-share-handle', 'juliet.example');
+  await reply({ link: FRIEND });
+  assert.strictEqual(env.q('#exp-share-handle').value, 'juliet.example');
+  assert.ok(env.doc.activeElement === env.q('#exp-share-handle'), 'it keeps the focus');
+  assert.ok(env.q('[data-share-link="l1"]'));
+});
+
+test('sharing: someone named after a new group was asked for goes on in the group, which is made once', async () => {
+  const env = await createPage({ sharing: social({ [LINKS]: { links: [] } }) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  const reply = env.hold(`POST ${LINKS}/group`);
+  await SHARING['a new group'].press(env);
+  await env.typeInto('#exp-share-gadd', 'juliet.example');
+  const made = { ...GROUP, members: [] };
+  env.answers[LINKS] = { links: [made] };
+  await reply({ link: made });
+  assert.ok(!env.q('[data-share-group-form]'), 'there is no second one to make');
+  await openLink(env, 'g1');
+  assert.strictEqual(env.q('#exp-share-member-add').value, 'juliet.example');
+});
+
+test('sharing: a sign-in refused late is said once', async () => {
+  const change = SHARING['signing in'];
+  const env = await createPage({ sharing: social(change.start) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  const reply = env.hold(change.sent);
+  await change.press(env);
+  await env.giveUp();
+  env.notices.length = 0;
+  await reply(answered(410, 'that sign-in is over'));
+  assert.ok(said(env).includes('that sign-in is over'));
+  assert.strictEqual(env.notices.length, 0);
+});
+
+test('sharing: a read that was out while a change was answered is not taken for what there is now', async () => {
+  for (const [name, read] of [['share', SHARES], ['ending a link', LINKS], ['hiding what was shared', RECEIVED]]) {
+    const change = SHARING[name];
+    const env = await createPage({ sharing: social() });
+    const old = env.answers[read];
+    await env.click('[data-exp-card-id="standup"]');
+    if (change.at !== 'yours') await env.click(`[data-share-tab="${change.at}"]`);
+    const reply = env.hold(read);
+    const back = env.returned();
+    await env.settle();
+    env.answers[change.sent] = change.answer || {};
+    await change.press(env);
+    change.done(env);
+    Object.assign(env.answers, change.made);
+    await reply(old);
+    await back;
+    change.done(env);
+  }
+});
+
+test('sharing: what the journal can no longer read is not shown as it was', async () => {
+  for (const [at, read, shown] of [
+    ['yours', SHARES, '[data-share-unshare]'], ['yours', LINKS, '[data-share-unshare]'],
+    ['people', LINKS, '[data-share-link]'], ['received', RECEIVED, '[data-share-recv]'],
+  ]) {
+    const env = await createPage({ sharing: social({ [SHARES]: { shares: [SHARED] } }) });
+    await env.click('[data-exp-card-id="standup"]');
+    if (at !== 'yours') await env.click(`[data-share-tab="${at}"]`);
+    assert.ok(env.q(shown));
+    env.offline = true;
+    await env.returned();
+    env.offline = false;
+    assert.ok(env.q(shown), 'without an answer it stays');
+    env.answers[read] = () => answered(500, 'that did not work');
+    await env.returned();
+    assert.ok(!env.q(shown));
+    assert.ok(env.q('.exp-error'));
+  }
+});
+
+test('sharing: the open sheet keeps its focus and open sections when it is read again', async () => {
+  const env = await createPage({ sharing: social() });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  env.q('.exp-share-custody details').open = true;
+  for (const control of ['[data-share-pick]', '[data-share-tier][value="overview"]']) {
+    env.q(control).focus();
+    env.answers[LINKS] = { links: [...env.answers[LINKS].links, { ...OTHER, id: `more-${env.reads.length}` }] };
+    const drawn = env.q(control);
+    await env.returned();
+    assert.ok(env.q(control) !== drawn);
+    assert.ok(env.doc.activeElement === env.q(control), 'it keeps the focus');
+    assert.ok(env.q('.exp-share-custody details').open);
+  }
+});
+
+test('sharing: a return reads again what is open, and leaves what is half typed', async () => {
+  const env = await createPage({ sharing: social() });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  env.answers[LINKS] = { links: [FRIEND, OTHER] };
+  await env.click('[data-share-flow="person"]');
+  await env.typeInto('#exp-share-handle', 'half typed');
+  await env.returned();
+  assert.strictEqual(env.q('#exp-share-handle').value, 'half typed');
+  await env.click('[data-share-flow-close]');
+  assert.ok(env.q('[data-share-link="l2"]'));
+});
+
+(async () => {
+  let failed = 0;
+  for (const t of tests) {
+    try {
+      await t.fn();
+    } catch (err) {
+      failed += 1;
+      console.error(`FAILED: ${t.name}`);
+      console.error(err);
+    }
+  }
+  if (failed) process.exit(1);
+  console.log(`DOM CASES: ${tests.length} passed`);
+})();

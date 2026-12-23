@@ -11,6 +11,8 @@ const path = require('path');
 const vm = require('vm');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
+const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
+const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
 
 const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -391,6 +393,15 @@ function makePage({ manifestDir, searchHtml, dateFormatSource }, address = '/app
     calls.push(call);
   });
   window.logError = (error) => { throw error; };
+  window.readOutcome = (error) => error.outcome || 'failed';
+  window.writeOutcome = (error) => error.outcome || 'unknown';
+  const notices = [];
+  const questions = [];
+  window.SolQuestion = { ask: async (asked) => { questions.push(asked); return false; } };
+  window.AppServices = { notifications: { show: (notice) => notices.push(notice) }, visibleInterval(fn, ms) { const id = clock.setInterval(fn, ms); return () => clock.clearInterval(id); } };
+  window.appEvents = { linkLost: () => false, onLink: () => () => {}, buildChanged: () => false };
+  const returns = new Set();
+  window.solContinuity = { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } };
 
   // The shell around the view: a rail with search and home, and <main>.
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/search/" data-app-name="search">search</a></nav><main id="main-content" tabindex="-1"></main>');
@@ -412,14 +423,30 @@ function makePage({ manifestDir, searchHtml, dateFormatSource }, address = '/app
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'writes.js'), 'utf8'), context);
+  // What the router gives a view: held moves.
+  let moves = null;
+  const { register } = window.SolViews;
+  let needs = null;
+  window.SolViews.register = (name, view) => {
+    needs = view.needs;
+    register(name, Object.assign({}, view, {
+      mount(ctx) {
+        moves = addMoves(Object.create(ctx));
+        return view.mount(moves);
+      },
+    }));
+  };
   const before = { calls: calls.length, html: main.textContent };
   vm.runInContext(searchHtml.match(/<script>([\s\S]*?)<\/script>/)[1], context);
   const loadedQuietly = calls.length === before.calls && main.textContent === before.html;
 
   const ready = [];
   const page = {
-    window, doc, main, clock, calls, marks, entries, location, ready, loadedQuietly,
+    needs, window, doc, main, clock, calls, marks, notices, questions, entries, location, ready, loadedQuietly,
     index: () => index,
+    cancelMove: () => moves.cancelMove(),
+    returned: () => returns.forEach((fn) => fn()),
     root: () => doc.getElementById('journal-search'),
     q: (s) => doc.querySelector(s),
     searches: () => calls.filter((c) => c.url.startsWith('/app/search/api/search?')),
@@ -499,13 +526,27 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.q('[name=q]').value, 'alpha');
     const [call] = p.searches();
     assert.ok(call.url.includes('q=alpha') && call.url.includes('limit=5') && call.url.includes('offset=0'), call.url);
-    assert.strictEqual(p.view.ctx.held().reads, 1, 'the read is the mount\'s');
+    assert.strictEqual(p.view.ctx.held().reads, 2, 'the search and the index status are the mount\'s');
     assert.strictEqual(p.root().getAttribute('aria-busy'), 'true');
     call.answer(ALPHA);
     await settle();
     assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
     assert.strictEqual(p.root().hasAttribute('aria-busy'), false);
     assert.deepStrictEqual(p.ready, ['content']);
+  });
+
+  await test('what it needs to open is the search it then makes, and nothing for one still held', async () => {
+    for (const query of ['q=two words&from=2020-01-01&to=2020-01-01&offset=100', 'q=&transactions=true', 'from=2020-01-01', 'q=a&from=2020-01-02&to=2020-01-01']) {
+      const p = page('/app/search/?' + query);
+      await p.mount();
+      assert.deepStrictEqual(await firstReads(p.needs, p.location.href), p.searches().map((call) => call.url), query);
+    }
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    assert.strictEqual((await firstReads(p.needs, p.location.href)).length, 1);
+    assert.deepStrictEqual(await firstReads(p.needs, p.location.href, { entry: 'e0' }), []);
   });
 
   await test('an entity the words name is offered above the results, and alone when there are none', async () => {
@@ -554,7 +595,7 @@ module.exports = async function searchContractCases(env) {
     p.clock.advance(3000);
     assert.ok(p.q('.search-status').textContent.startsWith('still searching'), 'the slow read says so');
     const held = p.view.ctx.held();
-    assert.strictEqual(held.reads, 1);
+    assert.strictEqual(held.reads, 2, 'the search and the index status');
     assert.ok(held.timeouts + held.intervals >= 1, 'a progress timer is the mount\'s');
     const call = p.searches()[0];
     const statusText = p.q('.search-status').textContent;
@@ -573,18 +614,17 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.doc.querySelectorAll('.search-day').length, 0, 'nothing drawn');
   });
 
-  await test('an answer that arrives after the address has moved on draws nothing', async () => {
+  await test('while a back to another view waits, search is still the page and draws its answer', async () => {
     const p = page('/app/search/?q=alpha');
     await p.mount();
     p.leave('/app/transcripts/20260403');
     p.searches()[0].answer(ALPHA);
     await settle();
-    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 0);
-    p.clock.advance(10000);
-    assert.ok(!p.q('.search-status').textContent.startsWith('still searching'), 'no tick on a view being left');
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
+    assert.strictEqual(p.root().hasAttribute('aria-busy'), false);
   });
 
-  await test('a submit is one in-page entry, aborts the old read, and a late old answer is not drawn', async () => {
+  await test('a submit stops the page\'s unanswered first search, and is one in-page entry once it answers', async () => {
     const p = page('/app/search/?q=alpha&from=&to=');
     await p.mount();
     const old = p.searches()[0];
@@ -592,20 +632,124 @@ module.exports = async function searchContractCases(env) {
     p.q('[name=q]').focus();
     p.q('[name=q]').value = 'beta';
     const event = p.submit();
+    await settle();
     assert.strictEqual(event.defaultPrevented, true, 'no page load');
     assert.strictEqual(p.doc.loads.length, 0);
-    assert.strictEqual(p.entries.length, length + 1, 'one entry');
-    assert.strictEqual(p.location.search, '?q=beta&from=&to=', 'the address the form builds');
     assert.strictEqual(old.aborted, true, 'the old read is aborted');
     old.answer(ALPHA);
     const fresh = p.searches()[1];
     assert.ok(fresh.url.includes('q=beta'));
+    await settle();
+    assert.strictEqual(p.entries.length, length, 'no entry before there is something to show');
+    assert.strictEqual(p.root().getAttribute('aria-busy'), 'true');
     fresh.answer(BETA);
     await settle();
+    assert.strictEqual(p.entries.length, length + 1, 'one entry');
+    assert.strictEqual(p.location.search, '?q=beta&from=&to=', 'the address the form builds');
     const days = p.q('.search-results').querySelectorAll('h2').map((h) => h.textContent);
     assert.strictEqual(days.length, 1, 'only the new answer is drawn');
     assert.strictEqual(p.doc.activeElement, p.q('[name=q]'), 'focus stays in the field');
     assert.deepStrictEqual(p.marks.map((m) => [m.view, m.state, m.update]), [['search', 'content', true]]);
+  });
+
+  await test('a search that is given up or gets no answer leaves the last one, its address and what it said', async () => {
+    const p = page('/app/search/?q=alpha&from=&to=');
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    const said = p.q('.search-status').textContent;
+    const length = p.entries.length;
+    const stays = (why) => {
+      assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2, why);
+      assert.strictEqual(p.q('.search-status').textContent, said, why);
+      assert.strictEqual(p.root().hasAttribute('aria-busy'), false, why);
+      assert.strictEqual(p.location.search, '?q=alpha&from=&to=', why);
+      assert.strictEqual(p.entries.length, length, why);
+      assert.strictEqual(p.q('[name=q]').value, 'beta', 'the words typed stay');
+    };
+    p.q('[name=q]').value = 'beta';
+    p.submit();
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2, 'the last answer stays while the next is read');
+    assert.notStrictEqual(p.q('.search-status').textContent, said, 'and the page says it is searching');
+    p.cancelMove();
+    await settle();
+    assert.strictEqual(p.searches()[1].aborted, true, 'the journal is not left searching');
+    stays('given up');
+    p.submit();
+    await settle();
+    p.searches()[2].fail(Object.assign(new Error('busy'), { outcome: 'transient' }));
+    await settle();
+    stays('no answer');
+
+    const q = page('/app/search/?q=alpha');
+    await q.mount();
+    q.q('[name=q]').value = 'beta';
+    q.submit();
+    await settle();
+    q.cancelMove();
+    await settle();
+    assert.strictEqual(q.searches().length, 3, 'a first search stopped for one that was given up is asked again');
+    assert.ok(q.searches()[2].url.includes('q=alpha'));
+  });
+
+  await test('words typed since the last search stay through back, and through an answer that comes later', async () => {
+    const p = page('/app/search/?q=alpha&from=&to=');
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    p.q('[name=q]').value = 'beta';
+    p.submit();
+    await settle();
+    p.type('q', 'beta and more');
+    p.searches()[1].answer(BETA);
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 1, 'typing does not stop the search that was asked for');
+    assert.strictEqual(p.q('[name=q]').value, 'beta and more');
+    p.window.history.back();
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
+    assert.strictEqual(p.q('[name=q]').value, 'beta and more');
+  });
+
+  await test('the date options stay as they were left when an answer comes, and follow another search\'s dates', async () => {
+    const p = page('/app/search/?q=alpha&from=&to=');
+    await p.mount();
+    const dates = p.q('#search-date-options');
+    assert.ok(!dates.open, 'closed with no dates');
+    dates.open = true;
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    assert.ok(dates.open, 'an answer leaves them open');
+    const dated = page('/app/search/?q=alpha&from=2026-01-01&to=');
+    await dated.mount();
+    assert.ok(dated.q('#search-date-options').open, 'open where dates are set');
+  });
+
+  await test('results stay when the search the index was updated for gets no answer, and it is asked again on the return', async () => {
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    const status = () => p.calls.filter((c) => c.url === '/app/search/api/status').at(-1);
+    p.searches()[0].answer(ALPHA);
+    status().answer({ state: 'behind', pending_changes: 2 });
+    await settle();
+    p.doc.dispatch(p.q('.search-index-banner').querySelector('button'), { type: 'click', button: 0 });
+    await settle();
+    p.calls.find((c) => c.url === '/app/health/api/search/update').answer({ status: 'queued' });
+    await settle();
+    status().answer({ state: 'ready', pending_changes: 0 });
+    await settle();
+    p.searches()[1].fail(Object.assign(new Error('gone'), { outcome: 'transient' }));
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
+    assert.strictEqual(p.root().hasAttribute('aria-busy'), false);
+    p.returned();
+    status().answer({ state: 'ready', pending_changes: 0 });
+    await settle();
+    assert.strictEqual(p.searches().length, 3);
+    p.searches()[2].answer(BETA);
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 1);
   });
 
   await test('submitting the same address again reads again without a new entry', async () => {
@@ -615,6 +759,7 @@ module.exports = async function searchContractCases(env) {
     await settle();
     const length = p.entries.length;
     p.submit();
+    await settle();
     assert.strictEqual(p.entries.length, length);
     assert.strictEqual(p.searches().length, 2, 'a fresh read');
   });
@@ -629,15 +774,16 @@ module.exports = async function searchContractCases(env) {
     older.focus();
     const length = p.entries.length;
     const event = older.click();
+    await settle();
     assert.strictEqual(event.defaultPrevented, true);
     assert.strictEqual(p.doc.loads.length, 0, 'no page load');
-    assert.strictEqual(p.entries.length, length + 1);
-    assert.ok(p.location.search.includes('offset=20'), p.location.search);
-    assert.strictEqual(p.doc.activeElement, p.main, 'focus waits on <main> while the page reads');
+    assert.strictEqual(p.doc.activeElement, older, 'focus stays on the link while the next page is read');
     const next = p.searches()[1];
     assert.ok(next.url.includes('offset=20'));
     next.answer(answer([day('20260301', 1)], { total_days: 25 }));
     await settle();
+    assert.strictEqual(p.entries.length, length + 1);
+    assert.ok(p.location.search.includes('offset=20'), p.location.search);
     const heading = p.q('.search-results').querySelector('h2');
     assert.strictEqual(p.doc.activeElement, heading, 'focus is on the first day heading');
     assert.notStrictEqual(p.doc.activeElement, p.doc.body);
@@ -650,8 +796,11 @@ module.exports = async function searchContractCases(env) {
     await settle();
     const more = p.q('.search-results').querySelectorAll('a').find((a) => a.textContent === 'more from this day');
     more.click();
-    assert.strictEqual(p.location.search, '?q=alpha&from=2026-04-03&to=2026-04-03');
+    await settle();
     assert.ok(p.searches()[1].url.includes('limit=100'), 'a day\'s page');
+    p.searches()[1].answer(answer([day('20260403', 9)]));
+    await settle();
+    assert.strictEqual(p.location.search, '?q=alpha&from=2026-04-03&to=2026-04-03');
   });
 
   await test('a page with no results keeps focus on <main>', async () => {
@@ -662,6 +811,7 @@ module.exports = async function searchContractCases(env) {
     const back = p.q('.search-paging').querySelectorAll('a').find((a) => a.textContent === 'back to first results');
     back.focus();
     back.click();
+    await settle();
     p.searches()[1].answer(answer([]));
     await settle();
     assert.strictEqual(p.doc.activeElement, p.main);
@@ -675,6 +825,7 @@ module.exports = async function searchContractCases(env) {
     p.window.scrollY = 640;
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     p.searches()[1].answer(BETA);
     await settle();
     assert.strictEqual(p.window.scrollY, 0, 'a new search starts at the top');
@@ -709,6 +860,7 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(results.querySelectorAll('.search-source').length,1,'only the recording can expand in place');
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     p.searches()[1].answer(BETA);
     await settle();
     p.window.history.back();
@@ -749,6 +901,7 @@ module.exports = async function searchContractCases(env) {
     const first = p.searches()[0];
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     assert.strictEqual(first.aborted, true);
     p.searches()[1].answer(BETA);
     await settle();
@@ -767,6 +920,7 @@ module.exports = async function searchContractCases(env) {
     rail.focus();
     const length = p.entries.length;
     const event = rail.click();
+    await settle();
     assert.strictEqual(event.defaultPrevented, true, 'no page load');
     assert.strictEqual(p.entries.length, length + 1);
     assert.strictEqual(p.location.href, ORIGIN + '/app/search/');
@@ -798,6 +952,7 @@ module.exports = async function searchContractCases(env) {
     p.main.focus();
     p.q('.search-paging').querySelector('a').click();
     assert.strictEqual(p.doc.activeElement, p.main, 'focus waits on <main> while the page reads');
+    await settle();
     p.searches()[1].answer(answer([day('20260301', 1)], { total_days: 25 }));
     await settle();
     assert.strictEqual(p.doc.activeElement, p.q('.search-results').querySelector('h2'));
@@ -810,6 +965,7 @@ module.exports = async function searchContractCases(env) {
     await settle();
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     p.searches()[1].answer(BETA);
     await settle();
     p.doc.activeElement = p.doc.body;
@@ -853,11 +1009,14 @@ module.exports = async function searchContractCases(env) {
     p.doc.dispatch(button(), { type: 'click', button: 0 });
     const entry = p.calls.find((c) => c.url.startsWith('/app/search/api/entry?'));
     assert.ok(entry, 'the entry read');
-    assert.strictEqual(p.view.ctx.held().reads, 1, 'it is the mount\'s');
+    assert.strictEqual(p.view.ctx.held().reads, 2, 'both are the mount\'s');
     const content = p.q('.search-results').querySelector('.search-source');
     assert.strictEqual(content.textContent, 'loading entry…');
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
+    p.searches()[1].answer(BETA);
+    await settle();
     entry.answer({ content: 'LATE', reindexed_since_search: false });
     await settle();
     assert.ok(!p.main.textContent.includes('LATE'), 'a new search keeps the old entry out');
@@ -926,6 +1085,7 @@ module.exports = async function searchContractCases(env) {
     retry.focus();
     p.doc.dispatch(retry, { type: 'click', button: 0 });
     assert.strictEqual(p.doc.activeElement, p.main);
+    await settle();
     p.searches()[1].answer(ALPHA);
     await settle();
     assert.strictEqual(p.doc.activeElement, p.q('.search-results').querySelector('h2'));
@@ -938,6 +1098,7 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.searches()[0].aborted, true);
     await settle();
     assert.strictEqual(p.root().hasAttribute('aria-busy'), false);
+    assert.notStrictEqual(p.q('.search-status').textContent, 'searching your journal…', 'and no longer says it is searching');
     assert.strictEqual(p.clock.live(), 0);
   });
 
@@ -958,6 +1119,7 @@ module.exports = async function searchContractCases(env) {
     p.q('[name=q]').focus();
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     assert.strictEqual(p.doc.activeElement, p.main, 'focus waits on <main>');
     p.searches()[1].answer(BETA);
     await settle();
@@ -975,6 +1137,7 @@ module.exports = async function searchContractCases(env) {
     const main = p.main;
     // Back: the router's pop, and search mounted again into fresh markup.
     p.window.history.back();
+    await settle();
     main.replaceChildren();
     parseInto(p.doc, main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
     await p.mount();
@@ -1001,6 +1164,7 @@ module.exports = async function searchContractCases(env) {
     p.window.scrollY = 500;
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     p.searches()[1].answer(BETA);
     await settle();
     p.window.history.back();
@@ -1009,27 +1173,21 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.window.scrollY, 500, 'and the first entry\'s scroll');
   });
 
-  await test('on a page that has learned a new build, search\'s own moves load the page instead', async () => {
+  await test('a newer journal build under the page leaves search\'s own moves in the page', async () => {
     const p = page('/app/search/?q=alpha&from=&to=');
     await p.mount();
     p.searches()[0].answer(ALPHA);
     await settle();
-    p.window.appEvents = { buildChanged: () => true };
-    const length = p.entries.length;
-    p.q('[name=q]').value = 'beta';
-    const event = p.submit();
-    assert.strictEqual(event.defaultPrevented, true);
-    assert.deepStrictEqual(p.doc.loads, [ORIGIN + '/app/search/?q=beta&from=&to='], 'one page load of the new address');
-    assert.strictEqual(p.entries.length, length, 'no entry written by this page');
-    assert.strictEqual(p.searches().length, 1, 'and no read with the old code');
-    p.window.appEvents = { buildChanged: () => false };
+    p.window.appEvents.buildChanged = () => true;
     p.q('[name=q]').value = 'beta';
     p.submit();
+    await settle();
     p.searches()[1].answer(BETA);
     await settle();
-    p.window.appEvents = { buildChanged: () => true };
     p.window.history.back();
-    assert.deepStrictEqual(p.doc.loads.slice(-1), ['reload'], 'a pop onto an own entry reloads it');
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
+    assert.deepStrictEqual(p.doc.loads, []);
   });
 
   await test('a mount placed after the address moved to another view still takes search\'s own links', async () => {
@@ -1041,6 +1199,7 @@ module.exports = async function searchContractCases(env) {
     parseInto(p.doc, p.doc.body, '<a id="own" href="/app/search/?q=alpha&from=&to=&offset=20">older</a>');
     const event = p.q('#own').click();
     assert.strictEqual(event.defaultPrevented, true, 'search takes its own link, not the browser');
+    await settle();
     assert.strictEqual(p.searches().length, 1);
   });
 
@@ -1051,6 +1210,7 @@ module.exports = async function searchContractCases(env) {
     await settle();
     p.leave('/app/transcripts/20260403');
     p.window.history.back();
+    await settle();
     p.window.history.forward();
     await settle();
     assert.strictEqual(p.searches().length, 1, 'search reads nothing for another view\'s entry');
@@ -1174,5 +1334,157 @@ module.exports = async function searchContractCases(env) {
     await settle();
     assert.strictEqual(p.searches().length, 1, 'does not fire another doomed search while index is absent');
     assert.strictEqual(p.q('.search-status').textContent, '');
+  });
+
+  // ----- What an index update's answer, or a rerun's, leaves on the page -----
+  const banner = (p) => p.q('.search-index-banner');
+  const action = (p) => banner(p).querySelector('button');
+  const updates = (p) => p.calls.filter((c) => c.url === '/app/health/api/search/update');
+  const statuses = (p) => p.calls.filter((c) => c.url === '/app/search/api/status');
+  const press = async (p, button) => {
+    p.doc.dispatch(button, { type: 'click', button: 0 });
+    await settle();
+  };
+  const behind = { state: 'behind', pending_changes: 2 };
+  const failure = (more) => Object.assign(new Error('synthetic'), more);
+  const sections = (p) => p.q('.search-results').querySelectorAll('section').length;
+  async function searched(state = behind) {
+    const p = page('/app/search/?q=alpha&from=&to=');
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    statuses(p).at(-1).answer(state);
+    await settle();
+    return p;
+  }
+  async function updating() {
+    const p = await searched();
+    await press(p, action(p));
+    assert.strictEqual(updates(p).length, 1);
+    return p;
+  }
+
+  await test('an index update answered with an error, or not at all, says what the index shows, and is sent once', async () => {
+    for (const lost of [{ outcome: 'unknown' }, { outcome: 'unknown', status: 500, reasonCode: 'search_queue_failed' }]) {
+      const made = await updating();
+      updates(made)[0].fail(failure(lost));
+      await settle();
+      statuses(made).at(-1).answer({ state: 'rebuilding', indexed: 1, discovered: 3 });
+      await settle();
+      statuses(made).at(-1).answer({ state: 'rebuilding', indexed: 1, discovered: 3 });
+      await settle();
+      assert.strictEqual(banner(made).dataset.state, 'rebuilding');
+      assert.ok(!banner(made).textContent.includes(made.window.SolWrites.unsettledText('unconfirmed')));
+
+      const unknown = await updating();
+      updates(unknown)[0].fail(failure(lost));
+      await settle();
+      statuses(unknown).at(-1).answer(behind);
+      await settle();
+      assert.ok(banner(unknown).textContent.includes(unknown.window.SolWrites.unsettledText('unconfirmed')));
+      assert.strictEqual(action(unknown).disabled, false);
+      // Pressed again, it asks the index first and then the owner.
+      await press(unknown, action(unknown));
+      statuses(unknown).at(-1).answer(behind);
+      await settle();
+      assert.strictEqual(unknown.questions.length, 1);
+      assert.strictEqual(updates(unknown).length, 1);
+      assert.strictEqual(sections(unknown), 2);
+    }
+  });
+
+  await test('an index update is pressed once, and its answer leaves a newer search and the words typed alone', async () => {
+    const p = await updating();
+    await press(p, action(p));
+    assert.strictEqual(updates(p).length, 1);
+    p.q('[name=q]').value = 'beta';
+    p.submit();
+    await settle();
+    p.searches().at(-1).answer(BETA);
+    await settle();
+    p.type('q', 'beta and more');
+    updates(p)[0].answer({ status: 'queued' });
+    await settle();
+    statuses(p).at(-1).answer({ state: 'ready', pending_changes: 0 });
+    await settle();
+    assert.ok(p.searches().at(-1).url.includes('q=beta&'), 'what is searched again is what is on the page');
+    p.searches().at(-1).answer(BETA);
+    await settle();
+    assert.strictEqual(sections(p), 1);
+    assert.strictEqual(p.q('[name=q]').value, 'beta and more');
+
+    const gone = await updating();
+    gone.leave();
+    gone.replaceView();
+    const calls = gone.calls.length;
+    updates(gone)[0].answer({ status: 'queued' });
+    await settle();
+    assert.strictEqual(gone.calls.length, calls, 'nothing is read for the view that was left');
+    assert.strictEqual(gone.main.textContent, 'home');
+  });
+
+  await test('a lock while an index update waits leaves its button usable, whatever the journal answered behind it', async () => {
+    for (const answered of [false, true]) {
+      const p = await updating();
+      p.window.SolWrites.lock();
+      if (answered) updates(p)[0].answer({ status: 'queued' });
+      await settle();
+      p.window.fire({ type: 'sol-dashboard-unlocked' });
+      await settle();
+      assert.strictEqual(action(p).disabled, false);
+      assert.ok(banner(p).textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')));
+    }
+  });
+
+  // The results are read again once the index is ready.
+  async function rerun() {
+    const p = await updating();
+    const link = p.q('.search-results').querySelector('a');
+    link.focus();
+    updates(p)[0].answer({ status: 'queued' });
+    await settle();
+    statuses(p).at(-1).answer({ state: 'ready', pending_changes: 0 });
+    await settle();
+    assert.strictEqual(p.searches().length, 2);
+    return { p, link };
+  }
+
+  await test('a search read again takes focus out of the results only when it replaces them', async () => {
+    const none = await rerun();
+    assert.ok(none.p.doc.activeElement === none.link, 'the results are still there');
+    none.p.searches()[1].fail(failure({ outcome: 'transient' }));
+    await settle();
+    assert.ok(none.p.doc.activeElement === none.link);
+
+    const next = await rerun();
+    next.p.searches()[1].answer(BETA);
+    await settle();
+    assert.ok(next.p.doc.activeElement === next.p.q('.search-results').querySelector('h2'));
+  });
+
+  await test('a search read again that the journal turns down says why, and does not pass for the last answer', async () => {
+    const { p } = await rerun();
+    // The journal gives these with a status that a lost connection has too.
+    p.searches()[1].fail(failure({ outcome: 'transient', status: 503, reasonCode: 'index_locked' }));
+    await settle();
+    assert.strictEqual(sections(p), 2, 'the results stay under it');
+    assert.ok(p.q('.search-status').classList.contains('search-error'));
+    assert.strictEqual(p.root().hasAttribute('aria-busy'), false);
+    // Tried again with no answer, the line and the focus are as they were.
+    const retry = p.q('.search-status').querySelector('button');
+    retry.focus();
+    await press(p, retry);
+    assert.ok(p.doc.activeElement === p.main);
+    p.searches()[2].fail(failure({ outcome: 'transient' }));
+    await settle();
+    assert.ok(p.q('.search-status').classList.contains('search-error'));
+    assert.ok(p.doc.activeElement === retry);
+
+    for (const [reasonCode, state] of [['index_absent', 'absent'], ['index_unreadable', 'unreadable']]) {
+      const away = await rerun();
+      away.p.searches()[1].fail(failure({ outcome: 'transient', status: 503, reasonCode }));
+      await settle();
+      assert.strictEqual(sections(away.p), 0, reasonCode);
+      assert.strictEqual(banner(away.p).dataset.state, state);
+    }
   });
 };

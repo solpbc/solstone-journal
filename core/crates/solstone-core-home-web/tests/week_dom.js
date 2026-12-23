@@ -5,6 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 const { runtime: viewRuntime } = require('./view_runtime');
 
@@ -162,6 +163,10 @@ function matchesSelector(element, selector) {
 }
 
 function queryAll(root, selector) {
+  if (selector.includes(',')) {
+    const parts = selector.split(',').map((part) => part.trim());
+    return queryAll(root, '*').filter((el) => parts.some((part) => queryAll(root, part).includes(el)));
+  }
   const pieces = selector.trim().split(/\s+/);
   let candidates = [root];
   for (const piece of pieces) {
@@ -362,6 +367,11 @@ class Element {
         this.appendChild(child);
       }
     });
+  }
+
+  prepend(child) {
+    this.appendChild(child);
+    this.children.unshift(this.children.pop());
   }
 
   removeChild(child) {
@@ -604,6 +614,7 @@ function createEnvironment(pathname = '/app/home/week/20260308', evalWeek = true
     CONVEY_COPY: {
       RELOAD_HINT: 'reload to try again.'
     },
+    solContinuity: { resting: () => false, onReturn: () => () => {} },
     addEventListener: (type, listener) => doc.addEventListener(type, listener),
     removeEventListener: () => {},
     // Home's mount sets its once-a-minute pulse read; nothing here runs it.
@@ -654,6 +665,322 @@ function createEnvironment(pathname = '/app/home/week/20260308', evalWeek = true
   }
   return { doc, win, sandbox };
 }
+
+const writesJsCode = fs.readFileSync(path.join(conveyShellDir, 'assets/static/writes.js'), 'utf8');
+const settleMicrotasks = () => new Promise((resolve) => setImmediate(resolve));
+
+// A week open on the page. `journal` holds what is saved; `answer` may change
+// what the page is told about a request, after the journal has acted on it.
+// `embedded` is a week another surface has read and draws in its own page.
+async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded = false, answer = null } = {}) {
+  const shown = saved === leftOutModel ? primaryModel : saved;
+  const { doc, win, sandbox } = createEnvironment();
+  let now = 0;
+  // The helper's own clock is this page's.
+  sandbox.Date = class extends Date { static now() { return 1_800_000_000_000 + now; } };
+  win.appEvents = { linkLost: () => false, onLink: () => () => {} };
+  win.solContinuity = { resting: () => false, onReturn: () => () => {} };
+  win.SolStore = { createAbort: () => new AbortController() };
+  win.writeOutcome = (error, { refused = [] } = {}) => (refused.includes(error.status) ? 'refused' : 'unknown');
+  vm.runInContext(writesJsCode, sandbox, { filename: 'writes.js' });
+  win.readOutcome = (error) => error.outcome || 'failed';
+  const surface = doc.createElement('div');
+  surface.setAttribute('data-pulse-surface', '');
+  doc.body.appendChild(surface);
+  const page = { doc, win, surface, saved, answer, posts: [], reads: 0, states: [] };
+  let nextId = 1;
+  const timers = new Map();
+  const returns = [];
+  const disposers = [];
+  const link = [];
+  async function request(url, options = {}) {
+    const post = options.method === 'POST';
+    const act = () => {
+      if (!post) return page.saved;
+      page.saved = JSON.parse(options.body).undo ? shown : hidden;
+      return page.saved;
+    };
+    if (post) page.posts.push(JSON.parse(options.body)); else page.reads += 1;
+    return page.answer ? page.answer({ post, act, body: options.body && JSON.parse(options.body) }) : act();
+  }
+  const asFetch = (url, options) => request(url, options).then(
+    (body) => ({ ok: true, status: 200, json: async () => body }),
+    (error) => {
+      if (!error.status) throw error;
+      return { ok: false, status: error.status, json: async () => ({ error: error.serverMessage }) };
+    }
+  );
+  sandbox.fetch = asFetch;
+  const ctx = {
+    view: 'home',
+    disposed: false,
+    on() {}, title() {},
+    read: request, write: request, fetch: asFetch,
+    ready: (state) => page.states.push(state),
+    onDispose: (fn) => disposers.push(fn),
+    onReturn: (fn) => returns.push(fn),
+    onConnectionState(fn) { link.push(fn); fn({ connected: true, state: 'connected' }); },
+    setTimeout(fn, ms) { const id = nextId++; timers.set(id, { fn, due: now + ms }); return id; },
+    clearTimeout: (id) => timers.delete(id)
+  };
+  Object.assign(page, {
+    async pass(ms) {
+      const end = now + ms;
+      for (;;) {
+        const next = [...timers].filter(([, t]) => t.due <= end).sort((a, b) => a[1].due - b[1].due)[0];
+        if (!next) break;
+        timers.delete(next[0]);
+        now = next[1].due;
+        next[1].fn();
+        await settleMicrotasks();
+      }
+      now = end;
+    },
+    async back() { returns.forEach((fn) => fn()); await settleMicrotasks(); },
+    leave() { ctx.disposed = true; disposers.forEach((fn) => fn()); },
+    async press(selector) { surface.querySelector(selector).focus(); surface.querySelector(selector).click(); await settleMicrotasks(); },
+    row: () => surface.querySelector(`[data-memory-key="${KEY}"]`),
+    isOut: () => page.row().classList.contains('week-row--left-out'),
+    says: () => page.row().querySelector('.week-row-error')?.textContent || '',
+    refusal: (id) => win.JournalI18n.render(id)
+  });
+  if (embedded) {
+    win.HomeWeek.bindDocument(doc, ctx);
+    win.renderWeekPage(surface, saved, { embedded: true });
+  } else win.HomeWeek.mount(ctx, '20260308');
+  await settleMicrotasks();
+  return page;
+}
+const KEY = leftOutModel.rows.find((row) => row.left_out).key;
+const LEAVE = `.week-leave-out-btn[data-key="${KEY}"]`;
+const failed = (status, more) => Object.assign(new Error(`HTTP ${status}`), { status, outcome: 'failed' }, more);
+const silent = () => Object.assign(new Error('no answer'), { outcome: 'transient' });
+const NOTHING_CHANGED = 'journal.window.home.week.leave.out.apply.failed';
+
+const weekCases = {
+  async 'a line is left out, and brought back, and focus goes with it'() {
+    const page = await openWeek();
+    assert.strictEqual(page.states.join(), 'content');
+    await page.press(LEAVE);
+    assert.ok(page.isOut());
+    assert.strictEqual(page.doc.activeElement, page.row().querySelector('.week-undo-btn'));
+    await page.press('.week-undo-btn');
+    assert.ok(!page.isOut());
+    assert.strictEqual(page.doc.activeElement, page.row().querySelector('.week-menu-btn'));
+  },
+  async 'saved, then an error or no reply: the page shows it saved, and sends it once'() {
+    for (const lost of [() => failed(500), silent, () => new SyntaxError('half a reply')]) {
+      const page = await openWeek();
+      page.answer = ({ post, act }) => { const body = act(); if (post) throw lost(); return body; };
+      await page.press(LEAVE);
+      assert.ok(page.isOut());
+      assert.strictEqual(page.says(), '');
+      assert.strictEqual(page.posts.length, 1);
+    }
+  },
+  async 'an error, and a read that does not show it: the page says it cannot tell'() {
+    const page = await openWeek();
+    let late = null;
+    page.answer = ({ post, act }) => { if (post) { late = act; throw failed(500); } return page.saved; };
+    await page.press(LEAVE);
+    assert.ok(!page.isOut());
+    assert.strictEqual(page.says(), page.win.SolWrites.unsettledText('unconfirmed'));
+    assert.notStrictEqual(page.says(), page.refusal(NOTHING_CHANGED));
+    assert.ok(page.row().contains(page.doc.activeElement), 'focus stays on the line');
+    // It lands late, and the next read on a return shows it.
+    late();
+    await page.back();
+    assert.ok(page.isOut());
+    assert.strictEqual(page.says(), '');
+    assert.strictEqual(page.posts.length, 1);
+  },
+  async 'a refusal is the only thing that says nothing changed'() {
+    const page = await openWeek();
+    page.answer = ({ post }) => { if (post) throw failed(400); return page.saved; };
+    await page.press(LEAVE);
+    assert.strictEqual(page.says(), page.refusal(NOTHING_CHANGED));
+    assert.strictEqual(page.reads, 1, 'and it needs no read to say so');
+    // Trying again takes the old message away.
+    page.answer = null;
+    await page.press(LEAVE);
+    assert.ok(page.isOut());
+    assert.strictEqual(page.says(), '');
+  },
+  async 'a refused undo says so in its own words'() {
+    const page = await openWeek({ saved: leftOutModel });
+    page.answer = ({ post }) => { if (post) throw failed(400); return page.saved; };
+    await page.press('.week-undo-btn');
+    assert.ok(page.isOut());
+    assert.strictEqual(page.says(), page.refusal('journal.window.home.week.leave.out.undo.failed'));
+  },
+  async 'a lock while a line is being left out leaves the line usable'() {
+    const page = await openWeek();
+    page.answer = ({ post }) => (post ? new Promise(() => {}) : page.saved);
+    await page.press(LEAVE);
+    page.win.SolWrites.lock();
+    page.doc.dispatchEvent(new page.win.CustomEvent('sol-dashboard-unlocked'));
+    await settleMicrotasks();
+    assert.ok(!page.row().hasAttribute('aria-busy'));
+    assert.strictEqual(page.says(), page.win.SolWrites.unsettledText('unconfirmed'));
+  },
+  async 'an answer that comes after the page said it cannot tell is drawn'() {
+    const page = await openWeek();
+    let reply;
+    page.answer = ({ post, act }) => (post ? new Promise((resolve) => { reply = () => resolve(act()); }) : page.saved);
+    await page.press(LEAVE);
+    await page.pass(120000);
+    assert.strictEqual(page.says(), page.win.SolWrites.unsettledText('unconfirmed'));
+    reply();
+    await settleMicrotasks();
+    assert.ok(page.isOut());
+    assert.strictEqual(page.says(), '');
+    assert.strictEqual(page.posts.length, 1);
+  },
+  async 'a second press while the first is out sends nothing'() {
+    const page = await openWeek();
+    let reply;
+    page.answer = ({ post, act }) => (post ? new Promise((resolve) => { reply = () => resolve(act()); }) : page.saved);
+    await page.press(LEAVE);
+    await page.press(LEAVE);
+    assert.strictEqual(page.posts.length, 1);
+    assert.strictEqual(page.row().getAttribute('aria-busy'), 'true');
+    reply();
+    await settleMicrotasks();
+    assert.ok(page.isOut());
+    assert.ok(!page.row().hasAttribute('aria-busy'));
+  },
+  async 'no answer to anything keeps the week on the page, and the wait ends'() {
+    const page = await openWeek();
+    page.answer = () => { throw silent(); };
+    await page.press(LEAVE);
+    assert.ok(page.surface.querySelector('.week-title'), 'the week stays');
+    await page.pass(120000);
+    assert.ok(page.surface.querySelector('.week-title'), 'and is still there');
+    assert.strictEqual(page.says(), page.win.SolWrites.unsettledText('unconfirmed'));
+    assert.strictEqual(page.posts.length, 1);
+    const reads = page.reads;
+    await page.pass(120000);
+    assert.strictEqual(page.reads, reads, 'nothing goes on asking');
+  },
+  async 'an answer that comes after the owner has left draws nothing'() {
+    const page = await openWeek();
+    let reply;
+    page.answer = ({ post, act }) => (post ? new Promise((resolve) => { reply = () => resolve(act()); }) : page.saved);
+    await page.press(LEAVE);
+    const before = page.surface.innerHTML;
+    page.leave();
+    reply();
+    await settleMicrotasks();
+    assert.strictEqual(page.surface.innerHTML, before);
+  },
+  async 'two lines at once: the older answer does not bring the other line back'() {
+    const two = JSON.parse(JSON.stringify(primaryModel));
+    const other = two.rows.find((row) => row.key && row.key !== KEY).key;
+    const page = await openWeek({ saved: two });
+    const held = [];
+    page.answer = ({ post, body }) => {
+      if (!post) return JSON.parse(JSON.stringify(page.saved));
+      const row = page.saved.rows.find((one) => one.key === body.key);
+      const before = JSON.parse(JSON.stringify(page.saved));
+      row.left_out = true;
+      before.rows.find((one) => one.key === body.key).left_out = true;
+      return new Promise((resolve) => held.push(() => resolve(before)));
+    };
+    await page.press(LEAVE);
+    await page.press(`.week-leave-out-btn[data-key="${other}"]`);
+    held[1](); await settleMicrotasks();
+    held[0](); await settleMicrotasks();
+    for (const key of [KEY, other]) assert.ok(page.surface.querySelector(`[data-memory-key="${key}"]`).classList.contains('week-row--left-out'), key);
+  },
+  async 'two lines at once: a read from before the newer change does not undo it on the page'() {
+    const two = JSON.parse(JSON.stringify(primaryModel));
+    const other = two.rows.find((row) => row.key && row.key !== KEY).key;
+    const page = await openWeek({ saved: two });
+    const copy = () => JSON.parse(JSON.stringify(page.saved));
+    const replies = [];
+    let read = null;
+    page.answer = ({ post, body }) => {
+      if (!post) { const then = copy(); return new Promise((resolve) => { read = () => resolve(then); }); }
+      return new Promise((resolve) => replies.push(() => {
+        page.saved.rows.find((row) => row.key === body.key).left_out = true;
+        resolve(copy());
+      }));
+    };
+    await page.press(LEAVE);
+    await page.press(`.week-leave-out-btn[data-key="${other}"]`);
+    replies[0](); await settleMicrotasks();
+    assert.ok(read, 'the week is read again for the first line');
+    replies[1](); await settleMicrotasks();
+    read(); await settleMicrotasks();
+    for (const key of [KEY, other]) assert.ok(page.surface.querySelector(`[data-memory-key="${key}"]`).classList.contains('week-row--left-out'), key);
+  },
+  async 'a failure said over the week, and taken away again, does not move what is being read'() {
+    const page = await openWeek();
+    // A browser that doesn't hold the page itself, where the failure is 40 high.
+    const said = () => page.surface.querySelectorAll('.surface-state-refresh-error').length;
+    page.win.scrollY = 600;
+    page.win.scrollBy = (_x, y) => { page.win.scrollY += y; };
+    const week = { isConnected: true, getBoundingClientRect: () => ({ top: 40 * said() - page.win.scrollY }) };
+    Object.defineProperty(page.surface, 'lastElementChild', { get: () => week });
+    page.answer = () => { throw failed(500); };
+    await page.back();
+    assert.deepStrictEqual([said(), page.win.scrollY], [1, 640]);
+    page.answer = null;
+    await page.back();
+    assert.deepStrictEqual([said(), page.win.scrollY], [0, 600]);
+  },
+  async 'a week that did not open can be tried again, by hand or on a return'() {
+    for (const how of ['press', 'back']) {
+      const page = await openWeek({ answer: () => { throw silent(); } });
+      assert.strictEqual(page.states.join(), 'error');
+      page.answer = null;
+      if (how === 'press') await page.press('.surface-state-retry'); else await page.back();
+      assert.ok(page.surface.querySelector('.week-title'), how);
+      assert.strictEqual(page.states.join(), 'error,content', how);
+    }
+  },
+  async 'a return draws only what changed, and a read that got no answer takes nothing away'() {
+    const page = await openWeek();
+    const title = page.surface.querySelector('.week-title');
+    await page.back();
+    assert.strictEqual(page.reads, 2);
+    assert.strictEqual(page.surface.querySelector('.week-title'), title, 'the same answer');
+    page.answer = () => { throw silent(); };
+    await page.back();
+    assert.strictEqual(page.surface.querySelector('.week-title'), title, 'no answer');
+    assert.ok(!page.surface.querySelector('.surface-state--error'));
+    page.answer = () => { throw failed(500); };
+    await page.back(); await page.back();
+    assert.strictEqual(page.surface.querySelectorAll('.surface-state--error').length, 1, 'a real failure is said, once');
+    assert.strictEqual(page.surface.querySelector('.week-title'), title, 'over the week');
+    page.answer = null;
+    await page.press('.surface-state-retry');
+    assert.ok(!page.surface.querySelector('.surface-state--error'));
+    page.saved = leftOutModel;
+    await page.back();
+    assert.ok(page.isOut(), 'a change made elsewhere');
+  },
+  async 'a return waits for an open menu, and keeps open days and focus'() {
+    const page = await openWeek({ saved: realModels.factual });
+    const days = page.surface.querySelector('details');
+    days.setAttribute('open', '');
+    const link = page.surface.querySelector('.week-day-open');
+    link.focus();
+    page.saved = Object.assign({}, realModels.factual, { title: 'a title read again' });
+    await page.back();
+    assert.strictEqual(page.surface.querySelector('.week-title').textContent, 'a title read again');
+    assert.ok(page.surface.querySelector('details').hasAttribute('open'));
+    assert.notStrictEqual(page.doc.activeElement, link, 'control: it was drawn again');
+    assert.strictEqual(page.doc.activeElement.getAttribute('href'), link.getAttribute('href'));
+
+    const menus = await openWeek();
+    await menus.press('.week-menu-btn');
+    menus.saved = leftOutModel;
+    await menus.back();
+    assert.strictEqual(menus.surface.querySelector('.week-menu-btn').getAttribute('aria-expanded'), 'true');
+    assert.ok(!menus.isOut());
+  }
+};
 
 let caseCount = 0;
 
@@ -770,221 +1097,15 @@ async function runTests() {
     });
   }
 
-  // 4. Test focus tracking on successful leave-out and undo
-  {
+  // 4. Changes and reads, on a mounted week whose journal this file answers for.
+  for (const [name, run] of Object.entries(weekCases)) {
     caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        const body = JSON.parse(opts.body);
-        if (body.undo) {
-          return Promise.resolve({ ok: true, json: () => Promise.resolve(primaryModel) });
-        } else {
-          return Promise.resolve({ ok: true, json: () => Promise.resolve(leftOutModel) });
-        }
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(primaryModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, primaryModel);
-
-    // Click leave-out button
-    const leaveOutBtn = surface.querySelector('.week-leave-out-btn');
-    assert.ok(leaveOutBtn, 'leave-out button exists');
-    leaveOutBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    // Focus should be on the undo button
-    const undoBtn = surface.querySelector('.week-undo-btn');
-    assert.ok(undoBtn, 'undo btn rendered');
-    assert.strictEqual(doc.activeElement, undoBtn, 'focus moved to undo button after leave-out');
-
-    // Click undo button
-    undoBtn.click();
-    await new Promise((r) => setTimeout(r, 10));
-
-    // Focus should be on the restored menu button
-    const menuBtn = surface.querySelector('.week-menu-btn');
-    assert.ok(menuBtn, 'menu btn restored');
-    assert.strictEqual(doc.activeElement, menuBtn, 'focus moved to menu button after undo');
-  }
-
-  // 5. Test failure and error re-fetch paths
-  // 5a. Leave-out POST fails, re-fetch GET returns SAME model -> inline error, focus trigger button
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    let getCount = 0;
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        return Promise.reject(new Error('POST failed'));
-      }
-      getCount++;
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(primaryModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, primaryModel);
-    const leaveOutBtn = surface.querySelector('.week-leave-out-btn');
-    leaveOutBtn.focus();
-    assert.strictEqual(doc.activeElement, leaveOutBtn);
-    leaveOutBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    assert.strictEqual(getCount, 1, 're-fetch GET was executed');
-    const errP = surface.querySelector('.week-row-error');
-    assert.ok(errP, 'inline row error exists');
-    assert.strictEqual(errP.textContent, "couldn't leave this out. nothing changed.");
-    assert.strictEqual(doc.activeElement, leaveOutBtn, 'focus remained on trigger button');
-  }
-
-  // 5b. Leave-out POST fails, re-fetch GET returns FLIPPED model -> renders flipped, focuses undo, no 'nothing changed'
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        return Promise.reject(new Error('POST failed'));
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(leftOutModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, primaryModel);
-    const leaveOutBtn = surface.querySelector('.week-leave-out-btn');
-    leaveOutBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    const undoBtn = surface.querySelector('.week-undo-btn');
-    assert.ok(undoBtn, 'undo btn exists after state changed on disk');
-    assert.strictEqual(doc.activeElement, undoBtn, 'focus moved to undo button');
-    assert.ok(!surface.innerHTML.includes('nothing changed'), 'no error text on flipped model');
-  }
-
-  // 5c. Leave-out POST fails, re-fetch GET also FAILS -> full surface error
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = () => Promise.reject(new Error('Network offline'));
-
-    sandbox.window.renderWeekPage(surface, primaryModel);
-    const leaveOutBtn = surface.querySelector('.week-leave-out-btn');
-    leaveOutBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    const surfaceErr = surface.querySelector('.surface-state--error');
-    assert.ok(surfaceErr, 'surface error rendered when re-fetch fails');
-    const heading = surface.querySelector('.surface-state-heading');
-    assert.strictEqual(heading.textContent, "couldn't load this week. reload to try again.");
-  }
-
-  // 5d. Undo POST fails, re-fetch GET returns SAME model -> inline error "couldn't bring this back. nothing changed."
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        return Promise.reject(new Error('POST undo failed'));
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(leftOutModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, leftOutModel);
-    const undoBtn = surface.querySelector('.week-undo-btn');
-    undoBtn.focus();
-    assert.strictEqual(doc.activeElement, undoBtn);
-    undoBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    const errP = surface.querySelector('.week-row-error');
-    assert.ok(errP, 'inline row error exists on undo failure');
-    assert.strictEqual(errP.textContent, "couldn't bring this back. nothing changed.");
-    assert.strictEqual(doc.activeElement, undoBtn, 'focus remained on undo button');
-  }
-
-  // 5e. Non-JSON POST responses (parser boom) for leave-out
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        return Promise.resolve({
-          ok: false,
-          status: 500,
-          json: () => Promise.reject(new SyntaxError('<html>parser-boom-body</html>'))
-        });
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(primaryModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, primaryModel);
-    const leaveOutBtn = surface.querySelector('.week-leave-out-btn');
-    leaveOutBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    const errP = surface.querySelector('.week-row-error');
-    assert.ok(errP, 'inline error shown on non-json POST');
-    assert.strictEqual(errP.textContent, "couldn't leave this out. nothing changed.");
-    assert.ok(!surface.innerHTML.includes('parser-boom-body'), 'no raw boom html leaked');
-  }
-
-  // 5f. Non-JSON POST responses for undo
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = (url, opts) => {
-      if (opts && opts.method === 'POST') {
-        return Promise.resolve({
-          ok: false,
-          status: 500,
-          json: () => Promise.reject(new SyntaxError('<html>parser-boom-body</html>'))
-        });
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(leftOutModel) });
-    };
-
-    sandbox.window.renderWeekPage(surface, leftOutModel);
-    const undoBtn = surface.querySelector('.week-undo-btn');
-    undoBtn.click();
-
-    await new Promise((r) => setTimeout(r, 10));
-
-    const errP = surface.querySelector('.week-row-error');
-    assert.ok(errP, 'inline error shown on non-json undo POST');
-    assert.strictEqual(errP.textContent, "couldn't bring this back. nothing changed.");
-    assert.ok(!surface.innerHTML.includes('parser-boom-body'), 'no raw boom html leaked');
+    try {
+      await run();
+    } catch (error) {
+      error.message = `${name}: ${error.message}`;
+      throw error;
+    }
   }
 
   // 6. Test search hit rendering with week_url
@@ -1057,23 +1178,6 @@ async function runTests() {
     assert.strictEqual(searchLink.getAttribute('href'), '/app/home/week/20260809');
   }
 
-  // 7. Test initWeek error handling
-  {
-    caseCount++;
-    const { doc, sandbox } = createEnvironment();
-    const surface = doc.createElement('div');
-    surface.setAttribute('data-pulse-surface', '');
-    doc.body.appendChild(surface);
-
-    sandbox.fetch = () => Promise.resolve({ ok: false, status: 404 });
-
-    sandbox.window.initWeek('20260308');
-    await new Promise((r) => setTimeout(r, 10));
-
-    const heading = surface.querySelector('.surface-state-heading');
-    assert.strictEqual(heading.textContent, "couldn't load this week. reload to try again.");
-  }
-
   // 8. Test runMountRaceTest: home.js, week.js, removals.js workspace:mounted behavior
   {
     // 8a: Mount on /app/home/week/20260308
@@ -1089,23 +1193,16 @@ async function runTests() {
     doc.body.appendChild(homeRoot);
 
     const apiCalls = [];
+    let weekFetchCount = 0;
     win.apiJson = (url) => {
+      if (url === '/app/home/api/week/20260308') {
+        weekFetchCount++;
+        return Promise.resolve(primaryModel);
+      }
       apiCalls.push(url);
       return Promise.resolve({});
     };
 
-    let weekFetchCount = 0;
-    sandbox.fetch = (url) => {
-      if (url === '/app/home/api/week/20260308') {
-        weekFetchCount++;
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve(primaryModel)
-        });
-      }
-      apiCalls.push(url);
-      return Promise.reject(new Error('unknown url ' + url));
-    };
 
     const homeJsPath = path.join(crateDir, 'assets/home.js');
     const homeJsCode = fs.readFileSync(homeJsPath, 'utf8');
@@ -1114,6 +1211,9 @@ async function runTests() {
 
     // 1. home.js
     vm.runInContext(viewRuntime, sandbox, { filename: 'view-runtime.js' });
+    const { register } = win.SolViews;
+    let needs = null;
+    win.SolViews.register = (name, view) => { needs = view.needs; register(name, view); };
     vm.runInContext(homeJsCode, sandbox, { filename: 'home.js' });
     // 2. week.js
     vm.runInContext(weekJsCode, sandbox, { filename: 'week.js' });
@@ -1126,6 +1226,7 @@ async function runTests() {
     await new Promise((r) => setTimeout(r, 10));
 
     assert.strictEqual(weekFetchCount, 1, 'GET /app/home/api/week/20260308 called exactly 1 time');
+    assert.deepStrictEqual(await firstReads(needs, '/app/home/week/20260308'), ['/app/home/api/week/20260308'], 'and the week page needs just that');
     assert.strictEqual(apiCalls.filter((u) => u.includes('pulse')).length, 0, 'pulse API not called on week page');
     assert.strictEqual(apiCalls.filter((u) => u.includes('removals')).length, 0, 'removals API not called on week page');
     assert.strictEqual(doc.querySelector('[data-removals-card]'), null, 'no removals card mounted on week page');
@@ -1169,7 +1270,10 @@ async function runTests() {
 
     await new Promise((r) => setTimeout(r, 10));
 
-    assert.ok(apiCalls2.some((u) => u.includes('/app/home/api/pulse')), 'pulse requested on /app/home');
+    const [pulse, ...rest] = await firstReads(needs, '/app/home/');
+    assert.deepStrictEqual(rest, []);
+    assert.ok(apiCalls2.includes(pulse), 'pulse requested on /app/home');
+    assert.deepStrictEqual(await firstReads(needs, '/app/home/#today=2026-03-09T10:00'), [pulse + '?today=2026-03-09T10:00']);
     // The first page's waiting row takes the originals total from pulse; the
     // list itself lives on its own page and isn't read here.
     assert.ok(!apiCalls2.some((u) => u.includes('/app/home/api/removals')), 'no originals list read on /app/home');
@@ -1198,6 +1302,11 @@ async function runTests() {
     envOriginals.doc.dispatchEvent(new CustomEvent('visibilitychange', {}));
     await new Promise((r) => setTimeout(r, 10));
     assert.ok(envOriginals.doc.querySelector('[data-removals-card]'), 'originals card mounted on its page');
+    const [list, ...others] = await firstReads(needs, '/app/home/originals/', { answer: () => ({ offset: 0 }) });
+    assert.deepStrictEqual(others, []);
+    assert.ok(apiCalls3.includes(list), list);
+    // The journal says it can't read the list with a 200.
+    await assert.rejects(firstReads(needs, '/app/home/originals/'));
     for (const other of ['/app/home/api/pulse', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/agents/api/state']) {
       assert.strictEqual(apiCalls3.filter((u) => u.includes(other)).length, 0, other + ' not read on the originals page');
     }
@@ -1317,66 +1426,48 @@ async function runTests() {
     assert.strictEqual(surface.querySelector('.week-row-peek a').getAttribute('href'), model.rows[0].peek_href);
   }
 
-  // Leave-out and undo on a quote row move focus the same way a memory row does.
-  {
+  // A quote row is left out and brought back the same way a memory row is, on
+  // the week's own page and in one that another surface draws.
+  for (const embedded of [false, true]) {
     caseCount++;
-    const shown = JSON.parse(JSON.stringify(saidModel));
     const hidden = JSON.parse(JSON.stringify(saidModel));
     hidden.said.days[0].rows[0] = { left_out: true, key: 'said-mon' };
-    const { doc, sandbox, surface } = render(shown);
-    sandbox.fetch = (_url, opts) => {
-      const body = JSON.parse(opts.body);
-      const next = body.undo ? shown : hidden;
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(next) });
-    };
-    const leaveOutBtn = surface.querySelector('[data-memory-key="said-mon"] .week-leave-out-btn');
-    leaveOutBtn.click();
-    await new Promise((r) => setTimeout(r, 10));
-    const undoBtn = surface.querySelector('[data-action="undo"][data-key="said-mon"]');
-    assert.ok(undoBtn);
-    assert.strictEqual(doc.activeElement, undoBtn);
-    undoBtn.click();
-    await new Promise((r) => setTimeout(r, 10));
-    const menuBtn = surface.querySelector('[data-memory-key="said-mon"] .week-menu-btn');
-    assert.ok(menuBtn);
-    assert.strictEqual(doc.activeElement, menuBtn);
+    const page = await openWeek({ saved: saidModel, hidden, embedded });
+    const quote = (control) => page.surface.querySelector(`[data-memory-key="said-mon"] ${control}`);
+    const title = page.surface.querySelector('.week-title').tagName;
+    assert.strictEqual(title, embedded ? 'H2' : 'H1');
+    await page.press('[data-memory-key="said-mon"] .week-leave-out-btn');
+    assert.ok(quote('.week-undo-btn'));
+    assert.ok(page.doc.activeElement === quote('.week-undo-btn'));
+    assert.strictEqual(page.surface.querySelector('.week-title').tagName, title);
+    await page.press('[data-memory-key="said-mon"] .week-undo-btn');
+    assert.ok(quote('.week-menu-btn'));
+    assert.ok(page.doc.activeElement === quote('.week-menu-btn'));
+    assert.deepStrictEqual(page.posts, [{ key: 'said-mon', undo: false }, { key: 'said-mon', undo: true }]);
   }
 
-  // A failed leave-out whose re-read already left the quote out re-renders without the unchanged line.
-  {
-    caseCount++;
-    const shown = quoteTwin(null);
-    const hidden = quoteTwin(null);
-    hidden.said.days[0].rows[0] = { left_out: true, key: 'quote-key' };
-    const { doc, sandbox, surface } = render(shown);
-    sandbox.fetch = (_url, opts) => {
-      if (opts && opts.method === 'POST') return Promise.reject(new Error('POST failed'));
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(hidden) });
-    };
-    surface.querySelector('[data-memory-key="quote-key"] .week-leave-out-btn').click();
-    await new Promise((r) => setTimeout(r, 10));
-    const undoBtn = surface.querySelector('[data-action="undo"][data-key="quote-key"]');
-    assert.ok(undoBtn);
-    assert.strictEqual(doc.activeElement, undoBtn);
-    assert.ok(!surface.innerHTML.includes('nothing changed'));
-  }
-
-  // A failed leave-out whose re-read is unchanged puts the error on that quote row and returns focus.
+  // A quote whose change is saved but answered with nothing shows as left out;
+  // one that is refused says so on its row, and focus stays on it.
   {
     caseCount++;
     const shown = quoteTwin('kept');
-    const { doc, sandbox, surface } = render(shown);
-    sandbox.fetch = (_url, opts) => {
-      if (opts && opts.method === 'POST') return Promise.reject(new Error('POST failed'));
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(shown) });
-    };
-    const leaveOutBtn = surface.querySelector('[data-memory-key="quote-key"] .week-leave-out-btn');
-    leaveOutBtn.focus();
-    leaveOutBtn.click();
-    await new Promise((r) => setTimeout(r, 10));
-    const err = surface.querySelector('[data-memory-key="quote-key"] .week-row-error');
-    assert.ok(err);
-    assert.strictEqual(doc.activeElement, leaveOutBtn);
+    const hidden = quoteTwin('kept');
+    hidden.said.days[0].rows[0] = { left_out: true, key: 'quote-key' };
+    const leave = '[data-memory-key="quote-key"] .week-leave-out-btn';
+    const lost = await openWeek({ saved: shown, hidden, embedded: true });
+    lost.answer = ({ post, act }) => { const body = act(); if (post) throw silent(); return body; };
+    await lost.press(leave);
+    const undo = lost.surface.querySelector('[data-action="undo"][data-key="quote-key"]');
+    assert.ok(undo);
+    assert.ok(lost.doc.activeElement === undo);
+    assert.strictEqual(lost.posts.length, 1);
+
+    const refused = await openWeek({ saved: shown, hidden, embedded: true });
+    refused.answer = ({ post, act }) => { if (post) throw failed(400); return act(); };
+    await refused.press(leave);
+    const row = refused.surface.querySelector('[data-memory-key="quote-key"]');
+    assert.strictEqual(row.querySelector('.week-row-error').textContent, refused.refusal(NOTHING_CHANGED));
+    assert.ok(row.contains(refused.doc.activeElement));
   }
 
   // Factual fallback week (no weekly reflection JSON) renders activity rows cleanly without empty day grid or leave-out buttons.

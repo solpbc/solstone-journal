@@ -7,10 +7,23 @@ const path = require('path');
 const vm = require('vm');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 const { runtime: viewRuntime } = require('./view_runtime');
+const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
 
 // The originals page is part of home, which is on the view contract: home's
 // mount hands the list its context. The harness stands in for home's mount.
-const HOME_STANDIN = "window.SolViews.register('home', { mount(ctx) { window.HomeOriginals.mount(ctx); } });";
+const HOME_STANDIN = "window.SolViews.register('home', { mount(ctx) { window.HomeOriginals.mount(window.asRouted(ctx)); } });";
+// What the shell gives a view besides its reads.
+function asRouted(window) {
+  const returns = new Set();
+  const env = { resting: false, returned: async () => { for (const fn of returns) await fn(); await settle(); } };
+  window.solContinuity = { resting: () => env.resting, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } };
+  window.asRouted = (ctx) => {
+    ctx.write = (url, options) => window.apiJson(url, options);
+    env.ctx = addMoves(ctx);
+    return ctx;
+  };
+  return env;
+}
 function mountView(window, document, appName) {
   vm.runInNewContext(appName === 'home' ? "window.SolViews.mount('home');" : 'window.SolViews.dispose();', { window, document });
 }
@@ -240,6 +253,8 @@ async function boot(source, lists, responses, labels = null, options = {}) {
   const window = { createViewReady: () => () => {},
     setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
     clearTimeout(id) { timers.delete(id); },
+    writeOutcome: (error, { refused = [] } = {}) => error.outcome || (refused.includes(error.status) ? 'refused' : 'unknown'),
+    SolWrites: { unsettledText: (state) => (state === 'not_sent' ? 'it was not sent' : '') },
     apiJson(url, options) {
       calls.push({ url, options: options || null });
       if (url.startsWith('/app/home/api/removals/')) return Promise.resolve(responses.group(url, options));
@@ -262,6 +277,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
       throw new Error(`unexpected URL: ${url}`);
     }
   };
+  const routed = asRouted(window);
   const listeners = {};
   const document = {
     readyState: 'complete',
@@ -292,6 +308,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
   assert(card, 'card mounted');
   card.calls = calls;
   card.window = window;
+  card.routed = routed;
   card.timerCount = () => timers.size;
   card.tick = async function () {
     const entry = timers.entries().next().value;
@@ -453,6 +470,7 @@ async function assertStaysOff(source, pathname) {
     clearTimeout() {},
   };
   window.window = window;
+  asRouted(window);
   const document = {
     readyState: 'complete',
     addEventListener(type, listener) { (listeners[type] = listeners[type] || []).push(listener); },
@@ -1085,6 +1103,10 @@ async function main() {
   assert(!failedOnlyCard.innerHTML.includes(copy['card.empty']), 'unfinished is not the empty state');
   await rowLines(source);
   await focusStays(source);
+  await heldAndReadAgain(source);
+  await movesOnlyToAList(source);
+  await neverSent(source);
+  await readAgainAfterADeletion(source);
   await asyncReceiving(source);
   await groupRuns(source);
   await runningElsewhere(source);
@@ -1112,6 +1134,154 @@ async function rowLines(source) {
 
 // Every answer draws the list again. The owner going through it by keyboard
 // must not be sent back to the top of the page each time.
+// What is on the page stays until something else has been read, and what got no
+// answer is asked again when the page returns.
+async function heldAndReadAgain(source) {
+  const rows = [0, 1, 2].map((index) => marked(`row-${index}`, 'policy', 1, 'mic'));
+  const page = (offset) => ({
+    state: 'list.ready', review_context: `ctx-${offset}`, removals: [rows[offset]],
+    offset, next_offset: offset < 2 ? offset + 1 : null, total_rows: 3,
+  });
+  const offline = () => Promise.reject(new Error('offline'));
+  const running = { generation: '1', state: 'running', worker_settled: false, cancellation_requested: false, report: null };
+  let answer = page;
+  const card = await boot(source, (url) => answer(Number(/offset=(\d+)/.exec(url)[1])), {
+    approve: { state: 'approve.started', generation: '1' }, receive: () => running,
+  });
+  const shown = () => card.selects.map((item) => item.dataset.markId).join();
+  clickSelect(card, 'row-0');
+  const before = card.innerHTML;
+  answer = offline;
+  click(card, 'next'); await settle();
+  assert.strictEqual(card.innerHTML, before, 'the page and what is selected on it stay');
+  const slow = deferred();
+  answer = () => slow.promise;
+  click(card, 'next'); await settle();
+  card.routed.ctx.cancelMove();
+  slow.resolve(page(1)); await settle();
+  assert.strictEqual(card.innerHTML, before, 'a page that was given up is not drawn');
+  answer = page;
+  click(card, 'next'); await settle();
+  click(card, 'next'); await settle();
+  assert.strictEqual(shown(), 'row-2');
+  click(card, 'previous'); await settle();
+  assert.strictEqual(shown(), 'row-1');
+
+  answer = offline;
+  await card.refresh();
+  assert.strictEqual(shown(), '');
+  answer = page;
+  await card.routed.returned();
+  assert.strictEqual(shown(), 'row-1', 'the same page of the list');
+
+  click(card, 'approve', 'row-1'); await settle();
+  card.routed.resting = true;
+  click(card, 'confirm'); await settle();
+  const asked = () => card.calls.filter((call) => call.url === '/app/home/api/approve/1').length;
+  assert.strictEqual(card.timerCount(), 0, 'nothing is asked while the page is away');
+  const reads = asked();
+  card.routed.resting = false;
+  await card.routed.returned();
+  assert.strictEqual(asked(), reads + 1);
+  assert.strictEqual(card.timerCount(), 1, 'and it is followed again');
+  assert.strictEqual(posts(card, '/app/home/api/approve').length, 1, 'the deletion itself is sent once');
+
+  click(card, 'next'); await settle();
+  assert.strictEqual(shown(), 'row-2', 'the list can be gone through while a deletion is at work');
+  assert(card.innerHTML.includes('data-removal-operation'), 'which stays in view');
+  click(card, 'previous'); await settle();
+  assert.strictEqual(shown(), 'row-1');
+}
+
+// A list the journal couldn't read is no page to move to, and one the owner has
+// begun something on is not taken away.
+async function movesOnlyToAList(source) {
+  const rows = [0, 1].map((index) => marked(`row-${index}`, 'policy', 1, 'mic'));
+  const page = (offset) => ({
+    state: 'list.ready', review_context: `ctx-${offset}`, removals: [rows[offset]],
+    offset, next_offset: offset < 1 ? offset + 1 : null, total_rows: 2,
+  });
+  let answer = page;
+  const waiting = deferred();
+  const card = await boot(source, (url) => answer(Number(/offset=(\d+)/.exec(url)[1])), { approve: () => waiting.promise });
+  const before = card.innerHTML;
+  answer = () => ({ state: 'list.register_unavailable', removals: [], offset: undefined });
+  click(card, 'next'); await settle();
+  assert.strictEqual(card.innerHTML, before, 'the page on it stays');
+  const slow = deferred();
+  answer = () => slow.promise;
+  click(card, 'next'); await settle();
+  await approve(card, 'row-0');
+  slow.resolve(page(1)); await settle();
+  assert.strictEqual(posts(card, '/app/home/api/approve').length, 1);
+  assert.deepStrictEqual(card.selects.map((item) => item.dataset.markId), ['row-0'], 'the deletion begun meanwhile keeps its page');
+}
+
+// A page asked for before a deletion ended still lists what that took, whichever
+// of the two is answered first.
+async function readAgainAfterADeletion(source) {
+  for (const pageFirst of [false, true]) {
+    let rows = [0, 1, 2].map((index) => marked(`row-${index}`, 'policy', 1, 'mic'));
+    const page = (offset, of) => ({
+      state: 'list.ready', review_context: `ctx-${of.length}-${offset}`, removals: offset ? of.slice(2) : of.slice(0, 2),
+      offset, next_offset: offset ? null : 2, total_rows: of.length,
+    });
+    const running = { generation: '1', state: 'running', worker_settled: false, cancellation_requested: false, report: null };
+    let status = running;
+    let answer = (offset) => page(offset, rows);
+    const card = await boot(source, (url) => answer(Number(/offset=(\d+)/.exec(url)[1])), {
+      approve: { state: 'approve.started', generation: '1' }, receive: () => status,
+    });
+    const shown = () => card.selects.map((item) => item.dataset.markId).join();
+    await approve(card, 'row-0');
+    click(card, 'next'); await settle();
+    assert.strictEqual(shown(), 'row-2');
+    const held = [];
+    answer = (offset) => { const wait = deferred(); held.push({ wait, from: page(offset, rows) }); return wait.promise; };
+    click(card, 'previous'); await settle();
+    rows = rows.slice(1);
+    status = { ...running, state: 'completed', worker_settled: true };
+    await card.tick(); await settle();
+    assert.strictEqual(held.length, 2, 'the list is read when the deletion ends');
+    for (const { wait, from } of pageFirst ? held.splice(0) : held.splice(0).reverse()) { wait.resolve(from); await settle(); }
+    while (held.length) { const { wait, from } = held.shift(); wait.resolve(from); await settle(); }
+    assert.strictEqual(shown(), 'row-1,row-2', pageFirst ? 'the page first' : 'the list first');
+  }
+}
+
+// What never left the page is said so. The list and what was chosen stand, and
+// it can be pressed again.
+async function neverSent(source) {
+  const removals = ['one', 'two'].map((id) => marked(id, 'policy', 1, 'mic'));
+  removals.push({ ...marked('three', 'policy', 1, 'mic'), state: 'failed' });
+  const held = () => Promise.reject(Object.assign(new Error('held back'), { outcome: 'not_sent' }));
+  const card = await boot(source, { state: 'list.ready', removals }, { approve: held, decline: held, recover: { then: (_yes, no) => held().catch(no) } });
+  const reads = () => card.calls.filter((call) => call.url.startsWith('/app/home/api/removals?')).length;
+  const before = reads();
+  const chosen = () => (card.innerHTML.match(/<input[^>]*data-removal-select[^>]* checked/g) || []).length;
+  const press = {
+    approve: () => approve(card, 'one'),
+    decline: async () => { click(card, 'decline', 'one'); await settle(); },
+    recover: async () => {
+      click(card, 'finish'); await settle();
+      click(card, 'confirm-finish');
+      assert(!card.innerHTML.includes('confirm-finish'), 'it can\'t be pressed twice');
+      await settle();
+    },
+  };
+  clickSelect(card, 'two');
+  assert.strictEqual(chosen(), 1);
+  for (const [act, go] of Object.entries(press)) {
+    await go();
+    assert(card.innerHTML.includes('it was not sent'), act);
+    assert(!card.innerHTML.includes('data-removal-operation'), `${act}: nothing is said to be at work`);
+    assert.strictEqual(chosen(), 1, `${act}: what was chosen`);
+    assert.strictEqual(reads(), before, `${act}: the list isn't read for it`);
+  }
+  await press.approve();
+  assert.strictEqual(posts(card, '/app/home/api/approve').length, 2, 'it can be pressed again');
+}
+
 async function focusStays(source) {
   const removals = ['one', 'two', 'three'].map(id => marked(id, 'policy', 1, 'mic'));
   const card = await boot(source, [

@@ -6,8 +6,14 @@
 // is taken in place (`update`), so the view, its journal-wide reads and the
 // date picker's calendar stay.
 (() => {
-  window.SolViews.register('transcripts', { mount: mountTranscripts });
-  window.SolViews.register('memories', { mount: mountTranscripts });
+  const dayAddress = (view, day) => (view === 'memories'
+    ? `/app/transcripts/api/browser/day/${day}` : `/app/transcripts/api/day/${day}`);
+  // An address with no day has been given one before the view opens.
+  const needs = async (route, read) => {
+    if (route.day) await read(dayAddress(route.view, route.day));
+  };
+  window.SolViews.register('transcripts', { needs, mount: mountTranscripts, staged: true });
+  window.SolViews.register('memories', { needs, mount: mountTranscripts, staged: true });
 
   // A delete's receipt can stay up after this view is gone, or after the day
   // has changed. The button looks the view up when it is clicked. It does not
@@ -23,8 +29,12 @@
     return routeDay === day;
   }
 
+  function openPage(url) {
+    if (!window.solRouter?.navigate?.(url)) window.location.href = url;
+  }
+
   function goToSettingsTrash() {
-    window.location.href = '/app/settings#trash';
+    openPage('/app/settings#trash');
   }
 
   function transcriptCount(name, amount, display = String(amount)) {
@@ -75,6 +85,7 @@
         recovered: { title: ({ n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.recovered', transcriptCount('segments', n)), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal') },
         partRecovered: { title: ({ done, n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.partial.recovery', [...transcriptCount('processed', done), ...transcriptCount('segments', n)]) },
         partRecoveredMessage: (count) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.recovery.partial.help', [['remaining_quantity', window.JournalI18n.cardinalQuantity(count)]]),
+        notSent: { title: window.SolWrites.unsettledText('not_sent') },
         recoverFailed: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.couldn.t.recover.those'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash') },
         noAnswerMove: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.they.may.already.be.in.the') },
         noAnswerErase: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload') },
@@ -201,6 +212,7 @@
         moved: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erase.when', window.JournalFormat.eraseArgs(date)) },
         recovered: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.recovered'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal') },
         erased: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erased') },
+        notSent: { title: window.SolWrites.unsettledText('not_sent') },
         recoverFailed: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.recovery.failed'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash') },
         moveRefused: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal') },
         eraseRefused: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erase.failed'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal') },
@@ -272,32 +284,76 @@
         await transcriptHooks.recoverSegment(trashId, snapshot, segDay);
         return;
       }
-      await recoverSegmentAway(trashId, copy);
+      await recoverSegmentAway(trashId, snapshot, segDay, copy);
     };
   }
 
-  async function recoverSegmentAway(trashId, copy) {
-    let response;
-    try {
-      response = await fetch('/app/settings/api/trash/recover', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [trashId], page: 'transcripts' }),
-      });
-    } catch (_) {
-      awayTrashReceipt(copy, 'noAnswerRecover');
-      return;
+  // A change to the trash is sent once. Its receipt comes wherever the owner is
+  // by then, so it belongs to the page and not to the day it was made on. The
+  // same one pressed again meanwhile shares its answer, which is told once.
+  const trashActs = new WeakSet();
+  function changeTrash({ write = window.apiJson, url, method = 'POST', body, ...change }) {
+    const act = window.SolWrites.settle(window.SolWrites.page(), {
+      ...change,
+      intent: JSON.stringify(body || {}),
+      send: () => write(url, {
+        method,
+        noAuthRedirect: true,
+        ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+      }),
+    });
+    if (trashActs.has(act)) return { state: 'dropped' };
+    trashActs.add(act);
+    return act;
+  }
+
+  // Which of these segments their day lists. The trash turns down a recover of
+  // what an earlier press already brought back, and only the day tells that from
+  // one that still waits there.
+  const listOf = (seg, day) => (seg.locationRow
+    ? `/app/transcripts/api/location/${day}` : dayAddress('transcripts', day));
+  async function listedAgain(segs, day) {
+    const lists = new Map();
+    for (const url of new Set(segs.map((seg) => listOf(seg, day)))) {
+      const list = await window.apiJson(url, { fresh: true, scope: 'shell' });
+      lists.set(url, Array.isArray(list?.segments) ? list.segments : []);
     }
-    const data = response.ok ? await response.json().catch(() => null) : null;
-    if (response.ok && !data) {
-      awayTrashReceipt(copy, 'noAnswerRecover');
-      return;
-    }
-    if (Array.isArray(data?.done) && data.done.includes(trashId)) {
-      awayTrashReceipt(copy, 'recovered');
-      return;
-    }
-    awayTrashReceipt(copy, 'recoverFailed', {}, [awayOpenTrash(copy)]);
+    return segs.map((seg) => lists.get(listOf(seg, day)).some((row) => row.key === seg.key && row.stream === seg.stream));
+  }
+
+  // What came back from the trash, and which receipt says so when not all of it
+  // did. The trash can answer with an error after it has moved things back.
+  // `listed` reads, for each id, whether its segment is in the journal again.
+  async function recoverFromTrash(ids, write, listed = null) {
+    let shown = [];
+    const look = async () => {
+      shown = await listed();
+      return shown;
+    };
+    const { state, value } = await changeTrash({
+      write,
+      subject: `trash ${ids.join()}`,
+      kind: 'recover',
+      url: '/app/settings/api/trash/recover',
+      body: { ids, page: 'transcripts' },
+      refused: ['invalid_config_value'],
+      ...(listed ? { check: look, shown: (read) => read.every(Boolean) } : {}),
+    });
+    if (state === 'dropped') return null;
+    if (state === 'not_sent') return { back: [], failed: [], kind: 'notSent' };
+    if (state === 'refused' || state === 'denied') return { back: [], failed: [], kind: 'recoverFailed' };
+    const answered = Array.isArray(value?.done);
+    const cameBack = () => ids.filter((id, index) => (answered && value.done.includes(id)) || shown[index]);
+    if (state === 'saved' && listed && cameBack().length < ids.length) await look().catch(() => {});
+    const back = cameBack();
+    const kind = back.length === ids.length ? 'recovered' : answered ? 'recoverFailed' : 'noAnswerRecover';
+    return { back, failed: Array.isArray(value?.failed) ? value.failed : [], kind };
+  }
+
+  async function recoverSegmentAway(trashId, seg, segDay, copy) {
+    const result = await recoverFromTrash([trashId], undefined, () => listedAgain([seg], segDay));
+    if (!result) return;
+    awayTrashReceipt(copy, result.kind, {}, result.kind === 'recoverFailed' ? [awayOpenTrash(copy)] : []);
   }
 
   function setRecoverClick(items, segDay, copy) {
@@ -310,33 +366,22 @@
         await transcriptHooks.recoverSet(snapshot, segDay);
         return;
       }
-      await recoverSetAway(snapshot, copy);
+      await recoverSetAway(snapshot, segDay, copy);
     };
   }
 
-  async function recoverSetAway(moved, copy) {
+  async function recoverSetAway(moved, segDay, copy) {
     const cards = copy.setReceipt;
     const ids = moved.map(({ entry }) => entry.trash.id);
     const one = ids.length === 1;
-    let response;
-    try {
-      response = await fetch('/app/settings/api/trash/recover', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids, page: 'transcripts' }),
-      });
-    } catch (_) {
-      if (one) awayTrashReceipt(copy, 'noAnswerRecover');
-      else awaySetReceipt(copy, cards.noAnswerRecover);
+    const result = await recoverFromTrash(ids, undefined, () => listedAgain(moved.map(({ seg }) => seg), segDay));
+    if (!result) return;
+    if (result.kind === 'notSent' || result.kind === 'noAnswerRecover') {
+      if (one) awayTrashReceipt(copy, result.kind);
+      else awaySetReceipt(copy, cards[result.kind]);
       return;
     }
-    const data = response.ok ? await response.json().catch(() => null) : null;
-    if (response.ok && !data) {
-      if (one) awayTrashReceipt(copy, 'noAnswerRecover');
-      else awaySetReceipt(copy, cards.noAnswerRecover);
-      return;
-    }
-    const back = moved.filter(({ entry }) => Array.isArray(data?.done) && data.done.includes(entry.trash.id));
+    const { back } = result;
     if (back.length && back.length === ids.length) {
       if (one) awayTrashReceipt(copy, 'recovered');
       else awaySetReceipt(copy, cards.recovered, { n: ids.length }, [], { settled: true, icon: 'undo-2' });
@@ -365,8 +410,6 @@
     // Timers, observers and reads belong to this mount.
     const setTimeout = ctx.setTimeout;
     const clearTimeout = ctx.clearTimeout;
-    const setInterval = ctx.setInterval;
-    const clearInterval = ctx.clearInterval;
     const fetch = ctx.fetch;
     const apiJson = ctx.read;
     const scopedObserver = (Kind) => (Kind ? function (callback, options) {
@@ -395,6 +438,39 @@
     };
     const dayFetch = (url, init) => forTheDay(fetch(url, dayInit(init)));
     const dayRead = (url, opts) => forTheDay(apiJson(url, dayInit(opts)));
+
+    // A change made on this page, sent once. `segment` is where it was made:
+    // what becomes of it is drawn only while that is still what is open.
+    const postJson = (url, body, headers = {}) => ctx.write(url, {
+      method: 'POST',
+      noAuthRedirect: true,
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+    const segmentUrl = (seg, segDay = day) => `/app/transcripts/api/segment/${segDay}/${seg.stream}/${seg.key}`;
+    const readSegment = (url) => apiJson(url, { fresh: true });
+    const analysisRefused = () => window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
+    // Whether the day a change was made on is still the one on the page. The
+    // owner is always told what became of it, but it touches the page only then.
+    const stillOn = (segDay) => !ctx.disposed && day === segDay;
+    // Whether what became of a change can still be drawn where it was made. If
+    // the owner has something else open by then, or `control` has been drawn
+    // anew, it's said over the page, in the words `refused` for a change the
+    // journal wouldn't make.
+    function drawnAt(seg, segDay, state, control, refused = analysisRefused()) {
+      if (state === 'dropped' || ctx.disposed) return false;
+      if (stillOn(segDay) && isOpenSegment(seg) && (state === 'saved' || !control || control.isConnected)) return true;
+      if (state !== 'saved') {
+        window.AppServices.notifications.show({
+          app: 'transcripts',
+          icon: 'triangle-alert',
+          title: window.SolWrites.unsettledText(state) || refused,
+          action: `/app/transcripts/${segDay}?stream=${encodeURIComponent(seg.stream)}#${seg.key}`,
+          dismissible: true,
+        });
+      }
+      return false;
+    }
 
     let reportTranscriptsReady = ctx.ready;
 
@@ -1016,38 +1092,43 @@
           btn.textContent = window.JournalI18n.render('journal.window.transcripts.damaged.set.aside.busy');
           damagedNotice.querySelectorAll('.tr-damaged-error').forEach(el => el.remove());
 
-          try {
-            const response = await fetch('/app/health/api/integrity/set-aside-lines', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paths: eligiblePaths }),
-              signal: ctx.signal
-            });
-            if (!response.ok) {
-              throw new Error(`HTTP ${response.status}`);
+          const segDay = day;
+          const url = segmentUrl(seg);
+          const tell = async ({ state }) => {
+            const refused = window.JournalI18n.render('journal.window.transcripts.damaged.set.aside.failed');
+            if (!drawnAt(seg, segDay, state, btn, refused)) return;
+            if (state === 'saved') {
+              const fresh = await readSegment(url).catch(() => null);
+              if (!stillOn(segDay) || !isOpenSegment(seg)) return;
+              if (fresh) {
+                rerenderSegmentAfterAnalysis(fresh, activeTab);
+                return;
+              }
             }
-            const preferredTab = activeTab;
-            const reloaded = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
-            if (!reloaded.ok) {
-              throw new Error(`HTTP ${reloaded.status}`);
-            }
-            const freshData = await reloaded.json();
-            if (ctx.disposed || !selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
-              return;
-            }
-            rerenderSegmentAfterAnalysis(freshData, preferredTab);
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-            if (ctx.disposed) return;
             btn.disabled = false;
             btn.removeAttribute('aria-busy');
             btn.textContent = idleLabel;
+            damagedNotice.querySelectorAll('.tr-damaged-error').forEach(el => el.remove());
             const errEl = document.createElement('p');
             errEl.className = 'tr-damaged-error';
             errEl.setAttribute('role', 'alert');
-            errEl.textContent = window.JournalI18n.render('journal.window.transcripts.damaged.set.aside.failed');
+            // Reading it back is its own question, with its own words.
+            errEl.textContent = state === 'saved'
+              ? window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.refresh.failed')
+              : window.SolWrites.unsettledText(state) || refused;
             actions.insertAdjacentElement('afterend', errEl);
-          }
+          };
+          await tell(await window.SolWrites.settle(ctx, {
+            subject: `damaged lines ${url}`,
+            intent: JSON.stringify(eligiblePaths),
+            kind: 'set-aside',
+            refused: [400, 404],
+            send: () => postJson('/app/health/api/integrity/set-aside-lines', { paths: eligiblePaths }),
+            check: () => readSegment(url),
+            shown: (read) => Boolean(read?.data_state)
+              && !(read.damaged_lines || []).some((row) => eligiblePaths.includes(row.file)),
+            late: tell,
+          }));
         });
         actions.appendChild(btn);
         damagedNotice.appendChild(actions);
@@ -3294,12 +3375,15 @@
     let groupEntriesByIdx = new Map();
     let activeTab = null;
     let inFlightSegmentRequest = null;
+    // Loads the open segment again, when its last read failed.
+    let segmentAgain = null;
     let currentSegmentAbort = null;
     let tabPanes = {}; // tabId -> pane element
     let tabEntryCounts = {}; // tabId -> entries rendered in that pane (for the header)
     let screenDecoded = false;
     let analyzePollTimer = null;
-    let analyzePollStartedAt = 0;
+    // Polls made, not time passed: a page that rests makes none.
+    let analyzePolls = 0;
     let analyzePollModalities = new Set();
     let knownSpeakersPromise = null;
     let knownSpeakers = [];
@@ -3486,6 +3570,7 @@
     }
 
     function loadSegmentContent(seg, requestedTabId = null) {
+      segmentAgain = null;
       closeSpeakerPicker({ restoreFocus: false });
       const fresh = !!currentSegmentAbort;
       currentSegmentAbort?.abort();
@@ -3574,8 +3659,11 @@
           tabsContainer.innerHTML = '';
           panel.innerHTML = window.SurfaceState.error({
             heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.couldn.t.load.this.segment'),
-            desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcript')
+            desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcript'),
+            retry: true
           });
+          segmentAgain = () => loadSegmentContent(seg, requestedTabId);
+          panel.querySelector('.surface-state-retry')?.addEventListener('click', segmentAgain);
         });
     }
 
@@ -5749,11 +5837,9 @@
     }
 
     function stopAnalyzePoller() {
-      if (analyzePollTimer) {
-        clearInterval(analyzePollTimer);
-      }
+      analyzePollTimer?.();
       analyzePollTimer = null;
-      analyzePollStartedAt = 0;
+      analyzePolls = 0;
       analyzePollModalities.clear();
     }
 
@@ -5820,32 +5906,41 @@
       button.setAttribute('aria-busy', 'true');
       button.closest('.surface-state')?.querySelectorAll('.tr-analyze-error').forEach(el => el.remove());
 
-      try {
-        const response = await fetch(
-          `/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}/reprocess`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ modality })
-          }
-        );
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const msg = (typeof data.error === 'string' && data.error.trim()) || window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
-          const reqErr = new Error(msg);
-          reqErr.serverMessage = msg;
-          throw reqErr;
+      const segDay = day;
+      const url = segmentUrl(seg);
+      let seen = null;
+      const tell = ({ state, value, error }) => {
+        if (!drawnAt(seg, segDay, state, button)) return;
+        if (state === 'saved') {
+          const states = (value || seen)?.data_state || { ...segmentData?.data_state, [modality]: 'analyzing' };
+          segmentData = { ...(segmentData || {}), data_state: states };
+          applySegmentDataState(states);
+          const drawn = button.isConnected ? button
+            : [...panel.querySelectorAll('.tr-analyze-action')].find((other) => other.dataset.modality === modality);
+          if (drawn) renderAnalyzeStateInPlace(drawn, modality, 'analyzing');
+          startAnalyzePoller([modality]);
+          return;
         }
-
-        segmentData = { ...(segmentData || {}), data_state: data.data_state || {} };
-        applySegmentDataState(segmentData.data_state);
-        renderAnalyzeStateInPlace(button, modality, 'analyzing');
-        startAnalyzePoller([modality]);
-      } catch (err) {
         button.disabled = false;
         button.removeAttribute('aria-busy');
-        showAnalyzeError(button, (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.transcripts.analysis.request.failed'));
-      }
+        button.closest('.surface-state')?.querySelectorAll('.tr-analyze-error').forEach(el => el.remove());
+        showAnalyzeError(button, window.SolWrites.unsettledText(state)
+          || (typeof error?.serverMessage === 'string' && error.serverMessage.trim())
+          || analysisRefused());
+      };
+      tell(await window.SolWrites.settle(ctx, {
+        subject: `analyze ${url} ${modality}`,
+        intent: 'start',
+        kind: 'analyze',
+        refused: [400, 404, 'invalid_segment_or_stream'],
+        send: () => postJson(`${url}/reprocess`, { modality }),
+        check: async () => {
+          seen = await readSegment(url);
+          return seen;
+        },
+        shown: (read) => ['analyzing', 'analyzed'].includes(read?.data_state?.[modality]),
+        late: tell,
+      }));
     }
 
     async function pollAnalyzeState() {
@@ -5853,7 +5948,8 @@
         stopAnalyzePoller();
         return;
       }
-      if (Date.now() - analyzePollStartedAt > ANALYZE_POLL_MAX_MS) {
+      analyzePolls += 1;
+      if (analyzePolls * ANALYZE_POLL_INTERVAL_MS > ANALYZE_POLL_MAX_MS) {
         stopAnalyzePoller();
         return;
       }
@@ -5935,8 +6031,8 @@
     function startAnalyzePoller(modalities) {
       modalities.forEach(modality => analyzePollModalities.add(modality));
       if (analyzePollTimer) return;
-      analyzePollStartedAt = Date.now();
-      analyzePollTimer = setInterval(pollAnalyzeState, ANALYZE_POLL_INTERVAL_MS);
+      analyzePolls = 0;
+      analyzePollTimer = ctx.visibleInterval(pollAnalyzeState, ANALYZE_POLL_INTERVAL_MS);
     }
 
     function signalTimestampLabel(value) {
@@ -6537,7 +6633,7 @@
 
     function navigateSpeakerStatementHandoff(trigger) {
       closeSpeakerPicker({ restoreFocus: false });
-      window.location.href = speakerStatementHandoffUrl(trigger);
+      openPage(speakerStatementHandoffUrl(trigger));
     }
 
     function renderSpeakerPickerContent(popover, trigger, query = '') {
@@ -6715,45 +6811,60 @@
         confirmButton.disabled = true;
         confirmButton.setAttribute('aria-busy', 'true');
       }
-      try {
-        const result = await apiJson('/app/speakers/api/voice/identify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            voice_id: voiceId,
-            entity_id: target.entityId,
-            request_id: voiceRequestIds.get(intent),
-            day: ctxInfo.day || day,
-            stream: ctxInfo.stream || selectedSegment?.stream || '',
-            segment_key: ctxInfo.segmentKey || selectedSegment?.key || '',
-            source,
-            sentence_id: Number(sentenceId)
-          })
-        });
-        const count = Number(result?.sentences_attributed ?? 0);
+      const naming = {
+        voice_id: voiceId,
+        entity_id: target.entityId,
+        request_id: voiceRequestIds.get(intent),
+        day: ctxInfo.day || day,
+        stream: ctxInfo.stream || selectedSegment?.stream || '',
+        segment_key: ctxInfo.segmentKey || selectedSegment?.key || '',
+        source,
+        sentence_id: Number(sentenceId)
+      };
+      const madeIn = selectedSegment;
+      const tell = async ({ state, value, error }) => {
+        if (!drawnAt(madeIn, naming.day, state, slot, trCopy('TR_SPEAKER_ACTION_UNAVAILABLE'))) return;
+        if (confirmButton) {
+          confirmButton.disabled = false;
+          confirmButton.removeAttribute('aria-busy');
+        }
+        if (state !== 'saved') {
+          // A journal that said why it stopped is worth more than not knowing.
+          const failure = error?.reasonCode && state !== 'not_sent'
+            ? speakerFailureMessage(error)
+            : { message: window.SolWrites.unsettledText(state) || trCopy('TR_SPEAKER_ACTION_UNAVAILABLE'), retry: true };
+          renderSpeakerStatus(slot, failure.message, {
+            error: true,
+            retry: failure.retry,
+            onRetry: () => performVoiceNaming(ctxInfo, target)
+          });
+          return;
+        }
+        const count = Number(value?.sentences_attributed ?? 0);
         const personName = target.name || target.entityId;
-        const message = result?.status !== 'identified'
+        const message = value && value.status !== 'identified'
           ? trCopy('TR_SPEAKER_ALREADY_CORRECT')
-          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.named.receipt', [
+          : value && window.JournalI18n.render('journal.window.transcripts.speaker.voice.named.receipt', [
               ['quantity', window.JournalI18n.cardinalQuantity(count)],
               ['count', String(count)],
               ['person_name', personName]
             ]);
         await loadSegmentContent(selectedSegment, activeTab);
-        renderSpeakerStatus(speakerSlotFor(sentenceId, source), message);
-      } catch (err) {
-        const failure = speakerFailureMessage(err);
-        renderSpeakerStatus(slot, failure.message, {
-          error: true,
-          retry: failure.retry,
-          onRetry: () => performVoiceNaming(ctxInfo, target)
-        });
-      } finally {
-        if (confirmButton) {
-          confirmButton.disabled = false;
-          confirmButton.removeAttribute('aria-busy');
-        }
-      }
+        if (message) renderSpeakerStatus(speakerSlotFor(sentenceId, source), message);
+      };
+      await tell(await window.SolWrites.settle(ctx, {
+        subject: `voice ${voiceId}`,
+        intent: JSON.stringify(naming),
+        // The request id makes a second send the first one again: the journal
+        // goes on with it, or answers what it answered.
+        repeatable: true,
+        refused: [
+          'missing_request_body', 'invalid_json_request', 'missing_required_field', 'invalid_request_value',
+          'speaker_voice_principal', 'speaker_voice_not_found', 'speaker_voice_changed', 'speaker_voice_owner_unavailable'
+        ],
+        send: () => postJson('/app/speakers/api/voice/identify', naming),
+        late: tell,
+      }));
     }
 
     function renderVoicePropagationOffer(slot, ctxInfo, target, { voiceOnly = false } = {}) {
@@ -6899,24 +7010,45 @@
       }
       trigger.disabled = true;
       trigger.setAttribute('aria-busy', 'true');
-      try {
-        await apiJson(route, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-solstone-actor': 'owner' },
-          body: JSON.stringify(body)
-        });
+      const url = segmentUrl({ stream, key: segmentKey }, segmentDay);
+      const madeIn = selectedSegment;
+      const tell = async ({ state, error }) => {
+        if (!drawnAt(madeIn, segmentDay, state, trigger, trCopy('TR_SPEAKER_LINE_REFUSED'))) return;
+        trigger.disabled = false;
+        trigger.removeAttribute('aria-busy');
+        if (state !== 'saved') {
+          const unsettled = window.SolWrites.unsettledText(state);
+          const copyKey = LINE_LABEL_REFUSALS[error?.reasonCode] || 'TR_SPEAKER_LINE_REFUSED';
+          renderSpeakerStatus(slot, unsettled || trCopy(copyKey) || window.SurfaceState.serverMessageFrom(error), { error: true, copyKey: unsettled ? '' : copyKey });
+          return;
+        }
         await loadSegmentContent(selectedSegment, activeTab);
         if (!remove && voiceCtx && target.kind === 'person' && target.entityId && (voiceCtx.sentenceCount === 0 || voiceCtx.sentenceCount > 1)) {
           const reloadedSlot = speakerSlotFor(voiceCtx.sentenceId, voiceCtx.source);
           renderVoicePropagationOffer(reloadedSlot || slot, voiceCtx, target, { voiceOnly: false });
         }
-      } catch (err) {
-        const copyKey = LINE_LABEL_REFUSALS[err?.reasonCode] || 'TR_SPEAKER_LINE_REFUSED';
-        renderSpeakerStatus(slot, trCopy(copyKey) || window.SurfaceState.serverMessageFrom(err), { error: true, copyKey });
-      } finally {
-        trigger.disabled = false;
-        trigger.removeAttribute('aria-busy');
-      }
+      };
+      await tell(await window.SolWrites.settle(ctx, {
+        subject: `line ${url} ${body.source} ${body.sentence_id}`,
+        intent: JSON.stringify([remove, body]),
+        kind: 'name-line',
+        // Every one of these but the last is given before the answer is saved.
+        refused: (failure) => String(failure.reasonCode).startsWith('owner_line_')
+          && failure.reasonCode !== 'owner_line_unsaved',
+        send: () => postJson(route, body, { 'x-solstone-actor': 'owner' }),
+        check: () => readSegment(url),
+        shown: (read) => {
+          const line = (read?.chunks || []).find((chunk) => (
+            Number(chunk.sentence_id) === body.sentence_id && (chunk.speaker_source || '') === body.source
+          ));
+          if (!line) return false;
+          const answer = line.owner_line_label;
+          if (remove || !answer) return remove && !answer;
+          if (body.speaker.kind === 'owner') return line.speaker_label?.is_owner === true;
+          return answer.speaker === (body.speaker.id || null);
+        },
+        late: tell,
+      }));
     }
 
     function attachSpeakerPickerHandlers(root) {
@@ -7359,16 +7491,34 @@
           const segment = selectedSegment;
           const currentDay = day;
           button.disabled = true;
-          try {
-            await apiJson('/app/sources/api/email/attachment', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ day: currentDay, segment: segment.key, item_id: button.dataset.attachmentId }),
-            });
-            if (day === currentDay && selectedSegment?.key === segment.key) loadSegmentContent(segment, activeTab);
-          } catch {
+          const item = button.closest('li') || button.parentElement;
+          item.querySelector('.tr-msg-import-error')?.remove();
+          const asked = { day: currentDay, segment: segment.key, item_id: button.dataset.attachmentId };
+          // While it waits its turn nothing on the journal shows it, and every
+          // error it answers with can follow the asking. Only its answer tells.
+          const tell = ({ state }) => {
+            if (!drawnAt(segment, currentDay, state, button)) return;
+            if (state === 'saved') {
+              loadSegmentContent(segment, activeTab);
+              return;
+            }
             button.disabled = false;
             button.textContent = window.JournalI18n.render('journal.window.chrome.retry');
-          }
+            const text = window.SolWrites.unsettledText(state);
+            if (!text) return;
+            const line = document.createElement('p');
+            line.className = 'tr-msg-import-error tr-analyze-error';
+            line.setAttribute('role', 'alert');
+            line.textContent = text;
+            item.appendChild(line);
+          };
+          tell(await window.SolWrites.settle(ctx, {
+            subject: `attachment ${currentDay} ${segment.key} ${asked.item_id}`,
+            intent: 'import',
+            kind: 'import',
+            send: () => postJson('/app/sources/api/email/attachment', asked),
+            late: tell,
+          }));
         });
       });
       targetEl.querySelectorAll('.tr-also a').forEach(link => {
@@ -8263,30 +8413,28 @@
         submitBtn.setAttribute('aria-busy', 'true');
       }
 
-      const uiState = getRetargetUiState(seg, source.source_id);
       const options = speechRetargetOptionList(source, segmentData || {});
       const targetOpt = options.find(opt => opt.tag === targetTag);
       const targetAutonym = targetOpt?.autonym || targetTag;
 
-      try {
-        const response = await fetch(
-          `/app/transcripts/api/segment/${reqDay}/${seg.stream}/${seg.key}/reprocess`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              modality: 'audio',
-              intent: 'retarget_pending_language',
-              source_id: source.source_id,
-              language: targetTag,
-              expected_revision: source.cas_revision,
-            }),
-          }
-        );
-        const body = await response.json().catch(() => ({}));
-        if (!isSameSelection()) return;
+      const url = segmentUrl(seg, reqDay);
+      const asked = {
+        modality: 'audio',
+        intent: 'retarget_pending_language',
+        source_id: source.source_id,
+        language: targetTag,
+        expected_revision: source.cas_revision,
+      };
+      const boundIn = (read) => read?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
+      const tell = async ({ state, value, error }) => {
+        // What is drawn from here on has a button that can be pressed.
+        retargetInFlight.delete(compositeKey);
+        if (!drawnAt(seg, reqDay, state)) return;
+        // A recording opened again since has a drawer of its own.
+        const uiState = getRetargetUiState(seg, source.source_id);
+        const body = value || (state === 'saved' ? boundIn(seen) : null) || {};
 
-        if (response.ok) {
+        if (state === 'saved') {
           const liveSource = segmentData?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
           if (liveSource) {
             if (body.bound_language) liveSource.bound_language = body.bound_language;
@@ -8313,8 +8461,8 @@
           return;
         }
 
-        if (response.status === 409) {
-          const code = body.reason_code;
+        if (state === 'refused') {
+          const code = error.reasonCode;
           if (code === 'already_analyzed') {
             const msg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.already.analyzed');
             uiState.open = false;
@@ -8375,17 +8523,31 @@
           }
         }
 
-        // 409 ambiguous_source, 400, 5xx, or unrecognized status: keep drawer open and report localized error.
-        const errText = window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
+        // Anything else keeps the drawer open and says what is known.
+        const errText = window.SolWrites.unsettledText(state) || analysisRefused();
         uiState.receipt = { text: errText, tone: 'err' };
         patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
-      } catch (err) {
-        if (!isSameSelection()) return;
-        const errText = window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
-        uiState.receipt = { text: errText, tone: 'err' };
-        patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+      };
+      let seen = null;
+      try {
+        await tell(await window.SolWrites.settle(ctx, {
+          subject: `language ${url} ${source.source_id}`,
+          intent: JSON.stringify(asked),
+          kind: 'language',
+          refused: [
+            400, 'unsupported_language', 'raw_media_not_available', 'ambiguous_source', 'already_analyzed',
+            'invalid_operation_for_state', 'revision_mismatch'
+          ],
+          send: () => postJson(`${url}/reprocess`, asked),
+          check: async () => {
+            seen = await readSegment(url);
+            return seen;
+          },
+          shown: (read) => boundIn(read)?.bound_language?.tag === targetTag
+            && boundIn(read).cas_revision !== asked.expected_revision,
+          late: tell,
+        }));
       } finally {
-        retargetInFlight.delete(compositeKey);
         if (submitBtn && submitBtn.isConnected) {
           if (window.SolFocus?.setBusy) window.SolFocus.setBusy(submitBtn, false);
           else {
@@ -9427,12 +9589,14 @@
           try {
             const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal: viewerRead.signal });
             if (viewerRead.signal.aborted) return false;
-            if (!response.ok) continue;
+            // Gone from the day: look past it. With no answer nobody knows
+            // what is there, so the next press asks again.
+            if (response.status === 404) continue;
+            if (!response.ok) return false;
             data = await response.json();
             if (viewerRead.signal.aborted) return false;
           } catch (_) {
-            if (viewerRead.signal.aborted) return false;
-            continue;
+            return false;
           }
           const found = (data.chunks || [])
             .filter(chunk => chunk.type === 'screen' || chunk.type === 'image')
@@ -9939,9 +10103,7 @@
     // the key and the latest line are redrawn: the range, the open segment
     // and the reading pane stay as the owner left them. A tick is skipped
     // while the owner is mid-action.
-    function dayURL() {
-      return browser ? `/app/transcripts/api/browser/day/${day}` : `/app/transcripts/api/day/${day}`;
-    }
+    const dayURL = (on = day) => dayAddress(ctx.route.view, on);
     function readTodayAgain() {
       if (document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || ownerMidAction()) return;
       const epoch = dayEpoch;
@@ -10038,14 +10200,6 @@
       });
     }
 
-    // Back in view, today shows what arrived while it was away at once.
-    ctx.on(document, 'visibilitychange', () => {
-      if (document.hidden || !nowTimer) return;
-      if (updateNowPosition) updateNowPosition();
-      renderLatest();
-      readTodayAgain();
-    });
-
     let browserRevision, browserGroups = [];
     function useBrowserInventory(data) {
       browserRevision = data.revision;
@@ -10055,8 +10209,8 @@
       locationLoad = 'ready';
     }
 
-    // Load combined transcript data
-    function loadDayData() {
+    // Load combined transcript data. A day step has read its day already.
+    function loadDayData(given = null) {
       const epoch = dayEpoch;
       trashLink = null;
       dayLoad = 'pending';
@@ -10065,7 +10219,7 @@
       if (!selectedSegment) {
         panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
       }
-      dayFetch(dayURL())
+      (given ? Promise.resolve(given) : dayFetch(dayURL())
       .then(async r => {
         if (!r.ok) {
           let payload = {};
@@ -10084,7 +10238,7 @@
           });
         }
         return r.json();
-      })
+      }))
       .then(data => {
         if (epoch !== dayEpoch) return;
         // Apply dynamic timeline bounds from ranges
@@ -10161,7 +10315,7 @@
           });
 
         // Now-marker for today. A reload of the day replaces the one it had.
-        if (nowTimer) clearInterval(nowTimer);
+        nowTimer?.();
         nowTimer = null;
         updateNowPosition = null;
         timeline.querySelectorAll('.tr-now-marker').forEach(old => old.remove());
@@ -10192,8 +10346,9 @@
             }
           };
           updateNowPosition();
-          // The same tick reads today again while the page is in view.
-          nowTimer = setInterval(() => {
+          // The same tick reads today again. It rests while the page is out of
+          // view or cut off, and comes once when the page returns.
+          nowTimer = ctx.visibleInterval(() => {
             updateNowPosition();
             renderLatest();
             readTodayAgain();
@@ -10250,7 +10405,7 @@
           detail: err,
         });
         const retry = panel.querySelector('.surface-state-retry');
-        if (retry) retry.addEventListener('click', loadDayData);
+        if (retry) retry.addEventListener('click', () => loadDayData());
         reportTranscriptsReady('error');
         refreshUnselectedLocation(null);
       });
@@ -10631,7 +10786,7 @@
         currentSegmentAbort?.abort();
         resetSegmentSelection();
       },
-      reload() { changeDay(day, true); },
+      reload() { changeDay(day); },
       refreshInventory() {
         if (todayRead || dayLoad !== 'ready') return;
         const epoch = dayEpoch;
@@ -10652,6 +10807,15 @@
       },
     }) : null;
     browser?.sync('history');
+    // What had no answer is asked for again once the journal answers.
+    ctx.onReturn(() => {
+      browser?.again();
+      return Promise.all([
+        locationLoad === 'error' && loadLocationData(),
+        trashLink?.failed && showSegmentInTrash(trashLink.stream, trashLink.key),
+        selectedSegment && segmentAgain?.(),
+      ]);
+    });
 
     function initTranscripts() {
       // Resize observers
@@ -10752,8 +10916,7 @@
     // to the old day goes (its reads, its selection, its timeline, the now line,
     // the analyze poller); what belongs to the journal stays (known voices and
     // people, the calendar the date picker read).
-    function changeDay(next, force = false) {
-      if (!next || (!force && next === day)) return;
+    function changeDay(next, given = null) {
       dayScope.abort();
       dayScope = window.SolStore.createAbort();
       dayEpoch += 1;
@@ -10763,13 +10926,14 @@
       if (bodyPanel.classList.contains('visible')) closeBodyPanel();
       if (segPick.on) setSegPickMode(false);
       resetSegmentSelection();
-      if (nowTimer) clearInterval(nowTimer);
+      nowTimer?.();
       nowTimer = null;
       updateNowPosition = null;
       timeline.querySelectorAll('.tr-now-marker').forEach(marker => marker.remove());
       todayRead = null;
       drawnDayShape = '';
       day = next;
+      showFilter = readShow();
       browserGroups = [];
       allSegments = [];
       socialDayFilter = 'all';
@@ -10788,7 +10952,7 @@
       renderLatest();
       window.DateNav?.setDay?.(next);
       browser?.sync('history');
-      loadDayData();
+      loadDayData(given);
       loadLocationData();
     }
 
@@ -11304,6 +11468,12 @@
     function backupsChosen() {
       return Boolean(window.BackupErase && window.BackupErase.chosen(backupChoice));
     }
+    // Whether focus was left where the delete was asked for, or nowhere, and not
+    // moved on by the owner.
+    function focusLeft() {
+      const at = document.activeElement;
+      return !at || at === document.body || deleteSegmentModal.contains(at) || pickPanel.contains(at);
+    }
     function backupsClause(count) {
       return window.BackupErase ? window.BackupErase.receipt(backupChoice, count) : '';
     }
@@ -11385,9 +11555,11 @@
         if (dialog.state !== 'ready' || !dialog.plan || dialog.plan.empty || !shownFor
           || shownFor.from !== dialog.from || shownFor.to !== dialog.to) return;
         const asked = { from: shownFor.from, to: shownFor.to, shown: dialog.plan };
+        const segDay = day;
         closeDeleteSegmentModal(false);
-        if (stretchButton) stretchButton.dataset.focusOnShow = '1';
         await performStretchDelete(asked, erase);
+        if (!stillOn(segDay)) return;
+        if (stretchButton) stretchButton.dataset.focusOnShow = '1';
         syncStretchButton();
         return;
       }
@@ -11764,38 +11936,39 @@
     }
 
     // The receipt's recover is the trash page's recover of the stretch, whole.
-    function stretchRecoverClick(stretch, bounds) {
+    function stretchRecoverClick(stretch, bounds, segDay) {
       return async function () {
-        let response;
-        try {
-          response = await fetch('/app/settings/api/trash/recover', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ids: [stretch.id], page: 'transcripts' }),
-          });
-        } catch (_) {
-          trashReceipt('noAnswerRecover');
-          return;
-        }
-        const answer = await response.json().catch(() => null);
-        const failed = Array.isArray(answer?.failed) ? answer.failed : [];
-        if (!response.ok || !answer) {
-          trashReceipt('recoverFailed', {}, [openTrashButton()]);
-          return;
-        }
-        if (failed.length) {
-          if (failed.some((row) => row.reason === 'import_in_trash')) stretchReceipt('recoverBlocked', {}, [openTrashButton()]);
-          else if (failed.some((row) => row.reason === 'stretch_finishing')) stretchReceipt('recoverFinishing', {}, [openTrashButton()]);
-          else trashReceipt('recoverFailed', {}, [openTrashButton()]);
+        const result = await recoverFromTrash([stretch.id], ctx.write);
+        if (!result) return;
+        if (result.kind !== 'recovered') {
+          const why = (reason) => result.failed.some((row) => row.reason === reason);
+          if (why('import_in_trash')) stretchReceipt('recoverBlocked', {}, [openTrashButton()]);
+          else if (why('stretch_finishing')) stretchReceipt('recoverFinishing', {}, [openTrashButton()]);
+          else if (result.failed.length && !(await waitsInTrash(stretch.id))) {
+            // An earlier press brought it back, or it was erased since.
+            stretchReceipt('recoverBlocked', { message: TRASH_COPY.receipt.noAnswerRecover.message });
+          } else trashReceipt(result.kind, {}, result.kind === 'recoverFailed' ? [openTrashButton()] : []);
           return;
         }
         stretchReceipt('recovered', { bounds });
-        reloadAfterStretch();
+        reloadAfterStretch(segDay);
       };
     }
 
+    // Whether the trash still lists a stretch. Without an answer, the refusal
+    // that made the page ask stands.
+    async function waitsInTrash(id) {
+      try {
+        const { items = [], stopped = [] } = await window.apiJson('/app/settings/api/trash', { fresh: true, scope: 'shell' });
+        return [...items, ...stopped].some((row) => row.id === id);
+      } catch {
+        return true;
+      }
+    }
+
     // The day's lists read again: what the stretch took has left them.
-    function reloadAfterStretch() {
+    function reloadAfterStretch(segDay) {
+      if (!stillOn(segDay)) return;
       if (selectedSegment) clearSegmentSelection();
       loadDayData();
       loadLocationData();
@@ -11805,32 +11978,31 @@
     // Send what the owner typed: the journal plans again at confirm, and the
     // receipt shows what it took.
     async function performStretchDelete(asked, erase) {
-      let response;
-      try {
-        response = await fetch('/app/transcripts/api/stretch/delete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: asked.from, to: asked.to, erase, ...(erase ? { backups: backupsChosen() } : {}) }),
-        });
-      } catch (_) {
-        trashReceipt(erase ? 'noAnswerErase' : 'noAnswerMove');
+      const segDay = day;
+      const clause = erase ? backupsClause(1) : '';
+      // A stretch has no one address to read back, and asking again could take
+      // more than the owner saw. So only the answer says what became of it.
+      const { state, value: data, error } = await changeTrash({
+        write: ctx.write,
+        subject: `stretch ${asked.from} ${asked.to}`,
+        kind: 'delete-stretch',
+        url: '/app/transcripts/api/stretch/delete',
+        body: { from: asked.from, to: asked.to, erase, ...(erase ? { backups: backupsChosen() } : {}) },
+        refused: [400, 'stretch_empty'],
+      });
+      if (state === 'dropped') return;
+      if (error?.reasonCode === 'stretch_empty') {
+        stretchReceipt('empty');
         return;
       }
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        const code = data?.reason_code;
-        if (code === 'stretch_empty') stretchReceipt('empty');
-        else trashReceipt(erase ? 'eraseRefused' : 'moveRefused');
-        return;
-      }
-      if (!data || data.success !== true || !data.stretch) {
-        trashReceipt(erase ? 'noAnswerErase' : 'noAnswerMove');
+      if (state !== 'saved' || data?.success !== true || !data.stretch) {
+        trashReceipt(unmovedKind(state, erase));
         return;
       }
       const bounds = stretchBounds(data.stretch.from, data.stretch.to);
-      reloadAfterStretch();
+      reloadAfterStretch(segDay);
       if (erase && data.erased === true) {
-        stretchReceipt('erased', { bounds, message: backupsClause(1) });
+        stretchReceipt('erased', { bounds, message: clause });
         return;
       }
       if (erase) {
@@ -11839,7 +12011,7 @@
       }
       const refused = Array.isArray(data.refused) && data.refused.length > 0;
       stretchReceipt(refused ? 'partMoved' : 'moved', { bounds, date: trashEraseDate(data.erase_at) }, [
-        { label: TRASH_COPY.buttons.recover, onClick: stretchRecoverClick(data.stretch, bounds) },
+        { label: TRASH_COPY.buttons.recover, onClick: stretchRecoverClick(data.stretch, bounds, segDay) },
         openTrashButton(),
       ]);
     }
@@ -11925,7 +12097,7 @@
       // After a stretch delete, focus returns here once the reloaded day shows it.
       if (shown && button.dataset.focusOnShow) {
         delete button.dataset.focusOnShow;
-        button.focus();
+        if (focusLeft()) button.focus();
       }
       if (day) {
         const label = window.JournalI18n.render('journal.window.transcripts.stretch.delete.start.label', [
@@ -11985,13 +12157,15 @@
     }
 
     function dropDeletedSegment(seg) {
+      const wasOpen = isOpenSegment(seg);
       if (seg.locationRow) {
         locationSegments = locationSegments.filter(s => s.key !== seg.key || s.stream !== seg.stream);
-        clearSegmentSelection();
+        if (wasOpen) clearSegmentSelection();
+        else refreshUnselectedLocation(null);
         return;
       }
-      const wasOpen = isOpenSegment(seg);
       allSegments = allSegments.filter(s => s.key !== seg.key || s.stream !== seg.stream);
+      dropPicks([seg]);
       if (wasOpen) clearSegmentSelection();
       else if (seg.item) refreshUnselectedLocation(null, true);
       buildZoomSegments();
@@ -12003,32 +12177,47 @@
         && Boolean(selectedSegment.locationRow) === Boolean(seg.locationRow));
     }
 
-    // Moves the segment to the trash, or erases it now. A non-200 answer means
-    // nothing changed; no answer at all means it may have.
+    // The receipt for a delete that nothing shows was made.
+    function unmovedKind(state, erase) {
+      if (state === 'not_sent') return 'notSent';
+      if (state === 'refused' || state === 'denied') return erase ? 'eraseRefused' : 'moveRefused';
+      return erase ? 'noAnswerErase' : 'noAnswerMove';
+    }
+
+    // Moves the segment to the trash, or erases it now. Only an answer the
+    // journal gives before it touches anything means nothing changed. After
+    // any other, the segment's own page says whether it's in the trash.
     async function performDeleteSegment(seg, erase = false) {
       const segDay = day;
-      let response;
-      try {
-        response = await fetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, erase
-          ? { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ erase: true, backups: backupsChosen() }) }
-          : { method: 'DELETE' });
-      } catch (_) {
-        trashReceipt(erase ? 'noAnswerErase' : 'noAnswerMove');
-        return { kind: 'noAnswer' };
-      }
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        trashReceipt(erase ? 'eraseRefused' : 'moveRefused');
-        return { kind: 'refused', key: data?.key };
-      }
-      if (!data || data.success !== true) {
-        trashReceipt(erase ? 'noAnswerErase' : 'noAnswerMove');
-        return { kind: 'noAnswer' };
+      const url = `/app/transcripts/api/segment/${segDay}/${seg.stream}/${seg.key}`;
+      const clause = erase ? backupsClause(1) : '';
+      let waiting = null;
+      const readBack = async () => {
+        const read = await window.apiJson(url, { fresh: true, scope: 'shell' });
+        waiting = read?.trash || null;
+        return read;
+      };
+      const { state, value, error } = await changeTrash({
+        write: ctx.write,
+        subject: url,
+        kind: 'delete',
+        url,
+        method: 'DELETE',
+        body: erase ? { erase: true, backups: backupsChosen() } : null,
+        refused: [400, 'segment_delete_held'],
+        ...(erase ? {} : { check: readBack, shown: (read) => Boolean(read?.trash?.id) }),
+      });
+      if (state === 'dropped') return { kind: 'noAnswer' };
+      const data = value || (waiting && { success: true, trash: waiting });
+      if (state !== 'saved' || data?.success !== true) {
+        const kind = unmovedKind(state, erase);
+        trashReceipt(kind);
+        return { kind: kind === 'moveRefused' || kind === 'eraseRefused' ? 'refused' : 'noAnswer', key: error?.payload?.key };
       }
 
-      dropDeletedSegment(seg);
+      if (stillOn(segDay)) dropDeletedSegment(seg);
       if (data.erased === true) {
-        trashReceipt('erased', { message: backupsClause(1) });
+        trashReceipt('erased', { message: clause });
         return { kind: 'erased' };
       }
       if (data.erase_failed === true) {
@@ -12046,34 +12235,16 @@
 
     // The receipt's recover is the trash page's recover: the same files go back.
     async function recoverFromReceipt(trashId, seg, segDay) {
-      let response;
-      try {
-        response = await fetch('/app/settings/api/trash/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids: [trashId], page: 'transcripts' }),
-        });
-      } catch (_) {
-        trashReceipt('noAnswerRecover');
-        return;
-      }
-      const data = response.ok ? await response.json().catch(() => null) : null;
-      if (response.ok && !data) {
-        trashReceipt('noAnswerRecover');
-        return;
-      }
-      if (Array.isArray(data?.done) && data.done.includes(trashId)) {
-        restoreDeletedSegment(seg, segDay);
-        trashReceipt('recovered');
-        return;
-      }
-      trashReceipt('recoverFailed', {}, [openTrashButton()]);
+      const result = await recoverFromTrash([trashId], ctx.write, () => listedAgain([seg], segDay));
+      if (!result) return;
+      if (result.kind === 'recovered') restoreDeletedSegment(seg, segDay);
+      trashReceipt(result.kind, {}, result.kind === 'recoverFailed' ? [openTrashButton()] : []);
     }
 
     // Put a segment back only on the day it was deleted from; the owner may have
     // moved on to another day, where the same key names a different segment.
     function restoreDeletedSegment(seg, segDay) {
-      if (!seg || segDay !== day) return;
+      if (!seg || !stillOn(segDay)) return;
       if (seg.locationRow) {
         if (!locationSegments.some(existing => existing.key === seg.key && existing.stream === seg.stream)) {
           locationSegments.push(seg);
@@ -12268,6 +12439,26 @@
       selectBtn.focus();
     }
 
+    // What a delete took is no longer chosen, and select mode ends with the last
+    // of it. Anything the owner chose meanwhile stays chosen.
+    function dropPicks(segs) {
+      const took = segs.map(segmentChoiceId).filter((id) => segPick.chosen.delete(id));
+      took.forEach((id) => segPick.notes.delete(id));
+      if (!took.length || segPick.chosen.size) return;
+      const left = focusLeft();
+      setSegPickMode(false);
+      if (left) selectBtn.focus();
+    }
+
+    // What a delete left says why, if it is still chosen.
+    function notePicks(refused, erase) {
+      refused.forEach(({ seg, key }) => {
+        const id = segmentChoiceId(seg);
+        if (segPick.chosen.has(id)) segPick.notes.set(id, segPickNoteKey(key, erase));
+      });
+      buildZoomSegments();
+    }
+
     function chosenSegments() {
       return filterSegmentsInRange().filter((seg) => segPick.chosen.has(segmentChoiceId(seg)));
     }
@@ -12356,13 +12547,9 @@
     // select mode; what was refused stays chosen, with its note.
     async function performPickDelete(segs, erase) {
       if (segs.length === 1) {
+        const segDay = day;
         const outcome = await performDeleteSegment(segs[0], erase);
-        if (outcome?.kind === 'refused') {
-          segPick.notes.set(segmentChoiceId(segs[0]), segPickNoteKey(outcome.key, erase));
-          buildZoomSegments();
-        } else if (outcome && outcome.kind !== 'noAnswer') {
-          exitSegPick();
-        }
+        if (outcome.kind === 'refused' && stillOn(segDay)) notePicks([{ seg: segs[0], key: outcome.key }], erase);
         return;
       }
       await performDeleteSegmentSet(segs, erase);
@@ -12372,19 +12559,23 @@
       const segDay = day;
       const R = TRASH_COPY.setReceipt;
       const n = segs.length;
-      let answer = null;
-      try {
-        const response = await fetch('/app/transcripts/api/segments/delete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ segments: segs.map((seg) => ({ day: segDay, stream: seg.stream, key: seg.key })), ...(erase ? { erase: true, backups: backupsChosen() } : {}) }),
-        });
-        answer = response.ok ? await response.json().catch(() => null) : null;
-      } catch (_) {
-        answer = null;
+      const clause = erase ? backupsClause(n) : '';
+      const segments = segs.map((seg) => ({ day: segDay, stream: seg.stream, key: seg.key }));
+      const { state, value: answer } = await changeTrash({
+        write: ctx.write,
+        subject: `segments ${JSON.stringify(segments)}`,
+        kind: 'delete-segments',
+        url: '/app/transcripts/api/segments/delete',
+        body: { segments, ...(erase ? { erase: true, backups: backupsChosen() } : {}) },
+        refused: [400],
+      });
+      if (state === 'dropped') return;
+      if (state === 'refused' || state === 'denied') {
+        setTrashReceipt(erase ? R.noneErased : R.noneMoved, {}, [], { message: erase ? '' : R.noneStill(n) });
+        return;
       }
-      if (!answer || !Array.isArray(answer.done) || !Array.isArray(answer.failed)) {
-        setTrashReceipt(erase ? R.noAnswerErase : R.noAnswerMove);
+      if (!Array.isArray(answer?.done) || !Array.isArray(answer.failed)) {
+        setTrashReceipt(R[unmovedKind(state, erase)]);
         return;
       }
       const find = (ref) => segs.find((seg) => ref && seg.stream === ref.stream && seg.key === ref.key);
@@ -12392,25 +12583,21 @@
       const failed = answer.failed.map((entry) => ({ seg: find(entry.segment), key: entry.key })).filter((item) => item.seg);
 
       // What moved leaves the timeline, the detail column and the list at once.
-      const gone = new Set(done.map(({ seg }) => segmentChoiceId(seg)));
-      allSegments = allSegments.filter((seg) => !gone.has(segmentChoiceId(seg)));
-      if (done.some(({ seg }) => isOpenSegment(seg))) clearSegmentSelection();
-      else if (done.some(({ seg }) => seg.item)) refreshUnselectedLocation(null, true);
-      if (failed.length) {
-        segPick.chosen = new Map(failed.map(({ seg }) => [segmentChoiceId(seg), seg]));
-        segPick.notes = new Map(failed.map(({ seg, key }) => [segmentChoiceId(seg), segPickNoteKey(key, erase)]));
-        buildZoomSegments();
-      } else {
-        exitSegPick();
+      if (stillOn(segDay)) {
+        const gone = new Set(done.map(({ seg }) => segmentChoiceId(seg)));
+        allSegments = allSegments.filter((seg) => !gone.has(segmentChoiceId(seg)));
+        dropPicks(done.map(({ seg }) => seg));
+        if (done.some(({ seg }) => isOpenSegment(seg))) clearSegmentSelection();
+        else if (done.some(({ seg }) => seg.item)) refreshUnselectedLocation(null, true);
+        notePicks(failed, erase);
+        refreshSegmentIndicators();
       }
-      refreshSegmentIndicators();
 
       const k = failed.length;
       const openTrash = openTrashButton();
       if (erase) {
         const erased = done.filter(({ entry }) => entry.erased === true).length;
         if (erased === n) {
-          const clause = backupsClause(n);
           setTrashReceipt(R.erased, { n }, [], clause ? { settled: true, message: clause } : { settled: true });
         } else if (erased) {
           setTrashReceipt(R.partErased, { done: erased, n }, [openTrash], { message: R.partErasedMessage(n - erased) });
@@ -12442,25 +12629,14 @@
       const R = TRASH_COPY.setReceipt;
       const ids = moved.map(({ entry }) => entry.trash.id);
       const one = ids.length === 1;
-      let response;
-      try {
-        response = await fetch('/app/settings/api/trash/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids, page: 'transcripts' }),
-        });
-      } catch (_) {
-        if (one) trashReceipt('noAnswerRecover');
-        else setTrashReceipt(R.noAnswerRecover);
+      const result = await recoverFromTrash(ids, ctx.write, () => listedAgain(moved.map(({ seg }) => seg), segDay));
+      if (!result) return;
+      if (result.kind === 'notSent' || result.kind === 'noAnswerRecover') {
+        if (one) trashReceipt(result.kind);
+        else setTrashReceipt(R[result.kind]);
         return;
       }
-      const data = response.ok ? await response.json().catch(() => null) : null;
-      if (response.ok && !data) {
-        if (one) trashReceipt('noAnswerRecover');
-        else setTrashReceipt(R.noAnswerRecover);
-        return;
-      }
-      const back = moved.filter(({ entry }) => Array.isArray(data?.done) && data.done.includes(entry.trash.id));
+      const back = moved.filter(({ entry }) => result.back.includes(entry.trash.id));
       back.forEach(({ seg }) => restoreDeletedSegment(seg, segDay));
       if (back.length && back.length === ids.length) {
         if (one) trashReceipt('recovered');
@@ -12502,9 +12678,13 @@
     transcriptHooks = noticeHooks;
 
     return {
-      update(params) {
+      // The day on the page stays until the next one is read.
+      async update(params, move) {
+        const next = params && params.day;
+        const data = next && next !== day ? await move.read(dayURL(next)) : null;
+        if (!move.commit() || !data) return;
         reportTranscriptsReady = ctx.ready;
-        changeDay(params && params.day);
+        changeDay(next, data);
       }
     };
   }

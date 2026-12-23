@@ -5,10 +5,25 @@
   // Home on the view contract: everything below runs when home is mounted,
   // and what it adds to the page goes when it is disposed. Home reads again
   // on the stream's reconnect by itself (connectionRecovery).
-  window.SolViews.register('home', { rereadsOnReconnect: true, mount: mountHome });
+  window.SolViews.register('home', { rereadsOnReconnect: true, needs, mount: mountHome });
 
-  function accountTimeFromFragment() {
-    return window.location.hash?.match(/^#today=(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)?.[1];
+  const WEEK_PAGE = '/app/home/week/';
+  const ORIGINALS_PAGE = '/app/home/originals/';
+
+  function accountTimeFromFragment(hash = window.location.hash) {
+    return hash?.match(/^#today=(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)?.[1];
+  }
+
+  const accountQueryAt = (time) => (time ? '?today=' + time : '');
+  const pulseUrl = (time) => '/app/home/api/pulse' + accountQueryAt(time);
+  const weekStem = (pathname) => (pathname.startsWith(WEEK_PAGE) ? pathname.slice(WEEK_PAGE.length).split('/')[0] : '');
+
+  // A week and the originals are pages of home that read only their own.
+  async function needs(route, read) {
+    const stem = weekStem(route.pathname);
+    if (stem) await window.HomeWeek.needs(stem, read);
+    else if (route.pathname.startsWith(ORIGINALS_PAGE)) await window.HomeOriginals.needs(read);
+    else await read(pulseUrl(accountTimeFromFragment(route.hash)));
   }
 
   // Text above the passage being read can change height at any time: a status
@@ -23,15 +38,26 @@
   // Connections and the week. While they stand side by side, a line in one
   // cannot be held without moving the other, so the row is held by its top.
   const ROW = '.pulse-pair--two';
+  // A list of names shows only its first few, so a new one pushes the last off
+  // and every name between moves a row while the list stays where it was. A name
+  // is held by itself while it is there. When it goes, its list is held by its
+  // top, and it is the end of the list that stands in for a line below it.
+  const LIST = 'data-place-list';
   const READING_LINE = 0.3;
   const STILL_MS = 150;
   const RESTORE_MS = 10000;
 
   function keepPlace(ctx, root) {
     let seen = [];
+    // The lists the passages in view belong to, and the one that is held since
+    // the name being read went from it.
+    let lists = [];
+    let held = null;
     let at = 0;
     let moving = false;
     let still = null;
+    // Our own redraw is laid out next, and no one has touched the page.
+    let drew = false;
     // After a back, the router holds the page at the place it was left until
     // the reader's first input, or for this long.
     let restoring = window.solRouter?.arrival?.() === 'pop';
@@ -39,6 +65,8 @@
     function look() {
       moving = false;
       seen = [];
+      lists = [];
+      held = null;
       at = window.scrollY || 0;
       if (at <= 0) return;
       const line = window.innerHeight * READING_LINE;
@@ -49,7 +77,14 @@
         const box = el.getBoundingClientRect();
         if (!box.height || box.bottom <= 0 || box.top >= window.innerHeight) return;
         const off = box.top > line ? box.top - line : Math.max(0, line - box.bottom);
-        seen.push({ el, text: text || el.tagName + ' ' + el.textContent, top: box.top, off });
+        const within = text ? null : el.closest('[' + LIST + ']');
+        let list = within && lists.find(function (other) { return other.el === within; });
+        if (within && !list) {
+          const { top, bottom } = within.getBoundingClientRect();
+          list = { el: within, text: LIST + ' ' + within.getAttribute(LIST), top, bottom };
+          lists.push(list);
+        }
+        seen.push({ el, text: text || el.tagName + ' ' + el.textContent, top: box.top, off, list });
       };
       root.querySelectorAll(PASSAGES).forEach(function (el) { if (!beside || !row.contains(el)) see(el); });
       if (beside) see(row, ROW);
@@ -74,6 +109,7 @@
             const text = el.tagName + ' ' + el.textContent;
             drawn.set(text, drawn.has(text) ? null : el);
           });
+          root.querySelectorAll('[' + LIST + ']').forEach(function (el) { drawn.set(LIST + ' ' + el.getAttribute(LIST), el); });
           drawn.set(ROW, root.querySelector(ROW));
         }
         const again = drawn.get(passage.text);
@@ -83,30 +119,47 @@
       };
     }
 
+    // What to put back, by which edge, and from where. First the passage being
+    // read, then the list it was in. When its words changed, the nearest
+    // unchanged thing above it: one below would move the page by however much
+    // the new words are longer.
+    function standing(here) {
+      const read = seen[0];
+      if (!held && here(read)) return { passage: read, edge: 'top' };
+      const list = held || read.list;
+      if (list && here(list)) return { passage: list, edge: 'top', list };
+      const above = seen.filter(function (other) { return other !== read && other.top < read.top; })
+        .map(function (other) { return { passage: other, edge: 'top', at: other.top }; })
+        .concat(lists.filter(function (other) { return other !== list && other.bottom <= read.top + 1; })
+          .map(function (other) { return { passage: other, edge: 'bottom', at: other.bottom }; }))
+        .sort(function (a, b) { return b.at - a.at; });
+      return above.find(function (other) { return here(other.passage); });
+    }
+
     function hold() {
+      const ours = drew;
+      drew = false;
       if (moving || restoring) return;
       if (!seen.length) { wait(); return; }
       const now = window.scrollY || 0;
       const page = document.scrollingElement || document.documentElement;
       // Something else has moved the page since: the reader, a focus, or the
       // browser's own anchoring. That stands, so look again rather than undo it.
+      // In our own redraw it can only be the anchoring, which may have followed
+      // something the reader wasn't on: what is remembered says where they were.
       // A page that got too short for the place it was at is no one's move. The
       // end of a page can be part of a pixel past what its whole height says.
-      if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
+      if (!ours && Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
-      // The passage being read. When its words changed, the nearest unchanged one
-      // above it: one below would move the page by however much the new words are
-      // longer.
-      const passage = seen.find(function (other) {
-        return (other === seen[0] || other.top < seen[0].top) && here(other);
-      });
-      if (!passage) { look(); return; }
-      const moved = passage.el.getBoundingClientRect().top - passage.top;
+      const found = standing(here);
+      if (!found) { look(); return; }
+      const { passage, edge, list } = found;
+      const moved = passage.el.getBoundingClientRect()[edge] - passage[edge];
       if (Math.abs(moved) >= 1) {
         window.scrollTo({ top: now + moved, left: window.scrollX || 0, behavior: 'instant' });
       }
       at = window.scrollY || 0;
-      const off = passage.el.getBoundingClientRect().top - passage.top;
+      const off = passage.el.getBoundingClientRect()[edge] - passage[edge];
       if (at > 0 && Math.abs(off) < 1) {
         // Remember afresh, with whatever this change brought. The passage being
         // read still comes first. One that only stood in for it does not: what
@@ -114,14 +167,21 @@
         const read = passage === seen[0] ? passage.el : null;
         look();
         seen.forEach(function (other) { other.top -= off; });
+        lists.forEach(function (other) { other.top -= off; other.bottom -= off; });
         seen.sort(function (a, b) { return (b.el === read) - (a.el === read); });
+        // A list goes on being held until the reader moves. The names now under
+        // the eye are not what they chose to read, so they are not followed.
+        if (list && seen.length) held = { el: list.el, text: list.text, top: list.top };
         return;
       }
       // At the very top, or on a page too short to reach its place, what shows
       // is not what was being read. The same passages are kept, each where it
       // now stands beside this one.
-      seen.forEach(function (other) {
-        if (other !== passage && here(other)) other.top = other.el.getBoundingClientRect().top - off;
+      seen.concat(lists, held || []).forEach(function (other) {
+        if (other === passage || !here(other)) return;
+        const box = other.el.getBoundingClientRect();
+        other.top = box.top - off;
+        other.bottom = box.bottom - off;
       });
     }
 
@@ -148,23 +208,24 @@
     // Part of the page was drawn again. Watching afresh always reports once,
     // after the whole change is laid out and before it is seen, even when the
     // page came out the same height.
-    return { check() { watcher.unobserve(root); watcher.observe(root); } };
+    return { check() { drew = !moving; watcher.unobserve(root); watcher.observe(root); } };
   }
 
   function mountHome(ctx) {
     const reportHomeReady = ctx.ready;
 
     const accountTime = accountTimeFromFragment();
-    const accountQuery = accountTime ? '?today=' + accountTime : '';
-    const PULSE_URL = '/app/home/api/pulse' + accountQuery;
+    const accountQuery = accountQueryAt(accountTime);
+    const PULSE_URL = pulseUrl(accountTime);
     const BRIEFING_URL = '/app/home/api/briefing' + accountQuery;
     const FIRST_MINUTES_URL = '/app/home/api/first-minutes';
     const AGENTS_STATE_URL = '/app/agents/api/state';
     const SHELL_BADGES_URL = '/api/shell/badges';
     const SYSTEM_RESTART_URL = '/api/system/restart';
+    const RESTART_WAIT_MS = 30000;
+    const RESTART_LOOK_MS = 3000;
     const SETUP_ACTION_URL = '/init/api/action';
     const LANGUAGE_NOTE_URL = '/app/home/api/language-note';
-    const ORIGINALS_PAGE = '/app/home/originals/';
     // The page's sections in the order they stand. A live refresh that brings a
     // section back inserts it after whichever of these is already there.
     const SURFACE_ORDER = ['vitals', 'ready-to-shape', 'getting-started', 'account', 'pair', 'welcome'];
@@ -265,6 +326,8 @@
     let agentsRequest = null;
     let downloadTimer = null;
     let speechRetryInFlight = false;
+    let speechRetryError = '';
+    let speechRetryFor = null; // the attempt it's about
 
     function esc(value) {
       return String(value ?? '')
@@ -1862,6 +1925,7 @@
               html += '<div class="pulse-download" data-download="speech" data-download-state="' + esc(state) + '">'
                 + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.speech.model.didn.t.finish')}</p>`
                 + retry
+                + (speechRetryError && (dl.speech.attempt_id ?? null) === speechRetryFor ? '<p role="alert">' + esc(speechRetryError) + '</p>' : '')
                 + '</div>';
             }
           }
@@ -2073,29 +2137,48 @@
       return agentsRequest;
     }
 
-    function handleSpeechRetry(button) {
-      if (speechRetryInFlight) return;
+    // Why a change on this page didn't go through, or that nobody can say.
+    function unmadeText({ state, error }) {
+      return window.SolWrites.unsettledText(state)
+        || (typeof error?.serverMessage === 'string' ? error.serverMessage.trim() : '');
+    }
+
+    // Starting the download again is a new attempt with its own id, so a read
+    // tells whether it began.
+    async function handleSpeechRetry(button) {
+      if (speechRetryInFlight || typeof ctx.write !== 'function') return;
       speechRetryInFlight = true;
+      speechRetryError = '';
       if (button) button.disabled = true;
-      if (typeof ctx.read !== 'function') {
-        speechRetryInFlight = false;
-        if (button) button.disabled = false;
-        return;
-      }
-      ctx.read(SETUP_ACTION_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'retry_speech_download' }),
-        noAuthRedirect: true,
-      })
-        .then(function () {
-          speechRetryInFlight = false;
+      const attempt = (setup) => setup?.downloads?.speech?.attempt_id ?? null;
+      const before = attempt(setupPayload);
+      const result = await window.SolWrites.settle(ctx, {
+        subject: 'speech download',
+        intent: 'retry_speech_download',
+        kind: 'speech-download',
+        refused: ['init_local_only', 'restore_pending', 'invalid_request', 'invalid_operation_for_state', 'status_unreadable', 'lease_unavailable'],
+        send: () => ctx.write(SETUP_ACTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'retry_speech_download' }),
+          noAuthRedirect: true,
+        }),
+        check: () => ctx.read(FIRST_MINUTES_URL, { fresh: true, noAuthRedirect: true }),
+        shown: (read) => attempt(read?.setup) !== null && attempt(read.setup) !== before,
+        late: () => {
+          speechRetryError = '';
           readFirstMinutes();
-        })
-        .catch(function () {
-          speechRetryInFlight = false;
-          if (button) button.disabled = false;
-        });
+        },
+      });
+      if (result.state === 'dropped') return;
+      speechRetryInFlight = false;
+      if (result.state !== 'saved') {
+        speechRetryError = unmadeText(result);
+        speechRetryFor = before;
+        if (button) button.disabled = false;
+        updateGettingStartedSurface();
+      }
+      readFirstMinutes();
     }
 
     function handleCopyAgentCommand(button) {
@@ -2119,35 +2202,57 @@
       button.innerHTML = window.JournalI18n.renderHtml('journal.window.agents.visible.text.copied');
     }
 
-    function handleSecurityRestart(button) {
-      if (securityRestartInFlight) return;
+    const waitsForRestart = (status) => (Array.isArray(status?.security?.flags) ? status.security.flags : [])
+      .some((flag) => flag?.restart === true);
+
+    // The restart ends the very process that would answer, so no reply is the
+    // usual one. The journal has restarted once it no longer asks for it, which
+    // the first reads may still do: it goes down a moment later.
+    async function handleSecurityRestart(button) {
+      if (securityRestartInFlight || typeof ctx.write !== 'function') return;
       securityRestartInFlight = true;
       securityRestartError = '';
       if (button) button.disabled = true;
       if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
-      if (typeof ctx.read !== 'function') {
-        securityRestartInFlight = false;
-        if (button) button.disabled = false;
+      const until = Date.now() + RESTART_WAIT_MS;
+      let answered = false;
+      const status = () => ctx.read('/api/system/status', { fresh: true, noAuthRedirect: true });
+      const result = await window.SolWrites.settle(ctx, {
+        subject: 'restart',
+        intent: 'restart',
+        kind: 'restart',
+        send: () => ctx.write(SYSTEM_RESTART_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+          noAuthRedirect: true,
+        }).catch((error) => {
+          answered = Boolean(error?.status);
+          throw error;
+        }),
+        check: async () => {
+          let now = await status();
+          while (!answered && waitsForRestart(now) && Date.now() < until) {
+            await new Promise((resolve) => ctx.setTimeout(resolve, RESTART_LOOK_MS));
+            now = await status();
+          }
+          return now;
+        },
+        shown: (now) => isPlainObject(now?.security) && !waitsForRestart(now),
+        late: () => {
+          securityRestartError = '';
+          readSecurity({ fresh: true });
+        },
+      });
+      if (result.state === 'dropped') return;
+      securityRestartInFlight = false;
+      if (result.state === 'saved') {
+        readSecurity({ fresh: true });
         return;
       }
-      ctx.read(SYSTEM_RESTART_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-        noAuthRedirect: true,
-      })
-        .then(function () {
-          securityRestartInFlight = false;
-          readSecurity();
-        })
-        .catch(function (error) {
-          securityRestartInFlight = false;
-          const msg = (typeof error?.serverMessage === 'string' && error.serverMessage.trim())
-            || '';
-          securityRestartError = msg;
-          if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
-          else if (button) button.disabled = false;
-        });
+      securityRestartError = unmadeText(result);
+      if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
+      else if (button) button.disabled = false;
     }
 
     function narrativeScope(pulse) {
@@ -2634,7 +2739,7 @@
           : '';
         html += '<div class="pulse-connections-shelf" data-shelf="journal">'
           + shelfLabel
-          + '<div class="pulse-connections-list">'
+          + '<div class="pulse-connections-list" data-place-list="journal">'
           + relationshipItems.join('')
           + '</div></div>';
       } else if (!attendanceItems.length && !calendarItems.length && !mentionRows.length) {
@@ -2647,14 +2752,14 @@
       if (attendanceItems.length) {
         html += '<div class="pulse-connections-shelf" data-shelf="attendance">'
           + `<div class="pulse-connections-shelf-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.often.around.events.only')}</div>`
-          + '<div class="pulse-connections-cluster">' + attendanceItems.join(' · ') + '</div>'
+          + '<div class="pulse-connections-cluster" data-place-list="attendance">' + attendanceItems.join(' · ') + '</div>'
           + '</div>';
       }
 
       if (calendarItems.length) {
         html += '<div class="pulse-connections-shelf" data-shelf="calendar">'
           + `<div class="pulse-connections-shelf-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.on.your.calendar.only')}</div>`
-          + '<div class="pulse-connections-cluster">' + calendarItems.join(' · ') + '</div>'
+          + '<div class="pulse-connections-cluster" data-place-list="calendar">' + calendarItems.join(' · ') + '</div>'
           + '</div>';
       }
 
@@ -2662,7 +2767,7 @@
         // The summary says how many rows the disclosure holds, so it stays useful
         // as the only shelf on the card rather than restating the section. G1-28.
         const mentionSummary = window.JournalI18n.render('journal.window.home.connections.mentions.count', [['quantity', window.JournalI18n.cardinalQuantity(mentionRows.length)], ['count', String(mentionRows.length)]]);
-        html += '<details class="pulse-connections-shelf"><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list">'
+        html += '<details class="pulse-connections-shelf"><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list" data-place-list="mentions">'
           + mentionRows.map(neighbor => connectionRowHtml(neighbor, connections)).join('') + '</div></details>';
       }
       const rendered = relationshipItems.length + attendanceItems.length + calendarItems.length + mentionRows.length;
@@ -3679,8 +3784,8 @@
     function dismissLanguageNote() {
       languageNoteDismissed = true;
       renderLanguageNote(null);
-      if (typeof ctx.read !== 'function') return;
-      ctx.read(LANGUAGE_NOTE_URL, { method: 'PUT', noAuthRedirect: true }).catch(function (error) {
+      if (typeof ctx.write !== 'function') return;
+      ctx.write(LANGUAGE_NOTE_URL, { method: 'PUT', noAuthRedirect: true }).catch(function (error) {
         logError(error, 'home: language note dismissal was not saved');
       });
     }
@@ -3745,8 +3850,8 @@
       if (!root || !surface) return;
       homeInitialized = true;
       const pathname = window.location.pathname || '';
-      if (pathname.startsWith('/app/home/week/')) {
-        const stem = pathname.replace(/^\/app\/home\/week\/?/, '').split('/')[0];
+      if (pathname.startsWith(WEEK_PAGE)) {
+        const stem = weekStem(pathname);
         if (stem && window.HomeWeek) {
           window.HomeWeek.mount(ctx, stem);
         }
@@ -3762,9 +3867,10 @@
       isFirstPage = true;
       place = keepPlace(ctx, root);
       ctx.on(window, 'hashchange', function () {
-        // The browser owns same-path fragment changes. Reload only if the
-        // account clock changes, so reads from the old mount cannot win.
-        if (window.location.pathname === pathname && accountTimeFromFragment() !== accountTime) {
+        // The browser owns same-path fragment changes. Start afresh only if
+        // the account clock changes, so reads from the old mount cannot win.
+        if (window.location.pathname === pathname && accountTimeFromFragment() !== accountTime
+            && !window.solRouter?.navigate?.(window.location.href)) {
           window.location.reload();
         }
       });

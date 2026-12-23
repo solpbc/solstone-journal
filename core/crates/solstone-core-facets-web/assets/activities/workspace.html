@@ -1742,18 +1742,25 @@
   let mountGen = 0;
   let dayEpoch = 0;
   let dayScope = null;
-  let pollWait = null;
+  let stopUpdates = null;
 
   function live() {
     return !!(ctx && !ctx.disposed);
   }
 
-  function captured() {
-    return { gen: mountGen, day: state.day, epoch: dayEpoch };
+  // What a change is made on: the activity, its day, and the form it came from.
+  function captured(item, day) {
+    return { gen: mountGen, epoch: dayEpoch, day, item, form: openForm() };
   }
 
+  // Its day is still on the page.
   function still(token) {
-    return !!(token && token.gen === mountGen && token.epoch === dayEpoch && token.day === state.day && live());
+    return token.gen === mountGen && token.epoch === dayEpoch && token.day === state.day && live();
+  }
+
+  // So is the activity, with the same form open on it, or none.
+  function here(token) {
+    return still(token) && selects(token.item) && token.form === openForm();
   }
 
   function cutOff() {
@@ -1787,13 +1794,8 @@
   }
 
   function stopPoll() {
-    if (ctx) ctx.clearTimeout(state.pollTimer);
-    else clearTimeout(state.pollTimer);
-    state.pollTimer = null;
-    if (pollWait) {
-      pollWait();
-      pollWait = null;
-    }
+    stopUpdates?.();
+    stopUpdates = null;
   }
 
   // --- owner-facing strings ---
@@ -1815,6 +1817,8 @@
     'account-hint': window.JournalI18n.render('journal.window.facets.activities.window.explanation.say.it.the.way.you.d'),
     'save': window.JournalI18n.render('journal.window.facets.activities.copy.save'),
     'cancel': window.JournalI18n.render('journal.window.facets.activities.copy.cancel'),
+    unconfirmed: window.SolWrites.unsettledText('unconfirmed'),
+    not_sent: window.SolWrites.unsettledText('not_sent'),
     'save-failure': window.JournalI18n.render('journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are'),
     'action-edit': window.JournalI18n.render('journal.window.facets.activities.copy.action.edit'),
     'action-hide': window.JournalI18n.render('journal.window.facets.activities.copy.action.hide'),
@@ -1953,11 +1957,13 @@
     view: null,
     selectedFacet: null,
     selectedId: null,
-    editing: false,
+    // The open edit form: { item, known }, `known` being the words the journal has.
+    editing: null,
     isDirty: false,
     expandedEvidence: false,
     titleOpenKey: null,
     expandedMedia: false,
+    removedOpen: false,
     movingMediaKey: null,
     mediaMoveQuery: '',
     mediaNotice: null,
@@ -1967,7 +1973,7 @@
     fetchSequence: 0,
     justHidden: null,
     listboxOpen: false,
-    // The open "that's not right" flow: { step, ticked, picking, query, refusal }.
+    // The open "that's not right" flow: { item, known, step, ticked, picking, query, refusal }.
     correct: null,
     openCorrect: false,
     // Spoken lines per activity, read from its segments' transcripts.
@@ -1975,8 +1981,7 @@
     people: null,
     peoplePromise: null,
     peopleFailed: false,
-    notice: null,
-    pollTimer: null
+    notice: null
   };
 
   function pathDay() {
@@ -2100,69 +2105,120 @@
   }
 
   let viewLoadedOnce = false;
+  // The activity the panel was last drawn from, and as what.
+  let panelDrawing = '';
+  // The page is behind the journal: a read it owes got no answer, or waits for
+  // a form to close.
+  let behind = false;
 
-  async function fetchView() {
-    const seq = ++state.fetchSequence;
+  function viewUrl({ day, facet, includeHidden }) {
     const params = new URLSearchParams();
-    if (state.facet) params.set('facet', state.facet);
-    if (state.includeHidden) params.set('include_hidden', '1');
+    if (facet) params.set('facet', facet);
+    if (includeHidden) params.set('include_hidden', '1');
     const q = params.toString() ? '?' + params.toString() : '';
-    const day = state.day;
-    const epoch = dayEpoch;
-    const url = `/app/activities/api/day/${day}/view${q}`;
+    return `/app/activities/api/day/${day}/view${q}`;
+  }
 
-    try {
-      const data = await readJson(url);
-      if (seq !== state.fetchSequence || epoch !== dayEpoch || state.day !== day || !live()) return;
-      state.view = data;
-      const arriving = !viewLoadedOnce;
-      viewLoadedOnce = true;
-      showContent();
+  // A day's view. When the day has no such facet, its whole view.
+  async function readView(read, asked) {
+    const data = await read(viewUrl(asked));
+    const missing = asked.facet && Array.isArray(data.facets) && !data.facets.some(f => f.name === asked.facet);
+    return missing ? { data: await read(viewUrl({ ...asked, facet: null })), facet: null } : { data, facet: asked.facet };
+  }
 
-      // Validate facet
-      if (state.facet && Array.isArray(data.facets)) {
-        const found = data.facets.some(f => f.name === state.facet);
-        if (!found) {
-          const u = new URL(window.location.href);
-          u.searchParams.delete('facet');
-          historyReplace(u.pathname + (u.search ? u.search : '') + u.hash);
-          state.facet = null;
-          fetchView();
-          const host = document.querySelector('[data-date-nav]');
-          if (host && typeof host.refresh === 'function') host.refresh();
-          return;
-        }
-      }
+  function shownView() {
+    return { day: state.day, facet: state.facet, includeHidden: state.includeHidden };
+  }
 
-      // Validate selection (a record just hidden stays selected so its unhide is reachable)
-      if (state.selectedId) {
-        const item = (data.items || []).find(it => it.id === state.selectedId && (!state.selectedFacet || it.facet === state.selectedFacet));
-        if (!item && !justHiddenMatches(state.selectedId, state.selectedFacet)) {
-          const u = new URL(window.location.href);
-          u.hash = '';
-          historyReplace(u.pathname + u.search);
-          state.selectedId = null;
-          state.selectedFacet = null;
-        }
-      }
+  function take({ data, facet }) {
+    const arriving = !viewLoadedOnce;
+    viewLoadedOnce = true;
+    behind = false;
+    state.view = data;
+    showContent();
 
-      render();
-      if (state.openCorrect) {
-        state.openCorrect = false;
+    if (state.facet && !facet) {
+      const u = new URL(window.location.href);
+      u.searchParams.delete('facet');
+      historyReplace(u.pathname + (u.search ? u.search : '') + u.hash);
+      state.facet = null;
+      const host = document.querySelector('[data-date-nav]');
+      if (host && typeof host.refresh === 'function') host.refresh();
+    }
+
+    // Validate selection (a record just hidden stays selected so its unhide is reachable)
+    if (state.selectedId && !(data.items || []).some(selects) && !justHiddenMatches(state.selectedId, state.selectedFacet)) {
+      // One with a form open on it stays until that closes.
+      if (openForm()) behind = true;
+      else {
         const u = new URL(window.location.href);
-        u.searchParams.delete('correct');
-        historyReplace(u.pathname + u.search + u.hash);
-        const item = currentItem();
-        if (item && !item.hidden) openCorrect(item);
+        u.hash = '';
+        historyReplace(u.pathname + u.search);
+        state.selectedId = null;
+        state.selectedFacet = null;
       }
-      scheduleUpdatingPoll();
-      reportActivitiesReady((data.items || []).length ? 'content' : 'empty');
-      if (arriving) revealLinkedActivity();
+    }
+
+    render();
+    if (state.openCorrect) {
+      state.openCorrect = false;
+      const u = new URL(window.location.href);
+      u.searchParams.delete('correct');
+      historyReplace(u.pathname + u.search + u.hash);
+      const item = currentItem();
+      if (item && !item.hidden) openCorrect(item);
+    }
+    followUpdates();
+    reportActivitiesReady((data.items || []).length ? 'content' : 'empty');
+    if (arriving) revealLinkedActivity();
+  }
+
+  // The read that a change or a return calls for. With a form open it waits
+  // until that closes.
+  function readAgain(options) {
+    behind = true;
+    if (!openForm()) return fetchView(options);
+    // One that is out already can be from before the change.
+    state.fetchSequence += 1;
+    return undefined;
+  }
+
+  // Reads what is on the page again, in place. A quiet read is one the owner
+  // didn't ask for: it waits for an open form to close, doesn't redraw a day
+  // that hasn't changed, and with no answer it says nothing.
+  async function fetchView({ quiet = false } = {}) {
+    const seq = ++state.fetchSequence;
+    const epoch = dayEpoch;
+    const stale = () => seq !== state.fetchSequence || epoch !== dayEpoch || !live();
+    try {
+      const next = await readView(readJson, shownView());
+      if (stale()) return;
+      if (quiet && openForm()) {
+        behind = true;
+      } else if (quiet && JSON.stringify(next.data) === JSON.stringify(state.view)) {
+        behind = false;
+        clearRefreshError();
+      } else {
+        take(next);
+      }
     } catch (err) {
-      if (seq !== state.fetchSequence || epoch !== dayEpoch || state.day !== day || !live()) return;
+      if (stale()) return;
+      const outcome = window.readOutcome(err);
+      const denied = outcome === 'denied';
+      if (quiet && !denied) {
+        if (openForm()) behind = true;
+        // What an earlier read has said already stays as it is.
+        if (openForm() || outcome === 'transient' || refreshError()) return;
+      }
       const stateArea = document.querySelector('[data-state-area]');
       if (!stateArea || !window.SurfaceState) return;
       const errorHtml = window.SurfaceState.error({ heading: STRINGS['load-error'], retry: true, detail: err });
+      if (denied) {
+        dropForm();
+        viewLoadedOnce = false;
+        clearShownDay();
+        clearRefreshError();
+      }
       if (!viewLoadedOnce) {
         stateArea.innerHTML = errorHtml;
         stateArea.setAttribute('data-state', 'error');
@@ -2172,14 +2228,58 @@
           fetchView();
         });
       } else {
+        behind = true;
         clearRefreshError();
         window.SurfaceState.replaceLoading('act-state-area', errorHtml);
-        const refreshError = stateArea.nextElementSibling;
-        if (refreshError && refreshError.classList.contains('surface-state-refresh-error')) {
-          refreshError.querySelector('.surface-state-retry')?.addEventListener('click', () => fetchView());
-        }
+        refreshError()?.querySelector('.surface-state-retry')?.addEventListener('click', () => fetchView());
       }
     }
+  }
+
+  // Another way of seeing this day. What is on the page stays until it has been
+  // read, and an open form for as long as its activity does.
+  function showOther(url, mode, change, settle) {
+    const facet = change.facet && state.view?.facets?.find(f => f.name === change.facet);
+    const label = facet ? facet.title || facet.name : null;
+    return ctx.move(url, { mode, label }, async (move) => {
+      const asked = state.fetchSequence;
+      const next = await readView(u => move.read(u), { ...shownView(), ...change });
+      const { hash } = window.location;
+      if (!move.commit()) return;
+      // Another activity can have been opened since the press.
+      if (mode !== 'pop' && window.location.hash !== hash) {
+        historyReplace(window.location.pathname + window.location.search + hash);
+      }
+      const older = state.fetchSequence !== asked;
+      state.fetchSequence += 1;
+      state.outlineBlock = null;
+      settle();
+      take(next);
+      // The day was read again since this was asked for, for a change perhaps.
+      if (older) readAgain({ quiet: true });
+    });
+  }
+
+  // Takes the facet and the activity that the address names. An open form stays
+  // if its activity does.
+  function followAddress() {
+    const { selectedId, selectedFacet } = state;
+    readUrlParams();
+    const item = openForm()?.item;
+    const left = state.selectedId !== selectedId || state.selectedFacet !== selectedFacet;
+    if (left || (item && state.facet && item.facet !== state.facet)) leaveActivity();
+  }
+
+  function showFacet(facet, mode) {
+    const u = new URL(window.location.href);
+    if (facet) u.searchParams.set('facet', facet);
+    else u.searchParams.delete('facet');
+    return showOther(u.pathname + u.search + u.hash, mode, { facet }, () => {
+      followAddress();
+      state.justHidden = null;
+      if (mode === 'pop') viewLoadedOnce = false;
+      refreshDateNav();
+    });
   }
 
   function showLoading() {
@@ -2190,10 +2290,13 @@
     }
   }
 
+  function refreshError() {
+    const next = document.querySelector('[data-state-area]')?.nextElementSibling;
+    return next?.classList.contains('surface-state-refresh-error') ? next : null;
+  }
+
   function clearRefreshError() {
-    const stateArea = document.querySelector('[data-state-area]');
-    const next = stateArea && stateArea.nextElementSibling;
-    if (next && next.classList.contains('surface-state-refresh-error')) next.remove();
+    refreshError()?.remove();
   }
 
   function showContent() {
@@ -2221,8 +2324,35 @@
   function render() {
     if (!state.view) return;
     renderHeader();
-    renderMain();
-    renderPanel();
+    keepingPlace(document.querySelector('.act-main'), renderMain);
+    renderPanel({ ifChanged: true });
+  }
+
+  // Draws a part of the page again with the owner's place in it kept: how far
+  // it is scrolled, and the control that has focus.
+  function keepingPlace(area, draw) {
+    const scrolled = area.querySelector('.act-panel-scroll')?.scrollTop;
+    const at = area.contains(document.activeElement) ? document.activeElement : null;
+    const caret = at?.selectionStart;
+    draw();
+    const box = area.querySelector('.act-panel-scroll');
+    if (box && scrolled) box.scrollTop = scrolled;
+    if (!at || area.contains(document.activeElement)) return;
+    const names = at.hasAttribute('data-id') ? ['data-id', 'data-facet']
+      : at.getAttributeNames().filter(name => name === 'id' || name === 'href' || name.startsWith('data-'));
+    const same = Array.from(area.querySelectorAll(at.tagName))
+      .find(el => names.every(name => el.getAttribute(name) === at.getAttribute(name)));
+    // Without it, focus stays in the panel.
+    (same || area).focus({ preventScroll: true });
+    if (same && caret != null) same.setSelectionRange(caret, caret);
+  }
+
+  // Focus goes on from a control in the panel, or one a redraw took away. It is
+  // never taken from a field, or from where the owner has put it since.
+  function focusNext(el) {
+    const at = document.activeElement;
+    const inPanel = document.querySelector('[data-panel-area]')?.contains(at) && !at.matches('input, textarea');
+    if (!at?.isConnected || at === document.body || inPanel) el?.focus();
   }
 
   function renderHeader() {
@@ -2551,7 +2681,7 @@
         return;
       }
 
-      const isSelected = item.id === state.selectedId && (!state.selectedFacet || item.facet === state.selectedFacet);
+      const isSelected = selects(item);
       const isHidden = Boolean(item.hidden);
       const isShort = item.drawn_span < 40;
 
@@ -2637,12 +2767,42 @@
     panelArea.style.setProperty('--act-panel-top', `${top}px`);
   }
 
-  function renderPanel() {
+  // What is open in the panel to be filled in: the edit form or a correction.
+  function openForm() {
+    return state.editing || state.correct;
+  }
+
+  // Draws it. Only what the owner does in it calls for that.
+  function renderForm() {
+    const panelArea = document.querySelector('[data-panel-area]');
+    if (state.editing) renderEditForm(panelArea, state.editing);
+    else keepingPlace(panelArea, () => renderCorrect(panelArea, state.correct.item));
+  }
+
+  // Closes it without saving.
+  function dropForm() {
+    // Its lines are read again the next time.
+    if (state.correct) state.lines.delete(itemKey(state.correct.item));
+    state.editing = null;
+    state.isDirty = false;
+    state.correct = null;
+  }
+
+  // The same, and makes the read that waited for it.
+  function closeForm() {
+    if (!openForm()) return;
+    dropForm();
+    if (behind) fetchView({ quiet: true });
+  }
+
+  // The panel. An open form is left as it is, so what is typed in it outlives
+  // every read and the answer to any other change.
+  function renderPanel({ ifChanged = false } = {}) {
     fitPanel();
     const panelArea = document.querySelector('[data-panel-area]');
     if (!panelArea) return;
 
-    const items = state.view.items || [];
+    const items = state.view?.items || [];
     const mobile = isMobile();
 
     const backdrop = document.querySelector('[data-panel-backdrop]');
@@ -2657,6 +2817,11 @@
     } else {
       panelArea.removeAttribute('role');
       panelArea.removeAttribute('aria-modal');
+    }
+
+    if (openForm()) {
+      syncBackdrop(mobile);
+      return;
     }
 
     if (!state.selectedId || (!items.length && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
@@ -2676,7 +2841,7 @@
     }
 
     panelArea.hidden = false;
-    const found = items.find(it => it.id === state.selectedId && (!state.selectedFacet || it.facet === state.selectedFacet));
+    const found = items.find(selects);
     const justHidden = !found && justHiddenMatches(state.selectedId, state.selectedFacet);
     const item = found || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
     if (!item) {
@@ -2685,16 +2850,6 @@
       return;
     }
     syncBackdrop(mobile);
-
-    if (state.editing) {
-      renderEditForm(panelArea, item);
-      return;
-    }
-
-    if (state.correct && found) {
-      renderCorrect(panelArea, item);
-      return;
-    }
 
     let phtml = '';
     if (mobile) {
@@ -2996,7 +3151,14 @@
     phtml += `<span class="control-save-error" role="alert" data-control-save-error hidden></span>`;
     phtml += `</div>`;
 
-    panelArea.innerHTML = phtml;
+    const drawing = JSON.stringify(item) + phtml;
+    const shown = Boolean(panelArea.querySelector('.act-panel-scroll'));
+    if (ifChanged && shown && drawing === panelDrawing) return;
+    panelDrawing = drawing;
+    const draw = () => { panelArea.innerHTML = phtml; };
+    if (panelArea.getAttribute('data-shows') === itemKey(item)) keepingPlace(panelArea, draw);
+    else draw();
+    panelArea.setAttribute('data-shows', itemKey(item));
 
     // Bind panel events
     bindTitleCap(panelArea, itemKey(item));
@@ -3020,9 +3182,12 @@
     panelArea.querySelector('[data-action-edit]')?.addEventListener('click', () => {
       state.notice = null;
       state.confirmingGroupHideKey = null;
-      state.editing = true;
+      state.editing = {
+        item,
+        known: { title: item.title || '', description: item.description || '', details: item.details || '' }
+      };
       state.isDirty = false;
-      renderPanel();
+      renderForm();
     });
     panelArea.querySelector('[data-action-hide]')?.addEventListener('click', (e) => {
       if (isGroupedWorkout(item)) {
@@ -3039,7 +3204,6 @@
       panelArea.querySelector('[data-action-hide]')?.focus();
     });
     panelArea.querySelector('[data-hide-group-confirm-btn]')?.addEventListener('click', (e) => {
-      state.confirmingGroupHideKey = null;
       mutateHide(item, e.currentTarget);
     });
     panelArea.querySelector('[data-action-unhide]')?.addEventListener('click', (e) => {
@@ -3062,22 +3226,23 @@
     });
   }
 
-  async function separateAccount(item, acct, control) {
-    const token = captured();
-    const url = `/app/activities/api/day/${acct.day || state.day}/record/${encodeURIComponent(acct.id)}/separate?facet=${encodeURIComponent(item.facet)}`;
-    const opts = { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: '{}' };
-    try {
-      if (control && window.saveControl) {
-        await window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false });
-      } else {
-        await window.apiJson(url, opts);
+  function separateAccount(item, acct, control) {
+    const day = acct.day || state.day;
+    const asked = state.separating;
+    return change(item, `/app/activities/api/day/${day}/record/${encodeURIComponent(acct.id)}/separate?facet=${encodeURIComponent(item.facet)}`, {}, {
+      kind: 'separate',
+      control,
+      refused: ['activity_owner_only', 'activity_not_found', 'activity_not_grouped'],
+      // It stands as an activity of its own. A group goes by the id of one of
+      // its accounts, so the id alone doesn't say that.
+      row: { day, facet: item.facet, id: acct.id },
+      shown: (row) => row.accounts?.length === 1,
+      saved(_, onIt) {
+        if (state.separating === asked) state.separating = null;
+        if (onIt()) renderPanel();
+        return readAgain();
       }
-      if (!still(token)) return;
-      state.separating = null;
-      await fetchView();
-    } catch (_) {
-      // saveControl has shown the error beside the control; nothing changed.
-    }
+    });
   }
 
   function panelStepHtml(html) {
@@ -3085,7 +3250,8 @@
     return `${top}<div class="act-panel-step">${html}</div>`;
   }
 
-  function renderEditForm(panelArea, item) {
+  function renderEditForm(panelArea, open) {
+    const { item } = open;
     const scopeKey = item && item.source === 'body' ? 'edit-scope-helper-body' : 'edit-scope-helper';
     let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="${scopeKey}">${esc(STRINGS[scopeKey])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" value="${esc(item.title || '')}" required /></div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description">${esc(item.description || '')}</textarea></div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" placeholder="${esc(STRINGS['account-hint'])}">${esc(item.details || '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
     panelArea.innerHTML = panelStepHtml(fhtml);
@@ -3096,56 +3262,83 @@
     const detailsInput = form.querySelector('textarea[name="details"]');
     titleInput.focus();
 
-    const checkDirty = () => {
-      state.isDirty = (titleInput.value !== (item.title || '') || descInput.value !== (item.description || '') || detailsInput.value !== (item.details || ''));
-    };
+    const words = () => ({ title: titleInput.value, description: descInput.value, details: detailsInput.value });
+    const changed = () => Object.fromEntries(Object.entries(words()).filter(([field, value]) => value !== open.known[field]));
 
-    form.addEventListener('input', checkDirty);
+    form.addEventListener('input', () => {
+      state.isDirty = Object.keys(changed()).length > 0;
+    });
 
     form.querySelector('[data-form-cancel]').addEventListener('click', () => {
-      state.editing = false;
-      state.isDirty = false;
+      closeForm();
       renderPanel();
     });
 
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const patch = {};
-      if (titleInput.value !== (item.title || '')) patch.title = titleInput.value;
-      if (descInput.value !== (item.description || '')) patch.description = descInput.value;
-      if (detailsInput.value !== (item.details || '')) patch.details = detailsInput.value;
-
+      const patch = changed();
       if (!Object.keys(patch).length) {
-        state.editing = false;
-        state.isDirty = false;
+        closeForm();
         renderPanel();
         return;
       }
+      const sent = JSON.stringify(words());
+      submitPatch(open, patch, form.querySelector('.control-save-error'), {
+        asSent: () => JSON.stringify(words()) === sent,
+        next: '[data-action-edit]'
+      });
+    });
+  }
 
-      const errEl = form.querySelector('[data-copy-key="save-failure"]');
-      const token = captured();
-      try {
-        const url = `/app/activities/api/day/${state.day}/record/${encodeURIComponent(item.id)}/update?facet=${encodeURIComponent(item.facet)}`;
-        await (window.apiJson
-          ? window.apiJson(url, { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: JSON.stringify({ patch }) })
-          : fetch(url, { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: JSON.stringify({ patch }) }).then(r => r.json()));
-
-        if (!still(token)) return;
-        state.editing = false;
-        state.isDirty = false;
-        await fetchView();
-        if (!still(token)) return;
-        document.querySelector('[data-action-edit]')?.focus();
-      } catch (err) {
-        if (!still(token)) return;
-        if (errEl) errEl.hidden = false;
+  // Sends what was changed in a form. Once it's saved the form closes, unless
+  // more has been put in it since (`asSent`).
+  function submitPatch(form, patch, errEl, { asSent = () => true, next }) {
+    const { item, known } = form;
+    const before = { ...known };
+    const edits = editsOf(item, 'owner_update');
+    const trimmed = (value) => String(value ?? '').trim();
+    errEl.hidden = true;
+    // Until the answer comes, neither the old words nor the new are known to
+    // be the journal's, so the next save sends these fields again.
+    Object.keys(patch).forEach((field) => { known[field] = undefined; });
+    return change(item, recordUrl(item, 'update'), { patch }, {
+      kind: 'edit',
+      // The words alone could have been the journal's own.
+      shown: (row) => editsOf(row, 'owner_update') > edits
+        && Object.entries(patch).every(([key, value]) => (typeof value === 'string' ? trimmed(row[key]) === trimmed(value) : row[key] === value)),
+      saved(_, onIt) {
+        Object.assign(known, patch);
+        errEl.hidden = true;
+        Object.assign(rowOf(item) || {}, patch);
+        if (onIt() && asSent()) {
+          dropForm();
+          renderPanel();
+          focusNext(document.querySelector(next));
+        }
+        return readAgain();
+      },
+      failed(error) {
+        if (error.unsettled !== 'unconfirmed') Object.assign(known, before);
+        const key = error.unsettled || 'save-failure';
+        errEl.textContent = STRINGS[key];
+        errEl.setAttribute('data-copy-key', key);
+        errEl.hidden = false;
       }
     });
   }
 
+  // Whether an activity is the one that is open.
+  function selects(item) {
+    return item.id === state.selectedId && (!state.selectedFacet || item.facet === state.selectedFacet);
+  }
+
+  // The activity as the day on the page has it now.
+  function rowOf(item) {
+    return (state.view?.items || []).find(it => itemKey(it) === itemKey(item));
+  }
+
   function currentItem() {
-    const items = state.view?.items || [];
-    return items.find(it => it.id === state.selectedId && (!state.selectedFacet || it.facet === state.selectedFacet)) || null;
+    return (state.view?.items || []).find(selects) || null;
   }
 
   // Why a hidden activity is hidden, first to last: a body record says the
@@ -3169,17 +3362,82 @@
     return Boolean(item && item.source === 'body' && Array.isArray(item.accounts) && item.accounts.length > 1);
   }
 
-  function recordUrl(item, action) {
-    return `/app/activities/api/day/${state.day}/record/${encodeURIComponent(item.id)}/${action}?facet=${encodeURIComponent(item.facet)}`;
+  function recordUrl(item, action, day = state.day) {
+    return `/app/activities/api/day/${encodeURIComponent(day)}/record/${encodeURIComponent(item.id)}/${action}?facet=${encodeURIComponent(item.facet)}`;
   }
 
-  function ownerPost(url, body) {
-    return window.apiJson(url, {
-      method: 'POST',
-      headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+  // The journal answers with these before it changes an activity.
+  const REFUSED = ['activity_not_found', 'activity_invalid', 'activity_moving', 'activities_busy', 'activity_owner_only'];
+
+  // Sends a change to an activity, once, and says what became of it where it was
+  // made: on that activity, and in the form it came from.
+  //
+  // `saved(reply, onIt)` runs while the day is on the page. The reply is empty
+  // when only a read shows the change: `shown` finds it in the activity as read,
+  // or in the one `row` names. `onIt()` tells whether the owner is still where
+  // they made it. If not, what they are on isn't drawn over or closed.
+  //
+  // `failed(error)` runs only while they are still there. `error.unsettled` is
+  // set when the change may have been made, or never left. With a `control`, a
+  // failure is said beside that instead. Once that place is gone, it's a notice.
+  //
+  // An answer that comes after the page said it couldn't tell goes the same way.
+  async function change(item, url, body, {
+    day = state.day, row = { day, facet: item.facet, id: item.id }, shown,
+    saved, failed, control = null, failureText = '', ...options
+  }) {
+    const token = captured(item, day);
+    const beside = (error) => window.saveControl({
+      el: control, revertOnError: false, failureText, fetchArgs: async () => { if (error) throw error; }
+    }).catch(() => {});
+    const tell = async ({ state: outcome, value, error }) => {
+      if (outcome === 'dropped') return;
+      if (outcome === 'saved') {
+        if (control) beside(null);
+        if (still(token)) await saved(value || {}, () => here(token));
+        return;
+      }
+      const unsettled = STRINGS[outcome] ? outcome : '';
+      // It may have been made: the next return looks.
+      if (outcome === 'unconfirmed' && day === state.day) behind = true;
+      const failure = unsettled ? new window.ApiError({ serverMessage: STRINGS[unsettled], url }) : error;
+      failure.unsettled = unsettled;
+      if (control ? control.isConnected : here(token)) {
+        if (control) beside(failure);
+        else await failed(failure);
+      } else if (live()) {
+        window.AppServices?.notifications?.show?.({
+          app: 'activities',
+          key: `activities ${url}`,
+          icon: 'triangle-alert',
+          // A refused picture gives its reason as a code, not in words.
+          title: unsettled || (failure.reasonCode && failure.explained) ? failure.serverMessage : failureText || STRINGS['refusal-line-other'],
+          action: `/app/activities/${day}#${encodeURIComponent(item.facet)}/${encodeURIComponent(item.id)}`,
+          dismissible: true
+        });
+      }
+    };
+    await tell(await window.SolWrites.settle(ctx, {
+      subject: url,
+      intent: JSON.stringify(body),
+      refused: REFUSED,
+      send: () => ctx.write(url, {
+        method: 'POST',
+        noAuthRedirect: true,
+        headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }),
+      check: async () => {
+        const view = await ctx.read(viewUrl({ day: row.day, includeHidden: true }), { fresh: true });
+        return (view?.items || []).find(it => it.id === row.id && it.facet === row.facet) || null;
+      },
+      shown: (found) => Boolean(found) && shown(found),
+      late: tell,
+      ...options
+    }));
   }
+
+  const editsOf = (item, kind) => (item.edits || []).filter(ed => ed.kind === kind).length;
 
   function ownerUpdateKey(fields) {
     const arr = Array.isArray(fields) ? fields : [];
@@ -3192,36 +3450,19 @@
     return Boolean(item.corrected) || (item.edits || []).some(ed => ed.kind === 'owner_lines' && !ed.removed);
   }
 
-  function scheduleUpdatingPoll() {
-    stopPoll();
-    if (!live()) return;
-    if (!(state.view?.items || []).some(it => it.updating)) return;
-    const gen = mountGen;
-    const epoch = dayEpoch;
-    const day = state.day;
-    state.pollTimer = ctx.setTimeout(() => {
-      state.pollTimer = null;
-      if (gen !== mountGen || epoch !== dayEpoch || state.day !== day || !live()) return;
-      // A form in progress is never redrawn under the owner; try again later.
-      if (state.editing || state.correct) {
-        scheduleUpdatingPoll();
-        return;
-      }
-      // A hidden page waits to be seen before it asks again. The wait belongs
-      // to this mount and this day, so leaving either drops it.
-      if (document.hidden) {
-        pollWait = ctx.on(document, 'visibilitychange', () => {
-          if (document.hidden) return;
-          if (pollWait) {
-            pollWait();
-            pollWait = null;
-          }
-          if (gen !== mountGen || epoch !== dayEpoch || state.day !== day || !live()) return;
-          fetchView();
-        });
-        return;
-      }
-      fetchView();
+  // While the journal is still working on an activity, the day is read again
+  // until it is done. A form in progress is never redrawn under the owner.
+  function followUpdates() {
+    if (!live() || !(state.view?.items || []).some(it => it.updating)) {
+      stopPoll();
+      return;
+    }
+    if (stopUpdates) return;
+    let asking = false;
+    stopUpdates = ctx.visibleInterval(async () => {
+      if (asking || openForm()) return;
+      asking = true;
+      try { await fetchView({ quiet: true }); } finally { asking = false; }
     }, UPDATING_POLL_MS);
   }
 
@@ -3333,12 +3574,11 @@
 
   function openCorrect(item) {
     state.notice = null;
-    state.editing = false;
-    state.correct = { step: 'choose', ticked: new Set(), picking: false, query: '', refusal: null };
-    renderPanel();
+    state.correct = { item, known: { details: item.details || '' }, step: 'choose', ticked: new Set(), picking: false, query: '', refusal: null };
+    renderForm();
     focusCorrect();
     loadLines(item).then(() => {
-      if (state.correct && state.correct.step === 'choose' && currentItem() === item) renderPanel();
+      if (state.correct?.item === item && state.correct.step === 'choose') renderForm();
     });
   }
 
@@ -3347,7 +3587,7 @@
   }
 
   function closeCorrect() {
-    state.correct = null;
+    closeForm();
     renderPanel();
     document.querySelector('[data-action-correct]')?.focus();
   }
@@ -3399,6 +3639,13 @@
 
   function linesQuestionText(ticked) {
     return ticked ? activityText('line.question.selected', activityCount(ticked)) : STRINGS['lines-question'];
+  }
+
+  function askAboutTicked(panelArea, { ticked }) {
+    const question = panelArea.querySelector('[data-lines-question]');
+    if (!question) return;
+    question.setAttribute('data-copy-key', linesQuestionKey(ticked.size));
+    question.textContent = linesQuestionText(ticked.size);
   }
 
   // The same note the transcript's speaker picker gives: an answer here is
@@ -3485,13 +3732,13 @@
       // A typed account is kept for when the owner comes back to it.
       const draft = panelArea.querySelector('[data-account-form] textarea[name="details"]')?.value;
       state.correct = { ...c, step: 'choose', picking: false, query: '', refusal: null, draft: draft ?? c.draft };
-      renderPanel();
+      renderForm();
       focusCorrect();
     });
     panelArea.querySelectorAll('[data-correct-answer]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.correct = { ...c, step: btn.getAttribute('data-correct-answer'), refusal: null };
-        renderPanel();
+        renderForm();
         focusCorrect();
       });
     });
@@ -3500,12 +3747,7 @@
         const key = box.getAttribute('data-line-key');
         if (box.checked) c.ticked.add(key);
         else c.ticked.delete(key);
-        const question = panelArea.querySelector('[data-lines-question]');
-        if (question) {
-          const key = linesQuestionKey(c.ticked.size);
-          question.setAttribute('data-copy-key', key);
-          question.textContent = linesQuestionText(c.ticked.size);
-        }
+        askAboutTicked(panelArea, c);
         if (c.refusal === 'refusal-line-empty' && c.ticked.size) {
           c.refusal = null;
           panelArea.querySelector('.act-correct-refusal')?.remove();
@@ -3546,7 +3788,7 @@
         if (c.ticked.size === 0) {
           c.picking = false;
           c.refusal = 'refusal-line-empty';
-          renderPanel();
+          renderForm();
           document.querySelector('[data-panel-area] .act-correct-refusal')?.focus();
           return;
         }
@@ -3555,7 +3797,7 @@
           return;
         }
         c.picking = !c.picking;
-        renderPanel();
+        renderForm();
         if (!c.picking) return;
         panelArea.querySelector('[data-person-search]')?.focus();
         loadPeople().catch(() => {}).then(() => {
@@ -3576,84 +3818,94 @@
     });
     bindPersonList(panelArea, item);
     const form = panelArea.querySelector('[data-account-form]');
+    const errEl = panelArea.querySelector('.control-save-error');
+    const next = '[data-action-correct]';
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const details = form.querySelector('textarea[name="details"]').value;
-      if (details === (item.details || '')) {
+      const box = form.querySelector('textarea[name="details"]');
+      const details = box.value;
+      if (details === c.known.details) {
         closeCorrect();
         return;
       }
-      submitPatch(item, { details }, form.querySelector('[data-copy-key="save-failure"]'));
+      submitPatch(c, { details }, errEl, { asSent: () => box.value === details, next });
     });
     panelArea.querySelector('[data-playback-confirm]')?.addEventListener('click', () => {
-      submitPatch(item, { playback: true }, panelArea.querySelector('[data-copy-key="save-failure"]'));
+      submitPatch(c, { playback: true }, errEl, { next });
     });
   }
 
-  async function submitLines(item, speaker, control) {
-    const token = captured();
+  // How many corrections of its lines an activity has when every one sent was
+  // made. The day on the page can be from before the last of them.
+  const linesSent = new Map();
+
+  function submitLines(item, speaker, control) {
     const c = state.correct;
     const lines = answerableLines(item)
       .filter(l => c.ticked.has(l.key))
       .map(l => ({ stream: l.stream, segment: l.segment, source: l.source, sentence_id: l.sentence_id }));
+    const sent = [...c.ticked];
     if (control) control.disabled = true;
-    try {
-      await ownerPost(recordUrl(item, 'lines'), { lines, speaker });
-    } catch (err) {
-      if (!still(token) || state.correct !== c) return;
-      c.refusal = LINE_REFUSALS[err && err.reasonCode] || 'refusal-line-other';
-      renderPanel();
-      document.querySelector('[data-panel-area] .act-correct-refusal')?.focus();
-      return;
-    }
-    if (!still(token)) return;
-    await afterCorrection(item);
+    const url = recordUrl(item, 'lines');
+    const before = Math.max(editsOf(rowOf(item) || item, 'owner_lines'), linesSent.get(url) || 0);
+    return change(item, url, { lines, speaker }, {
+      kind: 'edit-lines',
+      refused: (error) => REFUSED.includes(error.reasonCode)
+        || (String(error.reasonCode).startsWith('owner_line_') && error.reasonCode !== 'owner_line_unsaved'),
+      shown: (row) => editsOf(row, 'owner_lines') > before,
+      saved(_, onIt) {
+        linesSent.set(url, before + 1);
+        if (control) control.disabled = false;
+        if (onIt()) {
+          sent.forEach((key) => c.ticked.delete(key));
+          if (c.ticked.size) {
+            // The lines ticked since are still to be answered for.
+            const panelArea = document.querySelector('[data-panel-area]');
+            panelArea.querySelectorAll('[data-line-key]').forEach((box) => { box.checked = c.ticked.has(box.getAttribute('data-line-key')); });
+            askAboutTicked(panelArea, c);
+            c.refusal = null;
+            panelArea.querySelector('.act-correct-refusal')?.remove();
+          } else {
+            dropForm();
+            renderPanel();
+            focusNext(document.querySelector('[data-action-correct]'));
+          }
+        }
+        return readAgain();
+      },
+      failed(error) {
+        if (error.unsettled === 'unconfirmed') linesSent.set(url, before + 1);
+        c.refusal = error.unsettled || LINE_REFUSALS[error.reasonCode] || 'refusal-line-other';
+        renderForm();
+        focusNext(document.querySelector('[data-panel-area] .act-correct-refusal'));
+      }
+    });
   }
 
-  async function submitPatch(item, patch, errEl) {
-    const token = captured();
-    if (errEl) errEl.hidden = true;
-    try {
-      await ownerPost(recordUrl(item, 'update'), { patch });
-    } catch (_) {
-      if (!still(token)) return;
-      if (errEl) errEl.hidden = false;
-      return;
-    }
-    if (!still(token)) return;
-    await afterCorrection(item);
-  }
-
-  // After a correction the panel reads the day again; while the journal thinks
-  // it through, the view says the activity is updating. A day the owner has
-  // left is not drawn.
-  async function afterCorrection(item) {
-    const token = captured();
-    if (!still(token)) return;
-    state.correct = null;
-    state.lines.delete(itemKey(item));
-    await fetchView();
-    if (!still(token)) return;
-    document.querySelector('[data-action-correct]')?.focus();
-  }
-
-  async function removeEdit(item, ed, control) {
-    const token = captured();
+  function removeEdit(item, ed, control) {
     state.notice = null;
     if (control) control.disabled = true;
-    try {
-      await ownerPost(recordUrl(item, 'edits/remove'), { position: ed.position, timestamp: ed.timestamp, actor: ed.actor });
-    } catch (err) {
-      if (!still(token)) return;
-      state.notice = REMOVE_STALE.has(err && err.reasonCode) ? 'remove-stale' : 'remove-failure';
-      if (state.notice === 'remove-stale') await fetchView();
-      else renderPanel();
-      return;
-    }
-    if (!still(token)) return;
-    state.lines.delete(itemKey(item));
-    state.notice = item && item.source === 'body' ? 'history-undo-receipt-body' : 'history-undo-receipt';
-    await fetchView();
+    const url = recordUrl(item, 'edits/remove');
+    return change(item, url, { position: ed.position, timestamp: ed.timestamp, actor: ed.actor }, {
+      subject: `${url} ${ed.position} ${ed.timestamp}`,
+      kind: 'remove-edit',
+      failureText: STRINGS['remove-failure'],
+      refused: [...REFUSED, ...REMOVE_STALE, 'activity_edit_not_removable', 'activity_edit_not_recorded', 'owner_line_edit_unreadable'],
+      shown: (row) => Boolean((row.edits || []).find(one => one.position === ed.position && one.timestamp === ed.timestamp)?.removed),
+      saved(_, onIt) {
+        if (onIt()) {
+          state.notice = item.source === 'body' ? 'history-undo-receipt-body' : 'history-undo-receipt';
+          renderPanel();
+        }
+        return readAgain();
+      },
+      failed(error) {
+        const stale = REMOVE_STALE.has(error.reasonCode);
+        state.notice = error.unsettled || (stale ? 'remove-stale' : 'remove-failure');
+        renderPanel();
+        return stale ? readAgain() : undefined;
+      }
+    });
   }
 
   function mediaKeyId(m) {
@@ -3664,6 +3916,7 @@
 
   function resetMediaUiState() {
     state.expandedMedia = false;
+    state.removedOpen = false;
     state.movingMediaKey = null;
     state.mediaMoveQuery = '';
     state.mediaNotice = null;
@@ -3876,7 +4129,7 @@
     }
 
     if (removed.length > 0) {
-      html += `<details class="act-media-removed" data-media-removed>`;
+      html += `<details class="act-media-removed" data-media-removed${state.removedOpen ? ' open' : ''}>`;
       html += `<summary class="act-media-removed-summary">${esc(activityText('media.removed.summary', activityCount(removed.length)))}</summary>`;
       html += `<p class="act-media-removed-note">${esc(activityText('media.removed.note'))}</p>`;
       html += `<ul class="act-media-removed-list">`;
@@ -3971,124 +4224,162 @@
     return html;
   }
 
-  function postMediaAction(item, action, payload, control) {
-    const url = `/app/activities/api/day/${encodeURIComponent(state.day)}/record/${encodeURIComponent(item.id)}/media/${action}?facet=${encodeURIComponent(item.facet)}`;
-    const opts = {
-      method: 'POST',
-      headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    };
-    if (control && window.saveControl) {
-      return window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false });
-    }
-    return window.apiJson(url, opts);
+  // These answers carry their code in `error`.
+  function mediaRefused(error) {
+    return error.status === 400
+      || ['activity_not_found', 'activity_owner_only', 'activity_hidden'].includes(error.reasonCode || error.payload?.error);
   }
 
-  async function mutateMediaRemove(item, media, control, focusIdx) {
-    const token = captured();
+  const hasMedia = (list, media) => (list || []).some(m => mediaKeyId(m) === mediaKeyId(media));
+
+  const MOVE_REFUSED = (error) => error.status === 400 || (error.reasonCode || error.payload?.error) === 'activity_owner_only';
+
+  // The pictures as an answer lists them. True when it did.
+  function takeMedia(item, reply) {
+    const row = rowOf(item);
+    if (!row || !Array.isArray(reply.media)) return false;
+    row.media = reply.media;
+    row.removed_media = reply.removed_media || [];
+    return true;
+  }
+
+  // What was said about its pictures, if it is the open one.
+  function clearMediaErrors(item) {
+    if (!selects(item)) return;
     state.mediaError = null;
-    try {
-      const resp = await postMediaAction(item, 'remove', { key: media.key }, control);
-      if (!still(token)) return;
-      if (resp && Array.isArray(resp.media)) item.media = resp.media;
-      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
-      if (state.movingMediaKey === mediaKeyId(media)) state.movingMediaKey = null;
-      const receipt = activityText(`media.remove.receipt.${mediaKindTag(media)}`);
-      const undoFn = () => {
-        if (!live()) return;
-        mutateMediaRestore(item, media, null);
-      };
-      state.mediaNotice = { text: receipt, undo: undoFn };
-      window.AppServices?.notifications?.show?.({
-        app: 'activities',
-        title: receipt,
-        dismissible: true,
-        autoDismiss: 8000,
-        buttons: [{ label: activityText('media.action.undo'), onClick: undoFn }]
-      });
-      renderPanel();
-      const panelEl = document.querySelector('[data-panel-area]');
-      const target =
-        panelEl?.querySelector(`[data-media-open="${focusIdx}"]`) ||
-        panelEl?.querySelector(`[data-media-open="${Math.max(0, focusIdx - 1)}"]`) ||
-        panelEl?.querySelector('[data-media-undo]') ||
-        panelEl?.querySelector('.act-media-removed-summary');
-      target?.focus();
-    } catch (_) {
-      if (!still(token)) return;
-      state.mediaError = activityText('media.remove.error');
-      renderPanel();
-    }
-  }
-
-  async function mutateMediaRestore(item, media, control) {
-    const token = captured();
-    state.mediaError = null;
-    try {
-      const resp = await postMediaAction(item, 'restore', { key: media.key }, control);
-      if (!still(token)) return;
-      if (resp && Array.isArray(resp.media)) item.media = resp.media;
-      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
-      state.mediaNotice = { text: activityText('media.restore.receipt'), undo: null };
-      renderPanel();
-    } catch (_) {
-      if (!still(token)) return;
-      state.mediaError = activityText('media.restore.error');
-      renderPanel();
-    }
-  }
-
-  async function mutateMediaMove(item, media, target, control) {
-    const token = captured();
     state.mediaMoveError = null;
-    try {
-      const resp = await postMediaAction(
-        item,
-        'move',
-        { key: media.key, target: { facet: target.facet, day: target.day, id: target.id } },
-        control
-      );
-      if (!still(token)) return;
-      if (resp && Array.isArray(resp.media)) item.media = resp.media;
-      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
-      state.movingMediaKey = null;
-      state.mediaMoveQuery = '';
-      const dstTitle = (resp && resp.target_title) || target.title || target.id;
-      const receipt = activityText('media.move.receipt', [['activity_title', dstTitle]]);
-      const undoFn = async () => {
-        if (!live()) return;
-        const revUrl = `/app/activities/api/day/${encodeURIComponent(target.day)}/record/${encodeURIComponent(target.id)}/media/move?facet=${encodeURIComponent(target.facet)}`;
-        try {
-          await window.apiJson(revUrl, {
-            method: 'POST',
-            headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key: media.key, target: { facet: item.facet, day: state.day, id: item.id } })
-          });
-          if (live()) {
+  }
+
+  function showMediaReceipt(media, title, undo) {
+    window.AppServices?.notifications?.show?.({
+      app: 'activities',
+      key: `activities picture ${mediaKeyId(media)}`,
+      title,
+      dismissible: true,
+      autoDismiss: 8000,
+      buttons: [{ label: activityText('media.action.undo'), onClick: undo }]
+    });
+  }
+
+  // Where a picture went is a value: setting it twice is setting it once.
+  function setMedia(item, media, day, { removed, failureText, saved }) {
+    clearMediaErrors(item);
+    const url = recordUrl(item, removed ? 'media/remove' : 'media/restore', day);
+    return change(item, url, { key: media.key }, {
+      subject: `${url} ${mediaKeyId(media)}`,
+      day,
+      repeatable: true,
+      refused: mediaRefused,
+      shown: (row) => hasMedia(removed ? row.removed_media : row.media, media),
+      failureText,
+      saved(reply, onIt) {
+        takeMedia(item, reply);
+        clearMediaErrors(item);
+        saved(onIt);
+        // A read that is out can be from before it.
+        return readAgain();
+      },
+      failed(error) {
+        state.mediaError = STRINGS[error.unsettled] || failureText;
+        renderPanel();
+      }
+    });
+  }
+
+  function mutateMediaRemove(item, media, focusIdx) {
+    const { day } = state;
+    return setMedia(item, media, day, {
+      removed: true,
+      failureText: activityText('media.remove.error'),
+      saved(onIt) {
+        const receipt = activityText(`media.remove.receipt.${mediaKindTag(media)}`);
+        const undo = () => { if (live()) mutateMediaRestore(item, media, day); };
+        showMediaReceipt(media, receipt, undo);
+        if (!onIt()) return;
+        if (state.movingMediaKey === mediaKeyId(media)) state.movingMediaKey = null;
+        state.mediaNotice = { text: receipt, undo };
+        renderPanel();
+        const panelEl = document.querySelector('[data-panel-area]');
+        focusNext(
+          panelEl.querySelector(`[data-media-open="${focusIdx}"]`) ||
+          panelEl.querySelector(`[data-media-open="${Math.max(0, focusIdx - 1)}"]`) ||
+          panelEl.querySelector('[data-media-undo]') ||
+          panelEl.querySelector('.act-media-removed-summary')
+        );
+      }
+    });
+  }
+
+  function mutateMediaRestore(item, media, day = state.day) {
+    return setMedia(item, media, day, {
+      removed: false,
+      failureText: activityText('media.restore.error'),
+      saved(onIt) {
+        if (!onIt()) return;
+        state.mediaNotice = { text: activityText('media.restore.receipt'), undo: null };
+        renderPanel();
+      }
+    });
+  }
+
+  function mutateMediaMove(item, media, target) {
+    const { day } = state;
+    const key = mediaKeyId(media);
+    clearMediaErrors(item);
+    // Between two days a part of it can come before an error.
+    const moving = { day, kind: 'move-picture', refused: MOVE_REFUSED, shown: (row) => hasMedia(row.media, media) };
+    const undo = () => {
+      if (!live()) return;
+      const failureText = activityText('media.restore.error');
+      const back = recordUrl(target, 'media/move', target.day);
+      change(item, back, { key: media.key, target: { facet: item.facet, day, id: item.id } }, {
+        ...moving,
+        subject: `${back} ${key}`,
+        failureText,
+        saved(_, onIt) {
+          clearMediaErrors(item);
+          if (onIt()) {
             state.mediaNotice = { text: activityText('media.restore.receipt'), undo: null };
-            await fetchView();
-          }
-        } catch (_) {
-          if (live()) {
-            state.mediaError = activityText('media.restore.error');
             renderPanel();
           }
+          return readAgain();
+        },
+        failed(error) {
+          state.mediaError = STRINGS[error.unsettled] || failureText;
+          renderPanel();
         }
-      };
-      state.mediaNotice = { text: receipt, undo: undoFn };
-      window.AppServices?.notifications?.show?.({
-        app: 'activities',
-        title: receipt,
-        dismissible: true,
-        autoDismiss: 8000,
-        buttons: [{ label: activityText('media.action.undo'), onClick: undoFn }]
       });
-      await fetchView();
-    } catch (_) {
-      if (!still(token)) return;
-      state.mediaMoveError = activityText('media.move.error');
-      renderPanel();
-    }
+    };
+    const failureText = activityText('media.move.error');
+    const url = recordUrl(item, 'media/move');
+    return change(item, url, { key: media.key, target: { facet: target.facet, day: target.day, id: target.id } }, {
+      ...moving,
+      subject: `${url} ${key}`,
+      row: target,
+      failureText,
+      saved(reply, onIt) {
+        takeMedia(item, reply);
+        clearMediaErrors(item);
+        const receipt = activityText('media.move.receipt', [['activity_title', reply.target_title || target.title || target.id]]);
+        showMediaReceipt(media, receipt, undo);
+        if (onIt()) {
+          if (state.movingMediaKey === key) {
+            state.movingMediaKey = null;
+            state.mediaMoveQuery = '';
+          }
+          state.mediaNotice = { text: receipt, undo };
+          renderPanel();
+        }
+        return readAgain();
+      },
+      failed(error) {
+        const text = STRINGS[error.unsettled] || failureText;
+        // Said where the move was asked for, if that is still open.
+        if (state.movingMediaKey === key) state.mediaMoveError = text;
+        else state.mediaError = text;
+        renderPanel();
+      }
+    });
   }
 
   function openActivityMediaViewer(item, media, triggerEl, idx) {
@@ -4160,7 +4451,7 @@
     dialog.querySelector('[data-media-viewer-remove]')?.addEventListener('click', () => {
       restoreFocus = false;
       dialog.close();
-      mutateMediaRemove(item, media, null, idx);
+      mutateMediaRemove(item, media, idx);
     });
     document.body.appendChild(dialog);
     if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -4199,16 +4490,20 @@
     });
 
     container.querySelectorAll('[data-media-remove]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-media-remove'));
-        if (shown[idx]) mutateMediaRemove(item, shown[idx], e.currentTarget, idx);
+        if (shown[idx]) mutateMediaRemove(item, shown[idx], idx);
       });
     });
 
+    container.querySelector('[data-media-removed]')?.addEventListener('toggle', (e) => {
+      state.removedOpen = e.currentTarget.open;
+    });
+
     container.querySelectorAll('[data-media-restore]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-media-restore'));
-        if (removed[idx]) mutateMediaRestore(item, removed[idx], e.currentTarget);
+        if (removed[idx]) mutateMediaRestore(item, removed[idx]);
       });
     });
 
@@ -4235,16 +4530,10 @@
       const filterInput = movePanel.querySelector('#act-media-move-filter');
       filterInput?.addEventListener('input', (e) => {
         state.mediaMoveQuery = e.target.value;
-        const pos = e.target.selectionStart;
         renderPanel();
-        const nextInput = document.querySelector('[data-panel-area] #act-media-move-filter');
-        if (nextInput) {
-          nextInput.focus();
-          if (pos != null && nextInput.setSelectionRange) nextInput.setSelectionRange(pos, pos);
-        }
       });
       movePanel.querySelectorAll('[data-media-move-id]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', () => {
           if (!moving) return;
           mutateMediaMove(
             item,
@@ -4254,8 +4543,7 @@
               day: btn.getAttribute('data-media-move-day'),
               id: btn.getAttribute('data-media-move-id'),
               title: btn.getAttribute('data-media-move-title')
-            },
-            e.currentTarget
+            }
           );
         });
       });
@@ -4311,50 +4599,59 @@
     if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(title);
   }
 
-  function postRecord(item, action, control, failureText) {
-    const url = `/app/activities/api/day/${state.day}/record/${encodeURIComponent(item.id)}/${action}?facet=${encodeURIComponent(item.facet)}`;
-    const opts = { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: '{}' };
-    if (control && window.saveControl) {
-      return window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false, failureText });
-    }
-    return window.apiJson(url, opts);
+  function setHidden(item, hidden, control, saved) {
+    return change(item, recordUrl(item, hidden ? 'mute' : 'unmute'), {}, {
+      control,
+      failureText: STRINGS[hidden ? 'hide-failed' : 'unhide-failed'],
+      subject: `hidden ${itemKey(item)} ${state.day}`,
+      intent: String(hidden),
+      repeatable: true,
+      // A workout two services recorded is several records: a busy answer can
+      // come after the first of them.
+      refused: ['activity_not_found'],
+      // And one hidden record hides it, so a read can't say that they all are.
+      shown: (row) => Boolean(row.hidden) === hidden && !(hidden && isGroupedWorkout(row)),
+      saved
+    });
   }
 
-  async function mutateHide(item, control) {
-    const token = captured();
-    try {
-      await postRecord(item, 'mute', control, STRINGS['hide-failed']);
-      if (!still(token)) return;
-
-      state.outlineBlock = true;
-      state.justHidden = state.includeHidden ? null : { item };
-      await fetchView();
-      if (!still(token)) return;
+  function mutateHide(item, control) {
+    return setHidden(item, true, control, async (_, onIt) => {
+      if (state.confirmingGroupHideKey === itemKey(item)) state.confirmingGroupHideKey = null;
+      if (onIt()) {
+        state.outlineBlock = true;
+        state.justHidden = state.includeHidden ? null : { item };
+      }
+      await readAgain();
       refreshDateNav();
-      (document.querySelector(`[data-outline-unhide="${cssId(item.id)}"]`) || document.querySelector('[data-action-unhide]'))?.focus();
-    } catch (_) {
-      // saveControl has shown the error beside the control; the record is unchanged.
-    }
+      if (onIt()) focusNext(document.querySelector(`[data-outline-unhide="${cssId(item.id)}"]`) || document.querySelector('[data-action-unhide]'));
+    });
   }
 
-  async function mutateUnhide(item, control) {
-    const token = captured();
-    try {
-      await postRecord(item, 'unmute', control, STRINGS['unhide-failed']);
-      if (!still(token)) return;
-      state.outlineBlock = null;
-      state.justHidden = null;
-      await fetchView();
+  function mutateUnhide(item, control) {
+    return setHidden(item, false, control, async (_, onIt) => {
+      if (justHiddenMatches(item.id, item.facet)) {
+        state.outlineBlock = null;
+        state.justHidden = null;
+      }
+      await readAgain();
       refreshDateNav();
-      document.querySelector(`button.act-block[data-id="${cssId(item.id)}"][data-facet="${cssId(item.facet)}"]`)?.focus();
-    } catch (_) {
-      // saveControl has shown the error beside the control; the record is unchanged.
-    }
+      if (onIt() || !state.selectedId) focusNext(document.querySelector(`button.act-block[data-id="${cssId(item.id)}"][data-facet="${cssId(item.facet)}"]`));
+    });
   }
 
   function refreshDateNav() {
     const host = document.querySelector('[data-date-nav]');
     if (host && typeof host.refresh === 'function') host.refresh({ lazy: true });
+  }
+
+  // Another activity is open, or none. What was open and said on the last goes.
+  function leaveActivity() {
+    closeForm();
+    state.notice = null;
+    state.confirmingGroupHideKey = null;
+    state.expandedEvidence = false;
+    resetMediaUiState();
   }
 
   function selectBlock(id, facet) {
@@ -4368,12 +4665,7 @@
     }
     state.selectedId = id;
     state.selectedFacet = facet;
-    state.editing = false;
-    state.isDirty = false;
-    state.correct = null;
-    state.notice = null;
-    state.expandedEvidence = false;
-    resetMediaUiState();
+    leaveActivity();
     const hash = `#${encodeURIComponent(facet)}/${encodeURIComponent(id)}`;
     historyPush(window.location.pathname + window.location.search + hash);
     renderMain();
@@ -4391,10 +4683,7 @@
     const prevId = state.selectedId;
     state.selectedId = null;
     state.selectedFacet = null;
-    state.editing = false;
-    state.isDirty = false;
-    state.correct = null;
-    state.notice = null;
+    leaveActivity();
     historyPush(window.location.pathname + window.location.search);
     renderMain();
     renderPanel();
@@ -4404,17 +4693,7 @@
   }
 
   function selectFacet(facet) {
-    state.justHidden = null;
-    state.outlineBlock = null;
-    state.facet = facet;
-    state.editing = false;
-    state.isDirty = false;
-    const u = new URL(window.location.href);
-    if (facet) u.searchParams.set('facet', facet);
-    else u.searchParams.delete('facet');
-    historyPush(u.pathname + (u.search ? u.search : '') + u.hash);
-    fetchView();
-    refreshDateNav();
+    showFacet(facet, 'push');
   }
 
   function toggleScopeListbox(open) {
@@ -4631,10 +4910,11 @@
     const hiddenToggle = document.querySelector('[data-toggle-hidden]');
     if (hiddenToggle) {
       ctx.on(hiddenToggle, 'click', () => {
-        state.includeHidden = !state.includeHidden;
-        state.justHidden = null;
-        state.outlineBlock = null;
-        fetchView();
+        const includeHidden = !state.includeHidden;
+        showOther(null, 'replace', { includeHidden }, () => {
+          state.includeHidden = includeHidden;
+          state.justHidden = null;
+        });
       });
     }
 
@@ -4642,29 +4922,27 @@
     // path, including another day, is the router's.
     ctx.on(window, 'popstate', () => {
       if (pathDay() !== state.day) return;
-      const oldFacet = state.facet;
-      const wasDirty = state.editing && state.isDirty;
-      const prevSelectedId = state.selectedId;
-      const prevSelectedFacet = state.selectedFacet;
-      readUrlParams();
-      if (state.facet !== oldFacet) {
-        viewLoadedOnce = false;
-        state.editing = false;
-        state.isDirty = false;
-        fetchView();
-        const host = document.querySelector('[data-date-nav]');
-        if (host && typeof host.refresh === 'function') host.refresh();
-      } else {
-        if (wasDirty) {
-          state.selectedId = prevSelectedId;
-          state.selectedFacet = prevSelectedFacet;
-          document.querySelector('[data-edit-form] input[name="title"]')?.focus();
-          return;
-        }
-        renderMain();
-        renderPanel();
-        revealLinkedActivity();
+      const facet = new URLSearchParams(window.location.search).get('facet') || null;
+      if (facet !== state.facet) {
+        showFacet(facet, 'pop');
+        return;
       }
+      if (state.editing && state.isDirty) {
+        document.querySelector('[data-edit-form] input[name="title"]')?.focus();
+        return;
+      }
+      followAddress();
+      renderMain();
+      renderPanel();
+      revealLinkedActivity();
+    });
+
+    // Today fills in while the page is away, and a change whose read got no
+    // answer is still owed one. The updates being followed read by themselves.
+    ctx.onReturn(() => {
+      const today = window.JournalClock?.today?.() === state.day;
+      if (stopUpdates || !(behind || today)) return undefined;
+      return readAgain({ quiet: true });
     });
   }
 
@@ -4676,7 +4954,7 @@
     state.view = null;
     state.selectedFacet = null;
     state.selectedId = null;
-    state.editing = false;
+    state.editing = null;
     state.isDirty = false;
     state.expandedEvidence = false;
     resetMediaUiState();
@@ -4691,7 +4969,6 @@
     state.peoplePromise = null;
     state.peopleFailed = false;
     state.notice = null;
-    state.pollTimer = null;
   }
 
   function clearShownDay() {
@@ -4705,16 +4982,14 @@
 
   // A day step follows the address: the facet stays, the selection is whatever
   // the address names, and an edit or a correction closes without saving.
-  function changeDay(day) {
+  function changeDay(day, next) {
     if (!live()) return;
     dayEpoch += 1;
     if (dayScope) dayScope.abort();
     dayScope = window.SolStore.createAbort();
     stopPoll();
     state.lines = new Map();
-    state.editing = false;
-    state.isDirty = false;
-    state.correct = null;
+    dropForm();
     state.notice = null;
     state.separating = null;
     state.listboxOpen = false;
@@ -4726,10 +5001,15 @@
     clearShownDay();
     readUrlParams();
     state.openCorrect = new URLSearchParams(window.location.search).get('correct') === '1';
-    state.day = (day && /^\d{8}$/.test(day)) ? day : parsePathDay();
+    state.day = day;
     if (window.DateNav && typeof window.DateNav.setDay === 'function') window.DateNav.setDay(state.day);
-    showLoading();
-    fetchView();
+    take(next);
+  }
+
+  // An address with no day is today's.
+  async function needs(route, read) {
+    const day = route.day || (window.JournalClock ? window.JournalClock.today() : '');
+    await readView(read, { day, facet: new URLSearchParams(route.search).get('facet') });
   }
 
   function mountActivities(mountCtx) {
@@ -4740,6 +5020,7 @@
     dayScope = window.SolStore.createAbort();
     resetState();
     viewLoadedOnce = false;
+    behind = false;
     // An undated address is today's. The replace is synchronous, so the date
     // nav, which reads the path when the mount finishes, sees the day.
     if (!mountCtx.route.day) {
@@ -4769,10 +5050,15 @@
     showLoading();
     fetchView();
     return {
-      update(params) { changeDay(params && params.day); }
+      async update(params, move) {
+        const day = /^\d{8}$/.test(params?.day || '') ? params.day : (window.JournalClock ? window.JournalClock.today() : '');
+        const facet = new URL(move.url, window.location.href).searchParams.get('facet') || null;
+        const next = await readView(u => move.read(u), { day, facet, includeHidden: state.includeHidden });
+        if (move.commit()) changeDay(day, next);
+      }
     };
   }
 
-  window.SolViews.register('activities', { mount: mountActivities });
+  window.SolViews.register('activities', { needs, mount: mountActivities, staged: true });
 })();
 </script>
