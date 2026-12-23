@@ -1931,6 +1931,52 @@ fn oracle_5_epoch_drops_idle_channels() {
 }
 
 #[test]
+fn a_stalled_establishment_ends_at_its_allowance_and_frees_the_turn() {
+    let server = TestServer::spawn_plan(ServerPlan {
+        conn_scripts: vec![ConnScript {
+            hold_handshake: true,
+            ..Default::default()
+        }],
+        default_script: ConnScript {
+            app: vec![AppScript::Ok("hello".to_owned())],
+            ..Default::default()
+        },
+        ..Default::default()
+    });
+    let clock = Arc::new(MockClock::new());
+    let runtime = EndpointRuntime::with_pool_clock(1, clock.clone());
+    let journal_path = temp_journal("establishment_allowance");
+    let endpoint = test_endpoint(server.port);
+    let config = Map::new();
+    let generate = |id: &str| {
+        confidential_generate_attested(
+            &request(id),
+            &journal_path,
+            &endpoint,
+            &config,
+            &runtime,
+            &AcceptingCompositeVerifier,
+        )
+    };
+
+    let stalled = thread::scope(|scope| {
+        scope.spawn(|| {
+            wait_until(|| server.stats.prefaces_read.load(Ordering::SeqCst) == 1);
+            clock.advance_both(Duration::from_secs(120));
+            server.release_handshake.signal();
+        });
+        generate("stalled")
+    });
+    assert_eq!(reason_code(&stalled), Some("gateway_unreachable"));
+    assert_eq!(server.stats.proof_requests_read.load(Ordering::SeqCst), 0);
+    assert_eq!(server.stats.app_requests_read.load(Ordering::SeqCst), 0);
+
+    assert!(matches!(generate("next"), ConfidentialResult::Generated(_)));
+    assert_eq!(server.stats.app_requests_read.load(Ordering::SeqCst), 1);
+    let _ = fs::remove_dir_all(&journal_path);
+}
+
+#[test]
 fn oracle_6_age_on_both_clocks() {
     let journal_path = temp_journal("oracle_6");
     let config = Map::new();
