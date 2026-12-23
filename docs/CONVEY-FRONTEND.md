@@ -253,6 +253,9 @@ move ends.
 - One move is out at a time. A newer one ends it, and so do cancel, Escape while
   its progress shows, Back, and the owner's lock coming up. The cover a move puts
   up while it reads the lock's policy doesn't.
+- Behind the first page there is nothing of the journal's. So its first move adds a
+  spare history entry of the same address, and Back then only gives the move up. The
+  entry it arrives at takes the spare one's place.
 - A view or script file that is gone fails the move. It never reloads a page that
   has drawn a view or that the owner has typed in. Only a page that has shown
   nothing yet loads again, once.
@@ -452,10 +455,30 @@ it, reads the saved state when the reply is lost, and says what became of it. It
 answers are listed at the top of that file. Only the shell calls `lock`, `dropAll`
 and `otherJournal`.
 
+**And it is made once** (`src/change_once.rs`). A browser that finds a used
+connection cut before any reply sends the same request again by itself, and the
+page isn't told. So `api.js` puts a new random name in `X-Solstone-Change` on
+every change it sends to the journal, through `apiJson` or `fetch`, and only the
+first request with that name reaches a handler. Any other copy is answered with a
+`500` and `X-Solstone-Change-Taken`, which `api.js` hands on as a lost reply: the
+first copy may have been carried out, so the outcome is `unknown`. A new handler or
+view needs nothing for it.
+- Pressing again sends another name, so it is another change.
+- The names are kept in memory only, as hashes, for ten minutes after the request
+  is over. A restart forgets them. A change without a name goes on as if this
+  weren't there: other clients, and pages without `api.js` (setup, and the PIN
+  screen before the PIN).
+- A caller that the browser gate or a device's authorization turns away takes no
+  name. `session_gate` runs inside this layer, so a change it refuses keeps its
+  name taken.
+
 **A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
 does a PIN grant that runs out. Behind it nothing is sent, read or told, and the
 page forgets what each open change was, except its kind. At the unlock every open
-change gets an answer first, and then `ctx.onReturn` runs. So a control that waits
+change gets an answer first, and then `ctx.onReturn` runs. The answer is `not_sent`
+for one that never left, or else `unconfirmed`. It is never `saved`, even when the
+reply came behind the lock, because that reply may have said that only part was
+done. If the view of a change has gone, the shell tells the owner in a notice. So a control that waits
 for `settle` is free by the time its view reads again, and needs no case of its
 own for a lock. `dropped` always means that the view went, or that a newer press
 took over. The next change of a kind that is still in doubt asks first.
@@ -504,6 +527,10 @@ that says nothing, `onScreen` is always true and nothing here happens.
   `locked`. The app uncovers the page on that answer, so it needs a read of the
   lock's policy that was started for this showing, not an earlier one, a heartbeat
   or the clock. Without one the page says `unverified`, and goes on asking.
+- **Journal unavailable:** while the app says so, the page asks for no policy and
+  answers `unverified` once. If there is a PIN, the page closes, as it does when a
+  read fails. The app's next word that the journal is back starts one read. A
+  heartbeat, the answer to a PIN, and the owner's "try again" still start one too.
 - **A refusal by the phone's proxy** asks the app once to restore access, however
   many requests were refused together. Each read is then asked once more. If the
   app can't restore it, the page reloads once. A refused change isn't sent again
