@@ -422,7 +422,7 @@ journal.window.speakers.attribution.attribution.response.source.name.is.invalid 
 
 journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied = não foi possível aplicar essa alteração porque a frase não está no estado certo.
 
-journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = não foi possível usar esse dia.
+journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = não foi possível usar aquele dia.
 
 journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be = não foi possível ler essa solicitação JSON.
 
@@ -914,7 +914,7 @@ journal.window.speakers.error.task.conflict = essa tarefa sobre quem falou já e
 
 journal.window.speakers.error.task.not.found = não foi possível encontrar essa tarefa sobre quem falou.
 
-journal.window.speakers.error.that.day.couldn.t.be.used = não foi possível usar esse dia.
+journal.window.speakers.error.that.day.couldn.t.be.used = não foi possível usar aquele dia.
 
 journal.window.speakers.error.that.month.couldn.t.be.used = não foi possível usar esse mês.
 
@@ -1214,7 +1214,7 @@ journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.mis
 
 journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid = o nome da fonte é inválido.
 
-journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = não foi possível usar esse dia.
+journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = não foi possível usar aquele dia.
 
 journal.window.speakers.owner.write.owner.voice.response.that.json.request.couldn.t.be = não foi possível ler essa solicitação JSON.
 
@@ -1780,7 +1780,7 @@ journal.window.stats.reprocess.unconfirmed = não foi possível confirmar essa s
 
 journal.window.stats.response.invalid.day.detail = Formato de dia inválido
 
-journal.window.stats.response.invalid.day.error = não foi possível usar esse dia.
+journal.window.stats.response.invalid.day.error = não foi possível usar aquele dia.
 
 journal.window.stats.response.invalid.month.detail = Formato de mês inválido, esperado { $slot1 }
 
@@ -1904,7 +1904,7 @@ journal.window.stats.visible.text.the.last.days.split.two.ways = os últimos 30 
 
 journal.window.thinking.accessible.name.provider = provedor
 
-journal.window.thinking.accessible.name.provider.choices = opções de provedor
+journal.window.thinking.accessible.name.provider.choices = escolhas de provedor
 
 journal.window.thinking.accessible.name.show.the.last = mostrar o período mais recente
 
@@ -2150,7 +2150,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = qualquer UR
 
 journal.window.thinking.copy.available = disponível
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = traga o seu próprio modelo. a { $slot1 } nunca está no caminho. a sua chave ou o seu acesso ficam no seu diário.
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = traga o seu próprio modelo. { $slot1 } nunca está no caminho. a sua chave ou o seu acesso ficam no seu diário.
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = não foi possível acessar o processamento confidencial agora. nada está sendo enviado.
 
@@ -2352,7 +2352,7 @@ journal.window.thinking.copy.openai.will.see.the.parts.of = a OpenAI vai ver as 
 
 journal.window.thinking.copy.opening.your.browser.to.confirm = abrindo o seu navegador para confirmar…
 
-journal.window.thinking.copy.operated.by.sol.pbc = operado pela { $slot1 }
+journal.window.thinking.copy.operated.by.sol.pbc = operado por { $slot1 }
 
 journal.window.thinking.copy.pair.a.device = parear um dispositivo
 
@@ -2408,7 +2408,7 @@ journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = você saiu do ChatG
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = você saiu neste diário. para terminar, desconecte o solstone nas configurações do ChatGPT.
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = a própria { $slot1 } executa o modelo em GPUs confidenciais na Microsoft Azure. a fronteira de hardware mantém o host da nuvem excluído do que é processado. nenhum provedor de IA de terceiros está no caminho.
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } executa ela mesma o modelo em GPUs confidenciais na Microsoft Azure. a fronteira de hardware mantém o host da nuvem excluído do que é processado. nenhum provedor de IA de terceiros está no caminho.
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = faltam alguns arquivos necessários para o pensamento local. atualize o diário e tente a configuração novamente.
 
@@ -2446,7 +2446,7 @@ journal.window.thinking.copy.the.downloaded.files.couldn.t.be = não foi possív
 
 journal.window.thinking.copy.the.gpu.didn.t.have.enough = a GPU não tinha memória disponível suficiente para iniciar o modelo local.
 
-journal.window.thinking.copy.the.key.stays.in.your.journal = a chave fica no seu diário. a { $slot1 } nunca a configura nem a vê. cole uma vez; o processamento passa a usá-la a partir daqui.
+journal.window.thinking.copy.the.key.stays.in.your.journal = a chave fica no seu diário. { $slot1 } nunca a configura nem a vê. cole uma vez; o processamento passa a usá-la a partir daqui.
 
 journal.window.thinking.copy.the.local.model.stopped.before.it = o modelo local parou antes de ficar pronto.
 
@@ -2700,7 +2700,7 @@ journal.window.thinking.lane.current.can.continue = você ainda pode usar { $act
 
 journal.window.thinking.lane.description.model.requests.stay.on.your.journal = as solicitações ao modelo ficam no computador do seu diário.
 
-journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = a { $slot1 } executa o modelo em GPUs confidenciais.
+journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } executa o modelo em GPUs confidenciais.
 
 journal.window.thinking.lane.description.your.journal.sends.model.requests.to = o seu diário envia as solicitações ao modelo para o provedor ou o endpoint que você escolher. as chaves dos provedores ficam no seu diário.
 
@@ -2718,7 +2718,7 @@ journal.window.thinking.lane.fact.computer.label = no computador do seu diário
 
 journal.window.thinking.lane.fact.confidential.computer = sem modelo de pensamento local
 
-journal.window.thinking.lane.fact.confidential.where = GPUs confidenciais operadas pela sol pbc
+journal.window.thinking.lane.fact.confidential.where = GPUs confidenciais operadas por sol pbc
 
 journal.window.thinking.lane.fact.local.computer = usa vários GB de memória enquanto está ativo · a fala continua local
 
@@ -2740,7 +2740,7 @@ journal.window.thinking.lane.languages.confidential = o processamento confidenci
 
 journal.window.thinking.lane.languages.local = o modelo local escreve melhor em inglês, espanhol, francês, italiano e chinês. em outros idiomas ele comete mais erros, e em tailandês e birmanês erra com frequência. o seu próprio modelo tem os pontos fortes dele.
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = a própria { $slot1 } executa o modelo em GPUs confidenciais na Microsoft Azure. a fronteira de hardware mantém o host da nuvem excluído do que é processado. nenhum provedor de IA de terceiros está no caminho.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } executa ela mesma o modelo em GPUs confidenciais na Microsoft Azure. a fronteira de hardware mantém o host da nuvem excluído do que é processado. nenhum provedor de IA de terceiros está no caminho.
 
 journal.window.thinking.lane.retry.or.use.active = tente novamente ou use { $active_lane }.
 
@@ -2754,7 +2754,7 @@ journal.window.thinking.lane.schedule.window = fora do horário · { $start } a 
 
 journal.window.thinking.lane.sub.on.your.journal.s.computer = no computador do seu diário
 
-journal.window.thinking.lane.sub.operated.by.sol.pbc = operado pela { $slot1 }
+journal.window.thinking.lane.sub.operated.by.sol.pbc = operado por { $slot1 }
 
 journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = plano do ChatGPT, chave de provedor ou endpoint
 
