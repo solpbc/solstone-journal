@@ -183,13 +183,11 @@
   }
 
   // Create a stat card
-  function statCard(title, value, subtitle, color) {
-    const children = [
+  function statCard(title, value) {
+    return el('div', {className: 'stat-card'}, [
       el('h3', {}, [title]),
-      el('p', {className: 'stat-value', style: color ? {color} : {}}, [String(value)]),
-    ];
-    if (subtitle) children.push(el('p', {className: 'stat-subtitle'}, [subtitle]));
-    return el('div', {className: 'stat-card'}, children);
+      el('p', {className: 'stat-value'}, [String(value)]),
+    ]);
   }
 
   // Create a progress card
@@ -832,15 +830,38 @@
     ]);
   }
 
-  function backlogList(bl, counts, C) {
-    const days = (Array.isArray(bl.days) ? bl.days : []).filter(day => catchingUpDay(day, bl));
-    if (!days.length) return null;
+  // What the journal has still to read, in one line. The count covers the whole
+  // journal and the verdict only the last 30 days, and the verdict can be the
+  // newer of the two. So once it says all is caught up, only what is older than
+  // those 30 days is named.
+  function waitingLine(stats, counts) {
+    const bl = stats.backlog;
+    const caughtUp = bl && bl.degraded !== true && counts.pending === 0 && counts.stuck === 0;
+    const waiting = count(caughtUp
+      ? stats.older_segments_pending_think
+      : (stats.totals || {}).segments_pending_think);
+    if (!waiting) return null;
+    return renderCount(caughtUp
+      ? 'journal.window.stats.backlog.older.waiting.count'
+      : 'journal.window.stats.backlog.waiting.count', waiting);
+  }
+
+  function backlogList(stats, counts, C) {
+    const bl = stats.backlog;
+    const days = bl && bl.degraded !== true && Array.isArray(bl.days)
+      ? bl.days.filter(day => catchingUpDay(day, bl))
+      : [];
+    const waiting = waitingLine(stats, counts);
+    if (!days.length && !waiting) return null;
 
     const children = [el('summary', {}, [window.JournalI18n.render('journal.window.stats.backlog.details')])];
-    children.push(el('p', {className: 'backlog-routine-note'}, [C.CATCHING_UP_TAIL]));
-    children.push(
-      el('div', {className: 'backlog-rows'}, days.map(day => backlogRow(day, C, bl)))
-    );
+    if (waiting) children.push(el('p', {className: 'backlog-waiting'}, [waiting]));
+    if (days.length) {
+      children.push(el('p', {className: 'backlog-routine-note'}, [C.CATCHING_UP_TAIL]));
+      children.push(
+        el('div', {className: 'backlog-rows'}, days.map(day => backlogRow(day, C, bl)))
+      );
+    }
     return el('details', {className: 'backlog-list'}, children);
   }
 
@@ -903,9 +924,8 @@
     // backlog sits several screens down (X-11/G2-36) — name it here, right
     // under the verdict, instead of leaving the owner to reconcile the two
     // numbers on their own. "waiting to be transcribed" names the specific
-    // population (pending_segments) so it reads as a different job from the
-    // broader "items needing processing" tile further down the page, which
-    // counts every processing step, not just audio (G2-41).
+    // population (pending_segments), so it reads as a different job from the
+    // items waiting to be read under "processing details" (G2-41).
     const olderQueued = count((stats.totals || {}).pending_segments);
     if (bl && bl.degraded !== true && counts.pending === 0 && counts.stuck === 0 && olderQueued > 0) {
       heroChildren.push(el('p', {className: 'backlog-hero-line backlog-hero-secondary'}, [
@@ -919,9 +939,9 @@
     if (bl && bl.degraded !== true) {
       const needsHand = stuckBucket(bl, C);
       if (needsHand) section.appendChild(needsHand);
-      const list = backlogList(bl, counts, C);
-      if (list) section.appendChild(list);
     }
+    const list = backlogList(stats, counts, C);
+    if (list) section.appendChild(list);
 
     main.insertBefore(section, statsGrid);
   }
@@ -930,7 +950,6 @@
     [
       'statsGrid',
       'progressSection',
-      'repairSection',
       'tokenChart',
       'audioChart',
       'heatmap',
@@ -1020,11 +1039,11 @@
     // Render stats cards
     const statsGrid = document.getElementById('statsGrid');
     statsGrid.innerHTML = ''; // Clear existing content
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.days'), totalDays.toLocaleString(), ''));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.audio'), totalAudioHours.toLocaleString(), ''));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.screen'), totalScreenHours.toLocaleString(), ''));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.tokens'), fmtTokens(totalTokens), ''));
-    const diskCard = statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0), '');
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.days'), totalDays.toLocaleString()));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.audio'), totalAudioHours.toLocaleString()));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.screen'), totalScreenHours.toLocaleString()));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.tokens'), fmtTokens(totalTokens)));
+    const diskCard = statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0));
     if (stats.disk_measured_at) {
       diskCard.appendChild(el('time', {className: 'stat-subtitle', datetime: stats.disk_measured_at}, [
         updatedText(stats.disk_measured_at)
@@ -1107,53 +1126,6 @@
       activityCounts,
       activityMeta
     );
-
-    // Render repairs if needed. pending_segments is dropped from this list
-    // (G2-36): the audio-processing bar above already carries that same
-    // all-time figure ("N pending"), so it isn't repeated as its own tile
-    // here under a second name.
-    const repairs = ['segments_pending_think'];
-    const hasRepairs = repairs.some(key => (totals[key] || 0) > 0);
-    const repairSection = document.getElementById('repairSection');
-    repairSection.innerHTML = '';
-
-    if (hasRepairs) {
-      const alert = el('div', {className: 'chart-section alert-repair'}, [
-        el('h2', {}, [window.JournalI18n.render('journal.window.stats.repair.heading')]),
-        // This tile counts every processing step (audio, screen, and
-        // everything else waiting on the thinking pass), not just the
-        // audio backlog named in the verdict above — the two are different
-        // jobs, not two answers to the same question (G2-41).
-        el('p', {className: 'repair-section-note'}, [
-          window.JournalI18n.render('journal.window.stats.repair.detail')
-        ]),
-        el('div', {className: 'stats-grid', id: 'repairGrid'})
-      ]);
-
-      const repairGrid = alert.querySelector('#repairGrid');
-      const repairLabels = {
-        segments_pending_think: window.JournalI18n.render('journal.window.stats.repair.thinking')
-      };
-      // Neutral during routine automatic catch-up; --danger only when days are
-      // stuck or the backlog report itself is degraded.
-      const backlogCounted = backlogCounts(stats);
-      const hasProblem = backlogCounted.stuck > 0
-        || (stats.backlog && stats.backlog.degraded === true);
-      const repairColor = hasProblem ? 'var(--danger)' : null;
-
-      repairs.forEach(key => {
-        const repairCount = totals[key] || 0;
-        if (repairCount > 0) {
-          // These are all-time totals, distinct from the 30-day backlog
-          // verdict above them (G2-09).
-          repairGrid.appendChild(
-            statCard(repairLabels[key], repairCount.toLocaleString(), window.JournalI18n.render('journal.window.stats.visible.text.since.your.journal.began'), repairColor)
-          );
-        }
-      });
-
-      repairSection.appendChild(alert);
-    }
   }
 
   function readFailure(retryAgain) {

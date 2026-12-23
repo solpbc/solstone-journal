@@ -1,0 +1,30 @@
+{
+  "description": "Parts of the journal from before the last 30 days that it has taken in and not yet read through. count is the displayed number.",
+  "context": "Journal window, stats view, under processing details. Parts of the journal from before the last 30 days that it has taken in and not yet read through. count is the displayed number.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "6608d2c965b62d7f3f5af23f377aa07b561b2dbaac59f76aa6556afd0e602cce",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

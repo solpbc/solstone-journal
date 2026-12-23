@@ -14633,6 +14633,11 @@ journal.window.stats.backlog.older.audio.count = { $quantity ->
        *[other] { $count } older audio segments from before the last 30 days are still waiting to be transcribed.
     }
 
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+        [one] { $count } item from before the last 30 days is still waiting to be read.
+       *[other] { $count } items from before the last 30 days are still waiting to be read.
+    }
+
 journal.window.stats.backlog.redo.cancel = leave as is
 
 journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
@@ -14652,6 +14657,11 @@ journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
 journal.window.stats.backlog.unfinished.one.day = { $quantity ->
         [one] an activity from { $oldest_day } couldn't finish processing →
        *[other] { $count } activities from { $oldest_day } couldn't finish processing →
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+        [one] { $count } item in your journal is still waiting to be read.
+       *[other] { $count } items in your journal are still waiting to be read.
     }
 
 journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categories })
@@ -17324,12 +17334,6 @@ journal.window.stats.progress.audio = audio processing
 journal.window.stats.refresh = refresh
 
 journal.window.stats.refresh.checked = checked just now
-
-journal.window.stats.repair.detail = this counts every step of processing, not just the audio backlog above.
-
-journal.window.stats.repair.heading = items needing processing
-
-journal.window.stats.repair.thinking = material waiting for the thinking pass
 
 journal.window.stats.response.invalid.day.detail = Invalid day format
 

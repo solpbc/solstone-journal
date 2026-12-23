@@ -1321,6 +1321,25 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(english.qa('.heatmap-hour')[14].getAttribute('aria-label').startsWith('2'));
   });
 
+  await test('what is still to read sits under "processing details" and never argues with the verdict', async () => {
+    const details = async (overrides) => {
+      const answer = statsAnswer(overrides);
+      answer.stats.totals.segments_pending_think = 7;
+      answer.stats.older_segments_pending_think = overrides.older;
+      const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+      assert.ok(p.errors.length === 0, 'no error');
+      return p.q('.backlog-list .backlog-waiting')?.textContent || '';
+    };
+    const caughtUp = { pending_days: 0, stuck_days: 0, degraded: false, days: [] };
+    assert.ok((await details({ older: 3 })).includes('7'), 'a day is catching up: the whole count');
+    // Caught up covers the last 30 days, so only older items can still wait.
+    const older = await details({ backlog: caughtUp, older: 3 });
+    assert.ok(older.includes('3') && !older.includes('7'), `caught up: only what is older (${older})`);
+    assert.strictEqual(await details({ backlog: caughtUp, older: 0 }), '', 'caught up with nothing older: no count');
+    assert.strictEqual(await details({ backlog: caughtUp }), '', 'an earlier report can\'t say what is older: no count');
+    assert.ok((await details({ backlog: undefined, older: 3 })).includes('7'), 'no verdict: the whole count');
+  });
+
   await test('the dates under the token bars name the bars in view, and follow the scroll', async () => {
     const answer = statsAnswer();
     const days = ['20261110', '20261111', '20261112', '20261113', '20261114'];

@@ -2459,12 +2459,6 @@ journal.window.stats.refresh = रीफ़्रेश करें
 
 journal.window.stats.refresh.checked = अभी-अभी जाँचा गया
 
-journal.window.stats.repair.detail = इसमें प्रोसेसिंग के सभी चरण गिने जाते हैं, सिर्फ़ ऊपर का बाकी ऑडियो नहीं।
-
-journal.window.stats.repair.heading = जिन आइटम की प्रोसेसिंग बाकी है
-
-journal.window.stats.repair.thinking = जिस सामग्री का विश्लेषण बाकी है
-
 journal.window.stats.response.invalid.day.detail = दिन का फ़ॉर्मैट अमान्य है
 
 journal.window.stats.response.invalid.day.error = उस दिन का इस्तेमाल नहीं हो सका।

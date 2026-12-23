@@ -1791,12 +1791,6 @@ journal.window.stats.refresh = రిఫ్రెష్ చేయండి
 
 journal.window.stats.refresh.checked = ఇప్పుడే తనిఖీ చేసింది
 
-journal.window.stats.repair.detail = ఇది ఆడియో బ్యాక్‌లాగ్‌తో పాటు ప్రాసెసింగ్‌లోని ప్రతి దశనూ లెక్కిస్తుంది.
-
-journal.window.stats.repair.heading = ప్రాసెసింగ్ కావలసిన అంశాలు
-
-journal.window.stats.repair.thinking = ఆలోచన దశ కోసం వేచి ఉన్న సమాచారం
-
 journal.window.stats.response.invalid.day.detail = చెల్లని రోజు ఆకృతి
 
 journal.window.stats.response.invalid.day.error = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.

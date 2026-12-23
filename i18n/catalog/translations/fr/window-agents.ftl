@@ -2503,12 +2503,6 @@ journal.window.stats.refresh = actualiser
 
 journal.window.stats.refresh.checked = vérifié à l’instant
 
-journal.window.stats.repair.detail = le total comprend toutes les étapes du traitement, au-delà de l’audio en attente ci-dessus.
-
-journal.window.stats.repair.heading = éléments à traiter
-
-journal.window.stats.repair.thinking = contenu en attente de réflexion
-
 journal.window.stats.response.invalid.day.detail = Format de date non valide
 
 journal.window.stats.response.invalid.day.error = impossible d’utiliser ce jour.

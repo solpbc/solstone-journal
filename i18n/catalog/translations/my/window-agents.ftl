@@ -2416,12 +2416,6 @@ journal.window.stats.refresh = အသစ်ပြန်တင်
 
 journal.window.stats.refresh.checked = ခုနက စစ်ဆေးပြီး
 
-journal.window.stats.repair.detail = စီမံလုပ်ဆောင်မှု အဆင့်တိုင်းကို ရေတွက်သည်။ အပေါ်တွင် ပြထားသည့် စောင့်နေသော အသံများထက် ပိုကျယ်သည်။
-
-journal.window.stats.repair.heading = စီမံလုပ်ဆောင်ရန် လိုသည့် အရာများ
-
-journal.window.stats.repair.thinking = စဉ်းစားမှုအဆင့်ကို စောင့်နေသည့် အကြောင်းအရာ
-
 journal.window.stats.response.invalid.day.detail = ရက်စွဲပုံစံ မမှန်ပါ
 
 journal.window.stats.response.invalid.day.error = ထိုရက်ကို သုံး၍မရပါ။

@@ -2415,12 +2415,6 @@ journal.window.stats.refresh = รีเฟรช
 
 journal.window.stats.refresh.checked = ตรวจสอบแล้วเมื่อสักครู่
 
-journal.window.stats.repair.detail = จำนวนนี้รวมทุกขั้นตอนการประมวลผล ไม่ใช่แค่งานเสียงที่ค้างอยู่ด้านบน
-
-journal.window.stats.repair.heading = รายการที่ต้องประมวลผล
-
-journal.window.stats.repair.thinking = ข้อมูลที่รอการคิด
-
 journal.window.stats.response.invalid.day.detail = รูปแบบวันที่ไม่ถูกต้อง
 
 journal.window.stats.response.invalid.day.error = ใช้วันนั้นไม่ได้

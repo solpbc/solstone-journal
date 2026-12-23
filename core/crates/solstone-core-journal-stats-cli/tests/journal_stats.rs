@@ -1008,6 +1008,30 @@ fn ac9_heatmap_accumulates_all_days() {
 }
 
 #[test]
+fn the_compact_report_separates_what_waits_from_before_its_days() {
+    let last = solstone_core_time::parse_day(DAY).unwrap();
+    let scans = (0..31)
+        .map(|offset| {
+            let mut scan = DayScan::default();
+            scan.stats.segments_pending_think = if offset == 30 { 5 } else { 1 };
+            let day = last - jiff::Span::new().days(offset);
+            (solstone_core_time::day_key(day), scan)
+        })
+        .collect();
+    let compact = assemble_document(
+        &scans,
+        TokenUsage::default(),
+        empty_backlog(),
+        now(),
+        vec![],
+    )
+    .dashboard("2026-04-03T12:00:00Z", None);
+    assert_eq!(compact["days"].as_object().unwrap().len(), 30);
+    assert_eq!(compact["totals"]["segments_pending_think"], 35);
+    assert_eq!(compact["older_segments_pending_think"], 5);
+}
+
+#[test]
 fn ac10_backlog_reader_error_produces_degraded_view() {
     let (temporary, system, apps) = setup();
     let writer = RecordingWriter::default();

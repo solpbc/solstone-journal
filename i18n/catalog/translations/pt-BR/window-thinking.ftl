@@ -1764,12 +1764,6 @@ journal.window.stats.refresh = atualizar
 
 journal.window.stats.refresh.checked = verificado agora há pouco
 
-journal.window.stats.repair.detail = isto conta cada etapa do processamento, não só o áudio em atraso acima.
-
-journal.window.stats.repair.heading = itens que precisam de processamento
-
-journal.window.stats.repair.thinking = material esperando a rodada de pensamento
-
 journal.window.stats.reprocess.saved = solicitação salva.
 
 journal.window.stats.reprocess.unconfirmed = não foi possível confirmar essa solicitação. tente novamente.

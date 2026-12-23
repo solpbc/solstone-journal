@@ -1,0 +1,30 @@
+{
+  "description": "Parts of the whole journal that it has taken in and not yet read through. count is the displayed number.",
+  "context": "Journal window, stats view, under processing details. Parts of the whole journal that it has taken in and not yet read through. count is the displayed number.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f2817d74f82a25aeb9af860e55ddbd84b07af4a9501ef8fb0b22edaefaee3fdc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

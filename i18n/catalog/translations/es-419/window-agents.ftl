@@ -3019,12 +3019,6 @@ journal.window.stats.progress.audio = procesamiento de audio
 
 journal.window.stats.refresh = actualizar
 
-journal.window.stats.repair.detail = esto cuenta cada paso del procesamiento, no solo la cola de audio de arriba.
-
-journal.window.stats.repair.heading = elementos que necesitan procesamiento
-
-journal.window.stats.repair.thinking = material en espera del paso de razonamiento
-
 journal.window.stats.response.invalid.day.detail = Formato de día no válido
 
 journal.window.stats.response.invalid.day.error = no se pudo usar ese día.

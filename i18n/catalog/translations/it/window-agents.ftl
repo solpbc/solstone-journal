@@ -1727,12 +1727,6 @@ journal.window.stats.refresh = aggiorna
 
 journal.window.stats.refresh.checked = controllato proprio ora
 
-journal.window.stats.repair.detail = questo conta ogni passo dell'elaborazione, non solo l'arretrato audio sopra.
-
-journal.window.stats.repair.heading = elementi da elaborare
-
-journal.window.stats.repair.thinking = materiale in attesa del passaggio di ragionamento
-
 journal.window.stats.response.invalid.day.detail = Formato del giorno non valido
 
 journal.window.stats.response.invalid.day.error = non è stato possibile usare quel giorno.

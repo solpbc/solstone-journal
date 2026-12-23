@@ -1791,12 +1791,6 @@ journal.window.stats.refresh = aktualisieren
 
 journal.window.stats.refresh.checked = gerade eben geprüft
 
-journal.window.stats.repair.detail = das zählt jeden Schritt der Verarbeitung, nicht nur den Audio-Rückstand oben.
-
-journal.window.stats.repair.heading = Elemente zur Verarbeitung
-
-journal.window.stats.repair.thinking = Material, das auf den Denkdurchgang wartet
-
 journal.window.stats.response.invalid.day.detail = Ungültiges Tagesformat
 
 journal.window.stats.response.invalid.day.error = dieser Tag konnte nicht verwendet werden.

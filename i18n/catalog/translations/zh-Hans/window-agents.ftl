@@ -2415,12 +2415,6 @@ journal.window.stats.refresh = 刷新
 
 journal.window.stats.refresh.checked = 刚刚检查过
 
-journal.window.stats.repair.detail = 这里计算的是处理的每一步，不只是上面的音频积压。
-
-journal.window.stats.repair.heading = 需要处理的项
-
-journal.window.stats.repair.thinking = 等待思考处理的内容
-
 journal.window.stats.response.invalid.day.detail = 日期格式无效
 
 journal.window.stats.response.invalid.day.error = 无法使用这个日期。

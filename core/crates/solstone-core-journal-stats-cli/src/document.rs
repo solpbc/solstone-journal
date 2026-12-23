@@ -204,9 +204,18 @@ impl StatsDocument {
             "transcript_duration": day.transcript_duration, "percept_duration": day.percept_duration,
             "day_bytes": day.day_bytes,
         }))).collect();
+        // The verdict covers the recent days, so the page can say what is older.
+        let older_segments_pending_think: u64 = self
+            .days
+            .iter()
+            .rev()
+            .skip(30)
+            .map(|(_, day)| day.segments_pending_think)
+            .sum();
         serde_json::json!({
             "schema_version": self.schema_version, "generated_at": generated_at, "day_count": self.day_count,
             "days": days, "totals": self.totals, "heatmap": self.heatmap, "disk_measured_at":disk_measured_at,
+            "older_segments_pending_think": older_segments_pending_think,
             "tokens": {"by_model": self.tokens.by_model, "by_day": recent(&self.tokens.by_day)},
             "facets": {"counts_by_day": recent(&self.facets.counts_by_day)},
             "talents": {"counts_by_day": recent(&self.talents.counts_by_day)},
