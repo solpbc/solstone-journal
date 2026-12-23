@@ -1579,6 +1579,35 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(focusOn(q) !== 'BODY', `focus is not on the page (${focusOn(q)})`);
   });
 
+  await test('a run opens on its own with what it read, and its day\'s list is one link away', async () => {
+    const read = { ...runRecord(), read: { activities: 3, entries: 5, since_ms: 1763020800000, incomplete: false } };
+    const p = await boot(env, '/app/thinking/#runs/run/use-1', { overrides: { 'GET /app/thinking/api/run/use-1': read } });
+    assert.ok(p.byId('thinkingRunsDayView').hidden, 'the day\'s list is out of the way');
+    assert.ok(!p.byId('thinkingRunsDetail').hidden && !p.byId('thinkingRunsDetailRead').hidden, 'the run says what it read');
+    assert.ok(/\b3\b/.test(p.byId('thinkingRunsDetailRead').textContent), p.byId('thinkingRunsDetailRead').textContent);
+    assert.strictEqual(p.byId('thinkingRunsDetailAll').getAttribute('href'), `#runs/${RUN_DAY}`);
+  });
+
+  await test('coming back from a run shows the list, with focus on the run just left', async () => {
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}`);
+    const opener = p.qa('.thinking-runs-run-control').find((b) => !b.closest('[hidden]'));
+    opener.focus();
+    p.press(opener);
+    await settle();
+    assert.ok(p.byId('thinkingRunsDayView').hidden && !p.byId('thinkingRunsDetail').hidden, 'the run, without the list');
+    assert.ok(focusOn(p) !== 'BODY', `focus is not on the page (${focusOn(p)})`);
+    p.window.history.back();
+    await settle();
+    assert.ok(!p.byId('thinkingRunsDayView').hidden && p.byId('thinkingRunsDetail').hidden, 'the list, without the run');
+    assert.strictEqual(p.doc.activeElement.dataset.useId, 'use-1', `focus is on the run just left (${focusOn(p)})`);
+  });
+
+  await test('a run whose record has nothing about what it read says nothing about it', async () => {
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}/pulse/use-1`);
+    assert.ok(!p.byId('thinkingRunsDetail').hidden, 'the run is open');
+    assert.ok(p.byId('thinkingRunsDetailRead').hidden, 'with no line about reading');
+  });
+
   // ---- a poll whose answer changes nothing leaves the page alone
 
   const brainChecking = clone(local.get('/app/thinking/api/providers'));

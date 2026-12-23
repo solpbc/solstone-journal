@@ -1,0 +1,38 @@
+{
+  "description": "How many of a day's activities a run read before it wrote, and that it also read what the journal processed since a time. day is a day name or date.",
+  "context": "Journal window, thinking, the page of one run, first line under its heading. \"it\" is the run.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "start_time",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "41d7ebc4c8ccfcbe89073c35d2a9cb75644b5478881f0ecca7a9605573e8361b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

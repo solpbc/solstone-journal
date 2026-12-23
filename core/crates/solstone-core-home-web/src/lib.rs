@@ -1003,6 +1003,7 @@ mod tests {
             "narrative_updated_at",
             "narrative_source",
             "narrative_window",
+            "narrative_run",
             "narrative_header",
             "pulse_needs",
             "flow_content",
@@ -1017,6 +1018,7 @@ mod tests {
             "briefing_saved_lane",
             "briefing_lateness",
             "briefing_exists",
+            "briefing_run",
             "briefing_analysis_day",
             "latest_weekly_reflection",
             "yesterday_processing",
@@ -1045,6 +1047,7 @@ mod tests {
             "sections",
             "body",
             "experiences",
+            "run",
         ]
         .into_iter()
         .map(str::to_owned)

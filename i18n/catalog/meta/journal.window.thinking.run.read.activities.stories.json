@@ -1,0 +1,38 @@
+{
+  "description": "How many of a day's activities a run read before it wrote, and for how many of those it read the full story. day is a day name or date; stories is a number.",
+  "context": "Journal window, thinking, the page of one run, first line under its heading. \"it\" is the run.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "stories",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cc0cd46d858abe5a28da31debe0c54f25ef132ff10cd84e59de2ce8ba61282be",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

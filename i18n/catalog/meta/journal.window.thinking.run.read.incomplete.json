@@ -1,0 +1,16 @@
+{
+  "description": "Follows what a run read, when some of the day was left out or couldn't be read.",
+  "context": "Journal window, thinking, the page of one run, first line under its heading. \"it\" is the run.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5426c49560faf0282edfe7ac9b92235351681d9ddef681f93d595155c97b6038",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

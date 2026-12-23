@@ -15771,6 +15771,28 @@ journal.window.thinking.pace.unfinished.share = { $share } of what your journal 
 
 journal.window.thinking.provider.local = Local
 
+journal.window.thinking.run.read.activities = { $quantity ->
+        [one] it read { $count } activity from { $day }.
+       *[other] it read { $count } activities from { $day }.
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+        [one] it read { $count } activity from { $day }, and what your journal processed since { $start_time }.
+       *[other] it read { $count } activities from { $day }, and what your journal processed since { $start_time }.
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+        [one] it read { $count } activity from { $day }, and its full story.
+       *[other] it read { $count } activities from { $day }, and the full story of { $stories } of them.
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+        [one] it read { $count } entry from { $day }.
+       *[other] it read { $count } entries from { $day }.
+    }
+
+journal.window.thinking.run.read.incomplete = it couldn't read everything from that day.
+
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
         [one] { $runs_count } run on this day completed.
        *[other] all { $runs_count } runs on this day completed.

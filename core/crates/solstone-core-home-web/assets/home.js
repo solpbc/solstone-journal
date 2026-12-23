@@ -2185,6 +2185,15 @@
         + (gaps.length ? `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.some.source.material.was.unavailable')}</p><ul>` + gaps.map(gap => '<li>' + esc(gap) + '</li>').join('') + '</ul>' : '') + '</details>';
     }
 
+    // Where "how this was written" goes: the run that wrote these words, when
+    // the journal stored which one, else the list its kind of run is in. The
+    // newest run is no stand-in, since one with nothing new writes nothing.
+    function writtenByHref(run, listHref) {
+      return typeof run === 'string' && run
+        ? '/app/thinking/#runs/run/' + encodeURIComponent(run)
+        : listHref;
+    }
+
     // The today side's written account. The tab is its heading, so it carries
     // none of its own.
     function renderNarrativeHtml(pulse) {
@@ -2192,10 +2201,11 @@
         const updated = pulse.narrative_updated_at
           ? `<span>${window.JournalI18n.renderHtml('journal.window.home.narrative.updated.timestamp', [['updated_at', window.JournalFormat.timestamp(pulse.narrative_updated_at)]])}</span>`
           : '';
+        const runs = '/app/thinking/#runs/' + encodeURIComponent(pulse.today) + '/' + encodeURIComponent(pulse.narrative_source || 'pulse');
         return '<div class="pulse-narrative" id="pulse-narrative">'
           + '<div class="pulse-narrative-content" id="pulse-narrative-content">' + markdown(pulse.narrative_content || '') + '</div>'
           + '<div class="pulse-account-meta">' + updated
-          + '<a class="pulse-tell-more" href="/app/thinking/#runs/' + encodeURIComponent(pulse.today) + '/' + encodeURIComponent(pulse.narrative_source || 'pulse') + `">${window.JournalI18n.renderHtml('journal.window.home.action.how.this.was.written')}</a>`
+          + '<a class="pulse-tell-more" href="' + esc(writtenByHref(pulse.narrative_run, runs)) + `">${window.JournalI18n.renderHtml('journal.window.home.action.how.this.was.written')}</a>`
           + '</div>'
           + narrativeScope(pulse)
           + '</div>';
@@ -2701,7 +2711,8 @@
         meta: pulse.briefing_meta,
         sections: pulse.briefing_sections,
         body: pulse.briefing_body,
-        experiences: pulse.briefing_experiences
+        experiences: pulse.briefing_experiences,
+        run: pulse.briefing_run
       });
     }
 
@@ -2714,7 +2725,8 @@
         meta: isPlainObject(data.meta) ? data.meta : null,
         sections: isPlainObject(data.sections) ? data.sections : {},
         body: Array.isArray(data.body) ? data.body.filter(isPlainObject) : [],
-        experiences: Array.isArray(data.experiences) ? data.experiences.filter(isPlainObject) : []
+        experiences: Array.isArray(data.experiences) ? data.experiences.filter(isPlainObject) : [],
+        run: typeof data.run === 'string' ? data.run : null
       };
     }
 
@@ -2966,7 +2978,7 @@
           : `<div class="pulse-briefing-placeholder">${window.JournalI18n.renderHtml('journal.window.home.visible.text.nothing.from.yesterday.was.written.up')}</div>`)
           + '<div class="pulse-account-meta">'
           + (time ? `<span>${window.JournalI18n.renderHtml('journal.window.home.briefing.written.timestamp', [['written_at', time]])}</span>` : '')
-          + '<a class="pulse-tell-more" href="' + esc(briefingRunHref(data, pulseContext)) + `">${window.JournalI18n.renderHtml('journal.window.home.action.how.this.was.written')}</a>`
+          + '<a class="pulse-tell-more" href="' + esc(writtenByHref(data.run, briefingRunHref(data, pulseContext))) + `">${window.JournalI18n.renderHtml('journal.window.home.action.how.this.was.written')}</a>`
           + '</div>';
       } else {
         body += briefingPlaceholderHtml(data, pulseContext);

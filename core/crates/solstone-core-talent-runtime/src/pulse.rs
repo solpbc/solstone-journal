@@ -250,6 +250,16 @@ pub fn commit(
         Value::from(Timestamp::now().as_millisecond()),
     );
     record.insert("window".to_owned(), window_value(&state.window));
+    // Which run these words came from. A run that finds nothing new keeps the
+    // last account, so the newest run is often not the one that wrote it.
+    if let Some(run) = prepared
+        .config
+        .get("use_id")
+        .and_then(Value::as_str)
+        .filter(|run| !run.is_empty())
+    {
+        record.insert("use_id".to_owned(), run.into());
+    }
     let gaps: Vec<_> = state
         .window
         .gaps

@@ -184,6 +184,13 @@ pub(crate) async fn api_agent_run(
                     if locale != "en-US" {
                         present_daily_error(&mut run, &journal.0, &use_id, locale);
                     }
+                    if let (Some(name), Some(day)) = (run["name"].as_str(), run["day"].as_str())
+                        && let Some(read) = solstone_core_home::account_run::run_read(
+                            &journal.0, name, day, &use_id,
+                        )
+                    {
+                        run["read"] = read;
+                    }
                     return ([(axum::http::header::VARY, "X-Solstone-Locale")], Json(run))
                         .into_response();
                 }

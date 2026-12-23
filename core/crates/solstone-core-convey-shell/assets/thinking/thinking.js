@@ -117,6 +117,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // way to count the day it is filtering (G2-B02).
     runsDayTotal: null,
     runsSelectedUseId: '',
+    runsReturnUseId: '',
     runsDetail: null,
     runsModalFocus: null,
     chatgpt: {
@@ -1570,7 +1571,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.runsLastHash = thinkingRunsHash(route);
     }
     const selectedUseId = thinkingSelectedRunId(route);
+    if (selectedUseId) linkThinkingRunsList(route);
     if (state.runsSelectedUseId !== selectedUseId) {
+      state.runsReturnUseId = selectedUseId ? '' : state.runsSelectedUseId;
       state.runsSelectedUseId = selectedUseId;
       closeThinkingPrompt();
       clearThinkingRunRenderState();
@@ -1579,6 +1582,18 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.runsRouteKey = route.key;
       state.runsNavigationGeneration += 1;
     }
+  }
+
+  // A run opens on its own, so this is the way to the others of its day.
+  function linkThinkingRunsList(route) {
+    const link = $('thinkingRunsDetailAll');
+    if (!link) return;
+    link.setAttribute('href', route.day
+      ? thinkingRunsHash(thinkingRunsRoute({...route, kind: 'runs', talent: '', useId: ''}))
+      : '#runs');
+    link.textContent = window.JournalI18n.render(route.day
+      ? 'journal.window.thinking.visible.text.all.runs.for.this.day'
+      : 'journal.window.thinking.visible.text.show.all.runs');
   }
 
   function thinkingCacheKey(kind, values = {}) {
@@ -1711,6 +1726,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     activateThinkingSectionTab(section === 'pace' ? 'thinkingPaceTab' : 'thinkingRunsTab', origin);
     if (section === 'pace') pace?.show().catch(() => {});
     if (section === 'runs') {
+      writeHidden($('thinkingRunsDayView'), Boolean(route.useId));
       if (route.kind === 'runs') loadThinkingRuns(route);
       if (route.kind === 'run-id') {
         // The previous day's list cannot identify an unresolved direct link.
@@ -1879,6 +1895,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'thinking-runs-run-control';
+    button.dataset.useId = run.id;
     // An error can be the only event, even when both summary counts are zero.
     if (currentId && run.id === currentId) button.setAttribute('aria-current', 'true');
     button.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.run.log');
@@ -2238,6 +2255,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       section.appendChild(heading);
       const details = document.createElement('details');
       details.className = 'thinking-runs-group-detail';
+      // Coming back from a run, its row is in view again.
+      const returnIndex = route.useId ? -1 : group.findIndex((run) => run.id === state.runsReturnUseId);
+      if (returnIndex >= 0) state.runsGroupOpen.set(name, true);
       details.open = state.runsGroupOpen.has(name) ? state.runsGroupOpen.get(name) : expandEveryGroup;
       const summary = document.createElement('summary');
       const failedInGroup = group.filter((run) => run.failed).length;
@@ -2274,7 +2294,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       }
       const hiddenColumns = thinkingRunHiddenColumns(group, groupNote ? groupNote.spokenFor : new Set());
       const currentIndex = route.useId ? group.findIndex(run => run.id === route.useId) : -1;
-      const shown = Math.max(state.runsGroupShown.get(name) || thinkingRunsPageSize, currentIndex + 1);
+      const shown = Math.max(state.runsGroupShown.get(name) || thinkingRunsPageSize, currentIndex + 1, returnIndex + 1);
       renderThinkingRunList(details, group.slice(0, shown), hiddenColumns, route.useId);
       if (group.length > shown) {
         const remaining = group.length - shown;
@@ -2293,6 +2313,20 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       section.appendChild(details);
       host.appendChild(section);
     });
+    if (!route.useId) focusReturnedRun(host);
+  }
+
+  // The list was hidden behind the run, so its button lost the focus.
+  function focusReturnedRun(host) {
+    const useId = state.runsReturnUseId;
+    if (!useId) return;
+    state.runsReturnUseId = '';
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== $('thinkingRunsHeading')) return;
+    // The table and the cards both hold it, and the width shows one of them.
+    const control = [...host.querySelectorAll('.thinking-runs-run-control')]
+      .find((candidate) => candidate.dataset.useId === useId && SolFocus.isShown(candidate));
+    control?.focus();
   }
 
   function renderThinkingRunsLoading() {
@@ -2537,11 +2571,42 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
   }
 
+  // What the run read, in the counts its writer stored. Most kinds of run
+  // store none, and then this says nothing.
+  function thinkingRunReadText(run) {
+    const read = run.read;
+    if (!read) return '';
+    const day = ['day', window.JournalFormat.day(run.day).toLowerCase()];
+    const counted = (value) => [['quantity', window.JournalI18n.cardinalQuantity(value)], ['count', String(value)]];
+    const sentences = [];
+    if (read.activities > 0) {
+      const args = [...counted(read.activities), day];
+      if (read.stories > 0) {
+        sentences.push(window.JournalI18n.render('journal.window.thinking.run.read.activities.stories', [...args, ['stories', String(read.stories)]]));
+      } else if (read.since_ms > 0) {
+        sentences.push(window.JournalI18n.render('journal.window.thinking.run.read.activities.since', [...args, ['start_time', window.JournalFormat.timestamp(new Date(read.since_ms).toISOString())]]));
+      } else {
+        sentences.push(window.JournalI18n.render('journal.window.thinking.run.read.activities', args));
+      }
+    } else if (read.entries > 0) {
+      sentences.push(window.JournalI18n.render('journal.window.thinking.run.read.entries', [...counted(read.entries), day]));
+    }
+    if (read.incomplete) sentences.push(window.JournalI18n.render('journal.window.thinking.run.read.incomplete'));
+    return sentences.join(' ');
+  }
+
+  function renderThinkingRunRead(run) {
+    const text = run ? thinkingRunReadText(run) : '';
+    setText('thinkingRunsDetailRead', text);
+    setHidden('thinkingRunsDetailRead', !text);
+  }
+
   function renderThinkingRunDetail(run, route) {
     state.runsDetail = run;
     const detail = $('thinkingRunsDetail');
     if (detail) detail.hidden = false;
     setText('thinkingRunsDetailHeading', talentLabel(run.name || route.talent));
+    renderThinkingRunRead(run);
     const exact = [run.name || route.talent, run.provider, run.model].filter(Boolean).join(' · ');
     setText('thinkingRunsDetailIdsText', exact);
     setHidden('thinkingRunsDetailIds', !exact);
@@ -2560,6 +2625,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function clearThinkingRunRenderState() {
     state.runsDetail = null;
     $('thinkingRunsDetail').hidden = true;
+    renderThinkingRunRead(null);
     setHidden('thinkingRunsDetailIds', true);
     $('thinkingRunsDetailFacts')?.replaceChildren();
     $('thinkingRunsOutputTab').hidden = true;

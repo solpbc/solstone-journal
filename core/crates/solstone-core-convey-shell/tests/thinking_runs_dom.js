@@ -401,6 +401,7 @@ async function main() {
   make('thinkingHeading');
   make('thinkingRunsHeading');
   make('thinkingRunsStatus');
+  make('thinkingRunsDayView');
   make('thinkingRunsDay');
   make('thinkingRunsFacet');
   make('thinkingRunsUpdated');
@@ -408,6 +409,8 @@ async function main() {
   make('thinkingRunsContent');
   make('thinkingRunsDetail');
   make('thinkingRunsDetailHeading');
+  make('thinkingRunsDetailRead');
+  make('thinkingRunsDetailAll');
   const detailIds = make('thinkingRunsDetailIds');
   detailIds.hidden = true;
   make('thinkingRunsDetailIdsText');

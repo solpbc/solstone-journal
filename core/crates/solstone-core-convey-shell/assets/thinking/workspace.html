@@ -1208,6 +1208,18 @@
       overflow-wrap: anywhere;
     }
 
+    .thinking-workspace .thinking-runs-read {
+      margin: 0 0 4px;
+    }
+
+    .thinking-workspace .thinking-runs-all {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--touch-min, 44px);
+      color: var(--orange-text-aa);
+      text-decoration: underline;
+    }
+
     .thinking-workspace .thinking-runs-modal {
       border: 0;
       border-radius: 9px;
@@ -2295,18 +2307,22 @@
     <section class="thinking-runs-panel" id="thinkingRunsPanel" data-thinking-section="runs" role="tabpanel" aria-labelledby="thinkingRunsTab" hidden>
       <h2 id="thinkingRunsHeading" tabindex="-1">{{journal.window.thinking.section.heading.runs}}</h2>
       <p class="thinking-runs-status" id="thinkingRunsStatus" role="status" aria-live="polite" hidden></p>
-      <div class="thinking-runs-controls">
-        <div id="thinkingRunsDay"></div>
-        <div class="thinking-runs-facet">
-          <label for="thinkingRunsFacet">{{journal.window.thinking.field.label.facet}}</label>
-          <select id="thinkingRunsFacet"><option value="">{{journal.window.thinking.option.label.all}}</option></select>
+      <div id="thinkingRunsDayView">
+        <div class="thinking-runs-controls">
+          <div id="thinkingRunsDay"></div>
+          <div class="thinking-runs-facet">
+            <label for="thinkingRunsFacet">{{journal.window.thinking.field.label.facet}}</label>
+            <select id="thinkingRunsFacet"><option value="">{{journal.window.thinking.option.label.all}}</option></select>
+          </div>
         </div>
+        <div class="thinking-runs-updated" id="thinkingRunsUpdated" hidden></div>
+        <div class="thinking-runs-summary" id="thinkingRunsSummary"></div>
+        <div id="thinkingRunsContent"></div>
       </div>
-      <div class="thinking-runs-updated" id="thinkingRunsUpdated" hidden></div>
-      <div class="thinking-runs-summary" id="thinkingRunsSummary"></div>
-      <div id="thinkingRunsContent"></div>
       <section class="thinking-runs-detail" id="thinkingRunsDetail" hidden>
         <h3 id="thinkingRunsDetailHeading" tabindex="-1"></h3>
+        <p class="thinking-runs-read" id="thinkingRunsDetailRead" hidden></p>
+        <a class="thinking-runs-all" id="thinkingRunsDetailAll" href="#runs">{{journal.window.thinking.visible.text.show.all.runs}}</a>
         <details class="thinking-runs-ids" id="thinkingRunsDetailIds" hidden>
           <summary>{{journal.window.thinking.disclosure.label.exact.ids}}</summary>
           <p id="thinkingRunsDetailIdsText"></p>

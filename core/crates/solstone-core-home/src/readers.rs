@@ -243,6 +243,7 @@ pub(crate) fn load_pulse_narrative_at(
             .get("window")
             .cloned()
             .and_then(|value| serde_json::from_value(value).ok()),
+        run: crate::account_run::pulse_run(context.journal_root(), &record),
     }
 }
 
@@ -1370,7 +1371,7 @@ fn think_oplogs(context: &HomeContext, day: &str) -> Result<ThinkLogRows, ()> {
 fn read_json_value(path: &std::path::Path) -> Option<Value> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
 }
-fn read_jsonl_objects(path: &std::path::Path) -> Vec<Map<String, Value>> {
+pub(crate) fn read_jsonl_objects(path: &std::path::Path) -> Vec<Map<String, Value>> {
     fs::read_to_string(path)
         .ok()
         .into_iter()
@@ -1388,6 +1389,7 @@ fn empty_pulse() -> PulseNarrative {
         updated_at: None,
         needs: Vec::new(),
         window: None,
+        run: None,
     }
 }
 fn title_case(value: &str) -> String {

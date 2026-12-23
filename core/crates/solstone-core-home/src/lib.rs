@@ -20,6 +20,7 @@
 //! `ATTENDANCE_KINDS` currently live in an axum-declaring crate; the long-term
 //! shape is to move that data to an axum-free crate.
 
+pub mod account_run;
 pub mod briefing;
 pub mod connections;
 pub mod context;

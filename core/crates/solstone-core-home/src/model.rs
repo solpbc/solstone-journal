@@ -35,6 +35,9 @@ pub struct PulseNarrative {
     pub updated_at: Option<String>,
     pub needs: Vec<String>,
     pub window: Option<PulseWindow>,
+    /// The run that wrote it. Absent on records written before runs were stored
+    /// with their words, and once the run's log is gone.
+    pub run: Option<String>,
 }
 
 /// Counts refer to input records, which may describe overlapping activity.

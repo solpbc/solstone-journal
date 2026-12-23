@@ -91,7 +91,7 @@ fn execute_fixture(
         apps_root: packaged.join("apps"),
         templates_dir: packaged.join("templates"),
     };
-    let request = json!({"name":"pulse","prompt":"","day":"20261105","input_budget":{"clipped":true,"dropped_entries":999},"cadence_window":{"since_ms":7,"segments":segments,"activities":activities}});
+    let request = json!({"name":"pulse","use_id":"1794000000001","prompt":"","day":"20261105","input_budget":{"clipped":true,"dropped_entries":999},"cadence_window":{"since_ms":7,"segments":segments,"activities":activities}});
     let mut events = Vec::new();
     let context = ExecutionContext {
         journal: journal.clone(),
@@ -192,6 +192,10 @@ fn an_empty_batch_leaves_the_days_written_account_alone() {
     let record = record.unwrap();
     assert_eq!(record["full_details"], "You planned the repair with Rowan.");
     assert_eq!(record["ts"], 1);
+    assert!(
+        record.get("use_id").is_none(),
+        "the run that kept it didn't write it"
+    );
 }
 
 #[test]
@@ -210,6 +214,7 @@ fn nonempty_success_and_clipping_keep_normal_publication() {
                 assert_eq!(record[key], output[key]);
             }
             assert_eq!(record["model"], "configured-model");
+            assert_eq!(record["use_id"], "1794000000001");
             assert!(record["generated_at"].is_string());
             if response == "clipped" {
                 assert_eq!(

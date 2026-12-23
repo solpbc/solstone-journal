@@ -185,6 +185,17 @@ assert.strictEqual(ready.includes('a planned call.'), false, ready);
 assert.strictEqual(ready.includes('a pipeline gap'), false, ready);
 assert.strictEqual(ready.includes('pulse-briefing-status-link'), false, ready);
 
+// With the run that wrote it stored, "how this was written" opens that run. A
+// missing account has no writer, so its links stay on the list.
+const written = renderYesterdaySideHtml(
+  { phase: 'eod', exists: true, analysis_day: '20261023', run: '1794436971417', sections: { yesterday: '- a steady morning.' } },
+  { briefing_analysis_day: '20261023' },
+);
+assert(written.includes('href="/app/thinking/#runs/run/1794436971417"'), written);
+assert(!written.includes('#runs/20261023/'), written);
+assert(!briefingPlaceholderHtml({ phase: 'eod', exists: false, run: '1794436971417' }, { briefing_analysis_day: '20261023' })
+  .includes('#runs/run/'));
+
 // An account whose yesterday section is empty is still an account: it says
 // so plainly, with its run, and never "wasn't written up".
 const quiet = renderYesterdaySideHtml(
@@ -274,6 +285,15 @@ assert.strictEqual(live.includes('pulse-section-header'), false, live);
 assert.strictEqual(live.toLowerCase().includes('>pulse<'), false, live);
 assert(live.includes('pulse-tell-more'), live);
 
+
+assert(live.includes('href="/app/thinking/#runs/20260906/pulse"'), live);
+const liveWritten = renderNarrativeHtml({
+  narrative_content: 'the morning remains steady.',
+  narrative_source: 'pulse',
+  narrative_run: '1794436971417',
+  today: '20260906',
+});
+assert(liveWritten.includes('href="/app/thinking/#runs/run/1794436971417"'), liveWritten);
 
 const scopeBase = { narrative_content: 'current evidence', narrative_source: 'pulse', today: '20260907' };
 const scoped = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 2, activities: 1, input_segments: 10, input_activities: 4, since_ms: null, gaps: ['<missing>']}});

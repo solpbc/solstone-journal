@@ -100,6 +100,7 @@ fn build_pulse_context(
         narrative_header,
         pulse_needs,
         narrative_window,
+        narrative_run,
     ) = if let Some(content) = narrative.content {
         (
             Some(content),
@@ -108,6 +109,7 @@ fn build_pulse_context(
             "pulse",
             narrative.needs.into_iter().map(Value::String).collect(),
             serde_json::to_value(narrative.window).unwrap_or(Value::Null),
+            narrative.run,
         )
     } else {
         (
@@ -117,6 +119,7 @@ fn build_pulse_context(
             "today's flow",
             Vec::new(),
             Value::Null,
+            None,
         )
     };
     let activities = collect_activities(account_context, &today, latest);
@@ -270,6 +273,7 @@ fn build_pulse_context(
         narrative_updated_at.into(),
     );
     fields.insert("narrative_window".to_owned(), narrative_window);
+    fields.insert("narrative_run".to_owned(), narrative_run.into());
     fields.insert("narrative_source".to_owned(), narrative_source.into());
     fields.insert("narrative_header".to_owned(), narrative_header.into());
     fields.insert("pulse_needs".to_owned(), Value::Array(pulse_needs));
@@ -289,6 +293,7 @@ fn build_pulse_context(
     fields.insert("briefing_saved_lane".to_owned(), saved_lane);
     fields.insert("briefing_lateness".to_owned(), briefing.lateness);
     fields.insert("briefing_exists".to_owned(), briefing.exists.into());
+    fields.insert("briefing_run".to_owned(), briefing.run.into());
     fields.insert(
         "latest_weekly_reflection".to_owned(),
         latest_weekly_reflection,
@@ -322,7 +327,7 @@ fn build_pulse_context(
             Value::Null
         },
     );
-    debug_assert_eq!(fields.len(), 36);
+    debug_assert_eq!(fields.len(), 38);
     PulseContext {
         fields,
         now: account_context.now_local(),
@@ -636,6 +641,7 @@ pub fn briefing_payload_at(context: &HomeContext, account_time: Option<jiff::Tim
         "sections": briefing.sections,
         "body": briefing.body,
         "experiences": briefing.experiences,
+        "run": briefing.run,
     })
 }
 
@@ -650,6 +656,8 @@ struct Briefing {
     experiences: Vec<Value>,
     body: Vec<Value>,
     body_data: bool,
+    /// The run that wrote it, when its writer stored which.
+    run: Option<String>,
 }
 
 impl Briefing {
@@ -707,6 +715,9 @@ impl Briefing {
                 compute_briefing_phase(segment_count, account_context.local_hour(), briefing_exists)
             })
         };
+        let briefing_run = briefing_exists
+            .then(|| crate::account_run::briefing_run(account_context, today))
+            .flatten();
         let briefing_lateness =
             briefing_lateness_state(&account_context.now_local(), briefing_phase);
         let briefing_experiences = collect_day_experiences(context.journal_root(), yesterday);
@@ -729,6 +740,7 @@ impl Briefing {
             experiences: briefing_experiences,
             body: briefing_body,
             body_data,
+            run: briefing_run,
         }
     }
 
@@ -1216,7 +1228,7 @@ mod tests {
             utc_day(),
         );
         let payload = pulse_payload(&context);
-        assert_eq!(payload.as_object().unwrap().len(), 35);
+        assert_eq!(payload.as_object().unwrap().len(), 37);
         assert_eq!(
             payload
                 .as_object()
@@ -1239,6 +1251,7 @@ mod tests {
                 "narrative_source",
                 "narrative_header",
                 "narrative_window",
+                "narrative_run",
                 "pulse_needs",
                 "flow_content",
                 "flow_updated_at",
@@ -1252,6 +1265,7 @@ mod tests {
                 "briefing_saved_lane",
                 "briefing_lateness",
                 "briefing_exists",
+                "briefing_run",
                 "latest_weekly_reflection",
                 "yesterday_processing",
                 "connections",
@@ -1599,6 +1613,7 @@ mod tests {
                         "sections": field("briefing_sections"),
                         "body": field("briefing_body"),
                         "experiences": field("briefing_experiences"),
+                        "run": field("briefing_run"),
                     }),
                     "hour {hour}, account time {account_time:?}"
                 );
@@ -2257,6 +2272,9 @@ mod tests {
         }
         let analysis_day = pulse["briefing_analysis_day"].clone();
         pulse.insert("briefing_body".to_owned(), json!([]));
+        // Neither reference journal stored which run wrote what.
+        pulse.insert("narrative_run".to_owned(), Value::Null);
+        pulse.insert("briefing_run".to_owned(), Value::Null);
         pulse.insert("briefing_experiences".to_owned(), json!([]));
         // The duplicate count and pin candidates came later; neither reference
         // journal holds suggestions, body data, location, or speaker voiceprints.
@@ -2287,6 +2305,7 @@ mod tests {
         // Body lines and experiences came later, and neither reference journal holds them.
         briefing.insert("body".to_owned(), json!([]));
         briefing.insert("experiences".to_owned(), json!([]));
+        briefing.insert("run".to_owned(), Value::Null);
         if let Some(sections) = briefing.get_mut("sections").and_then(Value::as_object_mut) {
             sections.remove("needs_attention");
         }
