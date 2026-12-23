@@ -1420,7 +1420,7 @@
   let mountGen = 0;
   let routeEpoch = 0;
   let routeScope = null;
-  let pollTimer = null;
+  let stopUpdates = null;
 
   const esc = (s) => (window.AppServices?.escapeHtml
     ? window.AppServices.escapeHtml(s)
@@ -1445,7 +1445,8 @@
     hiddenCount: 0,
     loadingMore: false,
     loadedOnce: false,
-    quietDayActivities: null,
+    behind: false, // a read after a change got no answer
+    quietDayActivities: null, // null until read, 'failed' without an answer
     selectedFacet: null,
     selectedId: null,
     selectedDay: null,
@@ -1459,19 +1460,17 @@
     updatingBaseline: null,
     updatingPolls: 0,
     receipt: null, // { facet, anchor_day, id, title }
+    // Each form is an object of its own, with its error and whether it is being
+    // saved, so an answer goes back to the form it is for and to no other.
     editDraft: null,
-    editError: null,
-    savingEdit: false,
     confirmReleaseHoldToken: null,
     holdReceipt: null,
-    activitiesError: null,
-    savingActivities: false,
+    activitiesForm: null,
     createDraft: null,
     createActivities: [],
     createActivitiesLoading: false,
+    createActivitiesFailed: false,
     createFoldOpen: new Set(),
-    createError: null,
-    savingCreate: false,
     listboxOpen: false,
     listSeq: 0,
     detailSeq: 0,
@@ -1499,18 +1498,73 @@
     );
   }
 
-  function ownerPost(url, body) {
-    const opts = {
-      method: 'POST',
-      headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {}),
+  // The journal answers with these before it changes an experience.
+  const REFUSED = [400, 'activity_not_found', 'invalid_day', 'activity_owner_only'];
+
+  // How many changes have been made. What a read brings may be from before one
+  // that was answered while it was out, so that read is made again.
+  let changes = 0;
+  async function current(read) {
+    for (;;) {
+      const at = changes;
+      const data = await read();
+      if (at === changes) return data;
+    }
+  }
+
+  // For what became of a change when its place on the page has gone. `exp` is the
+  // experience it was about.
+  function notice(title, exp) {
+    const action = exp
+      ? `/app/experiences/${encodeURIComponent(exp.anchor_day)}#${encodeURIComponent(exp.primary_facet)}/${encodeURIComponent(exp.id)}`
+      : window.location.pathname;
+    window.AppServices?.notifications?.show?.({ app: 'experiences', icon: 'triangle-alert', title, action, dismissible: true });
+  }
+
+  // Sends a change once, and says what became of it: `saved(experience, asked)`,
+  // with the experience as it is now, or null when nothing could tell, or
+  // `failed(text, outcome)`. Either is called again if the answer comes after the
+  // page said it couldn't tell. `failed` gives false when what the change was made
+  // on is no longer open, and the text is then shown as a notice.
+  async function change(url, body, { exp = null, shown, saved, failed, error: refusal, ...options }) {
+    const mine = ctx;
+    const read = () => mine.read(detailUrl(exp.anchor_day, exp.primary_facet, exp.id), { fresh: true });
+    let seen = null;
+    const tell = async ({ state: outcome, value }) => {
+      if (outcome === 'dropped') return;
+      if (outcome !== 'saved') {
+        const text = window.SolWrites.unsettledText(outcome) || refusal;
+        // It may have been made: the next return looks.
+        if (outcome === 'unconfirmed') state.behind = true;
+        if (!failed(text, outcome)) notice(text, exp);
+        return;
+      }
+      changes += 1;
+      let now = value?.experience || seen;
+      if (exp && !now) now = (await read().catch(() => null))?.experience;
+      if (!mine.disposed) saved(now || null, Boolean(value?.asked));
     };
-    if (window.apiJson) return window.apiJson(url, opts);
-    return fetch(url, opts).then(async (res) => {
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || res.statusText);
-      return data;
-    });
+    await tell(await window.SolWrites.settle(mine, {
+      subject: url,
+      intent: JSON.stringify(body),
+      refused: REFUSED,
+      send: () => mine.write(url, {
+        method: 'POST',
+        noAuthRedirect: true,
+        headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+      late: tell,
+      ...options,
+      ...(exp ? {
+        check: async () => (await read())?.experience || null,
+        shown: (found) => {
+          if (!found || !shown(found)) return false;
+          seen = found;
+          return true;
+        },
+      } : {}),
+    }));
   }
 
   function historyReplace(url) {
@@ -1519,15 +1573,12 @@
   }
 
   function stopPoll() {
-    if (pollTimer) {
-      if (ctx) ctx.clearTimeout(pollTimer);
-      else clearTimeout(pollTimer);
-      pollTimer = null;
-    }
+    stopUpdates?.();
+    stopUpdates = null;
   }
 
-  function pathDay() {
-    const m = (window.location.pathname || '').match(/\/app\/experiences\/(\d{8})/);
+  function pathDay(pathname = window.location.pathname) {
+    const m = (pathname || '').match(/\/app\/experiences\/(\d{8})/);
     return m ? m[1] : null;
   }
 
@@ -1614,6 +1665,23 @@
     return `${exp.anchor_day}/${exp.primary_facet}/${exp.id}`;
   }
 
+  // An experience as an answer gives it, in the list and in the pane beside it.
+  // Each takes it only in place of the same one.
+  function takeAnswer(exp, now, asked = false) {
+    if (now) {
+      const idx = state.experiences.findIndex((e) => expKey(e) === expKey(exp));
+      if (idx >= 0) state.experiences[idx] = now;
+      if (expKey(state.detail) === expKey(exp)) {
+        state.detail = now;
+        state.detailError = null;
+      }
+      if (asked) scheduleUpdatingPoll(now, hasAnyHold(now) ? 'holds' : 'plain');
+    } else {
+      fetchList({ fresh: true });
+    }
+    renderAll();
+  }
+
   function hasAnyHold(exp) {
     const h = exp?.owner_holds;
     if (!h) return false;
@@ -1625,14 +1693,14 @@
     return `${ref.day}|${f}|${ref.stream}|${ref.id}`;
   }
 
-  function buildListUrl(before) {
+  function buildListUrl(before, { day, facet, includeHidden } = state) {
     const params = new URLSearchParams();
-    if (state.day) {
-      params.set('from', state.day);
-      params.set('to', state.day);
+    if (day) {
+      params.set('from', day);
+      params.set('to', day);
     }
-    if (state.facet) params.set('facet', state.facet);
-    if (state.includeHidden) params.set('include_hidden', '1');
+    if (facet) params.set('facet', facet);
+    if (includeHidden) params.set('include_hidden', '1');
     if (before) params.set('before', before);
     params.set('limit', String(PAGE_LIMIT));
     return `/app/activities/api/experiences?${params.toString()}`;
@@ -1786,14 +1854,21 @@
 
   function renderStream() {
     const container = document.querySelector('[data-exp-stream]');
-    if (!container) return;
+    if (container) keepFocus(container, () => drawStream(container));
+  }
+
+  function drawStream(container) {
     const list = state.experiences || [];
 
     if (!list.length) {
       let html = '';
       if (state.day) {
-        const dayActs = Array.isArray(state.quietDayActivities) ? state.quietDayActivities : null;
-        if (dayActs && dayActs.length > 0) {
+        const dayActs = state.quietDayActivities;
+        if (dayActs === null) {
+          html += window.SurfaceState.loading({ text: t('loading') });
+        } else if (dayActs === 'failed') {
+          html += window.SurfaceState.error({ heading: t('load.error'), retry: true });
+        } else if (dayActs.length > 0) {
           const isToday = state.day === todayKey();
           html += `<section class="exp-empty-card" data-quiet-day="with-activities">`
             + `<h2 class="exp-empty-heading">${esc(isToday ? t('empty.day.today.heading') : t('empty.day.heading'))}</h2>`
@@ -1825,6 +1900,11 @@
         html += renderHiddenFooterHtml();
       }
       container.innerHTML = html;
+      container.querySelector('.surface-state-retry')?.addEventListener('click', () => {
+        state.quietDayActivities = null;
+        renderStream();
+        loadQuietDayActivities(state.day);
+      });
       return;
     }
 
@@ -2122,9 +2202,10 @@
     return runs;
   }
 
-  function startEditDraft(exp) {
+  // What the edit form holds of an experience.
+  function editable(exp) {
     const baseDayIso = dayToInputDate(exp.anchor_day);
-    state.editDraft = {
+    return {
       title: exp.title || '',
       summary: exp.summary || '',
       moments: (Array.isArray(exp.moments) ? exp.moments : []).map((m, idx) => ({
@@ -2142,10 +2223,66 @@
         media_refs: Array.isArray(m.media_refs) ? m.media_refs.slice() : [],
       })),
     };
-    state.editError = null;
-    state.savingEdit = false;
+  }
+
+  // `exp` is the experience the form was opened on. It is drawn from, compared
+  // with and saved to that one, whatever else the page has open by then.
+  function startEditDraft(exp) {
+    state.editDraft = { exp, ...editable(exp), saving: false, error: null };
     state.confirmReleaseHoldToken = null;
     state.holdReceipt = null;
+  }
+
+  // What the form changes of its experience.
+  function editPatch({ exp, title, summary, moments }) {
+    const baseDayIso = dayToInputDate(exp.anchor_day);
+    const momentsPayload = moments
+      .filter((m) => m.summary.trim() || (m.media_refs && m.media_refs.length))
+      .map((m, idx) => {
+        const dayPrefix = m.dayIso || baseDayIso;
+        const start = (m.origStartedAt && m.startHm === m.origStartHm)
+          ? m.origStartedAt
+          : (m.startHm ? `${dayPrefix}T${m.startHm}:00` : exp.started_at);
+        const end = (m.origEndedAt && m.endHm === m.origEndHm)
+          ? m.origEndedAt
+          : (m.endHm ? `${dayPrefix}T${m.endHm}:00` : start);
+        return {
+          id: m.id || `m${idx + 1}`,
+          started_at: start,
+          ended_at: end,
+          summary: m.summary.trim(),
+          activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
+          segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
+          media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
+        };
+      });
+
+    const patch = {};
+    if (title.trim() !== String(exp.title || '').trim()) patch.title = title.trim();
+    if (summary.trim() !== String(exp.summary || '').trim()) patch.summary = summary.trim();
+    const prevMoments = (Array.isArray(exp.moments) ? exp.moments : []).map((m, idx) => ({
+      id: m.id || `m${idx + 1}`,
+      started_at: m.started_at || '',
+      ended_at: m.ended_at || '',
+      summary: String(m.summary || '').trim(),
+      activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
+      segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
+      media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
+    }));
+    if (JSON.stringify(momentsPayload) !== JSON.stringify(prevMoments)) {
+      patch.moments = momentsPayload;
+    }
+    return patch;
+  }
+
+  // The form goes on with its experience as it is now. What the owner hasn't
+  // changed follows, so that older words are never saved as the owner's.
+  function goOnFrom(d, now) {
+    const typed = editPatch(d);
+    Object.entries(editable(now)).forEach(([part, value]) => {
+      if (!(part in typed)) d[part] = value;
+    });
+    d.exp = now;
   }
 
   function holdReleaseKind(token) {
@@ -2161,14 +2298,13 @@
       + `<p class="exp-hold-confirm-title">${esc(t(`hold.release.confirm.title.${kind}`))}</p>`
       + `<p class="exp-hold-confirm-body">${esc(t(`hold.release.confirm.body.${kind}`))}</p>`
       + `<div class="exp-hold-confirm-actions">`
-      + `<button type="button" class="exp-btn exp-btn--primary exp-btn--sm" data-exp-release-confirm="${esc(token)}"${state.savingEdit ? ' disabled' : ''}>${esc(t(`hold.release.confirm.action.${kind}`))}</button>`
-      + `<button type="button" class="exp-btn exp-btn--sm" data-exp-release-cancel${state.savingEdit ? ' disabled' : ''}>${esc(t('hold.release.confirm.cancel'))}</button>`
+      + `<button type="button" class="exp-btn exp-btn--primary exp-btn--sm" data-exp-release-confirm="${esc(token)}"${state.editDraft.saving ? ' disabled' : ''}>${esc(t(`hold.release.confirm.action.${kind}`))}</button>`
+      + `<button type="button" class="exp-btn exp-btn--sm" data-exp-release-cancel${state.editDraft.saving ? ' disabled' : ''}>${esc(t('hold.release.confirm.cancel'))}</button>`
       + `</div></div>`;
   }
 
-  function renderDetailEditHtml(exp) {
-    if (!state.editDraft) startEditDraft(exp);
-    const d = state.editDraft;
+  function renderDetailEditHtml(d) {
+    const { exp } = d;
     const holds = exp.owner_holds || {};
     const heldMoments = new Set(Array.isArray(holds.moment_ids) ? holds.moment_ids : []);
     const livePhotos = (exp.available_media || []).filter((m) => m && m.live && m.image_url);
@@ -2242,18 +2378,19 @@
     });
     html += `<div><button type="button" class="exp-btn exp-btn--sm" data-moment-add>${esc(t('moment.add'))}</button></div></div>`;
 
-    if (state.editError) {
-      html += `<p class="exp-error" role="alert">${esc(state.editError)}</p>`;
+    if (d.error) {
+      html += `<p class="exp-error" role="alert">${esc(d.error)}</p>`;
     }
 
     html += `<div class="exp-form-actions">`
-      + `<button type="button" class="exp-btn" data-exp-edit-cancel${state.savingEdit ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
-      + `<button type="submit" class="exp-btn exp-btn--primary"${state.savingEdit ? ' disabled' : ''}>${esc(t('action.save.changes'))}</button>`
+      + `<button type="button" class="exp-btn" data-exp-edit-cancel${d.saving ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
+      + `<button type="submit" class="exp-btn exp-btn--primary"${d.saving ? ' disabled' : ''}>${esc(t('action.save.changes'))}</button>`
       + `</div></form>`;
     return html;
   }
 
   function renderDetailActivitiesHtml(exp) {
+    const form = state.activitiesForm;
     const primaryTitle = facetTitle(exp.primary_facet);
     const included = Array.isArray(exp.hydrated?.activities) ? exp.hydrated.activities : [];
     const candidates = Array.isArray(exp.nearby_candidates) ? exp.nearby_candidates : [];
@@ -2266,8 +2403,8 @@
     html += `<div class="exp-form">`
       + `<h2 class="exp-detail-title">${esc(t('activities.heading'))}</h2>`;
 
-    if (state.activitiesError) {
-      html += `<p class="exp-error" role="alert">${esc(state.activitiesError)}</p>`;
+    if (form.error) {
+      html += `<p class="exp-error" role="alert">${esc(form.error)}</p>`;
     }
 
     // Included
@@ -2278,7 +2415,7 @@
       html += `<li class="exp-act-row">`
         + `<div class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(f)}<span>${esc(meta)}</span></span>`
         + `<span class="exp-act-row-title">${esc(act.title || act.description || act.activity || act.ref?.id || '')}</span></div>`
-        + `<button type="button" class="exp-btn exp-btn--sm" data-exp-remove-act="${idx}"${(!canRemove || state.savingActivities) ? ' disabled' : ''}>${esc(t('action.remove'))}</button>`
+        + `<button type="button" class="exp-btn exp-btn--sm" data-exp-remove-act="${idx}"${(!canRemove || form.saving) ? ' disabled' : ''}>${esc(t('action.remove'))}</button>`
         + `</li>`;
     });
     html += `</ul><p class="exp-helper">${esc(t('activities.remove.note'))}</p></section>`;
@@ -2306,7 +2443,7 @@
         html += `<li class="exp-act-row">`
           + `<div class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(f)}<span>${esc(meta)}</span></span>`
           + `<span class="exp-act-row-title">${esc(cand.title || cand.description || cand.activity || cand.ref?.id || '')}</span></div>`
-          + `<button type="button" class="exp-btn exp-btn--sm" data-exp-add-cand="${idx}"${state.savingActivities ? ' disabled' : ''}>${esc(t('action.add'))}</button>`
+          + `<button type="button" class="exp-btn exp-btn--sm" data-exp-add-cand="${idx}"${form.saving ? ' disabled' : ''}>${esc(t('action.add'))}</button>`
           + `</li>`;
       });
       html += '</ul>';
@@ -2371,6 +2508,8 @@
     html += `<div class="exp-field"><span class="exp-label">${esc(t('create.pick.activities'))}</span>`;
     if (state.createActivitiesLoading) {
       html += `<p class="exp-helper" role="status">${esc(t('loading'))}</p>`;
+    } else if (state.createActivitiesFailed) {
+      html += window.SurfaceState.error({ heading: t('load.error'), retry: true });
     } else if (!state.createActivities.length) {
       html += `<p class="exp-helper">${esc(t('create.no.activities'))}</p>`;
     } else {
@@ -2434,25 +2573,59 @@
       + `<textarea id="exp-create-summary" class="exp-textarea" data-create-summary placeholder="${esc(t('create.optional.placeholder'))}">${esc(d.summary)}</textarea>`
       + `</div>`;
 
-    if (state.createError) {
-      html += `<p class="exp-error" role="alert">${esc(state.createError)}</p>`;
+    if (d.error) {
+      html += `<p class="exp-error" role="alert">${esc(d.error)}</p>`;
     }
 
     html += `<div class="exp-form-actions">`
-      + `<button type="button" class="exp-btn" data-exp-create-cancel${state.savingCreate ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
-      + `<button type="submit" class="exp-btn exp-btn--primary"${state.savingCreate ? ' disabled' : ''}>${esc(t('create.submit'))}</button>`
+      + `<button type="button" class="exp-btn" data-exp-create-cancel${d.saving ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
+      + `<button type="submit" class="exp-btn exp-btn--primary"${d.saving ? ' disabled' : ''}>${esc(t('create.submit'))}</button>`
       + `</div></form>`;
     return html;
+  }
+
+  // Runs `draw`, which replaces what `area` holds. Focus and the caret stay with
+  // the same control, which it gives back.
+  function keepFocus(area, draw) {
+    const active = document.activeElement;
+    let same = '';
+    if (active && area.contains(active)) {
+      same = active.id ? `#${CSS.escape(active.id)}` : active.getAttributeNames()
+        .filter((name) => name.startsWith('data-'))
+        .map((name) => `[${name}="${CSS.escape(active.getAttribute(name))}"]`).join('');
+    }
+    const from = same ? active.selectionStart : null;
+    const to = same ? active.selectionEnd : null;
+    draw();
+    const next = same && area.querySelector(same);
+    if (!next) return null;
+    next.focus({ preventScroll: true });
+    if (typeof from === 'number') next.setSelectionRange(from, to);
+    return next;
   }
 
   function renderDetail() {
     syncShellDetailClass();
     fitDetailPane();
     const pane = document.querySelector('[data-exp-detail]');
-    if (!pane) return;
+    if (pane) keepFocus(pane, () => drawDetail(pane));
+  }
 
+  // After a read, or an answer to something else: a form the owner may be typing
+  // in stays as it is.
+  function redrawDetail() {
+    if (state.mode !== 'create' && state.mode !== 'edit') renderDetail();
+  }
+
+  function drawDetail(pane) {
     if (state.mode === 'create' && state.createDraft) {
       pane.innerHTML = renderCreateHtml();
+      pane.querySelector('.surface-state-retry')?.addEventListener('click', () => loadCreateDayActivities(state.createDraft.day));
+      return;
+    }
+
+    if (state.mode === 'edit' && state.editDraft) {
+      pane.innerHTML = renderDetailEditHtml(state.editDraft);
       return;
     }
 
@@ -2478,9 +2651,7 @@
       return;
     }
 
-    if (state.mode === 'edit') {
-      pane.innerHTML = renderDetailEditHtml(state.detail);
-    } else if (state.mode === 'activities') {
+    if (state.mode === 'activities') {
       pane.innerHTML = renderDetailActivitiesHtml(state.detail);
     } else {
       pane.innerHTML = renderDetailReadHtml(state.detail);
@@ -2491,7 +2662,7 @@
     renderHeader();
     renderReceipt();
     renderStream();
-    renderDetail();
+    redrawDetail();
   }
 
   async function loadQuietDayActivities(day) {
@@ -2500,168 +2671,221 @@
       const data = await readJson(`/app/activities/api/day/${day}/view`);
       if (!live() || state.day !== day) return;
       state.quietDayActivities = (data?.items || []).filter((it) => it && !it.hidden);
-      renderStream();
     } catch (_) {
-      state.quietDayActivities = [];
-      renderStream();
+      if (!live() || state.day !== day) return;
+      state.quietDayActivities = 'failed';
     }
+    renderStream();
   }
 
-  async function loadDetail(anchorDay, facet, id, opts) {
-    if (!anchorDay || !id) return;
-    const seq = ++state.detailSeq;
-    const silent = Boolean(opts && opts.silent);
-    if (!silent) {
-      state.detailLoading = true;
-      state.detailError = null;
-      renderDetail();
-    }
+  function detailUrl(anchorDay, facet, id) {
     const params = new URLSearchParams();
     if (facet) params.set('facet', facet);
     if (state.includeCrossFacet) params.set('include_cross_facet_candidates', '1');
-    const url = `/app/activities/api/day/${encodeURIComponent(anchorDay)}/experience/${encodeURIComponent(id)}?${params.toString()}`;
+    return `/app/activities/api/day/${encodeURIComponent(anchorDay)}/experience/${encodeURIComponent(id)}?${params.toString()}`;
+  }
+
+  // An experience as just read, put in the list, and whether the journal has
+  // finished writing it up.
+  function mergeExperience(exp) {
+    const idx = state.experiences.findIndex((e) => expKey(e) === expKey(exp));
+    if (idx >= 0) state.experiences[idx] = exp;
+    if (state.updatingKey === expKey(exp) && state.updatingBaseline
+      && `${exp.composed_at || ''}|${exp.updated_at || ''}` !== state.updatingBaseline) {
+      state.updatingKey = null;
+      stopPoll();
+    }
+  }
+
+  // `silent` for one that is on the page already. It stays without a word only
+  // when the read got no answer.
+  async function loadDetail(anchorDay, facet, id, { silent = false } = {}) {
+    if (!anchorDay || !id) return;
+    const seq = ++state.detailSeq;
+    const mine = () => seq === state.detailSeq && live() && state.selectedId === id;
+    if (!silent) {
+      state.detailLoading = true;
+      state.detailError = null;
+      redrawDetail();
+    }
     try {
-      const data = await readJson(url, silent ? { fresh: true } : undefined);
-      if (seq !== state.detailSeq || !live()) return;
-      const exp = data?.experience || null;
+      const data = await current(() => readJson(detailUrl(anchorDay, facet, id), silent ? { fresh: true } : undefined));
+      if (!mine()) return;
+      const exp = data?.experience;
+      if (!exp) throw new Error('no experience');
       state.detail = exp;
       state.detailLoading = false;
       state.detailError = null;
-      if (exp) {
-        state.selectedDay = exp.anchor_day;
-        state.selectedFacet = exp.primary_facet;
-        state.selectedId = exp.id;
-        // Merge fresh hydrated record back into stream list
-        const idx = state.experiences.findIndex((e) => e.id === exp.id && e.primary_facet === exp.primary_facet && e.anchor_day === exp.anchor_day);
-        if (idx >= 0) state.experiences[idx] = exp;
-        // Check if background compose finished
-        if (state.updatingKey === expKey(exp)) {
-          const stamp = `${exp.composed_at || ''}|${exp.updated_at || ''}`;
-          if (state.updatingBaseline && stamp !== state.updatingBaseline) {
-            state.updatingKey = null;
-            stopPoll();
-          }
-        }
-      }
+      state.selectedDay = exp.anchor_day;
+      state.selectedFacet = exp.primary_facet;
+      mergeExperience(exp);
       renderStream();
-      renderDetail();
+      redrawDetail();
     } catch (err) {
-      if (seq !== state.detailSeq || !live()) return;
+      if (!mine()) return;
       state.detailLoading = false;
-      if (!silent) {
-        state.detail = null;
-        state.detailError = t('load.error');
-        renderDetail();
-      }
+      const outcome = window.readOutcome(err);
+      if (silent && outcome === 'transient') return;
+      if (!silent || outcome === 'denied') state.detail = null;
+      state.detailError = t('load.error');
+      redrawDetail();
     }
   }
 
   function scheduleUpdatingPoll(exp, kind) {
+    if (!live() || ![state.detail, ...state.experiences].some((one) => expKey(one) === expKey(exp))) return;
     stopPoll();
-    if (!exp || !live()) return;
     state.updatingKey = expKey(exp);
     state.updatingKind = kind;
     state.updatingBaseline = `${exp.composed_at || ''}|${exp.updated_at || ''}`;
     state.updatingPolls = 0;
 
-    const tick = () => {
-      pollTimer = null;
-      if (!live() || state.updatingKey !== expKey(exp)) return;
-      if (state.updatingPolls >= MAX_POLLS) {
-        state.updatingKey = null;
-        renderDetail();
+    // Only an answered read counts towards the limit. The owner may have opened
+    // another experience meanwhile: that one stays, and this one is only
+    // brought up to date in the list.
+    const key = expKey(exp);
+    let asking = false;
+    stopUpdates = ctx.visibleInterval(async () => {
+      if (asking || state.mode !== 'read') return;
+      asking = true;
+      let fresh = null;
+      try {
+        fresh = (await current(() => readJson(detailUrl(exp.anchor_day, exp.primary_facet, exp.id), { fresh: true })))?.experience || null;
+      } catch (_) {
         return;
+      } finally {
+        asking = false;
       }
+      if (state.updatingKey !== key || state.mode !== 'read') return;
+      if (fresh) mergeExperience(fresh);
       state.updatingPolls += 1;
-      if (state.mode === 'read' && !document.hidden) {
-        loadDetail(exp.anchor_day, exp.primary_facet, exp.id, { silent: true }).then(() => {
-          if (live() && state.updatingKey === expKey(exp)) {
-            pollTimer = ctx.setTimeout(tick, POLL_MS);
-          }
-        });
-      } else {
-        pollTimer = ctx.setTimeout(tick, POLL_MS);
+      if (state.updatingKey === key && state.updatingPolls >= MAX_POLLS) {
+        state.updatingKey = null;
+        stopPoll();
       }
-    };
-    pollTimer = ctx.setTimeout(tick, POLL_MS);
+      renderStream();
+      if (state.detail && expKey(state.detail) === key) {
+        if (fresh) state.detail = fresh;
+        renderDetail();
+      }
+    }, POLL_MS);
   }
 
-  async function fetchList(opts) {
-    const append = Boolean(opts && opts.append);
-    const seq = ++state.listSeq;
+  function takeList(data, append = false) {
     const stateArea = document.querySelector('[data-exp-state-area]');
     const bodyEl = document.querySelector('[data-exp-body]');
+    state.loadedOnce = true;
+    state.loadingMore = false;
+    if (!append) state.behind = false;
+    state.facets = Array.isArray(data.facets) ? data.facets : [];
+    state.hiddenCount = Number(data.hidden_count || 0);
+    state.hasMore = Boolean(data.has_more);
+    state.nextBefore = data.next_before || null;
+    const incoming = Array.isArray(data.experiences) ? data.experiences : [];
+    if (append) {
+      const seen = new Set(state.experiences.map(expKey));
+      incoming.forEach((e) => {
+        if (!seen.has(expKey(e))) state.experiences.push(e);
+      });
+    } else {
+      state.experiences = incoming;
+    }
 
-    if (!append && !state.loadedOnce && stateArea && window.SurfaceState) {
+    if (stateArea) stateArea.innerHTML = '';
+    if (bodyEl) bodyEl.hidden = false;
+
+    if (!append && state.day && !state.experiences.length) {
+      state.quietDayActivities = null;
+      loadQuietDayActivities(state.day);
+    }
+
+    // Select from URL hash, or auto-select first on desktop when in read mode
+    if (!append && state.mode !== 'create') {
+      if (state.selectedId) {
+        const match = state.experiences.find((e) =>
+          e.id === state.selectedId
+          && (!state.selectedFacet || e.primary_facet === state.selectedFacet)
+          && (!state.selectedDay || e.anchor_day === state.selectedDay));
+        if (match) {
+          state.detail = match;
+          loadDetail(match.anchor_day, match.primary_facet, match.id, { silent: true });
+        } else if (state.selectedDay) {
+          const there = expKey(state.detail) === `${state.selectedDay}/${state.selectedFacet}/${state.selectedId}`;
+          loadDetail(state.selectedDay, state.selectedFacet, state.selectedId, { silent: there });
+        }
+      } else if (state.experiences.length && window.matchMedia && window.matchMedia('(min-width: 961px)').matches) {
+        const first = state.experiences[0];
+        state.selectedDay = first.anchor_day;
+        state.selectedFacet = first.primary_facet;
+        state.selectedId = first.id;
+        state.detail = first;
+        loadDetail(first.anchor_day, first.primary_facet, first.id, { silent: true });
+      }
+    }
+
+    renderAll();
+    ctx?.ready(state.experiences.length ? 'content' : 'empty');
+  }
+
+  // Reads the list on the page again, in place. With no answer it stays, under
+  // a note, and is read again on the return.
+  async function fetchList(opts) {
+    const seq = ++state.listSeq;
+    const stateArea = document.querySelector('[data-exp-state-area]');
+    if (!state.loadedOnce && stateArea && window.SurfaceState) {
       stateArea.innerHTML = window.SurfaceState.loading({ text: t('loading') });
+      const bodyEl = document.querySelector('[data-exp-body]');
       if (bodyEl) bodyEl.hidden = true;
     }
-    if (append) {
-      state.loadingMore = true;
-      renderStream();
-    }
-
     try {
-      const data = await readJson(buildListUrl(append ? state.nextBefore : null), { fresh: Boolean(opts && opts.fresh) });
+      const data = await current(() => readJson(buildListUrl(), { fresh: Boolean(opts && opts.fresh) }));
       if (seq !== state.listSeq || !live()) return;
-      state.loadedOnce = true;
-      state.loadingMore = false;
-      state.facets = Array.isArray(data.facets) ? data.facets : [];
-      state.hiddenCount = Number(data.hidden_count || 0);
-      state.hasMore = Boolean(data.has_more);
-      state.nextBefore = data.next_before || null;
-      const incoming = Array.isArray(data.experiences) ? data.experiences : [];
-      if (append) {
-        const seen = new Set(state.experiences.map(expKey));
-        incoming.forEach((e) => {
-          if (!seen.has(expKey(e))) state.experiences.push(e);
-        });
-      } else {
-        state.experiences = incoming;
-      }
-
-      if (stateArea) stateArea.innerHTML = '';
-      if (bodyEl) bodyEl.hidden = false;
-
-      if (!append && state.day && !state.experiences.length) {
-        state.quietDayActivities = null;
-        loadQuietDayActivities(state.day);
-      }
-
-      // Select from URL hash, or auto-select first on desktop when in read mode
-      if (!append && state.mode !== 'create') {
-        if (state.selectedId) {
-          const match = state.experiences.find((e) =>
-            e.id === state.selectedId
-            && (!state.selectedFacet || e.primary_facet === state.selectedFacet)
-            && (!state.selectedDay || e.anchor_day === state.selectedDay));
-          if (match) {
-            state.detail = match;
-            loadDetail(match.anchor_day, match.primary_facet, match.id, { silent: true });
-          } else if (state.selectedDay) {
-            loadDetail(state.selectedDay, state.selectedFacet, state.selectedId);
-          }
-        } else if (state.experiences.length && window.matchMedia && window.matchMedia('(min-width: 961px)').matches) {
-          const first = state.experiences[0];
-          state.selectedDay = first.anchor_day;
-          state.selectedFacet = first.primary_facet;
-          state.selectedId = first.id;
-          state.detail = first;
-          loadDetail(first.anchor_day, first.primary_facet, first.id, { silent: true });
-        }
-      }
-
-      renderAll();
-      ctx?.ready(state.experiences.length ? 'content' : 'empty');
+      takeList(data);
     } catch (err) {
       if (seq !== state.listSeq || !live()) return;
-      state.loadingMore = false;
+      const bodyEl = document.querySelector('[data-exp-body]');
+      if (bodyEl && window.readOutcome(err) === 'denied') {
+        state.loadedOnce = false;
+        bodyEl.hidden = true;
+      }
       if (stateArea && window.SurfaceState) {
         stateArea.innerHTML = window.SurfaceState.error({ heading: t('load.error'), retry: true, detail: err });
         stateArea.querySelector('.surface-state-retry')?.addEventListener('click', () => fetchList({ fresh: true }));
       }
-      ctx?.ready('error');
+      if (state.loadedOnce) state.behind = true;
+      else ctx?.ready('error');
     }
+  }
+
+  // The list another way. What is on the page, a form included, stays until
+  // that has been read.
+  function showList(url, change) {
+    const label = change.facet ? facetTitle(change.facet) : null;
+    return ctx.move(url, { mode: 'replace', label }, async (move) => {
+      const want = { day: state.day, facet: state.facet, includeHidden: state.includeHidden, ...change };
+      const data = await current(() => move.read(buildListUrl(null, want), { fresh: true }));
+      // Another experience may have been opened since the press.
+      const { hash } = window.location;
+      if (!move.commit()) return;
+      if (window.location.hash !== hash) historyReplace(window.location.pathname + window.location.search + hash);
+      state.listSeq += 1;
+      Object.assign(state, change);
+      takeList(data);
+    });
+  }
+
+  async function loadMore() {
+    if (state.loadingMore) return;
+    const before = state.nextBefore;
+    state.loadingMore = true;
+    renderStream();
+    await ctx.move(null, { mode: 'replace' }, async (move) => {
+      const data = await move.read(buildListUrl(before));
+      if (move.commit() && before === state.nextBefore) takeList(data, true);
+    });
+    if (!live() || !state.loadingMore) return;
+    state.loadingMore = false;
+    renderStream();
   }
 
   async function openCreateMode(preset) {
@@ -2675,6 +2899,7 @@
     if (preset && preset.preselectKey) selectedKeys.add(preset.preselectKey);
 
     state.mode = 'create';
+    state.editDraft = null;
     state.createDraft = {
       day,
       primaryFacet,
@@ -2683,12 +2908,12 @@
       selectedKeys,
       title: '',
       summary: '',
+      saving: false,
+      error: null,
     };
     state.createActivities = [];
     state.createActivitiesLoading = true;
     state.createFoldOpen = new Set();
-    state.createError = null;
-    state.savingCreate = false;
     renderDetail();
     await loadCreateDayActivities(day, preset && preset.preselectFacetId);
   }
@@ -2700,6 +2925,9 @@
       renderDetail();
       return;
     }
+    if (preselectFacetId) state.createDraft.preselect = preselectFacetId;
+    const { preselect } = state.createDraft;
+    state.createActivitiesFailed = false;
     state.createActivitiesLoading = true;
     renderDetail();
     try {
@@ -2716,8 +2944,9 @@
         const firstUnmuted = (state.facets || []).find((f) => !f.muted);
         if (firstUnmuted) state.createDraft.primaryFacet = firstUnmuted.name;
       }
-      if (preselectFacetId) {
-        const match = items.find((it) => `${it.facet}/${it.id}` === preselectFacetId);
+      if (preselect) {
+        state.createDraft.preselect = null;
+        const match = items.find((it) => `${it.facet}/${it.id}` === preselect);
         if (match) {
           state.createDraft.selectedKeys.add(`${match.facet}|${match.stream || '_default'}|${match.id}`);
           state.createDraft.primaryFacet = match.facet;
@@ -2726,210 +2955,178 @@
       state.createActivitiesLoading = false;
       renderHeader();
       renderDetail();
-      if (preselectFacetId) {
+      if (preselect) {
         document.querySelector('[data-exp-create-form] .exp-check-row input:checked')
           ?.closest('.exp-check-row')?.scrollIntoView({ block: 'center' });
       }
     } catch (_) {
-      if (!live() || state.mode !== 'create') return;
+      if (!live() || state.mode !== 'create' || state.createDraft?.day !== day) return;
       state.createActivities = [];
       state.createActivitiesLoading = false;
+      state.createActivitiesFailed = true;
       renderDetail();
     }
   }
 
-  async function handleSaveEdit() {
-    const exp = state.detail;
+  const recordUrl = (exp, action) => `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/${action}?facet=${encodeURIComponent(exp.primary_facet)}`;
+
+  // What every form does about its own change: `open` says whether it is still
+  // the one on the page.
+  function formFailed(form, open) {
+    return (text) => {
+      form.saving = false;
+      form.error = text;
+      if (!open()) return false;
+      renderDetail();
+      return true;
+    };
+  }
+
+  function handleSaveEdit() {
     const d = state.editDraft;
-    if (!exp || !d || state.savingEdit) return;
-    const title = d.title.trim();
-    if (!title) return;
-    state.savingEdit = true;
-    state.editError = null;
-    renderDetail();
-
-    const baseDayIso = dayToInputDate(exp.anchor_day);
-    const momentsPayload = d.moments
-      .filter((m) => m.summary.trim() || (m.media_refs && m.media_refs.length))
-      .map((m, idx) => {
-        const dayPrefix = m.dayIso || baseDayIso;
-        const start = (m.origStartedAt && m.startHm === m.origStartHm)
-          ? m.origStartedAt
-          : (m.startHm ? `${dayPrefix}T${m.startHm}:00` : exp.started_at);
-        const end = (m.origEndedAt && m.endHm === m.origEndHm)
-          ? m.origEndedAt
-          : (m.endHm ? `${dayPrefix}T${m.endHm}:00` : start);
-        return {
-          id: m.id || `m${idx + 1}`,
-          started_at: start,
-          ended_at: end,
-          summary: m.summary.trim(),
-          activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
-          segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
-          media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
-        };
-      });
-
-    const patch = {};
-    if (title !== String(exp.title || '').trim()) patch.title = title;
-    const summaryTrimmed = d.summary.trim();
-    if (summaryTrimmed !== String(exp.summary || '').trim()) patch.summary = summaryTrimmed;
-    const prevMoments = (Array.isArray(exp.moments) ? exp.moments : []).map((m, idx) => ({
-      id: m.id || `m${idx + 1}`,
-      started_at: m.started_at || '',
-      ended_at: m.ended_at || '',
-      summary: String(m.summary || '').trim(),
-      activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
-      segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
-      media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
-    }));
-    if (JSON.stringify(momentsPayload) !== JSON.stringify(prevMoments)) {
-      patch.moments = momentsPayload;
-    }
-
+    if (!d || d.saving || !d.title.trim()) return;
+    const { exp } = d;
+    const open = () => state.mode === 'edit' && state.editDraft === d;
+    const patch = editPatch(d);
     if (!Object.keys(patch).length) {
-      state.savingEdit = false;
       state.editDraft = null;
       state.mode = 'read';
       renderDetail();
       return;
     }
-
-    const url = `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/update?facet=${encodeURIComponent(exp.primary_facet)}`;
-    try {
-      const resp = await ownerPost(url, patch);
-      if (!live()) return;
-      state.savingEdit = false;
-      state.editDraft = null;
-      state.mode = 'read';
-      if (resp?.experience) {
-        state.detail = resp.experience;
-        const idx = state.experiences.findIndex((e) => expKey(e) === expKey(resp.experience));
-        if (idx >= 0) state.experiences[idx] = resp.experience;
-      }
-      renderAll();
-    } catch (_) {
-      if (!live()) return;
-      state.savingEdit = false;
-      state.editError = t('edit.save.error');
-      renderDetail();
-    }
-  }
-
-  async function handleReleaseHold(token) {
-    const exp = state.detail;
-    if (!exp || !token || state.savingEdit) return;
-    state.savingEdit = true;
-    state.editError = null;
+    d.saving = true;
+    d.error = null;
     renderDetail();
-    const url = `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/update?facet=${encodeURIComponent(exp.primary_facet)}`;
-    try {
-      const resp = await ownerPost(url, { clear_holds: [token] });
-      if (!live()) return;
-      state.savingEdit = false;
-      state.confirmReleaseHoldToken = null;
-      if (resp?.experience) {
-        const fresh = resp.experience;
-        const prev = state.editDraft;
-        state.detail = fresh;
-        state.holdReceipt = t(`hold.release.receipt.${holdReleaseKind(token)}`);
-        if (prev) {
-          if (token === 'title') {
-            prev.title = fresh.title || '';
-          } else if (token === 'summary') {
-            prev.summary = fresh.summary || '';
-          } else if (token.startsWith('moment:')) {
-            const targetId = token.slice('moment:'.length);
-            const freshMoment = (Array.isArray(fresh.moments) ? fresh.moments : []).find((m) => m.id === targetId);
-            const draftMoment = (prev.moments || []).find((m) => m.id === targetId);
-            if (draftMoment && freshMoment) {
-              draftMoment.summary = freshMoment.summary || '';
-            }
-          }
-          state.editDraft = prev;
-        } else {
-          startEditDraft(fresh);
+
+    const words = (moments) => JSON.stringify((moments || []).map((m) => [
+      m.id, m.started_at || '', m.ended_at || '', String(m.summary || '').trim(), m.media_refs || [],
+    ]));
+    change(recordUrl(exp, 'update'), patch, {
+      exp,
+      kind: 'edit',
+      error: t('edit.save.error'),
+      shown: (now) => now.revision !== exp.revision
+        && (!('title' in patch) || now.title === patch.title)
+        && (!('summary' in patch) || String(now.summary || '').trim() === patch.summary)
+        && (!patch.moments || words(now.moments) === words(patch.moments)),
+      saved: (now) => {
+        d.saving = false;
+        d.error = null;
+        // What was typed since the press is still to be saved.
+        const typedSince = JSON.stringify(editPatch({ ...d, exp })) !== JSON.stringify(patch);
+        if (typedSince && now) goOnFrom(d, now);
+        if (open() && !typedSince) {
+          state.editDraft = null;
+          state.mode = 'read';
         }
-        if (resp.asked) scheduleUpdatingPoll(fresh, hasAnyHold(fresh) ? 'holds' : 'plain');
-      }
-      renderAll();
-    } catch (_) {
-      if (!live()) return;
-      state.savingEdit = false;
-      state.editError = t('edit.save.error');
-      renderDetail();
-    }
+        takeAnswer(exp, now);
+        if (open()) renderDetail();
+      },
+      failed: formFailed(d, open),
+    });
   }
 
-  async function handleMutateActivities(addRefs, removeRefs) {
-    const exp = state.detail;
-    if (!exp || state.savingActivities) return;
-    state.savingActivities = true;
-    state.activitiesError = null;
+  function handleReleaseHold(token) {
+    const d = state.editDraft;
+    if (!d || !token || d.saving) return;
+    const { exp } = d;
+    const open = () => state.mode === 'edit' && state.editDraft === d;
+    const moment = token.startsWith('moment:') ? token.slice('moment:'.length) : null;
+    const part = token === 'title' ? 'title' : 'summary';
+    const heldIn = (one) => (moment === null ? one : (one.moments || []).find((m) => m.id === moment));
+    const before = heldIn(d)?.[part];
+    d.saving = true;
+    d.error = null;
     renderDetail();
-    const url = `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/activities?facet=${encodeURIComponent(exp.primary_facet)}`;
-    try {
-      const resp = await ownerPost(url, { add: addRefs, remove: removeRefs });
-      if (!live()) return;
-      state.savingActivities = false;
-      if (resp?.experience) {
-        state.detail = resp.experience;
-        const idx = state.experiences.findIndex((e) => expKey(e) === expKey(resp.experience));
-        if (idx >= 0) state.experiences[idx] = resp.experience;
-        if (resp.asked) scheduleUpdatingPoll(resp.experience, hasAnyHold(resp.experience) ? 'holds' : 'plain');
-        if (state.includeCrossFacet) {
-          loadDetail(resp.experience.anchor_day, resp.experience.primary_facet, resp.experience.id, { silent: true });
+    change(recordUrl(exp, 'update'), { clear_holds: [token] }, {
+      exp,
+      kind: 'release',
+      error: t('edit.save.error'),
+      shown: (now) => !(moment === null ? now.owner_holds?.[token] : now.owner_holds?.moment_ids?.includes(moment)),
+      saved: (now, asked) => {
+        d.saving = false;
+        d.error = null;
+        if (now) {
+          goOnFrom(d, now);
+          const held = heldIn(d);
+          const fresh = heldIn(now);
+          if (held && fresh && held[part] === before) held[part] = fresh[part] || '';
         }
-      }
-      renderAll();
-    } catch (_) {
-      if (!live()) return;
-      state.savingActivities = false;
-      state.activitiesError = t('activities.update.error');
-      renderDetail();
-    }
+        if (open()) {
+          if (state.confirmReleaseHoldToken === token) state.confirmReleaseHoldToken = null;
+          state.holdReceipt = t(`hold.release.receipt.${holdReleaseKind(token)}`);
+        }
+        takeAnswer(exp, now, asked);
+        if (open()) renderDetail();
+      },
+      failed: formFailed(d, open),
+    });
   }
 
-  async function handleHideToggle(exp, hide) {
+  function handleMutateActivities(addRefs, removeRefs) {
+    const exp = state.detail;
+    const f = state.activitiesForm;
+    if (!exp || !f || f.saving) return;
+    const open = () => state.mode === 'activities' && state.activitiesForm === f;
+    f.saving = true;
+    f.error = null;
+    renderDetail();
+    const has = (now, ref) => (now.activities || []).some((one) => refKey(one, exp.primary_facet) === refKey(ref, exp.primary_facet));
+    change(recordUrl(exp, 'activities'), { add: addRefs, remove: removeRefs }, {
+      exp,
+      kind: 'activities',
+      error: t('activities.update.error'),
+      shown: (now) => addRefs.every((ref) => has(now, ref)) && !removeRefs.some((ref) => has(now, ref)),
+      saved: (now, asked) => {
+        f.saving = false;
+        f.error = null;
+        takeAnswer(exp, now, asked);
+        if (now && open() && state.includeCrossFacet) {
+          loadDetail(now.anchor_day, now.primary_facet, now.id, { silent: true });
+        }
+      },
+      failed: formFailed(f, open),
+    });
+  }
+
+  function handleHideToggle(exp, hide) {
     if (!exp) return;
-    const action = hide ? 'mute' : 'unmute';
-    const url = `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/${action}?facet=${encodeURIComponent(exp.primary_facet)}`;
-    try {
-      const resp = await ownerPost(url, {});
-      if (!live()) return;
-      if (hide) {
-        state.receipt = {
-          anchor_day: exp.anchor_day,
-          primary_facet: exp.primary_facet,
-          id: exp.id,
-          title: exp.title || '',
-        };
-      } else if (state.receipt && state.receipt.id === exp.id && state.receipt.primary_facet === exp.primary_facet) {
-        state.receipt = null;
-      }
-      if (resp?.experience && state.detail && expKey(state.detail) === expKey(exp)) {
-        state.detail = resp.experience;
-      }
-      await fetchList({ fresh: true });
-    } catch (_) {
-      if (!live()) return;
-      state.detailError = hide ? t('hide.error') : t('unhide.error');
-      renderDetail();
-    }
+    change(recordUrl(exp, hide ? 'mute' : 'unmute'), {}, {
+      exp,
+      subject: `hidden ${expKey(exp)}`,
+      intent: String(hide),
+      kind: 'hide',
+      error: hide ? t('hide.error') : t('unhide.error'),
+      shown: (now) => Boolean(now.hidden) === hide,
+      saved: (now) => {
+        if (hide) {
+          state.receipt = {
+            anchor_day: exp.anchor_day,
+            primary_facet: exp.primary_facet,
+            id: exp.id,
+            title: exp.title || '',
+          };
+        } else if (state.receipt && expKey(state.receipt) === expKey(exp)) {
+          state.receipt = null;
+        }
+        takeAnswer(exp, now);
+        if (now) fetchList({ fresh: true });
+      },
+      failed: (text) => {
+        if (state.mode !== 'read' || !state.selectedId || expKey(state.detail) !== expKey(exp)) return false;
+        state.detailError = text;
+        renderDetail();
+        return true;
+      },
+    });
   }
 
-  async function handleCreateSubmit() {
-    const d = state.createDraft;
-    if (!d || state.savingCreate) return;
-    const { visibleEntries } = visibleCreateActivities(d);
-    const picked = visibleEntries
+  // What the new experience form asks for, or null with no activity picked.
+  function createBody(d) {
+    const picked = visibleCreateActivities(d).visibleEntries
       .map((entry) => entry.it)
       .filter((it) => d.selectedKeys.has(createActivityKey(it)));
-    if (!picked.length) {
-      state.createError = t('create.validation.pick');
-      renderDetail();
-      return;
-    }
+    if (!picked.length) return null;
     const primaryFacet = d.primaryFacet || picked[0].facet;
     const activities = picked.map((it) => {
       const recStream = typeof it.record_stream === 'string'
@@ -2939,38 +3136,79 @@
       if (it.facet && it.facet !== primaryFacet) ref.facet = it.facet;
       return ref;
     });
+    const body = { primary_facet: primaryFacet, activities };
+    if (d.title.trim()) body.title = d.title.trim();
+    if (d.summary.trim()) body.summary = d.summary.trim();
+    return body;
+  }
 
-    state.savingCreate = true;
-    state.createError = null;
-    renderDetail();
-
-    try {
-      const body = { primary_facet: primaryFacet, activities };
-      if (d.title.trim()) body.title = d.title.trim();
-      if (d.summary.trim()) body.summary = d.summary.trim();
-      const resp = await ownerPost('/app/activities/api/experiences/create', body);
-      if (!live()) return;
-      state.savingCreate = false;
-      state.createDraft = null;
-      state.mode = 'read';
-      if (resp?.experience) {
-        const exp = resp.experience;
-        state.selectedDay = exp.anchor_day;
-        state.selectedFacet = exp.primary_facet;
-        state.selectedId = exp.id;
-        state.detail = exp;
-        syncUrlHash(exp);
-        if (resp.asked && !body.title && !body.summary) {
-          scheduleUpdatingPoll(exp, 'create');
-        }
-      }
-      await fetchList({ fresh: true });
-    } catch (_) {
-      if (!live()) return;
-      state.savingCreate = false;
-      state.createError = t('create.error');
+  function handleCreateSubmit() {
+    const d = state.createDraft;
+    if (!d || d.saving) return;
+    const body = createBody(d);
+    if (!body) {
+      d.error = t('create.validation.pick');
       renderDetail();
+      return;
     }
+    const open = () => state.mode === 'create' && state.createDraft === d;
+    const failed = formFailed(d, open);
+    d.saving = true;
+    d.error = null;
+    renderDetail();
+    // Another one like it can stand in the journal already, so no read says
+    // this one was made. The list, read again, shows the owner what is there.
+    change('/app/activities/api/experiences/create', body, {
+      kind: 'create',
+      error: t('create.error'),
+      saved: (now, asked) => {
+        d.saving = false;
+        d.error = null;
+        // The words typed since the press. Pressed again here, they would make
+        // another one like it, so they go on as an edit of this one.
+        const since = ['title', 'summary'].filter((part) => d[part].trim() && d[part].trim() !== (body[part] || ''));
+        if (open() && now) {
+          const at = document.activeElement;
+          const typing = ['title', 'summary'].find((part) => at?.matches?.(`[data-create-${part}]`));
+          const caret = typing && [at.selectionStart, at.selectionEnd];
+          state.createDraft = null;
+          state.mode = since.length ? 'edit' : 'read';
+          state.selectedDay = now.anchor_day;
+          state.selectedFacet = now.primary_facet;
+          state.selectedId = now.id;
+          state.detail = now;
+          state.detailError = null;
+          syncUrlHash(now);
+          if (asked && !body.title && !body.summary) scheduleUpdatingPoll(now, 'create');
+          if (since.length) {
+            startEditDraft(now);
+            since.forEach((part) => { state.editDraft[part] = d[part]; });
+          }
+          renderAll();
+          renderDetail();
+          const field = since.length && typing && document.getElementById(`exp-edit-${typing}`);
+          if (field) {
+            field.focus();
+            field.setSelectionRange(...caret);
+          }
+        } else if (open()) {
+          // Made, but not which one it is: the list shows it.
+          if (since.length) {
+            d.error = window.SolWrites.unsettledText('unconfirmed');
+            renderDetail();
+          } else {
+            state.createDraft = null;
+            state.mode = 'read';
+            renderAll();
+          }
+        }
+        fetchList({ fresh: true });
+      },
+      failed: (text, outcome) => {
+        if (outcome === 'unconfirmed') fetchList({ fresh: true });
+        return failed(text);
+      },
+    });
   }
 
   function toggleScopeListbox(open) {
@@ -2982,13 +3220,11 @@
   }
 
   function selectFacet(facet) {
-    state.facet = facet || null;
     const u = new URL(window.location.href);
-    if (state.facet) u.searchParams.set('facet', state.facet);
+    if (facet) u.searchParams.set('facet', facet);
     else u.searchParams.delete('facet');
-    historyReplace(u.pathname + (u.search ? u.search : '') + u.hash);
     toggleScopeListbox(false);
-    fetchList({ fresh: true });
+    showList(u.pathname + (u.search ? u.search : '') + u.hash, { facet: facet || null });
   }
 
   function setupEvents() {
@@ -3080,14 +3316,13 @@
 
       // Load earlier experiences
       if (target.closest('[data-exp-load-more]')) {
-        fetchList({ append: true });
+        loadMore();
         return;
       }
 
       // Toggle hidden
       if (target.closest('[data-exp-toggle-hidden]')) {
-        state.includeHidden = !state.includeHidden;
-        fetchList({ fresh: true });
+        showList(null, { includeHidden: !state.includeHidden });
         return;
       }
 
@@ -3099,6 +3334,7 @@
         const day = card.getAttribute('data-exp-card-day');
         state.mode = 'read';
         state.editDraft = null;
+        state.detailError = null;
         state.includeCrossFacet = false;
         resetProvenance();
         state.selectedId = id;
@@ -3123,6 +3359,7 @@
         state.mode = 'read';
         state.editDraft = null;
         state.createDraft = null;
+        state.detailError = null;
         state.selectedId = null;
         state.selectedFacet = null;
         state.selectedDay = null;
@@ -3166,7 +3403,7 @@
       }
       if (target.closest('[data-exp-open-activities]') && state.detail) {
         state.mode = 'activities';
-        state.activitiesError = null;
+        state.activitiesForm = { saving: false, error: null };
         renderDetail();
         return;
       }
@@ -3226,13 +3463,13 @@
         renderDetail();
         return;
       }
-      if (target.closest('[data-moment-add]') && state.editDraft && state.detail) {
-        const nextIdx = state.editDraft.moments.length + 1;
-        state.editDraft.moments.push({
-          id: `m${Date.now().toString(36)}_${nextIdx}`,
-          dayIso: dayToInputDate(state.detail.anchor_day),
-          startHm: extractHHMM(state.detail.started_at) || '12:00',
-          endHm: extractHHMM(state.detail.ended_at) || '12:30',
+      if (target.closest('[data-moment-add]') && state.editDraft) {
+        const { exp, moments } = state.editDraft;
+        moments.push({
+          id: `m${Date.now().toString(36)}_${moments.length + 1}`,
+          dayIso: dayToInputDate(exp.anchor_day),
+          startHm: extractHHMM(exp.started_at) || '12:00',
+          endHm: extractHHMM(exp.ended_at) || '12:30',
           summary: '',
           activity_refs: [],
           segment_refs: [],
@@ -3272,7 +3509,7 @@
       }
       if (target.closest('[data-exp-activities-done]')) {
         state.mode = 'read';
-        state.activitiesError = null;
+        state.activitiesForm = null;
         renderDetail();
         return;
       }
@@ -3281,7 +3518,6 @@
       if (target.closest('[data-exp-create-cancel]')) {
         state.mode = 'read';
         state.createDraft = null;
-        state.createError = null;
         renderDetail();
         return;
       }
@@ -3355,7 +3591,7 @@
             } else {
               state.createDraft.selectedKeys.delete(key);
             }
-            state.createError = null;
+            state.createDraft.error = null;
           }
           return;
         }
@@ -3390,6 +3626,25 @@
     });
   }
 
+  // What got no answer, asked again. A form in progress is never redrawn.
+  function readFailedAgain() {
+    if (state.mode === 'create') {
+      return state.createActivitiesFailed ? loadCreateDayActivities(state.createDraft.day) : undefined;
+    }
+    if (state.mode !== 'read') return undefined;
+    const reads = [];
+    if (state.behind) {
+      reads.push(fetchList({ fresh: true }));
+      if (state.detail) reads.push(loadDetail(state.selectedDay, state.selectedFacet, state.selectedId, { silent: true }));
+      return Promise.all(reads);
+    }
+    if (state.quietDayActivities === 'failed') reads.push(loadQuietDayActivities(state.day));
+    if (state.selectedId && !state.detail && state.detailError) {
+      reads.push(loadDetail(state.selectedDay, state.selectedFacet, state.selectedId));
+    }
+    return Promise.all(reads);
+  }
+
   function resetState() {
     stopPoll();
     state.day = null;
@@ -3402,6 +3657,7 @@
     state.hiddenCount = 0;
     state.loadingMore = false;
     state.loadedOnce = false;
+    state.behind = false;
     state.quietDayActivities = null;
     state.selectedFacet = null;
     state.selectedId = null;
@@ -3417,20 +3673,17 @@
     state.updatingPolls = 0;
     state.receipt = null;
     state.editDraft = null;
-    state.editError = null;
-    state.savingEdit = false;
-    state.activitiesError = null;
-    state.savingActivities = false;
+    state.activitiesForm = null;
     state.createDraft = null;
     state.createActivities = [];
     state.createActivitiesLoading = false;
-    state.createError = null;
-    state.savingCreate = false;
+    state.createActivitiesFailed = false;
     state.listboxOpen = false;
     resetProvenance();
   }
 
-  function loadCurrentRoute() {
+  // `given` is the list, when what was on the page stayed until it was read.
+  function loadCurrentRoute(given = null) {
     window.ExperiencesSharing?.reset?.();
     routeEpoch += 1;
     if (routeScope) routeScope.abort();
@@ -3444,7 +3697,8 @@
     state.quietDayActivities = null;
     const createHint = readUrlState();
     const linkedId = state.selectedId;
-    fetchList().then(() => {
+    state.listSeq += 1;
+    (given ? Promise.resolve(takeList(given)) : fetchList()).then(() => {
       if (live() && linkedId && linkedId === state.selectedId && window.matchMedia?.('(min-width: 961px)').matches) {
         document.querySelector('.exp-card--selected')?.scrollIntoView?.({ block: 'nearest' });
         fitDetailPane();
@@ -3460,6 +3714,11 @@
     });
   }
 
+  function needs(route, read) {
+    const facet = new URLSearchParams(route.search).get('facet');
+    return read(buildListUrl(null, { day: pathDay(route.pathname), facet }));
+  }
+
   function mountExperiences(mountCtx) {
     ctx = mountCtx;
     mountGen += 1;
@@ -3473,13 +3732,16 @@
       if (ctx === mine) ctx = null;
     });
     setupEvents();
+    ctx.onReturn(readFailedAgain);
     window.ExperiencesSharing?.mount?.({
       ctx: mountCtx,
       root: document.querySelector('[data-experiences-root]'),
       esc,
       countArgs,
       readJson,
-      renderDetail,
+      renderDetail: redrawDetail,
+      keepFocus,
+      notice,
       detail: () => state.detail,
       formatTimeRange,
       formatDayHeading,
@@ -3488,10 +3750,15 @@
     });
     loadCurrentRoute();
     return {
-      update() { loadCurrentRoute(); },
+      async update(_params, move) {
+        const at = new URL(move.url, window.location.href);
+        const want = { day: pathDay(at.pathname), facet: at.searchParams.get('facet') || null, includeHidden: state.includeHidden };
+        const data = await current(() => move.read(buildListUrl(null, want)));
+        if (move.commit()) loadCurrentRoute(data);
+      },
     };
   }
 
-  window.SolViews.register('experiences', { mount: mountExperiences });
+  window.SolViews.register('experiences', { needs, mount: mountExperiences, staged: true });
 })();
 </script>

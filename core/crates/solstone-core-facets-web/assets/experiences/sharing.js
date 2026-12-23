@@ -44,6 +44,7 @@
     peopleSel: null,
     inviteOpen: null, // link id whose invite disclosure should start open (e.g. after adding a group member)
     flow: null,
+    adding: new Map(), // link id -> the handle being typed in its form
     invites: new Map(), // link id -> Invite, kept from when the link was made
     sheet: null,
     confirm: null,
@@ -95,26 +96,91 @@
     return `${base}${tail}?facet=${encodeURIComponent(exp.primary_facet)}`;
   }
 
-  async function call(method, path, body) {
-    const opts = {
+  function send(ctx, method, path, body) {
+    const headers = { [ACTOR_HEADER]: ACTOR_OWNER };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    return ctx.write(`${API}${path}`, {
       method,
-      headers: { [ACTOR_HEADER]: ACTOR_OWNER },
-      signal: app.ctx.signal,
-    };
-    if (body !== undefined) {
-      opts.headers['Content-Type'] = 'application/json';
-      opts.body = JSON.stringify(body);
-    }
+      noAuthRedirect: true,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  function unanswered(error, state) {
+    const data = (error && error.payload) || null;
+    const status = (error && error.status) || 0;
+    const transient = Boolean(error) && window.readOutcome(error) === 'transient';
+    return { ok: false, status, notBuilt: status === 501 && Boolean(data) && data.built === false, data, state, transient };
+  }
+
+  // Asks the journal something, or starts something it keeps nothing of. A
+  // change goes through `change`.
+  async function call(method, path, body) {
+    const { ctx } = app;
     try {
-      const res = await fetch(`${API}${path}`, opts);
-      const data = await res.json().catch(() => null);
-      const notBuilt = res.status === 501 && data && data.built === false;
-      return { ok: res.ok, status: res.status, notBuilt, data };
-    } catch (_) {
+      const data = method === 'GET'
+        ? await ctx.read(`${API}${path}`, { fresh: true, noAuthRedirect: true })
+        : await send(ctx, method, path, body);
+      return { ok: true, status: 200, notBuilt: false, data };
+    } catch (error) {
       // A page that has moved on hears nothing more from its calls.
-      if (!app || app.ctx.disposed) return window.SolStore.never();
-      return { ok: false, status: 0, notBuilt: false, data: null };
+      if (!app || ctx.disposed) return window.SolStore.never();
+      return unanswered(error);
     }
+  }
+
+  // How many changes have been answered. What a read brings may be from before
+  // one that was answered while it was out, so that read is made again.
+  let answers = 0;
+  async function ask(path) {
+    for (;;) {
+      const at = answers;
+      const r = await call('GET', path);
+      if (at === answers) return r;
+    }
+  }
+
+  // Sends a change once. `refused` are the statuses the journal answers, with
+  // a sentence, before it has changed anything. Without an answer, `from` is
+  // read, and `pick` takes from it what the answer would have brought, or null;
+  // `proves` says whether that can only have come from this change. `late` is
+  // given the answer when it comes after all.
+  async function change(method, path, body, { subject, kind, repeatable = false, refused = [], from, pick, proves = () => true, late }) {
+    let read = null; // what was read last to tell, and after how many answers
+    const shape = ({ state, value, error }) => {
+      const seen = read && read.at === answers ? read.data : null;
+      read = null;
+      answers += 1;
+      return state === 'saved'
+        ? { ok: true, status: 200, notBuilt: false, data: value || (seen && pick(seen)), state, seen }
+        : { ...unanswered(error, state), seen };
+    };
+    const { ctx } = app;
+    const look = async () => {
+      const at = answers;
+      const data = await ctx.read(`${API}${from}`, { fresh: true, noAuthRedirect: true });
+      read = { at, data };
+      return data;
+    };
+    const result = await window.SolWrites.settle(ctx, {
+      subject,
+      kind,
+      repeatable,
+      intent: `${method} ${path} ${JSON.stringify(body)}`,
+      refused: (error) => refused.includes(error.status) && Boolean(serverSentence({ data: error.payload })) && !error.reasonCode,
+      send: () => send(ctx, method, path, body),
+      check: from && look,
+      shown: from && ((data) => {
+        const found = pick(data);
+        return found !== null && proves(found);
+      }),
+      late: late && ((answer) => late(shape(answer))),
+    });
+    if (result.state === 'dropped') return window.SolStore.never();
+    // Some of it can be done by the time the journal asks for a sign-in.
+    if (result.state === 'denied' && from) await look().catch(() => {});
+    return shape(result);
   }
 
   function timeOf(iso) {
@@ -215,33 +281,54 @@
   // ── loading ────────────────────────────────────────────────────────────
 
   // What a failed change says: the server's own sentence when its answer
-  // carries one, so a partial or uncertain change is told as it is; the
-  // plain can't-reach line only when no answer came back.
+  // carries one, so a partial or uncertain change is told as it is. A 500 says
+  // only that something went wrong, which may be after the change was made.
   function serverSentence(r) {
     const said = r && r.data && typeof r.data.error === 'string' ? r.data.error.trim() : '';
     return said || null;
   }
 
+  // Below that, the sentence is a reason for not making the change, so one that
+  // may have been made all the same says that too.
   function failText(r, fallback) {
-    return serverSentence(r) || fallback || t('social.error');
+    const said = serverSentence(r);
+    const unsure = window.SolWrites.unsettledText(r.state);
+    if (unsure && r.status < 500) return [said, unsure].filter(Boolean).join(' ');
+    if (said && r.status !== 500) return said;
+    return unsure || said || fallback || t('social.error');
   }
 
-  function settle(result) {
+  // `list` is what an answer must hold to be one.
+  function settle(result, list) {
     if (result.notBuilt) return { notBuilt: true };
-    if (!result.ok) return { failed: true };
+    if (!result.ok) return { failed: true, transient: result.transient };
+    if (list && !Array.isArray(result.data && result.data[list])) return { failed: true };
     return { data: result.data };
   }
 
+  // A read again that got no answer leaves what was read before.
+  const newer = (known, r) => (r.failed && r.transient && known && known.data ? known : r);
+
   async function loadStatus(force) {
     if (S.status && !force) return S.status;
-    S.status = settle(await call('GET', '/status'));
+    S.status = newer(S.status, settle(await ask('/status')));
     return S.status;
+  }
+
+  // What a read brought, when it holds a list. A copy, as a change is put into it.
+  function takeLinks(read) {
+    if (read && Array.isArray(read.links)) S.links = { data: read.links.slice() };
+  }
+
+  function takeShares(exp, read) {
+    if (read && Array.isArray(read.shares)) S.shares.set(expKeyOf(exp), { data: read.shares.slice() });
   }
 
   async function loadLinks(force) {
     if (S.links && !force && !S.links.failed) return S.links;
-    const r = settle(await call('GET', '/links'));
-    S.links = r.data ? { data: Array.isArray(r.data.links) ? r.data.links : [] } : r;
+    const r = settle(await ask('/links'), 'links');
+    if (r.data) takeLinks(r.data);
+    else S.links = newer(S.links, r);
     return S.links;
   }
 
@@ -249,19 +336,53 @@
     const key = expKeyOf(exp);
     const known = S.shares.get(key);
     if (known && !force && !known.failed) return known;
-    S.shares.set(key, { loading: true });
-    const r = settle(await call('GET', sharesPath(exp)));
-    const entry = r.data ? { data: Array.isArray(r.data.shares) ? r.data.shares : [] } : r;
-    S.shares.set(key, entry);
-    return entry;
+    if (!known || !known.data) S.shares.set(key, { loading: true });
+    const r = settle(await ask(sharesPath(exp)), 'shares');
+    if (r.data) takeShares(exp, r.data);
+    else S.shares.set(key, newer(known, r));
+    return S.shares.get(key);
   }
 
   async function loadReceived() {
-    const r = settle(await call('GET', '/received?limit=30'));
+    const r = settle(await ask('/received?limit=30'), 'items');
     S.received = r.data
-      ? { data: { items: Array.isArray(r.data.items) ? r.data.items : [], access_lost: Array.isArray(r.data.access_lost) ? r.data.access_lost : [] } }
-      : r;
+      ? { data: { items: r.data.items.slice(), access_lost: Array.isArray(r.data.access_lost) ? r.data.access_lost : [] } }
+      : newer(S.received, r);
     return S.received;
+  }
+
+  // Once back, reads again what is on screen, and draws it only if it changed.
+  async function readAgain() {
+    const exp = (S.sheet && S.sheet.exp) || app.detail();
+    const key = exp && expKeyOf(exp);
+    const known = () => JSON.stringify([S.status, S.links, S.received, key && S.shares.get(key)]);
+    const before = known();
+    const people = S.tab === 'people' || S.sheet || S.join;
+    await Promise.all([
+      people && S.status && loadStatus(true),
+      (people || S.shares.has(key)) && S.links && loadLinks(true),
+      key && S.shares.has(key) && loadShares(exp, true),
+      S.tab === 'received' && S.received && loadReceived(),
+    ]);
+    if (known() === before) return;
+    if (S.sheet || S.confirm || S.join) renderOverlay();
+    if (S.tab === 'yours') {
+      if (app.detail()) app.renderDetail();
+    } else {
+      redrawPanel();
+    }
+  }
+
+  // ── what a read shows of a change ──────────────────────────────────────
+
+  const linksIn = (read) => (Array.isArray(read.links) ? read.links : []);
+  const sameHandle = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const hasMember = (link, handle) => (link.members || []).some((m) => sameHandle(m.handle, handle));
+
+  function sameShare(share, tier, mask, exp) {
+    const parts = (one) => JSON.stringify(['people', 'places', 'moments', 'media'].map((part) => [...((one && one[part]) || [])].sort())
+      .concat([((one && one.activities) || []).map((ref) => refKey(ref, exp.primary_facet)).sort()]));
+    return share.tier === tier && parts(share.mask) === parts(mask);
   }
 
   // ── the detail pane: share action and shared-with block ────────────────
@@ -315,6 +436,8 @@
     }
     if (entry.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
     if (!entry.data || !entry.data.length) return '';
+    // Without the links there is no telling who it is shared with.
+    if (S.links && S.links.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
     return `<section class="exp-section exp-share-shared" aria-labelledby="exp-share-shared-h">`
       + `<h3 class="exp-section-heading" id="exp-share-shared-h">${te('shared.heading')}</h3>`
       + `<ul class="exp-share-srows">${entry.data.map(stateRowHtml).join('')}</ul>`
@@ -418,7 +541,7 @@
       pane: 'choose',
       error: null,
       validation: false,
-      sending: false,
+      sending: null, // the link its last change is on its way to
       previews: {},
       opener: opener || null,
       loading: true,
@@ -551,7 +674,7 @@
 
   function checkRow(group, value, labelHtml, noteHtml, kept, extraCls) {
     return `<label class="exp-share-inc${kept ? '' : ' exp-share-inc--out'}${extraCls ? ` ${extraCls}` : ''}">`
-      + `<input type="checkbox" data-share-mask="${group}" value="${app.esc(value)}"${kept ? ' checked' : ''}>`
+      + `<input type="checkbox" data-share-mask="${group}" value="${app.esc(value)}" data-share-focus="mask-${group}-${app.esc(value)}"${kept ? ' checked' : ''}>`
       + `<span class="exp-share-inc-main"><span>${labelHtml}</span>${noteHtml ? `<span class="exp-share-inc-note">${noteHtml}</span>` : ''}</span>`
       + `</label>`;
   }
@@ -567,7 +690,7 @@
     const segs = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
     const href = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(act.facet || exp.primary_facet)}#${encodeURIComponent(act.facet || exp.primary_facet)}/${encodeURIComponent(act.ref?.id || '')}`;
     let html = `<div class="exp-share-act${kept ? '' : ' exp-share-inc--out'}">`
-      + `<label class="exp-share-act-head"><input type="checkbox" data-share-mask="activities" value="${app.esc(key)}"${kept ? ' checked' : ''}>`
+      + `<label class="exp-share-act-head"><input type="checkbox" data-share-mask="activities" value="${app.esc(key)}" data-share-focus="mask-activities-${app.esc(key)}"${kept ? ' checked' : ''}>`
       + `<span class="exp-share-inc-main"><span class="exp-share-act-title">${app.esc(title)}</span><span class="exp-share-muted">${app.esc([time, source].filter(Boolean).join(' · '))}</span></span></label>`;
     if (kept) {
       const panelId = `exp-share-act-${encodeURIComponent(key).replace(/%/g, '_')}`;
@@ -613,7 +736,7 @@
       if (already) meta.push(t('sheet.with.already'));
       if (l.role === 'reader') meta.push(t('member.can.see'));
       return `<label class="exp-share-pick${sheet.link === l.id ? ' exp-share-pick--on' : ''}${disabled ? ' exp-share-pick--dis' : ''}">`
-        + `<input type="radio" name="exp-share-with" value="${app.esc(l.id)}" data-share-pick${sheet.link === l.id ? ' checked' : ''}${disabled ? ' disabled' : ''}>`
+        + `<input type="radio" name="exp-share-with" value="${app.esc(l.id)}" data-share-pick data-share-focus="pick-${app.esc(l.id)}"${sheet.link === l.id ? ' checked' : ''}${disabled ? ' disabled' : ''}>`
         + avatar(l.name || l.handle)
         + `<span class="exp-share-pick-main"><span class="exp-share-pick-name">${app.esc(l.name || l.handle || '')}</span><span class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</span></span>`
         + `</label>`;
@@ -625,7 +748,7 @@
     const tierOpt = (id) => {
       const help = id === 'full' ? 'sheet.tier.full.help.times' : `sheet.tier.${id}.help`;
       return `<label class="exp-share-tier${sheet.tier === id ? ' exp-share-tier--on' : ''}">`
-        + `<input type="radio" name="exp-share-tier" value="${id}" data-share-tier${sheet.tier === id ? ' checked' : ''}>`
+        + `<input type="radio" name="exp-share-tier" value="${id}" data-share-tier data-share-focus="tier-${id}"${sheet.tier === id ? ' checked' : ''}>`
         + `<span class="exp-share-inc-main"><span class="exp-share-tier-name">${te(`sheet.tier.${id}`)}</span><span class="exp-share-muted">${te(help)}</span></span></label>`;
     };
     const groups = [];
@@ -693,7 +816,7 @@
           const m = mediaByRef.get(ref);
           const kept = !sheet.mask.media.has(ref);
           const alt = m.caption || t('media.photo.alt');
-          return `<label class="exp-share-photo${kept ? '' : ' exp-share-inc--out'}"><input type="checkbox" data-share-mask="media" value="${app.esc(ref)}"${kept ? ' checked' : ''} aria-label="${app.esc(alt)}"><img src="${app.esc(m.image_url)}" alt="" loading="lazy"></label>`;
+          return `<label class="exp-share-photo${kept ? '' : ' exp-share-inc--out'}"><input type="checkbox" data-share-mask="media" value="${app.esc(ref)}" data-share-focus="mask-media-${app.esc(ref)}"${kept ? ' checked' : ''} aria-label="${app.esc(alt)}"><img src="${app.esc(m.image_url)}" alt="" loading="lazy"></label>`;
         }).join('')}</div><p class="exp-share-muted">${te('sheet.photo.help')}</p></div>`);
       }
     }
@@ -794,7 +917,7 @@
       ? t('sheet.action.retry')
       : (who ? t(sheet.editing ? 'sheet.submit.update' : 'sheet.submit', [['name', who]]) : t('sheet.submit.none'));
     const selected = sheet.link ? linkById(sheet.link) : null;
-    const submitDisabled = sheet.sending || (selected && selected.role === 'reader');
+    const submitDisabled = (sheet.link && sheet.sending === sheet.link) || (selected && selected.role === 'reader');
     const foot = `<footer class="exp-share-sheet-foot">`
       + (who ? scopeLineHtml(sheet, masked, who) : '')
       + (sheet.error ? `<p class="exp-error" role="alert">${app.esc(sheet.error)}</p>` : '')
@@ -805,48 +928,89 @@
 
   async function sendShare() {
     const sheet = S.sheet;
-    if (!sheet || sheet.sending) return;
+    if (!sheet) return;
     if (!sheet.link) {
       sheet.validation = true;
       renderOverlay();
       return;
     }
-    sheet.sending = true;
+    if (sheet.sending === sheet.link) return;
+    const { exp, link } = sheet;
+    sheet.sending = link;
     sheet.error = null;
     renderOverlay();
     const body = { tier: sheet.tier, mask: maskForWire(sheet) };
     if (sheet.pending && sheet.revision !== null && sheet.revision !== undefined) body.reviewed_revision = sheet.revision;
-    const r = await call('PUT', sharesPath(sheet.exp, sheet.link), body);
-    if (S.sheet !== sheet) return;
-    sheet.sending = false;
-    if (!r.ok) {
-      sheet.error = r.notBuilt ? t('sheet.error.send') : failText(r, t('sheet.error.send'));
-      renderOverlay();
-      return;
-    }
-    const name = linkName(sheet.link);
-    const key = expKeyOf(sheet.exp);
-    const entry = S.shares.get(key);
-    const share = r.data && r.data.share;
-    if (share && entry && Array.isArray(entry.data)) {
-      const at = entry.data.findIndex((s) => s.link_id === share.link_id);
-      if (at >= 0) entry.data[at] = share;
-      else entry.data.push(share);
-    } else {
-      S.shares.delete(key);
-    }
-    if (share && share.state === 'up_to_date' && share.omitted_photos > 0) {
-      showToast(t('receipt.photos.omitted', [['name', name], ['count', window.JournalI18n.cardinalQuantity(share.omitted_photos)]]));
-    } else if (share && share.state === 'up_to_date') {
-      showToast(t(sheet.editing ? 'receipt.saved' : 'receipt.shared', [['name', name]]));
-    } else if (share && share.state === 'updating') {
-      showToast(t('shared.state.updating.body', [['name', name]]));
-    } else {
-      showToast(t(share && share.state === 'signin' ? 'shared.state.signin.body' : 'shared.state.waiting.body'));
-    }
-    S.sheet = null;
-    renderOverlay();
-    app.renderDetail();
+    const chosen = () => JSON.stringify([sheet.tier, maskForWire(sheet)]);
+    const sent = chosen();
+    const listed = S.shares.get(expKeyOf(exp));
+    const before = sharesFor(exp).find((s) => s.link_id === link);
+    const tell = (r) => {
+      const here = S.sheet === sheet;
+      // Someone else may have been picked in it since.
+      const open = here && sheet.link === link;
+      if (sheet.sending === link) sheet.sending = null;
+      if (!r.ok) {
+        const said = r.notBuilt ? t('sheet.error.send') : failText(r, t('sheet.error.send'));
+        takeShares(exp, r.seen);
+        if (open) {
+          sheet.error = said;
+          sheet.editing = sharesFor(exp).some((s) => s.link_id === link);
+        } else {
+          app.notice(said, exp);
+        }
+        if (here) renderOverlay();
+        app.renderDetail();
+        return;
+      }
+      const name = linkName(link);
+      const share = r.data && r.data.share;
+      const entry = S.shares.get(expKeyOf(exp));
+      if (share && entry && Array.isArray(entry.data)) {
+        const at = entry.data.findIndex((s) => s.link_id === share.link_id);
+        if (at >= 0) entry.data[at] = share;
+        else entry.data.push(share);
+      } else {
+        // Read again, to show what became of it.
+        S.shares.delete(expKeyOf(exp));
+      }
+      if (share && share.state === 'up_to_date' && share.omitted_photos > 0) {
+        showToast(t('receipt.photos.omitted', [['name', name], ['count', window.JournalI18n.cardinalQuantity(share.omitted_photos)]]));
+      } else if (share && share.state === 'up_to_date') {
+        showToast(t(before ? 'receipt.saved' : 'receipt.shared', [['name', name]]));
+      } else if (share && share.state === 'updating') {
+        showToast(t('shared.state.updating.body', [['name', name]]));
+      } else if (share) {
+        showToast(t(share.state === 'signin' ? 'shared.state.signin.body' : 'shared.state.waiting.body'));
+      }
+      if (open) {
+        sheet.error = null;
+        sheet.editing = true;
+        // What was chosen since is still to be sent.
+        if (chosen() === sent) S.sheet = null;
+      }
+      if (here) renderOverlay();
+      app.renderDetail();
+    };
+    tell(await change('PUT', sharesPath(exp, link), body, {
+      subject: `share ${expKeyOf(exp)} ${link}`,
+      kind: 'share',
+      // A new share is taken back when the journal refuses it. One that was
+      // there can keep its new settings, whatever the reason given, unless the
+      // journal can't find what it is about.
+      refused: listed && listed.data && !before ? [400, 404, 409] : [404],
+      from: sharesPath(exp),
+      pick: ({ shares }) => {
+        const share = Array.isArray(shares) && shares.find((one) => one.link_id === link);
+        return share ? { share } : null;
+      },
+      // One still on its way out can yet be taken back, and one that looks as
+      // it did before proves nothing.
+      proves: ({ share }) => share.state !== 'updating' && sameShare(share, body.tier, body.mask, exp)
+        && (!before || !sameShare(before, body.tier, body.mask, exp)
+          || Boolean(before.pending && body.reviewed_revision !== undefined && !share.pending)),
+      late: tell,
+    }));
   }
 
   // ── unshare and other confirms ─────────────────────────────────────────
@@ -880,28 +1044,55 @@
     const c = S.confirm;
     if (!c || c.busy) return;
     c.busy = true;
-    let r;
-    if (c.kind === 'unshare') r = await call('DELETE', sharesPath(c.exp, c.linkId));
-    else r = await call('DELETE', `/links/${encodeURIComponent(c.linkId)}/members/${encodeURIComponent(c.handle)}`);
-    c.busy = false;
-    if (S.confirm !== c) return;
-    if (!r.ok) {
-      c.error = failText(r);
-      renderOverlay();
-      return;
-    }
-    S.confirm = null;
-    if (c.kind === 'unshare') {
-      const entry = S.shares.get(expKeyOf(c.exp));
-      if (entry && Array.isArray(entry.data)) entry.data = entry.data.filter((s) => s.link_id !== c.linkId);
-      showToast(t('receipt.unshared', [['name', c.name]]));
-      renderOverlay();
-      app.renderDetail();
-    } else {
-      if (r.data && r.data.link) replaceLink(r.data.link);
-      renderOverlay();
-      renderPanel();
-    }
+    const unshare = c.kind === 'unshare';
+    const tell = (r) => {
+      const open = S.confirm === c;
+      c.busy = false;
+      if (!r.ok) {
+        c.error = failText(r);
+        if (unshare) takeShares(c.exp, r.seen);
+        else takeLinks(r.seen);
+        if (open) renderOverlay();
+        else app.notice(c.error, c.exp);
+      } else {
+        if (unshare) {
+          const entry = S.shares.get(expKeyOf(c.exp));
+          if (entry && entry.data) entry.data = entry.data.filter((s) => s.link_id !== c.linkId);
+          showToast(t('receipt.unshared', [['name', c.name]]));
+        } else {
+          takeLink(r.data);
+        }
+        if (open) {
+          S.confirm = null;
+          renderOverlay();
+        }
+      }
+      if (unshare) app.renderDetail();
+      else redrawPanel();
+    };
+    tell(await (unshare
+      ? change('DELETE', sharesPath(c.exp, c.linkId), undefined, {
+        subject: `share ${expKeyOf(c.exp)} ${c.linkId}`,
+        kind: 'unshare',
+        // Not shared is not shared, so the same again does no harm.
+        repeatable: true,
+        // Not found is what a second one would be told as well: the read says.
+        refused: [409],
+        from: sharesPath(c.exp),
+        pick: ({ shares }) => (Array.isArray(shares) && !shares.some((s) => s.link_id === c.linkId) ? {} : null),
+        late: tell,
+      })
+      : change('DELETE', `/links/${encodeURIComponent(c.linkId)}/members/${encodeURIComponent(c.handle)}`, undefined, {
+        subject: `member ${c.linkId} ${c.handle}`,
+        kind: 'remove-member',
+        refused: [409],
+        from: '/links',
+        pick: (read) => {
+          const link = linksIn(read).find((l) => l.id === c.linkId && !hasMember(l, c.handle));
+          return link ? { link } : null;
+        },
+        late: tell,
+      })));
   }
 
   // ── toast ──────────────────────────────────────────────────────────────
@@ -942,17 +1133,30 @@
     });
   }
 
+  // Runs `draw`, which replaces what `area` holds. A section the owner opened
+  // stays open while `what` is still what `area` shows, and the control they
+  // were on, which it gives back, keeps the focus.
+  const drawn = new WeakMap();
+  function redraw(area, what, draw) {
+    const sections = () => [...area.querySelectorAll('details')];
+    const title = (section) => section.querySelector('summary')?.textContent;
+    const same = (drawn.get(area) || []).every((one, i) => one === what[i]);
+    const opened = same ? sections().filter((section) => section.open).map(title) : [];
+    const kept = app.keepFocus(area, draw);
+    drawn.set(area, what);
+    sections().forEach((section) => { if (opened.includes(title(section))) section.open = true; });
+    return kept;
+  }
+
   function renderOverlay(focusFirst) {
     if (!overlay) return;
-    const active = document.activeElement;
-    const focusKey = active && overlay.contains(active) ? active.getAttribute('data-share-focus') : null;
     const scroller = overlay.querySelector('[data-share-scroll]');
     const scrollTop = scroller ? scroller.scrollTop : 0;
     let html = '';
     if (S.sheet) html += sheetHtml();
     if (S.join) html += joinHtml();
     if (S.confirm) html += confirmHtml();
-    overlay.innerHTML = html;
+    const kept = redraw(overlay, [S.sheet, S.join, S.confirm], () => { overlay.innerHTML = html; });
     overlay.hidden = !html;
     if (!html) {
       window.ConveyModalLayer?.reconcile?.({ restore: false });
@@ -965,9 +1169,7 @@
     if (nextScroller) nextScroller.scrollTop = scrollTop;
     const dialogs = overlay.querySelectorAll('[data-share-dialog]');
     const top = dialogs[dialogs.length - 1];
-    const keep = focusKey && top && top.querySelector(`[data-share-focus="${CSS.escape(focusKey)}"]`);
-    if (keep) keep.focus();
-    else if (focusFirst || !top?.contains(document.activeElement)) {
+    if (!top?.contains(kept) && (focusFirst || !top?.contains(document.activeElement))) {
       (top?.querySelector('[data-share-focus="keep"], [data-share-focus="join-go"], [data-share-focus="join-open"], [data-share-focus^="signin-where-"], [data-share-focus^="signin-paste-"], [data-share-focus="close"]') || top)?.focus();
     }
   }
@@ -1021,18 +1223,24 @@
     if (id !== 'yours') {
       panel.setAttribute('aria-labelledby', `exp-share-tab-${id}`);
       renderPanel();
-      if (id === 'received' && !S.received) loadReceived().then(renderPanel);
-      if (id === 'people') Promise.all([loadStatus(), loadLinks()]).then(renderPanel);
+      if (id === 'received' && (!S.received || S.received.failed)) loadReceived().then(redrawPanel);
+      if (id === 'people') Promise.all([loadStatus(), loadLinks()]).then(redrawPanel);
     }
     if (focus) tabBar.querySelector(`[data-share-tab="${id}"]`)?.focus();
   }
 
   function renderPanel() {
     if (!panel || S.tab === 'yours') return;
-    const active = document.activeElement;
-    const focusKey = active && panel.contains(active) ? active.getAttribute('data-share-focus') : null;
-    panel.innerHTML = S.tab === 'received' ? receivedHtml() : peopleHtml();
-    if (focusKey) panel.querySelector(`[data-share-focus="${CSS.escape(focusKey)}"]`)?.focus();
+    redraw(panel, [S.tab, S.flow, S.peopleSel, S.recvSel], () => {
+      panel.innerHTML = S.tab === 'received' ? receivedHtml() : peopleHtml();
+    });
+  }
+
+  // After a read, or an answer to something else: the field the owner is typing
+  // in stays as it is, with all that is around it.
+  function redrawPanel() {
+    const field = document.activeElement;
+    if (field?.tagName !== 'INPUT' || field.type === 'checkbox' || !panel?.contains(field)) renderPanel();
   }
 
   // ── shared with you ────────────────────────────────────────────────────
@@ -1098,16 +1306,27 @@
   }
 
   async function hideReceived(id) {
-    const r = await call('POST', `/received/${encodeURIComponent(id)}/hide`, {});
-    if (!r.ok) {
-      showToast(failText(r));
-      return;
-    }
-    if (S.received && S.received.data) {
-      S.received.data.items = S.received.data.items.filter((it) => it.id !== id);
-    }
-    S.recvSel = null;
-    renderPanel();
+    const tell = (r) => {
+      if (!r.ok) {
+        showToast(failText(r));
+        return;
+      }
+      if (S.received && S.received.data) {
+        S.received.data.items = S.received.data.items.filter((it) => it.id !== id);
+      }
+      if (S.recvSel === id) S.recvSel = null;
+      redrawPanel();
+    };
+    tell(await change('POST', `/received/${encodeURIComponent(id)}/hide`, {}, {
+      subject: `received ${id}`,
+      kind: 'hide-received',
+      repeatable: true,
+      refused: [404],
+      from: '/received?limit=30',
+      // A full page can have lost it to a newer one.
+      pick: ({ items }) => (Array.isArray(items) && items.length < 30 && !items.some((it) => it.id === id) ? {} : null),
+      late: tell,
+    }));
   }
 
   // ── people and groups ──────────────────────────────────────────────────
@@ -1216,7 +1435,7 @@
     if (canManage) {
       html += `<form class="exp-share-form" data-share-member-form>`
         + `<label class="exp-label" for="exp-share-member-add">${te('group.add')}</label>`
-        + `<div class="exp-share-input-row"><input id="exp-share-member-add" class="exp-input" name="handle" autocomplete="off" placeholder="${app.esc(t('link.handle.placeholder'))}">`
+        + `<div class="exp-share-input-row"><input id="exp-share-member-add" class="exp-input" name="handle" autocomplete="off" value="${app.esc(S.adding.get(l.id) || '')}" placeholder="${app.esc(t('link.handle.placeholder'))}">`
         + `<button type="submit" class="exp-btn">${te('member.add')}</button></div>`
         + `<p class="exp-share-muted">${te('member.add.help')}</p></form>`;
     }
@@ -1278,7 +1497,7 @@
         + `<input id="exp-share-gname" class="exp-input" name="name" required value="${app.esc(f.name || '')}" data-share-focus="gname">`
         + `<p class="exp-share-muted">${te('group.name.help')}</p>`
         + `<label class="exp-label" for="exp-share-gadd">${te('group.add')}</label>`
-        + `<div class="exp-share-input-row"><input id="exp-share-gadd" class="exp-input" name="handle" autocomplete="off" placeholder="${app.esc(t('link.handle.placeholder'))}" data-share-focus="gadd">`
+        + `<div class="exp-share-input-row"><input id="exp-share-gadd" class="exp-input" name="handle" autocomplete="off" value="${app.esc(f.adding)}" placeholder="${app.esc(t('link.handle.placeholder'))}" data-share-focus="gadd">`
         + `<button type="button" class="exp-btn" data-share-group-add data-share-focus="gadd-btn">${te('member.add')}</button></div>`
         + `<p class="exp-share-muted">${te('member.add.help')}</p>`
         + (f.handles.length ? `<ul class="exp-share-mrows">${f.handles.map((h, i) => `<li class="exp-share-mrow">${avatar(h)}<span class="exp-share-pick-main"><span>${app.esc(h)}</span></span><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-group-drop="${i}">${te('member.remove')}</button></li>`).join('')}</ul>` : '')
@@ -1305,8 +1524,18 @@
     else S.links.data.push(link);
   }
 
+  // The link a change made or changed. An answer that doesn't say what it is
+  // has the links read again, for `draw`.
+  function takeLink(data, draw = redrawPanel) {
+    const link = (data && data.link) || null;
+    if (!link) loadLinks(true).then(draw);
+    replaceLink(link);
+    if (link && data.invite) S.invites.set(link.id, data.invite);
+    return link;
+  }
+
   function startFlow(kind, returnTo) {
-    S.flow = { kind, handle: '', ref: '', shareBack: true, name: '', handles: [], error: null, busy: false, returnTo: returnTo || null };
+    S.flow = { kind, handle: '', ref: '', shareBack: true, name: '', adding: '', handles: [], error: null, busy: false, returnTo: returnTo || null };
     if (S.tab !== 'people') selectTab('people');
     else renderPanel();
     panel.querySelector({ group: '#exp-share-gname', join: '#exp-share-join-ref' }[kind] || '#exp-share-handle')?.focus();
@@ -1324,15 +1553,48 @@
     f.busy = true;
     f.error = null;
     renderPanel();
-    const r = await call('POST', '/links/person', { handle, share_back: f.shareBack });
-    if (S.flow !== f) return;
-    f.busy = false;
-    if (!r.ok) {
-      f.error = failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null);
-      renderPanel();
-      return;
-    }
-    finishFlow(f, r.data);
+    const known = new Set(((S.links && S.links.data) || []).map((l) => l.id));
+    const tell = tellFlow(f, typedIn(f), (r) => (r.status === 404 ? t('link.notfound', [['handle', handle]]) : null));
+    tell(await change('POST', '/links/person', { handle, share_back: f.shareBack }, {
+      subject: `link ${handle}`,
+      kind: 'link',
+      refused: [400, 404, 409],
+      from: '/links',
+      pick: (read) => {
+        const link = linksIn(read).find((l) => l.kind !== 'group' && (sameHandle(l.handle, handle) || hasMember(l, handle)));
+        return link ? { link } : null;
+      },
+      proves: ({ link }) => !known.has(link.id),
+      late: tell,
+    }));
+  }
+
+  const typedIn = ({ handle, shareBack, name, adding, handles }) => JSON.stringify({ handle, shareBack, name, adding, handles });
+
+  // What became of a new link, said in the form it was asked for in. `sent` is
+  // what was typed there then: with something else in it by now, it stays.
+  function tellFlow(f, sent, fallback) {
+    return (r) => {
+      f.busy = false;
+      const open = S.flow === f && S.tab === 'people';
+      if (r.ok) {
+        f.error = null;
+        const link = takeLink(r.data);
+        if (link) showToast(t('receipt.linked', [['name', link.name || link.handle || '']]));
+        // A group is made only once: who was named since goes on in its own form.
+        if (S.flow === f && f.kind === 'group' && link) {
+          const next = [...f.handles.filter((one) => !JSON.parse(sent).handles.includes(one)), f.adding].find(Boolean);
+          if (next) S.adding.set(link.id, next);
+        }
+        if (S.flow === f && (f.kind === 'group' || typedIn(f) === sent)) finishFlow(f, link);
+      } else {
+        f.error = failText(r, fallback(r));
+        takeLinks(r.seen);
+        if (!open) app.notice(f.error);
+      }
+      if (open) renderPanel();
+      else redrawPanel();
+    };
   }
 
   async function submitGroup(form) {
@@ -1345,73 +1607,96 @@
     f.busy = true;
     f.error = null;
     renderPanel();
-    const r = await call('POST', '/links/group', { name: f.name, handles: f.handles });
-    if (S.flow !== f) return;
-    f.busy = false;
-    if (!r.ok) {
-      f.error = failText(r);
-      renderPanel();
-      return;
-    }
-    finishFlow(f, r.data);
+    const known = new Set(((S.links && S.links.data) || []).map((l) => l.id));
+    const { name, handles } = f;
+    const tell = tellFlow(f, typedIn(f), () => null);
+    tell(await change('POST', '/links/group', { name, handles }, {
+      subject: `group ${name}`,
+      kind: 'group',
+      refused: [400, 404, 409],
+      from: '/links',
+      pick: (read) => {
+        const link = linksIn(read).find((l) => !known.has(l.id) && l.name === name && handles.every((one) => hasMember(l, one)));
+        return link ? { link } : null;
+      },
+      late: tell,
+    }));
   }
 
-  async function finishFlow(f, data) {
-    const link = data && data.link;
+  function finishFlow(f, link) {
+    // It was made, but there is nothing to show of it until the links are read.
     if (!link) {
-      // The link was made but its answer didn't say what it is: read the
-      // links again rather than say nothing changed.
       S.flow = null;
-      await loadLinks(true);
-      renderPanel();
       return;
     }
-    replaceLink(link);
-    if (data.invite) S.invites.set(link.id, data.invite);
     f.done = link.id;
     f.link = link;
     S.peopleSel = link.id;
-    showToast(t('receipt.linked', [['name', link.name || link.handle || '']]));
-    renderPanel();
   }
 
   async function addMembers(form) {
     const l = linkById(S.peopleSel);
-    const handle = String(form.elements.handle.value || '').trim().replace(/^@/, '');
+    const typed = String(form.elements.handle.value || '');
+    const handle = typed.trim().replace(/^@/, '');
     if (!l || !handle) return;
-    const r = await call('POST', `/links/${encodeURIComponent(l.id)}/members`, { handles: [handle] });
-    if (!r.ok) {
-      showToast(failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null));
-      return;
-    }
-    if (r.data && r.data.link) {
-      replaceLink(r.data.link);
-      S.inviteOpen = r.data.link.id;
-    }
-    renderPanel();
+    S.adding.set(l.id, typed);
+    const tell = (r) => {
+      if (!r.ok) {
+        showToast(failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null));
+        return;
+      }
+      if (S.adding.get(l.id) === typed) S.adding.delete(l.id);
+      const draw = S.peopleSel === l.id && !S.flow ? renderPanel : redrawPanel;
+      if (takeLink(r.data, draw)) S.inviteOpen = l.id;
+      draw();
+    };
+    tell(await change('POST', `/links/${encodeURIComponent(l.id)}/members`, { handles: [handle] }, {
+      subject: `member ${l.id} ${handle}`,
+      kind: 'add-member',
+      refused: [400, 404, 409],
+      from: '/links',
+      pick: (read) => {
+        const link = linksIn(read).find((one) => one.id === l.id && hasMember(one, handle));
+        return link ? { link } : null;
+      },
+      late: tell,
+    }));
   }
 
   async function endLink(action) {
     const l = linkById(S.peopleSel);
     if (!l) return;
-    const r = action === 'leave'
-      ? await call('POST', `/links/${encodeURIComponent(l.id)}/leave`, {})
-      : await call('DELETE', `/links/${encodeURIComponent(l.id)}`);
-    if (!r.ok) {
-      showToast(failText(r));
-      return;
-    }
-    S.links.data = S.links.data.filter((x) => x.id !== l.id);
-    S.peopleSel = null;
-    S.shares.clear();
-    renderPanel();
+    const tell = (r) => {
+      if (!r.ok) {
+        showToast(failText(r));
+        return;
+      }
+      if (S.links && S.links.data) S.links.data = S.links.data.filter((x) => x.id !== l.id);
+      const shown = S.peopleSel === l.id && !S.flow;
+      if (S.peopleSel === l.id) S.peopleSel = null;
+      S.shares.clear();
+      if (shown) renderPanel();
+      else redrawPanel();
+      app.renderDetail();
+    };
+    const path = `/links/${encodeURIComponent(l.id)}`;
+    tell(await change(action === 'leave' ? 'POST' : 'DELETE', action === 'leave' ? `${path}/leave` : path, action === 'leave' ? {} : undefined, {
+      subject: `link ${l.id}`,
+      kind: 'end-link',
+      refused: [409],
+      from: '/links',
+      pick: ({ links }) => (Array.isArray(links) && !links.some((one) => one.id === l.id) ? {} : null),
+      late: tell,
+    }));
   }
 
   // ── sign in with Atmosphere ────────────────────────────────────────────
 
+  // Its own form is drawn again whatever is being typed in it, and no other.
   function repaintSignin() {
     renderOverlay();
-    renderPanel();
+    if (document.activeElement?.closest('[data-share-signin-form], [data-share-signin-paste]')) renderPanel();
+    else redrawPanel();
   }
 
   function signInPanelHtml(where, actionKey) {
@@ -1488,9 +1773,36 @@
     });
   }
 
+  // Hands the sign-in page's answer to the journal, which takes it only once.
+  function finishSignin(attemptId, callbackUrl) {
+    const was = S.status && S.status.data;
+    return change('POST', '/signin/finish', { attempt_id: attemptId, callback_url: callbackUrl }, {
+      subject: 'sign-in',
+      kind: 'sign-in',
+      // Once taken, a second one is told so with a 409: the read says.
+      refused: [400, 410],
+      from: '/status',
+      pick: (read) => (read.signed_in ? { status: read } : null),
+      proves: ({ status }) => !was || !was.signed_in || status.handle !== was.handle,
+      late: (r) => {
+        const si = S.signin;
+        // Another try is under way by now, and says how it ended itself.
+        if (si.phase !== 'idle' && si.attemptId !== attemptId) return;
+        if (r.ok) {
+          signedIn(r.data && r.data.status);
+          return;
+        }
+        si.error = failText(r, t('signin.failed'));
+        repaintSignin();
+        if (![...document.querySelectorAll('.exp-error')].some((one) => one.textContent === si.error)) app.notice(si.error);
+      },
+    });
+  }
+
   async function signedIn(status) {
     S.signin = idleSignin(S.signin.handle);
     S.shares.clear();
+    S.status = null;
     if (status && typeof status === 'object' && 'signed_in' in status) S.status = { data: status };
     else await loadStatus(true);
     repaintSignin();
@@ -1532,8 +1844,8 @@
         si.error = null;
         repaintSignin();
       }
-      const r = await call('POST', '/signin/finish', { attempt_id: attemptId || si.attemptId, callback_url: callbackUrl });
-      return r.ok && r.data && r.data.status ? { ok: true, status: r.data.status } : { ok: false, error: serverSentence(r) };
+      const r = await finishSignin(attemptId || si.attemptId, callbackUrl);
+      return r.ok ? { ok: true, status: r.data && r.data.status } : { ok: false, error: failText(r, t('signin.failed')) };
     };
     let result = null;
     try {
@@ -1577,7 +1889,7 @@
       result = null;
     }
     if (!live()) return;
-    if (result && result.ok && result.status) {
+    if (result && result.ok) {
       await signedIn(result.status);
       return;
     }
@@ -1604,13 +1916,13 @@
     si.phase = 'finishing';
     si.error = null;
     repaintSignin();
-    const r = await call('POST', '/signin/finish', { attempt_id: si.attemptId, callback_url: url });
+    const r = await finishSignin(si.attemptId, url);
     if (S.signin !== si) return;
-    if (r.ok && r.data && r.data.status) {
+    if (r.ok) {
       const controller = si.controller;
       S.signin = idleSignin(si.handle);
       controller?.abort();
-      await signedIn(r.data.status);
+      await signedIn(r.data && r.data.status);
       return;
     }
     si.phase = 'waiting';
@@ -1628,7 +1940,8 @@
     const broker = window.solstoneOAuthBroker;
     if (broker && typeof broker.cancelActive === 'function') Promise.resolve(broker.cancelActive()).catch(() => {});
     si.controller?.abort();
-    if (si.attemptId) call('POST', '/signin/cancel', { attempt_id: si.attemptId });
+    // The page may be on its way out, and nothing waits for the answer.
+    if (si.attemptId) send({ write: window.apiJson }, 'POST', '/signin/cancel', { attempt_id: si.attemptId }).catch(() => {});
     repaintSignin();
   }
 
@@ -1751,21 +2064,40 @@
     j.phase = 'joining';
     j.error = null;
     renderOverlay();
-    const r = await call('POST', '/links/join', { space_ref: j.ref });
-    if (S.join !== j) return;
-    if (r.ok && r.data && r.data.link) {
-      j.phase = 'done';
-      j.link = r.data.link;
-      rememberJoin(null);
-      replaceLink(r.data.link);
-      S.received = null;
-      renderOverlay(true);
-      renderPanel();
-      return;
-    }
-    j.phase = 'ask';
-    j.error = failText(r);
-    renderOverlay();
+    const tell = async (r) => {
+      const open = S.join === j;
+      if (r.ok) {
+        j.phase = 'done';
+        j.link = takeLink(r.data);
+        if (pendingJoin() === j.ref) rememberJoin(null);
+        if (open) {
+          if (!j.link) S.join = null;
+          renderOverlay(true);
+        } else if (j.link) {
+          showToast(t('join.done', [['name', j.link.name || j.link.handle || j.did]]));
+        }
+        // What they shared is there to read now.
+        if (S.tab === 'received') loadReceived().then(redrawPanel);
+        else S.received = null;
+        redrawPanel();
+        return;
+      }
+      j.phase = 'ask';
+      j.error = failText(r);
+      if (open) renderOverlay();
+      else app.notice(j.error);
+      // No read says which invite a link came from, so the owner sees the list.
+      if (r.state === 'unconfirmed') {
+        await loadLinks(true);
+        redrawPanel();
+      }
+    };
+    await tell(await change('POST', '/links/join', { space_ref: j.ref }, {
+      subject: `join ${j.ref}`,
+      kind: 'join',
+      refused: [404, 409, 502],
+      late: tell,
+    }));
   }
 
   function joinHtml() {
@@ -1811,13 +2143,21 @@
   }
 
   async function signOut() {
-    const r = await call('POST', '/signout', {});
-    if (!r.ok) {
-      showToast(failText(r));
-      return;
-    }
-    await loadStatus(true);
-    renderPanel();
+    const tell = (r) => {
+      if (!r.ok) {
+        showToast(failText(r));
+        return;
+      }
+      S.status = { data: { signed_in: false } };
+      redrawPanel();
+    };
+    tell(await change('POST', '/signout', {}, {
+      subject: 'sign-in',
+      kind: 'sign-out',
+      from: '/status',
+      pick: (read) => (read.signed_in === false ? {} : null),
+      late: tell,
+    }));
   }
 
   // ── events ─────────────────────────────────────────────────────────────
@@ -1988,6 +2328,7 @@
       const input = panel.querySelector('#exp-share-gadd');
       const nameInput = panel.querySelector('#exp-share-gname');
       const handle = String(input?.value || '').trim().replace(/^@/, '');
+      S.flow.adding = '';
       if (nameInput) S.flow.name = nameInput.value;
       if (handle && !S.flow.handles.includes(handle)) S.flow.handles.push(handle);
       renderPanel();
@@ -2100,7 +2441,13 @@
     if (!(target instanceof Element)) return;
     if (target.hasAttribute('data-share-signin-handle')) S.signin.handle = target.value;
     else if (target.hasAttribute('data-share-signin-paste-input')) S.signin.paste = target.value;
-    else if (target.hasAttribute('data-share-join-ref') && S.flow) S.flow.ref = target.value;
+    else if (target.id === 'exp-share-member-add') S.adding.set(S.peopleSel, target.value);
+    else if (!S.flow) return;
+    else if (target.hasAttribute('data-share-join-ref')) S.flow.ref = target.value;
+    else if (target.id === 'exp-share-handle') S.flow.handle = target.value;
+    else if (target.id === 'exp-share-gname') S.flow.name = target.value;
+    else if (target.id === 'exp-share-gadd') S.flow.adding = target.value;
+    else if (target.getAttribute('name') === 'share_back') S.flow.shareBack = target.checked;
   }
 
   function onKeydown(e) {
@@ -2156,7 +2503,7 @@
     root?.querySelectorAll('.exp-share-tabs, .exp-share-panel, .exp-share-overlay, [data-share-toast]').forEach((el) => el.remove());
     Object.assign(S, {
       tab: 'yours', status: null, links: null, shares: new Map(), received: null, recvSel: null,
-      peopleSel: null, flow: null, invites: new Map(), sheet: null, confirm: null, toast: null, join: null,
+      peopleSel: null, flow: null, adding: new Map(), invites: new Map(), sheet: null, confirm: null, toast: null, join: null,
     });
     if (S.signin.phase !== 'idle') S.signin.controller?.abort();
     S.signin = idleSignin();
@@ -2187,6 +2534,7 @@
     }
     renderTabs();
     if (new URLSearchParams(window.location.search).get('atmosphere') === 'signin') selectTab('people',true);
+    api.ctx.onReturn(readAgain);
     api.ctx.on(root, 'click', onClick);
     api.ctx.on(root, 'change', onChange);
     api.ctx.on(root, 'submit', onSubmit);
