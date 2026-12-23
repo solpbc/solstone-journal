@@ -2381,6 +2381,31 @@ asyncCase('router: a page that learned a new build loads the destination as a ne
   await unknown.loads('/app/transcripts/');
 });
 
+asyncCase('router: a page that learned a new build loads another day of its view as a new page too', async () => {
+  const dated = async () => {
+    const page = makePage({ pathname: '/app/transcripts/20260101' });
+    page.answerAll();
+    answerDays(page);
+    await page.boot('transcripts');
+    return page;
+  };
+  for (const [open, next] of [[dated, '/app/transcripts/20260102'], [stagedPage, '/app/body/20260103']]) {
+    const page = await open();
+    const here = page.location.pathname;
+    page.setBuildChanged(true);
+    const draft = typeInto(page, 'half a thought');
+    const asked = answering(page, null, true);
+    page.window.solRouter.navigate(next);
+    await page.clock.advance(1000);
+    assert.strictEqual(asked.length, 1, next);
+    assert.deepStrictEqual([page.location.pathname, page.record.assigned, draft.isConnected], [here, [], true], `${next}: a no keeps the day`);
+    page.window.solRouter.navigate(next);
+    await page.clock.advance(1000);
+    assert.deepStrictEqual(page.record.assigned, [next], 'a yes loads it, once');
+    assert.strictEqual(page.server.calls.filter((call) => call.url.includes(`/api/day/${next.slice(-8)}`)).length, 0, 'and this page never asks for its data');
+  }
+});
+
 asyncCase('router: a fragment naming code from another build loads the whole page, never runs it here', async () => {
   const page = makePage();
   page.answerAll();

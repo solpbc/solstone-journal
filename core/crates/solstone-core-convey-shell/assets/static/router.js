@@ -746,9 +746,12 @@
     const name = viewOf(url.pathname);
     const app = knownApp(name);
     const current = window.SolViews.current();
-    // The same view, another day: the view takes it in place.
+    // The same view, another day: the view takes it in place. Not once the
+    // journal is another build, whose data this page's code may not know.
     const params = current && current.name === name ? dayParams(url, name) : null;
-    if (params && typeof current.handle?.update === 'function') return step(url, mode, name, params, current.staged, asked);
+    if (params && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
+      return step(url, mode, name, params, current.staged, asked);
+    }
     let place = null;
     let ask = false;
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
