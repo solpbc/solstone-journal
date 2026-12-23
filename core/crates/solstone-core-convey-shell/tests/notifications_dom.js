@@ -139,7 +139,7 @@ function mountNotifications(opts = {}) {
     env.runFile(writesJsPath);
     env.runFile(weekJsPath);
     ctx.read = ctx.write = (url, init) => fetchImpl(url, init).then((answer) => answer.json());
-    Object.assign(ctx, { view: 'notifications', onReturn() {}, setTimeout: () => 0, clearTimeout() {} });
+    ctx.view = 'notifications';
   }
   let registered = null;
   env.window.SolViews = { register(_name, def) { registered = def; } };
