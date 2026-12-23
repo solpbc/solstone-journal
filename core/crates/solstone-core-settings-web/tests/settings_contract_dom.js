@@ -2134,6 +2134,37 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(at(p), 'P#localAccessResult', 'the result line');
   });
 
+  await test('local access is told closed when the gate says so, and never open when nothing vouches for it', async () => {
+    const ROUTE = '/app/settings/api/local-access';
+    const gate = [{ error: 'closed', reason_code: 'local_access_closed' }, 409];
+    const lost = [{ error: 'gone' }, 502];
+    const cases = {
+      // The browser's second copy, after the answer to the first was lost.
+      'the gate answers the change': { put: gate, get: gate, open: false, says: /^local access is closed\.$/ },
+      'the gate answers the look after a lost change': { put: lost, get: gate, open: false, says: /^local access is closed\.$/ },
+      'the look finds it closed': { put: lost, get: [{ ...LOCAL, open: false }, 200], open: false, says: /^local access is closed\.$/ },
+      'the endpoint refuses': { put: [{ error: 'not possible here' }, 409], get: [LOCAL, 200], open: true, says: /not possible here/ },
+      'nothing answers': { put: lost, get: lost, open: true, says: /couldn.t confirm/ },
+    };
+    for (const [name, { put, get, open, says }] of Object.entries(cases)) {
+      const p = await livePage('/app/settings/#localaccess', { local: LOCAL });
+      const { toggle, yes } = await confirmLocal(p);
+      p.holds.push((call) => {
+        if (call.url !== ROUTE) return false;
+        Promise.resolve().then(() => call.answer(...(call.method === 'PUT' ? put : get)));
+        return true;
+      });
+      p.press(yes);
+      await readsOver(p);
+      await readsOver(p);
+      const said = p.byId('localAccessResult').textContent;
+      assert.match(said, says, `${name}: ${said}`);
+      assert.strictEqual(toggle.checked, open, name);
+      assert.strictEqual(p.byId('localAccessState').textContent.startsWith(open ? 'open' : 'closed'), true, name);
+      assert.strictEqual(p.writes().filter((call) => call.url === ROUTE).length, 1, `${name}: sent once`);
+    }
+  });
+
   await test('focus elsewhere when an act answers is left where it is', async () => {
     const p = await livePage('/app/settings/#trash');
     p.holds.push((call) => call.url === '/app/settings/api/trash/erase');
