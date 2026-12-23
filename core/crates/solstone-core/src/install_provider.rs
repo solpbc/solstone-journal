@@ -418,6 +418,34 @@ where
     )
 }
 
+fn finish_verified_retry(
+    journal: &Path,
+    prior: &status::InstallStatus,
+    current: status::InstallStatus,
+) -> Result<status::InstallStatus, status::StatusError> {
+    let written = if current == *prior {
+        let installed = status::transition(current, "installed", None, None)?;
+        status::write_status(journal, installed)?
+    } else {
+        current
+    };
+    // A watcher can finish the same attempt first. The status writer returns
+    // that terminal record unchanged, even when it records a failure.
+    if written.install_state != "installed"
+        || written.attempt_id != prior.attempt_id
+        || written.owner != prior.owner
+        || written.target_fingerprint_sha256 != prior.target_fingerprint_sha256
+    {
+        return Err(status::StatusError::Diagnostic(
+            solstone_core_cli_copy::MessageDetail::message(
+                "journal.cli.install.status.conflict.install.attempt.is.no.longer.in.flight",
+                [],
+            ),
+        ));
+    }
+    Ok(written)
+}
+
 #[allow(clippy::too_many_arguments)] // Explicit platform injection is a testable host-boundary seam.
 fn run_local_inner_with_platform_and_target_sha<J, R, L, T>(
     journal_resolver: J,
@@ -448,7 +476,6 @@ where
             };
         }
     };
-    let readiness = readiness_provider(&journal);
     let mut stderr = vec![if os_name.eq_ignore_ascii_case("windows") {
         solstone_core_cli_copy::render_for(
             crate::host_locale(),
@@ -460,15 +487,55 @@ where
     } else {
         solstone_core_cli_copy::render_for(crate::host_locale(), LOCAL_DOWNLOAD_DISCLOSURE, &[])
     }];
+    let prior = match status::read_status(&journal, "local") {
+        Ok(value) => value,
+        Err(error) => return unavailable_status_error("local", stderr, error),
+    };
+    // A previous writer may have finished the files but not the last status
+    // write. Only an explicit retry can finish that attempt, under its lease.
+    let repair = if prior.install_state == "verifying"
+        && prior.attempt_id.is_some()
+        && matches!(os_name, "linux" | "windows" | "darwin")
+    {
+        match lease::is_held(&journal, "local").and_then(|busy| {
+            if busy {
+                Ok(None)
+            } else {
+                lease::acquire(&journal, "local")
+            }
+        }) {
+            Ok(value) => value,
+            Err(error) => return unavailable_status_error("local", stderr, error.into()),
+        }
+    } else {
+        None
+    };
+    let readiness = readiness_provider(&journal);
     let readiness_status = readiness["status"].as_str().unwrap_or("proof-unavailable");
     if readiness_status == "ready" {
-        let install = match status::read_status(&journal, "local") {
+        let mut install = match status::read_status(&journal, "local") {
             Ok(install) => install,
             Err(error) => return unavailable_status_error("local", stderr, error),
         };
+        if repair.is_some()
+            && readiness["ready"] == true
+            && prior
+                .target_fingerprint_sha256
+                .as_deref()
+                .is_some_and(|sha| {
+                    !sha.is_empty()
+                        && Some(sha) == readiness["target"]["target_fingerprint_sha256"].as_str()
+                })
+        {
+            install = match finish_verified_retry(&journal, &prior, install) {
+                Ok(written) => written,
+                Err(error) => return unavailable_status_error("local", stderr, error),
+            };
+        }
         stderr.push(solstone_core_cli_copy::render_for(crate::host_locale(), "journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed", &[]));
         return InstallProviderOutcome::success(vec![render_status(&install)], stderr);
     }
+    drop(repair);
     if matches!(readiness_status, "proof-unavailable" | "host-ineligible") {
         let reason_code = readiness["reason_code"]
             .as_str()
@@ -1258,6 +1325,7 @@ mod tests {
         current.target_fingerprint_sha256 = Some(target_sha.clone());
         let current = status::transition(current, "resolving", None, None).unwrap();
         status::write_status(journal.path(), current.clone()).unwrap();
+        let _lease = lease::acquire(journal.path(), "parakeet").unwrap().unwrap();
         let observed = observe_existing_with(
             journal.path(),
             "parakeet",
@@ -1301,6 +1369,7 @@ mod tests {
     #[test]
     fn ac2_observed_terminal_installed_exits_zero_with_status() {
         let journal = tempfile::tempdir().unwrap();
+        let _lease = lease::acquire(journal.path(), "parakeet").unwrap().unwrap();
         // This is install_provider::parakeet_target_sha, not the HostPlatform helper.
         let target_sha = parakeet_target_sha(journal.path(), "linux", "x86_64").unwrap();
         let mut current = status::idle_status("parakeet");
@@ -1328,9 +1397,173 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn observing_a_disappeared_installer_reports_interruption_without_writing() {
+        for provider in status::PROVIDERS {
+            let root = tempfile::tempdir().unwrap();
+            let journal = root.path();
+            let mut lease = lease::acquire(journal, provider).unwrap();
+            let original = status::begin_or_replace(
+                journal,
+                provider,
+                "{}".into(),
+                "target".into(),
+                None,
+                "downloading",
+                None,
+            )
+            .unwrap();
+            let mut seen = vec![];
+            let outcome = observe_existing_with(
+                journal,
+                provider,
+                "target",
+                vec![],
+                Duration::from_millis(1),
+                Duration::from_millis(250),
+                OBSERVE_PROGRESS_INTERVAL,
+                |record, _| {
+                    seen.push(record.install_state.clone());
+                    drop(lease.take());
+                },
+            );
+            assert_eq!(seen, ["downloading", "failed"]);
+            assert_eq!(outcome.exit_code, 1);
+            assert_eq!(
+                serde_json::from_str::<Value>(&outcome.stdout[0]).unwrap()["error_code"],
+                "install_interrupted"
+            );
+            assert_eq!(status::read_status(journal, provider).unwrap(), original);
+        }
+    }
+
+    #[test]
+    fn verified_retry_does_not_claim_a_terminal_write_it_lost() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        let _lease = lease::acquire(journal, "local").unwrap().unwrap();
+        let before = status::begin_or_replace(
+            journal,
+            "local",
+            "{}".into(),
+            "same".into(),
+            Some(json!({"pid":123})),
+            "verifying",
+            None,
+        )
+        .unwrap();
+        let failed = status::record_interrupted(
+            journal,
+            before.attempt_id.as_deref().unwrap(),
+            Some("same"),
+        )
+        .unwrap();
+        assert!(finish_verified_retry(journal, &before, before.clone()).is_err());
+        assert_eq!(status::read_status(journal, "local").unwrap(), failed);
+    }
+
+    #[test]
+    fn verified_retry_refuses_interruption_during_readiness() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        let lease = lease::acquire(journal, "local").unwrap().unwrap();
+        let before = status::begin_or_replace(
+            journal,
+            "local",
+            "{}".into(),
+            "current".into(),
+            Some(json!({"pid":123})),
+            "verifying",
+            None,
+        )
+        .unwrap();
+        drop(lease);
+        let mut failed = None;
+        let outcome = run_local_inner_with_platform_and_target_sha(
+            || Ok(journal.into()),
+            |path| {
+                failed = Some(
+                    status::record_interrupted(
+                        path,
+                        before.attempt_id.as_deref().unwrap(),
+                        Some("current"),
+                    )
+                    .unwrap(),
+                );
+                json!({"ready":true,"status":"ready","target":{"target_fingerprint_sha256":"current"}})
+            },
+            None,
+            None,
+            |_, _| panic!("already verified"),
+            |_| Ok("current".into()),
+            "windows",
+            "x86_64",
+        );
+        assert_ne!(outcome.exit_code, 0);
+        assert_eq!(
+            status::read_status(journal, "local").unwrap(),
+            failed.unwrap()
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn verified_retry_finishes_only_the_abandoned_current_install() {
+        for host in ["linux", "windows", "darwin"] {
+            for (target, held) in [("current", false), ("other", false), ("current", true)] {
+                let root = tempfile::tempdir().unwrap();
+                let journal = root.path();
+                let lease = lease::acquire(journal, "local").unwrap().unwrap();
+                let before = status::begin_or_replace(
+                    journal,
+                    "local",
+                    "{}".into(),
+                    target.into(),
+                    Some(json!({"pid":123})),
+                    "verifying",
+                    None,
+                )
+                .unwrap();
+                let _live = held.then_some(lease);
+                if !held {
+                    assert_eq!(
+                        status::read_observed_status(journal, "local")
+                            .unwrap()
+                            .error_code
+                            .as_deref(),
+                        Some("install_interrupted")
+                    );
+                }
+                let outcome = run_local_inner_with_platform_and_target_sha(
+                    || Ok(journal.into()),
+                    |_| json!({"ready":true,"status":"ready","target":{"target_fingerprint_sha256":"current"},"host":{"backend":if host=="darwin" {"mlx"} else {"vulkan"}}}),
+                    None,
+                    None,
+                    |_, _| panic!("already verified"),
+                    |_| Ok("current".into()),
+                    host,
+                    "x86_64",
+                );
+                let after = status::read_status(journal, "local").unwrap();
+                if !held && target == "current" {
+                    assert_eq!(outcome.exit_code, 0);
+                    assert_eq!(after.install_state, "installed", "{host}");
+                    assert_eq!(after.revision, before.revision + 1);
+                    assert_eq!(after.attempt_id, before.attempt_id);
+                    assert_eq!(after.owner, before.owner);
+                    assert!(!lease::is_held(journal, "local").unwrap());
+                } else {
+                    assert_eq!(before, after);
+                }
+            }
+        }
+    }
+
     #[test]
     fn ac2_observed_timeout_exits_one() {
         let journal = tempfile::tempdir().unwrap();
+        let _lease = lease::acquire(journal.path(), "parakeet").unwrap().unwrap();
         // This is install_provider::parakeet_target_sha, not the HostPlatform helper.
         let target_sha = parakeet_target_sha(journal.path(), "linux", "x86_64").unwrap();
         let mut current = status::idle_status("parakeet");
@@ -1762,6 +1995,7 @@ mod tests {
     #[test]
     fn local_install_busy_observes_the_existing_local_attempt() {
         let journal = tempfile::tempdir().unwrap();
+        let _lease = lease::acquire(journal.path(), "local").unwrap().unwrap();
         let target_sha = "local-target".to_owned();
         let mut current = status::idle_status("local");
         current.target_fingerprint_sha256 = Some(target_sha.clone());

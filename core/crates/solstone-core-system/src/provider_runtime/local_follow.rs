@@ -446,6 +446,19 @@ mod tests {
                 "{pointer}"
             );
         }
+        for reason in [
+            "artifact_missing",
+            "inventory_size_mismatch",
+            "artifact_stale",
+        ] {
+            let mut damaged = moved_mlx_model();
+            damaged["proof"] =
+                json!({"model":{"status":"missing-or-mismatched","reason_code":reason}});
+            assert_eq!(
+                decide_with(&damaged, Some(&installed), |_| {}, Ok(false)),
+                FollowDecision::Hold("artifact-damaged")
+            );
+        }
         let mut unproven = moved_runtime();
         unproven["status"] = json!("proof-unavailable");
         assert_eq!(

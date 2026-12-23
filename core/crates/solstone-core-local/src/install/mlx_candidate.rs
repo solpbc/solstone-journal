@@ -507,6 +507,54 @@ pub fn inspect_present_default(journal: &Path) -> Value {
     inspect_present_default_detail(journal).0
 }
 
+// Managed model presence is a metadata check. Only a missing seal, a
+// recognized interrupted write, or a missing/short member is repairable here.
+fn managed_model_issue(directory: &Path) -> std::io::Result<Option<&'static str>> {
+    use std::io::ErrorKind;
+    let generation = super::pins::mlx_model_generation();
+    if let Err(error) = fs::symlink_metadata(directory) {
+        return if error.kind() == ErrorKind::NotFound {
+            Ok(Some("manifest_missing"))
+        } else {
+            Err(error)
+        };
+    }
+    let stages = super::manifest::model_stages(&generation, directory)?;
+    let invalid = || std::io::Error::from(ErrorKind::InvalidData);
+    if directory.join(".retiring.json").try_exists()? {
+        return Err(invalid());
+    }
+    let mut damage = None;
+    for member in &generation.files {
+        let path = directory.join(&member.file);
+        match fs::File::open(path) {
+            Ok(file) => {
+                let size = file.metadata()?.len();
+                if size > member.size_bytes {
+                    return Err(invalid());
+                }
+                if size < member.size_bytes {
+                    damage = Some("inventory_size_mismatch");
+                }
+            }
+            Err(error) if error.kind() == ErrorKind::NotFound => damage = Some("artifact_missing"),
+            Err(error) => return Err(error),
+        }
+    }
+    let seal = directory.join(".generation.json");
+    match fs::metadata(&seal) {
+        Ok(meta)
+            if meta.len() <= 65536
+                && serde_json::from_slice::<
+                    solstone_core_artifact_download::generation::Generation,
+                >(&fs::read(seal)?)?
+                    == generation => {}
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Some("manifest_missing")),
+        _ => return Err(invalid()),
+    }
+    Ok(damage.or_else(|| (!stages.is_empty()).then_some("artifact_stale")))
+}
+
 fn inspect_present_default_detail(journal: &Path) -> (Value, Option<MessageDetail>) {
     let directory = model_directory(journal);
     let (mut readiness, detail) =
@@ -528,22 +576,30 @@ fn inspect_present_default_detail(journal: &Path) -> (Value, Option<MessageDetai
     if std::env::var_os(MODEL_DIR_ENV_KEY).is_none()
         && readiness["reason_code"] != "package_unavailable"
     {
-        let generation = super::pins::mlx_model_generation();
-        let sealed = fs::read(directory.join(".generation.json"))
-            .ok()
-            .and_then(|bytes| {
-                serde_json::from_slice::<solstone_core_artifact_download::generation::Generation>(
-                    &bytes,
-                )
-                .ok()
-            })
-            .as_ref()
-            == Some(&generation);
-        if !sealed {
-            readiness["ready"] = json!(false);
-            readiness["status"] = json!("missing-or-mismatched");
-            readiness["reason_code"] = json!("manifest_missing");
-            readiness["proof"] = json!({"model": {"status":"missing-or-mismatched", "reason_code":"manifest_missing"}});
+        match managed_model_issue(&directory) {
+            Ok(None) => {}
+            Ok(Some(code)) => {
+                readiness["ready"] = json!(false);
+                readiness["status"] = json!("missing-or-mismatched");
+                readiness["reason_code"] = json!(code);
+                readiness["proof"] =
+                    json!({"model":{"status":"missing-or-mismatched","reason_code":code}});
+                readiness["artifacts"]["model_installed"] = json!(false);
+                if code != "manifest_missing"
+                    && let Ok(helper) = resolve_mlx_helper_detail(None)
+                {
+                    readiness["artifacts"]["binary_installed"] = json!(true);
+                    readiness["artifacts"]["binary_path"] = json!(helper);
+                }
+            }
+            Err(_) => {
+                readiness["ready"] = json!(false);
+                readiness["status"] = json!("proof-unavailable");
+                readiness["reason_code"] = json!("artifact_stale");
+                readiness["artifacts"]["model_installed"] = json!(false);
+                readiness["proof"] =
+                    json!({"model":{"status":"proof-unavailable","reason_code":"artifact_stale"}});
+            }
         }
     }
     (readiness, detail)

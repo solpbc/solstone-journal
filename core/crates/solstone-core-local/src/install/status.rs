@@ -2,7 +2,6 @@
 // Copyright (c) 2026 sol pbc
 
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -17,7 +16,6 @@ use solstone_core_cli_copy::MessageDetail;
 use solstone_core_time::{Precision, utc_z};
 use thiserror::Error;
 
-#[cfg(unix)]
 const STATUS_MODE: u32 = 0o600;
 pub const PROGRESS_COALESCE_SECONDS: Duration = Duration::from_secs(1);
 static ATTEMPT_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -199,7 +197,14 @@ pub fn read_status(journal: &Path, provider: &str) -> Result<InstallStatus, Stat
 /// in progress. Nothing is written: the next installer records the
 /// interruption when it begins.
 pub fn read_observed_status(journal: &Path, provider: &str) -> Result<InstallStatus, StatusError> {
-    let first = read_status(journal, provider)?;
+    observed_status(journal, provider, read_status(journal, provider)?)
+}
+
+fn observed_status(
+    journal: &Path,
+    provider: &str,
+    first: InstallStatus,
+) -> Result<InstallStatus, StatusError> {
     if !is_in_flight(&first.install_state) || super::lease::is_held(journal, provider)? {
         return Ok(first);
     }
@@ -284,6 +289,10 @@ where
     let mut last_progress_key = None;
     loop {
         let current = read_status(journal, provider)?;
+        if current.target_fingerprint_sha256.as_deref() != Some(target_fingerprint_sha256) {
+            return Ok(ObserveAttempt::DifferentTarget(current));
+        }
+        let current = observed_status(journal, provider, current)?;
         if current.target_fingerprint_sha256.as_deref() != Some(target_fingerprint_sha256) {
             return Ok(ObserveAttempt::DifferentTarget(current));
         }
@@ -389,21 +398,16 @@ fn set_mode(_file: &File) -> Result<(), std::io::Error> {
 fn atomic_replace(path: &Path, status: &InstallStatus) -> Result<(), StatusError> {
     let parent = path.parent().expect("status path has parent");
     fs::create_dir_all(parent)?;
-    let temporary = parent.join(format!(
-        ".{}.{}.tmp",
-        path.file_name().unwrap().to_string_lossy(),
-        ATTEMPT_COUNTER.fetch_add(1, Ordering::Relaxed)
-    ));
-    let mut file = OpenOptions::new()
-        .create_new(true)
-        .write(true)
-        .open(&temporary)?;
-    set_mode(&file)?;
-    let content = serde_json::to_string_pretty(status)?;
-    file.write_all(content.as_bytes())?;
-    file.write_all(b"\n")?;
-    file.sync_all()?;
-    fs::rename(temporary, path)?;
+    let mut bytes = serde_json::to_vec_pretty(status)?;
+    bytes.push(b'\n');
+    solstone_core_journal_io::atomic_replace(
+        path,
+        &bytes,
+        solstone_core_journal_io::AtomicWriteOptions {
+            mode: Some(STATUS_MODE),
+        },
+    )
+    .map_err(std::io::Error::other)?;
     Ok(())
 }
 
@@ -843,6 +847,59 @@ mod tests {
 #[cfg(all(test, feature = "full-tests"))]
 mod full_tests {
     use super::*;
+
+    use crate::install::lease;
+
+    #[test]
+    fn interrupted_status_publication_does_not_prevent_a_fresh_install() {
+        const CHILD: &str = "STATUS_RETRY_FIXTURE";
+        if let Some(provider) = std::env::var_os(CHILD) {
+            let provider = provider.to_str().unwrap();
+            let root = std::env::var_os("STATUS_RETRY_DIR").unwrap();
+            let journal = Path::new(&root);
+            let _lease = lease::acquire(journal, provider).unwrap().unwrap();
+            let path = status_path(journal, provider);
+            let abandoned = path.with_file_name(format!(".{provider}.json.2.tmp"));
+            fs::write(&abandoned, b"unrelated").unwrap();
+            let stored = begin_or_replace(
+                journal,
+                provider,
+                "{}".into(),
+                "target".into(),
+                None,
+                "resolving",
+                None,
+            )
+            .unwrap();
+            assert_eq!(stored.revision, 1);
+            assert_eq!(stored.install_state, "resolving");
+            assert_eq!(fs::read(&abandoned).unwrap(), b"unrelated");
+            assert_eq!(
+                fs::read_to_string(&path).unwrap(),
+                format!("{}\n", serde_json::to_string_pretty(&stored).unwrap())
+            );
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+            }
+            return;
+        }
+        let mut failed = Vec::new();
+        for provider in PROVIDERS {
+            let root = tempfile::tempdir().unwrap();
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "install::status::full_tests::interrupted_status_publication_does_not_prevent_a_fresh_install"])
+                .env(CHILD, provider)
+                .env("STATUS_RETRY_DIR", root.path())
+                .status()
+                .unwrap();
+            if !status.success() || !status_path(root.path(), provider).is_file() {
+                failed.push(provider);
+            }
+        }
+        assert!(failed.is_empty(), "{failed:?}");
+    }
 
     #[test]
     fn status_writers_wait_for_the_owned_lock_then_reject_a_stale_revision() {

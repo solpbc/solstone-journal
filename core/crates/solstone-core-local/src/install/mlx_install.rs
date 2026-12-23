@@ -123,8 +123,7 @@ fn install_generation(
             .map_err(|e| failure_detail("state", "transition_failed", e.into_detail(), 74))?,
     )
     .map_err(|e| failure_detail("state", "status_write_failed", e.into_detail(), 74))?;
-    generation
-        .seal(&root)
+    super::manifest::seal_model(generation, &root, None)
         .map_err(|e| failure("verification", "sha256_mismatch", e, 74))?;
     Ok(root)
 }

@@ -162,7 +162,6 @@ impl LocalIdleStandby {
         if memory.waking {
             match state.latest_phase {
                 RuntimePhase::Ready
-                | RuntimePhase::ReadyProofUnavailable
                 | RuntimePhase::Failed
                 | RuntimePhase::HostBlocked
                 | RuntimePhase::ArtifactNotReady
@@ -191,10 +190,11 @@ impl LocalIdleStandby {
             self.handle.clear_wake_requested();
 
             if current_reason == Some(target_reason) {
-                // Once cleanly stopped, drop the drain pause — processing_allowed
-                // already gates analysis work while the hold is active.
                 if state.latest_phase == RuntimePhase::NotDesired && state.stop_cleanup.is_none() {
-                    memory.pause = None;
+                    memory
+                        .pause
+                        .get_or_insert_with(|| self.queue.pause_local_analysis())
+                        .set_thinking_only(true);
                 }
                 return false;
             }
@@ -209,7 +209,10 @@ impl LocalIdleStandby {
                     | RuntimePhase::Warming
             ) {
                 self.handle.set_reason(Some(target_reason));
-                memory.pause = None;
+                memory
+                    .pause
+                    .get_or_insert_with(|| self.queue.pause_local_analysis())
+                    .set_thinking_only(true);
                 state.next_truth_at = now_monotonic;
                 return true;
             }
@@ -234,6 +237,24 @@ impl LocalIdleStandby {
         }
 
         // No policy hold (gate open or realtime, and not paused on battery).
+        if current_reason.is_none() && !memory.waking {
+            // The hold ended before the reservation drained.
+            memory.pause = None;
+        }
+        if current_reason.is_some() {
+            // A previously dispatched observation may still order a stop.
+            // Do not mistake the outgoing child's Ready for a successful wake.
+            if state.truth.is_some()
+                || state.stop_cleanup.is_some()
+                || state.pending_stop_request.is_some()
+            {
+                return false;
+            }
+            memory
+                .pause
+                .get_or_insert_with(|| self.queue.pause_local_analysis())
+                .set_thinking_only(false);
+        }
         // If we are still in a policy standby reason, leave it now.
         if matches!(
             current_reason,
@@ -241,9 +262,6 @@ impl LocalIdleStandby {
         ) {
             let has_work = self.queue.has_pending_local_work() || self.handle.take_wake_requested();
             if !unload_when_idle || has_work {
-                if memory.pause.is_none() {
-                    memory.pause = Some(self.queue.pause_local_analysis());
-                }
                 memory.waking = true;
                 memory.quiet_since = None;
                 self.handle.set_reason(None);
@@ -252,9 +270,6 @@ impl LocalIdleStandby {
             }
             // Window opened while unload_when_idle is on and queue is empty: stay
             // unloaded as `idle-unloaded` with a pause guard so incoming work wakes cleanly.
-            if memory.pause.is_none() {
-                memory.pause = Some(self.queue.pause_local_analysis());
-            }
             self.handle.set_reason(Some("idle-unloaded"));
             state.next_truth_at = now_monotonic;
             return true;
@@ -266,18 +281,11 @@ impl LocalIdleStandby {
                 || self.queue.has_pending_local_work()
                 || self.handle.take_wake_requested();
             if wake_now {
-                if memory.pause.is_none() {
-                    memory.pause = Some(self.queue.pause_local_analysis());
-                }
                 memory.waking = true;
                 memory.quiet_since = None;
                 self.handle.set_reason(None);
                 state.next_truth_at = now_monotonic;
                 return true;
-            }
-            // Keep admission paused while idle-unloaded so queued work never races a stopped server.
-            if memory.pause.is_none() {
-                memory.pause = Some(self.queue.pause_local_analysis());
             }
             return false;
         }
@@ -351,7 +359,7 @@ impl LocalIdleStandby {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::provider_runtime::model::ProviderName;
     use crate::queue::{ProcessState, ProcessStateProbe, TaskQueueOptions};
@@ -384,7 +392,7 @@ mod tests {
         }
     }
 
-    fn test_queue(journal: &Path) -> TaskQueue {
+    pub(in crate::provider_runtime) fn test_queue(journal: &Path) -> TaskQueue {
         TaskQueue::new(TaskQueueOptions {
             #[cfg(windows)]
             read_file_grants: Vec::new(),
@@ -398,6 +406,146 @@ mod tests {
             child_environment: BTreeMap::new(),
             task_binary: None,
         })
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn cancelled_battery_drain_resumes_the_next_callable_twice() {
+        use std::sync::mpsc;
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("config")).unwrap();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"providers":{"active":{"provider":"local","model":"local/qwen3.5-4b"}}}"#,
+        )
+        .unwrap();
+        let (entered, started) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        let wait = Mutex::new(wait);
+        let queue = TaskQueue::with_callable_worker(
+            TaskQueueOptions {
+                #[cfg(windows)]
+                read_file_grants: Vec::new(),
+                journal_root: dir.path().into(),
+                cap_resolver: Arc::new(crate::cap::DefaultCapResolver::default()),
+                process_state_probe: Arc::new(UnknownProbe),
+                queue_sink: None,
+                process_sink: None,
+                ready: true,
+                before_deadline_commit: None,
+                child_environment: BTreeMap::new(),
+                task_binary: None,
+            },
+            Arc::new(move |cmd: &[String], _| {
+                entered.send(cmd.last().unwrap().clone()).unwrap();
+                let _ = wait.lock().unwrap().recv_timeout(Duration::from_secs(10));
+                0
+            }),
+        );
+        let standby = LocalIdleStandby::new(
+            dir.path().into(),
+            queue.clone(),
+            Arc::new(TestClock::default()),
+            LocalStandbyHandle::default(),
+        );
+        let mut state = ProviderRuntimeState::new(ProviderName::Local);
+        state.latest_phase = RuntimePhase::Ready;
+        let submit = |day: &str| {
+            let _ = queue.submit(ExecutionRequest::Bus(BusTaskRequest {
+                cmd: TaskArgv::from_wire(vec![
+                    "journal".into(),
+                    "think".into(),
+                    "--day".into(),
+                    day.into(),
+                ])
+                .unwrap(),
+                reference: format!("think:{day}"),
+                day: Some(day.into()),
+                scheduler_name: None,
+                queue_if_active_cmd_differs: false,
+                priority: None,
+                daily_catchup_provenance: None,
+            }));
+        };
+        submit("20261201");
+        assert_eq!(
+            started.recv_timeout(Duration::from_secs(5)).unwrap(),
+            "20261201"
+        );
+        for next in ["20261202", "20261203"] {
+            assert!(!standby.advance_with_inputs(
+                &mut state,
+                1.0,
+                true,
+                false,
+                Some(ProcessingHoldReason::PausedOnBattery)
+            ));
+            submit(next);
+            let independent = queue.pause_local_analysis();
+            assert!(!standby.advance_with_inputs(&mut state, 2.0, true, false, None));
+            assert!(
+                standby.memory.lock().unwrap().pause.is_none(),
+                "cancelled drain still owns a pause"
+            );
+            release.send(()).unwrap();
+            drop(independent);
+            assert_eq!(started.recv_timeout(Duration::from_secs(5)).unwrap(), next);
+        }
+        release.send(()).unwrap();
+        let _ = queue.shutdown();
+        queue.join_callable_workers().unwrap();
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn policy_stop_keeps_thinking_waiting_across_early_resume_but_allows_exempt_jobs() {
+        let dir = tempfile::tempdir().unwrap();
+        let queue = test_queue(dir.path());
+        let standby = LocalIdleStandby::new(
+            dir.path().into(),
+            queue.clone(),
+            Arc::new(TestClock::default()),
+            LocalStandbyHandle::default(),
+        );
+        let mut state = ProviderRuntimeState::new(ProviderName::Local);
+        let held = Some(ProcessingHoldReason::PausedOnBattery);
+        state.latest_phase = RuntimePhase::Ready;
+        assert!(standby.advance_with_inputs(&mut state, 0.0, true, true, held));
+        state.latest_phase = RuntimePhase::NotDesired;
+        standby.advance_with_inputs(&mut state, 1.0, true, true, held);
+        let think = &["journal", "think", "--day", "20260101"][..];
+        assert_eq!(
+            queue.reserve_fixture(
+                false,
+                false,
+                &[
+                    ("waiting", think),
+                    ("describe", &["journal", "describe", "segment"])
+                ]
+            ),
+            ["describe"]
+        );
+        queue.finish_fixture();
+        assert_eq!(
+            queue.reserve_fixture(false, false, &[("check", &["journal", "brain", "refresh"])]),
+            ["check"]
+        );
+        queue.finish_fixture();
+        assert!(
+            queue.reserve_fixture(true, false, &[]).is_empty(),
+            "thinking ran before wake"
+        );
+        assert!(standby.advance_with_inputs(&mut state, 2.0, true, true, None));
+        assert_eq!(
+            queue.reserve_fixture(true, true, &[("own", &["journal", "brain", "refresh"])]),
+            ["own"]
+        );
+        queue.finish_fixture();
+        assert!(queue.reserve_fixture(true, false, &[]).is_empty());
+        state.latest_phase = RuntimePhase::Ready;
+        standby.advance_with_inputs(&mut state, 3.0, true, true, None);
+        assert_eq!(queue.reserve_fixture(true, false, &[]), ["waiting"]);
+        queue.finish_fixture();
     }
 
     #[test]

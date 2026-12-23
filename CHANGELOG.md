@@ -34,6 +34,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - this is a security fix. if you switched providers while a request was waiting for confidential processing, your journal could send that request to the new provider. your journal can't tell whether that happened. it now stops the request if the provider changes while it waits.
 - this is a security fix. if you changed the address for your own model, the new service could receive the key you saved for the previous one. your journal can't tell whether that happened. your journal now clears the old key when you change the address.
+- on your computer, the built-in model could stop waking up after several idle breaks. it now wakes when work is waiting. when the model stops for battery or schedule settings, it finishes the work it started first. plugging back in during that work no longer leaves thinking paused.
+- if setup for the built-in model or speech recognition stops unexpectedly and you already tried again, you no longer have to wait for the first attempt to time out. you can retry even if setup stopped while saving its progress or checking the model files. on a mac, you can also run setup again if a model file is missing or incomplete.
+- on linux and windows, speech recognition can start again when enough memory is free.
+- after you switch to confidential processing, your journal can now run its automatic check even if the last check was for a different provider.
+- when you turn on confidential processing in a terminal, the approval link now appears before the command waits for you. the time limit on the wait now works for both setup and a fresh check.
 - when you imported an audio recording, your journal could summarize it in English even if it was set to write in another language. those summaries now follow that setting more reliably.
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.

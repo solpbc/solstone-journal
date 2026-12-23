@@ -201,6 +201,8 @@ pub fn parakeet_stt_admission_latch(
     if let Some(existing) = detail
         .get("stt_admission_latch")
         .and_then(ParakeetAdmissionLatch::from_persisted)
+        // A low or unavailable reading can recover without a configuration change.
+        && !existing.blocked
         && existing.matches_memo(&input_sha256, retry_epoch)
     {
         return Ok(existing);
@@ -377,6 +379,35 @@ mod tests {
         assert!(!latch.desired);
         assert!(latch.blocked);
         assert_eq!(latch.reason_code, "host-admission-blocked");
+    }
+
+    #[test]
+    fn speech_rechecks_blocked_memory_until_admitted_then_keeps_the_choice() {
+        let _guard = lock_epoch();
+        for initial in [None, Some(1)] {
+            let journal = TempJournal::new();
+            let input = ParakeetAdmissionInput {
+                local_backend: Some("parakeet-cpp".into()),
+                floor_bytes: Some(4 << 30),
+                ..baseline_input()
+            };
+            for bytes in [initial, Some(2), input.floor_bytes] {
+                let latch =
+                    parakeet_stt_admission_latch(journal.path(), &input, &|| bytes).unwrap();
+                assert_eq!(latch.desired, bytes == input.floor_bytes);
+                assert_eq!(latch.blocked, !latch.desired);
+                write_detail(
+                    journal.path(),
+                    ProviderName::Parakeet,
+                    json!({"stt_admission_latch":latch.to_json()}),
+                );
+            }
+            let next = parakeet_stt_admission_latch(journal.path(), &input, &|| {
+                panic!("admitted helper must stay admitted")
+            })
+            .unwrap();
+            assert_eq!(next.choice, "parakeet-cpp");
+        }
     }
 
     #[test]
