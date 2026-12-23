@@ -1,0 +1,5 @@
+error: error loading index 87f81bda8b99b3eec60c8efdb91537b21839f79076f62bc8d9d636bf41ea5c35: LoadRaw(<index/87f81bda8b>): invalid data returned
+
+The repository index is damaged and must be repaired. You must run `restic repair index' to correct this.
+
+Fatal: repository contains errors

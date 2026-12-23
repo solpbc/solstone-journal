@@ -103,6 +103,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when `solstone journal service` or `solstone journal config journal` leaves alone a service your journal didn't set up, the message now names the command you ran. on a mac, when it gives you a step to run yourself, that step now works there.
 - on the export view, preparing a copy of your journal could fail if your journal was thinking at the same time. now it finishes. it still stops if a file is deleted while the copy is being made.
 - if your journal stopped suddenly at just the wrong moment while restoring older originals from your backup, it refused to delete, restore or offload anything from then on. now it clears what was left behind and does what you asked. a journal that's already stuck is fixed the same way.
+- if a restore from the terminal was cut off, running it again said the backup destination couldn't be reached. now it goes on with the backup it started from and finishes.
+- if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
+- media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
 
 ## [2.0.118] - 2026-12-22
 

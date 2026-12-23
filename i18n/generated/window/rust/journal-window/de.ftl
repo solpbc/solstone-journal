@@ -352,7 +352,7 @@ m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = ältere Sicherungen an
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein – dein Journal ist nicht einsatzbereit. starte stattdessen ein neues Journal oder hole dir Hilfe unter { "support.solstone.app" }.
 
-m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = die Integritätsprüfung lief nicht (Sicherung beschäftigt oder Zeitüberschreitung), daher ist dein Journal nicht einsatzbereit. versuch es noch einmal.
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e7370616365 = nicht genug Speicherplatz für diese Wiederherstellung, nichts geändert. gib etwas Speicherplatz frei und versuch es noch einmal.
 
@@ -3103,7 +3103,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = dein Journal wurde hier wiederhergestellt. die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = dein Journal wurde auf diesen Computer wiederhergestellt, die Integritätsprüfung lief nicht (die Sicherung war beschäftigt oder die Zeit war um). Sicherungskopie nicht überprüft.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = verwend nichtnegative ganze Zahlen, dann speichere erneut.
 

@@ -383,17 +383,24 @@ mod tests {
             .stdout,
             "backup verify: ok subset=2/52\n"
         );
-        let verify_failed_runner = FixtureRunner(RefCell::new(VecDeque::from([output(1, b"")])));
-        assert_eq!(
-            run(
-                "backup:verify",
-                &[],
-                journal.path(),
-                &services(&verify_failed_runner, &http, &clock, &hooks),
-            )
-            .stdout,
-            "backup verify: error reason=integrity_failed\n"
-        );
+        for (stderr, reason) in [
+            (&b""[..], "failed"),
+            (b"pack ab12: does not exist\n", "integrity_failed"),
+        ] {
+            let mut failed = output(1, b"");
+            failed.stderr = stderr.to_vec();
+            let runner = FixtureRunner(RefCell::new(VecDeque::from([failed])));
+            assert_eq!(
+                run(
+                    "backup:verify",
+                    &[],
+                    journal.path(),
+                    &services(&runner, &http, &clock, &hooks),
+                )
+                .stdout,
+                format!("backup verify: error reason={reason}\n")
+            );
+        }
     }
 
     #[test]

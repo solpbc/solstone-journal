@@ -14,6 +14,7 @@ use solstone_core_backup::{
     parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key_confirmed,
 };
 
+use crate::check_verdict::proves_damage;
 use crate::engine::{BackupServices, Clock, RestoreRecorder};
 use crate::restore_catalog::{
     CatalogError, journal_snapshots, select_journal_snapshot, snapshot_with_id,
@@ -52,6 +53,9 @@ pub const RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED: &str = "recovery_key_publi
 pub const RESTORE_REASON_RECOVERY_CONFIRMATION_PUBLISH_FAILED: &str =
     "recovery_confirmation_publish_failed";
 pub const RESTORE_REASON_FULL_SCAN_FAILED: &str = "full_scan_failed";
+/// A restore from the terminal stopped, and what it began with isn't at the
+/// storage given now.
+pub const RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND: &str = "restore_begun_backup_not_found";
 /// The copy is in place, and notice history could not be given a new generation.
 pub const RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND: &str = "notice_history_not_rebound";
 pub const RESTORE_REASON_RESTORE_RECORD_FAILED: &str = "restore_record_failed";
@@ -954,7 +958,8 @@ pub fn restore_hosted_with_confirmation(
 }
 
 /// A command-line restore during setup, on the recorded path like the setup
-/// page's. A finished journal refuses inside.
+/// page's. One that stopped goes on with the backup it began with, however many
+/// have been made since. A finished journal refuses inside.
 #[cfg(not(target_os = "ios"))]
 pub fn restore_during_setup(
     journal: &Path,
@@ -969,18 +974,46 @@ pub fn restore_during_setup(
         log::warn!("restore: the setup restore marker was not written: {error}");
         return unrecorded_outcome(error_draft(RESTORE_REASON_RESTORE_IO_FAILED));
     }
-    match solstone_core_journal_io::JournalRoot::open(journal) {
-        Ok(root) => restore_mobile_latest_journal(
-            Arc::new(root),
-            services,
-            recorder,
-            destination,
-            entered_recovery_key,
-            MobileRestoreIdentity::Byo,
-            &mut || Ok(()),
-        ),
-        Err(_) => unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED)),
+    let Ok(root) = solstone_core_journal_io::JournalRoot::open(journal) else {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+    };
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreReadiness, read_whole_journal_restore,
+    };
+    let begun = match read_whole_journal_restore(journal) {
+        WholeJournalRestoreReadiness::Pending(record) => {
+            if !source_matches(&record.source, &MobileRestoreIdentity::Byo, &destination) {
+                return unrecorded_outcome(error_draft(RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND));
+            }
+            Some(MobileSelection {
+                snapshot_id: record.snapshot_id.clone(),
+                subtree: record.subtree.clone(),
+            })
+        }
+        _ => None,
+    };
+    let resuming = begun.is_some();
+    let root = Arc::new(root);
+    let mut outcome = restore_journal_with(
+        root.canonical_path(),
+        services,
+        recorder,
+        destination,
+        entered_recovery_key,
+        Some(MobileRestore {
+            root: Arc::clone(&root),
+            identity: MobileRestoreIdentity::Byo,
+            selection: begun,
+            drain: &mut || Ok(()),
+            history: None,
+        }),
+        None,
+    );
+    if resuming && outcome.reason_code.as_deref() == Some(RESTORE_REASON_JOURNAL_SNAPSHOT_NOT_FOUND)
+    {
+        outcome.reason_code = Some(RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND.to_owned());
     }
+    outcome
 }
 
 /// One backup of a journal an owner can choose to restore.
@@ -1906,16 +1939,18 @@ fn restore_journal_with(
         } else {
             ("ok", None, true)
         }
-    } else if matches!(check.returncode, 11 | 124) {
-        (
-            "degraded",
-            Some(RESTORE_REASON_INTEGRITY_UNVERIFIED.to_owned()),
-            false,
-        )
-    } else {
+    } else if proves_damage(&check.stderr, confirm.is_none()) {
         (
             "degraded",
             Some(RESTORE_REASON_INTEGRITY_FAILED.to_owned()),
+            false,
+        )
+    } else {
+        // Busy, out of time, or the storage went away. None says anything
+        // about the backup, and the same restore can be run again.
+        (
+            "degraded",
+            Some(RESTORE_REASON_INTEGRITY_UNVERIFIED.to_owned()),
             false,
         )
     };

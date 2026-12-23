@@ -368,3 +368,150 @@ fn a_stopped_setup_restore_keeps_the_journal_paused_at_setup() {
     assert!(restore_sweep::is_init_restore(journal.path()));
     assert_eq!(read(journal.path(), "notes/setup-only.md"), "setup");
 }
+
+/// The terminal's restore, run over an earlier attempt.
+fn from_the_terminal(
+    journal: &Path,
+    runner: &Script,
+    destination: Destination,
+    key: &str,
+) -> RestoreOutcome {
+    let clock = TestClock;
+    let maintenance = Maintenance;
+    restore_during_setup(
+        journal,
+        &services(runner, &clock, &maintenance),
+        &Recorder::new(),
+        destination,
+        key,
+    )
+}
+
+/// Copying stops short, as when the connection drops.
+fn cut_off(catalog: &str) -> Script {
+    Script::new(vec![output(0, catalog), output(1, "")])
+}
+
+#[test]
+fn a_terminal_restore_goes_on_with_the_backup_it_began_with() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
+    let first = from_the_terminal(journal, &cut_off(&catalog()), destination(), &key);
+    assert_eq!(first.status, "error", "{first:?}");
+    let begun = fs::read(obligation_path(journal)).unwrap();
+
+    // Another key opens nothing.
+    let other_key = solstone_core_backup::generate_recovery_key().unwrap();
+    let runner = Script::new(vec![output(12, "")]);
+    let refused = from_the_terminal(journal, &runner, destination(), &other_key);
+    assert_eq!(refused.status, "error", "{refused:?}");
+
+    // The backup it began with isn't at this storage, or was cleaned up since.
+    // Copying another one over half of it isn't the same journal.
+    let mut elsewhere = destination();
+    elsewhere.repository.push_str("-elsewhere");
+    let cleaned_up = catalog().replace(SNAPSHOT_ID, NEWER_ID);
+    for (destination, backups) in [
+        (elsewhere, two_snapshot_catalog()),
+        (destination(), cleaned_up),
+    ] {
+        let runner = success_script(&backups);
+        let refused = from_the_terminal(journal, &runner, destination, &key);
+        assert_eq!(
+            refused.reason_code.as_deref(),
+            Some("restore_begun_backup_not_found"),
+            "{refused:?}"
+        );
+        assert!(restore_argv(&runner).is_none());
+    }
+    assert_eq!(fs::read(obligation_path(journal)).unwrap(), begun);
+
+    // A newer backup was made since. It isn't the one half copied here, and it
+    // is marked to be kept before anything is copied.
+    let runner = Script::new(vec![
+        output(0, &two_snapshot_catalog()),
+        output(0, ""),
+        output(0, ""),
+        output(0, RESTORE_SUMMARY),
+        output(0, ""),
+    ]);
+    let done = from_the_terminal(journal, &runner, destination(), &key);
+    assert_eq!(done.status, "ok", "{done:?}");
+    let copied = restore_argv(&runner).unwrap().join(" ");
+    assert!(copied.contains(SNAPSHOT_ID), "{copied}");
+    assert!(!copied.contains(NEWER_ID), "{copied}");
+    assert!(!obligation_path(journal).exists());
+}
+
+fn check_ending(returncode: i32, stderr: &str) -> Script {
+    let mut check = output(returncode, "");
+    check.stderr = stderr.as_bytes().to_vec();
+    Script::new(vec![
+        output(0, &catalog()),
+        output(0, RESTORE_SUMMARY),
+        check,
+    ])
+}
+
+#[test]
+fn an_outage_during_the_last_check_is_not_damage_and_can_be_run_again() {
+    let outage = include_str!("../../../fixtures/restic-check/outage-mid-check.txt");
+    for from_terminal in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        restore_sweep::mark_init_restore(journal).unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        let run = |runner: &Script| {
+            if from_terminal {
+                from_the_terminal(journal, runner, destination(), &key)
+            } else {
+                mobile_with(
+                    journal,
+                    runner,
+                    &Recorder::new(),
+                    &Maintenance,
+                    &key,
+                    SNAPSHOT_ID,
+                    "/journal",
+                    &mut || Ok(()),
+                )
+            }
+        };
+        let first = run(&check_ending(1, outage));
+        assert_eq!(first.status, "error", "{first:?}");
+        assert_eq!(
+            first.reason_code.as_deref(),
+            Some(RESTORE_REASON_INTEGRITY_UNVERIFIED)
+        );
+        assert!(obligation_path(journal).exists());
+
+        let again = run(&success_script(&catalog()));
+        assert_eq!(again.status, "ok", "{again:?}");
+        assert!(!obligation_path(journal).exists());
+    }
+}
+
+#[test]
+fn only_proof_calls_a_restored_backup_damaged() {
+    let damage = include_str!("../../../fixtures/restic-check/flipped-data.txt");
+    for (returncode, stderr, reason) in [
+        (1, damage, RESTORE_REASON_INTEGRITY_FAILED),
+        (1, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+        (3, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+        (10, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+        (11, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+        (12, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+        (124, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        let result = from_the_terminal(
+            dir.path(),
+            &check_ending(returncode, stderr),
+            destination(),
+            &key,
+        );
+        assert_eq!(result.reason_code.as_deref(), Some(reason), "{returncode}");
+    }
+}

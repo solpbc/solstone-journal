@@ -352,7 +352,7 @@ m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = mostra backup meno rec
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è pronto per l'uso. avvia invece un nuovo diario o chiedi aiuto su { "support.solstone.app" }.
 
-m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = il controllo di integrità non è stato eseguito perché il backup era occupato o il tempo è scaduto, quindi il tuo diario non è pronto per l'uso. riprova.
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e7370616365 = non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente. libera un po' di spazio, poi riprova.
 
@@ -3156,7 +3156,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = il tuo diario è stato ripristinato su questo computer, ma la copia di backup non ha superato il controllo di integrità e potrebbe essere danneggiata.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = il tuo diario è stato ripristinato su questo computer, ma non è stato possibile eseguire il controllo di integrità (il backup era occupato o il tempo è scaduto), quindi la copia di backup non è verificata.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = usa numeri interi non negativi, poi salva di nuovo.
 

@@ -1988,9 +1988,11 @@ journal.cli.backup.restore.already.set.up = restore couldn't start: your journal
 
 journal.cli.backup.restore.complete = restore complete: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
+journal.cli.backup.restore.begun.backup.not.found = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+
 journal.cli.backup.restore.degraded.integrity.failed = restore finished with a problem: { $counters }; the backup failed its integrity check and may be damaged, so your journal isn't set to the backup ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = restore finished with a problem: { $counters }; the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = restore finished with a problem: { $counters }; restore completed with degraded evidence ({ $reason_field }{ $code }).
 
@@ -2014,7 +2016,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = restore failed: t
 
 journal.cli.backup.restore.failure.integrity.failed = restore failed: the backup failed its integrity check and may be damaged, so your journal isn't set to the backup; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = restore failed: the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
 
 journal.cli.backup.restore.failure.invalid.key = restore failed: the recovery key entered doesn't match this backup; { $counters }.
 
@@ -2062,7 +2064,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Recordi
 
 journal.cli.backup.restore.recording.failure.integrity.failed = Recording the result also failed: the backup failed its integrity check and may be damaged, so your journal isn't set to the backup.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = Recording the result also failed: the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Recording the result also failed: the recovery key entered doesn't match this backup.
 

@@ -10406,6 +10406,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.restore.begun.backup.not.found",
+      "source": "8066a8ce7a1bc757c9299f9ec7bb1b71da8f4594e67216c6f5c0f6fe66bfdd90",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.restore.complete",
       "source": "e2004e9048bbaa2a5c47d2f0e918202090bbb0dda255a801bf62124e2dae0602",
       "contract": "1ec7aa2835e48edbb51f3691484aa0264f162859ad10661ffc8d9130cd89eb47",
@@ -10543,7 +10550,7 @@
     },
     {
       "id": "journal.cli.backup.restore.degraded.integrity.unverified",
-      "source": "82efc3e04695501cea7f142eec43bbaa64995be3a3aafbe2509f758e12135cb4",
+      "source": "2455b252185ef8fd177bbb5eb03a7fa934ef11d52b331f510fa837c00c385f43",
       "contract": "d7c895bc38d3022d74399451ac2792164db2d14ad02a09d2288e7596eb271395",
       "protected": "e4c47bb00c41fab75a20270b2a40f88fc9482b14f8f602ae4004b3aff8002f18",
       "locales": [
@@ -11359,7 +11366,7 @@
     },
     {
       "id": "journal.cli.backup.restore.failure.integrity.unverified",
-      "source": "a3d34f806286726a32df6adc679499f3cd9642a39beb928c5e844280baae4c33",
+      "source": "6eff7b3640d55959b03131f037f4cb88e545099946f89ade3948fc3c3abf0fd4",
       "contract": "35e65949d553d2d65d7746ed37af5026876c96b3d3653c4fb7f12d651cb0e110",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -14895,7 +14902,7 @@
     },
     {
       "id": "journal.cli.backup.restore.recording.failure.integrity.unverified",
-      "source": "451a25b42ed8ad124900133a83d581c4bcc0c25d61a892e8e67b24b32526a488",
+      "source": "784c31f01bb803b95632518ce47e01ed8749909dff80be33bc6761178bad758c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [

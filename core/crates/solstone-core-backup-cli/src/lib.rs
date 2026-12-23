@@ -14,7 +14,8 @@ use solstone_core_backup::{
     set_enabled, set_recovery_key_confirmed, status_view,
 };
 use solstone_core_backup_runtime::restore::{
-    RESTORE_REASON_JOURNAL_ALREADY_SET_UP, RESTORE_REASON_RESTORE_RECORD_FAILED,
+    RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND, RESTORE_REASON_JOURNAL_ALREADY_SET_UP,
+    RESTORE_REASON_RESTORE_RECORD_FAILED,
 };
 use solstone_core_backup_runtime::{
     BackupResult, BackupServices, Clock, ClosedToolError, DestinationChange,
@@ -1329,6 +1330,9 @@ fn restore_result(result: RestoreOutcome, json_output: bool) -> CliRun {
         _ if reason == Some(RESTORE_REASON_JOURNAL_ALREADY_SET_UP) => {
             runtime_error(copy::text("journal.cli.backup.restore.already.set.up"))
         }
+        _ if reason == Some(RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND) => runtime_error(copy::text(
+            "journal.cli.backup.restore.begun.backup.not.found",
+        )),
         _ => match (reason, result.recording_failure.as_deref()) {
             (Some(reason), Some(recording_failure)) => runtime_error(format!(
                 "{} {}",
@@ -3592,7 +3596,7 @@ mod tests {
                 false,
             )
             .stderr,
-            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup (reason_code=integrity_unverified).\n"
+            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup (reason_code=integrity_unverified).\n"
         );
         assert_eq!(
             restore_result(

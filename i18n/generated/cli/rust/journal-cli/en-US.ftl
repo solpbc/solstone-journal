@@ -304,11 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = restore couldn't start: your journal is already set up, so it can't be restored over. to use a backup, start a new journal and choose restore during setup.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = restore complete: { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = restore finished with a problem: { $counters }; the backup failed its integrity check and may be damaged, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = restore finished with a problem: { $counters }; restore completed with degraded evidence ({ "reason_code=" }{ $code }).
 
@@ -332,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = restore failed: the backup failed its integrity check and may be damaged, so your journal isn't set to the backup; { $counters }.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup; { $counters }.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = restore failed: the recovery key entered doesn't match this backup; { $counters }.
 
@@ -436,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = Recording the result also failed: the backup failed its integrity check and may be damaged, so your journal isn't set to the backup.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the integrity check couldn't run (the backup was busy or timed out), so your journal isn't set to the backup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = Recording the result also failed: the recovery key entered doesn't match this backup.
 

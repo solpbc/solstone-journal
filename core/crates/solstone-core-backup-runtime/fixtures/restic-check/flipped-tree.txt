@@ -1,0 +1,6 @@
+error for tree 9bd5f821:
+  decrypting blob <tree/9bd5f821> from pack 56f8b418a5925ed8b83f744d1c223f5f6399343fd36f9e66bccc160f044266e2 failed: ciphertext verification failed
+
+The repository is damaged and must be repaired. Please follow the troubleshooting guide at https://restic.readthedocs.io/en/stable/077_troubleshooting.html .
+
+Fatal: repository contains errors

@@ -1933,14 +1933,17 @@ fn neutralize_operated_key_labels(
 pub fn verification_subset_for_week(week: u8) -> String {
     format!("{}/52", ((week.saturating_sub(1) % 52) + 1))
 }
-fn verify_reason(code: i32) -> String {
-    if code == 1 {
-        "integrity_failed".into()
-    } else if code == 3 {
-        "failed".into()
-    } else {
-        reason_for_returncode(code).into()
+fn verify_reason(output: &crate::runner::ResticResult) -> String {
+    // However the check then ended: storage that went away later undoes nothing.
+    if crate::check_verdict::proves_damage(&output.stderr, true) {
+        return "integrity_failed".into();
     }
+    match output.returncode {
+        // It couldn't tell. Offload goes on until the last good check is too old.
+        1 | 3 => "failed",
+        code => reason_for_returncode(code),
+    }
+    .into()
 }
 pub fn run_verification(
     journal: &Path,
@@ -1982,7 +1985,7 @@ pub fn run_verification(
         },
         Ok(output) => VerificationResult {
             status: "error".into(),
-            reason: Some(verify_reason(output.returncode)),
+            reason: Some(verify_reason(&output)),
             checked_subset: None,
         },
         Err(reason) => VerificationResult {
@@ -9151,6 +9154,39 @@ mod tests {
         assert!(runner.commands.borrow().is_empty());
         assert_one_resolution_attempt();
     }
+    #[test]
+    fn the_weekly_check_calls_only_proved_damage_damage() {
+        let damage = include_str!("../fixtures/restic-check/flipped-data.txt");
+        let outage = include_str!("../fixtures/restic-check/outage-mid-check.txt");
+        for (returncode, stderr, reason) in [
+            (1, damage, "integrity_failed"),
+            // The storage went away for good after the damage was found.
+            (130, damage, "integrity_failed"),
+            (1, outage, "failed"),
+            (1, "", "failed"),
+            (3, "", "failed"),
+            (10, "", "repo_missing"),
+            (11, "", "locked"),
+            (12, "", "auth_failed"),
+        ] {
+            let journal = configured_journal();
+            let mut check = output(returncode, "");
+            check.stderr = stderr.as_bytes().to_vec();
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::from([check])),
+                commands: RefCell::new(vec![]),
+            };
+            let (http, clock, maintenance) = (Http, FixedClock, Maintenance);
+            let result = run_verification(
+                journal.path(),
+                &services(&runner, &http, &clock, &maintenance),
+                &clock,
+            );
+            assert_eq!(result.status, "error");
+            assert_eq!(result.reason.as_deref(), Some(reason), "{returncode}");
+        }
+    }
+
     #[test]
     fn verification_replaces_even_a_later_last_ok_and_clears_on_error() {
         let journal = configured_journal();

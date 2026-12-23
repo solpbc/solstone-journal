@@ -1,0 +1,8 @@
+pack c96f952681dc41ee05ebea931eacfe07f7ffdfd9e3b563e0569b58015aad0f53: does not exist
+Load(<data/c96f952681>, 23634299, 0) failed: The specified key does not exist.
+Load(<data/c96f952681>, 23634299, 0) failed: The specified key does not exist.
+download error: The specified key does not exist.
+
+The repository is damaged and must be repaired. Please follow the troubleshooting guide at https://restic.readthedocs.io/en/stable/077_troubleshooting.html .
+
+Fatal: repository contains errors

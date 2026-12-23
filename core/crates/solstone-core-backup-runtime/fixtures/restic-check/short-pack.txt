@@ -1,0 +1,12 @@
+pack c96f952681dc41ee05ebea931eacfe07f7ffdfd9e3b563e0569b58015aad0f53: unexpected file size: got 2000000, expected 23634299
+Load(<data/c96f952681>, 23634299, 0) failed: restic-file-too-short
+Load(<data/c96f952681>, 23634299, 0) failed: restic-file-too-short
+download error: restic-file-too-short
+
+The repository contains damaged pack files. These damaged files must be removed to repair the repository. This can be done using the following commands. Please read the troubleshooting guide at https://restic.readthedocs.io/en/stable/077_troubleshooting.html first.
+
+restic repair packs c96f952681dc41ee05ebea931eacfe07f7ffdfd9e3b563e0569b58015aad0f53
+restic repair snapshots --forget
+
+Damaged pack files can be caused by backend problems, hardware problems or bugs in restic. Please open an issue at https://github.com/restic/restic/issues/new/choose for further troubleshooting!
+Fatal: repository contains errors

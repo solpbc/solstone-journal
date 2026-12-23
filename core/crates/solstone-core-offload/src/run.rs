@@ -4,6 +4,7 @@
 //! Archive raw media, record the pre-mark ledger witness, then mint an offload mark.
 
 use serde_json::Value;
+use solstone_core_backup::VERIFICATION_INTEGRITY_REASONS;
 
 pub use current::{
     CurrentFileIdentity, CurrentOffloadAvailability, CurrentOffloadDecision, CurrentOffloadRefusal,
@@ -67,8 +68,6 @@ pub const OFFLOAD_STALL_REASONS: [&str; 11] = [
 pub const OFFLOAD_OK_BUDGET_ALREADY_SATISFIED: &str = "budget_already_satisfied";
 pub const OFFLOAD_OK_BUDGET_SATISFIED: &str = "budget_satisfied";
 pub const OFFLOAD_OK_MARKABLE_MEDIA_EXHAUSTED: &str = "markable_media_exhausted";
-pub const VERIFICATION_INTEGRITY_REASONS: [&str; 3] =
-    ["integrity_failed", "auth_failed", "repo_missing"];
 pub const VERIFICATION_MAX_AGE_SECONDS: i64 = 14 * 86400;
 pub const OFFLOAD_MAX_RUNTIME: &str = "7h";
 

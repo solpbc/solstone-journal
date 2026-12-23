@@ -8654,7 +8654,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = the backup actio
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = your journal was restored to this computer, but the backup copy failed its integrity check and may be damaged.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = your journal was restored to this computer, but the integrity check couldn't run (the backup was busy or timed out), so the backup copy is unverified.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = use non-negative whole numbers, then save again.
 
@@ -21417,7 +21417,7 @@ journal.setup.restore.older = show older backups
 
 journal.setup.restore.reason.integrity.failed = the backup failed its integrity check and may be damaged, so your journal isn't ready to use. start a new journal instead, or get help at { $support }.
 
-journal.setup.restore.reason.integrity.unverified = the integrity check couldn't run because the backup was busy or timed out, so your journal isn't ready to use. try again.
+journal.setup.restore.reason.integrity.unverified = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 journal.setup.restore.reason.space = there isn't enough free space for this restore, so nothing changed. free up some space, then try again.
 

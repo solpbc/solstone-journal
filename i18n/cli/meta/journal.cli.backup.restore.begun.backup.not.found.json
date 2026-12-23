@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for a restore run again when the backup it began with is not at the storage given.",
+  "context": "Journal command-line text for a restore run again when the backup it began with is not at the storage given.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8066a8ce7a1bc757c9299f9ec7bb1b71da8f4594e67216c6f5c0f6fe66bfdd90",
+  "max_length": 330,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

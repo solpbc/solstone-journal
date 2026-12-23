@@ -18,6 +18,7 @@
 //! ```
 
 mod archive_support;
+mod check_verdict;
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",

@@ -1,0 +1,5 @@
+error: failed to load snapshot 011542ec: LoadRaw(<snapshot/011542ec0f>): invalid data returned
+
+The repository is damaged and must be repaired. Please follow the troubleshooting guide at https://restic.readthedocs.io/en/stable/077_troubleshooting.html .
+
+Fatal: repository contains errors

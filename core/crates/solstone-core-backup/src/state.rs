@@ -823,6 +823,17 @@ pub fn record_offload_result(
     })
 }
 
+/// Check results that stop offload: the backup is damaged, gone or can't be opened.
+pub const VERIFICATION_INTEGRITY_REASONS: [&str; 3] =
+    ["integrity_failed", "auth_failed", "repo_missing"];
+
+fn stops_offload(status: Option<&str>, reason: Option<&str>) -> bool {
+    status == Some("error")
+        && reason.is_some_and(|reason| VERIFICATION_INTEGRITY_REASONS.contains(&reason))
+}
+
+/// Record a check. Damage stays on record until a check passes. The other results
+/// that stop offload give way to each other, never to one that couldn't tell.
 pub fn record_verification_result(
     journal: &Path,
     status: &str,
@@ -835,6 +846,18 @@ pub fn record_verification_result(
     }
     mutate_backup_section(journal, |backup| {
         let prior = backup.get("last_verification").and_then(Value::as_object);
+        let text = |key| {
+            prior
+                .and_then(|value| value.get(key))
+                .and_then(Value::as_str)
+        };
+        if status != "ok"
+            && stops_offload(text("status"), text("reason"))
+            && (text("reason") == Some("integrity_failed")
+                || !stops_offload(Some(status), reason.as_str()))
+        {
+            return Ok((false, ()));
+        }
         let last_ok = if status == "ok" {
             time.clone()
         } else {
@@ -1647,6 +1670,43 @@ mod tests {
         let config = get_backup_config(journal.path()).unwrap();
         assert_eq!(config["last_verification"]["last_ok_time"], 7);
         assert_eq!(config["last_verification"]["checked_subset"], Value::Null);
+    }
+
+    #[test]
+    fn only_a_passing_check_clears_a_result_that_stops_offload() {
+        let journal = journal();
+        write_config(journal.path(), json!({"backup": {}}));
+        let record = |status: &str, time: i64, reason: Value| {
+            record_verification_result(journal.path(), status, json!(time), reason, json!("1/52"))
+                .unwrap();
+            get_backup_config(journal.path()).unwrap()["last_verification"].clone()
+        };
+        record("ok", 1, Value::Null);
+        for (at, stops) in ["repo_missing", "auth_failed", "integrity_failed"]
+            .into_iter()
+            .enumerate()
+        {
+            let found = record("error", 10 + at as i64, json!(stops));
+            assert_eq!(found["reason"], stops);
+            assert_eq!(found["last_ok_time"], 1);
+            for unsure in ["failed", "locked", "timeout"] {
+                assert_eq!(record("error", 50, json!(unsure)), found, "{stops}");
+            }
+            assert_eq!(record("skipped", 51, Value::Null), found, "{stops}");
+        }
+        for other in ["repo_missing", "auth_failed"] {
+            assert_eq!(
+                record("error", 55, json!(other))["reason"],
+                "integrity_failed"
+            );
+        }
+        let passed = record("ok", 60, Value::Null);
+        assert_eq!(passed["status"], "ok");
+        assert_eq!(passed["last_ok_time"], 60);
+        // With nothing found, what couldn't tell is recorded as it always was.
+        let unsure = record("error", 70, json!("failed"));
+        assert_eq!(unsure["reason"], "failed");
+        assert_eq!(unsure["last_ok_time"], 60);
     }
 
     #[test]

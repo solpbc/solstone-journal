@@ -352,7 +352,7 @@ m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = show older backups
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = the backup failed its integrity check and may be damaged, so your journal isn't ready to use. start a new journal instead, or get help at { "support.solstone.app" }.
 
-m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = the integrity check couldn't run because the backup was busy or timed out, so your journal isn't ready to use. try again.
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e7370616365 = there isn't enough free space for this restore, so nothing changed. free up some space, then try again.
 
@@ -3103,7 +3103,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = your journal was restored to this computer, but the backup copy failed its integrity check and may be damaged.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the integrity check couldn't run (the backup was busy or timed out), so the backup copy is unverified.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = use non-negative whole numbers, then save again.
 

@@ -304,11 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = 无法开始恢复：你的 journal 已完成首次设置，所以无法用备份覆盖它。要使用备份，新建一个 journal，并在首次设置时选择恢复。
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = 恢复已完成：{ $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = 恢复已结束，但有问题：{ $counters }；备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal（{ "reason_code=" }{ $code }）。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = 恢复已结束，但有问题：{ $counters }；完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal（{ "reason_code=" }{ $code }）。
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = 恢复已结束，但有问题：{ $counters }；恢复已完成，但验证证据不足（{ "reason_code=" }{ $code }）。
 
@@ -332,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = 恢复失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal；{ $counters }。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = 恢复失败：完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal；{ $counters }。
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = 恢复失败：输入的恢复密钥与这份备份不匹配；{ $counters }。
 
@@ -436,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = 写入结果记录也失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = 写入结果记录也失败：完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal。
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = 写入结果记录也失败：输入的恢复密钥与这份备份不匹配。
 

@@ -352,7 +352,7 @@ m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = mostrar copias de segu
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = la copia de seguridad no pasó su revisión de integridad y puede estar dañada, así que tu diario no está listo para usarse. empieza un diario nuevo en su lugar o pide ayuda en { "support.solstone.app" }.
 
-m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = no se pudo revisar la integridad porque la copia estaba ocupada o se agotó el tiempo, así que tu diario no está listo para usarse. vuelve a intentarlo.
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e7370616365 = no hay suficiente espacio libre para esta restauración, así que no cambió nada. libera algo de espacio y luego vuelve a intentarlo.
 
@@ -3156,7 +3156,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = se restauró tu diario en esta computadora, pero la copia de seguridad no pasó su revisión de integridad y puede estar dañada.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = se restauró tu diario en esta computadora. la copia de seguridad quedó sin verificar: estaba ocupada o se agotó el tiempo antes de poder revisar su integridad.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = usa números enteros no negativos y luego vuelve a guardar.
 

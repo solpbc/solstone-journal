@@ -1,0 +1,21 @@
+Stat(<config/>) returned error, retrying after 869.770633ms: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1.153397612s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 5.043416996s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 6.264181271s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 19.850317651s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 27.722872623s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m13.362571443s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m26.986100716s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m14.349599234s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 30.913919659s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 34.371611846s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 55.148961727s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m20.353072533s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 57.59954024s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m14.257223344s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m27.087152541s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m14.231836765s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) returned error, retrying after 1m27.154492668s: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Stat(<config/>) failed: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+Fatal: unable to open config file: Stat: Get "http://127.0.0.1:19025/bkt/?location=": dial tcp 127.0.0.1:19025: connect: connection refused
+s3:http://127.0.0.1:19025/bkt/repo

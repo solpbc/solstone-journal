@@ -352,7 +352,7 @@ m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = afficher les sauvegard
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = la sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée ; ton journal n’est pas prêt. démarre plutôt un nouveau journal ou obtiens de l’aide sur { "support.solstone.app" }.
 
-m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = contrôle d’intégrité impossible (sauvegarde occupée ou délai dépassé). ton journal n’est pas prêt à être utilisé. réessaie.
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e756e7665726966696564 = your journal was copied, but the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet. try again or start a new journal instead.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e7370616365 = espace insuffisant pour cette restauration, rien n’a changé. libère de l’espace, puis réessaie.
 
@@ -3156,7 +3156,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = ton journal a été restauré sur cet ordinateur. la copie de sauvegarde a échoué au contrôle d’intégrité et peut être endommagée.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = ton journal a été restauré sur cet ordinateur. la sauvegarde était occupée ou n’a pas répondu à temps. le contrôle d’intégrité n’a donc pas pu vérifier la copie.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = saisis des entiers positifs ou nuls, puis enregistre à nouveau.
 

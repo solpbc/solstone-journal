@@ -304,11 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = impossible de démarrer la restauration : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. pour utiliser une sauvegarde, crée un journal et choisis la restauration pendant la configuration.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = restauration terminée : { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = la restauration s’est terminée avec un problème : { $counters } ; la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. ton journal n’est donc pas configuré sur cette sauvegarde ({ "reason_code=" }{ $code }).
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = la restauration s’est terminée avec un problème : { $counters } ; impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). ton journal n’est donc pas configuré sur cette sauvegarde ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = la restauration s’est terminée avec un problème : { $counters } ; les preuves de restauration sont dégradées ({ "reason_code=" }{ $code }).
 
@@ -332,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = échec de la restauration : la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. ton journal n’est donc pas configuré sur cette sauvegarde ; { $counters }.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = échec de la restauration : impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). ton journal n’est donc pas configuré sur cette sauvegarde ; { $counters }.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = échec de la restauration : la clé de récupération saisie ne correspond pas à cette sauvegarde ; { $counters }.
 
@@ -436,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = L’enregistrement du résultat a aussi échoué : la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. Ton journal n’est donc pas configuré sur cette sauvegarde.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = L’enregistrement du résultat a aussi échoué : impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). Ton journal n’est donc pas configuré sur cette sauvegarde.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = L’enregistrement du résultat a aussi échoué : la clé de récupération saisie ne correspond pas à cette sauvegarde.
 

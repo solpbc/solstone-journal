@@ -1,0 +1,6 @@
+unable to create temporary directory for cache during check, disabling cache: stat /home/fixture/tmp: no such file or directory
+pack c96f952681dc41ee05ebea931eacfe07f7ffdfd9e3b563e0569b58015aad0f53: does not exist
+
+The repository is damaged and must be repaired. Please follow the troubleshooting guide at https://restic.readthedocs.io/en/stable/077_troubleshooting.html .
+
+Fatal: repository contains errors
