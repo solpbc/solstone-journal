@@ -1933,6 +1933,19 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     await press(h, '[data-action="turn-off"]');
     assert.ok(h.root.querySelector('[data-modal-confirm]'));
     h.dispose();
+
+    // The page behind an open dialog isn't drawn as busy.
+    const kind = await open(STEADY);
+    kind.j.fate = 'slow';
+    await CHANGES.kind.press(kind.h);
+    const asked = kind.h.root.querySelector('[data-modal-confirm]');
+    await press(kind.h, '[data-action="turn-off"]');
+    assert.ok(asked && kind.h.root.querySelector('[data-modal-confirm]') === asked, 'the open one stays');
+    kind.j.answer();
+    await settle();
+    assert.ok(CHANGES.kind.made(kind.h) && !kind.h.root.querySelector('[data-modal-confirm]'));
+    assert.strictEqual(kind.j.sent.length, 1);
+    kind.h.dispose();
   });
 
   return cases;

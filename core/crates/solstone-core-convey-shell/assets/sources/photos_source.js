@@ -358,7 +358,10 @@
         clearDraftRange();
         if (prevSub === 'choose') state.errorMsg = '';
       }
-      if (snap && (snap.state === 'off' || snap.substate === 'bringing_in' || snap.substate === 'scanning')) {
+      // A range picked after another was sent is still there when that one has
+      // been brought in, unless nothing is left to widen.
+      if (snap && (snap.state === 'off' || snap.substate === 'scanning'
+          || (snap.choice && snap.choice.can_widen === false))) {
         state.widenOpen = false;
       }
       if (force || changed) repaint();
