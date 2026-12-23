@@ -1848,7 +1848,7 @@ h2.card-title {
   background: var(--danger-wash);
   border-color: var(--danger);
 }
-.integrity-btn:disabled {
+.integrity-btn[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;
 }
@@ -2157,7 +2157,8 @@ h2.card-title {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.action-btn:disabled {
+.action-btn:disabled,
+.action-btn[aria-disabled="true"] {
   opacity: 0.48;
   cursor: not-allowed;
 }

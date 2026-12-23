@@ -57,12 +57,14 @@
   let brainSnapshot = null;
   let backlogCopy = {};
 
-  const healthInfoReady = fetch('/app/health/api/info')
+  let healthInfoRead = false;
+  const loadHealthInfo = () => fetch('/app/health/api/info')
     .then(r => {
       if (!r.ok) throw new Error('info request failed');
       return r.json();
     })
     .then(info => {
+      healthInfoRead = true;
       state.localHost = info.hostname;
       state.localProgramsAvailable = info.local_tcp_programs === true;
       state.hostCapabilities = info.host_capabilities || null;
@@ -72,11 +74,12 @@
       updateStatusSummary();
     })
     .catch(() => {
-      if (!state.connected) {
+      if (!state.connected && !healthInfoRead) {
         connectError = true;
         updateStatusSummary();
       }
     });
+  const healthInfoReady = loadHealthInfo();
 
   fetch('/app/stats/api/usage?day=' + todayKey())
     .then(r => {
@@ -153,6 +156,8 @@
     deepLinkMode: false,
     lastLogFilter: null,        // Last rendered filter state for incremental append
     lastEventTs: null,           // Timestamp of last event from WebSocket
+    unheard: new Set(),          // Parts of the journal not heard since live updates were lost
+    unheardSince: null,          // When the stream carried on without them
   };
 
   const escapeHtml = (value) => window.AppServices.escapeHtml(value);
@@ -229,6 +234,61 @@
     ]);
   }
 
+  // One change to the journal, sent once. When its reply is lost, writes.js
+  // looks for the change in what the journal holds.
+  function changeHealth(url, body, { method = 'POST', ...change }) {
+    const page = window.SolWrites.page();
+    const sent = JSON.stringify(body);
+    return window.SolWrites.settle(page, {
+      intent: `${url} ${sent}`,
+      send: () => page.read(url, {
+        method, headers: { 'Content-Type': 'application/json' }, body: sent, noAuthRedirect: true,
+      }),
+      ...change,
+    });
+  }
+
+  function readSavedState() {
+    return window.SolWrites.page().read('/app/health/api/state', { fresh: true });
+  }
+
+  // What to say of a change that wasn't saved, or that nothing can vouch for.
+  function unsavedText({ state, error }, fallback) {
+    return window.SolWrites.unsettledText(state) || (error?.explained && error.serverMessage) || fallback;
+  }
+
+  // When each read last answered. What it drew stays through a read that got no
+  // answer, for the three minutes the work list goes by; after that the page
+  // says it doesn't know.
+  const answeredAt = new Map();
+  function answered(read) {
+    answeredAt.set(read, Date.now());
+  }
+  function stillStands(read, missed) {
+    return missed && answeredAt.has(read) && Date.now() - answeredAt.get(read) < 180000;
+  }
+  function readMissed(error) {
+    return window.readOutcome(error) === 'transient';
+  }
+
+  // A timer's own work waits while the page is hidden, locked or cut off.
+  function unlessResting(fn) {
+    return () => { if (!window.solContinuity.resting()) fn(); };
+  }
+
+  // Opens another page. The router keeps this one until the journal answers.
+  // For an address it doesn't take, this one stays while the link is lost,
+  // because the other couldn't load.
+  function openPage(href) {
+    if (window.solRouter?.navigate?.(href) || window.appEvents.linkLost()) return;
+    window.location.href = href;
+  }
+
+  // Parts of the journal whose live reports, still drawn, may be out of date.
+  function unheard(part, live = state) {
+    return Boolean(live.unheard?.has(part));
+  }
+
   function logHealthError(error, context) {
     if (window.logError) {
       window.logError(error, { context });
@@ -267,22 +327,31 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     let snapshot = null;
+    let missed = false;
     try {
       const payload = await getJson('/app/backup/status', { signal: controller.signal });
       if (payload?.success === true) snapshot = payload;
     } catch (error) {
+      missed = controller.signal.aborted || readMissed(error);
       logHealthError(error, 'backup status fetch failed');
     } finally {
       clearTimeout(timeout);
       backupReadPending = false;
     }
     // A read started on a removed workspace cannot repaint its replacement.
-    if (!section.isConnected) return;
-    state.backupConfigured = Boolean(snapshot && snapshot.enabled === true);
+    if (!section.isConnected || stillStands('backup', missed)) return;
     state.backupView = window.BackupStatus.renderSummary(section.querySelector('[data-backup-summary]'), snapshot);
-    window.BackupStatus.renderFacts(section.querySelector('[data-backup-facts]'), snapshot);
-    if (typeof renderIntegrityCard === 'function' && state.integrity !== null) {
-      renderIntegrityCard(state.integrity, state.journalDisk);
+    // The facts are dated records, so the last ones stay under a summary that
+    // says the status is unavailable.
+    if (snapshot || !answeredAt.has('backup')) {
+      window.BackupStatus.renderFacts(section.querySelector('[data-backup-facts]'), snapshot);
+    }
+    if (snapshot) {
+      answered('backup');
+      state.backupConfigured = snapshot.enabled === true;
+      if (typeof renderIntegrityCard === 'function' && state.integrity !== null && !state.integrityBusy) {
+        renderIntegrityCard(state.integrity, state.journalDisk);
+      }
     }
     updateStatusSummary();
   }
@@ -547,9 +616,9 @@
       if (settled || attempt !== speechAttempt) return;
       settled = true;
       controller.abort();
-      clearSpeechBytes();
       speechReadPending = false;
-      if (!card.isConnected) return;
+      if (!card.isConnected || stillStands('speech-setup', true)) return;
+      clearSpeechBytes();
       if (speechApplicableLatched) {
         renderSpeechSetup({
           applicable: true,
@@ -577,6 +646,7 @@
       settled = true;
       clearTimeout(timeout);
       speechReadPending = false;
+      answered('speech-setup');
 
       if (payload.applicable === false) {
         speechApplicableLatched = false;
@@ -596,10 +666,11 @@
       if (settled || attempt !== speechAttempt) return;
       settled = true;
       clearTimeout(timeout);
-      clearSpeechBytes();
       speechReadPending = false;
       if (!card.isConnected) return;
       logHealthError(error, 'speech setup fetch failed');
+      if (stillStands('speech-setup', readMissed(error))) return;
+      clearSpeechBytes();
       if (speechApplicableLatched) {
         renderSpeechSetup({
           applicable: true,
@@ -639,9 +710,19 @@
         host.appendChild(row);
       }
       if (!data.items.length) host.textContent = window.JournalI18n.render('journal.window.health.visible.text.none.since.this.journal.started');
+      answered('local-programs');
       section.hidden = false;
-    } catch (_) {
-      section.querySelector('[data-local-programs]').textContent = window.JournalI18n.render('journal.window.health.visible.text.this.list.could.not.be.read');
+    } catch (error) {
+      if (stillStands('local-programs', readMissed(error))) return;
+      const host = section.querySelector('[data-local-programs]');
+      if (!answeredAt.has('local-programs')) host.replaceChildren();
+      let note = host.querySelector('[data-read-error]');
+      if (!note) {
+        note = document.createElement('p');
+        note.dataset.readError = '';
+        host.appendChild(note);
+      }
+      note.textContent = window.JournalI18n.render('journal.window.health.visible.text.this.list.could.not.be.read');
       section.hidden = false;
     }
   }
@@ -678,6 +759,8 @@
   }
 
   function syncSpeechPacksPoller(items) {
+    // A read that failed doesn't say that a download has ended.
+    if (Array.isArray(items) && items.length > 0 && items.every(item => item?.state === 'unknown')) return;
     const active = Array.isArray(items) && items.some(item =>
       item
       && (item.state === 'downloading'
@@ -688,7 +771,7 @@
     const card = document.getElementById('brain');
     if (active && card?.isConnected && !document.hidden) {
       if (!speechPacksPollTimer) {
-        speechPacksPollTimer = setInterval(() => loadSpeechPacks(), 3000);
+        speechPacksPollTimer = setInterval(unlessResting(loadSpeechPacks), 3000);
       }
     } else {
       stopSpeechPacksPoller();
@@ -1029,7 +1112,7 @@
       settled = true;
       controller.abort();
       speechPacksReadPending = false;
-      if (!card.isConnected) return;
+      if (!card.isConnected || stillStands('speech-packs', true)) return;
       if (speechPacksApplicableLatched) {
         renderSpeechPacks({
           applicable: true,
@@ -1050,6 +1133,7 @@
       settled = true;
       clearTimeout(timeout);
       speechPacksReadPending = false;
+      answered('speech-packs');
 
       if (payload.applicable === false) {
         speechPacksApplicableLatched = false;
@@ -1076,6 +1160,7 @@
         return;
       }
       logHealthError(error, 'speech packs fetch failed');
+      if (stillStands('speech-packs', readMissed(error))) return;
       if (speechPacksApplicableLatched) {
         renderSpeechPacks({
           applicable: true,
@@ -1146,11 +1231,13 @@
   }
 
   function syncOcrPackPoller(state) {
+    // A read that failed doesn't say that a download has ended.
+    if (state === 'unknown') return;
     const active = state === 'downloading' || state === 'verifying';
     const card = document.getElementById('brain');
     if (active && card?.isConnected && !document.hidden) {
       if (!ocrPackPollTimer) {
-        ocrPackPollTimer = setInterval(() => loadOcrPackHealth(), 3000);
+        ocrPackPollTimer = setInterval(unlessResting(loadOcrPackHealth), 3000);
       }
     } else {
       stopOcrPackPoller();
@@ -1361,7 +1448,7 @@
       settled = true;
       controller.abort();
       ocrPackReadPending = false;
-      if (!card.isConnected) return;
+      if (!card.isConnected || stillStands('ocr-packs', true)) return;
       if (ocrPackApplicableLatched) {
         renderOcrPackHealth({
           applicable: true,
@@ -1382,6 +1469,7 @@
       settled = true;
       clearTimeout(timeout);
       ocrPackReadPending = false;
+      answered('ocr-packs');
 
       if (payload.applicable === false) {
         ocrPackApplicableLatched = false;
@@ -1410,6 +1498,7 @@
         return;
       }
       logHealthError(error, 'ocr packs fetch failed');
+      if (stillStands('ocr-packs', readMissed(error))) return;
       if (ocrPackApplicableLatched) {
         renderOcrPackHealth({
           applicable: true,
@@ -1692,9 +1781,10 @@
         if (!response.ok) throw new Error('summary fetch failed');
         payload = await response.json();
       }
+      answered('media-backlog');
       renderMediaBacklog(payload?.segment_backlog?.not_sensed, false);
-    } catch {
-      renderMediaBacklog(0, true);
+    } catch (error) {
+      if (!stillStands('media-backlog', readMissed(error))) renderMediaBacklog(0, true);
     }
   }
 
@@ -1836,21 +1926,37 @@
         : window.JournalI18n.render('journal.window.health.work.allow.confirm.body.generic');
     }
     const submitAllowOlder = async () => {
+      const pressed = confirmBtn || button;
+      if (window.SolFocus.isBusy(pressed)) return;
       const result = section.querySelector('[data-work-action-result]');
-      result.hidden = false;
-      result.textContent = window.JournalI18n.render('journal.window.health.visible.text.saving.your.choice');
-      try {
-        const response = await fetch('/app/settings/api/config', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ section: 'processing', data: { history_confirmed: true } }),
-        });
-        if (!response.ok) throw new Error('save failed');
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') {
+          result.hidden = true;
+          return;
+        }
+        if (outcome.state !== 'saved') {
+          result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved'));
+          return;
+        }
         if (confirmBox) confirmBox.hidden = true;
         result.textContent = window.JournalI18n.render('journal.window.health.visible.text.older.work.is.allowed.to.use');
-        await loadHealthState();
-      } catch {
-        result.textContent = window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved');
-      }
+        await loadHealthState({ fresh: true });
+      };
+      window.SolFocus.setBusy(pressed, true);
+      result.hidden = false;
+      result.textContent = window.JournalI18n.render('journal.window.health.visible.text.saving.your.choice');
+      const outcome = await changeHealth('/app/settings/api/config', { section: 'processing', data: { history_confirmed: true } }, {
+        method: 'PUT',
+        subject: 'allow-older',
+        kind: 'allow-older',
+        repeatable: true,
+        refused: ['missing_request_body', 'invalid_config_value', 'missing_required_field', 'config_busy'],
+        check: readSavedState,
+        shown: (saved) => saved?.work?.history_confirmed === true,
+        late: tell,
+      });
+      window.SolFocus.setBusy(pressed, false);
+      await tell(outcome);
     };
     if (confirmBox && confirmBtn && cancelBtn) {
       button.onclick = () => openAllowConfirm({ scroll: false });
@@ -1932,25 +2038,30 @@
     const toggle = block.querySelector('[data-work-backfill-toggle]');
     toggle.textContent = window.JournalI18n.render(paused
       ? 'journal.window.health.work.backfill.resume' : 'journal.window.health.work.backfill.pause');
-    toggle.disabled = false;
     toggle.onclick = async () => {
+      if (window.SolFocus.isBusy(toggle)) return;
       const result = block.querySelector('[data-work-backfill-result]');
-      toggle.disabled = true;
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') return;
+        result.hidden = outcome.state === 'saved';
+        result.textContent = outcome.state === 'saved' ? ''
+          : unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved'));
+        if (outcome.state === 'saved') await loadHealthState({ fresh: true });
+      };
+      window.SolFocus.setBusy(toggle, true);
       result.hidden = true;
       result.textContent = '';
-      try {
-        const response = await fetch('/app/health/api/work/pause-backfill', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paused: !paused }),
-        });
-        if (!response.ok) throw new Error('save failed');
-        await loadHealthState();
-      } catch {
-        result.hidden = false;
-        result.textContent = window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved');
-      } finally {
-        toggle.disabled = false;
-      }
+      const outcome = await changeHealth('/app/health/api/work/pause-backfill', { paused: !paused }, {
+        subject: 'pause-older',
+        kind: 'pause-older',
+        repeatable: true,
+        refused: ['missing_required_field'],
+        check: readSavedState,
+        shown: (saved) => saved?.work?.backfill?.paused === !paused,
+        late: tell,
+      });
+      await tell(outcome);
+      window.SolFocus.setBusy(toggle, false);
     };
     return true;
   }
@@ -1987,7 +2098,9 @@
   }
 
   let healthStateRequest = null;
-  function loadHealthState() {
+  // `fresh` follows a change: a read already out may have been answered before it.
+  function loadHealthState({ fresh = false } = {}) {
+    if (fresh && healthStateRequest) return healthStateRequest.then(() => loadHealthState());
     if (!healthStateRequest) {
       healthStateRequest = readHealthState().finally(() => { healthStateRequest = null; });
     }
@@ -1995,19 +2108,24 @@
   }
 
   async function readHealthState() {
-    clearHealthStateError();
+    if (!answeredAt.has('state')) clearHealthStateError();
     try {
       const payload = await getJson('/app/health/api/state');
+      answered('state');
       renderStoragePrivacy(payload.storage_privacy);
       renderWorkProgress(payload.work);
       state.searchIndex = payload.search_index || null;
-      state.integrity = payload.integrity ?? null;
-      state.journalDisk = payload.journal_disk ?? null;
-      renderIntegrityCard(payload.integrity, payload.journal_disk);
+      // An action still out has its button on the card, and draws what it found.
+      if (!state.integrityBusy) {
+        state.integrity = payload.integrity ?? null;
+        state.journalDisk = payload.journal_disk ?? null;
+        renderIntegrityCard(payload.integrity, payload.journal_disk);
+      }
       renderBacklogState(payload.backlog, payload.search_index);
       renderAgentErrorsState(payload.agent_errors);
       reportHealthReady('content');
     } catch (error) {
+      if (stillStands('state', readMissed(error))) return;
       if (!state.integrity) {
         renderIntegrityCard(null, null);
       }
@@ -2030,20 +2148,33 @@
     button.hidden = privacy.consented || privacy.unavailable;
     section.style.background = privacy.consented ? '' : 'var(--warn-wash)';
     button.onclick = async () => {
+      if (window.SolFocus.isBusy(button)) return;
       const result = section.querySelector('[data-storage-privacy-result]');
-      button.disabled = true;
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') return;
+        result.hidden = outcome.state === 'saved';
+        if (outcome.state !== 'saved') {
+          result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2'));
+        } else if (outcome.value?.message) {
+          renderStoragePrivacy(outcome.value);
+          updateStatusSummary();
+        } else {
+          await loadHealthState({ fresh: true });
+        }
+      };
+      window.SolFocus.setBusy(button, true);
       result.hidden = true;
-      try {
-        const saved = await getJson('/app/health/api/storage-privacy/consent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filesystem_type: privacy.filesystem_type }),
-        });
-        renderStoragePrivacy(saved);
-        updateStatusSummary();
-      } catch (error) {
-        result.textContent = error.error || window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2');
-        result.hidden = false;
-      } finally { button.disabled = false; }
+      const outcome = await changeHealth('/app/health/api/storage-privacy/consent', { filesystem_type: privacy.filesystem_type }, {
+        subject: 'storage-privacy',
+        kind: 'storage-privacy',
+        repeatable: true,
+        refused: [409],
+        check: readSavedState,
+        shown: (saved) => saved?.storage_privacy?.consented === true,
+        late: tell,
+      });
+      window.SolFocus.setBusy(button, false);
+      await tell(outcome);
     };
   }
 
@@ -2250,50 +2381,81 @@
     return Boolean(approved);
   }
 
-  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, errorKey, onDone) {
+  // How long a scan or a check of the originals may run before its answer is
+  // given up on: the journal's own limit for the longer one.
+  const INTEGRITY_LIMIT_MS = 300000;
+
+  // Whether a receipt shows that a finding is gone, and not only that it wasn't
+  // looked for. Every scan reads the facet folders. The rest is found day by
+  // day or file by file, and a receipt that skipped some leaves them out.
+  function findingGone(receipt, finding) {
+    if (!receipt || receipt.unavailable === true || !Number.isFinite(receipt.checked_at_ms)) return false;
+    if (finding.kind === 'checksum_mismatch' ? receipt.checksums?.incomplete !== false
+      : finding.kind !== 'undeclared_facet' && receipt.full_coverage_complete !== true) return false;
+    return ![...(receipt.findings || []), ...(receipt.older_missing_originals || [])]
+      .some(item => (item.kind || 'missing_original') === (finding.kind || 'missing_original') && item.path === finding.path);
+  }
+
+  // `change` is how writes.js settles this action; its `shown` is asked about a
+  // receipt.
+  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, change, onDone) {
     if (state.integrityBusy) return;
     state.integrityBusy = true;
+    const { failed = 'journal.window.health.integrity.action.failed', shown, ...settling } = change;
     const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
     const idleLabel = triggerBtn ? triggerBtn.textContent : '';
     if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.setAttribute('aria-busy', 'true');
+      window.SolFocus.setBusy(triggerBtn, true);
       if (busyLabel) triggerBtn.textContent = busyLabel;
     }
     setIntegrityStatus('');
     if (host) integrityHostStatus(host);
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(body || {}),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error?.message || payload?.message || `HTTP ${response.status}`);
-      }
-      onDone?.record(doneMessage, payload?.integrity);
-      if (payload && payload.integrity && typeof payload.integrity === 'object') {
-        state.integrity = payload.integrity;
-        if (payload.integrity.journal_disk) {
-          state.journalDisk = payload.integrity.journal_disk;
-        }
+
+    let read = null;
+    const check = async () => (read = await readSavedState());
+    const showsDone = (saved) => shown(saved?.integrity);
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      const receipt = outcome.value?.integrity || read?.integrity;
+      const done = outcome.state === 'saved' && receipt && typeof receipt === 'object';
+      if (done) onDone?.record(doneMessage, receipt);
+      if (receipt && typeof receipt === 'object') {
+        const held = Boolean(triggerBtn) && document.activeElement === triggerBtn;
+        state.integrity = receipt;
+        state.journalDisk = receipt.journal_disk || read?.journal_disk || state.journalDisk;
         renderIntegrityCard(state.integrity, state.journalDisk);
         if (typeof updateStatusSummary === 'function') updateStatusSummary();
+        const section = document.getElementById('integrity');
+        window.SolFocus.refocus(document, held, [
+          section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn?.dataset.integrityAction}"]`), section,
+        ]);
       }
-      if (onDone) onDone.show();
-      else if (doneMessage) showIntegrityResult(host, doneMessage);
-    } catch (error) {
-      if (typeof logHealthError === 'function') logHealthError(error, `integrity action ${url}`);
-      showIntegrityResult(host, window.JournalI18n.render(errorKey || 'journal.window.health.integrity.action.failed'), true);
-      if (triggerBtn && triggerBtn.isConnected) {
-        triggerBtn.disabled = false;
-        triggerBtn.removeAttribute('aria-busy');
-        triggerBtn.textContent = idleLabel;
+      if (done) {
+        if (onDone) onDone.show();
+        else if (doneMessage) showIntegrityResult(host, doneMessage);
+        return;
       }
-    } finally {
-      state.integrityBusy = false;
+      if (outcome.error && typeof logHealthError === 'function') logHealthError(outcome.error, `integrity action ${url}`);
+      const said = window.SolWrites.unsettledText(outcome.state === 'saved' ? 'unconfirmed' : outcome.state)
+        || (outcome.state === 'denied' && outcome.error.explained && outcome.error.serverMessage);
+      showIntegrityResult(host, said || window.JournalI18n.render(failed), true);
+    };
+
+    let outcome = await changeHealth(url, body, {
+      limitMs: INTEGRITY_LIMIT_MS,
+      check,
+      shown: showsDone,
+      late: tell,
+      ...settling,
+    });
+    // Another window may have done it already, and that is why it was refused.
+    if (outcome.state === 'refused' && showsDone(await check().catch(() => null))) outcome = { state: 'saved' };
+    state.integrityBusy = false;
+    if (triggerBtn) {
+      window.SolFocus.setBusy(triggerBtn, false);
+      triggerBtn.textContent = idleLabel;
     }
+    tell(outcome);
   }
 
   async function postIntegritySearchAction(url, triggerBtn) {
@@ -2302,36 +2464,32 @@
     const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
     const idleLabel = triggerBtn ? triggerBtn.textContent : '';
     if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.setAttribute('aria-busy', 'true');
+      window.SolFocus.setBusy(triggerBtn, true);
       triggerBtn.textContent = window.JournalI18n.render('journal.window.health.integrity.action.working');
     }
     setIntegrityStatus('');
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: '{}',
-      });
-      if (response.status === 409) {
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      if (outcome.state === 'saved' && outcome.value?.status === 'queued') {
+        showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'));
+        return;
+      }
+      if (outcome.state === 'refused') {
         showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.running'));
         return;
       }
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'));
-    } catch (error) {
-      if (typeof logHealthError === 'function') logHealthError(error, `integrity search action ${url}`);
-      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
-    } finally {
-      state.integrityBusy = false;
-      if (triggerBtn && triggerBtn.isConnected) {
-        triggerBtn.disabled = false;
-        triggerBtn.removeAttribute('aria-busy');
-        triggerBtn.textContent = idleLabel;
-      }
+      if (outcome.error && typeof logHealthError === 'function') logHealthError(outcome.error, `integrity search action ${url}`);
+      showIntegrityResult(host, unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state },
+        window.JournalI18n.render('journal.window.health.integrity.action.failed')), true);
+    };
+    // Nothing the page can read says whether an update was asked for.
+    const outcome = await changeHealth(url, {}, { subject: url, kind: 'search-update', refused: [409], late: tell });
+    state.integrityBusy = false;
+    if (triggerBtn) {
+      window.SolFocus.setBusy(triggerBtn, false);
+      triggerBtn.textContent = idleLabel;
     }
+    tell(outcome);
   }
 
   function makeIntegrityLink(href, label) {
@@ -2454,6 +2612,7 @@
                 window.JournalI18n.render('journal.window.health.integrity.finding.damaged.transcript.done', [
                   ['quantity', window.JournalI18n.cardinalQuantity(damaged)],
                 ]),
+                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path', 'not_found'], shown: receipt => findingGone(receipt, finding) },
               );
             },
           ));
@@ -2514,6 +2673,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
+                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'], shown: receipt => findingGone(receipt, finding) },
               );
             },
           ));
@@ -2583,6 +2743,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.done'),
+                { subject: `finding:${finding.path}`, kind: 'trash-original', refused: ['invalid_request', 'invalid_path', 'not_found', 'original_not_damaged'], shown: receipt => findingGone(receipt, finding) },
               );
             },
           ));
@@ -2627,6 +2788,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.quarantined.ingest.done'),
+                { subject: `finding:${finding.path}`, kind: 'trash-quarantined', refused: ['invalid_request', 'invalid_path', 'not_found'], shown: receipt => findingGone(receipt, finding) },
               );
             },
           ));
@@ -2820,13 +2982,13 @@
     }
     const actions = document.createElement('div');
     actions.className = 'integrity-finding-actions';
-    const act = (url, key, btn) => postIntegrityJson(
+    const act = (url, key, btn, change) => postIntegrityJson(
       url,
       { facet },
       btn,
       window.JournalI18n.render('journal.window.health.integrity.action.working'),
       window.JournalI18n.render(key, [['facet', facet]]),
-      null,
+      { subject: `facet:${facet}`, shown: receipt => findingGone(receipt, finding), ...change },
       {
         record: (message, receipt) => {
           state.integrityFacetResults ??= new Map();
@@ -2843,7 +3005,8 @@
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
       '',
       'facet-add',
-      (btn) => act('/app/health/api/integrity/facets/add', 'journal.window.health.integrity.finding.undeclared.facet.added', btn),
+      (btn) => act('/app/health/api/integrity/facets/add', 'journal.window.health.integrity.finding.undeclared.facet.added', btn,
+        { kind: 'facet-add', refused: ['invalid_request', 'invalid_facet', 'not_found', 'already_declared', 'record_damaged'] }),
     ));
     actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.trash'),
@@ -2857,7 +3020,8 @@
           opener: btn,
         });
         if (!ok) return;
-        await act('/app/health/api/integrity/facets/discard', 'journal.window.health.integrity.finding.undeclared.facet.trashed', btn);
+        await act('/app/health/api/integrity/facets/discard', 'journal.window.health.integrity.finding.undeclared.facet.trashed', btn,
+          { kind: 'facet-discard', refused: ['invalid_request', 'invalid_facet', 'not_found'] });
       },
     ));
     row.appendChild(actions);
@@ -2908,6 +3072,8 @@
           btn,
           window.JournalI18n.render('journal.window.health.integrity.action.working'),
           window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
+          // One it can't record is refused after others have been.
+          { subject: 'older-missing', kind: 'record-missing', refused: ['invalid_request'], shown: receipt => olderList.every(entry => findingGone(receipt, entry)) },
         );
       },
     ));
@@ -2959,6 +3125,7 @@
             btn,
             window.JournalI18n.render('journal.window.health.integrity.action.working'),
             window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
+            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'], shown: receipt => findingGone(receipt, entry) },
           );
         },
       ));
@@ -2970,10 +3137,17 @@
     host.hidden = false;
   }
 
+  let integrityDrawn = '';
   function renderIntegrityCard(rawReceipt, rawJournalDisk) {
     const section = document.getElementById('integrity');
     if (!section) return;
     const norm = normalizeIntegrityState(rawReceipt, rawJournalDisk);
+    // Drawing the same buttons and findings again would close what is open,
+    // and drop focus and a result shown on a row.
+    const drawing = JSON.stringify([norm.effectiveState, norm.checkedAtMs, norm.checksums, norm.incomplete, norm.findings,
+      norm.olderMissing, state.backupConfigured, [...(state.integrityFacetResults?.keys() || [])]]);
+    const same = drawing === integrityDrawn;
+    integrityDrawn = drawing;
     section.dataset.verdict = norm.effectiveState;
 
     const badge = document.getElementById('integrityBadge');
@@ -3007,7 +3181,7 @@
       badge.hidden = false;
     }
 
-    if (actions) {
+    if (actions && !same) {
       actions.replaceChildren();
       const runCheck = (mode, btn) => postIntegrityJson(
         '/app/health/api/integrity/check',
@@ -3015,7 +3189,13 @@
         btn,
         window.JournalI18n.render('journal.window.health.integrity.action.checking'),
         '',
-        'journal.window.health.integrity.check.failed',
+        {
+          kind: 'integrity-check',
+          subject: 'integrity-check',
+          refused: ['invalid_mode'],
+          shown: receipt => Number(receipt?.checked_at_ms) > (Number(norm.checkedAtMs) || 0) && receipt.scope_kind === mode,
+          failed: 'journal.window.health.integrity.check.failed',
+        },
       );
       const runVerify = (btn) => postIntegrityJson(
         '/app/health/api/integrity/verify-originals',
@@ -3023,7 +3203,12 @@
         btn,
         window.JournalI18n.render('journal.window.health.integrity.action.verifying.originals'),
         '',
-        'journal.window.health.integrity.verify.failed',
+        {
+          kind: 'verify-originals',
+          subject: 'verify-originals',
+          shown: receipt => Number(receipt?.checksums?.verified_at_ms) > (Number(norm.checksums?.verified_at_ms) || 0),
+          failed: 'journal.window.health.integrity.verify.failed',
+        },
       );
 
       if (norm.effectiveState === 'incomplete') {
@@ -3244,7 +3429,7 @@
       scopeNote.hidden = !noteText;
     }
 
-    if (findingsHost) {
+    if (findingsHost && !same) {
       const prevMoreOpen = Boolean(findingsHost.querySelector('.integrity-maintenance-more')?.open);
       findingsHost.replaceChildren();
       const urgentFindings = [];
@@ -3299,7 +3484,7 @@
       findingsHost.hidden = findingsHost.children.length === 0;
     }
 
-    renderIntegrityOlderMissing(norm.olderMissing);
+    if (!same) renderIntegrityOlderMissing(norm.olderMissing);
 
     if (coverage) {
       coverage.hidden = norm.effectiveState === 'unavailable';
@@ -3422,7 +3607,7 @@
         el.classList.add('unavailable');
       }
     }
-    if (elements.agentsValue && !state.cortexSeen) {
+    if (elements.agentsValue && !state.cortexSeen && !unheard('cortex')) {
       elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
       elements.agentsValue.classList.add('unavailable');
     }
@@ -3839,13 +4024,35 @@
       : window.JournalI18n.render('journal.window.health.work.hold.reason', [['item', hold.label], ['reason', reason]]);
   }
 
-  async function postRetryWork(body, endpoint = '/app/health/api/retry-work') {
-    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const result = await response.json();
-    return {
-      saved: result.status === 'saved',
-      message: result.message || (response.ok ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved') : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried')),
+  // Answered before anything is asked for. Work still on hold is refused by its
+  // status: a request for it may be noted, but doesn't run.
+  const REPROCESS_REFUSED = ['missing_required_field', 'invalid_request_value', 'invalid_day', 'reprocess_past_only', 'reprocess_no_thinking_engine'];
+  function retryRefused(error) {
+    return error.payload?.status === 'held' || REPROCESS_REFUSED.includes(error.reasonCode);
+  }
+
+  // Asks for one piece of work again. No read shows a request that was saved,
+  // so a lost reply stays unconfirmed. `settled`: the journal has answered for
+  // this one, whatever it said. `late` hears an answer that came after all.
+  async function postRetryWork(body, endpoint = '/app/health/api/retry-work', late = null) {
+    const read = ({ state: outcome, value, error }) => {
+      const answer = outcome === 'refused' ? error.payload : value;
+      const settled = outcome === 'refused' || (outcome === 'saved' && Boolean(value?.status));
+      return {
+        dropped: outcome === 'dropped',
+        settled,
+        saved: settled && answer.status === 'saved',
+        message: (settled && answer.message) || (outcome === 'saved' && settled
+          ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved')
+          : unsavedText({ state: outcome === 'saved' ? 'unconfirmed' : outcome, error }, window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'))),
+      };
     };
+    return read(await changeHealth(endpoint, body, {
+      subject: `retry:${body.unit || body.day || 'safety'}`,
+      kind: 'retry',
+      refused: retryRefused,
+      late: late && ((outcome) => late(read(outcome))),
+    }));
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
@@ -4094,8 +4301,9 @@
           guidance.hidden = links.length === 0;
         }
         retry.onclick = async () => {
+          if (window.SolFocus.isBusy(retry)) return;
           const feedback = row.querySelector('[data-retry-feedback]');
-          retry.disabled = true;
+          window.SolFocus.setBusy(retry, true);
           feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.checking.this.work');
           try {
             const endpoint = hold.unit || !hold.day ? '/app/health/api/retry-work' : '/app/health/api/reprocess';
@@ -4103,24 +4311,24 @@
               : [hold.unit ? { unit: hold.unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true }];
             const answers = [];
             for (const body of bodies) {
-              try {
-                answers.push(await postRetryWork(body, endpoint));
-              } catch (error) {
-                if (bodies.length === 1) throw error;
-                answers.push({ saved: false, message: window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried') });
+              const answer = await postRetryWork(body, endpoint, (told) => { feedback.textContent = told.message; });
+              if (answer.dropped) {
+                feedback.textContent = '';
+                return;
               }
+              answers.push(answer);
+              // Nothing vouches for this one, so the rest wait for the owner.
+              if (!answer.settled) break;
             }
             const saved = answers.filter(answer => answer.saved).length;
-            const refused = answers.find(answer => !answer.saved);
-            feedback.textContent = answers.length === 1 ? answers[0].message
+            const refused = answers.find(answer => !answer.settled) || answers.find(answer => !answer.saved);
+            feedback.textContent = bodies.length === 1 ? answers[0].message
               : [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
-                ['saved', String(saved)], ['total', String(answers.length)],
-                ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(answers.length)]]),
+                ['saved', String(saved)], ['total', String(bodies.length)],
+                ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(bodies.length)]]),
               refused?.message].filter(Boolean).join(' ');
-            await loadHealthState();
-          } catch {
-            feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
-          } finally { retry.disabled = false; }
+            await loadHealthState({ fresh: true });
+          } finally { window.SolFocus.setBusy(retry, false); }
         };
       }
     }
@@ -4160,8 +4368,9 @@
     confirm.hidden = true;
     if (block.hidden) return;
     open.textContent = retryAllCount('journal.window.health.work.hold.retry.all.open', units.length);
-    open.disabled = false;
+    window.SolFocus.setBusy(open, false);
     open.onclick = () => {
+      if (retryAll?.running) return;
       const chosen = retryAllUnits(setAsideHolds());
       if (chosen.length < 2) return;
       retryAll = { units: chosen, running: false };
@@ -4172,8 +4381,6 @@
         state.work?.confirmation_available === true ? window.JournalI18n.render('journal.window.health.work.hold.retry.all.charge') : '']
         .filter(Boolean).join(' ');
       confirmButton.textContent = retryAllCount('journal.window.health.work.hold.retry.all.confirm', chosen.length);
-      confirmButton.disabled = false;
-      cancel.disabled = false;
       confirm.hidden = false;
       cancel.focus?.();
     };
@@ -4188,38 +4395,38 @@
       if (!retryAll || retryAll.running) return;
       const units = retryAll.units;
       retryAll.running = true;
-      open.disabled = true;
-      confirmButton.disabled = true;
-      cancel.disabled = true;
+      const controls = [open, confirmButton, cancel];
+      controls.forEach(control => window.SolFocus.setBusy(control, true));
       result.hidden = false;
       let saved = 0;
+      let unsettled = null;
       for (const [index, unit] of units.entries()) {
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
           ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
-        let message = null;
-        try {
-          const response = await fetch('/app/health/api/retry-work', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unit }) });
-          const answer = await response.json();
-          if (answer?.status === 'saved') saved += 1;
-          else message = typeof answer?.message === 'string' && answer.message
-            ? answer.message : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried');
-        } catch {
-          message = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
-        }
-        if (message !== null) {
-          // A unit not saved says why on its own row, when that row is shown.
+        // A unit not saved says why on its own row, when that row is shown.
+        const tellRow = (message) => {
           const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.heldUnits?.includes(unit));
           const feedback = row?.querySelector('[data-retry-feedback]');
           if (feedback) feedback.textContent = message;
+        };
+        const answer = await postRetryWork({ unit }, undefined, (told) => tellRow(told.message));
+        if (answer.saved) saved += 1;
+        else if (!answer.dropped) tellRow(answer.message);
+        if (!answer.settled) {
+          // Nothing vouches for this one, so the rest wait for the owner.
+          unsettled = answer;
+          break;
         }
       }
-      result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
+      result.textContent = [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
         ['saved', String(saved)], ['total', String(units.length)],
-        ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
+        ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]),
+      unsettled?.dropped ? '' : unsettled?.message].filter(Boolean).join(' ');
       retryAll = null;
+      controls.forEach(control => window.SolFocus.setBusy(control, false));
       confirm.hidden = true;
       result.focus?.();
-      try { await loadHealthState(); } catch { /* the next status event reloads */ }
+      await loadHealthState({ fresh: true });
     };
   }
 
@@ -4262,8 +4469,8 @@
   }
 
 	  function selectGlanceSentence(state, now) {
-    const activeAgents = Array.from(state.agents.values()).filter(agent => agent.event !== 'finish' && agent.event !== 'error').length;
-    const activeImports = Array.from(state.imports.values()).filter(imp => imp.event !== 'completed' && imp.event !== 'error').length;
+    const activeAgents = unheard('cortex', state) ? 0 : Array.from(state.agents.values()).filter(agent => agent.event !== 'finish' && agent.event !== 'error').length;
+    const activeImports = unheard('importer', state) ? 0 : Array.from(state.imports.values()).filter(imp => imp.event !== 'completed' && imp.event !== 'error').length;
     const staleHeartbeats = state.health?.stale_heartbeats || [];
 
     if (state.connected === false && connectError === true) {
@@ -4275,7 +4482,9 @@
         action: { href: '#storagePrivacy', label: window.JournalI18n.render('journal.window.health.label.review.folder.privacy') } };
     }
 
-    if (state.crashed.size > 0) {
+    // An old status says nothing about the services now.
+    const statusLost = state.supervisorSeen === false;
+    if (state.crashed.size > 0 && !statusLost) {
       const names = Array.from(state.crashed.keys()).sort();
       return {
         key: names.length === 1 ? 'HEALTH_GLANCE_SERVICE_ATTENTION' : 'HEALTH_GLANCE_SERVICES_ATTENTION',
@@ -4289,7 +4498,7 @@
     // an earlier run here or one on another computer, never a service of this
     // run. It keeps the page off green, with its own sentence and its names as
     // written.
-    if (staleHeartbeats.length > 0) {
+    if (staleHeartbeats.length > 0 && !statusLost) {
       const names = Array.from(new Set(staleHeartbeats.map(String))).sort();
       return names.length === 1
         ? { key: 'HEALTH_GLANCE_CHECKIN_STALE', vars: { run: names[0] } }
@@ -4313,11 +4522,10 @@
         && state.searchIndex?.state !== 'failing') return workVerdict;
 
     const clients = Array.from(state.clients.values());
-    if (!deviceUnassessed && clients.length > 0 && clients.every(client => (now - client.lastSeen) >= STALE_MS)) {
-      const ageMs = Math.min(...clients.map(client => now - client.lastSeen));
+    // A device isn't silent while it's the page that hears nothing.
+    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => (now - client.lastSeen) >= STALE_MS)) {
       return {
         key: 'HEALTH_GLANCE_CLIENT_SILENT',
-        vars: { age: relativeTime(ageMs) },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -4456,12 +4664,12 @@
       pending.textContent = timeoutFired ? window.JournalI18n.render('journal.window.health.visible.text.processing.status.unavailable') : window.JournalI18n.render('journal.window.health.visible.text.checking.processing');
       if (timeoutFired) pending.classList.add('unavailable');
       box.appendChild(pending);
+      appendBrainCheckNote(box);
       const button = elements.brainCheckBtn;
       if (button) {
         button.hidden = !timeoutFired;
         if (timeoutFired) {
           button.textContent = window.JournalI18n.render('journal.window.health.visible.text.check.again');
-          button.disabled = false;
           button.onclick = () => requestBrainCheck();
         }
       }
@@ -4523,6 +4731,7 @@
       box.appendChild(details);
       if (identityFocused) summary.focus({preventScroll: true});
     }
+    appendBrainCheckNote(box);
     const action = brain.action || null;
     const button = elements.brainCheckBtn;
     if (!button) return;
@@ -4534,9 +4743,7 @@
     button.textContent = action.label;
     button.hidden = false;
     if (action.href) {
-      button.onclick = () => {
-        window.location.href = action.href;
-      };
+      button.onclick = () => openPage(action.href);
     } else if (action.refresh) {
       button.onclick = () => requestBrainCheck();
     } else {
@@ -4544,26 +4751,44 @@
     }
   }
 
-  function requestBrainCheck() {
+  async function requestBrainCheck() {
     const button = elements.brainCheckBtn;
-    if (button) button.disabled = true;
-    return fetch('/app/health/api/brain/check', {method: 'POST'})
-      .then(r => {
-        if (!r.ok) throw new Error('brain check failed');
-        return r.json();
-      })
-      .then(payload => {
-        if (payload?.ok === false) throw new Error('brain check refused');
-        brainSnapshot = payload.brain || brainSnapshot;
-        renderBrainHealth();
-        updateStatusSummary();
-      })
-      .catch(() => {
-        renderBrainHealth();
-      })
-      .finally(() => {
-        if (button) button.disabled = false;
-      });
+    window.SolFocus.setBusy(button, true);
+    brainCheckNote = '';
+    renderBrainHealth();
+    const checkedAt = brainSnapshot?.evidence?.observed_at || null;
+    const running = brainSnapshot?.progressing === true;
+    let read = null;
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      const started = outcome.state === 'saved' && (outcome.value ? outcome.value.ok === true : true);
+      brainSnapshot = outcome.value?.brain || read?.brain || brainSnapshot;
+      // The journal says so itself when it couldn't ask for the check.
+      brainCheckNote = started ? '' : outcome.value?.ok === false ? window.SolWrites.unsettledText('not_sent')
+        : unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state }, '');
+      renderBrainHealth();
+      updateStatusSummary();
+    };
+    const outcome = await changeHealth('/app/health/api/brain/check', {}, {
+      subject: 'brain-check',
+      kind: 'brain-check',
+      check: async () => (read = await window.SolWrites.page().read('/app/health/api/info', { fresh: true })),
+      shown: (info) => (info?.brain?.progressing === true && !running)
+        || Boolean(info?.brain?.evidence?.observed_at && info.brain.evidence.observed_at !== checkedAt),
+      late: tell,
+    });
+    window.SolFocus.setBusy(button, false);
+    tell(outcome);
+  }
+
+  // What a check that didn't start, or that nothing vouches for, left to say.
+  let brainCheckNote = '';
+  function appendBrainCheckNote(box) {
+    if (!brainCheckNote) return;
+    const note = document.createElement('p');
+    note.dataset.brainCheckNote = '';
+    note.textContent = brainCheckNote;
+    box.appendChild(note);
   }
 
   function updateAllQuiet() {
@@ -4752,6 +4977,8 @@
     });
     return Array.from(groups.values()).sort((a, b) => a.lastTs - b.lastTs);
   }
+
+  const dismissedErrors = new Set();
 
   function appendRecentError(entry) {
     if (entry?.id) {
@@ -4997,7 +5224,8 @@
     if (action === 'dismiss') {
       const idx = parseInt(btn.dataset.errorIndex, 10);
       if (!isNaN(idx) && idx >= 0 && idx < state.recentErrors.length) {
-        state.recentErrors.splice(idx, 1);
+        const [dismissed] = state.recentErrors.splice(idx, 1);
+        if (dismissed.id) dismissedErrors.add(dismissed.id);
         updateErrorSummary();
         updateStatusSummary();
       }
@@ -5024,6 +5252,8 @@
   // Client-side elapsed time updater
   let elapsedTimer = null;
   function updateElapsed() {
+    // Nothing says these runs are still going.
+    if (unheard('cortex')) return;
     // Update agent elapsed times based on start timestamp
     let needsUpdate = false;
     const now = Date.now();
@@ -5074,7 +5304,9 @@
 
     const staleCount = state.health?.stale_heartbeats?.length || 0;
     let healthLabel = timeoutFired ? window.JournalI18n.render('journal.window.health.status.unavailable') : window.JournalI18n.render('journal.window.health.status.loading');
-    if (crashedCount > 0) {
+    if (state.health && !state.supervisorSeen) {
+      healthLabel = window.JournalI18n.render('journal.window.health.status.unavailable');
+    } else if (crashedCount > 0) {
       healthLabel = window.JournalI18n.render('journal.window.health.window.explanation.error.services.need.attention');
     } else if (staleCount > 0) {
       healthLabel = renderCount('journal.window.health.vitals.heartbeat.warning', staleCount);
@@ -5097,6 +5329,9 @@
 
   // Update vitals bar
   function updateVitals() {
+    // The last status stays on the page once it is out of date, but nothing
+    // drawn from it may say that a service runs now.
+    const outOfDate = Boolean(state.health) && !state.supervisorSeen;
     // Combine running and crashed services
     const allServices = [];
 
@@ -5144,6 +5379,12 @@
         const statusClass = retrying ? 'restarting' : (crashed ? 'crashed' : 'active');
         const state = retrying ? 'retrying' : crashed ? 'crashed' : 'active';
         const service = serviceName(name);
+        if (outOfDate) {
+          dot.className = 'service-dot';
+          dot.children[0].className = 'status-indicator';
+          dot.children[0].removeAttribute('aria-label');
+          continue;
+        }
         dot.className = retrying ? 'service-dot restarting' : (crashed ? 'service-dot crashed' : 'service-dot');
         dot.children[0].className = 'status-indicator ' + statusClass;
         dot.children[0].setAttribute('aria-label', window.JournalI18n.render(`journal.window.health.vitals.service.${state}`, [['service', service]]));
@@ -5152,7 +5393,10 @@
       }
     }
 
-    if (!state.supervisorSeen && timeoutFired) {
+    if (outOfDate) {
+      elements.healthValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+      updateVitalsStatus('unavailable');
+    } else if (!state.supervisorSeen && timeoutFired) {
       elements.serviceDots.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
       elements.healthValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
       updateVitalsStatus('unavailable');
@@ -5176,6 +5420,8 @@
     } else if (state.cortexSeen) {
       elements.agentsValue?.classList.remove('unavailable');
       writeVital(elements.agentsValue, true, renderCount('journal.window.health.vitals.thinking.running', state.agentCount));
+    } else if (unheard('cortex') && elements.agentsValue && !elements.agentsValue.classList.contains('unavailable')) {
+      // The last count stays.
     } else if (timeoutFired || (state.supervisorSeen && !cortexUp)) {
       if (elements.agentsValue) {
         elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
@@ -5190,10 +5436,10 @@
 
     // Tasks
     const taskCount = state.tasks.length;
-    writeVital(elements.tasksValue, state.supervisorSeen, renderCount('journal.window.health.vitals.tasks.active', taskCount));
+    if (!outOfDate) writeVital(elements.tasksValue, state.supervisorSeen, renderCount('journal.window.health.vitals.tasks.active', taskCount));
 
     // Health with stale heartbeat names
-    if (state.health) {
+    if (state.health && !outOfDate) {
       const staleHeartbeats = state.health.stale_heartbeats || [];
       const staleCount = staleHeartbeats.length;
       const hasCrashed = Array.from(state.crashed.values()).some(info => info.phase !== 'backoff');
@@ -5273,7 +5519,7 @@
         }
         chip.textContent = cmd + ': ' + count;
       }
-    } else {
+    } else if (!outOfDate) {
       writeVital(elements.queuesValue, state.supervisorSeen, window.JournalI18n.render('journal.window.health.accessible.label.none'));
     }
 
@@ -5310,7 +5556,7 @@
         const next = schedule.due ? window.JournalI18n.render('journal.window.health.status.due.now') : formatNextRun(schedule.next_run);
         return `<li>${escapeHtml(label)}${next ? ' · ' + escapeHtml(next) : ''}<code>${escapeHtml(name)}</code></li>`;
       }).join('');
-    } else {
+    } else if (!outOfDate) {
       writeVital(elements.schedulesValue, state.supervisorSeen, window.JournalI18n.render('journal.window.health.accessible.label.none'));
     }
 
@@ -5435,6 +5681,15 @@
     const now = Date.now();
     const freshClients = new Map(Array.from(state.clients.entries())
       .filter(([, client]) => now - client.lastSeen < STALE_MS));
+    if (unheard('observe')) {
+      // What the devices last reported stays, and says it isn't current.
+      document.querySelector('.observe-card').dataset.unavailable = 'true';
+      elements.observeModeBadge.className = 'health-badge idle';
+      elements.observeModeLabel.textContent = window.JournalI18n.render('journal.window.health.status.unavailable');
+      elements.observeEmpty.querySelector('.surface-state-heading').textContent = window.JournalI18n.render('journal.window.health.heading.device.activity.is.unavailable.right.now');
+      updateStatusSummary();
+      return;
+    }
     const quiet = freshClients.size === 0 ? observeQuietState() : null;
     document.querySelector('.observe-card').dataset.unavailable = String(Boolean(quiet && quiet.unavailable));
     if (quiet) {
@@ -5628,13 +5883,14 @@
     }
 
     const now = Date.now();
+    const lost = unheard('observe');
 
     elements.clientsGrid.innerHTML = '';
     for (const [host, streams] of byHost) {
       const card = document.createElement('div');
       card.className = 'client-host-card';
 
-      const anyActive = streams.some(({ data }) => (now - data.lastSeen) < STALE_MS);
+      const anyActive = !lost && streams.some(({ data }) => (now - data.lastSeen) < STALE_MS);
       if (anyActive) card.classList.add('active');
       if (!anyActive) card.classList.add('stale');
 
@@ -5673,7 +5929,7 @@
         const row = document.createElement('div');
         row.className = 'client-stream-row';
 
-        const stale = (now - data.lastSeen) >= STALE_MS;
+        const stale = lost || (now - data.lastSeen) >= STALE_MS;
         if (stale) row.classList.add('stale');
 
         const qualEl = document.createElement('div');
@@ -5692,7 +5948,8 @@
         if (stale) {
           const badgeEl = document.createElement('span');
           badgeEl.className = 'stale-badge';
-          badgeEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.accessible.label.stale.not.responding'));
+          badgeEl.setAttribute('aria-label', lost ? window.JournalI18n.render('journal.window.health.accessible.label.stale')
+            : window.JournalI18n.render('journal.window.health.accessible.label.stale.not.responding'));
           badgeEl.textContent = window.JournalI18n.render('journal.window.health.visible.text.stale');
           row.appendChild(badgeEl);
         }
@@ -6160,7 +6417,7 @@
         card.appendChild(providerEl);
         container.appendChild(card);
       }
-      const stateLabel = agent.event === 'thinking' ? window.JournalI18n.render('journal.window.health.status.working') :
+      const stateLabel = unheard('cortex') ? window.JournalI18n.render('journal.window.health.status.unavailable') : agent.event === 'thinking' ? window.JournalI18n.render('journal.window.health.status.working') :
                         (agent.event === 'tool_start' || agent.event === 'tool_end') ? window.JournalI18n.render('journal.window.health.status.working') : window.JournalI18n.render('journal.window.health.status.running.variant2');
       const elapsed = runningFor(Number(agent.elapsed_seconds) * 1000);
       card.children[0].querySelector('.activity-card-id-value').textContent = '…' + getAgentId(agent.use_id);
@@ -6265,7 +6522,8 @@
 
       card.children[0].textContent = '…' + getAgentId(imp.import_id);
       card.children[1].textContent = truncate(imp.input_file || window.JournalI18n.render('journal.window.health.status.import'), 20);
-      card.children[2].textContent = (isError ? '! ' : '') + humanStage;
+      card.children[2].textContent = (isError ? '! ' : '')
+        + (unheard('importer') ? window.JournalI18n.render('journal.window.health.status.unavailable') : humanStage);
       card.children[2].setAttribute('data-internal-stage', imp.stage || 'processing');
       card.children[5].children[0].style.width = progress + '%';
       card.children[6].textContent = elapsed;
@@ -6348,7 +6606,9 @@
     });
 
     // Current agents
-    if (d.current_agents && d.current_agents.length > 0) {
+    if (unheard('think')) {
+      elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.status.unavailable');
+    } else if (d.current_agents && d.current_agents.length > 0) {
       elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.thinking.check.running', [['agents', window.JournalI18n.list(d.current_agents)]]);
     } else {
       elements.thinkAgents.textContent = '';
@@ -6851,6 +7111,7 @@
     const eventTs = Date.now();
     state.lastEventTs = eventTs;
     const tract = msg.tract;
+    state.unheard.delete(tract);
     if (tract === 'supervisor') handleSupervisorEvent(msg);
     else if (tract === 'cortex') handleCortexEvent(msg);
     else if (tract === 'observe') handleObserveEvent(msg);
@@ -7010,7 +7271,7 @@
 
     document.addEventListener('click', function(e) {
       if (e.target && e.target.id === 'logBackBtn') {
-        window.location.href = '/app/health';
+        openPage('/app/health');
       }
     });
 
@@ -7031,7 +7292,7 @@
 	    runRecentErrorsFocus(day, talent);
 	  }
 		  function seedAgentErrors(seed) {
-		    const entries = Array.isArray(seed) ? seed : [];
+		    const entries = (Array.isArray(seed) ? seed : []).filter(entry => !dismissedErrors.has(entry?.id));
 		    entries.forEach(entry => appendRecentError(entry));
 		    if (entries.length === 0) updateErrorSummary();
 		    updateStatusSummary();
@@ -7041,7 +7302,14 @@
   const registeredClientsReady = loadRegisteredClients();
 	  let healthInitialized = false;
 
-  function invalidateRealtime() {
+  // Live updates were lost. What they drew stays, because a link that drops for
+  // a moment brings it back, and each part says it is out of date until it is
+  // heard again. `streamUp`: only the status stopped coming.
+  function invalidateRealtime({ streamUp = true } = {}) {
+    if (state.agents.size || state.imports.size || state.clients.size || state.think) {
+      state.unheard = new Set(['cortex', 'importer', 'observe', 'think']);
+      state.unheardSince = streamUp ? Date.now() : null;
+    }
     state.heldWorkCurrent = false;
     state.thinkingRetryAt = null;
     state.connected = false;
@@ -7050,23 +7318,33 @@
     state.supervisorStatusAt = null;
     state.cortexStatusAt = null;
     state.lastEventTs = null;
-    state.services.clear();
-    state.crashed.clear();
-    state.tasks = [];
-    state.health = null;
-    state.queues = {};
-    state.schedules = [];
-    state.agents.clear();
-    state.imports.clear();
-    state.clients.clear();
-    state.think = null;
-    state.thinkActive = false;
+    updateLive();
+    updateConnectionHealth();
+  }
+
+  function updateLive() {
     updateVitals();
     updateCortexGrid();
     updateImporterGrid();
     updateThinkCard();
     updateObserve();
-    updateConnectionHealth();
+    updateClients();
+  }
+
+  // What isn't reported again soon after the stream is back is over.
+  function dropUnheard() {
+    const since = state.unheardSince;
+    state.unheardSince = null;
+    if (unheard('cortex')) state.agents.clear();
+    if (unheard('think')) {
+      state.think = null;
+      state.thinkActive = false;
+    }
+    state.imports.forEach((imp, id) => {
+      if ((imp.lastSeen || 0) < since) state.imports.delete(id);
+    });
+    state.unheard = new Set();
+    updateLive();
   }
 
 	  function initHealthRealtime() {
@@ -7082,10 +7360,11 @@
           window.appEvents.onConnectionState?.(({ connected, state: streamState }) => {
             if (connected) {
               streamAttempted = true;
+              if (state.unheard?.size) state.unheardSince = Date.now();
               armSkeletonTimeout();
               return;
             }
-            invalidateRealtime();
+            invalidateRealtime({ streamUp: false });
             if (streamState === 'connecting') {
               streamAttempted = true;
             } else if (streamAttempted) {
@@ -7138,6 +7417,8 @@
 	  }
 
   function sweepStale() {
+    // What wasn't heard while live updates were lost gets its own wait first.
+    if (state.unheard.size) return;
     const cutoff = Date.now() - 5 * 60 * 1000;
     let changed = false;
     state.agents.forEach((agent, id) => {
@@ -7161,6 +7442,7 @@
   function updateConnectionHealth() {
     // A busy event bus cannot keep an old supervisor or cortex snapshot fresh.
     const now = Date.now();
+    if (state.unheardSince && now - state.unheardSince >= STALE_MS) dropUnheard();
     if (state.supervisorStatusAt && now - state.supervisorStatusAt >= 30000) {
       invalidateRealtime();
       return;
@@ -7201,12 +7483,25 @@
   }
 
   // Sweep stale agents and imports every 60s
-  let staleSweepTimer = setInterval(sweepStale, 60000);
+  let staleSweepTimer = setInterval(unlessResting(sweepStale), 60000);
 
-  let registeredClientsTimer = setInterval(refreshStatusReads, 60000);
+  let registeredClientsTimer = setInterval(unlessResting(refreshStatusReads), 60000);
 
   // Connection health indicator — updated every 5s
-  let connectionHealthTimer = setInterval(updateConnectionHealth, 5000);
+  let connectionHealthTimer = setInterval(unlessResting(updateConnectionHealth), 5000);
+
+  // What the page missed is read once when it returns. A tab that was only
+  // hidden has just read its statuses, unless the link was lost since.
+  let readOnShow = false;
+  window.appEvents.onLink((lost) => { if (lost) readOnShow = false; });
+  window.SolWrites.page().onReturn(() => {
+    sweepStale();
+    updateConnectionHealth();
+    if (!readOnShow) refreshStatusReads();
+    readOnShow = false;
+    loadHealthInfo();
+    return loadHealthState();
+  });
 
   // Pause intervals when tab is hidden
   document.addEventListener('visibilitychange', () => {
@@ -7230,10 +7525,11 @@
         updateElapsed();
         startElapsedTimer();
       }
-      staleSweepTimer = setInterval(sweepStale, 60000);
+      staleSweepTimer = setInterval(unlessResting(sweepStale), 60000);
       refreshStatusReads();
-      registeredClientsTimer = setInterval(refreshStatusReads, 60000);
-      connectionHealthTimer = setInterval(updateConnectionHealth, 5000);
+      readOnShow = !window.appEvents.linkLost();
+      registeredClientsTimer = setInterval(unlessResting(refreshStatusReads), 60000);
+      connectionHealthTimer = setInterval(unlessResting(updateConnectionHealth), 5000);
     }
   });
 })();
