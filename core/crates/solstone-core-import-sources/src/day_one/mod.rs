@@ -7,6 +7,7 @@ mod index;
 mod media;
 use crate::apple_journal::PlannedFile;
 use crate::evernote::copy::{FinishCounts, FinishDisplay};
+use crate::journal_photo_title::{format_iso_day, sanitize_single_line};
 pub use archive::claims_path;
 use index::Result;
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
@@ -61,11 +62,20 @@ fn entry_photo_base_title(raw: &Value) -> Option<String> {
     let rich_lines = rich_text_lines(raw);
     crate::journal_photo_title::extract_prose_title(&rich_lines, true)
 }
+/// The entry's own title, fit to name a note. Most exports carry none.
+fn own_title(raw: &Value) -> Option<String> {
+    let title = raw["title"].as_str()?;
+    let title = title
+        .trim_start_matches('#')
+        .replace(['\r', '\n', '/', '\\'], " ");
+    let title = title.trim();
+    (!title.is_empty()).then(|| title.to_owned())
+}
 fn fallback_attachment_title_for_record(record: &Record) -> String {
     entry_photo_base_title(&record.raw).unwrap_or_else(|| {
         crate::journal_photo_title::untitled_photo_title(
             crate::journal_photo_title::day_one_source_key(),
-            &crate::journal_photo_title::format_iso_day(&record.day),
+            &format_iso_day(&record.day),
         )
     })
 }
@@ -139,6 +149,7 @@ impl Record {
     /// One receipt item per source entry, including entries sharing a segment.
     pub fn content_item(&self) -> Value {
         let words = body(&self.raw);
+        let iso_day = format_iso_day(&self.day);
         let title = self.raw["title"]
             .as_str()
             .filter(|s| !s.trim().is_empty())
@@ -147,12 +158,7 @@ impl Record {
                     .lines()
                     .find(|s| !s.trim().is_empty() && !s.starts_with("!["))
             })
-            .or_else(|| {
-                Path::new(&self.manifest)
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-            })
-            .unwrap_or("Day One");
+            .unwrap_or(&iso_day);
         json!({"title":title.trim_start_matches('#').trim().chars().take(160).collect::<String>(),
             "date":self.day,"type":"note","source_id":self.uuid,
             "source_timestamp":self.instant,"preview":words.chars().take(200).collect::<String>(),
@@ -459,22 +465,18 @@ pub fn plan(
                 }
             };
             let original = body(&raw);
-            let title = raw["title"].as_str().unwrap_or(&item.manifest);
-            let title = title
-                .trim_start_matches('#')
-                .trim()
-                .replace(['\r', '\n', '/', '\\'], " ");
-            let author = raw["author"]["name"].as_str().or(raw["author"].as_str());
-            let mut doc = Document::default();
-            if let Some(author) = author {
-                doc.push_str(author);
-                doc.push_str("\n\n");
-            }
-            doc.push_str(&original);
+            // An untitled entry is filed under its day. Search repeats a note's
+            // heading above its words, so the source's name stays out of it.
+            let title = own_title(&raw).unwrap_or_else(|| format_iso_day(&day));
+            let author = raw["author"]["name"]
+                .as_str()
+                .or(raw["author"].as_str())
+                .map(sanitize_single_line)
+                .filter(|author| !author.is_empty());
             let note = render_transcript_document(&[NoteEntry {
                 path: format!("{title}.md"),
-                status: None,
-                body: doc,
+                status: author.map(Document::plain),
+                body: Document::plain(original.clone()),
             }])
             .into_text();
             let mut block = note;
@@ -485,6 +487,13 @@ pub fn plan(
                     .rsplit_once("\n<!-- /Day One ")
                     .map_or(prev.block.as_str(), |(words, _)| words)
                     .to_owned();
+                if prev.day != day {
+                    let heading = |day: &str| {
+                        let day = format_iso_day(day);
+                        format!("## {day}\nSource: {day}.md\n")
+                    };
+                    block = block.replacen(&heading(&prev.day), &heading(&day), 1);
+                }
                 if let Some(diff) = render_edit_document(&body(&prev.raw), &original) {
                     let mut label = Document::default();
                     label.push_message(Message::NoteEdited);

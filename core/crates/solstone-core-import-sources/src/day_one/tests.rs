@@ -81,6 +81,68 @@ fn repeated_archive_can_bring_in_a_second_range_and_preserves_distinct_authors()
     assert_eq!(same.projection["nothing_new"], true);
 }
 #[test]
+fn an_untitled_entry_is_filed_under_its_day_never_the_export_name() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path().join("journal");
+    let bodies = [
+        "swept the porch and waited",
+        "# 12/22/2026\n\nFirst frost.",
+        "#gratitude for rain\nand for soup",
+        "",
+    ];
+    let mut entries: Vec<Value> = bodies
+        .iter()
+        .zip(1..)
+        .map(|(body, id)| entry(id, &format!("2025-01-0{id}T14:00:00Z"), body))
+        .collect();
+    entries[1]["title"] = json!(" \n");
+    let mut titled = entry(5, "2025-01-05T14:00:00Z", "Up the hill.");
+    titled["title"] = json!("# Walk/Swim");
+    titled.as_object_mut().unwrap().remove("author");
+    entries.push(titled);
+    let zip = export(tmp.path(), json!(entries));
+    let plan = inspect(&root, &zip, &Default::default());
+    assert_eq!(plan.updates.len(), 5);
+    for (record, id) in plan.updates.iter().zip(1..) {
+        let file = plan
+            .notes
+            .files
+            .iter()
+            .find(|file| file.day == record.day)
+            .unwrap();
+        assert!(file.contents.contains(&record.block));
+        assert!(!file.contents.contains("Field notes"), "{}", file.contents);
+        let mut note = record.block.lines().skip(1);
+        let mut next = || note.next().unwrap_or_default();
+        if id == 5 {
+            assert_eq!(next(), "## Walk Swim");
+            assert_eq!(next(), "Source: Walk Swim.md");
+            assert_eq!(next(), "");
+            assert_eq!(next(), "Up the hill.");
+            continue;
+        }
+        assert_eq!(next(), format!("## 2025-01-0{id}"));
+        assert_eq!(next(), format!("Source: 2025-01-0{id}.md"));
+        assert_eq!(next(), format!("Author {id}"));
+        assert!(record.block.contains(bodies[id - 1]));
+    }
+    let titles: Vec<_> = plan
+        .updates
+        .iter()
+        .map(|record| record.content_item()["title"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(
+        titles,
+        [
+            "swept the porch and waited",
+            "12/22/2026",
+            "gratitude for rain",
+            "2025-01-04",
+            "Walk/Swim"
+        ]
+    );
+}
+#[test]
 fn conflicting_duplicate_and_ambiguous_clock_never_guess() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path().join("journal");
@@ -136,6 +198,13 @@ fn revised_entry_moves_without_removing_its_neighbor_and_owner_changes_are_held(
     let old = &initial.updates[0];
     let prior = fs::read_to_string(note_path(&root, &old.day, &old.segment)).unwrap();
     assert!(prior.contains("neighbor") && !prior.contains(&old.block));
+    // The heading names the day the entry is filed under, so it moves too.
+    assert!(
+        old.block
+            .contains("\n## 2025-01-01\nSource: 2025-01-01.md\n")
+    );
+    assert!(r.block.contains("\n## 2025-02-01\nSource: 2025-02-01.md\n"));
+    assert!(!r.block.contains("2025-01-01"));
     let stale = export(tmp.path(), json!([first, neighbor]));
     assert_eq!(
         inspect(&root, &stale, &Default::default()).projection["entries"],

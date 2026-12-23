@@ -92,6 +92,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you import a calendar, an event on the first monday of each month now says "Monthly on the first Monday", and the same goes for any other week and day. before, it said only "Monthly on Mon", though its dates were right. events you've already imported keep the old wording.
 - in languages other than English, when you connect email, the page you see after signing in is now in your language.
 - in most languages other than English, the date at the top of a view, and the dates and times on the sources view, are now written the way that language writes them. in Telugu, how long ago something happened now reads correctly.
+- Day One entries without a title were all named after the export's file, such as "Journal.json". new imports no longer use that name, and on the items view each entry now goes by its opening words, including the ones you've already imported. elsewhere, such as in search or on the transcripts view, entries you imported before this update can still show "Journal.json".
 
 ## [2.0.118] - 2026-12-22
 

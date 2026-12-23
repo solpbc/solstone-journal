@@ -2285,6 +2285,145 @@ impl SplitNote {
         }
         self
     }
+
+    /// An untitled Day One entry is filed under its day, and earlier imports
+    /// filed it under the export's file name. Title it with its own opening
+    /// words, or with the label of a photo above them, which the importer took
+    /// from the entry. No file by that name ever existed, so none is passed on.
+    fn with_day_one_title(mut self) -> Self {
+        // A blank title used to leave only the extension.
+        let export_name = self.title == ".md" || self.title.to_ascii_lowercase().ends_with(".json");
+        let day = self.title.len() == 10 && self.title.parse::<jiff::civil::Date>().is_ok();
+        if self.source_path.is_none() || !(export_name || day) {
+            return self;
+        }
+        let lines: Vec<&str> = self.markdown.lines().skip(2).collect();
+        // The author, when the export names one, stands right under the source.
+        let head = lines
+            .iter()
+            .position(|line| line.trim().is_empty())
+            .unwrap_or(lines.len());
+        let (words, attachment) = without_day_one_attachments(&lines[head..]);
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let (title, rest) = match (day_one_opening(&words), attachment) {
+            (Some(opening), Some((label, leads))) if !leads || same_opening(&label, &opening.0) => {
+                opening
+            }
+            (Some(opening), None) => opening,
+            (_, attachment) => {
+                let title = match attachment {
+                    Some((label, _)) => truncate_word_boundary(&label, 68, 24),
+                    None if export_name => "Day One".to_owned(),
+                    None => self.title,
+                };
+                (title, words.join("\n"))
+            }
+        };
+        self.snippet = extract_snippet(&rest);
+        self.markdown = lines.join("\n").trim().to_owned();
+        if self.markdown.is_empty() {
+            self.markdown = format!("## {title}");
+        }
+        self.title = title;
+        self.source_path = None;
+        self
+    }
+}
+
+/// The opening of a Day One entry's own words. The importer writes a line above
+/// a later edit, and each comment under a line with its author and time.
+fn day_one_opening(words: &[&str]) -> Option<(String, String)> {
+    let edited = crate::window_catalog::text(
+        crate::window_catalog::ENGLISH,
+        "journal.window.notes.transcript.edited",
+    );
+    let start = words
+        .iter()
+        .position(|line| !line.trim().is_empty() && line.trim() != edited)?;
+    let end = words
+        .iter()
+        .position(|line| {
+            line.trim()
+                .rsplit(' ')
+                .next()
+                .is_some_and(|stamp| stamp.parse::<jiff::Timestamp>().is_ok())
+        })
+        .unwrap_or(words.len());
+    let (title, mut rest) = note_opening(words.get(start..end)?)?;
+    for line in &words[end..] {
+        rest.push('\n');
+        rest.push_str(line);
+    }
+    Some((title, rest))
+}
+
+/// Whether an attachment's label repeats the line below it. The importer cuts a
+/// long label short and drops a list marker from its front.
+fn same_opening(label: &str, title: &str) -> bool {
+    let (label, title) = (label.trim_end_matches('…'), title.trim_end_matches('…'));
+    label.starts_with(title)
+        || title.starts_with(label)
+        || label.ends_with(title)
+        || title.ends_with(label)
+}
+
+/// Day One text with its photos and recordings taken out, the first one's
+/// label, and whether that one stands above every word.
+fn without_day_one_attachments(lines: &[&str]) -> (Vec<String>, Option<(String, bool)>) {
+    let mut words: Vec<String> = Vec::with_capacity(lines.len());
+    let mut first = None;
+    for line in lines {
+        let mut line = (*line).to_owned();
+        while let Some(at) = ["](/app/transcripts/", "](dayone-moment:"]
+            .iter()
+            .find_map(|target| line.find(target))
+            && let Some(start) = line[..at].rfind('[')
+            && let Some(len) = line[at..].find(')')
+        {
+            let label = strip_inline_markdown(&line[start + 1..at]);
+            // Early imports labelled a recording with its generated file name.
+            let generated = label.split_once('.').is_some_and(|(name, _)| {
+                name.len() == 32 && name.bytes().all(|b| b.is_ascii_hexdigit())
+            });
+            if first.is_none() && !label.is_empty() && !generated {
+                let leads = line[..start].trim().is_empty()
+                    && words.iter().all(|line| line.trim().is_empty());
+                first = Some((without_attachment_number(&label), leads));
+            }
+            let start = line[..start].strip_suffix('!').map_or(start, str::len);
+            line.replace_range(start..=at + len, "");
+        }
+        words.push(line);
+    }
+    (words, first)
+}
+
+/// `Garden walk (photo 2)` as `Garden walk`.
+fn without_attachment_number(label: &str) -> String {
+    let index = label
+        .rsplit(|c: char| !c.is_ascii_digit())
+        .find(|digits| !digits.is_empty())
+        .unwrap_or_default();
+    [
+        "journal.window.stored.image.entry.numbered",
+        "journal.window.stored.attachment.entry.numbered.pdf",
+        "journal.window.stored.attachment.entry.numbered.audio",
+        "journal.window.stored.attachment.entry.numbered.video",
+    ]
+    .iter()
+    .find_map(|id| {
+        let number = crate::window_catalog::render(
+            crate::window_catalog::ENGLISH,
+            id,
+            &[
+                ("title", crate::window_catalog::CopyValue::String("")),
+                ("index", crate::window_catalog::CopyValue::String(index)),
+            ],
+        );
+        label.strip_suffix(number.as_str())
+    })
+    .unwrap_or(label)
+    .to_owned()
 }
 
 /// A note's first heading or line that says something, and the text after it.
@@ -2457,7 +2596,7 @@ fn split_import_notes(raw: &str, stream: &str) -> Vec<SplitNote> {
 
 fn push_day_one_entry(notes: &mut Vec<SplitNote>, lines: &[&str]) {
     if lines.first().is_some_and(|s| s.starts_with("## ")) {
-        notes.push(split_note_chunk(lines));
+        notes.push(split_note_chunk(lines).with_day_one_title());
     } else {
         notes.extend(split_note_markdown(&lines.join("\n")));
     }
@@ -5401,6 +5540,140 @@ mod tests {
                 format!("## {title}\nSource: {title}.md\n\n{body}")
             );
         }
+    }
+
+    #[test]
+    fn an_untitled_day_one_entry_is_named_by_its_own_words() {
+        let note = |name: &str, author: Option<&str>, body: &str| {
+            let id = "a".repeat(32);
+            let doc = render_transcript(&[NoteEntry {
+                path: format!("{name}.md"),
+                status: author.map(str::to_owned),
+                body: body.to_owned(),
+            }]);
+            let raw = format!(
+                "<!-- Day One {id} -->\n{doc}\n<!-- /Day One {id} {} -->",
+                "0".repeat(64)
+            );
+            let mut notes = split_import_notes(&raw, "import.day_one");
+            assert_eq!(notes.len(), 1);
+            notes.remove(0)
+        };
+        let photo = |label: &str| {
+            format!(
+                "[{label}](/app/transcripts/20250101?stream=import.day_one#120000_300/transcript)"
+            )
+        };
+        let numbered = format!("{}\n\nMore words.", photo("Dock at dawn (photo 1)"));
+        let repeated = format!(
+            "{}\n\nSwept the porch and waited.\nThen soup.",
+            photo("Swept the porch and waited. (photo 1)")
+        );
+        let inline = format!("Swept the porch {}\nThen soup.", photo("Swept the porch"));
+        let edited = format!(
+            "{}\n\nedited\nFound the words later.",
+            photo("Day One · 2025-01-01")
+        );
+        let commented = format!(
+            "{}\n\nSam 2025-02-03T12:00:00Z\nLovely.",
+            photo("Day One · 2025-01-01")
+        );
+        let recording = format!(
+            "Sam 2025-02-03T12:00:00Z\nLovely.\n\n{}",
+            photo("Day One · 2025-01-01")
+        );
+        let listed = format!("{}\n\n1. Coffee\n2. Tea", photo("Coffee"));
+        for (body, title, snippet) in [
+            (
+                recording.as_str(),
+                "Day One · 2025-01-01",
+                "Sam 2025-02-03T12:00:00Z Lovely.",
+            ),
+            (&listed, "1. Coffee", "2. Tea"),
+            (
+                "![](dayone-moment://p1)\n\nedited\nFound the words later.",
+                "Found the words later.",
+                "",
+            ),
+            (
+                "Up the hill.\n\nSam 2025-02-03T12:00:00Z\nLovely.",
+                "Up the hill.",
+                "Sam 2025-02-03T12:00:00Z Lovely.",
+            ),
+            (
+                "# Seed order\n\nBeans and peas.",
+                "Seed order",
+                "Beans and peas.",
+            ),
+            (
+                "Swept the porch.\nThen soup.",
+                "Swept the porch.",
+                "Then soup.",
+            ),
+            (numbered.as_str(), "Dock at dawn", "More words."),
+            (&repeated, "Swept the porch and waited.", "Then soup."),
+            (&inline, "Swept the porch", "Then soup."),
+            (
+                "Swept the porch ![](dayone-moment://p1)\nThen soup.",
+                "Swept the porch",
+                "Then soup.",
+            ),
+            (
+                &edited,
+                "Day One · 2025-01-01",
+                "edited Found the words later.",
+            ),
+            (
+                &commented,
+                "Day One · 2025-01-01",
+                "Sam 2025-02-03T12:00:00Z Lovely.",
+            ),
+        ] {
+            for (name, author) in [
+                ("Journal.json", None),
+                ("2025-01-01", None),
+                ("2025-01-01", Some("Robin")),
+            ] {
+                let note = note(name, author, body);
+                assert_eq!(note.title, title, "{name}: {body:?}");
+                assert_eq!(note.snippet, snippet, "{name}: {body:?}");
+                assert_eq!(note.source_path, None);
+                let shown = match author {
+                    Some(author) => format!("{author}\n\n{body}"),
+                    None => body.to_owned(),
+                };
+                assert_eq!(note.markdown, shown);
+            }
+        }
+        let generated = photo(&format!("{}.m4a", "0a".repeat(16)));
+        for (name, title) in [
+            ("Journal.json", "Day One"),
+            ("", "Day One"),
+            ("2025-01-01", "2025-01-01"),
+        ] {
+            for (body, snippet) in [
+                ("", ""),
+                ("❤️❤️", "❤️❤️"),
+                (generated.as_str(), ""),
+                (
+                    "![](dayone-moment://p1)\n\nSam 2025-02-03T12:00:00Z\nLovely.",
+                    "Sam 2025-02-03T12:00:00Z Lovely.",
+                ),
+            ] {
+                let note = note(name, None, body);
+                assert_eq!(note.title, title, "{name}: {body:?}");
+                assert_eq!(note.snippet, snippet, "{name}: {body:?}");
+                let shown = if body.is_empty() {
+                    format!("## {title}")
+                } else {
+                    body.to_owned()
+                };
+                assert_eq!(note.markdown, shown);
+            }
+        }
+        let titled = note("Walk", Some("Robin"), "Up the hill.");
+        assert_eq!(titled.title, "Walk");
+        assert_eq!(titled.source_path.as_deref(), Some("Walk.md"));
     }
 
     #[tokio::test]
