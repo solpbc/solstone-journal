@@ -3061,7 +3061,7 @@ journal.window.content.browser.tab.front.unfocused = aba da frente, janela sem f
 
 journal.window.content.chat.speaker.assistant = Assistente
 
-journal.window.content.chat.speaker.human = Humano
+journal.window.content.chat.speaker.human = Pessoa
 
 journal.window.content.chat.speaker.unknown = Desconhecido
 
@@ -3442,7 +3442,7 @@ journal.window.items.title = itens
 journal.window.pin.offer.action.pin = { $view ->
         [body] fixar corpo
         [map] fixar mapa
-        [speakers] fixar vozes
+        [speakers] fixar quem falou
        *[other] fixar { $view_name }
     }
 
@@ -3467,13 +3467,13 @@ journal.window.pin.offer.open.body = abrir corpo
 journal.window.pin.offer.pinned = { $view ->
         [body] corpo está fixado.
         [map] mapa está fixado.
-        [speakers] vozes está fixado.
+        [speakers] quem falou está fixado.
        *[other] { $view_name } está fixado.
     }
 
-journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes em vozes.
+journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes em quem falou.
 
-journal.window.pin.offer.speakers.text = seu diário agora tem vozes para nomear em vozes.
+journal.window.pin.offer.speakers.text = seu diário agora tem vozes para nomear em quem falou.
 
 journal.window.pin.offer.undo = desfazer
 
