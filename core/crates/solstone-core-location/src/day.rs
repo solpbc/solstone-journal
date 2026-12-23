@@ -26,7 +26,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use jiff::Timestamp;
 use jiff::civil::Time;
 use jiff::tz::{Offset, TimeZone};
-use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, Segment, StreamLocation, iter_segments};
+use solstone_core_journal_io::{
+    DEFAULT_STREAM, PathOrDay, Segment, StreamLocation, is_not_there, read_day_segments,
+};
 
 use crate::accuracy::{Packs, StopWords};
 use crate::area::{AreaName, AreaTier};
@@ -237,6 +239,9 @@ pub struct DayLocation {
     pub day: String,
     pub devices: Vec<Device>,
     pub entries: Vec<Entry>,
+    /// The folders and files that couldn't be read. With any, the day may hold
+    /// more than `entries` says, and an empty day isn't known to be empty.
+    pub unread: Vec<PathBuf>,
 }
 
 impl DayLocation {
@@ -294,6 +299,11 @@ pub struct SegmentContext {
 /// segment's upload record and the paired client's description.
 pub trait DeviceDirectory {
     fn segment_context(&self, segment_dir: &Path) -> SegmentContext;
+    /// What kept [`Self::segment_context`] from the segment's own device and
+    /// clock, when it is there and couldn't be read.
+    fn unread_context(&self, _segment_dir: &Path) -> Option<PathBuf> {
+        None
+    }
     /// The client's own name and device type ("phone", "tablet", …).
     fn describe(&self, cid: &str) -> (Option<String>, Option<String>);
 }
@@ -421,11 +431,17 @@ pub fn read_day(
         .unwrap_or_default()
 }
 
-pub(crate) fn private_photo_location(dir: &Path) -> bool {
-    dir.parent()
+/// Whether a segment's location is a photo's that isn't shown. An error is a
+/// photo whose receipt can't be read, so nobody can say.
+pub(crate) fn private_photo_location(dir: &Path) -> std::io::Result<bool> {
+    let photo = dir
+        .parent()
         .and_then(Path::file_name)
-        .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE)
-        && solstone_core_segment::photo_observation::library_photo_is_private(dir)
+        .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE);
+    if !photo {
+        return Ok(false);
+    }
+    solstone_core_segment::photo_observation::library_photo_privacy(dir)
 }
 
 /// Project exactly the supplied segment's readings, without adjoining segments
@@ -440,7 +456,7 @@ pub fn read_segment_text(
     directory: &dyn DeviceDirectory,
     owner: &TimeZone,
 ) -> Result<DayLocation, String> {
-    if private_photo_location(segment.path()) {
+    if private_photo_location(segment.path()).unwrap_or(true) {
         return Ok(DayLocation::default());
     }
     let located =
@@ -475,8 +491,8 @@ pub fn read_days(
     owner: &TimeZone,
 ) -> Vec<DayLocation> {
     let read = |day: &str| {
-        let (located_segments, files) = read_segments(journal, day, directory);
-        assemble(
+        let (located_segments, files, unread) = read_segments(journal, day, directory);
+        let mut view = assemble(
             day,
             located_segments,
             files,
@@ -487,7 +503,9 @@ pub fn read_days(
             true,
             #[cfg(test)]
             None,
-        )
+        );
+        view.unread = unread;
+        view
     };
     let mut views: Vec<DayLocation> = days.iter().map(|day| read(day)).collect();
     complete_window_visits(&mut views, read);
@@ -531,8 +549,8 @@ fn read_days_parallel_inner<D: DeviceDirectory + Sync>(
     #[cfg(test)] reading_name_calls: Option<&AtomicUsize>,
 ) -> Vec<DayLocation> {
     let read_one = |day: &str| {
-        let (located_segments, files) = read_segments(journal, day, directory);
-        assemble(
+        let (located_segments, files, unread) = read_segments(journal, day, directory);
+        let mut view = assemble(
             day,
             located_segments,
             files,
@@ -543,7 +561,9 @@ fn read_days_parallel_inner<D: DeviceDirectory + Sync>(
             name_readings,
             #[cfg(test)]
             reading_name_calls,
-        )
+        );
+        view.unread = unread;
+        view
     };
     let mut views: Vec<DayLocation> = if days.len() <= 1 {
         days.iter().map(|day| read_one(day)).collect()
@@ -721,6 +741,14 @@ fn complete_from(view: &mut DayLocation, later: &DayLocation) {
         index += 1;
     }
     sort_entries(&mut view.entries);
+    // The report a visit still waits for may be in what the next day couldn't read.
+    if view
+        .entries
+        .iter()
+        .any(|entry| arrival_only(entry).is_some())
+    {
+        view.unread.extend(later.unread.iter().cloned());
+    }
 }
 
 fn sort_entries(entries: &mut [Entry]) {
@@ -732,31 +760,70 @@ fn sort_entries(entries: &mut [Entry]) {
     });
 }
 
+/// A day's segments, and the paths that couldn't be read among them.
+pub(crate) fn list_day(journal: &Path, day: &str) -> (Vec<Segment>, Vec<PathBuf>) {
+    match read_day_segments(journal, PathOrDay::Day(day), |_| true) {
+        Ok(found) => (
+            found.segments,
+            found.unread.into_iter().map(|(path, _)| path).collect(),
+        ),
+        // Not a day at all.
+        Err(_) => (Vec::new(), Vec::new()),
+    }
+}
+
+/// The segments of a day that hold location, their files, and the paths that
+/// couldn't be read.
+#[allow(clippy::type_complexity)]
 fn read_segments(
     journal: &Path,
     day: &str,
     directory: &dyn DeviceDirectory,
-) -> (Vec<LocatedSegment>, Vec<(SegmentFile, SegmentContext)>) {
-    let segments = iter_segments(journal, PathOrDay::Day(day)).unwrap_or_default();
+) -> (
+    Vec<LocatedSegment>,
+    Vec<(SegmentFile, SegmentContext)>,
+    Vec<PathBuf>,
+) {
+    let (segments, mut unread) = list_day(journal, day);
     let mut located_segments = Vec::new();
     let mut files = Vec::new();
     for segment in &segments {
-        if private_photo_location(segment.path()) {
-            continue;
+        match private_photo_location(segment.path()) {
+            Ok(false) => {}
+            Ok(true) => continue,
+            Err(_) => {
+                unread.push(
+                    (segment.path())
+                        .join(solstone_core_segment::photo_observation::LIBRARY_PHOTO_RESULT),
+                );
+                continue;
+            }
         }
         let file_path = segment.path().join(LOCATION_FILE);
-        let Ok(bytes) = fs::read(&file_path) else {
-            continue;
+        let bytes = match fs::read(&file_path) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                if !is_not_there(&error) {
+                    unread.push(file_path);
+                }
+                continue;
+            }
         };
         let Some(segment) = located(day, segment) else {
             continue;
         };
-        let file = parse_segment_file(&bytes);
         let context = directory.segment_context(&segment.path);
+        // Without its own record the readings would get another clock and device.
+        if context.cid.is_none()
+            && let Some(path) = directory.unread_context(&segment.path)
+        {
+            unread.push(path);
+            continue;
+        }
         located_segments.push(segment);
-        files.push((file, context));
+        files.push((parse_segment_file(&bytes), context));
     }
-    (located_segments, files)
+    (located_segments, files, unread)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1223,6 +1290,7 @@ fn assemble(
         day: day.to_owned(),
         devices,
         entries,
+        unread: Vec::new(),
     }
 }
 

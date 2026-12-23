@@ -30,9 +30,12 @@ use solstone_core_format::stored_markdown::{
     Document, Message,
     body_day::{Copy, TallyKind},
 };
-use solstone_core_journal_io::{HealthMarkerKind, day_dirs};
+use solstone_core_journal_io::{HealthMarkerKind, day_dirs, is_not_there};
 
-use crate::projection::{ProjectionError, StreamTokenCache, marker_token};
+use crate::projection::{
+    ProjectionError, StreamTokenCache, UNREAD, Waiting, can_replace, marker_token, tells_of_change,
+    write_over,
+};
 
 pub const BODY_DOCUMENT: &str = "body.md";
 const BUILD_RECORD: &str = "body.json";
@@ -61,6 +64,9 @@ struct BuildRecord {
 
 /// How far back an experience can start and still have pieces on a day.
 const REACH_DAYS: i64 = 14;
+
+/// Body rows under the name of the source that recorded them.
+type RowsBySource = BTreeMap<String, Vec<BodyRow>>;
 
 /// Append any hidden days within `[day - REACH_DAYS, day]` to `markers`.
 ///
@@ -132,8 +138,8 @@ fn shown_rows(
     journal: &Path,
     day: &str,
     hidden: &BTreeSet<String>,
-    mut rows: BTreeMap<String, Vec<BodyRow>>,
-) -> BTreeMap<String, Vec<BodyRow>> {
+    mut rows: RowsBySource,
+) -> RowsBySource {
     if hidden.contains(day) {
         return BTreeMap::new();
     }
@@ -149,17 +155,29 @@ fn shown_rows(
     rows
 }
 
-/// A day's rows per source. A window's unreadable file stops the day: writing a
-/// document without it would state less than the journal holds.
-fn read_rows(journal: &Path, day: &str) -> Result<BTreeMap<String, Vec<BodyRow>>, ProjectionError> {
-    let mut by_source: BTreeMap<String, Vec<BodyRow>> = BTreeMap::new();
+/// A day's rows per source, and the paths that couldn't be read. A window's
+/// damaged file stops the day: writing a document without it would state less than
+/// the journal holds.
+fn read_rows(journal: &Path, day: &str) -> Result<(RowsBySource, Vec<PathBuf>), ProjectionError> {
+    let mut by_source: RowsBySource = BTreeMap::new();
+    let mut unread = Vec::new();
     for stream in BODY_RECORD_STREAMS {
         let dir = journal.join("chronicle").join(day).join(stream);
-        let Ok(entries) = fs::read_dir(&dir) else {
-            continue;
+        let entries = match fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(error) => {
+                if !is_not_there(&error) {
+                    unread.push(dir);
+                }
+                continue;
+            }
         };
         let mut windows = Vec::new();
-        for entry in entries.flatten() {
+        for entry in entries {
+            let Ok(entry) = entry else {
+                unread.push(dir);
+                break;
+            };
             // The stream directory also holds each window's `<key>.lock`, and a removal
             // in progress keeps its file under a staged name.
             if !entry.file_type().is_ok_and(|kind| kind.is_dir())
@@ -170,7 +188,11 @@ fn read_rows(journal: &Path, day: &str) -> Result<BTreeMap<String, Vec<BodyRow>>
             let path = entry.path().join(BODY_RECORDS_FILE);
             let text = match fs::read_to_string(&path) {
                 Ok(text) => text,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(error) if is_not_there(&error) => continue,
+                Err(error) if error.kind() != std::io::ErrorKind::InvalidData => {
+                    unread.push(path);
+                    continue;
+                }
                 Err(error) => {
                     return Err(ProjectionError::Write {
                         path,
@@ -193,7 +215,7 @@ fn read_rows(journal: &Path, day: &str) -> Result<BTreeMap<String, Vec<BodyRow>>
             }
         }
     }
-    Ok(by_source)
+    Ok((by_source, unread))
 }
 
 /// A time on the clock that placed this source's windows, so the day reads as its
@@ -729,7 +751,8 @@ fn render_source(
 pub(crate) fn render_display_document(
     journal: &Path,
     day: &str,
-    rows: &BTreeMap<String, Vec<BodyRow>>,
+    rows: &RowsBySource,
+    unread: bool,
 ) -> Document {
     let mut document = Document::default();
     let heading = solstone_core_time::parse_day(day).map_or_else(
@@ -739,6 +762,10 @@ pub(crate) fn render_display_document(
         |date| Copy::Heading { date },
     );
     line(&mut document, "# ", heading);
+    if unread {
+        document.push_str("\n");
+        line(&mut document, "- ", Copy::Unread);
+    }
     for (source, rows) in rows {
         document.push_str("\n");
         let zone = solstone_core_journal_config::placed_zone(journal, source);
@@ -761,7 +788,8 @@ pub fn render_day_document_for_agent(
 ) -> Option<String> {
     let hidden = read_hidden_days(journal);
     let hidden = hidden.days()?;
-    let mut rows = shown_rows(journal, day, hidden, read_rows(journal, day).ok()?);
+    let (rows, unread) = read_rows(journal, day).ok()?;
+    let mut rows = shown_rows(journal, day, hidden, rows);
     if !include_womens_health {
         for source_rows in rows.values_mut() {
             source_rows.retain(|row| {
@@ -773,33 +801,48 @@ pub fn render_day_document_for_agent(
     if rows.is_empty() {
         return None;
     }
-    Some(render_display_document(journal, day, &rows).into_text())
+    Some(render_display_document(journal, day, &rows, !unread.is_empty()).into_text())
 }
 
 fn rebuild_day(
     journal: &Path,
     day: &str,
     hidden: &BTreeSet<String>,
-) -> Result<(), ProjectionError> {
+) -> Result<Vec<PathBuf>, ProjectionError> {
     // The marker is read first: a change that lands while this reads moves it, and
     // the next pass builds again.
-    let source = build_token(journal, day, hidden);
-    let rows = shown_rows(journal, day, hidden, read_rows(journal, day)?);
+    let mut source = build_token(journal, day, hidden);
+    // A hidden day loses its document whatever can be read of it.
+    let (rows, mut unread) = if hidden.contains(day) {
+        Default::default()
+    } else {
+        read_rows(journal, day)?
+    };
+    let rows = shown_rows(journal, day, hidden, rows);
     let document = document_path(journal, day);
     let record = record_path(journal, day);
     let write_error = |path: &Path, error: std::io::Error| ProjectionError::Write {
         path: path.to_path_buf(),
         detail: error.to_string(),
     };
-    if rows.is_empty() {
+    let partly = !unread.is_empty();
+    if partly {
+        if rows.is_empty() && !document.exists() {
+            return Ok(unread);
+        }
+        source.push_str(UNREAD);
+    }
+    let saved = read_record(&record);
+    let record_reads = saved.is_ok();
+    let record_waits = !record_reads && !can_replace(&record);
+    // A current record certifies the document and its index hint alike.
+    let owed = !record_waits && saved.ok().flatten() != Some(certified(source.clone()));
+    if record_waits {
+        unread.push(record.clone());
+    }
+    if rows.is_empty() && !partly {
         let had = crate::day_display::publish(journal, &document, None, || Ok(()))
             .map_err(|e| write_error(&document, e))?;
-        if hidden.contains(day) {
-            // A hidden day is current with no document: its record says so.
-            write_record(&record, source).map_err(|e| write_error(&record, e))?;
-        } else {
-            crate::reconcile_io::remove(&record).map_err(|e| write_error(&record, e))?;
-        }
         if had {
             let rel = format!("{day}/{BODY_DOCUMENT}");
             crate::reconcile_io::enqueue(journal, Path::new(&rel)).map_err(|error| {
@@ -809,40 +852,85 @@ fn rebuild_day(
                 }
             })?;
         }
-        return Ok(());
+        if record_waits {
+            return Ok(unread);
+        }
+        if !hidden.contains(day) {
+            crate::reconcile_io::remove(&record).map(drop)
+        } else if owed {
+            // A hidden day is current with no document: its record says so.
+            write_record(&record, source, record_reads)
+        } else {
+            Ok(())
+        }
+        .map_err(|e| write_error(&record, e))?;
+        return Ok(unread);
     }
-    let text = render_display_document(journal, day, &rows);
-    crate::day_display::publish(journal, &document, Some(&text), || Ok(()))
+    let text = render_display_document(journal, day, &rows, partly);
+    let changed = crate::day_display::publish(journal, &document, Some(&text), || Ok(()))
         .map_err(|e| write_error(&document, e))?;
-    // A current record certifies the document and its index hint alike.
-    crate::reconcile_io::enqueue(journal, &document).map_err(|error| ProjectionError::Index {
-        path: document.clone(),
-        detail: error.to_string(),
-    })?;
-    write_record(&record, source).map_err(|e| write_error(&record, e))
+    // A day built on every pass isn't queued on every pass.
+    if changed || owed || tells_of_change(&source) {
+        crate::reconcile_io::enqueue(journal, &document).map_err(|error| {
+            ProjectionError::Index {
+                path: document.clone(),
+                detail: error.to_string(),
+            }
+        })?;
+    }
+    if owed {
+        write_record(&record, source, record_reads).map_err(|e| write_error(&record, e))?;
+    }
+    Ok(unread)
 }
 
-fn write_record(record: &Path, source: String) -> std::io::Result<()> {
-    let built = BuildRecord {
+/// The record of a day built from `source`.
+fn certified(source: String) -> BuildRecord {
+    BuildRecord {
         version: RECORD_VERSION,
         source,
         document: DOCUMENT_VERSION,
-    };
-    let mut bytes = serde_json::to_vec_pretty(&built).unwrap_or_default();
-    bytes.push(b'\n');
-    crate::reconcile_io::replace(record, &bytes)
+    }
 }
 
-fn holds_body_stream(journal: &Path, day: &str) -> bool {
-    BODY_RECORD_STREAMS
-        .iter()
-        .any(|stream| journal.join("chronicle").join(day).join(stream).is_dir())
+/// A day's build record, if it has one that isn't damaged.
+fn read_record(record: &Path) -> std::io::Result<Option<BuildRecord>> {
+    match fs::read(record) {
+        Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
+        Err(error) if is_not_there(&error) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn write_record(record: &Path, source: String, reads: bool) -> std::io::Result<()> {
+    let mut bytes = serde_json::to_vec_pretty(&certified(source)).unwrap_or_default();
+    bytes.push(b'\n');
+    write_over(record, &bytes, reads)
+}
+
+/// Whether a day has a body stream, or the paths that keep that from being known.
+fn holds_body_stream(journal: &Path, day: &str) -> Result<bool, Vec<PathBuf>> {
+    let mut unread = Vec::new();
+    for stream in BODY_RECORD_STREAMS {
+        let dir = journal.join("chronicle").join(day).join(stream);
+        match fs::metadata(&dir) {
+            Ok(found) if found.is_dir() => return Ok(true),
+            Err(error) if !is_not_there(&error) => unread.push(dir),
+            _ => {}
+        }
+    }
+    if unread.is_empty() {
+        Ok(false)
+    } else {
+        Err(unread)
+    }
 }
 
 /// Remembers, across passes, which days are already current.
 #[derive(Debug, Default)]
 pub struct BodyDays {
     seen: HashMap<String, String>,
+    waiting: Waiting,
 }
 
 impl BodyDays {
@@ -866,37 +954,64 @@ impl BodyDays {
                 return;
             }
         };
-        let mut days: Vec<String> = day_dirs(journal)
-            .map(|days| days.into_keys().collect())
-            .unwrap_or_default();
+        let mut days: Vec<String> = match day_dirs(journal) {
+            Ok(days) => days.into_keys().collect(),
+            Err(error) => {
+                log::warn!("body documents wait: {error}");
+                return;
+            }
+        };
         days.sort_unstable();
         self.seen.retain(|day, _| days.binary_search(day).is_ok());
+        self.waiting.keep(&days);
         for day in days {
             let token = build_token_cached(journal, &day, &hidden, cache);
-            if self.seen.get(&day) == Some(&token) {
+            if tells_of_change(&token)
+                && (self.seen.get(&day) == Some(&token) || self.waiting.still(&day, &token))
+            {
                 continue;
             }
+            self.seen.remove(&day);
+            let waited = self.waiting.end(&day);
+            let mut wait = |unread: Vec<PathBuf>| {
+                for path in unread.iter().filter(|path| !waited.contains(path)) {
+                    log::warn!("body document for {day}: couldn't read {}", path.display());
+                }
+                self.waiting.add(&day, &token, unread);
+            };
             let document = document_path(journal, &day);
             let record = record_path(journal, &day);
-            let current = fs::read(&record)
-                .ok()
-                .and_then(|bytes| serde_json::from_slice::<BuildRecord>(&bytes).ok())
-                .is_some_and(|built| {
-                    built.version == RECORD_VERSION
-                        && built.source == token
-                        && built.document == DOCUMENT_VERSION
-                });
+            // A record says nothing of what happened while the day waited.
+            let current = tells_of_change(&token)
+                && waited.is_empty()
+                && read_record(&record).ok().flatten() == Some(certified(token.clone()));
             let quiet = if current {
                 document.is_file() || hidden.contains(&day)
+            } else if document.exists() || record.exists() {
+                false
             } else {
-                !document.exists() && !record.exists() && !holds_body_stream(journal, &day)
+                match holds_body_stream(journal, &day) {
+                    Ok(holds) => !holds,
+                    Err(unread) => {
+                        wait(unread);
+                        continue;
+                    }
+                }
             };
-            if !quiet
-                && let Err(error) =
-                    crate::reconcile_io::transaction(|| rebuild_day(journal, &day, &hidden))
-            {
-                log::warn!("body document for {day}: {error}");
-                continue;
+            if !quiet {
+                match crate::reconcile_io::transaction(|| rebuild_day(journal, &day, &hidden)) {
+                    Ok(unread) if unread.is_empty() => {}
+                    Ok(unread) => {
+                        wait(unread);
+                        continue;
+                    }
+                    Err(error) => {
+                        log::warn!("body document for {day}: {error}");
+                        // The next pass picks up where this one did.
+                        self.waiting.add(&day, "", waited);
+                        continue;
+                    }
+                }
             }
             self.seen.insert(day, token);
         }
@@ -905,14 +1020,14 @@ impl BodyDays {
 
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use solstone_core_format::content::body_records::encode_rows;
     use solstone_core_journal_io::{bump_body_marker, bump_stream_marker};
 
     const STREAM: &str = "import.apple_health";
 
-    fn reading(id: &str, at: &str, value: &str) -> BodyRow {
+    pub(crate) fn reading(id: &str, at: &str, value: &str) -> BodyRow {
         let mut row = BodyRow::new(
             RowKind::Reading,
             id.into(),
@@ -957,7 +1072,7 @@ mod tests {
         row
     }
 
-    fn window(root: &Path, day: &str, key: &str, rows: &[BodyRow]) -> PathBuf {
+    pub(crate) fn window(root: &Path, day: &str, key: &str, rows: &[BodyRow]) -> PathBuf {
         window_in(root, STREAM, day, key, rows)
     }
 
@@ -996,7 +1111,7 @@ mod tests {
                 reading("r2", "2026-10-10 09:10:00 -0600", "62"),
             ],
         );
-        let rows = read_rows(root, "20261010").unwrap();
+        let (rows, _) = read_rows(root, "20261010").unwrap();
         let rows = &rows["apple_health"];
         assert_eq!(rows.len(), 2, "{rows:?}");
         let first = rows.iter().find(|row| row.id == "r1").unwrap();
@@ -1197,6 +1312,136 @@ mod tests {
         hide("20261011", false);
         days.reconcile(root);
         assert_eq!(document(root, "20261011").unwrap(), next);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_body_day_read_in_part_says_so_and_a_hidden_one_goes_all_the_same() {
+        use crate::unreadable_tests::Locked;
+        const PART: &str = "- part of this day couldn't be read.\n";
+        for locked in ["", "090000_3600", "090000_3600/body.jsonl"] {
+            let journal = tempfile::tempdir().unwrap();
+            let root = journal.path();
+            let day = "20261010";
+            let row = |id: &str, value: &str| reading(id, "2026-10-10 09:05:00 -0600", value);
+            window(root, day, "090000_3600", &[row("r1", "61")]);
+            window_in(root, "import.oura", day, "090000_3600", &[row("r2", "99")]);
+            let mut days = BodyDays::default();
+            days.reconcile(root);
+            let whole = document(root, day).unwrap();
+            assert!(whole.contains("61") && whole.contains("99"), "{whole}");
+
+            let folder = root.join("chronicle").join(day);
+            let hold = Locked::new([folder.join("import.oura").join(locked)]);
+            bump_stream_marker(root, day).unwrap();
+            days.reconcile(root);
+            let part = document(root, day).unwrap();
+            assert!(
+                part.split_once("\n\n").unwrap().1.starts_with(PART),
+                "{part}"
+            );
+            assert!(part.contains("61") && !part.contains("99"), "{part}");
+            assert_eq!(
+                render_day_document_for_agent(root, day, true).unwrap(),
+                part
+            );
+
+            // It is not built again until the folder reads.
+            fs::write(document_path(root, day), "as it was").unwrap();
+            days.reconcile(root);
+            assert_eq!(document(root, day).unwrap(), "as it was");
+
+            let hide = |hidden: bool| {
+                let days = BTreeSet::from([day.to_owned()]);
+                crate::body_hidden::set_body_days_hidden(root, &days, hidden).unwrap();
+            };
+            hide(true);
+            days.reconcile(root);
+            assert!(document(root, day).is_none());
+            hide(false);
+            days.reconcile(root);
+            assert_eq!(document(root, day).unwrap(), part);
+            drop(hold);
+            days.reconcile(root);
+            assert_eq!(document(root, day).unwrap(), whole);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_hidden_body_day_goes_when_its_record_cant_be_read() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let rows = [reading("r1", "2026-10-10 09:05:00 -0600", "61")];
+        window(root, "20261010", "090000_3600", &rows);
+        let mut days = BodyDays::default();
+        days.reconcile(root);
+        assert!(document(root, "20261010").is_some());
+        let _hold = crate::unreadable_tests::Locked::new([record_path(root, "20261010")]);
+        let hidden = BTreeSet::from(["20261010".to_owned()]);
+        crate::body_hidden::set_body_days_hidden(root, &hidden, true).unwrap();
+        days.reconcile(root);
+        assert!(document(root, "20261010").is_none());
+        let record = record_path(root, "20261010");
+        assert!(fs::read(&record).is_ok());
+
+        // Built on every pass while its marker can't be read, and written once.
+        bump_stream_marker(root, "20261010").unwrap();
+        let marker = record.with_file_name("stream.updated");
+        let _marker = crate::unreadable_tests::Locked::new([marker]);
+        days.reconcile(root);
+        let file = fs::File::options().write(true).open(&record).unwrap();
+        file.set_modified(std::time::UNIX_EPOCH).unwrap();
+        days.reconcile(root);
+        let written = fs::metadata(&record).unwrap().modified().unwrap();
+        assert_eq!(written, std::time::UNIX_EPOCH);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_deleted_body_window_goes_while_the_marker_cant_move() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let rows = [reading("r1", "2026-10-10 09:05:00 -0600", "61")];
+        let window = window(root, "20261010", "090000_3600", &rows);
+        let mut days = BodyDays::default();
+        days.reconcile(root);
+        let _hold = crate::unreadable_tests::Locked::new([root.join("chronicle/20261010/health")]);
+        days.reconcile(root);
+        assert!(document(root, "20261010").is_some());
+        solstone_core_indexer_store::todo::drain(root, Default::default()).unwrap();
+        days.reconcile(root);
+        let queued = || crate::unreadable_tests::queued(root);
+        assert!(queued().is_empty());
+        fs::remove_dir_all(window).unwrap();
+        assert!(bump_stream_marker(root, "20261010").is_err());
+        days.reconcile(root);
+        assert!(document(root, "20261010").is_none());
+        assert_eq!(queued(), ["20261010/body.md"]);
+    }
+
+    /// Its marker never moved, and the first pass after `health` reads fails.
+    #[cfg(unix)]
+    #[test]
+    fn a_body_window_deleted_while_the_marker_cant_move_goes_once_it_can() {
+        use std::os::unix::fs::PermissionsExt;
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let day = root.join("chronicle/20261010");
+        let rows = [reading("r1", "2026-10-10 09:05:00 -0600", "61")];
+        let window = window(root, "20261010", "090000_3600", &rows);
+        let mut days = BodyDays::default();
+        days.reconcile(root);
+        let hold = crate::unreadable_tests::Locked::new([day.join("health")]);
+        days.reconcile(root);
+        fs::remove_dir_all(window).unwrap();
+        drop(hold);
+        fs::set_permissions(&day, fs::Permissions::from_mode(0o555)).unwrap();
+        days.reconcile(root);
+        fs::set_permissions(&day, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(document(root, "20261010").is_some());
+        days.reconcile(root);
+        assert!(document(root, "20261010").is_none());
     }
 
     #[test]

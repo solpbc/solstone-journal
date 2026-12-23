@@ -250,6 +250,8 @@ pub enum Copy<T = String> {
         day: T,
     },
     Empty,
+    /// Some of the day couldn't be read.
+    Unread,
     Readings {
         area: Option<Area<T>>,
         first: Moment<T>,
@@ -309,6 +311,10 @@ impl Copy<String> {
                 [("date", day)],
             ),
             Self::Empty => text(locale, "journal.window.location.day.empty"),
+            Self::Unread => text(
+                locale,
+                "journal.window.map.window.explanation.your.journal.couldn.t.read.part",
+            ),
             Self::Readings {
                 area,
                 first,
@@ -491,6 +497,7 @@ impl<T> Copy<T> {
             Self::Heading { date } => Copy::Heading { date: *date },
             Self::HeadingLiteral { day } => Copy::HeadingLiteral { day: f(day)? },
             Self::Empty => Copy::Empty,
+            Self::Unread => Copy::Unread,
             Self::Readings {
                 area,
                 first,

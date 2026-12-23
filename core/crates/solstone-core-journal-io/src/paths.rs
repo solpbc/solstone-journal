@@ -655,18 +655,58 @@ pub fn day_path(journal: &Path, day: &str, create: bool) -> Result<PathBuf, Path
     Ok(path)
 }
 
+/// Whether an error says a name isn't there, or isn't a folder, rather than
+/// that it couldn't be looked at.
+#[must_use]
+pub fn is_not_there(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+    )
+}
+
+/// What `path` lists, or nothing when it isn't there or isn't a folder. A
+/// folder that can't be opened is an error: `Path::is_dir` would say no.
+fn list_if_there(path: &Path) -> io::Result<Option<fs::ReadDir>> {
+    match fs::read_dir(path) {
+        Ok(entries) => Ok(Some(entries)),
+        Err(error) if is_not_there(&error) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// Whether a listed entry is a folder, following a link as `Path::is_dir`
+/// does. A link that can't be followed is an error unless its target is gone.
+fn entry_is_dir(entry: &fs::DirEntry) -> io::Result<bool> {
+    let looked = entry.file_type().and_then(|kind| {
+        if kind.is_symlink() {
+            fs::metadata(entry.path()).map(|target| target.is_dir())
+        } else {
+            Ok(kind.is_dir())
+        }
+    });
+    match looked {
+        Err(error) if is_not_there(&error) => Ok(false),
+        looked => looked,
+    }
+}
+
 /// Map every direct `YYYYMMDD` chronicle directory to its path.
+///
+/// A day that can't be looked at is listed, so reading that day fails and the
+/// others don't.
 pub fn day_dirs(journal: &Path) -> Result<HashMap<String, PathBuf>, PathError> {
     let chronicle = journal.join(CHRONICLE_DIR);
-    if !chronicle.is_dir() {
-        return Ok(HashMap::new());
-    }
     let mut days = HashMap::new();
-    for entry in fs::read_dir(&chronicle).map_err(|source| path_io(&chronicle, source))? {
+    let Some(entries) = list_if_there(&chronicle).map_err(|source| path_io(&chronicle, source))?
+    else {
+        return Ok(days);
+    };
+    for entry in entries {
         let entry = entry.map_err(|source| path_io(&chronicle, source))?;
         let name = entry.file_name();
         let Some(name) = name.to_str() else { continue };
-        if is_day_key(name) && entry.path().is_dir() {
+        if is_day_key(name) && entry_is_dir(&entry).unwrap_or(true) {
             days.insert(name.to_owned(), entry.path());
         }
     }
@@ -717,7 +757,101 @@ pub fn segment_path(
     Ok(path)
 }
 
-/// Iterate direct segment directories in Python-compatible name order.
+/// One day's segments, and what couldn't be read while listing them.
+#[derive(Debug, Default)]
+pub struct DaySegments {
+    /// In Python-compatible name order.
+    pub segments: Vec<Segment>,
+    /// The day, stream or entry each error is about. A day with any of these
+    /// may hold more than `segments` says.
+    pub unread: Vec<(PathBuf, io::Error)>,
+}
+
+/// List a day's segments with everything that couldn't be read. Named streams
+/// are filtered before entering their directories; direct segments remain
+/// included.
+pub fn read_day_segments(
+    journal: &Path,
+    day: PathOrDay<'_>,
+    include: impl Fn(&OsStr) -> bool,
+) -> Result<DaySegments, PathError> {
+    let day_dir = match day {
+        PathOrDay::Day(day) => day_path(journal, day, false)?,
+        PathOrDay::Directory(path) => path.to_path_buf(),
+    };
+    let mut found = DaySegments::default();
+    for entry in found.list(&day_dir) {
+        let name = entry.file_name();
+        if segment_key_os(&name).is_some() {
+            found.push(entry, StreamLocation::Direct);
+        } else if name != OsStr::new("health") && include(&name) && found.is_dir(&entry) {
+            for segment in found.list(&entry.path()) {
+                found.push(segment, StreamLocation::Named(name.clone()));
+            }
+        }
+    }
+    found
+        .segments
+        .sort_by(|left, right| left.key.cmp(&right.key));
+    Ok(found)
+}
+
+impl DaySegments {
+    fn list(&mut self, dir: &Path) -> Vec<fs::DirEntry> {
+        let entries = match list_if_there(dir) {
+            Ok(entries) => entries,
+            Err(error) => {
+                self.unread.push((dir.to_path_buf(), error));
+                None
+            }
+        };
+        let mut listed = Vec::new();
+        for entry in entries.into_iter().flatten() {
+            match entry {
+                Ok(entry) => listed.push(entry),
+                Err(error) => {
+                    self.unread.push((dir.to_path_buf(), error));
+                    break;
+                }
+            }
+        }
+        listed
+    }
+
+    fn is_dir(&mut self, entry: &fs::DirEntry) -> bool {
+        entry_is_dir(entry).unwrap_or_else(|error| {
+            self.unread.push((entry.path(), error));
+            false
+        })
+    }
+
+    /// Keep `entry` if it is a segment directory.
+    fn push(&mut self, entry: fs::DirEntry, stream: StreamLocation) {
+        let name = entry.file_name();
+        let Some(key) = segment_key_os(&name).map(str::to_owned) else {
+            return;
+        };
+        if self.is_dir(&entry) {
+            self.segments.push(Segment {
+                stream,
+                name,
+                key,
+                path: entry.path(),
+            });
+        }
+    }
+
+    /// The segments, or the first thing that couldn't be read.
+    fn whole(self) -> Result<Vec<Segment>, PathError> {
+        match self.unread.into_iter().next() {
+            None => Ok(self.segments),
+            Some((path, source)) => Err(path_io(&path, source)),
+        }
+    }
+}
+
+/// A day's segments in Python-compatible name order. A folder that can't be
+/// read is an error, never an empty answer.
 pub fn iter_segments(journal: &Path, day: PathOrDay<'_>) -> Result<Vec<Segment>, PathError> {
     iter_segments_with_stream_filter(journal, day, |_| true)
 }
@@ -729,55 +863,12 @@ pub fn iter_segments_with_stream_filter(
     day: PathOrDay<'_>,
     include: impl Fn(&OsStr) -> bool,
 ) -> Result<Vec<Segment>, PathError> {
-    let day_dir = match day {
-        PathOrDay::Day(day) => day_path(journal, day, false)?,
-        PathOrDay::Directory(path) => path.to_path_buf(),
-    };
-    if !day_dir.is_dir() {
-        return Ok(Vec::new());
-    }
-    let mut segments = Vec::new();
-    for entry in fs::read_dir(&day_dir).map_err(|source| path_io(&day_dir, source))? {
-        let entry = entry.map_err(|source| path_io(&day_dir, source))?;
-        if !entry.path().is_dir() {
-            continue;
-        }
-        let entry_name = entry.file_name();
-        if let Some(key) = segment_key_os(&entry_name).map(str::to_owned) {
-            segments.push(Segment {
-                stream: StreamLocation::Direct,
-                name: entry_name,
-                key,
-                path: entry.path(),
-            });
-            continue;
-        }
-        if entry_name == OsStr::new("health") || !include(&entry_name) {
-            continue;
-        }
-        for segment_entry in
-            fs::read_dir(entry.path()).map_err(|source| path_io(&entry.path(), source))?
-        {
-            let segment_entry = segment_entry.map_err(|source| path_io(&entry.path(), source))?;
-            let name = segment_entry.file_name();
-            if segment_entry.path().is_dir()
-                && let Some(key) = segment_key_os(&name).map(str::to_owned)
-            {
-                segments.push(Segment {
-                    stream: StreamLocation::Named(entry_name.clone()),
-                    name,
-                    key,
-                    path: segment_entry.path(),
-                });
-            }
-        }
-    }
-    segments.sort_by(|left, right| left.key.cmp(&right.key));
-    Ok(segments)
+    read_day_segments(journal, day, include)?.whole()
 }
 
 /// Iterate direct and named segment directories, skipping unreadable stream directories
-/// or stream entries rather than failing the whole day walk.
+/// or stream entries rather than failing the whole day walk. A day folder that can't be
+/// listed is still an error.
 pub fn iter_segments_skipping_unreadable_streams(
     journal: &Path,
     day: PathOrDay<'_>,
@@ -786,52 +877,12 @@ pub fn iter_segments_skipping_unreadable_streams(
         PathOrDay::Day(day) => day_path(journal, day, false)?,
         PathOrDay::Directory(path) => path.to_path_buf(),
     };
-    if !day_dir.is_dir() {
-        return Ok(Vec::new());
+    let mut found = read_day_segments(journal, PathOrDay::Directory(&day_dir), |_| true)?;
+    if let Some(at) = found.unread.iter().position(|(path, _)| *path == day_dir) {
+        let (path, source) = found.unread.swap_remove(at);
+        return Err(path_io(&path, source));
     }
-    let mut segments = Vec::new();
-    for entry in fs::read_dir(&day_dir).map_err(|source| path_io(&day_dir, source))? {
-        let Ok(entry) = entry else {
-            continue;
-        };
-        if !entry.path().is_dir() {
-            continue;
-        }
-        let entry_name = entry.file_name();
-        if let Some(key) = segment_key_os(&entry_name).map(str::to_owned) {
-            segments.push(Segment {
-                stream: StreamLocation::Direct,
-                name: entry_name,
-                key,
-                path: entry.path(),
-            });
-            continue;
-        }
-        if entry_name == OsStr::new("health") {
-            continue;
-        }
-        let Ok(stream_entries) = fs::read_dir(entry.path()) else {
-            continue;
-        };
-        for segment_entry in stream_entries {
-            let Ok(segment_entry) = segment_entry else {
-                continue;
-            };
-            let name = segment_entry.file_name();
-            if segment_entry.path().is_dir()
-                && let Some(key) = segment_key_os(&name).map(str::to_owned)
-            {
-                segments.push(Segment {
-                    stream: StreamLocation::Named(entry_name.clone()),
-                    name,
-                    key,
-                    path: segment_entry.path(),
-                });
-            }
-        }
-    }
-    segments.sort_by(|left, right| left.key.cmp(&right.key));
-    Ok(segments)
+    Ok(found.segments)
 }
 
 /// Segment directories of one stream on one day, in name order.
@@ -846,10 +897,9 @@ pub fn iter_stream_segments(
 ) -> Result<Vec<Segment>, PathError> {
     let day_dir = day_path(journal, day, false)?;
     if stream == DEFAULT_STREAM {
-        return Ok(iter_segments(journal, PathOrDay::Directory(&day_dir))?
-            .into_iter()
-            .filter(|segment| segment.stream.is_direct())
-            .collect());
+        return iter_segments_with_stream_filter(journal, PathOrDay::Directory(&day_dir), |_| {
+            false
+        });
     }
     let mut components = Path::new(stream).components();
     if !matches!(
@@ -861,27 +911,14 @@ pub fn iter_stream_segments(
             rel: stream.to_owned(),
         }));
     }
-    let stream_dir = day_dir.join(stream);
-    if !stream_dir.is_dir() {
-        return Ok(Vec::new());
+    let mut found = DaySegments::default();
+    for entry in found.list(&day_dir.join(stream)) {
+        found.push(entry, StreamLocation::Named(OsString::from(stream)));
     }
-    let mut segments = Vec::new();
-    for entry in fs::read_dir(&stream_dir).map_err(|source| path_io(&stream_dir, source))? {
-        let entry = entry.map_err(|source| path_io(&stream_dir, source))?;
-        let name = entry.file_name();
-        if entry.path().is_dir()
-            && let Some(key) = segment_key_os(&name).map(str::to_owned)
-        {
-            segments.push(Segment {
-                stream: StreamLocation::Named(OsString::from(stream)),
-                name,
-                key,
-                path: entry.path(),
-            });
-        }
-    }
-    segments.sort_by(|left, right| left.key.cmp(&right.key));
-    Ok(segments)
+    found
+        .segments
+        .sort_by(|left, right| left.key.cmp(&right.key));
+    found.whole()
 }
 
 /// Whether two paths name one existing directory, however they are spelled: a
@@ -1332,6 +1369,107 @@ mod tests {
                 "{escape:?} is refused"
             );
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cant_be_read_is_an_error_and_never_nothing() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let temporary = TempDir::new();
+        let journal = temporary.path().join("journal");
+        let day = journal.join("chronicle/20260101");
+        fs::create_dir_all(day.join("080000_300")).unwrap();
+        fs::create_dir_all(day.join("laptop/100000_300")).unwrap();
+        fs::create_dir_all(day.join("phone/120000_300")).unwrap();
+        fs::create_dir_all(day.join("health")).unwrap();
+        fs::write(day.join("a-file"), b"").unwrap();
+        symlink(day.join("no-such"), day.join("a-broken-link")).unwrap();
+        symlink(day.join("no-such"), day.join("090000_300")).unwrap();
+        let keys = |segments: Vec<Segment>| {
+            (segments.iter())
+                .map(|segment| segment.key().to_owned())
+                .collect::<Vec<_>>()
+        };
+        let all = |_: &OsStr| true;
+        let read = || read_day_segments(&journal, PathOrDay::Day("20260101"), all).unwrap();
+        assert!(read().unread.is_empty());
+        assert_eq!(
+            keys(iter_segments(&journal, PathOrDay::Day("20260101")).unwrap()),
+            ["080000_300", "100000_300", "120000_300"]
+        );
+
+        // Links into a folder that can't be opened: a stream, a segment, a day.
+        let shut = temporary.path().join("shut");
+        fs::create_dir_all(shut.join("inside")).unwrap();
+        symlink(shut.join("inside"), day.join("watch")).unwrap();
+        symlink(shut.join("inside"), day.join("phone/130000_300")).unwrap();
+        symlink(shut.join("inside"), journal.join("chronicle/20260102")).unwrap();
+        // `health` holds no segments, so nothing about it can stop a day.
+        fs::set_permissions(day.join("health"), fs::Permissions::from_mode(0o000)).unwrap();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(
+            fs::metadata(shut.join("inside")).is_err(),
+            "run without root"
+        );
+
+        let found = read();
+        let mut unread: Vec<_> = found.unread.iter().map(|(path, _)| path.clone()).collect();
+        unread.sort();
+        assert_eq!(unread, [day.join("phone/130000_300"), day.join("watch")]);
+        assert_eq!(
+            keys(found.segments),
+            ["080000_300", "100000_300", "120000_300"]
+        );
+        assert!(iter_segments(&journal, PathOrDay::Day("20260101")).is_err());
+        assert_eq!(
+            keys(
+                iter_segments_skipping_unreadable_streams(&journal, PathOrDay::Day("20260101"))
+                    .unwrap()
+            )
+            .len(),
+            3
+        );
+        let laptop = |name: &OsStr| name == "laptop";
+        assert_eq!(
+            keys(
+                iter_segments_with_stream_filter(&journal, PathOrDay::Day("20260101"), laptop)
+                    .unwrap()
+            ),
+            ["080000_300", "100000_300"]
+        );
+        assert!(iter_stream_segments(&journal, "20260101", "phone").is_err());
+        assert_eq!(
+            iter_stream_segments(&journal, "20260101", "laptop")
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            iter_stream_segments(&journal, "20260101", DEFAULT_STREAM)
+                .unwrap()
+                .len(),
+            1
+        );
+
+        // The day that can't be looked at is listed, and only it fails.
+        let mut days: Vec<_> = day_dirs(&journal).unwrap().into_keys().collect();
+        days.sort();
+        assert_eq!(days, ["20260101", "20260102"]);
+        assert!(iter_segments(&journal, PathOrDay::Day("20260102")).is_err());
+
+        let chronicle = journal.join("chronicle");
+        fs::set_permissions(day.join("health"), fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o000)).unwrap();
+        let locked = (
+            day_dirs(&journal).is_err(),
+            iter_segments(&journal, PathOrDay::Day("20260101")).is_err(),
+            iter_segments_skipping_unreadable_streams(&journal, PathOrDay::Day("20260101"))
+                .is_err(),
+        );
+        fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(locked, (true, true, true));
+        assert!(day_dirs(temporary.path()).unwrap().is_empty());
     }
 
     #[test]

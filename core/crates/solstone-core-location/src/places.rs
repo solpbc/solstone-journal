@@ -241,11 +241,7 @@ impl PlaceStore {
         )?;
         let path = store_path(journal);
         let _lock = crate::reconcile_io::hold_lock(&path, LockOptions::default(), false)?;
-        let mut store = if crate::reconcile_io::is_owned() {
-            Self::read_strict(journal)?
-        } else {
-            Self::read(journal)
-        };
+        let mut store = Self::read_strict(journal)?;
         let before = store.clone();
         let result = change(&mut store);
         if store != before {
@@ -309,15 +305,17 @@ impl PlaceStore {
 /// Recompute the places from every surviving stay. Returns the stays each
 /// place rests on, by place id.
 pub fn recompute(store: &mut PlaceStore, stays: &[StayRecord]) -> BTreeMap<String, Vec<usize>> {
-    recompute_holding(store, stays, &|_| false)
+    recompute_holding(store, stays, &|_| false, &BTreeSet::new())
 }
 
 /// [`recompute`], keeping dormant an owner-touched place whose stays are all
-/// gone while `held` says one of its days may still bring them back.
+/// gone while `held` says one of its days may still bring them back. `partly`
+/// are the days read only in part: they add stays and may bring back more.
 pub fn recompute_holding(
     store: &mut PlaceStore,
     stays: &[StayRecord],
     held: &dyn Fn(&str) -> bool,
+    partly: &BTreeSet<String>,
 ) -> BTreeMap<String, Vec<usize>> {
     let eligible: Vec<usize> = (0..stays.len())
         .filter(|&index| stays[index].eligible())
@@ -402,6 +400,9 @@ pub fn recompute_holding(
         });
         members.insert(id, group);
     }
+    // Places with a day that may bring back stays and adds none now, or was read
+    // only in part.
+    let mut waiting: BTreeSet<String> = BTreeSet::new();
     // A place with no stays left is gone, unless the owner touched it and one
     // of its days may still bring its stays back: then it waits, dormant.
     store
@@ -416,7 +417,11 @@ pub fn recompute_holding(
                     .iter()
                     .map(|&index| stays[index].day.clone())
                     .collect();
-                days.extend(place.days.iter().filter(|day| held(day.as_str())).cloned());
+                for day in place.days.iter().filter(|day| held(day.as_str())) {
+                    if days.insert(day.clone()) || partly.contains(day) {
+                        waiting.insert(place.id.clone());
+                    }
+                }
                 place.days = days.into_iter().collect();
                 place.dormant = false;
                 true
@@ -429,8 +434,13 @@ pub fn recompute_holding(
         });
     // Centres follow the surviving stays, unless the move would leave one of
     // them out of reach or bring the place within reach of another, so a
-    // place never walks away from the stays it rests on.
+    // place never walks away from the stays it rests on. Nor does it move
+    // while more may come back: the ones not seen now have to be in its reach
+    // when they do, above all at a place the owner hid.
     for index in 0..store.places.len() {
+        if waiting.contains(&store.places[index].id) {
+            continue;
+        }
         let Some(group) = members.get(&store.places[index].id) else {
             continue;
         };
@@ -790,7 +800,7 @@ mod tests {
         store.places[0].name = Some("the climbing gym".to_owned());
         store.places[0].hidden = true;
         // Every stay goes to the trash: the place waits, unseen.
-        recompute_holding(&mut store, &[], &|day| day == "20261002");
+        recompute_holding(&mut store, &[], &|day| day == "20261002", &BTreeSet::new());
         assert_eq!(store.places.len(), 1);
         assert!(store.places[0].dormant);
         assert!(
@@ -798,7 +808,7 @@ mod tests {
             "a hidden place keeps hiding while it waits"
         );
         // Recovered: the same place, with the owner's words.
-        let members = recompute_holding(&mut store, &stays, &|_| false);
+        let members = recompute_holding(&mut store, &stays, &|_| false, &BTreeSet::new());
         assert_eq!(store.places[0].id, id);
         assert!(!store.places[0].dormant);
         assert_eq!(members[&id].len(), 2);
@@ -817,20 +827,75 @@ mod tests {
         let id = store.places[0].id.clone();
         store.places[0].name = Some("the climbing gym".to_owned());
         // Day one's recording goes to the trash, then day two's.
-        recompute_holding(&mut store, std::slice::from_ref(&d2), &|day| {
-            day == "20261001"
-        });
-        recompute_holding(&mut store, &[], &|_| true);
+        recompute_holding(
+            &mut store,
+            std::slice::from_ref(&d2),
+            &|day| day == "20261001",
+            &BTreeSet::new(),
+        );
+        recompute_holding(&mut store, &[], &|_| true, &BTreeSet::new());
         assert!(store.places[0].dormant);
         // Day two's is erased; day one's is recovered.
-        recompute_holding(&mut store, &[], &|day| day == "20261001");
+        recompute_holding(&mut store, &[], &|day| day == "20261001", &BTreeSet::new());
         assert_eq!(store.places.len(), 1);
-        recompute_holding(&mut store, &[d1], &|_| false);
+        recompute_holding(&mut store, &[d1], &|_| false, &BTreeSet::new());
         assert_eq!(store.places[0].id, id);
         assert_eq!(
             store.places[0].owner_name().as_deref(),
             Some("the climbing gym")
         );
+    }
+
+    #[test]
+    fn a_centre_waits_while_a_day_may_bring_a_stay_back() {
+        let mut store = PlaceStore::default();
+        let stays = [
+            stay("20261001", 0.0, 25.0),
+            stay("20261002", 45.0, 25.0),
+            stay("20261003", 70.0, 25.0),
+        ];
+        recompute(&mut store, &stays);
+        store.places[0].hidden = true;
+        let centre = (store.places[0].latitude, store.places[0].longitude);
+        // Two of its days can't be read: moved to the third, it would no longer
+        // reach the first when that is back.
+        recompute_holding(
+            &mut store,
+            &stays[2..],
+            &|day| day != "20261003",
+            &BTreeSet::new(),
+        );
+        let place = &store.places[0];
+        assert_eq!((place.latitude, place.longitude), centre);
+        let members = recompute(&mut store, &stays);
+        assert_eq!(members[&store.places[0].id].len(), 3);
+        assert!(
+            stays
+                .iter()
+                .all(|stay| store.hides(stay.latitude, stay.longitude))
+        );
+        // A day that is held and still adds a stay doesn't stop it, and nor
+        // does one that is gone.
+        let centre = (store.places[0].latitude, store.places[0].longitude);
+        recompute_holding(
+            &mut store,
+            &stays[1..],
+            &|day| day == "20261002",
+            &BTreeSet::new(),
+        );
+        let place = &store.places[0];
+        assert_ne!((place.latitude, place.longitude), centre);
+        // One read only in part does: more of it may come back.
+        recompute(&mut store, &stays);
+        let centre = (store.places[0].latitude, store.places[0].longitude);
+        recompute_holding(
+            &mut store,
+            &stays[1..],
+            &|day| day == "20261002",
+            &BTreeSet::from(["20261002".to_owned()]),
+        );
+        let place = &store.places[0];
+        assert_eq!((place.latitude, place.longitude), centre);
     }
 
     #[test]
@@ -841,10 +906,10 @@ mod tests {
             &[stay("20261001", 0.0, 25.0), stay("20261002", 0.0, 25.0)],
         );
         store.places[0].alias = Some(Alias::Home);
-        recompute_holding(&mut store, &[], &|_| true);
+        recompute_holding(&mut store, &[], &|_| true, &BTreeSet::new());
         assert_eq!(store.places.len(), 1);
         // Erased: nothing holds its days any more.
-        recompute_holding(&mut store, &[], &|_| false);
+        recompute_holding(&mut store, &[], &|_| false, &BTreeSet::new());
         assert!(store.places.is_empty());
     }
 
@@ -855,7 +920,7 @@ mod tests {
             &mut store,
             &[stay("20261001", 0.0, 25.0), stay("20261002", 0.0, 25.0)],
         );
-        recompute_holding(&mut store, &[], &|_| true);
+        recompute_holding(&mut store, &[], &|_| true, &BTreeSet::new());
         assert!(store.places.is_empty());
     }
 

@@ -3,7 +3,7 @@
 
 use crate::reconcile_io;
 use solstone_core_format::stored_markdown::{Document, MAX_RECEIPT, day_projection_receipt};
-use solstone_core_journal_io::{JournalRoot, LockOptions};
+use solstone_core_journal_io::{JournalRoot, LockOptions, is_not_there};
 use std::{fs, io, io::Read, path::Path, sync::Arc};
 
 /// Serialize the saved document and its provenance. An older index or reader
@@ -49,7 +49,7 @@ pub(crate) fn publish(
             let previous = match previous_receipt(&receipt_path) {
                 Ok(previous) => previous,
                 Err(_) => {
-                    reconcile_io::clear_receipt(&receipt_path)?;
+                    reconcile_io::replace_unread(&receipt_path, &[])?;
                     return Ok(true);
                 }
             };
@@ -73,8 +73,13 @@ pub(crate) fn publish(
         })?;
         Ok((root, receipt_path, publish_next))
     };
-    let prepared = match prepare() {
-        Ok(metadata) => Some(metadata),
+    // The metadata is kept beside the build record. While that folder can't be
+    // opened the day waits for it, and its page goes on without: trying would
+    // fail an owned pass's every later write.
+    let shut = (receipt.parent().map(fs::read_dir))
+        .is_some_and(|read| read.is_err_and(|error| !is_not_there(&error)));
+    let prepared = match (!shut).then(&mut prepare).transpose() {
+        Ok(metadata) => metadata,
         Err(error) if would_reuse_old_receipt => {
             // Neither a superseded visible day nor a different attribution for
             // identical words may survive. This derived document can be

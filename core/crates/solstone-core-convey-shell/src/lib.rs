@@ -2687,6 +2687,7 @@ pub fn prepare_read_only(journal_root: &FsPath) -> Result<Value, String> {
         "removed": report.removed,
         "failures": report.failures,
         "failure_count": report.failures.len(),
+        "unread": report.unread,
     }))
 }
 

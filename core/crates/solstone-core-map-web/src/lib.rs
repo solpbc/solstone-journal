@@ -82,7 +82,7 @@ pub fn start_maintenance(journal_root: PathBuf) {
             loop {
                 match solstone_core_location::reconcile_journal(&journal_root, &mut reconciler) {
                     Ok(report) => {
-                        for failure in &report.failures {
+                        for failure in report.failures.iter().chain(&report.unread) {
                             log::warn!("location document: {failure}");
                         }
                     }
@@ -149,7 +149,7 @@ pub async fn run_maintenance_until_stopped(
                     &mut reconciler,
                 ) {
                     Ok(report) => {
-                        for failure in report.failures {
+                        for failure in report.failures.iter().chain(&report.unread) {
                             log::warn!("location document: {failure}");
                         }
                     }
@@ -739,7 +739,7 @@ fn day_payload(
         .iter()
         .find(|(day, _)| day.as_str() > view.day.as_str())
         .map(|(day, _)| day.clone());
-    json!({
+    let mut payload = json!({
         "day": view.day,
         "devices": view
             .devices
@@ -751,7 +751,17 @@ fn day_payload(
         "map": map,
         "journal_has_location": !days.is_empty() || !view.is_empty(),
         "nearby": {"previous": previous, "next": next},
-    })
+    });
+    say_unread(&mut payload, view);
+    payload
+}
+
+/// Say so when some of the day couldn't be read, so that it isn't shown as a
+/// day without location.
+pub(crate) fn say_unread(payload: &mut Value, view: &DayLocation) {
+    if !view.unread.is_empty() {
+        payload["unread"] = json!(true);
+    }
 }
 
 #[cfg(test)]

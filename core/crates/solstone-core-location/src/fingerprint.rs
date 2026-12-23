@@ -78,9 +78,7 @@ fn collect_location_files(
         }
         if !kind.is_file()
             || path.file_name() != Some(LOCATION_FILE.as_ref())
-            || path
-                .parent()
-                .is_some_and(crate::day::private_photo_location)
+            || crate::day::private_photo_location(directory)?
         {
             continue;
         }

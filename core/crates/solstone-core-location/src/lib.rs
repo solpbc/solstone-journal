@@ -37,6 +37,9 @@ pub mod segment_format;
 pub mod stay;
 pub mod stops;
 
+#[cfg(all(test, unix))]
+mod unreadable_tests;
+
 pub use fingerprint::daily_location_fingerprint;
 
 use solstone_core_window_catalog::{ENGLISH, strings, text};
@@ -109,6 +112,13 @@ impl DeviceDirectory for JournalDirectory {
             tz: zone.as_ref().and_then(|z| z.tz.clone()),
             utc_offset_seconds: zone.and_then(|z| z.utc_offset_seconds),
         }
+    }
+
+    fn unread_context(&self, segment_dir: &Path) -> Option<PathBuf> {
+        ["events.jsonl", "image_meta.json"]
+            .map(|name| segment_dir.join(name))
+            .into_iter()
+            .find(|path| !projection::can_read(path))
     }
 
     fn describe(&self, cid: &str) -> (Option<String>, Option<String>) {

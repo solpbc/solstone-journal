@@ -957,6 +957,43 @@ test('a day without location offers the nearest days that have it', async () => 
   assert.strictEqual(elements['map-view-root'].hidden, true);
 });
 
+test('a day, week and month that could not be read say so and never say there is no location', async () => {
+  const sentence = "your journal couldn't read part of this day's location.";
+  const text = (page) => page.elements['map-view-root'].innerHTML.replaceAll('&#39;', "'").replaceAll('\u2019', "'");
+  const bare = { day: '20261002', devices: [], entries: [], map: null, journal_has_location: true, nearby: { previous: null, next: null } };
+  const open = (data) => run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': data } });
+  const nothingRead = await open({ ...bare, unread: true });
+  assert.ok(text(nothingRead).includes(sentence), text(nothingRead));
+  assert.ok(!nothingRead.elements['map-state-gate'].innerHTML.includes('<empty>'));
+  const partRead = await open({ ...day, unread: true });
+  const whole = await open(day);
+  assert.ok(!text(whole).includes(sentence), 'a day read whole says nothing');
+  assert.ok(text(partRead).includes(sentence));
+  const rows = (page) => page.elements['map-view-root'].querySelectorAll('li').length;
+  assert.ok(rows(whole) > 0 && rows(partRead) === rows(whole), 'what was read is still listed');
+
+  const week = (days) => run({ pathname: '/app/map/week/20260929', responses: { '/app/map/api/week/20260929': {
+    start: '20260928', previous: '20260921', next: '20261005', days } } });
+  const none = { readings: 0, devices: [], items: [] };
+  const unreadWeek = text(await week([{ ...none, day: '20260928', unread: true }]));
+  assert.ok(unreadWeek.includes(sentence) && !unreadWeek.includes('no location kept'), unreadWeek);
+  const mixed = text(await week([{ ...none, day: '20260928', unread: true }, { ...none, day: '20260929' }]));
+  assert.strictEqual(mixed.split(sentence).length, 2, 'only the unread day says so');
+  assert.ok(mixed.includes('no location kept'));
+
+  const month = async (days) => (await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': makeMonth(days) } }));
+  const unreadMonth = await month({ '20261002': { has_location: false, items: [], devices: [], unread: true } });
+  assert.ok(!text(unreadMonth).includes('data-map-month-empty'), text(unreadMonth));
+  const monthRoot = unreadMonth.elements['map-view-root'];
+  monthRoot.querySelector('[data-map-month-cal] [data-day="20261002"]').click();
+  const detail = monthRoot.querySelector('[data-map-month-detail]').innerHTML.replaceAll('&#39;', "'");
+  assert.ok(detail.includes(sentence) && !detail.includes('location kept for this day'), detail);
+  const model = unreadMonth.workspace.monthModel(makeMonth({ '20261002': { has_location: false, items: [], devices: [], unread: true } }));
+  const states = model.days.filter((d) => ['20261001', '20261002'].includes(d.day)).map((d) => [d.state, !!d.unreadable]);
+  assert.strictEqual(states[0][0], 'no-location');
+  assert.ok(states[1][0] !== 'no-location' && states[1][1], JSON.stringify(states));
+});
+
 test('the bare app opens the latest day with location, or says there is none', async () => {
   const opened = { ...day, day: '20261005' };
   const withDays = await run({
@@ -1154,6 +1191,7 @@ function makeMonth(itemsByDay = {}, opts = {}) {
         has_location: dayData.has_location !== undefined ? dayData.has_location : true,
         items: dayData.items || [],
         devices: dayData.devices || [{ key: 'iphone', word: 'iphone', phrase: 'your iphone', platform: 'ios', readings: 1 }],
+        ...(dayData.unread ? { unread: true } : {}),
       });
     } else {
       days.push({

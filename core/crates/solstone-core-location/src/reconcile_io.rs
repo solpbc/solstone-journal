@@ -170,10 +170,6 @@ pub(crate) fn transaction<T>(work: impl FnOnce() -> T) -> T {
     work()
 }
 
-pub(crate) fn is_owned() -> bool {
-    owner().is_some()
-}
-
 /// Preserve an installed reconciliation authority. Ordinary desktop rebuilds
 /// also bind their optional display metadata to the journal directory.
 pub(crate) fn bound_metadata<T>(
@@ -240,10 +236,10 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     replace_with_mode(path, bytes, None)
 }
 
-/// An unreadable receipt can still be replaced in its retained directory.
-/// Clearing it needs no access to the old contents.
-pub(crate) fn clear_receipt(path: &Path) -> io::Result<()> {
-    replace_with_mode(path, &[], Some(0o600))
+/// A file that can't be read can still be replaced in its retained directory:
+/// that needs no access to the old contents.
+pub(crate) fn replace_unread(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    replace_with_mode(path, bytes, Some(0o600))
 }
 
 fn replace_with_mode(path: &Path, bytes: &[u8], mode: Option<u32>) -> io::Result<()> {

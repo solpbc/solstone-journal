@@ -162,15 +162,22 @@ pub fn private_library_photo_segment(dir: &Path) -> bool {
     is_photos_stream_dir(dir) && library_photo_is_private(dir)
 }
 
-/// A receipt alone does not publish the pixels or any derived artifact.
+/// A receipt alone does not publish the pixels or any derived artifact. A photo
+/// whose receipt can't be read is withheld.
 pub fn library_photo_is_private(dir: &Path) -> bool {
+    library_photo_privacy(dir).unwrap_or(true)
+}
+
+/// [`library_photo_is_private`] for a reader that tells a private photo from
+/// one whose receipt can't be read.
+pub fn library_photo_privacy(dir: &Path) -> io::Result<bool> {
     match std::fs::read(dir.join(LIBRARY_PHOTO_RESULT)) {
-        Ok(bytes) => !serde_json::from_slice::<serde_json::Value>(&bytes)
-            .is_ok_and(|v| v["status"] == "kept"),
+        Ok(bytes) => Ok(!serde_json::from_slice::<serde_json::Value>(&bytes)
+            .is_ok_and(|v| v["status"] == "kept")),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            !library_photo_processing_files_absent(dir)
+            Ok(!library_photo_processing_files_absent(dir))
         }
-        Err(_) => true,
+        Err(error) => Err(error),
     }
 }
 

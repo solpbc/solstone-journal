@@ -31,6 +31,8 @@ pub enum Copy<T = String> {
     RawDay {
         day: T,
     },
+    /// Some of the day couldn't be read.
+    Unread,
     Source {
         source: T,
     },
@@ -113,6 +115,7 @@ impl<T> Copy<T> {
         Some(match self {
             Self::Heading { date } => Copy::Heading { date: *date },
             Self::RawDay { day } => Copy::RawDay { day: f(day)? },
+            Self::Unread => Copy::Unread,
             Self::Source { source } => Copy::Source { source: f(source)? },
             Self::Dated { name, value } => Copy::Dated {
                 name: f(name)?,
@@ -305,6 +308,10 @@ impl Copy {
                     ("day", &date.day().to_string()),
                     ("year", &date.strftime("%Y").to_string()),
                 ],
+            ),
+            Self::Unread => text(
+                locale,
+                "journal.window.body.visible.text.part.of.this.day.couldn.t",
             ),
             Self::RawDay { day } => strings(
                 locale,

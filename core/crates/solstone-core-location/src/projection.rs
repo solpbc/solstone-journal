@@ -15,7 +15,7 @@
 //! segments changed is rebuilt from the segments that survive, and a day left
 //! with no location loses both files and its rows in the index.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,13 +28,15 @@ use solstone_core_format::stored_markdown::{
     location_day::{Area, Copy as DayCopy, Landmarks, Location, Moment, OwnerName},
 };
 use solstone_core_journal_io::{
-    HealthMarkerKind, HealthMarkerState, PathOrDay, day_dirs, iter_segments, read_health_marker,
+    HealthMarkerKind, HealthMarkerState, day_dirs, is_not_there, read_health_marker,
 };
 
 use crate::accuracy::{Packs, StopWords};
 use crate::area::{AreaName, AreaTier};
 use crate::asset::AREA_TIER_SHA256;
-use crate::day::{DayLocation, DeviceDirectory, Entry, LOCATION_FILE, LocalTime, Point, read_day};
+use crate::day::{
+    DayLocation, DeviceDirectory, Entry, LOCATION_FILE, LocalTime, Point, list_day, read_day,
+};
 use crate::places::{Place, PlaceStore, StayRecord};
 use crate::record::Platform;
 
@@ -46,6 +48,10 @@ const RECORD_VERSION: u32 = 1;
 /// Bumped whenever [`render_day_document`] changes what it writes, so every
 /// day's document is rewritten once by the next pass.
 const DOCUMENT_VERSION: u32 = 4;
+/// Ends a record's `source` when some of the day couldn't be read. No marker
+/// token ends this way, so the record is never current: the day is built again,
+/// and until then it holds its places.
+pub(crate) const UNREAD: &str = "+unread";
 
 /// What a day's document was built from, and what it counted.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -260,6 +266,16 @@ pub fn source_token(journal: &Path, day: &str) -> String {
     marker_token(journal, day, HealthMarkerKind::Stream)
 }
 
+/// Starts the token of a marker that can't be read.
+const UNREADABLE_MARKER: &str = "unreadable:";
+
+/// Whether a day's token moves when the day changes. While its own marker can't
+/// be read it doesn't, and a deletion still has to reach the page, so the day is
+/// built on every pass.
+pub(crate) fn tells_of_change(token: &str) -> bool {
+    !token.starts_with(UNREADABLE_MARKER)
+}
+
 /// One of a day's markers as a value that changes when the marker moves.
 pub(crate) fn marker_token(journal: &Path, day: &str, kind: HealthMarkerKind) -> String {
     #[cfg(test)]
@@ -285,7 +301,7 @@ pub(crate) fn marker_token(journal: &Path, day: &str, kind: HealthMarkerKind) ->
             marker.generation,
             marker.fingerprint.unwrap_or_default()
         ),
-        Err(error) => format!("unreadable:{error}"),
+        Err(error) => format!("{UNREADABLE_MARKER}{error}"),
     }
 }
 
@@ -317,10 +333,68 @@ pub(crate) fn build_token_cached(
 
 /// Read a day's build record, if it has a current one.
 pub fn read_build_record(journal: &Path, day: &str) -> Option<BuildRecord> {
-    let bytes = fs::read(record_path(journal, day)).ok()?;
-    serde_json::from_slice::<BuildRecord>(&bytes)
+    saved_record(journal, day).ok().flatten()
+}
+
+/// [`read_build_record`], telling a record that can't be read from none.
+fn saved_record(journal: &Path, day: &str) -> std::io::Result<Option<BuildRecord>> {
+    let bytes = match fs::read(record_path(journal, day)) {
+        Ok(bytes) => bytes,
+        Err(error) if is_not_there(&error) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    Ok(serde_json::from_slice::<BuildRecord>(&bytes)
         .ok()
-        .filter(|record| record.version == RECORD_VERSION)
+        .filter(|record| record.version == RECORD_VERSION))
+}
+
+/// Days a pass couldn't read whole. Each waits on the paths that stopped it, so
+/// a folder that stays unreadable costs one look a pass and not a rebuild.
+#[derive(Debug, Default)]
+pub(crate) struct Waiting(HashMap<String, (String, Vec<PathBuf>)>);
+
+impl Waiting {
+    /// Wait on `unread` too. What a day waited on under another token is done with.
+    /// No day has the empty token, so one waiting under it is built on the next pass.
+    pub(crate) fn add(&mut self, day: &str, token: &str, unread: Vec<PathBuf>) {
+        let (asked, waits) = self.0.entry(day.to_owned()).or_default();
+        if asked != token {
+            token.clone_into(asked);
+            waits.clear();
+        }
+        waits.extend(unread);
+        waits.sort_unstable();
+        waits.dedup();
+    }
+
+    /// Whether nothing about the day changed and none of its paths reads yet.
+    pub(crate) fn still(&self, day: &str, token: &str) -> bool {
+        (self.0.get(day)).is_some_and(|(asked, unread)| {
+            asked == token && !unread.iter().any(|path| can_read(path))
+        })
+    }
+
+    /// Stop waiting for `day`. The paths it waited on.
+    pub(crate) fn end(&mut self, day: &str) -> Vec<PathBuf> {
+        (self.0.remove(day)).map_or_else(Vec::new, |(_, unread)| unread)
+    }
+
+    pub(crate) fn keep(&mut self, days: &[String]) {
+        self.0.retain(|day, _| days.binary_search(day).is_ok());
+    }
+}
+
+/// Whether a path reads to its end. One that is gone does: there is nothing
+/// left of it to wait for.
+pub(crate) fn can_read(path: &Path) -> bool {
+    let read = fs::metadata(path).and_then(|found| {
+        if found.is_dir() {
+            fs::read_dir(path)?.try_for_each(|entry| entry.map(drop))
+        } else {
+            fs::read(path).map(drop)
+        }
+    });
+    read.map_or_else(|error| is_not_there(&error), |()| true)
 }
 
 fn long_name(area: &AreaName) -> Option<Area<String>> {
@@ -499,6 +573,15 @@ pub(crate) fn render_day_display_document(day: &DayLocation, store: &PlaceStore)
     });
     document.push_str("\n\n");
     let mut has_lines = false;
+    if !day.unread.is_empty() {
+        // First, so a reader who gets only the top of the page still sees it.
+        document.push_str("- ");
+        document.push_message(Message::LocationDay {
+            copy: Box::new(DayCopy::Unread),
+        });
+        document.push_str("\n");
+        has_lines = true;
+    }
     for entry in &day.entries {
         let reach = hidden_reach(store, entry);
         if reach == Reach::Whole {
@@ -596,11 +679,19 @@ pub(crate) fn render_day_display_document(day: &DayLocation, store: &PlaceStore)
     document
 }
 
-fn write_file(path: &Path, bytes: &[u8]) -> Result<(), ProjectionError> {
-    crate::reconcile_io::replace(path, bytes).map_err(|error| ProjectionError::Write {
-        path: path.to_path_buf(),
-        detail: error.to_string(),
-    })
+/// Whether a record that can't be read can be written over: its folder opens.
+/// Where it doesn't, the record waits, and the rest of the pass goes on.
+pub(crate) fn can_replace(record: &Path) -> bool {
+    record.parent().is_some_and(can_read)
+}
+
+/// Write a build record over the last one, which may not read.
+pub(crate) fn write_over(record: &Path, bytes: &[u8], reads: bool) -> std::io::Result<()> {
+    if reads {
+        crate::reconcile_io::replace(record, bytes)
+    } else {
+        crate::reconcile_io::replace_unread(record, bytes)
+    }
 }
 
 fn remove(path: &Path) -> Result<bool, ProjectionError> {
@@ -635,6 +726,19 @@ pub fn rebuild_day(
     directory: &dyn DeviceDirectory,
     owner: &TimeZone,
 ) -> Result<Rebuilt, ProjectionError> {
+    build_day(journal, day, tier, packs, store, directory, owner).map(|(rebuilt, _)| rebuilt)
+}
+
+/// [`rebuild_day`], and what of the day couldn't be read.
+fn build_day(
+    journal: &Path,
+    day: &str,
+    tier: &AreaTier,
+    packs: Option<&Packs>,
+    store: &PlaceStore,
+    directory: &dyn DeviceDirectory,
+    owner: &TimeZone,
+) -> Result<(Rebuilt, Vec<PathBuf>), ProjectionError> {
     crate::reconcile_io::transaction(|| {
         rebuild_day_inner(journal, day, tier, packs, store, directory, owner)
     })
@@ -648,28 +752,47 @@ fn rebuild_day_inner(
     store: &PlaceStore,
     directory: &dyn DeviceDirectory,
     owner: &TimeZone,
-) -> Result<Rebuilt, ProjectionError> {
+) -> Result<(Rebuilt, Vec<PathBuf>), ProjectionError> {
     // Read the marker before the segments: a removal that lands while this
     // build reads advances it, and the next pass rebuilds again.
-    let source = build_token(journal, day);
+    let mut source = build_token(journal, day);
     let view = read_day(journal, day, tier, packs, directory, owner);
     let document = document_path(journal, day);
     let record = record_path(journal, day);
-    if view.is_empty() {
+    // A deletion and a hide win over a folder that can't be read, so the page
+    // follows what can be. The record waits for the rest.
+    let mut unread = view.unread.clone();
+    if !unread.is_empty() {
+        // An unread folder is no evidence of location, so it starts no page.
+        // Nothing can be said of a day whose own folder can't be listed.
+        let day_dir = journal.join("chronicle").join(day);
+        if unread.contains(&day_dir) || (view.is_empty() && !document.exists() && !record.exists())
+        {
+            return Ok((Rebuilt::Nothing, unread));
+        }
+        source.push_str(UNREAD);
+    }
+    let record_reads = saved_record(journal, day).is_ok();
+    let record_waits = !record_reads && !can_replace(&record);
+    if record_waits {
+        unread.push(record.clone());
+    }
+    if view.is_empty() && view.unread.is_empty() {
         let had_document = crate::day_display::publish(journal, &document, None, || Ok(()))
             .map_err(|error| ProjectionError::Write {
                 path: document.clone(),
                 detail: error.to_string(),
             })?;
-        let had_record = remove(&record)?;
         if had_document {
             forget_document(journal, day)?;
         }
-        return Ok(if had_document || had_record {
+        let had_record = !record_waits && remove(&record)?;
+        let rebuilt = if had_document || had_record {
             Rebuilt::Removed
         } else {
             Rebuilt::Nothing
-        });
+        };
+        return Ok((rebuilt, unread));
     }
     let text = render_day_display_document(&view, store);
     let built = BuildRecord {
@@ -700,23 +823,43 @@ fn rebuild_day_inner(
     })?;
     // A current record certifies both the document and its index hint. If hint
     // publication refuses, leave the old record so reconciliation retries.
-    index_document(journal, &document)?;
-    if read_build_record(journal, day).as_ref() != Some(&built) {
+    let owed = !record_waits && read_build_record(journal, day).as_ref() != Some(&built);
+    // A day built on every pass isn't queued on every pass.
+    if changed || owed || tells_of_change(&built.source) {
+        index_document(journal, &document)?;
+    }
+    if owed {
         let mut bytes = serde_json::to_vec_pretty(&built).unwrap_or_default();
         bytes.push(b'\n');
-        write_file(&record, &bytes)?;
+        write_over(&record, &bytes, record_reads).map_err(|error| ProjectionError::Write {
+            path: record.clone(),
+            detail: error.to_string(),
+        })?;
     }
-    if !changed {
-        return Ok(Rebuilt::Unchanged);
-    }
-    Ok(Rebuilt::Written)
+    let rebuilt = if changed {
+        Rebuilt::Written
+    } else {
+        Rebuilt::Unchanged
+    };
+    Ok((rebuilt, unread))
 }
 
-fn holds_location(journal: &Path, day: &str) -> bool {
-    iter_segments(journal, PathOrDay::Day(day))
-        .unwrap_or_default()
-        .iter()
-        .any(|segment| segment.path().join(LOCATION_FILE).is_file())
+/// Whether a day holds location, or the paths that keep that from being known.
+fn holds_location(journal: &Path, day: &str) -> Result<bool, Vec<PathBuf>> {
+    let (segments, mut unread) = list_day(journal, day);
+    for segment in segments {
+        let path = segment.path().join(LOCATION_FILE);
+        match fs::metadata(&path) {
+            Ok(found) if found.is_file() => return Ok(true),
+            Err(error) if !is_not_there(&error) => unread.push(path),
+            _ => {}
+        }
+    }
+    if unread.is_empty() {
+        Ok(false)
+    } else {
+        Err(unread)
+    }
 }
 
 /// What one reconcile pass did.
@@ -726,19 +869,24 @@ pub struct ReconcileReport {
     pub written: usize,
     pub removed: usize,
     pub failures: Vec<String>,
+    /// Days found this pass that couldn't be read whole, and what stopped each.
+    /// They are tried again once it reads.
+    pub unread: Vec<String>,
 }
 
 /// Remembers, across passes, which days are already current.
 #[derive(Debug, Default)]
 pub struct Reconciler {
     seen: HashMap<String, String>,
+    waiting: Waiting,
     /// The packs the seen days were checked against.
     packs: String,
     /// The owner's place names the seen days were checked against.
     names: String,
     /// Whether each potentially ambiguous name came from the literal name field.
     literal_names: HashMap<String, bool>,
-    /// Whether places have been worked out since this process started.
+    /// Whether places have been worked out since this process started, from
+    /// every day that reads now.
     places_current: bool,
     /// What the trash held when places were last worked out.
     trash: String,
@@ -796,29 +944,51 @@ impl Reconciler {
             // Downloading or removing the packs, or renaming a place,
             // rewrites each day once.
             self.seen.clear();
+            self.waiting = Waiting::default();
             self.packs.clone_from(&identity);
             self.names.clone_from(&names);
             self.literal_names = literal_names;
         }
-        let mut days: Vec<String> = day_dirs(journal)
-            .map(|days| days.into_keys().collect())
-            .unwrap_or_default();
+        let mut days: Vec<String> = match day_dirs(journal) {
+            Ok(days) => days.into_keys().collect(),
+            Err(error) => {
+                (report.failures).push(format!("days unreadable, no day rendered: {error}"));
+                return report;
+            }
+        };
         days.sort_unstable();
         self.seen.retain(|day, _| days.binary_search(day).is_ok());
-        for day in days {
+        self.waiting.keep(&days);
+        for day in &days {
             report.checked += 1;
-            let token = build_token_cached(journal, &day, cache);
-            if self.seen.get(&day) == Some(&token) {
+            let token = build_token_cached(journal, day, cache);
+            if tells_of_change(&token)
+                && (self.seen.get(day) == Some(&token) || self.waiting.still(day, &token))
+            {
                 continue;
             }
-            let current = read_build_record(journal, &day).is_some_and(|record| {
-                record.source == token
+            self.seen.remove(day);
+            let waited = self.waiting.end(day);
+            let places_current = self.places_current;
+            // What it waited on may bring stays, once it reads.
+            self.places_current &= !waited.iter().any(|path| can_read(path));
+            let mut wait = |unread: Vec<PathBuf>| {
+                (report.unread).extend(
+                    (unread.iter().filter(|path| !waited.contains(path)))
+                        .map(|path| format!("{day}: couldn't read {}", path.display())),
+                );
+                self.waiting.add(day, &token, unread);
+            };
+            let saved = saved_record(journal, day);
+            // A record says nothing of what happened while the day waited.
+            let current = tells_of_change(&token)
+                && waited.is_empty()
+                && matches!(&saved, Ok(Some(record)) if record.source == token
                     && record.area_tier == AREA_TIER_SHA256
                     && record.packs == identity
                     && record.names == names
-                    && record.document == DOCUMENT_VERSION
-            });
-            let path = document_path(journal, &day);
+                    && record.document == DOCUMENT_VERSION);
+            let path = document_path(journal, day);
             if current
                 && path.is_file()
                 && solstone_core_format::stored_markdown::location_day::name_origins_current(
@@ -827,32 +997,65 @@ impl Reconciler {
                     &self.literal_names,
                 )
             {
-                self.seen.insert(day, token);
+                // Its stays may be new to the places: the day wasn't here before.
+                self.places_current = false;
+                self.seen.insert(day.clone(), token);
                 continue;
             }
-            let has_files =
-                document_path(journal, &day).exists() || record_path(journal, &day).exists();
-            if !has_files && !holds_location(journal, &day) {
-                self.seen.insert(day, token);
-                continue;
+            let has_files = path.exists() || record_path(journal, day).exists();
+            if !has_files {
+                match holds_location(journal, day) {
+                    Ok(true) => {}
+                    Ok(false) => {
+                        self.seen.insert(day.clone(), token);
+                        continue;
+                    }
+                    Err(unread) => {
+                        wait(unread);
+                        continue;
+                    }
+                }
             }
-            match rebuild_day(journal, &day, tier, packs, &store, directory, owner) {
-                Ok(Rebuilt::Written) => report.written += 1,
-                Ok(Rebuilt::Removed) => report.removed += 1,
-                Ok(Rebuilt::Unchanged | Rebuilt::Nothing) => {}
+            match build_day(journal, day, tier, packs, &store, directory, owner) {
+                Ok((rebuilt, unread)) => {
+                    match rebuilt {
+                        Rebuilt::Written => report.written += 1,
+                        Rebuilt::Removed => report.removed += 1,
+                        Rebuilt::Unchanged | Rebuilt::Nothing => {}
+                    }
+                    // Written over one that didn't read, so its stays are new.
+                    self.places_current &= saved.is_ok() || saved_record(journal, day).is_err();
+                    if !unread.is_empty() {
+                        wait(unread);
+                        continue;
+                    }
+                }
                 Err(error) => {
                     report.failures.push(format!("{day}: {error}"));
+                    // The next pass picks up where this one did.
+                    self.places_current = places_current;
+                    self.waiting.add(day, "", waited);
                     continue;
                 }
             }
-            self.seen.insert(day, token);
+            self.seen.insert(day.clone(), token);
         }
         let trash = trash_state(journal);
         if report.written + report.removed > 0 || !self.places_current || trash != self.trash {
-            match recompute_places(journal) {
-                Ok(()) => {
+            self.places_current = false;
+            match recompute_places(journal, &days) {
+                Ok(unread) => {
                     self.places_current = true;
                     self.trash = trash;
+                    for day in unread {
+                        // The next pass writes it again, if its folder opens.
+                        self.seen.remove(&day);
+                        let record = record_path(journal, &day);
+                        if !can_replace(&record) {
+                            let token = build_token_cached(journal, &day, cache);
+                            self.waiting.add(&day, &token, vec![record]);
+                        }
+                    }
                 }
                 Err(error) => report.failures.push(format!("places: {error}")),
             }
@@ -911,14 +1114,29 @@ fn stays_on(journal: &Path, days: &[String]) -> Vec<StayRecord> {
     stays
 }
 
-/// Work out the places again from every day's recorded stays.
+/// Work out the places again from the recorded stays of `days`. Returns the
+/// days whose record couldn't be read.
 ///
 /// A place the owner touched whose stays are all gone stays dormant while one
 /// of its days may still bring them back: something of that day is in the
-/// trash, or the day hasn't been rebuilt since its recordings last changed
-/// (a recovery between the read of the stays and this pass).
-pub fn recompute_places(journal: &Path) -> std::io::Result<()> {
-    let stays = all_stays(journal);
+/// trash or can't be read, or the day hasn't been rebuilt since its recordings
+/// last changed (a recovery between the read of the stays and this pass).
+fn recompute_places(journal: &Path, days: &[String]) -> std::io::Result<Vec<String>> {
+    let mut stays = Vec::new();
+    let mut unread = Vec::new();
+    let mut partly = BTreeSet::new();
+    for day in days {
+        match saved_record(journal, day) {
+            Ok(Some(record)) => {
+                if record.source.ends_with(UNREAD) {
+                    partly.insert(day.clone());
+                }
+                stays.extend(record.stays);
+            }
+            Ok(None) => {}
+            Err(_) => unread.push(day.clone()),
+        }
+    }
     let trashed = solstone_core_trash::held_paths(journal);
     PlaceStore::update(journal, |store| {
         let held = |day: &str| {
@@ -931,15 +1149,20 @@ pub fn recompute_places(journal: &Path) -> std::io::Result<()> {
                 Err(_) => true,
             };
             // Not rebuilt since its recordings changed: a record that no
-            // longer matches, or none yet for a day that holds location.
+            // longer matches, or none yet for a day that holds location. A day
+            // that can't be read may hold anything. Nor did the owner delete a
+            // day that isn't there: a deletion leaves its folder.
             in_trash
-                || match read_build_record(journal, day) {
-                    Some(record) => record.source != build_token(journal, day),
-                    None => holds_location(journal, day),
+                || !journal.join("chronicle").join(day).is_dir()
+                || match saved_record(journal, day) {
+                    Ok(Some(record)) => record.source != build_token(journal, day),
+                    Ok(None) => holds_location(journal, day).unwrap_or(true),
+                    Err(_) => true,
                 }
         };
-        crate::places::recompute_holding(store, &stays, &held);
-    })
+        crate::places::recompute_holding(store, &stays, &held, &partly);
+    })?;
+    Ok(unread)
 }
 
 /// What the trash holds, so the places pass runs again when it changes: an

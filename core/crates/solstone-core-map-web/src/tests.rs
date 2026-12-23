@@ -641,6 +641,39 @@ async fn a_month_runs_first_to_last_calendar_day_with_before_and_after() {
     assert!(has_far, "must have a town near far point");
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn a_day_that_cant_be_read_is_never_a_day_without_location() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = journal_with_a_place();
+    let pages = [
+        ("/app/map/api/day/20261001", None),
+        ("/app/map/api/week/20261001", Some(3)),
+        ("/app/map/api/month/202610", Some(0)),
+    ];
+    let folder = journal.path().join("chronicle/20261001/phone_location");
+    let lock = |mode| fs::set_permissions(&folder, fs::Permissions::from_mode(mode)).unwrap();
+    for (unread, mode) in [(false, 0o755), (true, 0o000), (false, 0o755)] {
+        lock(mode);
+        assert_eq!(fs::read_dir(&folder).is_err(), unread, "run without root");
+        let mut found = Vec::new();
+        for (uri, at) in pages {
+            let (status, _, body) = get(journal.path(), uri).await;
+            found.push((uri, at, status, body));
+        }
+        lock(0o755);
+        for (uri, at, status, body) in found {
+            assert_eq!(status, StatusCode::OK, "{uri}");
+            let day = at.map_or(&body, |at: usize| &body["days"][at]);
+            assert_eq!(day["day"], "20261001", "{uri}");
+            assert_eq!(day.get("unread"), unread.then_some(&Value::Bool(true)));
+            if let Some(at) = at {
+                assert_eq!(body["days"][at + 1].get("unread"), None, "{uri}");
+            }
+        }
+    }
+}
+
 #[tokio::test]
 async fn a_month_handles_hidden_places() {
     let journal = journal_with_a_place();

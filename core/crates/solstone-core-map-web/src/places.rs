@@ -288,7 +288,7 @@ pub(crate) fn build_week_json(
     let mut days = Vec::new();
     for (key, view) in keys.into_iter().zip(views) {
         let items = day_items(&view, store, lately, locale);
-        days.push(json!({
+        let mut day = json!({
             "day": key,
             "readings": view.readings(),
             "devices": view
@@ -304,7 +304,9 @@ pub(crate) fn build_week_json(
                 })
                 .collect::<Vec<_>>(),
             "items": items,
-        }));
+        });
+        super::say_unread(&mut day, &view);
+        days.push(day);
     }
     json!({
         "start": day_key(monday),
@@ -472,12 +474,14 @@ pub(crate) fn build_month_json(
         let devices = day_devices(&view, locale);
         let has_location = !view.entries.is_empty();
 
-        days.push(json!({
+        let mut day = json!({
             "day": day_key,
             "has_location": has_location,
             "items": items,
             "devices": devices,
-        }));
+        });
+        super::say_unread(&mut day, &view);
+        days.push(day);
         day_items_list.push(items);
         day_views.push(view);
     }

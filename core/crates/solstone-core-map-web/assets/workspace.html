@@ -1755,6 +1755,7 @@ button.map-month-row:hover { background: var(--cream); }
         <section class="map-card map-day-list" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
           <h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.the.day.in.order')}</h2>
           ${renderDayList(data)}
+          ${data.unread ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.window.explanation.your.journal.couldn.t.read.part')}</p>` : ""}
         </section>
       </div>
       ${devices.map((device) => renderDevice(device, data.day)).join("")}
@@ -1982,7 +1983,7 @@ button.map-month-row:hover { background: var(--cream); }
       const data = await readJson(`/app/map/api/day/${day}`);
       if (data === STALE || mine !== epoch || !alive()) return;
       const entries = asArray(data.entries);
-      if (!entries.length && !asArray(data.devices).length) {
+      if (!entries.length && !asArray(data.devices).length && !data.unread) {
         if (data.journal_has_location) {
           renderDayEmpty(data, day);
           syncMapPinOffer("location");
@@ -2245,7 +2246,8 @@ button.map-month-row:hover { background: var(--cream); }
         : window.JournalI18n.render('journal.window.map.calendar.location.none');
       return `<section class="map-week-day" aria-label="${escapeHtml(longDay(day.day))}">
         <p class="map-row-title"><a class="map-link" href="/app/map/${escapeHtml(day.day)}">${escapeHtml(longDay(day.day))}</a></p>
-        ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
+        ${day.unread ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.window.explanation.your.journal.couldn.t.read.part')}</p>` : ""}
+        ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : day.unread && !day.readings ? "" : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
     const after = now && data.next > now.day
@@ -2286,7 +2288,7 @@ button.map-month-row:hover { background: var(--cream); }
         if (data === STALE || !still()) return;
         await renderMonth(data);
         if (!still()) return;
-        hasContent = asArray(data.days).some(day => day.has_location);
+        hasContent = asArray(data.days).some(day => day.has_location || day.unread);
         const hasStops = asArray(data.choices).length > 0 || asArray(data.days).some(day => day.state === "stops");
         offerMode = hasStops ? "places" : (hasContent ? "location" : null);
       } else {
@@ -2964,9 +2966,9 @@ button.map-month-row:hover { background: var(--cream); }
     for (let d = 1; d <= totalDaysInMonth; d++) {
       const dStr = `${month}${String(d).padStart(2, "0")}`;
       const backendDay = asArray(data.days).find((x) => x.day === dStr);
-      const hasLoc = !!backendDay?.has_location;
+      const hasLoc = !!backendDay?.has_location || !!backendDay?.unread;
       const readings = asArray(backendDay?.devices).reduce((sum, dev) => sum + (dev.readings || 0), 0);
-      const unreadable = asArray(backendDay?.devices).some((dev) => (dev.unreadable_lines || 0) > 0 || (dev.unreadable_files || 0) > 0);
+      const unreadable = !!backendDay?.unread || asArray(backendDay?.devices).some((dev) => (dev.unreadable_lines || 0) > 0 || (dev.unreadable_files || 0) > 0);
       const interrupted = asArray(backendDay?.devices).reduce((sum, dev) => sum + (dev.interrupted_segments || 0), 0);
 
       let state = "no-location";
@@ -3038,7 +3040,7 @@ button.map-month-row:hover { background: var(--cream); }
       return;
     }
 
-    if (!asArray(data.days).some((d) => d.has_location)) {
+    if (!asArray(data.days).some((d) => d.has_location || d.unread)) {
       let nearestLink = "";
       try {
         const index = await readJson("/app/map/api/index");
@@ -3470,7 +3472,8 @@ button.map-month-row:hover { background: var(--cream); }
         if (dayRecord.state === "no-location") {
           detEl.innerHTML = `${head}<p style="margin-top:8px">${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.location.kept.for.this.day')}</p><p class="map-muted" style="margin-top:6px">${window.JournalI18n.renderHtml('journal.window.map.month.day.location.none', [['date', String(longDay(activeDay))]])}</p>`;
         } else if (dayRecord.state === "unreadable") {
-          detEl.innerHTML = `${head}<p style="margin-top:8px">${window.JournalI18n.renderHtml('journal.window.map.visible.text.your.journal.couldn.t.read.the')}</p>`;
+          // A day that couldn't be read may hold no location at all.
+          detEl.innerHTML = `${head}<p style="margin-top:8px">${dayRecord.backendDay?.unread ? window.JournalI18n.renderHtml('journal.window.map.window.explanation.your.journal.couldn.t.read.part') : window.JournalI18n.renderHtml('journal.window.map.visible.text.your.journal.couldn.t.read.the')}</p>`;
         } else if (dayRecord.state === "no-stops" || dayRecord.state === "kept") {
           const quiet = [];
           for (const dev of dayRecord.interruptions || []) {
