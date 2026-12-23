@@ -31,7 +31,8 @@
             "new": [],
             "old": []
           },
-          "hidden_unreadable": false
+          "hidden_unreadable": false,
+          "on_computer": true
         }
       },
       {
@@ -208,7 +209,8 @@
             ],
             "old": []
           },
-          "hidden_unreadable": false
+          "hidden_unreadable": false,
+          "on_computer": true
         }
       },
       {

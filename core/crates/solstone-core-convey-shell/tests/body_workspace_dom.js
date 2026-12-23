@@ -412,6 +412,13 @@ const cases = [
     assert.ok(page.includes('nothing here yet'), page);
     assert.ok(!page.includes('privacy setup'), page);
   }],
+  ['an empty journal says some sources need a computer only when it does not run on one', async () => {
+    const line = (status) => load({ responses: { '/app/body/api/status': { ...EMPTY_STATUS, ...status } } })
+      .then((page) => page.includes('data-body-needs-computer'));
+    assert.strictEqual(await line({ on_computer: true }), false);
+    assert.strictEqual(await line({ on_computer: false }), true);
+    assert.strictEqual(await line({}), false, 'not said without knowing');
+  }],
   ['the overview lists sources, every import and each old bundle, and no daily values', async () => {
     const page = await load({ responses: { '/app/body/api/status': STATUS } });
     assert.ok(page.includes('Apple Health'), page);
