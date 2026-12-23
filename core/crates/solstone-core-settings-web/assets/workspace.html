@@ -15624,7 +15624,7 @@ function trashConfirmCopy(act, items) {
     if (one && k === 1) {
       const trashedInstant = replacing[0].trashed_at ? new Date(replacing[0].trashed_at) : null;
       const dayLabel = trashedInstant && !Number.isNaN(trashedInstant.getTime()) && window.JournalClock
-        ? removalDay(window.JournalClock.dayKey(trashedInstant))
+        ? window.JournalI18n.dateInSentence(window.JournalFormat.dayFull(window.JournalClock.dayKey(trashedInstant)))
         : '';
       paragraphs.push(dayLabel ? TRASH_COPY.replaceItemBodyDated({ day: dayLabel }) : TRASH_COPY.replaceItemBodyUndated);
     } else {

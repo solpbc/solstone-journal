@@ -900,7 +900,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = la restauration depuis la sauvegarde chiffrée n’a pas abouti.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = Ce journal est déjà lié à une sauvegarde hébergée.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ce journal est déjà lié à la sauvegarde chiffrée exploitée par sol pbc.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Ce journal doit d’abord lancer le transfert pour la restauration hébergée.
 

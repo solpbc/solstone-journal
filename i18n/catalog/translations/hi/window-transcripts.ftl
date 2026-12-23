@@ -452,7 +452,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = आपके ज�
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = स्थिति लोड नहीं हो सकी
 
-journal.window.health.history.caught.up.since = { $day } तक का पुराना काम पूरा है
+journal.window.health.history.caught.up.since = { $day } से आगे का पुराना काम पूरा है
 
 journal.window.health.history.cost.consent = { $recordings } पुराने खंडों, { $day_outputs } दैनिक नतीजों और { $activities } गतिविधियों का काम पूरा करने में आपके चुने हुए मॉडल का इस्तेमाल होगा। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा।
 

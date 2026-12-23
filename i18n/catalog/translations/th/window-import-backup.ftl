@@ -838,7 +838,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = กู้คืนจากข้อมูลสำรองที่เข้ารหัสไม่เสร็จ
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = journal นี้เชื่อมโยงกับการสำรองข้อมูลบนระบบที่โฮสต์แล้ว
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = journal นี้เชื่อมโยงกับข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย sol pbc แล้ว
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = journal นี้ต้องเริ่มขั้นตอนส่งต่อการกู้คืนจากระบบที่โฮสต์ก่อน
 
@@ -2975,7 +2975,7 @@ journal.window.import.progress.time.seconds = { $seconds } วินาที
 
 journal.window.import.progress.time.stage.total = { $stage_time } (รวม { $total_time })
 
-journal.window.import.removal.date.imported = นำเข้าเมื่อ { $day }
+journal.window.import.removal.date.imported = นำเข้า { $day }
 
 journal.window.import.removal.items.body.day = ข้อมูลร่างกายจาก { $day }
 

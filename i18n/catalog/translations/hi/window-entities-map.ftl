@@ -811,7 +811,7 @@ journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
     *[other] { $facet_name } में { $hidden } नाम छिपे हैं
     }
 
-journal.window.entities.detected.hidden.last.detected = आखिरी बार { $day } को पता चला
+journal.window.entities.detected.hidden.last.detected = आखिरी बार पता चला: { $day }
 
 journal.window.entities.detected.hidden.reappeared = { $entity_name } अब भी छिपी हुई पहचानी गई इकाई { $matched_name } से मेल खाता है।
 

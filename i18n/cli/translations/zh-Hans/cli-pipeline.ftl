@@ -258,9 +258,9 @@ journal.cli.backup.restore.already.set.up = 无法开始恢复：你的 journal 
 
 journal.cli.backup.restore.complete = 恢复已完成：{ $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }。
 
-journal.cli.backup.restore.degraded.integrity.failed = 恢复已结束，但有问题：{ $counters }；备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal（{ $reason_field }{ $code }）。
+journal.cli.backup.restore.degraded.integrity.failed = 恢复已结束，但有问题：{ $counters }；备份未通过完整性检查，可能已损坏，因此未将你的 journal 设置为使用该备份（{ $reason_field }{ $code }）。
 
-journal.cli.backup.restore.degraded.integrity.unverified = 恢复结束，但有问题：{ $counters }；随后的检查无法确认备份是否完好，因此你的 journal 未设为该备份（{ $reason_field }{ $code }）。
+journal.cli.backup.restore.degraded.integrity.unverified = 恢复结束，但有问题：{ $counters }；随后的检查无法确认备份是否完好，因此未将你的 journal 设置为使用该备份（{ $reason_field }{ $code }）。
 
 journal.cli.backup.restore.degraded.other = 恢复已结束，但有问题：{ $counters }；恢复已完成，但验证证据不足（{ $reason_field }{ $code }）。
 
@@ -282,7 +282,7 @@ journal.cli.backup.restore.failure.insufficient.free.space = 恢复失败：这�
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = 恢复失败：无法检查已恢复的文件；{ $counters }。
 
-journal.cli.backup.restore.failure.integrity.failed = 恢复失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal；{ $counters }。
+journal.cli.backup.restore.failure.integrity.failed = 恢复失败：备份未通过完整性检查，可能已损坏，因此未将你的 journal 设置为使用该备份；{ $counters }。
 
 journal.cli.backup.restore.failure.integrity.unverified = 恢复失败：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪；{ $counters }。重新运行同一恢复命令，或新建一个 journal。
 
@@ -386,7 +386,7 @@ journal.cli.backup.restore.recording.failure.insufficient.free.space = 写入结
 
 journal.cli.backup.restore.recording.failure.integrity.check.io.failed = 写入结果记录也失败：无法检查已恢复的文件。
 
-journal.cli.backup.restore.recording.failure.integrity.failed = 写入结果记录也失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal。
+journal.cli.backup.restore.recording.failure.integrity.failed = 写入结果记录也失败：备份未通过完整性检查，可能已损坏，因此未将你的 journal 设置为使用该备份。
 
 journal.cli.backup.restore.recording.failure.integrity.unverified = 记录结果也失败了：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。
 

@@ -863,7 +863,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = il ripristino dal backup cifrato non è finito.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = Questo diario ha già un collegamento a un backup ospitato.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = questo diario è già collegato al backup cifrato, gestito da sol pbc.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Questo diario deve prima avviare il passaggio del ripristino ospitato.
 

@@ -2773,7 +2773,7 @@ journal.window.settings.removal.history.group.workout.count =
        *[other] { $count } कसरतें
     }
 
-journal.window.settings.removal.history.imported.day = { $imported_day } को इंपोर्ट किया गया
+journal.window.settings.removal.history.imported.day = इंपोर्ट: { $imported_day }
 
 journal.window.settings.removal.history.visible.count = { $total } में से सबसे नए { $shown } दिख रहे हैं।
 
@@ -3701,7 +3701,7 @@ journal.window.settings.trash.replace.item.title.one = क्या आपके
 
 journal.window.settings.trash.replace.keep.newer = आपके जर्नल में जो है, उसे रखें
 
-journal.window.settings.trash.row.cleared.day = { $cleared_day } को साफ़ किया गया
+journal.window.settings.trash.row.cleared.day = साफ़ किया गया: { $cleared_day }
 
 journal.window.settings.trash.row.facets.count =
     { $quantity ->

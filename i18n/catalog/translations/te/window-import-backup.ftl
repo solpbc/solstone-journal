@@ -892,7 +892,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నుండి రీస్టోర్ పూర్తి కాలేదు.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ఈ జర్నల్‌కు ఇప్పటికే హోస్ట్ చేసిన బ్యాకప్ బైండింగ్ ఉంది
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ఈ జర్నల్ ఇప్పటికే sol pbc నిర్వహించే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు లింక్ అయి ఉంది.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ఈ జర్నల్ ముందు తన హోస్ట్ చేసిన రీస్టోర్ హ్యాండాఫ్ స్టార్ట్ చేయాలి.
 
@@ -3220,7 +3220,7 @@ journal.window.import.progress.time.seconds = { $seconds } సె
 
 journal.window.import.progress.time.stage.total = { $stage_time } (మొత్తం { $total_time })
 
-journal.window.import.removal.date.imported = { $day } దిగుమతి అయింది
+journal.window.import.removal.date.imported = దిగుమతి అయింది: { $day }
 
 journal.window.import.removal.items.body.day = { $day } నాటి శరీర డేటా
 

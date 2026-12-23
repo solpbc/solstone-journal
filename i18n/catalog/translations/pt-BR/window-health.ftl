@@ -923,7 +923,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = nenhum dispositivo
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = não foi possível carregar o estado
 
-journal.window.health.history.caught.up.since = histórico em dia desde { $day }
+journal.window.health.history.caught.up.since = histórico processado a partir de { $day }
 
 journal.window.health.history.cost.consent = concluir { $recordings } segmentos mais antigos, { $day_outputs } resultados diários e { $activities } atividades usa o modelo que você escolheu e pode gerar cobranças do seu provedor. o trabalho de hoje vem primeiro.
 
@@ -2502,9 +2502,9 @@ journal.window.health.work.band.recordings =
        *[other] { $count } aguardando segmentos
     }
 
-journal.window.health.work.done = seu diário está em dia, desde { $day }.
+journal.window.health.work.done = seu diário está em dia com tudo o que há desde { $day }.
 
-journal.window.health.work.done.aside = seu diário está em dia, desde { $day }, exceto pelos itens separados abaixo.
+journal.window.health.work.done.aside = seu diário está em dia com tudo o que há desde { $day }, exceto pelos itens separados abaixo.
 
 journal.window.health.work.hold.allow.older.work = permitir trabalho mais antigo →
 

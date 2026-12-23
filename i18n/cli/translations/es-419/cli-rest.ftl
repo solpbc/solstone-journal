@@ -2748,13 +2748,13 @@ journal.cli.maintenance.usage.face = uso: { $syntax }{ $line_break }{ $command }
 
 journal.cli.maintenance.usage.unknown = uso: { $syntax }{ $line_break }{ $command }: error: argumentos no reconocidos: { $arguments }
 
-journal.cli.maintenance.face.generation = no se admitió la generación del análisis retrospectivo de rostros
+journal.cli.maintenance.face.generation = no se admitió la generación del procesamiento retroactivo de rostros
 
-journal.cli.maintenance.face.log.cache = no se guardó la caché del análisis retrospectivo de rostros: { $detail }
+journal.cli.maintenance.face.log.cache = no se guardó la caché de escaneo del procesamiento retroactivo de rostros: { $detail }
 
 journal.cli.maintenance.face.log.deferred = se aplazó la recuperación de los datos de participación por rostro: { $detail }
 
-journal.cli.maintenance.face.log.failed = falló el análisis retrospectivo de rostros: { $detail }
+journal.cli.maintenance.face.log.failed = falló el procesamiento retroactivo de rostros: { $detail }
 
 journal.cli.maintenance.speakers.discovery.helper = el ayudante de descubrimiento de hablantes falló en la etapa { $stage }: { $reason }
 

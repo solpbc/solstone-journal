@@ -404,7 +404,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = 还没有设备关
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = 无法加载状态
 
-journal.window.health.history.caught.up.since = 历史处理已补至 { $day }
+journal.window.health.history.caught.up.since = 从{ $day }起的历史记录已处理完毕
 
 journal.window.health.history.cost.consent = 处理较早的 { $recordings } 段、{ $day_outputs } 项每日产出和 { $activities } 项活动会使用你选定的模型，提供商可能会因此额外收费。今天的工作优先。
 

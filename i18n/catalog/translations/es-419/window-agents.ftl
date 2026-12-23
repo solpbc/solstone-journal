@@ -925,7 +925,7 @@ journal.window.agents.visible.text.copied = copiado
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = ¿no esperabas esa página? ciérrala. no se conecta nada hasta que ingreses el código.
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = descarga aquí el certificado público de la CA de LAN de tu diario, luego mueve ese archivo a la computadora que ejecuta tu agente. antes de confiar en él ahí, revisa su huella SHA-256 contra esta:
+journal.window.agents.visible.text.download.your.journal.s.public.lan = descarga aquí el certificado público de la CA de LAN de tu diario, luego mueve ese archivo a la computadora que ejecuta tu agente. antes de confiar en él ahí, compara su huella SHA-256 con esta:
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = ocho caracteres al azar, sin nada tuyo en ellos. como la dirección obtiene un certificado real, queda escrita en los registros públicos de certificados. ese registro es permanente: permanece aunque desactives solstone.me, y muestra que existió una dirección, no de quién.
 

@@ -2650,7 +2650,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
        *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်
     }
 
-journal.window.settings.removal.history.imported.day = { $imported_day } တွင် ထည့်သွင်းခဲ့သည်
+journal.window.settings.removal.history.imported.day = ထည့်သွင်းခဲ့သည်: { $imported_day }
 
 journal.window.settings.removal.history.visible.count = စုစုပေါင်း { $total } ခုထဲမှ နောက်ဆုံး { $shown } ခုကို ပြထားသည်။
 
@@ -3418,7 +3418,7 @@ journal.window.settings.trash.replace.item.title.one = ဂျာနယ်ထဲ�
 
 journal.window.settings.trash.replace.keep.newer = ဂျာနယ်ထဲ ရှိနေသည်ကို ဆက်သိမ်း
 
-journal.window.settings.trash.row.cleared.day = { $cleared_day } တွင် ရှင်းလင်းခဲ့သည်
+journal.window.settings.trash.row.cleared.day = ရှင်းလင်းခဲ့သည်: { $cleared_day }
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
        *[other] ကဏ္ဍ { $facets } ခုတွင် ရှိသည်

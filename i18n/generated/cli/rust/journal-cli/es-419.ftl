@@ -8548,13 +8548,13 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e7370656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e74726173682e6572617365 = completa las tareas interrumpidas de la papelera y borra lo que ya cumplió el plazo.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e67656e65726174696f6e = no se admitió la generación del análisis retrospectivo de rostros
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e67656e65726174696f6e = no se admitió la generación del procesamiento retroactivo de rostros
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e6c6f672e6361636865 = no se guardó la caché del análisis retrospectivo de rostros: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e6c6f672e6361636865 = no se guardó la caché de escaneo del procesamiento retroactivo de rostros: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e6c6f672e6465666572726564 = se aplazó la recuperación de los datos de participación por rostro: { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e6c6f672e6661696c6564 = falló el análisis retrospectivo de rostros: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e6c6f672e6661696c6564 = falló el procesamiento retroactivo de rostros: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e666163652e7072696f72697479 = la prioridad del historial de rostros no está disponible: { $error }
 

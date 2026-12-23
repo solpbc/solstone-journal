@@ -3413,7 +3413,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e7468652e726573746f72652e66726f6d2e656e637279707465642e6261636b75702e6469646e = die Wiederherstellung aus der verschlüsselten Sicherung wurde nicht fertig.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e746869732e6a6f75726e616c2e616c72656164792e6861732e612e686f73746564 = Dieses Journal ist schon mit einer gehosteten Sicherung verknüpft.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e746869732e6a6f75726e616c2e616c72656164792e6861732e612e686f73746564 = dieses Journal ist schon mit der verschlüsselten Sicherung verknüpft, die sol pbc betreibt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e746869732e6a6f75726e616c2e6d7573742e73746172742e6974732e686f73746564 = Dieses Journal muss zuerst seine Übergabe der gehosteten Wiederherstellung starten.
 
@@ -14417,7 +14417,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6a6f75726e616c2e617263686976652e737
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6465736372697074696f6e = deine Google Keep-Notizen, Checklisten, Anhänge und Blogger-Blogs aus einem Google Takeout-Export übernehmen
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = wähle in Google Takeout Keep und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
+m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = wähle in Google Takeout ("Google Datenexport") Google Keep ("Google Notizen") aus und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6e616d65 = Google Takeout
 
