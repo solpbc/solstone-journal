@@ -877,6 +877,24 @@ async fn change_over(
 
 #[tokio::test]
 async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_between_them() {
+    // The environment says where the socket is, and every test here shares that.
+    // So this one runs again by itself, with a socket of its own.
+    let Some(socket) = std::env::var_os("CHANGE_TEST_SOCKET") else {
+        let place = tempfile::tempdir().expect("socket directory");
+        let socket = place.path().join("s");
+        let ran = std::process::Command::new(std::env::current_exe().expect("test binary"))
+            .args([
+                "--exact",
+                "authorization_gate::the_local_port_and_the_owners_socket_make_a_repeated_change_once_between_them",
+            ])
+            .env("CHANGE_TEST_SOCKET", &socket)
+            .env(solstone_core_local_endpoint::SOCKET_ENV, &socket)
+            .output()
+            .expect("the test runs again");
+        let said = String::from_utf8_lossy(&ran.stdout);
+        assert!(ran.status.success() && said.contains("1 passed"), "{said}");
+        return;
+    };
     let fixture = Fixture::established(0);
     let (authorization_sender, authorization) = watch::channel(posture(&fixture));
     let (routes, made) = counted(&fixture.root);
@@ -901,9 +919,6 @@ async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_betwee
         let stream = tokio::net::TcpStream::connect(address).await;
         change_over(stream.expect("loopback connects")).await
     };
-    let socket = solstone_core_local_endpoint::socket_for_journal(&fixture.root)
-        .expect("socket path")
-        .expect("this journal has a socket");
     let over_socket = || async {
         let stream = tokio::net::UnixStream::connect(&socket).await;
         change_over(stream.expect("socket connects")).await
