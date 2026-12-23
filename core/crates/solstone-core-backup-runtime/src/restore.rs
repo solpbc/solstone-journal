@@ -3837,6 +3837,52 @@ mod tests {
     }
 
     #[test]
+    fn nothing_that_needs_the_server_lock_starts_while_a_restore_runs() {
+        struct Meanwhile<'a>(Script, &'a dyn Fn());
+        impl ToolRunner for Meanwhile<'_> {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                (self.1)();
+                self.0.run(request)
+            }
+        }
+        let refused = Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED);
+        for (copied, status) in [(0, "ok"), (1, "error")] {
+            let journal = tempfile::tempdir().unwrap();
+            let journal = journal.path();
+            let key = solstone_core_backup::generate_and_store_keys(journal)
+                .unwrap()
+                .recovery_key;
+            let looks = std::cell::Cell::new(0);
+            let meanwhile = || {
+                looks.set(looks.get() + 1);
+                let idle = Script::new(vec![]);
+                let with = services(&idle, &TestClock, &Maintenance);
+                let second = restore_journal(journal, &with, &Recorder::new(), destination(), &key);
+                assert_eq!(second.reason_code.as_deref(), refused);
+                let change = crate::rotation::rotate_recovery_key(journal, &with);
+                assert_eq!(change.reason_code.as_deref(), Some("pds_recovery_bound"));
+                assert!(restore_sweep::server_lock(journal).is_err());
+                assert!(idle.calls.borrow().is_empty());
+            };
+            let script = Script::new(vec![
+                output(0, &catalog()),
+                output(copied, RESTORE_SUMMARY),
+                output(0, ""),
+            ]);
+            let first = restore_journal(
+                journal,
+                &services(&Meanwhile(script, &meanwhile), &TestClock, &Maintenance),
+                &Recorder::new(),
+                destination(),
+                &key,
+            );
+            assert_eq!(first.status, status, "{first:?}");
+            assert!(looks.get() > 1);
+            assert!(restore_sweep::server_lock(journal).is_ok());
+        }
+    }
+
+    #[test]
     fn a_blocked_notice_rewrite_keeps_mobile_restore_pending_until_retry() {
         let journal = tempfile::tempdir().unwrap();
         let root = journal.path();

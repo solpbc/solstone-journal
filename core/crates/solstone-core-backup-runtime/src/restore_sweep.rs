@@ -41,9 +41,27 @@ pub(crate) fn server_absent(journal: &Path) -> bool {
     matches!(journal.join("pds").symlink_metadata(),Err(e) if e.kind()==io::ErrorKind::NotFound)
 }
 
-// PDS creation and adoption take this same lock. Backup and restore
-// exclude config locks, so copying a tree cannot replace the held file.
-pub(crate) fn server_lock(journal: &Path) -> io::Result<fs::File> {
+/// The lock PDS creation and adoption take, let go as this is dropped.
+/// Closing the file isn't enough: a child another thread is starting has a copy
+/// of every open file for a moment, and the lock stays held until that closes.
+pub(crate) struct ServerLock(fs::File);
+
+impl ServerLock {
+    pub(crate) fn take(file: fs::File) -> Result<Self, fs::TryLockError> {
+        file.try_lock()?;
+        Ok(Self(file))
+    }
+}
+
+impl Drop for ServerLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
+// Backup and restore exclude config locks, so copying a tree cannot replace
+// the held file.
+pub(crate) fn server_lock(journal: &Path) -> io::Result<ServerLock> {
     fs::create_dir_all(journal.join("config"))?;
     let file = fs::File::options()
         .read(true)
@@ -51,8 +69,7 @@ pub(crate) fn server_lock(journal: &Path) -> io::Result<fs::File> {
         .create(true)
         .truncate(false)
         .open(journal.join("config/.pds.lock"))?;
-    file.try_lock().map_err(io::Error::other)?;
-    Ok(file)
+    ServerLock::take(file).map_err(io::Error::other)
 }
 
 fn pending_copy(journal: &Path) -> bool {
@@ -664,6 +681,20 @@ mod tests {
             fs::read(root.join("mcp-endpoint/owner-state.json")).unwrap(),
             b"live-owner"
         );
+    }
+
+    #[test]
+    fn the_server_lock_is_free_again_while_a_starting_child_still_has_a_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let held = server_lock(dir.path()).unwrap();
+        assert!(server_lock(dir.path()).is_err());
+        let copy = held.0.try_clone().unwrap();
+        drop(held);
+        let again = server_lock(dir.path()).unwrap();
+        drop(copy);
+        assert!(server_lock(dir.path()).is_err());
+        drop(again);
+        assert!(server_lock(dir.path()).is_ok());
     }
 
     #[test]
