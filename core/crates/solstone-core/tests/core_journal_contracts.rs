@@ -11,5 +11,7 @@ mod indexer;
 mod indexer_search;
 #[path = "journal_config.rs"]
 mod journal_config;
+#[path = "library_photo_day.rs"]
+mod library_photo_day;
 #[path = "top_production_reach.rs"]
 mod top_production_reach;

@@ -697,11 +697,14 @@ fn collection_photo_authorized(journal: &Path, dir: &Path, input: &Input) -> Res
         }
         return Ok(false);
     }
-    let historical = input.receipt.day != jiff::ZonedDateTime::now().strftime("%Y%m%d").to_string();
-    if historical && crate::holding::read_thinking_and_band4(journal).1 {
-        return Ok(false);
-    }
-    Ok(true)
+    Ok(!held_as_older_history(journal, &input.receipt.day))
+}
+
+/// Whether the owner paused work on older days and `day` is one. A policy that
+/// can't be read holds nothing here; the scheduler holds on its own.
+fn held_as_older_history(journal: &Path, day: &str) -> bool {
+    crate::holding::read_thinking_and_band4(journal).1
+        && solstone_core_system::daily_coverage::is_past_day(journal, day, Timestamp::now())
 }
 
 fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
@@ -785,11 +788,7 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
         save_wanted_state(journal, &wanted)?;
         return Ok(false);
     }
-    let historical = input.receipt.day != jiff::ZonedDateTime::now().strftime("%Y%m%d").to_string();
-    if historical && crate::holding::read_thinking_and_band4(journal).1 {
-        return Ok(false);
-    }
-    Ok(true)
+    Ok(!held_as_older_history(journal, &input.receipt.day))
 }
 
 fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Result<(), String> {

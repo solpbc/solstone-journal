@@ -162,8 +162,11 @@ mod tests {
     mod delta_generation;
     mod gone_recovery;
     mod mac_multi_device;
+    mod owner_day;
     mod photo_collections;
     mod receipt;
+    #[cfg(unix)]
+    mod scan_restart;
     mod shared_receipts;
     use crate::types::{
         ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AssetAlbumRef, AssetExtended, AssetLocation,

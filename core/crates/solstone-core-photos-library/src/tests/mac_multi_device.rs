@@ -2301,6 +2301,68 @@ fn partial_legacy_flat_scan_never_attributed_to_previous_scanner_while_completed
 }
 
 #[test]
+fn a_third_device_starting_over_a_partial_flat_scan_credits_it_to_nobody() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let (last_valid, scanning, starting) = ("sha256:phone", "sha256:mac", "sha256:tablet");
+    write_authorized_clients(journal, &[last_valid, scanning, starting]);
+    let scan = holding_root(journal).join("scan");
+    fs::create_dir_all(&scan).unwrap();
+    fs::write(
+        scan.join("smart_albums.json"),
+        serde_json::to_vec(&std_catalog()).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        scan.join("batch-000000.json"),
+        json!({
+            "batch_index": 0,
+            "rows": [make_row("partial", "2026-12-01T10:00:00Z", &[SMART_CAPTURED_BY_ME])],
+        })
+        .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        holding_root(journal).join("state.json"),
+        json!({
+            "schema": 1,
+            "paused": false,
+            "scan_active": true,
+            "scan_complete": true,
+            "scan_paused": false,
+            "scan_items_checked": 1,
+            "scan_items_total": 5,
+            "last_valid_scan_cid": last_valid,
+            "last_valid_scan_mode": "captured_by_me",
+            "scan_owner": { "cid": scanning, "last_batch_at": "2020-01-01T00:00:00Z" },
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    finish_device_scan(
+        journal,
+        starting,
+        "iPad",
+        "ipad",
+        Some(27),
+        Some("ipados"),
+        std_catalog(),
+        vec![make_row(
+            "fresh",
+            "2026-12-05T10:00:00Z",
+            &[SMART_CAPTURED_BY_ME],
+        )],
+    );
+    for other in [last_valid, scanning] {
+        assert!(!device_scan_dir(journal, other).exists(), "{other}");
+    }
+    let selected = load_decisions(journal).unwrap();
+    assert_eq!(selected.len(), 1);
+    assert_eq!(selected[0].id, "fresh");
+}
+
+#[test]
 fn persisted_digests_returns_none_after_sense_leaves_photo_out() {
     let dir = tempfile::tempdir().unwrap();
     let journal = dir.path();

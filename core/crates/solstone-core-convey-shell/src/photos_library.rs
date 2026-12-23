@@ -2404,6 +2404,89 @@ mod tests {
         assert!(!root.join("chronicle").exists());
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_scan_that_cannot_start_empty_asks_for_a_restart_and_then_recovers() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid = "sha256:2727272727272727272727272727272727272727272727272727272727272727";
+        let app = test_app(
+            root.to_owned(),
+            AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                leaf_spki: Vec::new(),
+            },
+        );
+        let post = async |step: &str, body: serde_json::Value| {
+            let uri = format!("/app/devices/photos-library/scan/{step}");
+            send_json(&app, "POST", &uri, Some(body)).await
+        };
+        let start = async |attempt: &str| {
+            post(
+                "start",
+                json!({
+                    "scan_id": attempt,
+                    "device_name": "Phone",
+                    "device_kind": "iphone",
+                    "access_state": "authorized",
+                    "total_items": 2,
+                    "smart_albums": [
+                        {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 2},
+                        {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+                    ]
+                }),
+            )
+            .await
+        };
+        let batch = async |attempt: &str, index: u32, id: &str| {
+            post(
+                "batch",
+                json!({
+                    "scan_id": attempt,
+                    "batch_index": index,
+                    "rows": [{
+                        "id": id,
+                        "captured_at": "2026-12-01T12:00:00Z",
+                        "media_type": "photo",
+                        "albums": [{"id": "sa-cbm", "kind": "smart", "subtype": 1000000220}]
+                    }]
+                }),
+            )
+            .await
+        };
+        assert_eq!(start("abandoned").await.0, StatusCode::OK);
+        assert_eq!(batch("abandoned", 0, "old").await.0, StatusCode::OK);
+        assert_eq!(batch("abandoned", 1, "old-tail").await.0, StatusCode::OK);
+
+        let staging =
+            solstone_core_photos_library::device_scan_dir(root, cid).with_extension("staging");
+        let set_mode = |mode| {
+            std::fs::set_permissions(&staging, std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        set_mode(0o500);
+        let refused = start("next").await;
+        set_mode(0o700);
+        assert_eq!(refused.0, StatusCode::CONFLICT);
+        assert_eq!(refused.1["reason_code"], "photos_scan_restart");
+        let body = refused.1.to_string();
+        for private in [
+            root.to_str().unwrap(),
+            "photos-library",
+            staging.file_name().unwrap().to_str().unwrap(),
+            "ermission",
+        ] {
+            assert!(!body.contains(private), "{private}: {body}");
+        }
+
+        assert_eq!(start("next").await.0, StatusCode::OK);
+        assert_eq!(batch("next", 0, "new").await.0, StatusCode::OK);
+        let (status, body) = post("finish", json!({"scan_id": "next"})).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["summary"]["total_assets"], 1);
+    }
+
     #[tokio::test]
     async fn scan_start_contract_http_codes_and_mixed_device_isolation() {
         let dir = tempfile::tempdir().unwrap();

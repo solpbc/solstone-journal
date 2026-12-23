@@ -147,6 +147,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - with confidential processing, a connection that kept stalling could hold up your journal's thinking and speech transcription for a long time. now your journal stops waiting for it after about two minutes and goes on with other work. speech it couldn't transcribe is tried again later.
 - with confidential processing, if the service took too long to answer your journal's check, your journal said the service didn't pass verification. now it says it couldn't reach the service to verify it. either way, nothing is sent.
 - on some linux computers, Fedora included, installing or updating your journal could stop with "journal version mismatch" if `LC_ALL` in your terminal named a language the computer doesn't have installed. now it finishes.
+- if you paused imports and older history, photos you took today could wait with the older ones when your journal's computer wasn't set to your home time zone. your journal now goes by your home time zone to tell which photos are older. photos from earlier days stay paused.
 
 ## [2.0.119] - 2026-12-23
 
