@@ -472,7 +472,6 @@
   // A new view takes focus at its heading and is announced by name. A day
   // step keeps focus where the owner left it, on the step they pressed.
   function settleAfterMove(mode, label) {
-    typed = typed.filter((field) => field.isConnected);
     const view = window.SolViews?.current();
     window.SolViews?.whenReady(view, TRANSITION_WAIT_MS).then(() => {
       restoreScroll(mode);
@@ -576,10 +575,12 @@
 
   // Loads the address as a new page, once the journal is there to give it. Only
   // the owner's own move does that: one the page started fails instead, and
-  // "try again" is theirs.
-  async function loadWhole(move, target, stampKey, mode) {
+  // "try again" is theirs. `mayGo` has the last word before the page goes.
+  async function loadWhole(move, target, stampKey, mode, mayGo = () => true) {
     if (!move.asked) throw new Error('Only a new page can show this');
     await move.linkReady();
+    // Asked last: the owner can type for as long as the link is out.
+    if (!mayGo()) return;
     target.whole = true;
     if (move.commit()) fullLoad(target.url, stampKey, mode);
   }
@@ -598,21 +599,39 @@
       (move, target) => loadWhole(move, target, null, mode));
   }
 
-  // The fields of the view on the page that the owner has typed in.
-  let typed = [];
+  // What each field held before the owner first changed it. Kept only as long as
+  // the field itself.
+  const before = new WeakMap();
+  // Goes up with every change the owner makes to a field.
+  let inputs = 0;
+  const FIELDS = 'input, textarea, select, [contenteditable]';
+  const picks = (field) => /^(checkbox|radio)$/.test(field.type);
+  const holds = (field) => (picks(field) ? String(field.checked) : field.value ?? field.textContent);
+  const TYPED = /^(text|search|email|url|tel|password|number|textarea)$/;
 
-  function onTyped(event) {
+  function onBeforeChange(event) {
     const field = event.target;
-    if (!field?.closest?.('#main-content') || !field.matches('input, textarea, [contenteditable]')) return;
-    if (!typed.includes(field)) typed.push(field);
+    if (field?.matches?.(FIELDS) && !before.has(field)) before.set(field, holds(field));
   }
 
-  // Something is open, or typed and not cleared since.
+  function onChange(event) {
+    const field = event.target;
+    if (!field?.matches?.(FIELDS)) return;
+    inputs += 1;
+    // Safari doesn't focus a box or a list that is clicked, so nothing came
+    // before this.
+    if (!before.has(field)) before.set(field, picks(field) ? String(!field.checked) : null);
+  }
+
+  // Something here would be lost with the page: a dialog is open, a field no
+  // longer holds what it did before the owner changed it, or it holds text its
+  // markup doesn't, as a draft the view put back does. Read from the fields as
+  // they are now.
   function edited() {
-    return !!document.querySelector('[data-convey-active-dialog]') || typed.some((field) => {
-      const text = field.value ?? field.textContent;
-      return field.isConnected && text.trim() !== '' && text !== (field.defaultValue ?? '');
-    });
+    return !!document.querySelector('[data-convey-active-dialog]')
+      || Array.from(document.getElementById('main-content').querySelectorAll(FIELDS))
+        .some((field) => (before.has(field) && holds(field) !== before.get(field))
+          || (TYPED.test(field.type) && !field.readOnly && !field.disabled && field.value.trim() !== '' && field.value !== field.defaultValue));
   }
 
   // The journal is another build, so only a new page can show the address, and
@@ -625,11 +644,12 @@
       action: window.JournalI18n.render('journal.window.shared.move.reload.action')
     });
     if (!yes) return 'cancelled';
-    return go(url, mode === 'pop' ? 'push' : mode, true, true);
+    return go(url, mode === 'pop' ? 'push' : mode, true, inputs);
   }
 
-  // `agreed`: the owner has said yes to losing what is typed here.
-  async function go(url, mode, asked = true, agreed = false) {
+  // `agreed`: how far `inputs` was when the owner said yes to losing what is
+  // here. A yes doesn't cover what is typed after it.
+  async function go(url, mode, asked = true, agreed = null) {
     const name = viewOf(url.pathname);
     const app = knownApp(name);
     const current = window.SolViews.current();
@@ -638,10 +658,10 @@
     if (params && typeof current.handle?.update === 'function') return step(url, mode, name, params, current.staged, asked);
     let place = null;
     let ask = false;
-    const loadNewBuild = (move, target, stampKey) => {
-      ask = move.asked && !agreed && edited();
-      return ask ? undefined : loadWhole(move, target, stampKey, mode);
-    };
+    const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
+      ask = agreed !== inputs && edited();
+      return !ask;
+    });
     const result = await startMove({ url, mode, to: placeName(url, app), asked }, () => place?.(), async (move, target) => {
       if (!(await admitted(move))) return lockedOut(move, target, mode);
       // A page that has learned the journal is another build, or that doesn't
@@ -968,7 +988,9 @@
     drawnHref = window.location.href;
     drawnDay = window.JournalClock.today();
     document.addEventListener('click', onClick);
-    document.addEventListener('input', onTyped);
+    document.addEventListener('focusin', onBeforeChange);
+    document.addEventListener('beforeinput', onBeforeChange);
+    document.addEventListener('input', onChange);
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     if (typeof fragmentText === 'string') fragments.set(name, { text: fragmentText });
     window.addEventListener('popstate', onPopState);

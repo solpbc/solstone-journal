@@ -1379,7 +1379,7 @@ asyncCase('contract: dispose leaves no listener, timer, subscription, observer, 
   const after = footprint(page);
   // The router listens on the document and window for the page's life; it
   // started with home and doesn't grow.
-  const router = { documentListeners: 4, windowListeners: 5, connections: 1 };
+  const router = { documentListeners: 6, windowListeners: 5, connections: 1 };
   assert.deepStrictEqual(after, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -1397,7 +1397,7 @@ asyncCase('contract: a mount that throws part-way takes back what it added, and 
   await page.boot('home').catch(() => {});
   await page.clock.advance(15000);
   const failed = footprint(page);
-  const router = { documentListeners: 4, windowListeners: 5, connections: 1 };
+  const router = { documentListeners: 6, windowListeners: 5, connections: 1 };
   assert.deepStrictEqual(failed, {
     ...before,
     documentListeners: before.documentListeners + router.documentListeners,
@@ -2338,11 +2338,19 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
 });
 
-// Text typed into the view on the page, and the question that stands for it.
-function typeInto(page, text) {
-  const field = page.document.createElement('textarea');
-  Object.assign(field, { defaultValue: '', value: text });
+// A field of the view on the page, as the view drew it, and what the owner types
+// into it.
+function fieldOn(page, props = {}) {
+  const field = page.document.createElement(props.type === 'textarea' ? 'textarea' : 'input');
+  Object.assign(field, { type: 'text', defaultValue: '', value: '' }, props);
   page.main().appendChild(field);
+  return field;
+}
+
+function typeInto(page, text, field = fieldOn(page, { type: 'textarea' })) {
+  page.document.dispatchEvent({ type: 'focusin', target: field });
+  page.document.dispatchEvent({ type: 'beforeinput', target: field });
+  field.value = text;
   page.document.dispatchEvent({ type: 'input', target: field });
   return field;
 }
@@ -2415,17 +2423,68 @@ asyncCase('move: another build asks before it takes what is typed here, and only
   }
 });
 
-asyncCase('move: nothing typed, or typed and cleared, is nothing to ask about', async () => {
-  for (const text of [null, '', '  ']) {
+asyncCase('move: what would be lost is read from the fields as the page is about to go', async () => {
+  const box = (page, checked) => {
+    const field = fieldOn(page, { type: 'checkbox', value: 'on', checked: false });
+    for (const next of checked) {
+      field.checked = next;
+      page.document.dispatchEvent({ type: 'input', target: field });
+    }
+  };
+  const held = {
+    'a saved name the owner cleared': [true, (page) => typeInto(page, '', fieldOn(page, { value: 'Ada' }))],
+    'a draft the view put back, with nothing typed since': [true, (page) => fieldOn(page, { type: 'search', value: 'half a' })],
+    'a box ticked without focus': [true, (page) => box(page, [true])],
+    'a box ticked and unticked': [false, (page) => box(page, [true, false])],
+    'nothing': [false, () => {}],
+    'an untouched field': [false, (page) => fieldOn(page, { defaultValue: 'as it came', value: 'as it came' })],
+    'typed and cleared': [false, (page) => typeInto(page, '', typeInto(page, 'half a'))],
+    'typed, then the view drew itself again': [false, (page) => typeInto(page, 'half a').remove()]
+  };
+  for (const [what, [asks, hold]] of Object.entries(held)) {
     const page = makePage();
     page.answerAll();
     await page.boot('home');
-    if (text !== null) typeInto(page, text);
-    const asked = answering(page);
+    hold(page);
+    const asked = answering(page, null);
     page.setBuildChanged(true);
-    await page.loads('/app/body/');
-    assert.deepStrictEqual(asked, []);
+    page.click('/app/body/');
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([asked.length, page.record.assigned.length], asks ? [1, 0] : [0, 1], what);
   }
+});
+
+asyncCase('move: words typed while the page waits for the journal, or after a yes, are asked about', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.setBuildChanged(true);
+  const asked = answering(page, true, true);
+  // Nothing is typed when the owner presses, and the journal has stopped
+  // answering without the page knowing.
+  page.silent = true;
+  page.click('/app/body/');
+  await page.clock.advance(1000);
+  const draft = typeInto(page, 'half a');
+  assert.deepStrictEqual([asked.length, page.record.assigned], [0, []]);
+  // Back, and lost again once the owner has said yes.
+  page.window.SolQuestion.ask = ((ask) => (question) => {
+    if (!asked.length) {
+      page.setLinkLost(true);
+      page.silent = true;
+    }
+    return ask(question);
+  })(page.window.SolQuestion.ask);
+  page.silent = false;
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([asked.length, page.record.assigned], [1, []], 'asked before it goes');
+  typeInto(page, 'half a thought', draft);
+  page.silent = false;
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.strictEqual(asked.length, 2, 'the first yes was for fewer words');
+  assert.strictEqual(page.record.assigned.length, 1);
 });
 
 asyncCase('move: a back to another build\'s view asks once this page\'s address is back, so no step closes the question', async () => {
