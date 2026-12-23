@@ -5765,6 +5765,10 @@ for (const first of ['search', 'home']) {
     assert.strictEqual(at(), 'beta /app/search/?q=beta');
     assert.strictEqual(views.pops, 0, 'the view isn\'t told of a back that only gave up the move');
     assert.strictEqual(page.server.of('/app/search/api/search?q=alpha').length, reads);
+    // A browser tells of a changed hash after the back it came with, and by the
+    // last one the page's own address is up again.
+    page.window.dispatchEvent({ type: 'hashchange' });
+    assert.strictEqual(views.hashes, undefined, 'nor of a hash that changed with it');
     page.history.back();
     await page.clock.advance(400);
     assert.strictEqual(at(), 'alpha /app/search/?q=alpha', 'the next one goes back');

@@ -267,17 +267,21 @@
   // another view, or only gave up a held move. The view stays as it is until the
   // move is done, so `ctx.on` doesn't tell it (views.js).
   const taken = new WeakSet();
+  let tookLast = false;
+  function take(event) {
+    taken.add(event);
+    tookLast = true;
+  }
+  // A changed hash is told after its back, so it is taken with it.
   function tookBack(event) {
-    if (event.type === 'popstate') return taken.has(event);
-    // A hash that changed on the way, while the address isn't the page's.
-    const held = window.solMoves.current();
-    return restoring !== null || (held?.mode === 'pop' && !held.committed);
+    return event.type === 'popstate' ? taken.has(event) : tookLast;
   }
 
   function onPopState(event) {
     if (!active) return;
+    tookLast = false;
     if (restoring) {
-      taken.add(event);
+      take(event);
       restoring.done();
       return;
     }
@@ -289,7 +293,7 @@
     // a new day being read, so their back goes back.
     if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)) {
       const stays = drawn();
-      taken.add(event);
+      take(event);
       held.end('cancelled');
       putBack(stays);
       return;
@@ -308,7 +312,7 @@
       drawnHref = window.location.href;
       return;
     }
-    taken.add(event);
+    take(event);
     const url = new URL(window.location.href);
     if (!isPilot(viewOf(path))) leave(url, 'pop');
     else go(url, 'pop');
