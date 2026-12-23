@@ -1022,6 +1022,13 @@ fn a_booted_supervisor_reaps_decoded_audio_a_killed_analysis_left_behind() {
             "extract-killed",
             killed,
         ),
+        planted(
+            &journal
+                .0
+                .join("imports/archive-merge-work/runs/killed/staged-publish"),
+            "chronicle",
+            killed,
+        ),
     ];
     let in_flight = planted(&temp, "solstone-transcribe-vad-live", SystemTime::now());
 

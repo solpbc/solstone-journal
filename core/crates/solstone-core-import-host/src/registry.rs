@@ -3193,6 +3193,7 @@ fn run_archive_with_seams(
                         )
                     ));
                 }
+                discard_merged_zip(journal, &dispatch, &outcome);
                 let mut text = cli_render::source_archive_merge_complete(
                     dispatch.source,
                     outcome.merge_summary.segments_copied,
@@ -3233,6 +3234,7 @@ fn run_archive_with_seams(
                         )
                     ));
                 }
+                discard_merged_zip(journal, &dispatch, &outcome);
                 success(cli_render::source_archive_already_present(dispatch.source))
             }
             RetryDisposition::Incomplete => {
@@ -3509,18 +3511,36 @@ pub(crate) fn run_strava(
     run
 }
 
-/// A Strava download uploaded through the import page is staged under the
-/// journal's `imports/`. Only its workout list is ever read, and the download
-/// itself is never kept: once the run ends, successfully or not, the staged copy
-/// is removed. A file the owner pointed the command at anywhere else is left
-/// alone.
+/// Remove a journal ZIP uploaded through the import page once its merge is
+/// recorded: every recording in it is in the journal, or was already. The page
+/// merges from a copy it made for the preview, so the upload and every such copy
+/// go. One with something the merge left out stays.
+fn discard_merged_zip(journal: &Path, dispatch: &RegistryDispatch, outcome: &ArchiveMergeResult) {
+    if outcome.merge_summary.left_something_out() {
+        return;
+    }
+    discard_uploaded_download(journal, &dispatch.media);
+    if let Err(error) =
+        solstone_core_import::snapshot::discard_download(journal, &dispatch.timestamp)
+    {
+        log::warn!("import: a merged ZIP's upload couldn't be removed: {error}");
+    }
+}
+
+/// Remove an upload the journal has no more use for: a Strava download, of which
+/// only the workout list is ever read, once its run ends, and a journal ZIP once
+/// it is merged. The import page stages both under the journal's `imports/`. A
+/// file the owner pointed the command at anywhere else is left alone.
 fn discard_uploaded_download(journal: &Path, media: &Path) {
     let (Ok(imports), Ok(media)) = (journal.join("imports").canonicalize(), media.canonicalize())
     else {
         return;
     };
-    if media.starts_with(&imports) && media.is_file() {
-        let _ = std::fs::remove_file(&media);
+    if media.starts_with(&imports)
+        && media.is_file()
+        && let Err(error) = std::fs::remove_file(&media)
+    {
+        log::warn!("import: an uploaded file that is done with couldn't be removed: {error}");
     }
 }
 
@@ -5493,6 +5513,96 @@ mod tests {
             br#"{"ids":{"held-aside":{"state":"deleted","dir":"held-aside"}}}"#,
         )
         .unwrap();
+    }
+
+    /// A ZIP uploaded through the import page sits under the journal's
+    /// `imports/`; its merge copied everything out of it.
+    #[test]
+    fn an_uploaded_journal_zip_goes_once_its_merge_succeeded_and_only_then() {
+        let members: &[(&str, &[u8])] =
+            &[("chronicle/20260809/120000_60/audio.flac", b"made-up audio")];
+        let journal = tempfile::tempdir().unwrap();
+        let upload = |id: &str, members: &[(&str, &[u8])]| {
+            let folder = journal.path().join("imports").join(id);
+            fs::create_dir_all(&folder).unwrap();
+            let zip = write_test_archive(&folder, "made-up.zip", members);
+            let record = serde_json::json!({"file_path": zip.to_str().unwrap()});
+            fs::write(folder.join("import.json"), record.to_string()).unwrap();
+            zip
+        };
+        // The page merges from the copy it previewed.
+        let preview = |uploaded: &Path| {
+            let copies = uploaded.with_file_name("preview-a1b2c3");
+            fs::create_dir_all(&copies).unwrap();
+            let copy = copies.join("made-up.zip");
+            fs::copy(uploaded, &copy).unwrap();
+            copy
+        };
+        // One an earlier version merged and left.
+        let earlier = upload("20260801_090000", members);
+
+        for id in ["20260809_090000", "20260809_100000"] {
+            let uploaded = upload(id, members);
+            let copy = preview(&uploaded);
+            let run = run(archive_dispatch(&copy, id), journal.path());
+            assert_eq!(run.exit_code, 0, "{}", run.stderr);
+            assert!(
+                !uploaded.exists(),
+                "merged, and merged again with nothing new"
+            );
+            assert!(!copy.parent().unwrap().exists());
+            assert!(
+                uploaded.with_file_name("import.json").exists(),
+                "the import itself stays"
+            );
+        }
+        assert!(earlier.exists());
+
+        // One with an import that wasn't brought in, as this journal has its own.
+        let left_out = upload(
+            "20260809_140000",
+            &[
+                ("chronicle/20260809/130000_60/audio.flac", b"made-up audio"),
+                ("imports/20260801_090000/import.json", b"{}"),
+            ],
+        );
+        let copy = preview(&left_out);
+        let run_again = run(archive_dispatch(&copy, "20260809_140000"), journal.path());
+        assert_eq!(run_again.exit_code, 0, "{}", run_again.stderr);
+        assert!(left_out.exists());
+
+        // One the owner keeps somewhere else is theirs.
+        let elsewhere = tempfile::tempdir().unwrap();
+        let own = write_test_archive(elsewhere.path(), "own.zip", members);
+        assert_eq!(
+            run(archive_dispatch(&own, "20260809_110000"), journal.path()).exit_code,
+            0
+        );
+        assert!(own.exists());
+
+        // A merge that set someone aside, and one that can't be read, may be run again.
+        populate_test_a_target(journal.path());
+        let staged = upload(
+            "20260809_120000",
+            &[(
+                "entities/ambig-source/entity.json",
+                br#"{"id":"ambig-source","name":"Qxjvplmzt","type":"Person"}"#,
+            )],
+        );
+        assert_ne!(
+            run(archive_dispatch(&staged, "20260809_120000"), journal.path()).exit_code,
+            0
+        );
+        assert!(staged.exists());
+        let folder = journal.path().join("imports/20260809_130000");
+        fs::create_dir_all(&folder).unwrap();
+        let broken = folder.join("broken.zip");
+        fs::write(&broken, b"not a zip").unwrap();
+        assert_ne!(
+            run(archive_dispatch(&broken, "20260809_130000"), journal.path()).exit_code,
+            0
+        );
+        assert!(broken.exists());
     }
 
     #[test]

@@ -140,6 +140,10 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "imports/.garmin-run/scan",
     "imports/.garmin-run/placed",
     "imports/.garmin-run/pages",
+    // A journal merge's own copies of recordings. What a run set aside, and its
+    // decision log, are carried.
+    "imports/archive-merge-work/extract-*",
+    "imports/archive-merge-work/runs/*/staged-publish",
     // Uncommitted upload staging is rebuilt or resumed from the sending device.
     "imports/.save-tmp",
     "imports/.uploads",
@@ -291,6 +295,23 @@ mod tests {
         assert!(!copy_excluded("imports/.oura-zone.json"));
         assert!(!copy_excluded("imports/.oura-coverage.json"));
         assert!(!copy_excluded("imports/oura.json"));
+    }
+
+    #[test]
+    fn a_merges_own_copies_are_left_out_and_its_records_are_carried() {
+        let work = "imports/archive-merge-work";
+        let recording = "chronicle/20260311/120000_60/audio.flac";
+        assert!(copy_excluded(&format!("{work}/extract-0a1b/{recording}")));
+        assert!(copy_excluded(&format!(
+            "{work}/runs/0a1b/staged-publish/{recording}"
+        )));
+        for kept in [
+            "decision-log.jsonl",
+            "staged-entities/a/entity.json",
+            "publish-undo/entities/a/entity.json",
+        ] {
+            assert!(!copy_excluded(&format!("{work}/runs/0a1b/{kept}")));
+        }
     }
 
     #[test]

@@ -595,16 +595,36 @@ pub(crate) fn check_index_todo(
     }
 }
 
-/// Reap the decoded audio a killed analysis or archive merge left outside its
+/// Remove the recordings a killed analysis or a journal merge left outside its
 /// own cleanup: shared temporary roots and the journal's merge working root.
 fn sweep_abandoned_scratch(journal: &Path) {
     let analysis = solstone_core_transcribe::sweep_stale_analysis_scratch();
-    let extractions =
-        solstone_core_import_sources::archive::reap_abandoned_archive_extractions(journal);
-    if analysis + extractions > 0 {
-        log::info!(
-            "supervisor: removed {analysis} stale analysis scratch dir(s) and {extractions} abandoned archive extraction(s)"
-        );
+    if analysis > 0 {
+        log::info!("supervisor: removed {analysis} stale analysis scratch dir(s)");
+    }
+    // Merges from before they cleaned up after themselves can have left many
+    // gigabytes, so this never holds the loop up. The merge lock keeps a second
+    // sweep, and a merge, out of its way.
+    let journal = journal.to_path_buf();
+    let swept = std::thread::Builder::new()
+        .name("merge-leftovers".to_owned())
+        .spawn(move || {
+            let merges = solstone_core_import_sources::archive::sweep_merge_leftovers(&journal);
+            for (path, error) in &merges.kept {
+                log::warn!(
+                    "supervisor: a journal merge's leftover copy at {} couldn't be removed: {error}",
+                    path.display()
+                );
+            }
+            if merges.removed > 0 {
+                log::info!(
+                    "supervisor: removed {} leftover merge folder(s)",
+                    merges.removed
+                );
+            }
+        });
+    if let Err(error) = swept {
+        log::warn!("supervisor: couldn't look for leftover merge folders: {error}");
     }
 }
 

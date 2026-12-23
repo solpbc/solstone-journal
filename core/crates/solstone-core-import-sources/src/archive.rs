@@ -178,6 +178,14 @@ pub struct MergeSummary {
     pub body_days_hidden: usize,
 }
 
+impl MergeSummary {
+    /// Whether an import, or a facet's link, in the archive wasn't brought in.
+    /// Settings and the like never are, and don't count.
+    pub fn left_something_out(&self) -> bool {
+        self.imports_skipped > 0 || self.entity_links_skipped > 0
+    }
+}
+
 fn is_zero(count: &usize) -> bool {
     *count == 0
 }
@@ -620,6 +628,9 @@ pub fn archive_merge_working_root(journal_root: &Path) -> PathBuf {
     journal_root.join("imports").join("archive-merge-work")
 }
 
+/// Where a run keeps its copy of each path it is about to publish.
+const STAGED_PUBLISH: &str = "staged-publish";
+
 fn archive_merge_lock_path(journal_root: &Path) -> PathBuf {
     journal_root.join("health/locks/archive-merge")
 }
@@ -635,29 +646,74 @@ pub fn hold_lock_if_no_merge_running(journal_root: &Path) -> Option<FileLock> {
     hold_lock(archive_merge_lock_path(journal_root), no_wait).ok()
 }
 
-/// Remove extraction directories that a killed merge left in the journal's merge
-/// working root, and return how many were removed. A merge holds the merge lock
-/// for its whole life and the kernel releases it when the holder dies, so a lock
-/// taken here proves no extraction is in use; a busy lock removes nothing.
-pub fn reap_abandoned_archive_extractions(journal_root: &Path) -> usize {
-    let Ok(entries) = fs::read_dir(archive_merge_working_root(journal_root)) else {
-        return 0;
+/// What [`clear_merge_leftovers`] did.
+#[derive(Debug, Default)]
+pub struct MergeLeftovers {
+    pub removed: usize,
+    /// What it couldn't remove, and why.
+    pub kept: Vec<(PathBuf, io::Error)>,
+}
+
+/// Remove the copies of recordings that merges left in the journal's merge
+/// working root. A merge holds the merge lock for its whole life and the system
+/// releases it when the holder dies, so a lock taken here proves no copy is in
+/// use; a busy lock removes nothing.
+pub fn sweep_merge_leftovers(journal_root: &Path) -> MergeLeftovers {
+    let working_root = archive_merge_working_root(journal_root);
+    if !working_root.is_dir() {
+        return MergeLeftovers::default();
+    }
+    match hold_lock_if_no_merge_running(journal_root) {
+        Some(_lock) => clear_merge_leftovers(&working_root),
+        None => MergeLeftovers::default(),
+    }
+}
+
+/// Remove every extraction, and every run's staged copy of what it published.
+/// The caller holds the merge lock. A run's records stay: what it set aside,
+/// its decision log, what it had replaced and hadn't put back, and the folder's
+/// own name, which an erase uses to find the staged copy in older backups.
+fn clear_merge_leftovers(working_root: &Path) -> MergeLeftovers {
+    let mut cleared = MergeLeftovers::default();
+    let extractions = folders(working_root, &mut cleared.kept)
+        .into_iter()
+        .filter(|path| {
+            path.file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("extract-"))
+        });
+    let staged = folders(&working_root.join("runs"), &mut cleared.kept)
+        .into_iter()
+        .map(|run| run.join(STAGED_PUBLISH));
+    for path in extractions.collect::<Vec<_>>().into_iter().chain(staged) {
+        match fs::remove_dir_all(&path) {
+            Ok(()) => cleared.removed += 1,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => cleared.kept.push((path, error)),
+        }
+    }
+    cleared
+}
+
+/// The folders directly in `parent`. One that isn't there holds none.
+fn folders(parent: &Path, unread: &mut Vec<(PathBuf, io::Error)>) -> Vec<PathBuf> {
+    let entries = match fs::read_dir(parent) {
+        Ok(entries) => entries,
+        Err(error) => {
+            if error.kind() != io::ErrorKind::NotFound {
+                unread.push((parent.to_path_buf(), error));
+            }
+            return Vec::new();
+        }
     };
-    let no_wait = LockOptions {
-        timeout: Duration::ZERO,
-        ..LockOptions::default()
-    };
-    let Ok(_lock) = hold_lock(archive_merge_lock_path(journal_root), no_wait) else {
-        return 0;
-    };
-    entries
-        .filter_map(Result::ok)
-        .filter(|entry| {
-            entry.file_type().is_ok_and(|kind| kind.is_dir())
-                && entry.file_name().to_string_lossy().starts_with("extract-")
-        })
-        .filter(|entry| fs::remove_dir_all(entry.path()).is_ok())
-        .count()
+    let mut found = Vec::new();
+    for entry in entries {
+        match entry.and_then(|entry| Ok((entry.file_type()?.is_dir(), entry.path()))) {
+            Ok((true, path)) => found.push(path),
+            Ok((false, _)) => {}
+            Err(error) => unread.push((parent.to_path_buf(), error)),
+        }
+    }
+    found
 }
 
 /// Plan eligible recordings against this destination using the merge's own
@@ -762,6 +818,8 @@ pub fn merge_journal_archive(
         },
     })?;
     write_owner_metadata(&owner_path)?;
+    // What a killed merge left. The hourly sweep reports what can't be removed.
+    clear_merge_leftovers(&options.working_root);
     // A merged journal may hold old Strava records again, and they must stay
     // hidden from the moment they land.
     if let Err(detail) = crate::strava::reopen_strava_conversion(target_journal_root) {
@@ -783,6 +841,8 @@ pub fn merge_journal_archive(
         }
     };
     let outcome = merge_extracted(&extraction, target_journal_root, &artifact_dir, reindexer);
+    // Published or undone, the run has no more use for its own copy.
+    let _ = fs::remove_dir_all(artifact_dir.join(STAGED_PUBLISH));
     #[cfg(test)]
     let extraction_cleanup = if EXTRACTION_CLEANUP_FAIL.with(|cell| cell.get()) {
         Err(io::Error::other(
@@ -1277,7 +1337,7 @@ fn merge_extracted(
 ) -> Result<ArchiveMergeResult, ImportSourcesError> {
     let decision_log_path = run_dir.join("decision-log.jsonl");
     let staging_path = run_dir.join("staged-entities");
-    let staged_publish = run_dir.join("staged-publish");
+    let staged_publish = run_dir.join(STAGED_PUBLISH);
     let publish_undo = run_dir.join("publish-undo");
     let mut state = MergeState::new(
         decision_log_path.clone(),
@@ -4340,33 +4400,71 @@ mod tests {
     }
 
     #[test]
-    fn abandoned_extractions_are_reaped_only_while_no_merge_holds_the_lock() {
+    fn merge_leftovers_go_only_while_no_merge_holds_the_lock() {
         let journal = tempfile::tempdir().unwrap();
         let work = archive_merge_working_root(journal.path());
         let extraction = work.join("extract-killed");
-        let run_record = work.join("runs").join("killed");
-        fs::create_dir_all(extraction.join("chronicle/20260101")).unwrap();
-        fs::write(extraction.join("chronicle/20260101/audio.flac"), b"x").unwrap();
-        fs::create_dir_all(&run_record).unwrap();
+        let run = work.join("runs").join("killed");
+        let staged = run.join("staged-publish");
+        for path in [
+            extraction.join("chronicle/20260101/audio.flac"),
+            staged.join("chronicle/20260101/audio.flac"),
+            run.join("publish-undo/entities/kept.json"),
+            run.join("staged-entities/aside.json"),
+            run.join("decision-log.jsonl"),
+            work.join("runs/older/decision-log.jsonl"),
+        ] {
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, b"x").unwrap();
+        }
 
         let held = hold_lock(
             archive_merge_lock_path(journal.path()),
             LockOptions::default(),
         )
         .unwrap();
-        assert_eq!(reap_abandoned_archive_extractions(journal.path()), 0);
-        assert!(extraction.exists(), "a running merge keeps its extraction");
+        assert_eq!(sweep_merge_leftovers(journal.path()).removed, 0);
+        assert!(extraction.exists() && staged.exists(), "a running merge");
         drop(held);
 
-        assert_eq!(reap_abandoned_archive_extractions(journal.path()), 1);
-        assert!(!extraction.exists());
-        assert!(run_record.exists(), "run records are not scratch");
+        let swept = sweep_merge_leftovers(journal.path());
+        assert_eq!((swept.removed, swept.kept.len()), (2, 0));
+        assert!(!extraction.exists() && !staged.exists());
+        for kept in [
+            "publish-undo/entities/kept.json",
+            "staged-entities/aside.json",
+            "decision-log.jsonl",
+        ] {
+            assert!(run.join(kept).exists(), "{kept}");
+        }
+        assert!(work.join("runs/older").is_dir());
+        assert_eq!(sweep_merge_leftovers(journal.path()).removed, 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_leftover_that_will_not_go_is_named_and_stops_no_other() {
+        use std::os::unix::fs::PermissionsExt;
+        let journal = tempfile::tempdir().unwrap();
+        let runs = archive_merge_working_root(journal.path()).join("runs");
+        for run in ["a", "b", "c"] {
+            let staged = runs.join(run).join("staged-publish");
+            fs::create_dir_all(&staged).unwrap();
+            fs::write(staged.join("audio.flac"), b"x").unwrap();
+        }
+        let stuck = runs.join("b/staged-publish");
+        fs::set_permissions(&stuck, fs::Permissions::from_mode(0o500)).unwrap();
+        let swept = sweep_merge_leftovers(journal.path());
+        fs::set_permissions(&stuck, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(swept.removed, 2);
+        assert_eq!(swept.kept.len(), 1);
+        assert_eq!(swept.kept[0].0, stuck);
     }
 
     #[test]
     fn a_journal_that_never_merged_gains_no_lock_from_the_reaper() {
         let journal = tempfile::tempdir().unwrap();
-        assert_eq!(reap_abandoned_archive_extractions(journal.path()), 0);
+        assert_eq!(sweep_merge_leftovers(journal.path()).removed, 0);
         assert!(!journal.path().join("health").exists());
     }
 
@@ -5570,11 +5668,7 @@ mod tests {
         );
         let work = tree.path.join("work");
         assert!(find_named(&work, "publish-undo").unwrap().is_dir());
-        let staged = find_named(&work, "staged-publish").unwrap();
-        assert_eq!(
-            fs::read(staged.join("chronicle/20260311/120000_60/audio.flac")).unwrap(),
-            b"synthetic audio"
-        );
+        assert!(find_named(&work, "staged-publish").is_none());
     }
 
     #[cfg(feature = "full-tests")]
@@ -5730,8 +5824,7 @@ mod tests {
         assert!(error.to_string().contains("undo incomplete"), "{error}");
         assert!(reader.borrow_mut().take().is_some());
         assert_eq!(fs::read(&raw).unwrap(), b"synthetic audio");
-        let staged = find_named(&tree.path.join("work"), "staged-publish").unwrap();
-        assert_eq!(fs::read(staged.join(relative)).unwrap(), b"synthetic audio");
+        assert!(find_named(&tree.path.join("work"), "staged-publish").is_none());
         merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
         assert_eq!(fs::read(raw).unwrap(), b"synthetic audio");
     }
@@ -5794,6 +5887,95 @@ mod tests {
                 assert!(!segment.exists());
             }
         }
+    }
+
+    /// Every ending of a merge: it leaves no copy of a recording in its run,
+    /// and keeps the records an import shows.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_merge_that_ends_leaves_no_copy_of_a_recording_in_its_run() {
+        for ending in ["applied", "again", "publish fails", "undo fails"] {
+            let _reset = FaultReset;
+            let tree = PlanTree::new();
+            let archive = write_zip(
+                &tree.path,
+                &[
+                    ("chronicle/20260311/120000_60/audio.flac", b"made-up audio"),
+                    (
+                        "entities/new-person/entity.json",
+                        br#"{"id":"new-person","name":"Qxjvplmzt","type":"Person"}"#,
+                    ),
+                ],
+            );
+            let target = tree.path.join("target");
+            fs::create_dir(&target).unwrap();
+            let options = merge_options(&tree);
+            match ending {
+                "applied" => {
+                    merge_journal_archive(&archive, &target, &options, None).unwrap();
+                }
+                "again" => {
+                    merge_journal_archive(&archive, &target, &options, None).unwrap();
+                    merge_journal_archive(&archive, &target, &options, None).unwrap();
+                }
+                _ => {
+                    inject_publish_fail_after(Some(1));
+                    if ending == "undo fails" {
+                        let live = target.join("chronicle/20260311/120000_60");
+                        let moved = tree.path.join("moved");
+                        BEFORE_RAW_UNDO.with(|cell| {
+                            *cell.borrow_mut() = Some(Box::new(move || {
+                                fs::rename(&live, &moved).unwrap();
+                            }));
+                        });
+                    }
+                    merge_journal_archive(&archive, &target, &options, None).unwrap_err();
+                }
+            }
+            let work = tree.path.join("work");
+            assert!(find_named(&work, "staged-publish").is_none(), "{ending}");
+            assert!(find_named(&work, "audio.flac").is_none(), "{ending}");
+            assert!(
+                find_named(&work, "decision-log.jsonl").is_some(),
+                "{ending}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_merge_that_died_leaves_copies_the_next_one_clears() {
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let archive = write_zip(
+            &tree.path,
+            &[
+                ("chronicle/20260311/120000_60/audio.flac", b"made-up audio"),
+                (
+                    "entities/new-person/entity.json",
+                    br#"{"id":"new-person","name":"Qxjvplmzt","type":"Person"}"#,
+                ),
+            ],
+        );
+        let target = tree.path.join("target");
+        fs::create_dir(&target).unwrap();
+        let options = merge_options(&tree);
+        inject_publish_crash_after(Some(1));
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                merge_journal_archive(&archive, &target, &options, None)
+            }))
+            .is_err()
+        );
+        inject_publish_crash_after(None);
+        let work = tree.path.join("work");
+        assert!(find_named(&work, "staged-publish").is_some());
+        merge_journal_archive(&archive, &target, &options, None).unwrap();
+        assert!(find_named(&work, "staged-publish").is_none());
+        assert!(find_named(&work, "audio.flac").is_none());
+        assert!(
+            find_named(&work, "publish-undo").is_some(),
+            "what the first one had replaced stays"
+        );
     }
 
     #[test]
