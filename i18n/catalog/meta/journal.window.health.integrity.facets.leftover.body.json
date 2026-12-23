@@ -1,0 +1,26 @@
+{
+  "description": "Under the title over the folders the journal made itself. quantity is how many of those folders there are. The number is in the title, not here.",
+  "context": "Journal window, status view. Under the title over the folders the journal made itself. quantity is how many of those folders there are. The number is in the title, not here.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "429c555bcd67b38998e19a1d73cea01e04176143740b03d152617c612e3d1eb2",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

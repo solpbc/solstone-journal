@@ -1,0 +1,21 @@
+{
+  "description": "Names one folder the journal made itself. The folder name is shown as it is on disk.",
+  "context": "Journal window, status view. Names one folder the journal made itself. The folder name is shown as it is on disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a1104780c1af925e0a49503805e87be5c5baf6f14866b47128098a8a7c015c66",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

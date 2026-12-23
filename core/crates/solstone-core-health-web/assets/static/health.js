@@ -3041,9 +3041,13 @@
     return row;
   }
 
+  // Folders the journal made when it couldn't file an activity. Any other name,
+  // however close, may be a facet the owner made.
+  const LEFTOVER_FACETS = new Set(['__', '__RUNTIME_FACETS__']);
+
   // Facet folders that settings doesn't list. The explanation is the same for
   // every one, so it's said once, and each row says what its folder holds.
-  function renderUndeclaredFacets(findings, moreOpen) {
+  function renderUndeclaredFacets(findings, moreOpen, leftover = false) {
     const card = document.createElement('article');
     card.className = 'integrity-finding integrity-finding--maintenance';
     card.dataset.findingKind = 'undeclared_facet';
@@ -3052,11 +3056,12 @@
       const head = document.createElement('div');
       head.className = 'integrity-finding-head';
       const title = document.createElement('span');
-      title.textContent = renderCount('journal.window.health.integrity.facets.title', waiting);
+      title.textContent = renderCount(leftover ? 'journal.window.health.integrity.facets.leftover.title' : 'journal.window.health.integrity.facets.title', waiting);
       head.appendChild(title);
       const body = document.createElement('p');
       body.className = 'integrity-finding-body';
-      body.textContent = window.JournalI18n.render('journal.window.health.integrity.facets.body');
+      body.textContent = leftover ? window.JournalI18n.render('journal.window.health.integrity.facets.leftover.body', [['quantity', window.JournalI18n.cardinalQuantity(waiting)]])
+        : window.JournalI18n.render('journal.window.health.integrity.facets.body');
       card.append(head, body);
     }
     const list = document.createElement('div');
@@ -3082,16 +3087,18 @@
 
   function renderUndeclaredFacetRow(finding) {
     const facet = String(finding.facet || '');
+    const leftover = LEFTOVER_FACETS.has(facet);
     const row = document.createElement('div');
     row.className = 'integrity-facet-row';
     row.dataset.facet = facet;
     row.dataset.integrityHost = '';
     const name = document.createElement('span');
     name.className = 'integrity-facet-name';
-    name.textContent = facet;
+    name.textContent = leftover ? window.JournalI18n.render('journal.window.health.integrity.facets.leftover.name', [['folder', facet]]) : facet;
     const holds = document.createElement('span');
     holds.className = 'integrity-facet-holds';
     const parts = [];
+    if (leftover && Number.isFinite(finding.activity_count)) parts.push(renderCount('journal.window.health.integrity.facets.activities', finding.activity_count));
     if (Number.isFinite(finding.file_count)) parts.push(renderCount('journal.window.health.integrity.facets.files', finding.file_count));
     const newest = formatIntegrityDay(finding.newest_day);
     if (newest) parts.push(window.JournalI18n.render('journal.window.health.integrity.facets.newest', [['day', newest]]));
@@ -3126,7 +3133,8 @@
         },
       },
     );
-    actions.appendChild(makeIntegrityButton(
+    // Adding a leftover folder would make a facet with its name.
+    if (!leftover) actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
       '',
       'facet-add',
@@ -3145,7 +3153,8 @@
       async (btn) => {
         const ok = await askIntegrityConfirm({
           title: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.title', [['facet', facet]]),
-          body: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
+          body: window.JournalI18n.render(leftover ? 'journal.window.health.integrity.facets.leftover.confirm.body'
+            : 'journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
           action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
           opener: btn,
         });
@@ -3621,7 +3630,10 @@
         more.append(summary, list);
         findingsHost.appendChild(more);
       }
-      if (undeclared.length > 0) findingsHost.appendChild(renderUndeclaredFacets(undeclared, prevMoreOpen));
+      const leftovers = undeclared.filter(finding => LEFTOVER_FACETS.has(finding.facet));
+      const unlisted = undeclared.filter(finding => !LEFTOVER_FACETS.has(finding.facet));
+      if (unlisted.length > 0) findingsHost.appendChild(renderUndeclaredFacets(unlisted, prevMoreOpen));
+      if (leftovers.length > 0) findingsHost.appendChild(renderUndeclaredFacets(leftovers, false, true));
       findingsHost.hidden = findingsHost.children.length === 0;
     }
 

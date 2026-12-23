@@ -25227,12 +25227,31 @@ journal.window.health.integrity.facets.files = { $quantity ->
        *[other] { $count } files
     }
 
+journal.window.health.integrity.facets.activities = { $quantity ->
+        [one] { $count } activity
+       *[other] { $count } activities
+    }
+
 journal.window.health.integrity.facets.newest = newest { $day }
 
 journal.window.health.integrity.facets.more = { $quantity ->
         [one] show { $count } more
        *[other] show { $count } more
     }
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+        [one] your journal has { $count } leftover folder
+       *[other] your journal has { $count } leftover folders
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+        [one] your journal made this when it couldn't file an activity under one of your facets. you can leave it as it is. moving it to the trash takes everything in it too, and you can recover it there until its erase date.
+       *[other] your journal made these when it couldn't file an activity under one of your facets. you can leave them as they are. moving one to the trash takes everything in it too, and you can recover it there until its erase date.
+    }
+
+journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.confirm.body = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
 
 journal.window.health.integrity.meta.checked.days = { $quantity ->
         [one] checked { $checked } of { $total } day · { $when }.

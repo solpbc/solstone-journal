@@ -1,0 +1,21 @@
+{
+  "description": "Body of the question before a folder the journal made itself goes to the trash. The name is the folder as it is on disk.",
+  "context": "Journal window, status view. Body of the question before a folder the journal made itself goes to the trash. The name is the folder as it is on disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eec49a854dd06d4c6e929bd11dd5cf676d678800325f1107c7f55abc5f0ef9cc",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

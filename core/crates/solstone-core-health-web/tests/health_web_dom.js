@@ -3244,6 +3244,49 @@ test('an unlisted facet says what it holds, and add or trash answers on its own 
   assert.ok(row('garden').querySelector('[data-integrity-action="facet-add"]'));
 });
 
+test('the two folders the journal made for unfiled activities say so, by exact name', async () => {
+  const env = createIntegrityEnvironment();
+  const { render, cardinalQuantity } = env.context.window.JournalI18n;
+  const facet = (name, extra = {}) => ({ tier: 2, kind: 'undeclared_facet', facet: name, path: `facets/${name}`, file_count: 9, ...extra });
+  // Names an owner could have given, however close to the two.
+  const owned = ['_', '___', '__work__', '__runtime_facets__', '__RUNTIME_FACET__'];
+  env.context.r = { state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, older_missing_originals: [],
+    findings: [facet('__', { activity_count: 14 }), facet('__RUNTIME_FACETS__', { activity_count: 1 }), ...owned.map(name => facet(name))] };
+  vm.runInContext('renderIntegrityCard(r, null);', env.context);
+  const row = (name) => env.findings.querySelectorAll('.integrity-facet-row').find(item => item.dataset.facet === name);
+  const named = (name) => row(name).querySelector('.integrity-facet-name').textContent;
+  const action = (name, kind) => row(name).querySelector(`[data-integrity-action="${kind}"]`);
+  const counted = (id, count) => render('journal.window.health.integrity.facets.' + id, [['count', String(count)], ['quantity', cardinalQuantity(count)]]);
+  for (const [name, count] of [['__', 14], ['__RUNTIME_FACETS__', 1]]) {
+    assert.strictEqual(named(name), render('journal.window.health.integrity.facets.leftover.name', [['folder', name]]));
+    // A folder can hold more than activities, so the files are counted too.
+    assert.strictEqual(row(name).querySelector('.integrity-facet-holds').textContent, [counted('activities', count), counted('files', 9)].join(' · '));
+    assert.strictEqual(action(name, 'facet-add'), null, 'adding it would make a facet with that name');
+    assert.ok(action(name, 'facet-discard'));
+  }
+  for (const name of owned) {
+    assert.strictEqual(named(name), name);
+    assert.strictEqual(row(name).querySelector('.integrity-facet-holds').textContent, counted('files', 9));
+    assert.ok(action(name, 'facet-add') && action(name, 'facet-discard'), name);
+  }
+  const cards = env.findings.querySelectorAll('[data-finding-kind="undeclared_facet"]');
+  const titles = cards.map(card => card.querySelector('.integrity-finding-head').textContent);
+  assert.deepStrictEqual(titles, [counted('title', owned.length), counted('leftover.title', 2)], 'the leftovers are not counted as facets');
+
+  // The trash still asks first.
+  env.setConfirm(false);
+  action('__', 'facet-discard').dispatchEvent(domEvent('click'));
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.strictEqual(env.confirms.length, 1);
+  assert.ok(env.confirms[0].message.includes(render('journal.window.health.integrity.facets.leftover.confirm.body', [['facet', '__']])));
+  assert.strictEqual(env.posts.length, 0, 'saying no moves nothing');
+
+  // A check from before activities were counted still says what it knows.
+  env.context.r = { ...env.context.r, findings: [facet('__')] };
+  vm.runInContext('renderIntegrityCard(r, null);', env.context);
+  assert.strictEqual(row('__').querySelector('.integrity-facet-holds').textContent, counted('files', 9));
+});
+
 test('media backlog error renders honest message instead of silent 0', async () => {
   const doc = new Document();
   const brain = doc.createElement('section');
