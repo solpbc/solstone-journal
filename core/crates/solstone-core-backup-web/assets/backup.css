@@ -470,6 +470,11 @@
   opacity: 0.45;
 }
 
+.backup-panel button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.45;
+}
+
 .backup-operation button {
   min-height: 44px;
 }

@@ -3,6 +3,7 @@
 
 (function () {
   const reportBackupReady = window.createViewReady('backup');
+  const page = window.SolWrites.page();
 
   const BACKUP_COPY = {
     "service_name": window.JournalI18n.render('journal.window.backup.copy.service.name'),
@@ -429,11 +430,17 @@
   let offloadDaysExpanded = false;
   let displayedRestoreOperation = null;
   let displayedRestoreReport = null;
-  let pollTimer = null;
+  let stopPoll = null;
+  // An operation was seen running, and its end hasn't been.
+  let watching = false;
+  // The key change that is running, or ran last, was asked for here.
+  let rotatedHere = false;
   let statusRead = null;
   let statusReadAgain = false;
   let offloadRead = null;
   let offloadReadAgain = false;
+  // A media run ended while the page was out of use.
+  let offloadOwed = false;
   let initialStatusShown = false;
   let initialLoadFailed = false;
   let disposed = false;
@@ -711,6 +718,7 @@
 
   function offloadActionError(err) {
     const reason = err && err.reason_code;
+    if (err?.unsettled) return err.error;
     if (reason === 'invalid_config_value') {
       return offloadCopy.invalid_limits || '';
     }
@@ -1213,16 +1221,15 @@
     if (backupEraseReading) return;
     backupEraseReading = true;
     try {
-      backupErase = await window.apiJson('/app/settings/api/trash/backups');
-    } catch (_) {
-      backupErase = null;
+      backupErase = await page.read('/app/settings/api/trash/backups');
+    } catch (error) {
+      if (window.readOutcome(error) !== 'transient') backupErase = null;
     } finally {
       backupEraseReading = false;
     }
-    renderBackupErase(false);
+    renderBackupErase();
   }
-  function renderBackupErase(read = true) {
-    if (read) readBackupErase();
+  function renderBackupErase() {
     const C = BACKUP_ERASE_COPY;
     const n = backupErase && Number(backupErase.pending) || 0;
     const banner = root.querySelector('[data-backup-erase-banner]');
@@ -1378,8 +1385,27 @@
   const savedGbFields = new WeakMap();
 
   function setGbField(field, bytes) {
-    field.value = formatGbInput(bytes);
-    savedGbFields.set(field, { shown: field.value, bytes });
+    const shown = formatGbInput(bytes);
+    drawField(field, shown);
+    savedGbFields.set(field, { shown, bytes });
+  }
+
+  // A field changed since it was drawn keeps what the owner typed.
+  const drawnFields = new WeakMap();
+
+  function drawField(field, value) {
+    const drawn = drawnFields.get(field);
+    drawnFields.set(field, value);
+    if (drawn === undefined || field.value === drawn) field.value = value;
+  }
+
+  // What is typed now, and a way to say it was saved: unless it has changed
+  // since, the next draw shows the saved value.
+  function typedFields(fields) {
+    const typed = Array.from(fields).filter(Boolean).map((field) => [field, field.value]);
+    return () => {
+      for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
+    };
   }
 
   function gbFieldBytes(field) {
@@ -1716,9 +1742,16 @@
     );
   }
 
+  // The rows as last drawn. The same rows stay, and so do their focus and a
+  // press under way.
+  let drawnDays = null;
+
   function renderOffloadDays(days) {
     const target = root.querySelector('[data-offload-days]');
     if (!target) return;
+    const drawing = JSON.stringify([days || null, offloadDaysExpanded, offloadCoverageUncertain(days, offloadState.payload)]);
+    if (drawing === drawnDays) return;
+    drawnDays = drawing;
     const template = root.querySelector('[data-offload-day-template]');
     target.replaceChildren();
     const payload = offloadState.payload || {};
@@ -1971,7 +2004,7 @@
     const path = preparationPath + '/requests' + (id ? '/' + encodeURIComponent(id) : '');
     preparationRead = (async function () {
       try {
-        const payload = await readJson(await fetch(path, { headers: { Accept: 'application/json' } }));
+        const payload = await page.read(path, { fresh: true });
         const value = id ? preparationRequest(payload)
           : payload?.request === null ? null : preparationRequest(payload?.request);
         if (id && value.request_id !== id) throw new Error('preparation identity changed');
@@ -2215,7 +2248,7 @@
     const retention = state.retention || {};
     for (const input of root.querySelectorAll('[data-retention-field]')) {
       const key = input.getAttribute('data-retention-field');
-      if (key && retention[key] != null) input.value = retention[key];
+      if (key && retention[key] != null) drawField(input, String(retention[key]));
     }
     renderOperation();
     renderCleanup();
@@ -2259,6 +2292,58 @@
     return readJson(await fetch(path, options));
   }
 
+  function readSavedStatus() {
+    return page.read('/app/backup/status', { fresh: true });
+  }
+
+  // A POST that may be made again freely, and has no saved state to look for.
+  async function ask(path) {
+    try {
+      return await page.read(path, { method: 'POST', noAuthRedirect: true });
+    } catch (error) {
+      throw unsaved({ state: 'failed', error });
+    }
+  }
+
+  // What the error lines are told of a change that wasn't shown to be saved.
+  function unsaved({ state, error }) {
+    if (state === 'dropped') return { dropped: true };
+    const unsettled = window.SolWrites.unsettledText(state);
+    if (unsettled) return { error: unsettled, unsettled: state };
+    const refusal = error?.payload || {};
+    return { ...refusal, error: refusal.error || error?.serverMessage
+      || window.JournalI18n.render('journal.window.shared.api.window.explanation.couldn.t.finish.that.request') };
+  }
+
+  // One change to the journal, sent once. When its reply is lost, writes.js
+  // looks for the change in the saved status. Answers with the reply, or with
+  // the status that shows the change; throws what to tell the owner. `tell`
+  // hears of an answer that came after that, or null when the change was made.
+  async function change(path, body, { tell, shown, seen = (read) => read, refused = [400, 409], ...options }) {
+    const sent = body ? JSON.stringify(body) : undefined;
+    let read = null;
+    const result = await window.SolWrites.settle(page, {
+      intent: `${path} ${sent || ''}`,
+      send: () => page.read(path, {
+        method: 'POST',
+        headers: sent ? { 'Content-Type': 'application/json' } : {},
+        body: sent,
+        noAuthRedirect: true,
+      }),
+      refused,
+      late(answer) {
+        if (!workspaceCurrent()) return;
+        tell(answer.state === 'saved' ? null : unsaved(answer));
+        refreshChangedStatus();
+      },
+      ...(shown ? { shown, check: async () => (read = await readSavedStatus()) } : {}),
+      ...options,
+    });
+    if (!workspaceCurrent()) throw { dropped: true };
+    if (result.state !== 'saved') throw unsaved(result);
+    return read && (result.earlier || !result.value) ? seen(read) : result.value || {};
+  }
+
   function workspaceCurrent() {
     return !disposed && root.isConnected !== false;
   }
@@ -2275,9 +2360,7 @@
       do {
         statusReadAgain = false;
         try {
-          payload = await readJson(
-            await fetch('/app/backup/status', { headers: { Accept: 'application/json' } }),
-          );
+          payload = await readSavedStatus();
           if (!workspaceCurrent()) return null;
           if (payload?.success !== true) throw new Error('backup status unavailable');
           backupStatusCurrent = Boolean(window.BackupStatus.select(payload).snapshot);
@@ -2285,11 +2368,13 @@
           failure = null;
         } catch (error) {
           if (!workspaceCurrent()) return null;
+          failure = error;
+          // What is drawn stays through a read that got no answer.
+          if (initialStatusShown && window.readOutcome(error) === 'transient') continue;
           backupStatusCurrent = false;
           window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null);
           setElementHidden('[data-backup-schedule-note]', true);
           setElementHidden('[data-last-successful-backup-setup]', true);
-          failure = error;
         }
       } while (statusReadAgain && workspaceCurrent());
       if (failure) throw failure;
@@ -2304,17 +2389,19 @@
     root.querySelector('[data-backup-loading]').hidden = true;
     showPanel(initialPanel());
     turnOnRefused(state);
+    readBackupErase();
     refreshOffloadStatus().catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup offload initial status failed' });
-      if (workspaceCurrent()) renderOffloadUnavailable();
+      if (workspaceCurrent()) offloadMissed(error);
     });
   }
 
   function refreshChangedStatus() {
     return refreshStatus().then(function (payload) {
       if (!payload || !workspaceCurrent()) return;
+      if (initialStatusShown) readBackupErase();
       revealInitialStatus();
-      if (shouldPoll()) pollUntilTerminal();
+      return followStatus(payload);
     }).catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup result refresh failed' });
     });
@@ -2323,7 +2410,7 @@
   function refreshChangedOffloadStatus() {
     return refreshOffloadStatus().catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup offload result refresh failed' });
-      if (workspaceCurrent()) renderOffloadUnavailable();
+      if (workspaceCurrent()) offloadMissed(error);
     });
   }
 
@@ -2331,7 +2418,7 @@
     if (disposed) return;
     disposed = true;
     for (const cleanup of realtimeCleanup) cleanup();
-    if (pollTimer) window.clearTimeout(pollTimer);
+    stopPolling();
     document.removeEventListener?.('workspace:mounted', workspaceMounted);
   }
 
@@ -2347,9 +2434,13 @@
       const routines = ['backup:run', 'backup:verify', 'backup:prune', 'backup:offload'];
       const relevant = message.service === 'backup' && routines.includes(message.routine)
         || routines.some(function (routine) { return message.service === 'maintenance:' + routine; });
-      if (relevant) refreshChangedStatus();
       const offloadFinished = message.service === 'backup' && message.routine === 'backup:offload'
         || message.service === 'maintenance:backup:offload';
+      if (window.solContinuity.resting()) {
+        offloadOwed ||= offloadFinished;
+        return;
+      }
+      if (relevant) refreshChangedStatus();
       if (offloadFinished) refreshChangedOffloadStatus();
     }));
     let seenConnected = false;
@@ -2370,6 +2461,12 @@
         }
       }));
     }
+    // Back in use. A poll reads for itself, and a reconnect may have asked already.
+    realtimeCleanup.push(page.onReturn(function () {
+      if (!workspaceCurrent()) { disposeRealtime(); return undefined; }
+      if (offloadOwed) refreshChangedOffloadStatus();
+      return stopPoll || statusRead ? undefined : refreshChangedStatus();
+    }));
     document.addEventListener('workspace:mounted', workspaceMounted);
   }
 
@@ -2418,10 +2515,9 @@
         do {
           offloadReadAgain = false;
           try {
-            payload = await readJson(
-              await fetch('/app/backup/offload/status', { headers: { Accept: 'application/json' } }),
-            );
+            payload = await page.read('/app/backup/offload/status', { fresh: true });
             if (!workspaceCurrent()) return null;
+            offloadOwed = false;
             applyOffloadPayload(payload);
             if (payload.prepare_supported === true) await refreshPreparation();
             failure = null;
@@ -2439,6 +2535,12 @@
     return offloadRead;
   }
 
+  // What is drawn stays through a read that got no answer.
+  function offloadMissed(error) {
+    if (offloadState.status === 'ready' && window.readOutcome(error) === 'transient') offloadOwed = true;
+    else renderOffloadUnavailable();
+  }
+
   function renderOffloadUnavailable() {
     offloadState = { status: 'unavailable', payload: null };
     renderOffload();
@@ -2451,8 +2553,50 @@
     element.hidden = !value;
   }
 
+  // `err` is null once what it told of turned out to be done.
+  function errorText(err) {
+    return err === null ? '' : knownReasonLabel(err && err.reason_code) || (err && err.error) || copy.error_intro || '';
+  }
+
   function showError(selector, err) {
-    showMessage(selector, knownReasonLabel(err && err.reason_code) || (err && err.error) || copy.error_intro || '');
+    if (!err?.dropped) showMessage(selector, errorText(err));
+  }
+
+  // Beside the control that was pressed, where nothing else says what became
+  // of it. The banner at the top is only there while it has an operation.
+  let actionNote = null;
+
+  function showActionNote(button, err) {
+    if (err?.dropped) return;
+    actionNote?.remove();
+    actionNote = null;
+    const text = errorText(err);
+    if (!text) return;
+    actionNote = document.createElement('p');
+    actionNote.className = 'backup-error';
+    actionNote.setAttribute('data-action-error', '');
+    actionNote.setAttribute('role', 'alert');
+    actionNote.textContent = text;
+    (button.closest('.backup-panel-actions') || button).insertAdjacentElement('afterend', actionNote);
+  }
+
+  function shownPanel() {
+    return Array.from(root.querySelectorAll('[data-backup-panel]')).find((item) => !item.hidden);
+  }
+
+  // One press of each control at a time.
+  const pressing = new Set();
+
+  async function once(press, button, act) {
+    if (pressing.has(press)) return;
+    pressing.add(press);
+    button?.setAttribute('aria-busy', 'true');
+    try {
+      await act();
+    } finally {
+      pressing.delete(press);
+      button?.removeAttribute('aria-busy');
+    }
   }
 
   function renderRecoveryGrid(display) {
@@ -2468,16 +2612,25 @@
     }
   }
 
-  async function generateRecoveryKey() {
-    const payload = await postJson('/app/backup/keys/generate');
-    renderRecoveryGrid(payload.recovery_key_display || '');
-    return payload;
+  // A journal that has a key already answers with that one.
+  async function generateRecoveryKey(tell) {
+    const payload = await change('/app/backup/keys/generate', null, {
+      subject: 'recovery-key', kind: 'generate', shown: (read) => read.recovery_key_set === true, tell,
+    });
+    return payload.recovery_key_display ? payload : revealRecoveryKey();
   }
 
-  async function revealRecoveryKey() {
-    const payload = await postJson('/app/backup/recovery-key/reveal');
+  function revealRecoveryKey() {
+    return ask('/app/backup/recovery-key/reveal');
+  }
+
+  // The key is drawn only over the panel it was asked for from.
+  async function showRecoveryKey(get) {
+    const from = shownPanel();
+    const payload = await get();
+    if (!workspaceCurrent() || shownPanel() !== from) return;
     renderRecoveryGrid(payload.recovery_key_display || '');
-    return payload;
+    showPanel('display');
   }
 
   async function copyRecoveryKey() {
@@ -2545,75 +2698,144 @@
 
   function pollUntilTerminal() {
     if (!workspaceCurrent()) return;
-    if (pollTimer) window.clearTimeout(pollTimer);
-    pollTimer = window.setTimeout(async function () {
-      try {
-        const payload = await refreshStatus();
-        if (!payload || !workspaceCurrent()) return;
-        if (shouldPoll()) {
-          pollUntilTerminal();
-        } else if (payload.operation && payload.operation.kind === 'teardown') {
-          showTeardownEnd(payload.operation);
-        } else if (turnOnRefused(payload)) {
-          return;
-        } else if (payload.operation && payload.operation.kind === 'offload_restore') {
-          showMessage('[data-offload-restore-status]', '');
-          try {
-            await refreshOffloadStatus();
-          } catch (err) {
-            if (window.logError) {
-              window.logError(err, { context: 'backup offload status after restore failed' });
-            }
-            renderOffloadUnavailable();
-          }
-        } else if (
-          payload.operation &&
-          (payload.operation.kind === 'enable_hosted' || payload.operation.kind === 'restore_hosted') &&
-          payload.operation.phase === 'done'
-        ) {
-          showPanel('management');
-        } else if (
-          payload.operation &&
-          payload.operation.kind === 'rotate' &&
-          payload.operation.phase === 'done' &&
-          payload.recovery_key_confirmed === false
-        ) {
-          await revealRecoveryKey();
-          showPanel('display');
-        }
-      } catch (_err) {
-        if (!workspaceCurrent()) return;
-        const current = state.operation || { kind: 'status' };
-        if (cleanupRequired() || (Object.hasOwn(state, 'cleanup_admission') && operationActive(current))) {
-          renderStatus();
-          pollUntilTerminal();
-          return;
-        }
-        state.operation = Object.assign({}, current, {
-          phase: 'error',
-          reason_code: 'failed',
-          elapsed_ms: 0,
-        });
-        renderStatus();
-      }
-    }, 800);
+    watching = true;
+    stopPoll ||= window.AppServices.visibleInterval(pollStatus, 800);
   }
 
-  async function startOperation(path, body) {
-    const payload = await postJson(path, body);
+  function stopPolling() {
+    stopPoll?.();
+    stopPoll = null;
+  }
+
+  async function pollStatus() {
+    if (!workspaceCurrent()) { stopPolling(); return; }
+    if (statusRead) return;
+    try {
+      const payload = await refreshStatus();
+      if (payload && workspaceCurrent()) await followStatus(payload);
+    } catch (error) {
+      // A missed read says nothing about the operation, which runs in the
+      // journal. It stays as drawn, and the next read asks again.
+      if (window.readOutcome(error) === 'denied') stopPolling();
+    }
+  }
+
+  // Whoever read the status: what is running is watched, and what its end asks
+  // for is done once.
+  async function followStatus(payload) {
+    if (shouldPoll()) {
+      pollUntilTerminal();
+      return;
+    }
+    stopPolling();
+    if (!watching) return;
+    watching = false;
+    await operationEnded(payload);
+  }
+
+  async function operationEnded(payload) {
+    readBackupErase();
+    const operation = payload.operation;
+    if (operation?.kind === 'teardown') {
+      showTeardownEnd(operation);
+    } else if (turnOnRefused(payload)) {
+      return;
+    } else if (operation?.kind === 'offload_restore') {
+      showMessage('[data-offload-restore-status]', '');
+      try {
+        await refreshOffloadStatus();
+      } catch (err) {
+        if (window.logError) {
+          window.logError(err, { context: 'backup offload status after restore failed' });
+        }
+        offloadMissed(err);
+      }
+    } else if (
+      (operation?.kind === 'enable_hosted' || operation?.kind === 'restore_hosted') &&
+      operation.phase === 'done'
+    ) {
+      showPanel('management');
+    } else if (operation?.kind === 'rotate' && operation.phase === 'done'
+        && payload.recovery_key_confirmed === false) {
+      // The new key opens by itself only for the owner who asked for it here
+      // and is still looking. Anyone else has the button that shows it.
+      const asked = rotatedHere && panel('management')?.hidden === false && !window.solContinuity.resting();
+      rotatedHere = false;
+      if (!asked) return;
+      try {
+        await showRecoveryKey(revealRecoveryKey);
+      } catch (err) {
+        showActionNote(root.querySelector('[data-action="rotate-key"]'), err);
+      }
+    }
+  }
+
+  // The operation that was asked for, and not one from before it. The status
+  // has no name for a single run, so it is told by what is different.
+  function startedSince(kind, before, now) {
+    const [was, is] = [before.operation, now.operation];
+    if (is?.kind !== kind || operationActive(was)) return false;
+    return operationActive(is) || JSON.stringify(is) !== JSON.stringify(was || null)
+      || (kind === 'rotate' && before.recovery_key_confirmed === true && now.recovery_key_confirmed === false)
+      || (kind === 'enable' && before.enabled !== true && now.enabled === true)
+      || (kind === 'teardown' && before.enabled === true && now.enabled !== true);
+  }
+
+  // Starts what runs on after its reply. An earlier run can look the same, so
+  // what is there now is read first, and without that nothing is sent.
+  async function startOperation(path, body, kind, tell) {
+    let before;
+    try {
+      before = await readSavedStatus();
+    } catch (error) {
+      throw unsaved({ state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error });
+    }
+    if (!workspaceCurrent()) throw { dropped: true };
+    const payload = await change(path, body, {
+      subject: kind, kind, shown: (now) => startedSince(kind, before, now), tell,
+    });
     applyPayload(payload);
-    if (operationActive(payload.operation)) pollUntilTerminal();
+    watching = true;
+    await followStatus(payload);
     return payload;
   }
 
-  async function saveDestination(form) {
+  async function rotateKey(tell) {
+    rotatedHere = true;
+    try {
+      await startOperation('/app/backup/recovery-key/rotate', null, 'rotate', tell);
+    } catch (err) {
+      if (err?.unsettled !== 'unconfirmed') rotatedHere = false;
+      throw err;
+    }
+  }
+
+  // Whether a status shows the destination in `body`. With the same place as
+  // before only the credentials change, and those never come back to the page.
+  function movedTo(body) {
+    const at = (destination) => destination?.repository === body.repository && destination?.backend === body.backend;
+    const before = state.destination;
+    return at(before) && before.credentials_set ? undefined : (read) => at(read.destination) && read.destination.credentials_set === true;
+  }
+
+  // Checking storage can take more than a minute. The 502 and 503 that name a
+  // reason come before anything is saved; a gateway's name none.
+  function changeDestination(body, shown, tell) {
+    return change('/app/backup/destination', body, {
+      subject: 'destination', kind: 'destination', repeatable: true, limitMs: 300000, shown, tell,
+      refused: ({ status, reasonCode }) => status === 400 || status === 409
+        || ((status === 502 || status === 503) && Boolean(reasonCode)),
+    });
+  }
+
+  async function saveDestination(form, tell) {
     const body = destinationBody(form);
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
     if (save) save.disabled = true;
     try {
-      const payload = await postJson('/app/backup/destination', body);
+      const payload = await changeDestination(body, movedTo(body), tell);
       const status = payload.destination_status || {};
       const saved = status.saved !== false;
       if (saved) destinationSaved = JSON.stringify(body);
@@ -2661,9 +2883,10 @@
     setElementHidden('[data-existing-gate]', false);
   }
 
-  async function turnOn(body) {
-    const payload = await startOperation('/app/backup/enable', body);
-    if (!turnOnRefused(payload)) showPanel('management');
+  async function turnOn(body, tell) {
+    const from = shownPanel();
+    const payload = await startOperation('/app/backup/enable', body, 'enable', tell);
+    if (!turnOnRefused(payload) && shownPanel() === from) showPanel('management');
   }
 
   // Refused, or stopped to ask: either way what comes next is in the destination
@@ -2681,7 +2904,7 @@
     return true;
   }
 
-  async function useExistingBackup() {
+  async function useExistingBackup(tell) {
     if (!existingBackup) return;
     const { repository, edit } = existingBackup;
     if (edit) {
@@ -2690,7 +2913,7 @@
     }
     hideExistingGate();
     try {
-      await turnOn({ use_existing_backup: repository });
+      await turnOn({ use_existing_backup: repository }, tell);
     } catch (err) {
       if (err?.reason_code !== 'destination_changed') throw err;
       destinationMessage(err.error, 'refused');
@@ -2819,9 +3042,16 @@
     const save = root.querySelector('[data-destination-save]');
     if (save) save.disabled = true;
     try {
-      const payload = await postJson('/app/backup/destination', body);
+      const shown = movedTo(body);
+      const payload = await changeDestination(body, shown, (err) => {
+        destinationMessage(err === null ? '' : editRefusal(err), 'refused');
+      });
       applyPayload(payload);
       const status = payload && payload.destination_status;
+      if (!status && shown?.(payload)) {
+        closeDestinationEdit(offloadMessages.saved);
+        return;
+      }
       if (!status || (status.change !== 'credentials' && !status.reason_code && payload.ok !== true)) {
         destinationMessage(copy.error_intro || '', 'refused');
         return;
@@ -2829,7 +3059,8 @@
       closeDestinationEdit(status.change === 'credentials' ? editCopy.saved_credentials
         : status.reason_code === 'repo_missing' ? editCopy.saved_new : editCopy.saved_existing);
     } catch (err) {
-      if (err?.reason_code === 'existing_backup') openExistingGate(body.repository, body);
+      if (err?.dropped) destinationMessage('', null);
+      else if (err?.reason_code === 'existing_backup') openExistingGate(body.repository, body);
       else destinationMessage(editRefusal(err), 'refused');
     } finally {
       if (save) save.disabled = false;
@@ -2845,6 +3076,7 @@
         applyCleanupFence();
         return;
       }
+      const tell = (err) => tellAction(button, action, err);
       try {
         if (action === 'offload-prepare') {
           await prepareCopies();
@@ -2861,7 +3093,7 @@
           cleanupRequestRunning = true;
           renderCleanup();
           try {
-            applyPayload(await postJson('/app/backup/api/cleanup/retry'));
+            applyPayload(await ask('/app/backup/api/cleanup/retry'));
           } finally {
             cleanupRequestRunning = false;
             renderCleanup();
@@ -2877,157 +3109,194 @@
           await cancelHostedRestoreAttempt({ showCancelled: true });
           return;
         }
-        if (action === 'destination-edit') openDestinationEdit();
-        if (action === 'destination-edit-cancel') closeDestinationEdit('');
-        if (action === 'switch-cancel') hideSwitchGate();
-        if (action === 'switch-confirm') {
-          await submitDestinationEdit(root.querySelector('[data-destination-form]'), true);
-        }
-        if (action === 'existing-cancel') {
-          hideExistingGate();
-          root.querySelector('[data-destination-form]')?.elements.repository?.focus?.();
-        }
-        if (action === 'existing-confirm') await useExistingBackup();
-        if (action === 'pause') applyPayload(await postJson('/app/backup/pause'));
-        if (action === 'resume') applyPayload(await postJson('/app/backup/resume'));
-        if (action === 'start') showPanel('educate');
-        if (action === 'show-restore') showPanel('restore');
-        if (action === 'understand') {
-          await generateRecoveryKey();
-          showPanel('display');
-        }
-        if (action === 'continue-confirm') showPanel('confirm');
-        if (action === 'see-key-again') {
-          await revealRecoveryKey();
-          showPanel('display');
-        }
-        if (action === 'copy-key') {
-          showMessage('[data-recovery-error]', '');
-          await copyRecoveryKey();
-        }
-        if (action === 'save-key') {
-          showMessage('[data-recovery-error]', '');
-          await saveRecoveryKey();
-        }
-        if (action === 'enable-backup') await turnOn();
-        if (action === 'enable-hosted' || action === 'reconnect-hosted') {
-          const payload = await startOperation('/app/backup/enable-hosted');
-          maybeOpenPortal(payload);
-        }
-        if (action === 'backup-now') {
-          // Acceptance returns an earlier status snapshot, not this run's result.
-          await postJson('/app/backup/backup-now');
-          await refreshChangedStatus();
-        }
-        if (action === 'view-key') {
-          await revealRecoveryKey();
-          showPanel('display');
-        }
-        if (action === 'rotate-key') {
-          if (root.querySelector('[data-rotate-gate]')) {
-            showRotateGate();
-          } else {
-            await startOperation('/app/backup/recovery-key/rotate');
-          }
-        }
-        if (action === 'rotate-key-cancel') resetRotateGate();
-        if (action === 'rotate-key-confirm') {
-          resetRotateGate();
-          await startOperation('/app/backup/recovery-key/rotate');
-        }
-        if (action === 'teardown-open') await openTeardownGate();
-        if (action === 'teardown-cancel') {
-          resetTeardownGate();
-          root.querySelector('[data-action="teardown-open"]')?.focus?.();
-        }
-        if (action === 'teardown-confirm') {
-          if (!teardownConfirmSatisfied()) return;
-          teardownIsHosted = state.mode === 'operated';
-          disarmTeardownConfirm();
-          const payload = await startOperation('/app/backup/teardown');
-          if (payload.operation && payload.operation.kind === 'teardown' && !operationActive(payload.operation)) {
-            showTeardownEnd(payload.operation);
-          }
-        }
-        if (action === 'switch-restore-first') {
-          closeDestinationEdit('');
-          const totalBytes = offloadState.payload?.backup_only?.total_bytes;
-          showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
-          await startOperation('/app/backup/offload/restore', { all: true });
-        }
-        if (action === 'teardown-restore-first') {
-          const totalBytes =
-            offloadState.payload &&
-            offloadState.payload.backup_only &&
-            offloadState.payload.backup_only.total_bytes;
-          showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
-          await startOperation('/app/backup/offload/restore', { all: true });
-          resetTeardownGate();
-          root.querySelector('[data-action="teardown-open"]')?.focus?.();
-        }
-        if (action === 'cancel-restore') {
-          if (hostedRestoreAttempt.stage === 'terminal' && hostedRestoreAttempt.refusedReason) {
-            dismissHostedRestoreRefusal();
-          }
-          if (!await cancelHostedRestoreAttempt()) return;
-          showPanel(managedMode() ? 'management' : 'intro');
-        }
-        if (action === 'offload-enable') {
-          const limits = offloadLimitState();
-          if (limits.exactlyOnePositive) {
-            showMessage('[data-offload-config-status]', offloadCopy.invalid_limits || '');
-            return;
-          }
-          if (limits.bothPositive) {
-            if (!applyOffloadPayload(await postJson('/app/backup/offload/config', offloadConfigBody()))) {
-              return;
-            }
-          }
-          if (applyOffloadPayload(await postJson('/app/backup/offload/enable'))) {
-            showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-          }
-        }
-        if (action === 'offload-save') {
-          if (applyOffloadPayload(await postJson('/app/backup/offload/config', offloadConfigBody()))) {
-            showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-          }
-        }
-        if (action === 'offload-disable') {
-          if (applyOffloadPayload(await postJson('/app/backup/offload/disable'))) {
-            showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-          }
-        }
-        if (action === 'offload-restore-day') {
-          const day = button.getAttribute('data-offload-day-value');
-          const entry =
-            offloadState.payload &&
-            Array.isArray(offloadState.payload.days) &&
-            offloadState.payload.days.find((candidate) => candidate && candidate.day === day);
-          showMessage(
-            '[data-offload-restore-status]',
-            offloadRestoreExpectation(entry && entry.backup_only_bytes),
-          );
-          await startOperation('/app/backup/offload/restore', { day });
-        }
-        if (action === 'offload-show-all-days') {
-          offloadDaysExpanded = true;
-          renderOffloadDays((offloadState.payload && offloadState.payload.days) || []);
-        }
+        const day = button.getAttribute('data-offload-day-value') || '';
+        await once(`${action} ${day}`, button, () => {
+          showActionNote(button, null);
+          return act(action, day, tell);
+        });
       } catch (err) {
         if (['offload-restore-day', 'teardown-restore-first', 'switch-restore-first'].includes(action)) {
           showMessage('[data-offload-restore-status]', '');
         }
-        if (['copy-key', 'save-key'].includes(action)) {
-          showError('[data-recovery-error]', err);
-        } else if (action && action.startsWith('teardown-')) {
-          showError('[data-teardown-status]', err);
-        } else if (action && action.startsWith('offload-')) {
-          showMessage('[data-offload-config-status]', offloadActionError(err));
-        } else {
-          showError('[data-operation-error]', err);
-        }
+        tell(err);
       }
     });
+  }
+
+  // Where each control's errors are said.
+  function tellAction(button, action, err) {
+    if (err?.dropped) return;
+    if (['copy-key', 'save-key'].includes(action)) {
+      showError('[data-recovery-error]', err);
+    } else if (action.startsWith('teardown-')) {
+      showError('[data-teardown-status]', err);
+    } else if (action === 'offload-restore-day' || action === 'switch-restore-first') {
+      showMessage('[data-offload-restore-status]', err === null ? '' : offloadActionError(err));
+    } else if (action.startsWith('offload-')) {
+      showMessage('[data-offload-config-status]', err === null ? offloadMessages.saved : offloadActionError(err));
+    } else if (['enable-backup', 'existing-confirm'].includes(action)) {
+      destinationMessage(errorText(err), 'refused');
+    } else {
+      // The gate that confirms a key change is closed by then.
+      showActionNote(action.startsWith('rotate-') ? root.querySelector('[data-action="rotate-key"]') : button, err);
+    }
+  }
+
+  async function changeOffload(path, body, options) {
+    const saved = typedFields(['budget', 'floor'].map((name) => root.querySelector(`[data-offload-${name}-input]`)));
+    const payload = await change(path, body, {
+      subject: 'offload',
+      // The status has the settings, and the media is as it was drawn.
+      seen(read) {
+        applyPayload(read);
+        refreshChangedOffloadStatus();
+        return Object.assign({ days: [] }, offloadState.payload, { offload: read.offload });
+      },
+      ...options,
+    });
+    if (body) saved();
+    return applyOffloadPayload(payload);
+  }
+
+  function saveOffloadLimits(tell) {
+    const body = offloadConfigBody();
+    return changeOffload('/app/backup/offload/config', body, {
+      kind: 'offload-limits', repeatable: true, tell,
+      shown: ({ offload }) => offload?.budget_bytes === body.budget_bytes && offload?.floor_bytes === body.floor_bytes,
+    });
+  }
+
+  async function act(action, day, tell) {
+    if (action === 'destination-edit') openDestinationEdit();
+    if (action === 'destination-edit-cancel') closeDestinationEdit('');
+    if (action === 'switch-cancel') hideSwitchGate();
+    if (action === 'switch-confirm') {
+      await submitDestinationEdit(root.querySelector('[data-destination-form]'), true);
+    }
+    if (action === 'existing-cancel') {
+      hideExistingGate();
+      root.querySelector('[data-destination-form]')?.elements.repository?.focus?.();
+    }
+    if (action === 'existing-confirm') await useExistingBackup(tell);
+    if (action === 'pause' || action === 'resume') {
+      applyPayload(await change(`/app/backup/${action}`, null, {
+        subject: 'paused', kind: 'pause', repeatable: true, tell,
+        shown: (read) => Number.isInteger(read.paused_at) === (action === 'pause'),
+      }));
+    }
+    if (action === 'start') showPanel('educate');
+    if (action === 'show-restore') showPanel('restore');
+    if (action === 'understand') {
+      await showRecoveryKey(() => generateRecoveryKey(tell));
+    }
+    if (action === 'continue-confirm') showPanel('confirm');
+    if (action === 'see-key-again' || action === 'view-key') await showRecoveryKey(revealRecoveryKey);
+    if (action === 'copy-key') {
+      showMessage('[data-recovery-error]', '');
+      await copyRecoveryKey();
+    }
+    if (action === 'save-key') {
+      showMessage('[data-recovery-error]', '');
+      await saveRecoveryKey();
+    }
+    if (action === 'enable-backup') await turnOn(undefined, tell);
+    if (action === 'enable-hosted' || action === 'reconnect-hosted') {
+      const payload = await startOperation('/app/backup/enable-hosted', null, 'enable_hosted', tell);
+      maybeOpenPortal(payload);
+    }
+    if (action === 'backup-now') {
+      // Acceptance returns an earlier status snapshot, not this run's result.
+      // No read shows that a run was asked for, so only its reply can say so.
+      await change('/app/backup/backup-now', null, { subject: 'backup-now', kind: 'run', refused: [409], tell });
+      await refreshChangedStatus();
+    }
+    if (action === 'rotate-key') {
+      if (root.querySelector('[data-rotate-gate]')) {
+        showRotateGate();
+      } else {
+        await rotateKey(tell);
+      }
+    }
+    if (action === 'rotate-key-cancel') resetRotateGate();
+    if (action === 'rotate-key-confirm') {
+      resetRotateGate();
+      await rotateKey(tell);
+    }
+    if (action === 'teardown-open') await openTeardownGate();
+    if (action === 'teardown-cancel') {
+      resetTeardownGate();
+      root.querySelector('[data-action="teardown-open"]')?.focus?.();
+    }
+    if (action === 'teardown-confirm') {
+      if (!teardownConfirmSatisfied()) return;
+      teardownIsHosted = state.mode === 'operated';
+      disarmTeardownConfirm();
+      await startOperation('/app/backup/teardown', null, 'teardown', tell);
+    }
+    if (action === 'switch-restore-first') {
+      closeDestinationEdit('');
+      const totalBytes = offloadState.payload?.backup_only?.total_bytes;
+      showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
+      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell);
+    }
+    if (action === 'teardown-restore-first') {
+      const totalBytes =
+        offloadState.payload &&
+        offloadState.payload.backup_only &&
+        offloadState.payload.backup_only.total_bytes;
+      showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
+      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell);
+      resetTeardownGate();
+      root.querySelector('[data-action="teardown-open"]')?.focus?.();
+    }
+    if (action === 'cancel-restore') {
+      if (hostedRestoreAttempt.stage === 'terminal' && hostedRestoreAttempt.refusedReason) {
+        dismissHostedRestoreRefusal();
+      }
+      if (!await cancelHostedRestoreAttempt()) return;
+      showPanel(managedMode() ? 'management' : 'intro');
+    }
+    if (action === 'offload-enable') {
+      const limits = offloadLimitState();
+      if (limits.exactlyOnePositive) {
+        showMessage('[data-offload-config-status]', offloadCopy.invalid_limits || '');
+        return;
+      }
+      if (limits.bothPositive && !await saveOffloadLimits(tell)) return;
+      // This also starts the first check, so it isn't sent again unasked.
+      if (await changeOffload('/app/backup/offload/enable', null, {
+        kind: 'offload-on', shown: ({ offload }) => offload?.enabled === true, tell,
+      })) {
+        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
+      }
+    }
+    if (action === 'offload-save') {
+      if (await saveOffloadLimits(tell)) {
+        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
+      }
+    }
+    if (action === 'offload-disable') {
+      if (await changeOffload('/app/backup/offload/disable', null, {
+        kind: 'offload-off', repeatable: true, shown: ({ offload }) => offload?.enabled === false, tell,
+      })) {
+        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
+      }
+    }
+    if (action === 'offload-restore-day') {
+      const entry =
+        offloadState.payload &&
+        Array.isArray(offloadState.payload.days) &&
+        offloadState.payload.days.find((candidate) => candidate && candidate.day === day);
+      showMessage(
+        '[data-offload-restore-status]',
+        offloadRestoreExpectation(entry && entry.backup_only_bytes),
+      );
+      await startOperation('/app/backup/offload/restore', { day }, 'offload_restore', tell);
+    }
+    if (action === 'offload-show-all-days') {
+      offloadDaysExpanded = true;
+      renderOffloadDays((offloadState.payload && offloadState.payload.days) || []);
+    }
   }
 
   function bindForms() {
@@ -3036,20 +3305,30 @@
       confirmForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (cleanupRequired()) return;
-        try {
-          const entered = root.querySelector('[data-confirm-input]').value || '';
-          const payload = await postJson('/app/backup/confirm', { recovery_key: entered });
-          applyPayload(payload);
-          showMessage('[data-confirm-error]', '');
-          if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
-            if (state.mode !== 'operated' && !state.enabled) await turnOn();
-            else showPanel('management');
-          } else {
-            showPanel('destination');
+        const tell = (err) => showError('[data-confirm-error]', err);
+        await once('confirm', root.querySelector('[data-confirm-submit]'), async function () {
+          try {
+            const entered = root.querySelector('[data-confirm-input]').value || '';
+            const from = shownPanel();
+            const before = state.recovery_key_confirmed === true;
+            // Already confirmed, no read can say that this key matched.
+            const payload = await change('/app/backup/confirm', { recovery_key: entered }, {
+              subject: 'recovery-key-confirmed', kind: 'confirm', repeatable: true, tell,
+              shown: before ? undefined : (read) => read.recovery_key_confirmed === true,
+            });
+            applyPayload(payload);
+            showMessage('[data-confirm-error]', '');
+            if (shownPanel() !== from) return;
+            if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
+              if (state.mode !== 'operated' && !state.enabled) await turnOn(undefined, tell);
+              else showPanel('management');
+            } else {
+              showPanel('destination');
+            }
+          } catch (err) {
+            tell(err);
           }
-        } catch (err) {
-          showError('[data-confirm-error]', err);
-        }
+        });
       });
     }
 
@@ -3058,15 +3337,18 @@
       destinationForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (cleanupRequired()) return;
-        if (destinationEditing) {
-          await submitDestinationEdit(destinationForm, false);
-          return;
-        }
-        try {
-          await saveDestination(destinationForm);
-        } catch (err) {
-          showError('[data-destination-status]', err);
-        }
+        const tell = (err) => destinationMessage(err?.dropped ? '' : errorText(err), null);
+        await once('destination', null, async function () {
+          if (destinationEditing) {
+            await submitDestinationEdit(destinationForm, false);
+            return;
+          }
+          try {
+            await saveDestination(destinationForm, tell);
+          } catch (err) {
+            tell(err);
+          }
+        });
       });
       destinationForm.addEventListener('input', syncDestinationInUse);
       destinationForm.addEventListener('change', syncDestinationInUse);
@@ -3078,16 +3360,25 @@
         event.preventDefault();
         if (cleanupRequired()) return;
         const body = {};
-        for (const input of retentionForm.querySelectorAll('[data-retention-field]')) {
+        const fields = retentionForm.querySelectorAll('[data-retention-field]');
+        for (const input of fields) {
           body[input.getAttribute('data-retention-field')] = input.value;
         }
-        try {
-          const payload = await postJson('/app/backup/retention', body);
-          applyPayload(payload);
-          showMessage('[data-retention-status]', phaseLabels.done || '');
-        } catch (err) {
-          showError('[data-retention-status]', err);
-        }
+        const saved = typedFields(fields);
+        const tell = (err) => showError('[data-retention-status]', err);
+        await once('retention', retentionForm.querySelector('button[type="submit"]'), async function () {
+          try {
+            const payload = await change('/app/backup/retention', body, {
+              subject: 'retention', kind: 'retention', repeatable: true, tell,
+              shown: ({ retention }) => Object.keys(body).every((key) => String(retention?.[key]) === body[key]),
+            });
+            saved();
+            applyPayload(payload);
+            showMessage('[data-retention-status]', phaseLabels.done || '');
+          } catch (err) {
+            tell(err);
+          }
+        });
       });
     }
 
@@ -3099,7 +3390,7 @@
         const body = destinationBody(restoreForm);
         body.recovery_key = restoreForm.elements.recovery_key.value || '';
         try {
-          await startOperation('/app/backup/restore', body);
+          await startOperation('/app/backup/restore', body, 'restore', (err) => showError('[data-restore-status]', err));
           showMessage('[data-restore-status]', labelForPhase('restoring'));
         } catch (err) {
           showError('[data-restore-status]', err);
