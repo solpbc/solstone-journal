@@ -1,0 +1,16 @@
+{
+  "description": "nothing can be deleted or kept while a deletion runs",
+  "context": "at the top of the originals page",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c9ca1594127e51ed819b22b2f6a01dde3fbe66b5a8b557013d23bb1bb0243013",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

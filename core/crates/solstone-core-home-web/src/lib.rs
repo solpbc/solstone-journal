@@ -124,6 +124,8 @@ pub fn routes_with_speech(
         )
         .route("/app/home/api/language-note", axum::routing::put(language_note::dismiss))
         .route("/app/home/api/removals", get(removals::list))
+        .route("/app/home/api/removals/group", get(removals::group))
+        .route("/app/home/api/removals/review", post(removals::review))
         .route("/app/home/api/approve", post(removals::approve))
         .route(
             "/app/home/api/approve/{generation}",

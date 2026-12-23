@@ -1748,8 +1748,6 @@ journal.window.home.device.paired = die solstone-App auf{ $slot1 }{ $name }{ $sl
 
 journal.window.home.device.paired.awaiting = die solstone-App auf{ $slot1 }{ $name }{ $slot2 }ist gekoppelt. was du mit ihr teilst, kommt etwa alle 5 Minuten in deinem Journal an.
 
-journal.window.home.disclosure.label.review.originals = Originale prüfen
-
 journal.window.home.disclosure.label.what.this.summary.covers = was diese Zusammenfassung abdeckt
 
 journal.window.home.download.speech.progress = Modell für Spracherkennung wird heruntergeladen · { $downloaded_gb } GB von { $total_gb } GB
@@ -2173,8 +2171,6 @@ journal.window.home.originals.copy.bulk.select.all = alles auf dieser Seite ausw
 
 journal.window.home.originals.copy.card.empty = nichts wartet auf dich.
 
-journal.window.home.originals.copy.card.heading = Originale zur Prüfung
-
 journal.window.home.originals.copy.card.loading = Originale werden geladen…
 
 journal.window.home.originals.copy.card.subhead = Audio- und Video-Originale, zum Löschen markiert, plus alles, was eine Löschung unfertig gelassen hat. nichts, was hier markiert ist, wird gelöscht, bis du es sagst.
@@ -2305,8 +2301,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [one] der Speicherplatz wird frei, wenn es im Papierkorb endgültig gelöscht wird.
    *[other] der Speicherplatz wird frei, wenn sie im Papierkorb endgültig gelöscht werden.
 }
-
-journal.window.home.originals.review.unfinished = Originale prüfen · offene Löschvorgänge prüfen
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 Original · { $size }

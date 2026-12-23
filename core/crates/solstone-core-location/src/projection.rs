@@ -863,23 +863,48 @@ impl Reconciler {
 
 /// Every stay and visit the days' build records hold, in day order.
 pub fn all_stays(journal: &Path) -> Vec<StayRecord> {
-    stays_where(journal, |_| true)
+    stays_on(journal, &recorded_days(journal))
 }
 
-/// [`all_stays`] for the days from `from` to `to`: no other day's build
-/// record is opened.
-pub fn stays_between(journal: &Path, from: &str, to: &str) -> Vec<StayRecord> {
-    stays_where(journal, |day| from <= day && day <= to)
+/// How many recorded days after a range [`stays_through`] reads.
+const DAYS_PAST: usize = 7;
+
+/// [`all_stays`] for the days from `from` to `to` and the seven recorded days
+/// after: a stay that was still going at the end of `to` is kept under the day
+/// it ended. One that ended later than those isn't found, except by a report
+/// of arriving. No other day's build record is opened.
+///
+/// What it returns can lie outside the range: count it by
+/// [`crate::places::stay_dates`], cut to the range.
+pub fn stays_through(journal: &Path, from: &str, to: &str) -> Vec<StayRecord> {
+    let days = recorded_days(journal);
+    let (first, past) = day_range(&days, from, to);
+    let past = (past + DAYS_PAST).min(days.len());
+    stays_on(journal, days.get(first..past).unwrap_or_default())
 }
 
-fn stays_where(journal: &Path, keep: impl Fn(&str) -> bool) -> Vec<StayRecord> {
-    let mut stays = Vec::new();
+/// Where the days from `from` to `to` start and stop in `days`, which are
+/// in order.
+fn day_range(days: &[String], from: &str, to: &str) -> (usize, usize) {
+    (
+        days.partition_point(|day| day.as_str() < from),
+        days.partition_point(|day| day.as_str() <= to),
+    )
+}
+
+/// Every day the journal holds, in order.
+pub(crate) fn recorded_days(journal: &Path) -> Vec<String> {
     let mut days: Vec<String> = day_dirs(journal)
-        .map(|days| days.into_keys().filter(|day| keep(day)).collect())
+        .map(|days| days.into_keys().collect())
         .unwrap_or_default();
     days.sort_unstable();
+    days
+}
+
+fn stays_on(journal: &Path, days: &[String]) -> Vec<StayRecord> {
+    let mut stays = Vec::new();
     for day in days {
-        if let Some(record) = read_build_record(journal, &day) {
+        if let Some(record) = read_build_record(journal, day) {
             stays.extend(record.stays);
         }
     }

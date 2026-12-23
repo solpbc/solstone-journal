@@ -479,8 +479,20 @@ pub(super) fn unread_total_at(store: &Store, now: OffsetDateTime) -> u64 {
     store
         .items
         .iter()
-        .filter(|item| !expired(item, now) && item.kind != "test" && !item.read)
+        .filter(|item| !expired(item, now) && item.kind != "test" && unread(item))
         .count() as u64
+}
+
+/// Whether a notice's cause is gone while its words still ask for the fix. A
+/// device's own notice is rewritten when it recovers, so that one is news.
+fn settled(item: &Item) -> bool {
+    matches!(item.state.as_str(), "resolved" | "withdrawn") && !routes::is_device_kind(&item.kind)
+}
+
+/// Whether the owner still has this to read. A settled notice asks nothing of
+/// them, so it reads as done whether or not they opened it.
+fn unread(item: &Item) -> bool {
+    !item.read && !settled(item)
 }
 
 pub(super) fn public_item(item: &Item) -> Value {
@@ -492,7 +504,9 @@ pub(super) fn public_item(item: &Item) -> Value {
         "created_at": item.created_at,
         "target": item.target,
         "state": item.state,
-        "read": item.read,
+        "read": !unread(item),
+        "settled": settled(item),
+        "resolved_at": item.resolved_at,
         "viewed_at": item.viewed_at,
         "revision": item.revision,
         "attention_revision": item.attention_revision,

@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the retention of the trash changed",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3fdfb683639a260758c78a6bca129d0ee9fdd1c72e11cd215dd5cfbf3e5cfef6",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

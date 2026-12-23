@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: a recording was changed, removed or offered again",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36030e5e90fb11ff23bfdc49f4c4e2c08eaaf5ba3511be6233e170c74307ba9f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

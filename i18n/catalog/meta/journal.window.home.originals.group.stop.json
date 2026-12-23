@@ -1,0 +1,16 @@
+{
+  "description": "button that ends the work for one month and device",
+  "context": "the part already under way is asked to stop too, and nothing more is sent",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c180d33471ea7c00596419062765675f3e825b724d46ca69a92b2b15734f08f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

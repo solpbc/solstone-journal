@@ -26,14 +26,19 @@
 //! here.
 
 use solstone_core_window_catalog::{ENGLISH, text};
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use jiff::civil::Date;
+use jiff::tz::Offset;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::LockOptions;
 
+use crate::lately::Since;
 use crate::pack::distance_m;
+use crate::stops::Report;
 
 /// How close stays must be to make, or join, one place.
 pub const PLACE_RADIUS_M: f64 = 50.0;
@@ -97,6 +102,11 @@ pub struct StayRecord {
 impl StayRecord {
     fn eligible(&self) -> bool {
         self.margin_m <= PLACE_RADIUS_M
+    }
+
+    /// A photo or check-in: one moment, never part of a longer stay.
+    fn is_moment(&self) -> bool {
+        matches!(self.kind.as_str(), "photo" | "check_in")
     }
 
     fn identity(&self) -> String {
@@ -447,23 +457,162 @@ pub fn recompute_holding(
     members
 }
 
+/// One stay at a place, however many reports it has.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Joined {
+    /// What the reports say together. It has no end while a device that
+    /// reported arriving is still there.
+    pub stay: StayRecord,
+    /// The reports themselves.
+    pub reports: Vec<StayRecord>,
+}
+
+/// Whether `stays`, from everywhere, put a device somewhere other than `place`
+/// between two instants: what [`joined`] asks to tell a device that left from
+/// one that went quiet. A stay too coarse to join the place isn't away from it
+/// while its margin reaches. A device seen only in loose readings on its way
+/// isn't known here to have left.
+pub fn seen_away<'a>(
+    stays: &'a [StayRecord],
+    store: &'a PlaceStore,
+    place: &'a Place,
+) -> impl Fn(&str, i64, i64) -> bool + 'a {
+    move |device, from, to| {
+        let between = |time: Option<i64>| time.is_some_and(|time| from < time && time < to);
+        stays.iter().any(|stay| {
+            stay.device == device
+                && (between(stay.start) || between(stay.end))
+                && match store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
+                    Some(other) => other.id != place.id,
+                    None => {
+                        distance_m(
+                            place.latitude,
+                            place.longitude,
+                            stay.latitude,
+                            stay.longitude,
+                        ) > PLACE_RADIUS_M + stay.margin_m
+                    }
+                }
+        })
+    }
+}
+
+/// The stays at one place, with every report of the same stay as one, by the
+/// rule in [`crate::stops`]. In time order. `away` is [`seen_away`];
+/// `since` says what became of the device of an arrival with no departure.
+pub fn joined(
+    stays: &[StayRecord],
+    away: impl Fn(&str, i64, i64) -> bool,
+    since: impl Fn(&StayRecord) -> Since,
+) -> Vec<Joined> {
+    let (moments, reported): (Vec<&StayRecord>, Vec<&StayRecord>) =
+        stays.iter().partition(|stay| stay.is_moment());
+    let reports: Vec<Report<'_>> = reported
+        .iter()
+        .map(|stay| Report {
+            device: &stay.device,
+            day: &stay.day,
+            start: stay.start,
+            end: stay.end,
+            reported: stay.kind == "reported",
+        })
+        .collect();
+    let mut joined: Vec<Joined> = moments
+        .into_iter()
+        .map(|stay| Joined {
+            stay: stay.clone(),
+            reports: vec![stay.clone()],
+        })
+        .collect();
+    for stop in crate::stops::join(
+        &reports,
+        |_, _| true,
+        |at, from, to| away(reports[at].device, from, to),
+    ) {
+        let members = || stop.groups.iter().flatten().map(|&index| reported[index]);
+        // The report that knows when it ended is the day's it is kept under.
+        let Some(last) = members().min_by_key(|stay| (Reverse(stay.end), stay.start)) else {
+            continue;
+        };
+        let Some(closest) = members().min_by(|a, b| a.margin_m.total_cmp(&b.margin_m)) else {
+            continue;
+        };
+        let mut end = last.end;
+        for since in stop.open.iter().map(|&index| since(reported[index])) {
+            match since {
+                Since::There => {
+                    end = None;
+                    break;
+                }
+                Since::Left(at) => end = end.max(Some(at)),
+                Since::Gone => {}
+            }
+        }
+        joined.push(Joined {
+            stay: StayRecord {
+                start: members().filter_map(|stay| stay.start).min(),
+                end,
+                latitude: closest.latitude,
+                longitude: closest.longitude,
+                margin_m: closest.margin_m,
+                kind: members()
+                    .find(|stay| stay.kind == "reported")
+                    .unwrap_or(last)
+                    .kind
+                    .clone(),
+                ..last.clone()
+            },
+            reports: members().cloned().collect(),
+        });
+    }
+    joined.sort_by_key(|joined| joined.stay.start.or(joined.stay.end));
+    joined
+}
+
+/// The date an instant falls on, on the clock given.
+fn date_of(at: i64, offset_seconds: impl Fn(i64) -> i64) -> Option<Date> {
+    jiff::Timestamp::new(at + offset_seconds(at), 0)
+        .ok()
+        .map(|local| Offset::UTC.to_datetime(local).date())
+}
+
+/// The dates a stay counts for: every date it ran on, by the clock given, or
+/// the date of the one end that's known. With neither, all that's known is the
+/// day its report is kept under.
+pub fn stay_dates(stay: &StayRecord, offset_seconds: impl Fn(i64) -> i64) -> BTreeSet<String> {
+    // One that ends as a day begins was over by then.
+    let last = |end: i64| stay.start.map_or(end - 1, |start| start.max(end - 1));
+    if let Some((first, last)) = (stay.start.or(stay.end.map(last)))
+        .zip(stay.end.map(last).or(stay.start))
+        .and_then(|(first, last)| {
+            date_of(first, &offset_seconds).zip(date_of(last, &offset_seconds))
+        })
+    {
+        return first
+            .series(jiff::Span::new().days(1))
+            .take_while(|date| *date <= last)
+            .map(solstone_core_time::day_key)
+            .collect();
+    }
+    BTreeSet::from([stay.day.clone()])
+}
+
 /// What the record says about one place.
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct Description {
-    pub dates: usize,
-    pub first: Option<String>,
-    pub last: Option<String>,
+    /// The dates it was recorded on, by [`stay_dates`].
+    pub days: BTreeSet<String>,
     /// Dates with at least two hours of stay between 22:00 and 06:00, in the
     /// clock given.
     pub night_dates: usize,
 }
 
-/// Count the dates a place was recorded on, and the nighttime ones.
+/// The dates a place was recorded on, and how many were nights.
 pub fn describe(stays: &[&StayRecord], offset_seconds: impl Fn(i64) -> i64) -> Description {
-    let mut dates: BTreeSet<&str> = BTreeSet::new();
+    let mut days: BTreeSet<String> = BTreeSet::new();
     let mut nights: BTreeSet<String> = BTreeSet::new();
     for stay in stays {
-        dates.insert(&stay.day);
+        days.extend(stay_dates(stay, &offset_seconds));
         let (Some(start), Some(end)) = (stay.start, stay.end) else {
             continue;
         };
@@ -495,9 +644,7 @@ pub fn describe(stays: &[&StayRecord], offset_seconds: impl Fn(i64) -> i64) -> D
         }
     }
     Description {
-        dates: dates.len(),
-        first: dates.iter().next().map(|day| (*day).to_owned()),
-        last: dates.iter().next_back().map(|day| (*day).to_owned()),
+        days,
         night_dates: nights.len(),
     }
 }
@@ -801,10 +948,50 @@ mod tests {
             ..stay("19700102", 0.0, 25.0)
         };
         let description = describe(&[&night, &day], |_| 0);
-        assert_eq!(description.dates, 2);
         assert_eq!(description.night_dates, 1);
-        assert_eq!(description.first.as_deref(), Some("19700101"));
-        assert_eq!(description.last.as_deref(), Some("19700102"));
+        assert_eq!(
+            description.days,
+            BTreeSet::from(["19700101".to_owned(), "19700102".to_owned()])
+        );
+    }
+
+    #[test]
+    fn a_stay_counts_on_the_dates_it_ran_on() {
+        // Kept under January 2, by a clock an hour behind.
+        let dates = |start: Option<i64>, end: Option<i64>| -> Vec<String> {
+            let hour = |at: i64| (at + 1) * 3600;
+            let stay = StayRecord {
+                start: start.map(hour),
+                end: end.map(hour),
+                ..stay("19700102", 0.0, 25.0)
+            };
+            stay_dates(&stay, |_| -3600).into_iter().collect()
+        };
+        // 20:00 to 23:00 the evening before, and to midnight itself.
+        assert_eq!(dates(Some(20), Some(23)), ["19700101"]);
+        assert_eq!(dates(Some(20), Some(24)), ["19700101"]);
+        assert_eq!(dates(Some(20), Some(25)), ["19700101", "19700102"]);
+        // With an end missing, the other says when.
+        assert_eq!(dates(Some(20), None), ["19700101"]);
+        assert_eq!(dates(None, Some(24)), ["19700101"]);
+        // With neither, all that's known is the day it was kept.
+        assert_eq!(dates(None, None), ["19700102"]);
+    }
+
+    #[test]
+    fn a_coarse_stay_beside_a_place_is_not_away_from_it() {
+        let mut store = PlaceStore::default();
+        recompute(
+            &mut store,
+            &[stay("20261001", 0.0, 25.0), stay("20261002", 0.0, 25.0)],
+        );
+        let away = |east_m: f64, margin_m: f64| {
+            let stays = [stay("20261003", east_m, margin_m)];
+            seen_away(&stays, &store, &store.places[0])("phone", 0, i64::MAX)
+        };
+        assert!(!away(24.0, 65.0));
+        assert!(away(400.0, 65.0));
+        assert!(away(400.0, 25.0));
     }
 
     #[test]

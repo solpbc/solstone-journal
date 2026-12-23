@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the journal would not start the next part",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d4f501dcc32fa6113ad9dcd82312974347f01e92a3adc70483938793000f4340",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

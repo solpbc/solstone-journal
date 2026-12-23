@@ -13,7 +13,8 @@
 //!   retaining byte fidelity with no synthesized provenance.
 //! - **Chunks**: Derived on UTF-8 char boundaries (<= 65536 bytes) carrying the group offset.
 //! - **Fetch**: Returns exact file bytes without lossy conversions or Markdown chunk fallbacks.
-//!   A display for the owner may name each heading's clock time (`screen_text_with_clock`).
+//!   A display for the owner may name each heading's clock time (`screen_text_with_clock`),
+//!   or leave the offset out where the time is shown beside it (`screen_text_without_offsets`).
 
 use std::borrow::Cow;
 use std::sync::LazyLock;
@@ -880,29 +881,47 @@ pub fn screen_text_clock(segment: &str, offset_ms: i64) -> Option<String> {
 /// clock time it was seen ([`screen_text_clock`]). Everything else is kept as
 /// it is, escapes included.
 pub fn screen_text_with_clock<'a>(text: &'a str, segment: &str) -> Cow<'a, str> {
+    rewrite_group_headings(text, |offset, rest| {
+        screen_text_clock(segment, offset).map(|clock| clock + rest)
+    })
+}
+
+/// Screen text for a reader who is told the time beside it, on their own
+/// clock: every group heading is its title alone.
+pub fn screen_text_without_offsets(text: &str) -> Cow<'_, str> {
+    rewrite_group_headings(text, |_, rest| {
+        Some(rest.trim_start_matches([' ', '\t', '·']).to_owned())
+    })
+}
+
+/// Replace what follows the hashes of every group heading. `heading` is given
+/// the offset and the text after it, line ending included, and returns `None`
+/// to keep the line.
+fn rewrite_group_headings(
+    text: &str,
+    heading: impl Fn(i64, &str) -> Option<String>,
+) -> Cow<'_, str> {
     let mut changed = false;
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {
         let body = line.trim_end_matches(['\n', '\r']);
-        let clock =
-            parse_heading_offset(body).and_then(|offset| screen_text_clock(segment, offset));
-        let Some(clock) = clock else {
-            out.push_str(line);
-            continue;
-        };
         let hashes = body.bytes().take_while(|&byte| byte == b'#').count();
         let after_hashes = &body[hashes..];
         let spaces = after_hashes.len() - after_hashes.trim_start_matches([' ', '\t']).len();
         let start = hashes + spaces;
-        let rest = &body[start..];
-        let clock_len = if rest.as_bytes().get(5) == Some(&b':') {
-            8
-        } else {
-            5
+        let Some(rewritten) = parse_heading_offset(body).and_then(|offset| {
+            let clock_len = if body.as_bytes().get(start + 5) == Some(&b':') {
+                8
+            } else {
+                5
+            };
+            heading(offset, &line[start + clock_len..])
+        }) else {
+            out.push_str(line);
+            continue;
         };
         out.push_str(&body[..start]);
-        out.push_str(&clock);
-        out.push_str(&line[start + clock_len..]);
+        out.push_str(&rewritten);
         changed = true;
     }
     if changed {
@@ -1194,6 +1213,10 @@ mod tests {
         assert_eq!(
             screen_text_with_clock(text, "100630_1"),
             "preamble\n## 10:06:30 · reading\n- 10\\:25 &lt; Display\n### 11:08:33 · window title\n- ## 00:12 · not a heading\n"
+        );
+        assert_eq!(
+            screen_text_without_offsets(&format!("{text}## 00:30 · end")),
+            "preamble\n## reading\n- 10\\:25 &lt; Display\n### window title\n- ## 00:12 · not a heading\n## end"
         );
         assert!(matches!(
             screen_text_with_clock("no headings", "100630_1"),

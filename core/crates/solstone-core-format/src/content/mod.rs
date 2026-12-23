@@ -31,6 +31,9 @@ pub use experiences::{
 mod events;
 pub use events::is_retired_event_plan;
 mod facet_entities;
+pub use facet_entities::{
+    is_facet_entity_path, owner_facet_entity_excerpt, owner_facet_entity_text,
+};
 mod formatters;
 mod imports;
 pub use formatters::{FormatterView, PlaceFormatter, format_file};

@@ -1644,8 +1644,6 @@ journal.window.home.device.paired = แอป solstone บน{ $slot1 }{ $name }
 
 journal.window.home.device.paired.awaiting = แอป solstone บน{ $slot1 }{ $name }{ $slot2 }จับคู่แล้ว สิ่งที่คุณแชร์กับแอปจะส่งถึง journal ของคุณประมาณทุก 5 นาที
 
-journal.window.home.disclosure.label.review.originals = ตรวจทานไฟล์ต้นฉบับ
-
 journal.window.home.disclosure.label.what.this.summary.covers = สรุปนี้ครอบคลุมอะไรบ้าง
 
 journal.window.home.download.speech.progress = กำลังดาวน์โหลดโมเดลเสียงพูด · { $downloaded_gb } GB จาก { $total_gb } GB
@@ -2004,8 +2002,6 @@ journal.window.home.originals.copy.bulk.select.all = เลือกทั้ง
 
 journal.window.home.originals.copy.card.empty = ไม่มีรายการรอให้คุณดำเนินการ
 
-journal.window.home.originals.copy.card.heading = ไฟล์ต้นฉบับที่รอให้คุณดำเนินการ
-
 journal.window.home.originals.copy.card.loading = กำลังโหลดไฟล์ต้นฉบับ…
 
 journal.window.home.originals.copy.card.subhead = ไฟล์เสียงและวิดีโอต้นฉบับที่ทำเครื่องหมายไว้ให้ลบ รวมถึงรายการที่ลบค้างไว้ รายการที่ทำเครื่องหมายไว้จะยังไม่ถูกลบจนกว่าคุณจะสั่ง
@@ -2127,8 +2123,6 @@ journal.window.home.originals.receipt.space.after.erase = { $quantity ->
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] พื้นที่ที่ใช้จะว่างอีกครั้งเมื่อไฟล์ถูกลบถาวรจากถังขยะ
 }
-
-journal.window.home.originals.review.unfinished = ตรวจทานไฟล์ต้นฉบับ · มีการลบที่ยังไม่เสร็จให้ตรวจทาน
 
 journal.window.home.originals.row.contents.count = { $quantity ->
    *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ · { $size }

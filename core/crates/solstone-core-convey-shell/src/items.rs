@@ -21,13 +21,14 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
 };
+use solstone_core_format::content::conversation::{TurnTime, turn_time};
 use solstone_core_format::content::{
     LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ, LIBRARY_PHOTO_RESULT, segment_items,
 };
@@ -461,6 +462,8 @@ struct ItemRow {
     id: String,
     kind: &'static str,
     sub: &'static str,
+    /// Empty for a photo or screenshot with nothing to name it by. The page
+    /// then says what it is and when, on the owner's clock.
     title: String,
     filename: Option<String>,
     source_kind: &'static str,
@@ -484,7 +487,10 @@ struct ItemRow {
 #[derive(Clone, Debug, Serialize)]
 struct TurnRow {
     speaker: String,
+    /// The time as the transcript wrote it, shown when `clock` is empty.
     time: String,
+    /// When the line was said on the journal's clock, as `HH:MM:SS`.
+    clock: Option<String>,
     text: String,
 }
 
@@ -2245,6 +2251,81 @@ struct SplitNote {
     title: String,
     source_path: Option<String>,
     markdown: String,
+    snippet: String,
+}
+
+impl SplitNote {
+    /// A note kept as a file arrives titled with its file name. Title it with
+    /// its own first heading or line, let the preview go on from there, and
+    /// leave out the file name and path the reader's header already shows.
+    ///
+    /// An entry that says what happened to a note (edited, renamed, removed)
+    /// holds only what changed, so its first line isn't the note's and the
+    /// file name stays.
+    fn with_own_title(mut self) -> Self {
+        if self.source_path.is_none() {
+            return self;
+        }
+        let lines: Vec<&str> = self.markdown.lines().skip(2).collect();
+        let head = lines
+            .iter()
+            .position(|line| line.trim().is_empty())
+            .unwrap_or(lines.len());
+        let whole = lines[..head]
+            .iter()
+            .all(|line| line.starts_with("Tags: ") || line.starts_with("Links: "));
+        let opening = whole.then(|| note_opening(&lines[head..])).flatten();
+        let markdown = lines.join("\n").trim().to_owned();
+        if let Some((title, rest)) = opening {
+            self.title = title;
+            self.snippet = extract_snippet(&rest);
+        }
+        if !markdown.is_empty() {
+            self.markdown = markdown;
+        }
+        self
+    }
+}
+
+/// A note's first heading or line that says something, and the text after it.
+fn note_opening(lines: &[&str]) -> Option<(String, String)> {
+    let mut start = lines.iter().position(|line| !line.trim().is_empty())?;
+    if lines[start].trim() == "---"
+        && let Some(end) = lines[start + 1..]
+            .iter()
+            .position(|line| matches!(line.trim(), "---" | "..."))
+    {
+        start += end + 2;
+    }
+    for (at, line) in lines.iter().enumerate().skip(start) {
+        let line = line.trim();
+        let only_tags = line
+            .split_whitespace()
+            .all(|word| word.starts_with('#') && !word.trim_start_matches('#').is_empty());
+        if only_tags
+            || ["```", "~~~", "![", "<!--"]
+                .iter()
+                .any(|s| line.starts_with(s))
+        {
+            continue;
+        }
+        let plain = strip_inline_markdown(line.trim_start_matches('#'));
+        let text = ["[ ] ", "[x] ", "[X] "]
+            .iter()
+            .find_map(|mark| plain.strip_prefix(mark))
+            .unwrap_or(&plain);
+        if !text.contains(char::is_alphanumeric) {
+            continue;
+        }
+        let title = truncate_word_boundary(text, 68, 24);
+        let mut rest = match title.strip_suffix('…') {
+            Some(kept) if title != text => format!("…{}\n", text[kept.len()..].trim_start()),
+            _ => String::new(),
+        };
+        rest.push_str(&lines[at + 1..].join("\n"));
+        return Some((title, rest));
+    }
+    None
 }
 
 /// Split `note_transcript.md` written by `obsidian::render_transcript_document`:
@@ -2285,6 +2366,7 @@ fn split_note_markdown(raw: &str) -> Vec<SplitNote> {
             title,
             source_path: None,
             markdown: trimmed.to_owned(),
+            snippet: extract_snippet(trimmed),
         }];
     }
 
@@ -2322,6 +2404,8 @@ fn split_note_chunk(lines: &[&str]) -> SplitNote {
         } else {
             title
         },
+        // The title and path stand above the note's own words.
+        snippet: extract_snippet(&lines[if source_path.is_some() { 2 } else { 0 }..].join("\n")),
         source_path,
         markdown,
     }
@@ -2529,6 +2613,16 @@ fn strip_inline_markdown(input: &str) -> String {
             }
         }
         if ch == '['
+            && chars.get(i + 1) == Some(&'[')
+            && let Some(close_rel) = chars[i + 2..].windows(2).position(|w| w == [']', ']'])
+        {
+            // `[[page|label]]` reads as its label, or as the page.
+            let link: String = chars[i + 2..i + 2 + close_rel].iter().collect();
+            out.push_str(link.rsplit('|').next().unwrap_or(&link));
+            i += close_rel + 4;
+            continue;
+        }
+        if ch == '['
             && let Some(close_rel) = chars[i + 1..].iter().position(|&c| c == ']')
         {
             let close_idx = i + 1 + close_rel;
@@ -2637,8 +2731,200 @@ fn clean_screen_text_for_detail(markdown: &str, locale: &str) -> String {
     }
 }
 
+/// What one word in the top line of a screen is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BarWord {
+    Clock,
+    Weekday,
+    Month,
+    /// Up to three digits: a day, or a battery without its sign.
+    Number,
+    /// A network or a battery percentage.
+    Signal,
+    /// A symbol or a stray letter read from an icon.
+    Mark,
+    Dash,
+    Word,
+}
+
+fn bar_word(raw: &str, locale: &str) -> BarWord {
+    const WEEKDAYS: [&str; 7] = [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+    ];
+    const MONTHS: [&str; 12] = [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    ];
+    if matches!(raw, "-" | "–" | "—") {
+        return BarWord::Dash;
+    }
+    let bare = |s: &str| {
+        s.trim_matches(|c: char| !c.is_alphanumeric() && c != '%')
+            .to_lowercase()
+    };
+    let word = bare(raw);
+    let digits = |s: &str, len: std::ops::RangeInclusive<usize>| {
+        len.contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit())
+    };
+    let clock = word
+        .strip_suffix("am")
+        .or_else(|| word.strip_suffix("pm"))
+        .unwrap_or(&word);
+    // The signal bars beside a clock can be read as one more digit.
+    if let Some((hour, minute)) = clock.split_once(':')
+        && digits(hour, 1..=2)
+        && digits(minute, 2..=3)
+        && hour.parse::<u8>().is_ok_and(|h| h < 24)
+        && minute[..2].parse::<u8>().is_ok_and(|m| m < 60)
+    {
+        return BarWord::Clock;
+    }
+    if digits(&word, 1..=3) {
+        return BarWord::Number;
+    }
+    if word.is_empty() || (word.len() == 1 && word.is_ascii()) {
+        return BarWord::Mark;
+    }
+    let network = ["5g", "4g", "3g", "lte"].iter().any(|name| {
+        word.strip_prefix(name).is_some_and(|rest| {
+            matches!(rest, "e" | "uc" | "uw") || !rest.contains(|c: char| c.is_ascii_alphabetic())
+        })
+    });
+    if network || word == "sos" || word.strip_suffix('%').is_some_and(|n| digits(n, 1..=3)) {
+        return BarWord::Signal;
+    }
+    let english = |names: &[&str]| word.len() >= 3 && names.iter().any(|n| n.starts_with(&word));
+    let named = |list: &str, names: &[&str]| {
+        locale != crate::window_catalog::ENGLISH
+            && names.iter().any(|name| {
+                let id = format!("journal.window.date.{list}.short.{}", &name[..3]);
+                bare(&crate::window_catalog::text(locale, &id)) == word
+            })
+    };
+    if english(&WEEKDAYS) || named("weekdays", &WEEKDAYS) {
+        BarWord::Weekday
+    } else if english(&MONTHS) || word.contains('月') || named("months", &MONTHS) {
+        BarWord::Month
+    } else {
+        BarWord::Word
+    }
+}
+
+/// The status bar at the top of a screen's text, read line by line.
+#[derive(Default)]
+struct StatusBar {
+    clock_seen: bool,
+    /// Whether an app's or carrier's name was already taken.
+    named: bool,
+}
+
+impl StatusBar {
+    /// Whether `line` is more of the status bar. A line with nothing but
+    /// clocks, dates, signals and marks is. A line that also has a name is only
+    /// when it holds the first clock, with a weekday and month straight after it
+    /// or a signal beside it. So a schedule or a chat that opens with a time
+    /// keeps its words.
+    fn takes(&mut self, line: &str, locale: &str) -> bool {
+        const MOST_NAME_WORDS: usize = 3;
+        let mut words: Vec<BarWord> = Vec::new();
+        for raw in line.split_whitespace() {
+            let after_clock = words.last() == Some(&BarWord::Clock);
+            words.push(match raw.to_lowercase().as_str() {
+                "am" | "pm" if after_clock => BarWord::Mark,
+                _ => bar_word(raw, locale),
+            });
+        }
+        let count = |kind: BarWord| words.iter().filter(|word| **word == kind).count();
+        let has = |kind: BarWord| count(kind) > 0;
+        let names = count(BarWord::Word);
+        // "‹ Mail" under the clock is the way back to another app.
+        if self.clock_seen
+            && !self.named
+            && line.starts_with(['◀', '◂', '⏴', '‹', '<'])
+            && names <= MOST_NAME_WORDS
+        {
+            self.named = true;
+            return true;
+        }
+        if names == 0 {
+            let date = has(BarWord::Number) && (has(BarWord::Weekday) || has(BarWord::Month));
+            let no_date = !has(BarWord::Weekday) && !has(BarWord::Month);
+            let taken = has(BarWord::Clock)
+                || has(BarWord::Signal)
+                || (self.clock_seen && (date || no_date));
+            self.clock_seen |= has(BarWord::Clock);
+            return taken;
+        }
+        let Some(clock) = words.iter().position(|word| *word == BarWord::Clock) else {
+            return false;
+        };
+        let named = |part: &[BarWord]| part.iter().filter(|w| **w == BarWord::Word).count();
+        let dated = has(BarWord::Weekday)
+            && has(BarWord::Month)
+            && words[clock + 1..]
+                .iter()
+                .find(|word| **word != BarWord::Mark)
+                .is_some_and(|word| {
+                    matches!(word, BarWord::Weekday | BarWord::Month | BarWord::Number)
+                });
+        let taken = !self.clock_seen
+            && count(BarWord::Clock) == 1
+            && !has(BarWord::Dash)
+            && (dated || has(BarWord::Signal))
+            && named(&words[..clock]) <= MOST_NAME_WORDS
+            && named(&words[clock..]) <= MOST_NAME_WORDS;
+        if taken {
+            self.clock_seen = true;
+            self.named = true;
+        }
+        taken
+    }
+}
+
+/// A screenshot's text from the first line that says something, for its title
+/// and preview. The opened item still shows all of it.
+fn screen_text_below_status_bar(markdown: &str, locale: &str) -> String {
+    let text = clean_screen_text_for_preview(markdown, locale);
+    let mut bar = StatusBar::default();
+    let mut above = true;
+    let kept: Vec<&str> = text
+        .lines()
+        .filter(|line| {
+            let trimmed = line.trim();
+            if !above || trimmed.is_empty() || is_screen_ocr_timed_heading(trimmed) {
+                return true;
+            }
+            let words = unescape_ascii_markdown_punct(
+                trimmed.trim_start_matches(['#', '>', '-', '*']).trim(),
+            );
+            if words.is_empty() || is_synthetic_photo_heading(&words) {
+                return true;
+            }
+            above = bar.takes(&words, locale);
+            !above
+        })
+        .collect();
+    kept.join("\n")
+}
+
 fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String> {
-    let cleaned = clean_screen_text_for_preview(markdown, locale);
+    let cleaned = screen_text_below_status_bar(markdown, locale);
     for line in cleaned.lines() {
         let trimmed = line.trim();
         if trimmed.is_empty() || trimmed == "---" || is_screen_ocr_timed_heading(trimmed) {
@@ -2838,11 +3124,84 @@ fn find_jsonl_transcript_file(seg_dir: &Path) -> Option<PathBuf> {
     other.into_iter().next()
 }
 
+/// Where a transcript's lines sit in the journal, for telling when each was said.
+struct LineClock<'a> {
+    stream: &'a str,
+    segment: &'a str,
+    zone: jiff::tz::TimeZone,
+}
+
+impl LineClock<'_> {
+    /// When a line was said, as `HH:MM:SS`, given the time `written` on it and
+    /// whether its file `counted` its times.
+    /// `Err` when the line has no time of its own, and `Ok(None)` when it only
+    /// knows its place in a recording.
+    fn read(
+        &self,
+        row: &Map<String, Value>,
+        written: &str,
+        counted: bool,
+    ) -> Result<Option<String>, ()> {
+        if row.contains_key("cue_start") {
+            return Ok(None);
+        }
+        let zoned = |instant: jiff::Timestamp| {
+            instant
+                .to_zoned_datetime(self.zone.clone())
+                .strftime("%H:%M:%S")
+                .to_string()
+        };
+        match turn_time(Some(self.stream), row) {
+            TurnTime::Sent(instant) => return Ok(Some(zoned(instant))),
+            TurnTime::Unknown => return Err(()),
+            TurnTime::Recorded => {}
+        }
+        if let Some(instant) = row
+            .get("source_ms")
+            .and_then(Value::as_i64)
+            .and_then(|ms| jiff::Timestamp::from_millisecond(ms).ok())
+        {
+            return Ok(Some(zoned(instant)));
+        }
+        // A recording made live writes the clock on each line, and an import
+        // counts from the start of its segment. A value can't tell them apart.
+        Ok(if counted {
+            self.counted(written)
+        } else {
+            clock_seconds(written.trim()).map(clock_text)
+        })
+    }
+
+    /// The clock that many seconds into the segment.
+    fn counted(&self, written: &str) -> Option<String> {
+        let into = clock_seconds(written.trim())?;
+        let key = self.segment.split_once('_')?.0;
+        let key = key.is_ascii().then(|| key.get(..6))??;
+        let begins = clock_seconds(&format!("{}:{}:{}", &key[..2], &key[2..4], &key[4..]))?;
+        Some(clock_text(begins + into))
+    }
+}
+
+fn clock_seconds(raw: &str) -> Option<i64> {
+    // `HH:MM` alone is minutes and seconds into a recording.
+    (raw.len() >= 8).then_some(())?;
+    let time = raw.parse::<jiff::civil::Time>().ok()?;
+    Some(i64::from(time.hour()) * 3600 + i64::from(time.minute()) * 60 + i64::from(time.second()))
+}
+
+fn clock_text(seconds: i64) -> String {
+    let at = seconds.rem_euclid(86_400);
+    format!("{:02}:{:02}:{:02}", at / 3600, at % 3600 / 60, at % 60)
+}
+
 fn parse_jsonl_turns(
     path: &Path,
     max_bytes: usize,
+    clock: Option<&LineClock>,
 ) -> Option<(Option<String>, Vec<TurnRow>, bool)> {
     let (raw, truncated) = read_bounded_string(path, max_bytes).ok()?;
+    let mut untimed = false;
+    let mut counted = false;
     let mut header_topic: Option<String> = None;
     let mut turns = Vec::new();
     for (idx, line) in raw.lines().enumerate() {
@@ -2854,6 +3213,8 @@ fn parse_jsonl_turns(
             continue;
         };
         if idx == 0 && val.get("text").is_none() {
+            untimed = val.get("untimed") == Some(&Value::Bool(true));
+            counted = val.get("imported").is_some_and(Value::is_object);
             header_topic = val
                 .get("title")
                 .or_else(|| val.get("topics"))
@@ -2890,9 +3251,16 @@ fn parse_jsonl_turns(
                 })
             })
             .unwrap_or_default();
+        // An untimed file's lines all start at zero, which is no time at all.
+        let said = match (clock, val.as_object()) {
+            _ if untimed => Err(()),
+            (Some(clock), Some(row)) => clock.read(row, &time, counted),
+            _ => Ok(None),
+        };
         turns.push(TurnRow {
             speaker,
-            time,
+            time: if said.is_ok() { time } else { String::new() },
+            clock: said.unwrap_or_default(),
             text: text.to_owned(),
         });
     }
@@ -2903,7 +3271,7 @@ fn parse_jsonl_turns(
     }
 }
 
-/// Whether `parse_jsonl_turns(path, max_bytes)` would find at least one turn,
+/// Whether `parse_jsonl_turns(path, max_bytes, None)` would find at least one turn,
 /// without building the turns.
 fn jsonl_has_spoken_lines(path: &Path, max_bytes: usize) -> bool {
     let Ok((raw, _)) = read_bounded_string(path, max_bytes) else {
@@ -2966,7 +3334,7 @@ fn jsonl_has_spoken_lines_early(path: &Path, max_bytes: usize) -> bool {
 fn list_transcript_turns(path: &Path, detail: RowDetail) -> Option<(Option<String>, Vec<TurnRow>)> {
     const MAX_LIST_TRANSCRIPT_BYTES: usize = 256 * 1024;
     match detail {
-        RowDetail::Full => parse_jsonl_turns(path, MAX_LIST_TRANSCRIPT_BYTES)
+        RowDetail::Full => parse_jsonl_turns(path, MAX_LIST_TRANSCRIPT_BYTES, None)
             .map(|(topic, turns, _)| (topic, turns)),
         RowDetail::Keys => jsonl_has_spoken_lines_early(path, MAX_LIST_TRANSCRIPT_BYTES)
             .then(|| (None, Vec::new())),
@@ -3328,7 +3696,11 @@ fn extract_folder_segment_items(
     if is_regular_file(&note_path)
         && let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES)
     {
-        for (idx, note) in split_note_markdown(&raw).into_iter().enumerate() {
+        for (idx, note) in split_note_markdown(&raw)
+            .into_iter()
+            .map(SplitNote::with_own_title)
+            .enumerate()
+        {
             let matched_ev = note.source_path.as_deref().and_then(|sp| {
                 events
                     .iter()
@@ -3359,7 +3731,7 @@ fn extract_folder_segment_items(
                 format_label: Some("Markdown".to_owned()),
                 pages: None,
                 size_bytes: matched_ev.and_then(|e| e.size),
-                snippet: extract_snippet(&note.markdown),
+                snippet: note.snippet,
                 media_url: None,
                 audio_url: None,
                 day_href: day_href_for(day, stream, seg_key, Some("transcript")),
@@ -3666,6 +4038,10 @@ fn extract_import_segment_items(
             {
                 return split_import_notes(&raw, stream)
                     .into_iter()
+                    .map(|note| match sub {
+                        "obsidian" => note.with_own_title(),
+                        _ => note,
+                    })
                     .enumerate()
                     .map(|(idx, note)| {
                         let id = ItemId {
@@ -3693,7 +4069,7 @@ fn extract_import_segment_items(
                             format_label: None,
                             pages: None,
                             size_bytes: None,
-                            snippet: extract_snippet(&note.markdown),
+                            snippet: note.snippet,
                             media_url: None,
                             audio_url: None,
                             day_href: day_href_for(day, stream, seg_key, Some("transcript")),
@@ -3827,7 +4203,7 @@ fn extract_import_segment_items(
             let (title, snippet) = if detail == RowDetail::Keys {
                 (String::new(), String::new())
             } else if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
-                && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+                && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024, None)
             {
                 let snippet: String = turns
                     .iter()
@@ -3947,6 +4323,7 @@ fn extract_obsidian_segment_items(
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.obsidian");
     split_note_markdown(&raw)
         .into_iter()
+        .map(SplitNote::with_own_title)
         .enumerate()
         .map(|(idx, note)| {
             let id = ItemId {
@@ -3974,7 +4351,7 @@ fn extract_obsidian_segment_items(
                 format_label: Some("Markdown".to_owned()),
                 pages: None,
                 size_bytes: None,
-                snippet: extract_snippet(&note.markdown),
+                snippet: note.snippet,
                 media_url: None,
                 audio_url: None,
                 day_href: day_href_for(day, stream, seg_key, Some("transcript")),
@@ -4013,13 +4390,11 @@ fn extract_device_photo_items(
             && !is_regular_file(&seg_dir.join("talents/screen_text.md")));
     let tab = if standalone { None } else { Some("image") };
 
-    let photo_fallback = crate::window_catalog::text(locale, "journal.window.items.photo.untitled");
     if images.is_empty() {
         let Some(caption) = caption_raw else {
             return Vec::new();
         };
-        let title = photo_title_from_caption(&caption)
-            .unwrap_or_else(|| format!("{photo_fallback} · {time}"));
+        let title = photo_title_from_caption(&caption).unwrap_or_default();
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -4060,7 +4435,7 @@ fn extract_device_photo_items(
                 .and_then(photo_title_from_caption)
                 .unwrap_or_else(|| {
                     if is_synthetic_photo_heading(&img_name) {
-                        format!("{photo_fallback} · {time}")
+                        String::new()
                     } else {
                         img_name.clone()
                     }
@@ -4134,9 +4509,8 @@ fn extract_device_screenshot_items(
         let Some(caption) = caption_raw else {
             return Vec::new();
         };
-        let cleaned_caption = clean_screen_text_for_preview(&caption, locale);
-        let title = screenshot_title_from_caption(&caption, locale)
-            .unwrap_or_else(|| format!("{source_label} · {time}"));
+        let cleaned_caption = screen_text_below_status_bar(&caption, locale);
+        let title = screenshot_title_from_caption(&caption, locale).unwrap_or_default();
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -4171,14 +4545,14 @@ fn extract_device_screenshot_items(
 
     let cleaned_caption = caption_raw
         .as_deref()
-        .map(|raw| clean_screen_text_for_preview(raw, locale));
+        .map(|raw| screen_text_below_status_bar(raw, locale));
     images
         .into_iter()
         .map(|img_name| {
             let title = caption_raw
                 .as_deref()
                 .and_then(|raw| screenshot_title_from_caption(raw, locale))
-                .unwrap_or_else(|| format!("{source_label} · {time}"));
+                .unwrap_or_default();
             let id = ItemId {
                 day: day.to_owned(),
                 stream: stream.to_owned(),
@@ -4391,6 +4765,11 @@ fn read_item_detail(
         })
     });
 
+    let line_clock = LineClock {
+        stream: &item_id.stream,
+        segment: &item_id.segment,
+        zone: solstone_core_journal_config::owner_zone(root),
+    };
     let mut markdown = None;
     let mut turns = Vec::new();
     let mut caption_markdown = None;
@@ -4443,7 +4822,7 @@ fn read_item_detail(
                 let (raw, trunc) = read_bounded_string(&note_path, MAX_DETAIL_BYTES).ok()?;
                 truncated = trunc;
                 let chunks = split_import_notes(&raw, &item_id.stream);
-                let note = chunks.get(*idx)?;
+                let note = chunks.get(*idx)?.clone();
                 if chunks.len() == 1
                     && activity.as_ref().is_some_and(|a| {
                         a.events
@@ -4458,7 +4837,10 @@ fn read_item_detail(
                 {
                     merged_fallback = true;
                 }
-                markdown = Some(note.markdown.clone());
+                markdown = Some(match row.sub {
+                    "folders" | "obsidian" => note.with_own_title().markdown,
+                    _ => note.markdown,
+                });
             } else if is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE)) {
                 let (raw, trunc) =
                     read_bounded_string(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
@@ -4467,7 +4849,7 @@ fn read_item_detail(
                 markdown = Some(raw);
             } else if let Some(tr_path) = find_jsonl_transcript_file(&seg_dir)
                 && let Some((_, parsed_turns, trunc)) =
-                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES)
+                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES, Some(&line_clock))
             {
                 truncated = trunc;
                 turns = parsed_turns;
@@ -4476,7 +4858,7 @@ fn read_item_detail(
         ItemSlot::Transcript => {
             if let Some(tr_path) = find_jsonl_transcript_file(&seg_dir)
                 && let Some((_, parsed_turns, trunc)) =
-                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES)
+                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES, Some(&line_clock))
             {
                 truncated = trunc;
                 turns = parsed_turns;
@@ -4774,6 +5156,10 @@ mod tests {
             .iter()
             .find(|n| n["filename"] == "trips/packing.md")
             .unwrap();
+        // A note is titled by what it says, and the preview goes on from there.
+        assert_eq!(packing["title"], "First line.");
+        assert!(!packing["snippet"].as_str().unwrap().contains("First line."));
+        assert!(notes.iter().any(|n| n["title"] == "Breakfast"));
         let (nd_status, nd_body) = get_json(
             root,
             &format!(
@@ -4790,6 +5176,13 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains("## Gear list")
+        );
+        // The reader's header already has the path, so the note starts with itself.
+        assert!(
+            nd_body["markdown"]
+                .as_str()
+                .unwrap()
+                .starts_with("First line.")
         );
 
         // Verify photo day_href uses #key/image (transcripts.js tab ID).
@@ -5859,6 +6252,183 @@ mod tests {
     }
 
     #[test]
+    fn screenshot_titles_start_below_the_status_bar() {
+        let title = |lines: &[&str], locale: &str| {
+            let text: String = lines.iter().map(|line| format!("- {line}\n")).collect();
+            screenshot_title_from_caption(&format!("## 0:00 — other\n{text}"), locale)
+        };
+        for bar in [
+            &["6:14 Sun Dec 20 Mapleapp"][..],
+            &["Testpilot 3:51 Sun Dec 20 Mapleapp"],
+            &["Mailbox 9:11 Sat Dec 5 Browser"],
+            &["9:18"],
+            &["1:111", "l 5Gº75"],
+            &["Fernwood LTE 9:41 AM 80%"],
+            &["9:18", "5G 64", "◀ Mailbox"],
+            &["9:18", "Sunday, December 20"],
+        ] {
+            let with_words = [bar, &["Juniper Street", "Open until late"]].concat();
+            assert_eq!(
+                title(&with_words, "en-US").as_deref(),
+                Some("Juniper Street"),
+                "{bar:?}"
+            );
+            assert_eq!(title(bar, "en-US"), None, "{bar:?}");
+        }
+        assert_eq!(
+            title(&["10:02 So. 20. Dez. Ahornapp", "Wacholderweg"], "de").as_deref(),
+            Some("Wacholderweg")
+        );
+    }
+
+    #[test]
+    fn screenshot_titles_keep_words_that_come_with_a_time() {
+        for line in [
+            "9:00 Team standup",
+            "7:30 AM Swim practice",
+            "Mon 14 10:00 Dentist",
+            "Sun Dec 20 10:00 Choir",
+            "11:37 Thu, Dec 17 - it's ready",
+            "8:15 Fri Dec 18 the river path floods after heavy rain",
+            "May",
+            "Wi-Fi",
+            "Sunday",
+            "World Clock",
+        ] {
+            let caption = format!("## 0:00 — other\n- {line}\n- Second line\n");
+            assert_eq!(
+                screenshot_title_from_caption(&caption, "en-US").as_deref(),
+                Some(line)
+            );
+            // One status bar is all there is: the line under it is the screen's.
+            let caption = format!("## 0:00 — other\n- 9:41\n- {line}\n");
+            assert_eq!(
+                screenshot_title_from_caption(&caption, "en-US").as_deref(),
+                Some(line)
+            );
+        }
+    }
+
+    #[test]
+    fn a_note_kept_as_a_file_is_titled_by_its_own_words() {
+        let note = |status: Option<&str>, body: &str| {
+            let text = render_transcript(&[NoteEntry {
+                path: "garden/2026-12-05.md".to_owned(),
+                status: status.map(str::to_owned),
+                body: body.to_owned(),
+            }]);
+            split_note_markdown(&text).remove(0).with_own_title()
+        };
+        for (body, title) in [
+            ("# Seed order\n\nBeans and peas.", "Seed order"),
+            (
+                "---\ntags: x\n---\n#garden #beds\n\n- [ ] Turn the compost",
+                "Turn the compost",
+            ),
+            (
+                "![[bed.png]]\n\nSee [[beds/north|the north bed]] first",
+                "See the north bed first",
+            ),
+            ("", "2026-12-05"),
+            ("---\n\n***", "2026-12-05"),
+        ] {
+            let note = note(None, body);
+            assert_eq!(note.title, title, "{body:?}");
+            assert!(!note.snippet.contains(title), "{body:?}");
+            assert_eq!(note.source_path.as_deref(), Some("garden/2026-12-05.md"));
+        }
+
+        // An edit holds only what was written, so its first line isn't the note's.
+        let edited = note(Some("edited"), "One more row of beans.");
+        assert_eq!(edited.title, "2026-12-05");
+        assert!(edited.markdown.contains("edited"));
+
+        // A title too long for its line goes on in the preview.
+        let long = "The north bed gets sun from ten in the morning until the walnut tree shades it at four";
+        let long = note(None, long);
+        assert!(long.title.ends_with('…'));
+        assert!(
+            long.snippet.ends_with("shades it at four"),
+            "{}",
+            long.snippet
+        );
+    }
+
+    #[test]
+    fn opened_transcript_lines_carry_the_clock_they_were_said_at() {
+        let clock = |segment: &'static str, stream: &'static str, row: Value| {
+            let line_clock = LineClock {
+                stream,
+                segment,
+                zone: jiff::tz::TimeZone::get("America/Denver").unwrap(),
+            };
+            let written = row["start"].as_str().unwrap_or_default().to_owned();
+            line_clock.read(
+                row.as_object().unwrap(),
+                &written,
+                stream.starts_with("import."),
+            )
+        };
+        let at = |time: &str| Ok(Some(time.to_owned()));
+        // Recorded live: the clock is on the line, past midnight too.
+        assert_eq!(
+            clock("141500_300", "desk", json!({"start": "14:17:58"})),
+            at("14:17:58")
+        );
+        assert_eq!(
+            clock("235800_300", "desk", json!({"start": "00:01:10"})),
+            at("00:01:10")
+        );
+        // The first words can come a second before the segment begins.
+        assert_eq!(
+            clock("130001_15", "desk", json!({"start": "12:59:59"})),
+            at("12:59:59")
+        );
+        // Imported: a count from the start of the segment, or the moment itself.
+        assert_eq!(
+            clock("141500_300", "import.text", json!({"start": "00:02:58"})),
+            at("14:17:58")
+        );
+        assert_eq!(
+            clock("000100_300", "import.text", json!({"start": "00:02:58"})),
+            at("00:03:58")
+        );
+        assert_eq!(
+            clock(
+                "141500_300",
+                "import.text",
+                json!({"start": "00:00:00", "source_ms": 1_766_265_478_000_i64})
+            ),
+            at("14:17:58")
+        );
+        assert_eq!(
+            clock(
+                "141500_300",
+                "import.chatgpt",
+                json!({"start": "00:00:00", "sent_at": "2025-12-20T21:17:58Z"})
+            ),
+            at("14:17:58")
+        );
+        // Captions know only their place in the recording, and some chats no time.
+        assert_eq!(
+            clock(
+                "141500_300",
+                "import.text",
+                json!({"start": "00:00:03", "cue_start": "00:00:03", "source_ms": 1})
+            ),
+            Ok(None)
+        );
+        assert_eq!(
+            clock(
+                "141500_300",
+                "import.chatgpt",
+                json!({"start": "00:00:00", "sent_at": null})
+            ),
+            Err(())
+        );
+    }
+
+    #[test]
     fn caption_titles_unescape_markdown_and_skip_unavailable_markers() {
         let escaped = "## 00:00 — browser\n\n11\\:37 Thu\\, Dec 17 \\- it\\'s ready\n";
         assert_eq!(
@@ -6563,7 +7133,7 @@ mod tests {
         fs::write(shot_seg.join("frame_001.png"), b"\x89PNG\r\n\x1a\n").unwrap();
         fs::write(
             shot_seg.join("talents/screen_text.md"),
-            "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.\n\n## 0:00 — browser\n- Quarterly budget review notes\n- Line two\n",
+            "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.\n\n## 0:00 — browser\n- 12:04 Tue Dec 15 Mapleapp\n- Quarterly budget review notes\n- Line two\n",
         )
         .unwrap();
 
@@ -6632,7 +7202,23 @@ mod tests {
                 .to_ascii_lowercase()
                 .contains("text recognized")
         );
-        assert!(notice_only["title"].as_str().unwrap().contains("12:10"));
+        // With no words to name it by, the page says what it is and when.
+        assert_eq!(notice_only["title"], "");
+
+        // The filter reads the title the list shows.
+        let found = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("screenshots"),
+            None,
+            Some("quarterly"),
+            50,
+            0,
+            "en",
+        );
+        assert_eq!(found["items"].as_array().unwrap().len(), 1);
+        assert_eq!(found["items"][0]["segment"], "120400_300");
 
         let transcripts = build_list_response(
             root,

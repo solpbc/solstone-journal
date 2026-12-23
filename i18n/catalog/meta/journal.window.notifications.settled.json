@@ -1,0 +1,16 @@
+{
+  "description": "Replaces a notification's text once its cause is gone and the day isn't known.",
+  "context": "Notification history, /app/notifications/. In the list and on an opened notification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8f99d32f278c7df07e799b724841acc7422e1e390d4ced6aedfdac8e8891a463",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

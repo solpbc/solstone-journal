@@ -2031,11 +2031,7 @@ journal.window.thinking.button.label.hours = 24 గంటలు
 
 journal.window.thinking.button.label.instructions = సూచనలు
 
-journal.window.thinking.button.label.next.day = తర్వాతి రోజు
-
 journal.window.thinking.button.label.output = అవుట్‌పుట్
-
-journal.window.thinking.button.label.previous.day = మునుపటి రోజు
 
 journal.window.thinking.button.label.run.log = రన్ లాగ్
 

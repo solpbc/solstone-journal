@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = မှတ်သာ
 
 journal.window.entities.accessible.name.sort.entities = မှတ်သားထားသည့် အရာများကို စီ
 
-journal.window.entities.aliases.other.names = အခြားခေါ်အမည် — { $aliases }
-
 journal.window.entities.button.detail.reattach = ပြန်ဆက်စပ်
 
 journal.window.entities.button.label.attach.to.facet = ကဏ္ဍနှင့် ဆက်စပ်
@@ -1696,8 +1694,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = အမည်အဖြစ် "{ $source_name }" ကို ပြောင်းထား
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = { $entity_name } ကို ပြန်ပြပြီး။
 
 journal.window.entities.visible.text.attach.to = ဆက်စပ်မည့်နေရာ
@@ -2374,8 +2370,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = ရင်း�
 journal.window.facets.curation.disclosure.label.source.identifiers = ရင်းမြစ် သတ်မှတ်အမှတ်အသားများ
 
 journal.window.facets.curation.disclosure.label.technical.details = နည်းပညာ အသေးစိတ်
-
-journal.window.facets.curation.evidence.drawer.title = အထောက်အထား
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     *[other] { $total_quantity ->
@@ -3849,10 +3843,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
    *[other] တိုင်းတာချက် { $count } ခု
 }
-
-journal.window.map.count.record = { $quantity ->
-    *[other] သိမ်းထားသည့် အချက်အလက် { $count } ခု
-    }
 
 journal.window.map.count.visit = { $quantity ->
     *[other] သွားရောက်မှု { $count } ကြိမ်

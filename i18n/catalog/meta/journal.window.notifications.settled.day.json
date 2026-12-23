@@ -1,0 +1,21 @@
+{
+  "description": "Replaces a notification's text once its cause is gone, for example after a security update was installed. day is a short date such as dec 20, 2026.",
+  "context": "Notification history, /app/notifications/. In the list and on an opened notification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "447c848940ea29da594b1f8817ac0c9d20894ead9807b91b8c54935f05515989",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

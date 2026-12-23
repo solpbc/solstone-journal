@@ -20,12 +20,14 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_convey_http::window_catalog::{response_locale, text};
+use solstone_core_location::lately::Lately;
 use solstone_core_location::places::{Alias, PlaceStore, clean_name};
-use solstone_core_location::{Entry, PlaceView};
+use solstone_core_location::stops::stop_lines;
+use solstone_core_location::{OwnerTime, PlaceView};
 use solstone_core_time::day_key;
 
 use crate::{
-    AppState, area_json, entry_json, invalid_day, invalid_month, place_json, round, town_json,
+    AppState, area_json, invalid_day, invalid_month, line_json, place_json, round, town_json,
     valid_day, valid_month,
 };
 
@@ -69,21 +71,24 @@ fn view_json(view: &PlaceView, with_stays: bool, locale: &str) -> Value {
         "lon": round(place.longitude),
         "area": area_json(&view.area, locale),
         "words": view.words.as_ref().map(place_json),
-        "dates": view.description.dates,
-        "first": view.description.first,
-        "last": view.description.last,
+        "dates": view.description.days.len(),
+        "first": view.description.days.first(),
+        "last": view.description.days.last(),
         "night_dates": view.description.night_dates,
     });
     if with_stays {
+        let time = |time: &Option<OwnerTime>| {
+            time.as_ref()
+                .map(|time| json!({"day": time.day, "clock": time.clock}))
+        };
         value["stays"] = Value::Array(
             view.stays
                 .iter()
-                .zip(&view.clocks)
-                .map(|(stay, (start, end))| {
+                .map(|stay| {
                     json!({
                         "day": stay.day,
-                        "start": start,
-                        "end": end,
+                        "start": time(&stay.start),
+                        "end": time(&stay.end),
                         "kind": stay.kind,
                     })
                 })
@@ -100,7 +105,7 @@ pub(crate) async fn list(
     let locale = response_locale(locale);
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapPlaces, move || {
-        match solstone_core_location::read_places(&journal_root) {
+        match solstone_core_location::read_places(&journal_root, jiff::Timestamp::now()) {
             Ok(views) => Json(json!({
                 "places": views.iter().map(|view| view_json(view, false, locale)).collect::<Vec<_>>(),
             }))
@@ -122,7 +127,7 @@ pub(crate) async fn show(
     }
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapPlace, move || {
-        match solstone_core_location::read_place(&journal_root, &id) {
+        match solstone_core_location::read_place(&journal_root, &id, jiff::Timestamp::now()) {
             Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
             Ok(None) => unknown_place(locale),
             Err(error) => names_unavailable(locale, error.to_string()),
@@ -207,7 +212,7 @@ pub(crate) async fn edit(
             .into_response();
         }
     }
-    match solstone_core_location::read_place(&journal_root, &id) {
+    match solstone_core_location::read_place(&journal_root, &id, jiff::Timestamp::now()) {
         Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
         Ok(None) => unknown_place(locale),
         Err(error) => names_unavailable(locale, error.to_string()),
@@ -255,31 +260,34 @@ pub(crate) async fn week(
             Ok(views) => views,
             Err(error) => return names_unavailable(locale, error.to_string()),
         };
-        Json(build_week_json(
-            monday, keys, views, &store, previous, next, locale,
-        ))
-        .into_response()
+        let now = jiff::Timestamp::now();
+        let lately = Lately::new(&journal_root, now);
+        let mut payload =
+            build_week_json(monday, keys, views, &store, &lately, previous, next, locale);
+        let now = now.to_zoned_datetime(solstone_core_journal_config::owner_zone(&journal_root));
+        payload["now"] = json!({
+            "day": day_key(now.date()),
+            "clock": now.strftime("%H:%M").to_string(),
+        });
+        Json(payload).into_response()
     })
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn build_week_json(
     monday: Date,
     keys: Vec<String>,
     views: Vec<solstone_core_location::DayLocation>,
     store: &PlaceStore,
+    lately: &Lately<'_>,
     previous: String,
     next: String,
     locale: &str,
 ) -> Value {
     let mut days = Vec::new();
     for (key, view) in keys.into_iter().zip(views) {
-        let items: Vec<Value> = view
-            .entries
-            .iter()
-            .filter(|entry| matches!(entry, Entry::Visit { .. } | Entry::Stay { .. }))
-            .map(|entry| entry_json(entry, store, locale))
-            .collect();
+        let items = day_items(&view, store, lately, locale);
         days.push(json!({
             "day": key,
             "readings": view.readings(),
@@ -327,15 +335,16 @@ fn device_month_payload(
     })
 }
 
+/// The day's visits and stays, each stop once however many devices were there.
 fn day_items(
     view: &solstone_core_location::DayLocation,
     store: &PlaceStore,
+    lately: &Lately<'_>,
     locale: &str,
 ) -> Vec<Value> {
-    view.entries
+    stop_lines(view, store, lately)
         .iter()
-        .filter(|entry| matches!(entry, Entry::Visit { .. } | Entry::Stay { .. }))
-        .map(|entry| entry_json(entry, store, locale))
+        .map(|line| line_json(line, store, locale))
         .collect()
 }
 
@@ -407,9 +416,10 @@ pub(crate) async fn month(
             Ok(views) => views,
             Err(e) => return names_unavailable(locale, e.to_string()),
         };
+        let now = jiff::Timestamp::now();
+        let lately = Lately::new(&journal_root, now);
         let today = day_key(
-            jiff::Timestamp::now()
-                .to_zoned_datetime(solstone_core_journal_config::owner_zone(&journal_root))
+            now.to_zoned_datetime(solstone_core_journal_config::owner_zone(&journal_root))
                 .date(),
         );
         Json(build_month_json(
@@ -422,6 +432,7 @@ pub(crate) async fn month(
             views,
             tier,
             &store,
+            &lately,
             locale,
         ))
         .into_response()
@@ -440,15 +451,16 @@ pub(crate) fn build_month_json(
     mut views: Vec<solstone_core_location::DayLocation>,
     tier: &solstone_core_location::AreaTier,
     store: &PlaceStore,
+    lately: &Lately<'_>,
     locale: &str,
 ) -> Value {
     let after_view = views.pop().unwrap_or_default();
     let before_view = views.remove(0);
     keys.pop();
     keys.remove(0);
-    let before_items = day_items(&before_view, store, locale);
+    let before_items = day_items(&before_view, store, lately, locale);
     let before_devices = day_devices(&before_view, locale);
-    let after_items = day_items(&after_view, store, locale);
+    let after_items = day_items(&after_view, store, lately, locale);
     let after_devices = day_devices(&after_view, locale);
 
     let mut days = Vec::with_capacity(keys.len());
@@ -456,7 +468,7 @@ pub(crate) fn build_month_json(
     let mut day_items_list = Vec::with_capacity(keys.len());
 
     for (day_key, view) in keys.into_iter().zip(views) {
-        let items = day_items(&view, store, locale);
+        let items = day_items(&view, store, lately, locale);
         let devices = day_devices(&view, locale);
         let has_location = !view.entries.is_empty();
 

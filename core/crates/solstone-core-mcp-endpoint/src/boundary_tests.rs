@@ -28537,6 +28537,113 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
 }
 
 #[test]
+fn an_overnight_stay_counts_on_each_day_in_the_range_and_on_no_other() {
+    use solstone_core_location::places::{Place, PlaceStore};
+
+    let journal = body_record_journal(true);
+    let root = journal.path();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    // 21:00 on March 8 to 07:00 on March 9 at two places, reported on leaving.
+    let line = |lat: f64| {
+        format!(
+            r#"{{"arrival":"2026-03-08T21:00:00Z","departure":"2026-03-09T07:00:00Z","h_acc":12,"lat":{lat},"lon":-0.0815,"schema":"solstone.location.visit/1"}}"#
+        )
+    };
+    for (stream, lat) in [("phone_location", 51.515), ("tablet_location", 52.1939)] {
+        let dir = root
+            .join("chronicle/20260309")
+            .join(stream)
+            .join("070000_300");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("location.jsonl"),
+            format!(
+                "{}\n{}\n",
+                r#"{"accuracy":"full","fix_count":1,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"balanced"}"#,
+                line(lat)
+            ),
+        )
+        .unwrap();
+    }
+    let place = |id: &str, latitude: f64, hidden: bool| Place {
+        id: id.to_owned(),
+        latitude,
+        longitude: -0.0815,
+        name: Some(id.to_owned()),
+        alias: None,
+        hidden,
+        days: vec!["20260309".to_owned()],
+        dormant: false,
+    };
+    PlaceStore {
+        version: 1,
+        places: vec![
+            place("Home Base", 51.515, false),
+            place("Secret Cottage", 52.1939, true),
+        ],
+    }
+    .write(root)
+    .unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["transcripts", "facets", "places", "places_names"]
+                    .map(str::to_owned)
+                    .into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let evening = json!({"day": "20260308", "visits": 1, "duration_sec": 10_800});
+    let morning = json!({"day": "20260309", "visits": 1, "duration_sec": 25_200});
+    for (from, to, seconds, by_day) in [
+        (
+            "20260308",
+            "20260309",
+            36_000,
+            json!([evening.clone(), morning.clone()]),
+        ),
+        ("20260308", "20260308", 10_800, json!([evening])),
+        ("20260309", "20260309", 25_200, json!([morning])),
+    ] {
+        let week = probe(
+            &journal,
+            "get_week",
+            json!({"day_from": from, "day_to": to, "include": ["places"], "compact": true}),
+        )
+        .unwrap();
+        assert!(!week.to_string().contains("Secret Cottage"));
+        let places = week["places"].as_array().unwrap();
+        assert_eq!(places.len(), 1, "{from} to {to}: {week}");
+        assert_eq!(places[0]["days_count"], by_day.as_array().unwrap().len());
+        assert_eq!(places[0]["first_day"], from);
+        assert_eq!(places[0]["last_day"], to);
+        assert_eq!(places[0]["visits"], 1);
+        assert_eq!(places[0]["duration_sec"], seconds);
+        assert_eq!(places[0]["visits_by_day"], by_day);
+    }
+    let before = probe(
+        &journal,
+        "get_week",
+        json!({"day_from": "20260306", "day_to": "20260307", "include": ["places"], "compact": true}),
+    )
+    .unwrap();
+    assert!(!before.to_string().contains("Home Base"), "{before}");
+}
+
+#[test]
 fn compact_places_range_visits_by_day_precision_hidden_and_pagination() {
     use solstone_core_location::places::{Alias, Place, PlaceStore};
 
@@ -28625,6 +28732,21 @@ fn compact_places_range_visits_by_day_precision_hidden_and_pagination() {
             r#"{"arrival":"2026-03-10T08:00:00Z","departure":"2026-03-10T09:00:00Z","h_acc":12,"lat":51.515,"lon":-0.0815,"schema":"solstone.location.visit/1"}"#,
         ],
     );
+    // The same hour at Home from a tablet that was there too is still one visit.
+    let tablet = root
+        .join("chronicle")
+        .join(day3)
+        .join("tablet_mobile-segment")
+        .join("080000_300");
+    fs::create_dir_all(&tablet).unwrap();
+    fs::write(
+        tablet.join("location.jsonl"),
+        format!(
+            "{header}\n{}\n",
+            r#"{"arrival":"2026-03-10T08:02:00Z","departure":"2026-03-10T08:58:00Z","h_acc":12,"lat":51.515,"lon":-0.0815,"schema":"solstone.location.visit/1"}"#
+        ),
+    )
+    .unwrap();
     write_loc(
         day3,
         "140000_300",

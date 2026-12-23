@@ -620,6 +620,18 @@ async function run() {
   const headingNote = headingEl.querySelector('[data-zone-note]');
   assert.ok(headingNote, 'heading contains one [data-zone-note]');
 
+  // A view that shows the date only in the bar hides its heading, not the note.
+  headingEl.replaceChildren();
+  headingEl.className = 'visually-hidden';
+  documentObj.dispatchEvent({ type: 'workspace:mounted', detail: { appName: 'records' } });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const shownNote = body.querySelector('[data-zone-note]');
+  assert.ok(shownNote && !headingEl.contains(shownNote), 'the clock note stands outside a hidden heading');
+  shownNote.parentNode.removeChild(shownNote);
+  headingEl.className = '';
+  documentObj.dispatchEvent({ type: 'workspace:mounted', detail: { appName: 'records' } });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
   // 4. Seed Denver on same instant, call label update again -> note absent
   context.window.JournalClock.seed({ tz: 'America/Denver', label: 'Denver' });
   documentObj.dispatchEvent({
@@ -801,6 +813,49 @@ async function run() {
     documentObj.querySelector('[data-date-nav-trigger]').click();
     windowObj.apiJson = savedApiJson;
     documentObj.activeElement = body;
+  }
+
+  // The scoped control with a date field: arrow, day, arrow, up to today.
+  {
+    const host = new MockElement('div', documentObj);
+    body.appendChild(host);
+    const picked = [];
+    const nav = context.window.DateNav.mountScoped({
+      host, initialDay: '20260930', fieldLabel: 'which day', onSelect: (day) => picked.push(day),
+    });
+    const [prev, next, field, face, words] = ['prev', 'next', 'field', 'face', 'label']
+      .map((name) => host.querySelector(`[data-date-nav-${name}]`));
+    const today = context.window.JournalClock.today();
+    const dashed = (day) => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`;
+    const choose = (value) => {
+      field.value = value;
+      field.dispatchEvent({ type: 'change' });
+    };
+    assert.strictEqual(field.getAttribute('aria-label'), 'which day');
+    assert.strictEqual(field.max, dashed(today), 'the field stops at today');
+    choose('2026-08-04');
+    assert.strictEqual(field.value, '2026-08-04');
+    assert.strictEqual(words.textContent, context.window.DateNav.controlLabel('20260804'), 'the day in words follows');
+    prev.click();
+    next.click();
+    assert.deepStrictEqual(picked, ['20260804', '20260803', '20260804']);
+    // Every digit of a typed year makes a date; the ones on the way don't count.
+    ['0002-08-04', '0202-08-04', '', '2099-01-01'].forEach(choose);
+    assert.strictEqual(picked.length, 3, 'a half-typed year, an empty field and a day to come pick nothing');
+    field.dispatchEvent({ type: 'keydown', key: '2' });
+    assert.ok(face.classList.contains('date-nav-content__trigger--typing'), 'typing shows the field');
+    field.dispatchEvent({ type: 'blur' });
+    assert.ok(!face.classList.contains('date-nav-content__trigger--typing'));
+    assert.strictEqual(field.value, '2026-08-04', 'leaving puts the day back');
+    let focused = null;
+    [prev, next, field].forEach((node) => { node.focus = () => { focused = node; }; });
+    documentObj.activeElement = next;
+    nav.setDay(today);
+    assert.ok(next.disabled === true, 'nothing after today');
+    assert.ok(focused === field, 'the arrow that turned off hands its focus to the day');
+    documentObj.activeElement = body;
+    nav.unmount();
+    body.removeChild(host);
   }
 
   // 6. DayGrid.mount

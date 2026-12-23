@@ -15,8 +15,18 @@ function mountView(window, document, appName) {
   vm.runInNewContext(appName === 'home' ? "window.SolViews.mount('home');" : 'window.SolViews.dispose();', { window, document });
 }
 
-class Control {
+// What the page's own document would know: the control the owner is on.
+const page = { activeElement: null, visibility: 'visible' };
+
+class Focusable {
+  focus() { page.activeElement = this; }
+  matches() { return true; }
+  getAttribute() { return null; }
+}
+
+class Control extends Focusable {
   constructor(action, markId) {
+    super();
     this.dataset = { removalAction: action, markId: markId || '' };
     this.listeners = {};
   }
@@ -30,9 +40,10 @@ class Control {
   }
 }
 
-class Select {
+class Select extends Focusable {
   constructor(markId) {
-    this.dataset = { markId: markId || '' };
+    super();
+    this.dataset = { removalSelect: '', markId: markId || '' };
     this.listeners = {};
   }
 
@@ -90,8 +101,15 @@ class Element {
   querySelectorAll(selector) {
     if (selector === '[data-removal-action]') return this.controls;
     if (selector === '[data-removal-select]') return this.selects;
+    if (selector.includes('[data-removal-action]')) return [...this.controls, ...this.selects];
     return [];
   }
+
+  contains(node) { return node === this || this.controls.includes(node) || this.selects.includes(node); }
+
+  focus() { page.activeElement = this; }
+
+  matches() { return false; }
 
   querySelector() { return null; }
 
@@ -224,9 +242,10 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     clearTimeout(id) { timers.delete(id); },
     apiJson(url, options) {
       calls.push({ url, options: options || null });
+      if (url.startsWith('/app/home/api/removals/')) return Promise.resolve(responses.group(url, options));
       if (url.startsWith('/app/home/api/removals?')) {
         let response = listResponses[Math.min(listIndex, listResponses.length - 1)];
-        if (typeof response === 'function') response = response();
+        if (typeof response === 'function') response = response(url);
         listIndex += 1;
         return Promise.resolve(response).then(response => {
           if (response && !Object.prototype.hasOwnProperty.call(response, 'review_context')
@@ -236,9 +255,9 @@ async function boot(source, lists, responses, labels = null, options = {}) {
           return response && { offset: 0, next_offset: null, total_rows: response.removals?.length || 0, ...response };
         });
       }
-      if (url === '/app/home/api/approve') return Promise.resolve(typeof responses.approve === 'function' ? responses.approve() : responses.approve);
+      if (url === '/app/home/api/approve') return Promise.resolve(typeof responses.approve === 'function' ? responses.approve(options) : responses.approve);
       if (url.startsWith('/app/home/api/approve/')) return Promise.resolve(responses.receive(url, options));
-      if (url === '/app/home/api/decline') return Promise.resolve(responses.decline);
+      if (url === '/app/home/api/decline') return Promise.resolve(typeof responses.decline === 'function' ? responses.decline(options) : responses.decline);
       if (url === '/app/home/api/recover') return Promise.resolve(responses.recover);
       throw new Error(`unexpected URL: ${url}`);
     }
@@ -249,8 +268,12 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     addEventListener(type, listener) { (listeners[type] = listeners[type] || []).push(listener); },
     removeEventListener(type, listener) { listeners[type] = (listeners[type] || []).filter(item => item !== listener); },
     createElement(tag) { return new Element(tag); },
-    querySelector(selector) { return selector === '[data-home-root]' ? root : null; }
+    querySelector(selector) { return selector === '[data-home-root]' ? root : null; },
+    get activeElement() { return page.activeElement; },
+    get visibilityState() { return page.visibility; }
   };
+  page.activeElement = null;
+  page.visibility = 'visible';
   window.window = window;
   // The originals list mounts on its own page only.
   window.location = { pathname: '/app/home/originals/' };
@@ -284,6 +307,11 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     const next = root?.children[0];
     if (next) { next.calls = calls; next.timerCount = card.timerCount; next.tick = card.tick; }
     return next;
+  };
+  card.view = async function (visibility) {
+    page.visibility = visibility;
+    for (const listener of listeners.visibilitychange || []) listener();
+    await settle();
   };
   card.refresh = async function () {
     window.HomeOriginals.refresh();
@@ -528,7 +556,7 @@ async function main() {
   );
   assert(defaultCard.innerHTML.includes('data-removal-identity>Thu Jan 1</p>'));
   assert(!defaultCard.innerHTML.includes('20260101 ·'));
-  assert(!defaultCard.innerHTML.includes('_default'));
+  assert(!defaultCard.innerHTML.replace(/ href="[^"]*"/g, '').includes('_default'), 'the key is only ever part of a link');
   await confirmation(defaultCard, 'default');
   assert(defaultCard.innerHTML.includes(defaultStreamRendered(copy, 'confirm.body_policy_many_nodays', {
     n: 2,
@@ -926,10 +954,10 @@ async function main() {
   await settle();
   assert(!selectCard.innerHTML.includes(rendered(copy, 'bulk.selected_many', { n: 2 })));
   assert(!selectCard.innerHTML.includes(copy['bulk.selected_one']));
-  click(selectCard, 'delete-selected');
-  await settle();
-  click(selectCard, 'keep-selected');
-  await settle();
+  assert(
+    !selectCard.controls.some(control => ['delete-selected', 'keep-selected', 'clear-selection'].includes(control.dataset.removalAction)),
+    'the choices for a selection appear only with one'
+  );
   assert.strictEqual(posts(selectCard, '/app/home/api/approve').length, 0);
   assert.strictEqual(posts(selectCard, '/app/home/api/decline').length, 0);
   assert.strictEqual(confirmSection(selectCard), '');
@@ -963,10 +991,6 @@ async function main() {
     );
     assert(sharedNote(noteCard).includes(expected), `the shared note carries ${key}`);
   }
-  assert(
-    noteCard.innerHTML.indexOf('</summary>') < noteCard.innerHTML.indexOf('data-removals-note'),
-    'the shared note sits inside the review disclosure'
-  );
   assert(
     noteCard.innerHTML.indexOf('data-removals-note') < noteCard.innerHTML.indexOf('data-removal-row'),
     'the shared note sits above the first row'
@@ -1059,13 +1083,510 @@ async function main() {
   assert(!failedOnlyCard.innerHTML.includes('data-removals-note'), 'no shared note when nothing is marked');
   assert(failedOnlyCard.innerHTML.includes(copy['failed.body']), 'the unfinished row still explains itself');
   assert(!failedOnlyCard.innerHTML.includes(copy['card.empty']), 'unfinished is not the empty state');
+  await rowLines(source);
+  await focusStays(source);
   await asyncReceiving(source);
+  await groupRuns(source);
+  await runningElsewhere(source);
+  await heldElsewhere(source);
+}
+
+// Each row says what its original holds. Silence, an original nothing has read,
+// one that couldn't be read and one kept private must never read the same.
+async function rowLines(source) {
+  const line = (says, text) => ({ says, ...(text === undefined ? {} : { text }) });
+  const says = [
+    line('heard', 'we land at <b>noon</b>'), line('shown', 'gate 12'), line('described', 'a harbor map'),
+    line('nothing_heard'), line('nothing_shown'), line('not_read'), line('unreadable'), line('private')
+  ];
+  const removals = says.map((item, index) => ({ ...marked(`line-${index}`, 'policy', 1, 'kitchen mic'), dir: '100000_300', line: item }));
+  removals.push({ ...marked('line-none', 'policy', 1, 'kitchen mic'), dir: '100000_300' });
+  removals.push({ ...marked('line-new', 'policy', 1, 'kitchen mic'), dir: '100000_300', line: line('toString') });
+  const card = await boot(source, { state: 'list.ready', removals }, {});
+  const lines = Array.from(card.innerHTML.matchAll(/<p class="removals-card-line[^>]*data-removal-line="([^"]*)">([\s\S]*?)<\/p>/g));
+  assert.deepStrictEqual(lines.map(match => match[1]), says.map(item => item.says), 'a row without a line it knows leaves it out');
+  assert.strictEqual(new Set(lines.map(match => match[2])).size, says.length, 'no two of them read the same');
+  assert(lines[0][2].includes('we land at &lt;b&gt;noon&lt;/b&gt;'), 'the words are text, never markup');
+  assert.strictEqual(card.innerHTML.split('href="/app/transcripts/20260101?stream=kitchen%20mic#100000_300"').length - 1, removals.length, 'every row opens its own moment');
+}
+
+// Every answer draws the list again. The owner going through it by keyboard
+// must not be sent back to the top of the page each time.
+async function focusStays(source) {
+  const removals = ['one', 'two', 'three'].map(id => marked(id, 'policy', 1, 'mic'));
+  const card = await boot(source, [
+    { state: 'list.ready', removals }, { state: 'list.ready', removals: [removals[0], removals[2]] }
+  ], { decline: { state: 'declined.done' } });
+  const on = (action, id) => {
+    const control = card.controls.find(item => item.dataset.removalAction === action && (id === undefined || item.dataset.markId === id));
+    control.focus(); control.click();
+  };
+  card.selects[1].focus(); card.selects[1].click();
+  assert.strictEqual(page.activeElement, card.selects[1], 'ticking a row leaves the owner on it');
+  on('clear-selection');
+  assert.strictEqual(page.activeElement?.dataset?.removalAction, 'select-all', 'the choices went, and focus with them');
+  on('approve', 'two'); on('cancel');
+  assert.deepStrictEqual({ ...page.activeElement.dataset }, { removalAction: 'approve', markId: 'two' }, 'cancel goes back to the button that asked');
+  on('decline', 'two'); await settle();
+  assert.deepStrictEqual({ ...page.activeElement.dataset }, { removalAction: 'decline', markId: 'three' }, 'keeping a row goes on to the next one');
 }
 
 function deferred() {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
+}
+
+// A stand-in for the journal's side of a group answer: what waits, one file to
+// a mark, and what each answer did to it. `each` changes one batch's result.
+function standInJournal({ marks = 6, each = () => ({}), device = 'field.watch', days = 30, backup = [] } = {}) {
+  const waiting = new Map();
+  const add = (id, more) => waiting.set(id, {
+    ...marked(id, backup.includes(id) ? 'offload' : 'policy', 1, device), day: '20261203', dir: `${id}_60`, revision: `${id}-r1`, ...more
+  });
+  for (let index = 0; index < marks; index += 1) add(String(100000 + index));
+  const file = row => `chronicle/${row.day}/${row.stream}/${row.dir}/audio.flac`;
+  const j = { waiting, add, days, sent: [], kept: [], reviews: 0, cancels: 0, running: null, statuses: new Map(), url: null };
+  const rows = () => Array.from(waiting.values());
+  j.list = url => {
+    j.url = url;
+    return {
+      state: waiting.size ? 'list.ready' : 'list.empty', removals: rows(), trash_days: j.days, running: j.running,
+      groups: waiting.size ? [{ month: '202612', device, originals: waiting.size, bytes: waiting.size, failed: 0 }] : []
+    };
+  };
+  const put = ids => ({
+    to_trash: ids.filter(id => !backup.includes(id)).map(id => file(waiting.get(id))),
+    permanent: ids.filter(id => backup.includes(id)).map(id => file(waiting.get(id)))
+  });
+  j.responses = {
+    group(url, options) {
+      if (url.includes('/group?')) {
+        const all = put([...waiting.keys()]);
+        const pinned = rows().map(({ id, revision, day, dir }) => ({ id, revision, day, dir }));
+        const batches = [];
+        while (pinned.length) batches.push(pinned.splice(0, 2));
+        const part = files => ({ count: files.length, bytes: files.length });
+        return {
+          state: 'group.ready', trash_days: j.days, to_trash: part(all.to_trash), permanent: part(all.permanent),
+          policy: all.to_trash.length > 0, backup: all.permanent.length > 0, batches, left_out: [], failed: 0
+        };
+      }
+      j.reviews += 1;
+      const asked = JSON.parse(options.body).marks;
+      const changed = asked.filter(mark => waiting.get(mark.id)?.revision !== mark.revision).map(mark => mark.id);
+      if (changed.length) return { state: 'review.changed', changed, trash_days: j.days };
+      const ids = asked.map(mark => mark.id);
+      return { state: 'review.ready', review_context: JSON.stringify(ids), trash_days: j.days, ...put(ids) };
+    },
+    approve(options) {
+      const body = JSON.parse(options.body);
+      assert.deepStrictEqual(JSON.parse(body.review_context), body.mark_ids, 'a batch is sent with its own review');
+      const change = each(j.sent.length, body.mark_ids, j) || {};
+      if (change.start) return change.start;
+      j.sent.push(body.mark_ids);
+      const generation = String(j.sent.length);
+      const places = put(body.mark_ids);
+      const targets = body.mark_ids.map(id => {
+        const { day, stream, dir } = waiting.get(id);
+        const mine = path => path.includes(`/${dir}/`);
+        return { target: { day, stream, dir }, removed: places.permanent.filter(mine), trashed: places.to_trash.filter(mine), not_removed: [] };
+      });
+      const status = {
+        generation, state: 'completed', worker_settled: true, cancellation_requested: false, actor_phase: 'done', reason_code: null,
+        report: { outcome: { targets, halted: null }, trash: { count: 1, erase_at: null } }
+      };
+      change.status?.(status);
+      j.statuses.set(generation, change.receive || (() => status));
+      if (!change.keeps) body.mark_ids.forEach(id => waiting.delete(id));
+      change.after?.(j);
+      return { state: 'approve.started', generation };
+    },
+    receive(url) {
+      const generation = url.split('/')[5];
+      if (url.endsWith('/cancel')) { j.cancels += 1; return { generation, cancellation_requested: true }; }
+      return j.statuses.get(generation)();
+    },
+    decline(options) {
+      const ids = JSON.parse(options.body).mark_ids;
+      const change = each(j.kept.length, ids, j) || {};
+      if (change.start) return change.start;
+      j.kept.push(ids);
+      ids.forEach(id => waiting.delete(id));
+      return { state: 'declined.done', requested_count: ids.length, declined_count: ids.length };
+    }
+  };
+  return j;
+}
+
+const STALE = () => Promise.reject(Object.assign(new Error('409'), { status: 409, payload: { state: 'approve.stale' } }));
+const runSection = card => card.innerHTML.match(/<section class="[^"]*" data-removal-run>[\s\S]*?<\/section>/)?.[0] || '';
+const choices = card => card.controls.filter(item => ['approve', 'decline', 'group-delete', 'group-keep'].includes(item.dataset.removalAction));
+const going = card => runSection(card).includes('data-removal-action="stop-run"');
+
+async function answerGroup(source, j, act = 'group-delete') {
+  const card = await boot(source, j.list, j.responses);
+  click(card, act);
+  await settle();
+  click(card, 'confirm');
+  for (let turn = 0; turn < 12; turn += 1) await settle();
+  return card;
+}
+
+async function groupRuns(source) {
+  const all = Array.from({ length: 6 }, (_, index) => String(100000 + index));
+  // Every mark agreed to goes once. One that turns up meanwhile is not sent.
+  {
+    const j = standInJournal({ backup: ['100003'], each: sent => ({ after(journal) { if (sent === 0) journal.add('999999'); } }) });
+    const card = await answerGroup(source, j);
+    assert.deepStrictEqual(j.sent, [all.slice(0, 2), all.slice(2, 4), all.slice(4)]);
+    assert.deepStrictEqual([...j.waiting.keys()], ['999999']);
+    const text = runSection(card);
+    assert(!going(card), 'it is over');
+    assert(text.includes('moved 5 originals to the trash.') && text.includes('deleted 1 original.'), 'each by where it went');
+    assert(text.includes('1 original is left.'), 'what is left comes from the list, not from a subtraction');
+  }
+  // The same for keeping.
+  {
+    const j = standInJournal();
+    await answerGroup(source, j, 'group-keep');
+    assert.deepStrictEqual(j.kept, [all.slice(0, 2), all.slice(2, 4), all.slice(4)]);
+    assert.deepStrictEqual(j.sent, []);
+  }
+  for (const refused of [
+    () => ({ state: 'declined.refused', requested_count: 2, declined_count: 0 }),
+    () => ({ state: 'declined.done', requested_count: 2, declined_count: 1 }),
+    () => Promise.reject(Object.assign(new Error('409'), { status: 409 }))
+  ]) {
+    const j = standInJournal({ each: sent => (sent === 1 ? { start: refused() } : {}) });
+    const card = await answerGroup(source, j, 'group-keep');
+    assert.strictEqual(posts(card, '/app/home/api/decline').length, 2, 'no more is asked for');
+    assert(runSection(card).includes('kept 2 for now.') && runSection(card).includes('4 originals are left.'));
+  }
+  // A group that can't be read says so beside the button, and asks nothing.
+  {
+    const j = standInJournal();
+    const card = await boot(source, j.list, { ...j.responses, group: () => ({ state: 'list.register_unavailable' }) });
+    click(card, 'group-delete'); await settle();
+    assert(!confirmSection(card));
+    assert(/data-removal-group>[\s\S]*role="alert"[\s\S]*?<\/article>/.test(card.innerHTML));
+  }
+  // Nothing goes until the owner says so in the dialog.
+  {
+    const j = standInJournal();
+    const card = await boot(source, j.list, j.responses);
+    click(card, 'group-delete'); await settle();
+    assert(confirmSection(card), 'it asks first');
+    click(card, 'cancel'); await settle();
+    assert.deepStrictEqual([j.reviews, j.sent.length], [0, 0]);
+  }
+  // Anything short of a batch wholly accounted for ends it, with nothing sent
+  // again. The first batch is clean, so each case is also its own twin.
+  const second = change => sent => (sent === 1 ? change : {});
+  const target = status => status.report.outcome.targets[1];
+  const stops = {
+    degraded: { status(status) { status.actor_phase = 'degraded'; } },
+    'a problem after it': { status(status) { target(status).post_commit_failure = { reason: 'stopped' }; } },
+    'fewer files than sent': { status(status) { target(status).trashed = []; } },
+    'gone for good, not in the trash': { status(status) { target(status).removed = target(status).trashed; target(status).trashed = []; } },
+    'a backup original not accounted for': { backup: ['100003'], status(status) { target(status).removed = []; } },
+    'an original it kept': { status(status) { target(status).not_removed = [{ entry: 'audio.flac', reason: 'busy' }]; } },
+    halted: { status(status) { status.report.outcome.halted = { reason: 'stopped' }; } },
+    'another recording': { status(status) { target(status).target.dir = '235959_60'; } },
+    'another page\'s deletion': { keeps: true, status(status) {
+      status.report.outcome.targets = [{ target: { day: '20260101', stream: 'other', dir: '000000_60' }, removed: ['chronicle/20260101/other/000000_60/audio.flac'], trashed: [], not_removed: [] }];
+    } },
+    'a trash that couldn\'t be read': { status(status) {
+      for (const row of status.report.outcome.targets) { row.unplaced = row.trashed; row.trashed = []; }
+      status.report.trash = null;
+    } },
+    'a recording left out': { status(status) {
+      const [first, second] = status.report.outcome.targets;
+      first.trashed.push(...second.trashed);
+      status.report.outcome.targets = [first];
+    } },
+    'no report': { status(status) { status.report = null; } },
+    'stopped before the first': { keeps: true, status(status) { status.actor_phase = 'error'; status.report.outcome = { targets: [], halted: { reason: 'could <not> confirm' } }; } },
+    refused: { keeps: true, status(status) { status.state = 'refused'; status.report = null; } },
+    held: { status(status) { status.state = 'held'; }, after(journal) { journal.running = '2'; } },
+    unknown: { status(status) { status.state = 'unknown'; }, after(journal) { journal.running = '2'; } },
+    'a start refused': { start: { state: 'approve.refused_before_start' } },
+    stale: { receive: STALE }
+  };
+  for (const [name, change] of Object.entries(stops)) {
+    const j = standInJournal({ each: second(change), backup: change.backup });
+    const card = await answerGroup(source, j);
+    assert.strictEqual(j.reviews, 2, `${name}: no third batch`);
+    assert.strictEqual(posts(card, '/app/home/api/approve').length, 2, `${name}: nothing sent again`);
+    assert(!going(card), `${name}: it is over`);
+    const text = runSection(card);
+    assert(/it stopped because/.test(text), `${name}: says why`);
+    assert(text.includes(`${j.waiting.size} originals are left.`), `${name}: what is left comes from the list`);
+    // One that ended held or unknown still keeps the journal from another.
+    const offered = !['held', 'unknown'].includes(name);
+    assert(choices(card).length > 4 && choices(card).every(item => !item.disabled === offered), `${name}: ${offered ? 'can be answered again' : 'nothing is offered'}`);
+    if (['a problem after it', 'an original it kept'].includes(name)) assert(text.includes('#100003_60"'), `${name}: the recording is linked`);
+    if (name === 'an original it kept') assert(text.includes('audio.flac: busy'), 'with the reason given');
+    if (name === 'another recording') assert(text.includes('moved 3 originals to the trash.'), 'only this batch\'s own files are counted');
+    if (name === 'another page\'s deletion') assert(text.includes('moved 2 originals to the trash.') && !text.includes('deleted '), 'only the first batch is counted');
+    if (name === 'a trash that couldn\'t be read') assert(!text.includes('deleted 2') && /2 originals were deleted or moved to the trash/.test(text), 'never called deleted on a guess');
+    if (['no report', 'stopped before the first', 'stale', 'another page\'s deletion'].includes(name)) assert(!text.includes('href="/app/transcripts/'), `${name}: no recording is blamed`);
+    if (name === 'stopped before the first') assert(text.includes('could &lt;not&gt; confirm'), 'with the reason given');
+  }
+  // Marked again since the owner answered: same id, not the same question.
+  {
+    const j = standInJournal({ each: sent => (sent === 0 ? { after(journal) { journal.add('100003', { revision: '100003-r2' }); } } : {}) });
+    const card = await answerGroup(source, j);
+    assert.deepStrictEqual(j.sent, [all.slice(0, 2)]);
+    assert(runSection(card).includes('#100003_60"'), 'the changed recording is linked');
+    assert(j.url.includes('month=202612&device=field.watch'), 'and the list is that group');
+  }
+  // The dialog said how long the trash keeps them.
+  {
+    const j = standInJournal({ each: sent => (sent === 0 ? { after(journal) { journal.days = 7; } } : {}) });
+    await answerGroup(source, j);
+    assert.deepStrictEqual(j.sent, [all.slice(0, 2)]);
+  }
+  // Stop: the part under way is asked to stop, and no other part starts.
+  {
+    let running = true;
+    const j = standInJournal({ each: () => ({ status(status) {
+      Object.defineProperty(status, 'state', { get: () => (running ? 'running' : 'completed') });
+      Object.defineProperty(status, 'worker_settled', { get: () => !running });
+    } }) });
+    const card = await answerGroup(source, j);
+    assert(going(card));
+    click(card, 'stop-run'); await settle();
+    assert.strictEqual(j.cancels, 1);
+    running = false;
+    await card.tick(); await settle(); await settle();
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+    assert(runSection(card).includes('moved 2 originals to the trash.'), 'what the stopped part did is still counted');
+  }
+  // Stopped by the owner, but the part under way ended badly: that is what is
+  // said, not that the owner stopped it.
+  for (const [name, end] of Object.entries({
+    held: status => { status.state = 'held'; status.actor_phase = 'degraded'; status.report.outcome.targets[1].trashed = []; },
+    unknown: status => { status.state = 'unknown'; status.actor_phase = 'error'; status.report.outcome.targets[1].trashed = []; },
+    'a problem after it': status => { status.report.outcome.targets[1].post_commit_failure = { reason: 'stopped' }; },
+    'no report': status => { status.report = null; },
+    refused: status => { status.state = 'refused'; status.report = null; }
+  })) {
+    let over = null;
+    const j = standInJournal({ each: () => ({ receive: () => over || { generation: '1', state: 'running', worker_settled: false, cancellation_requested: false, report: null }, status(status) { j.end = status; } }) });
+    const card = await answerGroup(source, j);
+    click(card, 'stop-run'); await settle();
+    end(j.end); over = j.end;
+    const keeps = ['held', 'unknown'].includes(name);
+    if (keeps) j.running = '1';
+    await card.tick(); await settle(); await settle(); await settle();
+    const text = runSection(card);
+    // Refused before anything was touched: only then did the stop end it.
+    assert(!going(card) && text.includes('you stopped it.') === (name === 'refused'), `${name}: who ended it`);
+    assert.strictEqual(text.includes('#100001_60"'), !['no report', 'refused'].includes(name), `${name}: the recording is linked when one is to blame`);
+    assert(choices(card).every(item => !!item.disabled === keeps), `${name}: offered only when the journal can take it`);
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Out of view and back while the approval is still being asked for: there is
+  // no answer to look for yet, and its own answer is still waited for.
+  for (const accountable of [true, false]) {
+    const j = standInJournal();
+    const approveNow = j.responses.approve;
+    const reply = deferred();
+    j.responses.approve = options => { const answer = approveNow(options); return reply.promise.then(() => answer); };
+    const card = await boot(source, j.list, j.responses);
+    click(card, 'group-delete'); await settle(); click(card, 'confirm'); await settle();
+    await card.view('hidden'); await card.view('visible');
+    assert(!card.calls.some(item => /\/approve\/(null|undefined)/.test(item.url)), 'nothing is asked about no deletion');
+    if (!accountable) j.statuses.set('1', STALE);
+    reply.resolve(); await settle(); await settle(); await settle();
+    assert(!going(card), 'it comes to an end');
+    assert.strictEqual(runSection(card).includes('moved 2 originals to the trash.'), accountable);
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Back after being out of view, the owner can still stop the part under way.
+  {
+    const j = standInJournal({ each: () => ({ receive: () => ({ generation: '1', state: 'running', worker_settled: false, cancellation_requested: false, report: null }) }) });
+    const card = await answerGroup(source, j);
+    await card.view('hidden'); await card.view('visible');
+    assert(!/data-removal-action="stop-run" disabled/.test(card.innerHTML), 'stop is still offered');
+    click(card, 'stop-run'); await settle();
+    assert(/data-removal-action="stop-run" disabled/.test(card.innerHTML), 'once');
+    assert.strictEqual(j.cancels, 1);
+  }
+  // A reply that never comes ends the run. The read is just unread; the write
+  // may have been done, so it is unclear, is never sent again, and what the
+  // journal says is running is waited for.
+  for (const lost of ['review', 'approve', 'decline']) {
+    const j = standInJournal();
+    const never = new Promise(() => {});
+    const group = j.responses.group;
+    if (lost === 'review') j.responses.group = (url, options) => (url.includes('/review') ? never : group(url, options));
+    else j.responses[lost] = () => { if (lost === 'approve') j.running = '9'; return never; };
+    j.statuses.set('9', () => ({ generation: '9', state: 'running', worker_settled: false, cancellation_requested: false, report: null }));
+    const card = await answerGroup(source, j, lost === 'decline' ? 'group-keep' : 'group-delete');
+    assert(going(card));
+    await card.tick(); await settle(); await settle();
+    assert(!going(card), `${lost}: it comes to an end`);
+    assert.strictEqual(card.calls.filter(item => item.url.endsWith(`/api/${lost}`) || item.url.endsWith(`/removals/${lost}`)).length, 1, `${lost}: asked once`);
+    assert(runSection(card).includes(lost === 'review' ? 'couldn&#39;t be read' : 'it&#39;s unclear'), `${lost}: says why`);
+    assert.strictEqual(!!card.controls.find(item => item.dataset.removalAction === 'group-delete').disabled, lost === 'approve');
+  }
+  // The reply was lost but the deletion went on: what is left is what the list
+  // beside it says, then and once the deletion is over.
+  {
+    const j = standInJournal();
+    let running = true;
+    j.responses.approve = () => { j.running = '9'; return new Promise(() => {}); };
+    j.statuses.set('9', () => ({ generation: '9', state: running ? 'running' : 'completed', worker_settled: !running, cancellation_requested: false, actor_phase: 'done', report: null }));
+    const card = await answerGroup(source, j);
+    await card.tick(); await settle(); await settle();
+    assert(runSection(card).includes('6 originals are left.'));
+    ['100000', '100001'].forEach(id => j.waiting.delete(id));
+    running = false; j.running = null;
+    await card.tick(); await settle(); await settle();
+    assert(runSection(card).includes('4 originals are left.'), 'the number follows the list');
+  }
+  // The reply comes after the page stopped waiting: the list is read again, a
+  // stop the owner had asked for reaches the deletion, and nothing is resent.
+  for (const stopped of [true, false]) {
+    const j = standInJournal();
+    const reply = deferred();
+    const cancelled = [];
+    j.responses.approve = () => reply.promise;
+    j.responses.receive = url => {
+      if (url.endsWith('/cancel')) cancelled.push(url);
+      return { generation: '9', state: 'running', worker_settled: false, cancellation_requested: cancelled.length > 0, report: null };
+    };
+    const card = await answerGroup(source, j);
+    if (stopped) { click(card, 'stop-run'); await settle(); }
+    await card.tick(); await settle(); await settle();
+    assert(!going(card) && choices(card).every(item => !item.disabled), 'nothing is known to be running');
+    j.running = '9';
+    reply.resolve({ state: 'approve.started', generation: '9' }); await settle(); await settle(); await settle();
+    assert(choices(card).every(item => item.disabled), 'now it is, and the page says so');
+    assert.deepStrictEqual(cancelled, stopped ? ['/app/home/api/approve/9/cancel'] : []);
+    assert.strictEqual(posts(card, '/app/home/api/approve').length, 1, 'never sent again');
+  }
+  // The dialog is for the group asked about last, and never takes the place of
+  // one opened since.
+  for (const then of ['another group', 'the same group kept', 'one recording']) {
+    const j = standInJournal();
+    const other = { month: '202611', device: 'field.watch', originals: 3, bytes: 3, failed: 0 };
+    const list = url => { const page = j.list(url); return { ...page, groups: [...page.groups, other] }; };
+    const slow = deferred(), set = j.responses.group('/group?', null);
+    let asked = 0;
+    const card = await boot(source, list, { ...j.responses, group: () => (asked++ === 0 ? slow.promise : set) });
+    click(card, 'group-delete', '202612/field.watch'); await settle();
+    if (then === 'another group') click(card, 'group-delete', '202611/field.watch');
+    if (then === 'the same group kept') click(card, 'group-keep', '202612/field.watch');
+    if (then === 'one recording') click(card, 'approve', '100002');
+    await settle();
+    const open = confirmSection(card);
+    assert(open, then);
+    slow.resolve(set); await settle();
+    assert.strictEqual(confirmSection(card), open, `${then}: the dialog the owner is reading stays`);
+  }
+  // Out of view: no request at all until the owner is back, and none to go on.
+  {
+    let running = true;
+    const j = standInJournal({ each: () => ({ status(status) {
+      Object.defineProperty(status, 'state', { get: () => (running ? 'running' : 'completed') });
+      Object.defineProperty(status, 'worker_settled', { get: () => !running });
+    } }) });
+    const card = await answerGroup(source, j);
+    await card.view('hidden');
+    const before = card.calls.length;
+    if (card.timerCount()) await card.tick();
+    running = false;
+    assert.strictEqual(card.calls.length, before, 'nothing asked for while out of view');
+    assert.strictEqual(card.timerCount(), 0);
+    await card.view('visible'); await settle(); await settle();
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+    assert(!going(card));
+    assert(runSection(card).includes('4 originals are left.'));
+  }
+  // Out of view with a part just finished: the next one doesn't start.
+  {
+    const j = standInJournal({ each: () => ({ after() { page.visibility = 'hidden'; } }) });
+    const card = await boot(source, j.list, j.responses);
+    click(card, 'group-delete'); await settle(); click(card, 'confirm');
+    await settle(); await card.view('hidden');
+    await card.view('visible'); await settle(); await settle();
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Gone to another page: nothing more is sent, and coming back says so.
+  for (const replay of [false, true]) {
+    let running = true;
+    const j = standInJournal({ each: () => ({ after(journal) { journal.running = '1'; }, status(status) {
+      Object.defineProperty(status, 'state', { get: () => (running ? 'running' : 'completed') });
+      Object.defineProperty(status, 'worker_settled', { get: () => !running });
+    } }) });
+    const card = await answerGroup(source, j);
+    await card.replace('entities');
+    const back = await card.replace('home', replay);
+    assert(runSection(back).includes('it stopped when you left this page.'));
+    assert(back.controls.find(item => item.dataset.removalAction === 'group-delete').disabled, 'the part under way is waited for');
+    running = false; j.running = null;
+    await back.tick(); await settle();
+    assert(!back.controls.find(item => item.dataset.removalAction === 'group-delete').disabled);
+    assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Two devices with one label, one month in two years, no device: a group is deleted
+  // by its name, so no two may read the same.
+  {
+    const j = standInJournal();
+    const list = url => ({ ...j.list(url), groups: [['202612', 'one.watch'], ['202612', 'two.watch'], ['202512', 'one.watch'], ['202612', '_default']]
+      .map(([month, device]) => ({ month, device, originals: 1, bytes: 1, failed: 0 })) });
+    const card = await boot(source, list, j.responses, { 'one.watch': 'my watch', 'two.watch': 'my watch' });
+    const names = Array.from(card.innerHTML.matchAll(/id="removals-group-\d+"[^>]*>([^<]*)</g), match => match[1]);
+    assert.strictEqual(new Set(names).size, 4, names.join(', '));
+    assert(!names.includes(card.window.JournalFormat.month('202612')), 'one device of a month never reads as all of it');
+  }
+}
+
+// A deletion this page didn't start: nothing can be deleted or kept until it
+// settles, whether it was at work when the page opened or was found when the
+// answer about another one was lost.
+async function runningElsewhere(source) {
+  const offers = card => card.controls.filter(item => ['approve', 'decline', 'select-all', 'group-delete', 'group-keep'].includes(item.dataset.removalAction));
+  const status = (generation, running) => ({
+    generation, state: running ? 'running' : 'completed', worker_settled: !running, cancellation_requested: false, actor_phase: running ? 'running' : 'done', reason_code: null, report: null
+  });
+  for (const from of ['page load', 'stale']) {
+    const j = standInJournal();
+    const other = { running: true };
+    j.running = from === 'page load' ? '7' : null;
+    j.responses.approve = () => ({ state: 'approve.started', generation: '6' });
+    j.responses.receive = url => {
+      if (url.endsWith('/6')) { j.running = '7'; return STALE(); }
+      return status('7', other.running);
+    };
+    const card = await boot(source, j.list, j.responses);
+    if (from === 'stale') { await approve(card, '100000'); await settle(); }
+    const posted = card.calls.filter(item => item.options?.method === 'POST').length;
+    assert(offers(card).length > 4, `${from}: the list is still shown`);
+    assert(offers(card).every(item => item.disabled), `${from}: nothing is offered`);
+    offers(card).forEach(item => item.click()); await settle();
+    assert.strictEqual(card.calls.filter(item => item.options?.method === 'POST').length, posted, `${from}: nothing is sent`);
+    other.running = false; j.running = null;
+    await card.tick(); await settle();
+    assert(offers(card).every(item => !item.disabled), `${from}: offered again once it settles`);
+  }
+}
+
+// A deletion that ended without finishing still keeps the journal from taking
+// another, so nothing is offered and the page says so.
+async function heldElsewhere(source) {
+  const j = standInJournal();
+  j.running = '7';
+  j.responses.receive = () => ({ generation: '7', state: 'held', worker_settled: true, cancellation_requested: false, actor_phase: 'degraded', reason_code: 'failed', report: null });
+  const card = await boot(source, j.list, j.responses);
+  await settle(); await settle();
+  assert.strictEqual(card.timerCount(), 0);
+  assert(choices(card).length > 4 && choices(card).every(item => item.disabled));
+  assert(card.innerHTML.includes('removals-card-running'), 'it says why');
+  assert.strictEqual(card.calls.filter(item => item.url.includes('/approve/7')).length, 1, 'asked once, not in a loop');
 }
 
 async function asyncReceiving(source) {
@@ -1160,7 +1681,7 @@ async function asyncReceiving(source) {
   // transport and a failed terminal list refresh keep earlier actual facts.
   {
     let reads = 0;
-    const statuses = [status('held', false, false, effect), { state: 'approve.stale' }, status('unknown', true, false, null)];
+    const statuses = [status('held', false, false, effect), { state: 'held' }, status('unknown', true, false, null)];
     const card = await boot(source, [base, { state: 'list.register_unavailable' }], {
       approve: { state: 'approve.started', generation: gen }, receive() { return statuses[reads++]; }
     });
@@ -1172,6 +1693,39 @@ async function asyncReceiving(source) {
     assert(card.innerHTML.includes('data-removals-list-unavailable'));
     assert(card.innerHTML.includes('chronicle/&lt;raw&gt;.flac'));
     assert(card.innerHTML.includes(copy['operation.unknown']));
+  }
+  // The journal restarted, so it no longer knows this deletion. The page used to
+  // go on asking for good. It stops, says it doesn't know, keeps what it had
+  // already been told, and shows the list as it is now.
+  for (const told of [null, effect]) {
+    let reads = 0;
+    const after = { state: 'list.ready', review_context: 'after-restart', removals: [base.removals[1]] };
+    const card = await boot(source, [base, after], {
+      approve: { state: 'approve.started', generation: gen },
+      receive() {
+        reads += 1;
+        if (told && reads === 1) return status('running', false, false, told);
+        return Promise.reject(Object.assign(new Error('409'), { status: 409, payload: { state: 'approve.stale' } }));
+      }
+    });
+    await submit(card);
+    if (told) await card.tick();
+    assert.strictEqual(card.timerCount(), 0, 'nothing is asked again');
+    assert(card.innerHTML.includes(copy['operation.unknown']));
+    assert(!card.innerHTML.includes(copy['operation.completed']));
+    assert.strictEqual(card.innerHTML.includes('chronicle/&lt;raw&gt;.flac'), !!told);
+    assert(!card.innerHTML.includes('data-mark-id="typed"') && card.innerHTML.includes('data-mark-id="policy"'), 'the list is read again');
+    assert.strictEqual(posts(card, '/app/home/api/approve').length, 1, 'nothing is sent again');
+  }
+  // Any other failed check is only a failed check.
+  {
+    const card = await boot(source, base, {
+      approve: { state: 'approve.started', generation: gen },
+      receive() { return Promise.reject(Object.assign(new Error('503'), { status: 503, payload: { state: 'approve.unavailable' } })); }
+    });
+    await submit(card);
+    assert.strictEqual(card.timerCount(), 1, 'the page keeps asking');
+    assert(!card.innerHTML.includes(copy['operation.unknown']));
   }
   // Unknown initial transport never creates a generation or retries execution.
   for (const response of [null, { state: 'approve.started', generation: '01' }, { state: 'unrecognized' }]) {
@@ -1249,6 +1803,21 @@ async function asyncReceiving(source) {
       assert(spaceAt > trashedAt, 'the space line follows what moved');
       assert(op.indexOf(copy['done.open_trash']) > spaceAt, 'then the way to the trash');
     }
+  }
+  // When the trash couldn't be read, the files it can't place are named and
+  // never called deleted.
+  {
+    const list = { state: 'list.ready', review_context: 'ctx-unplaced', trash_days: 7, removals: [marked('pol', 'policy', 1, '_default')] };
+    const card = await boot(source, list, {
+      approve: { state: 'approve.started', generation: gen },
+      receive() {
+        return status('completed', true, false, { outcome: { targets: [{ removed: [], trashed: [], unplaced: ['chronicle/<a>.flac'], not_removed: [] }], halted: null }, trash: null });
+      }
+    });
+    click(card, 'approve', 'pol'); click(card, 'confirm'); await settle(); await settle();
+    const op = card.innerHTML.match(/<section class="removals-card-outcome[^"]*" data-removal-operation>[\s\S]*?<\/section>/)?.[0] || '';
+    assert(op.includes('chronicle/&lt;a&gt;.flac'), 'the file is named');
+    assert(!op.includes(rendered(copy, 'done.clause_deleted_one', { n: 1 })) && !op.includes('data-removal-space'), 'and not put anywhere');
   }
   // Immutable predecessor statuses are data only. The added Boolean below is
   // an explicitly synthetic supplement, qualified by separate owning controls.

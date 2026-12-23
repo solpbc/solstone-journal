@@ -1,0 +1,16 @@
+{
+  "description": "Label of the fold that holds the other recordings and the technical details of a possible duplicate voice.",
+  "context": "Journal window, suggestions view. The one fold on a possible duplicate voices card, after the two choices.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "15f4e317a263727e2c2f2fae459775d6cd5d5b6cfa31db5a30becaf55902fb00",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

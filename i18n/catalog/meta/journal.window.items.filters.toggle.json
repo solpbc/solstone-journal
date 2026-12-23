@@ -1,0 +1,16 @@
+{
+  "description": "Button that opens and closes the source and text filters on a narrow screen, with no filter set.",
+  "context": "Journal window, items view. Button beside the page title. A noun or a verb both work: it shows and hides the filters.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e36cc9979d8878912164544c81e3dbe8ed1c8ed423d60202e421778eaabb3ef8",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

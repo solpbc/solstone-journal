@@ -1,0 +1,21 @@
+{
+  "description": "question at the top of the dialog for keeping one month and device",
+  "context": "on the originals page, where the owner decides which original audio and video to delete. group_name is a month and a device, like \"December · your watch\"",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "group_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0cee891fd87f91bb31200affcc8ae9fabf4177d6d0fe612b9f1232a1fb1c43fa",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

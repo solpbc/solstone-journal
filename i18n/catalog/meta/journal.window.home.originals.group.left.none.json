@@ -1,0 +1,16 @@
+{
+  "description": "the whole month and device has been answered",
+  "context": "after an answer for one month and device finished",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bad9c8724b62138689b42cfbe7e5d3339b2ebf611d74bbc1d30e5c4f51195478",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

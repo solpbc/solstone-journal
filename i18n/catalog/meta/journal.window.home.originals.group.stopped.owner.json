@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the owner pressed stop",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d0907ab2bd019e0da1067c224852a7a2ecb9d494f623b1dc646f6a855bcd47e5",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -401,9 +401,7 @@ async function main() {
   make('thinkingHeading');
   make('thinkingRunsHeading');
   make('thinkingRunsStatus');
-  make('thinkingRunsDate');
-  make('thinkingRunsPrevious');
-  make('thinkingRunsNext');
+  make('thinkingRunsDay');
   make('thinkingRunsFacet');
   make('thinkingRunsUpdated');
   make('thinkingRunsSummary');
@@ -714,6 +712,14 @@ async function main() {
   runWithJournalCatalog(fs.readFileSync(path.join(manifestDir, 'assets/static/oauth-broker.js'), 'utf8'), context);
   // The shell's focus helpers, as its boot part carries them.
   runWithJournalCatalog(fs.readFileSync(path.join(manifestDir, 'assets/static/focus.js'), 'utf8'), context);
+  // The shared day control: date_nav_clock.js covers what it does by itself.
+  let runsDay = null;
+  window.DateNav = {
+    mountScoped(options) {
+      runsDay = options.initialDay;
+      return { setDay(day) { runsDay = day; }, unmount() {} };
+    },
+  };
   // The view contract, as far as these cases need it: the registered mount,
   // and a ctx over this harness's own stand-ins. The contract itself is
   // thinking_contract_dom.js's, through the real shell.
@@ -932,7 +938,7 @@ async function main() {
   assert.strictEqual(requests.filter((url) => url === '/app/thinking/api/talents/20260111').length, 1, 'cached provenance reloads the corrected day');
   correctedDay.resolve({uses: [{id: 'contextual-day', name: 'actual-talent'}], facets: []});
   await settle();
-  assert.strictEqual(nodes.get('thinkingRunsDate').value, '2026-01-11', 'corrected day controls render from cached-record provenance');
+  assert.strictEqual(runsDay, '20260111', 'corrected day controls render from cached-record provenance');
   assert.strictEqual(nodes.get('thinkingRunsContent').children[1].children[0].textContent, 'actual-talent', 'corrected day content replaces the mismatched context');
   mismatchedDay.resolve({uses: [{id: 'stale-context', name: 'stale-day'}], facets: []});
   await settle();
@@ -1006,10 +1012,10 @@ async function main() {
   assert.strictEqual(thinking.state.runsFacetExplicit, true, 'Runs hash restores explicit facet state on reload');
   assert.strictEqual(thinking.currentRunsSelectionKey().includes('cookie'), false, 'Runs selection keys have no cookie sentinel');
 
-  thinking.navigateThinkingRunsDay(1);
-  assert.strictEqual(window.location.hash, '#runs/20260102?facet=work', 'next day preserves the facet hash');
-  thinking.navigateThinkingRunsDay(-1);
-  assert.strictEqual(window.location.hash, '#runs/20260101?facet=work', 'previous day preserves the facet hash');
+  thinking.navigateThinkingRunsDay('20260102');
+  assert.strictEqual(window.location.hash, '#runs/20260102?facet=work', 'another day preserves the facet hash');
+  thinking.navigateThinkingRunsDay('20260101');
+  assert.strictEqual(window.location.hash, '#runs/20260101?facet=work', 'and so does going back to it');
 
   const dayFailure = deferred();
   dayResponses.push(dayFailure.promise);
@@ -1658,20 +1664,6 @@ async function main() {
   nodes.get('thinkingRunsFacet').emit('change', {target: {value: ''}});
   await settle();
   await settle();
-
-  const now = new Date();
-  const todayDay = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  dayResponses.push(Promise.resolve({uses: [], facets: []}));
-  window.location.hash = `#runs/${todayDay}`;
-  thinking.routeThinkingHash('history');
-  await settle();
-  await settle();
-  assert.strictEqual(nodes.get('thinkingRunsNext').disabled, true, "next day is disabled once the day is today");
-  assert.strictEqual(nodes.get('thinkingRunsDate').max, nodes.get('thinkingRunsDate').value, 'the day picker stops at today');
-  thinking.navigateThinkingRunsDay(1);
-  assert.strictEqual(window.location.hash, `#runs/${todayDay}`, 'next day never walks past today');
-  thinking.navigateThinkingRunsDay(-1);
-  assert.strictEqual(nodes.get('thinkingRunsNext').disabled, false, 'next day is available again on an earlier day');
 
   runResponses.push(Promise.resolve({
     id: 'quiet-run', day: '20260204', name: 'entities:detection', status: 'completed',

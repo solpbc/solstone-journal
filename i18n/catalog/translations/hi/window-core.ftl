@@ -1731,8 +1731,6 @@ journal.window.home.device.paired = { $name }{ $slot1 }पर solstone ऐप �
 
 journal.window.home.device.paired.awaiting = { $name }{ $slot1 }पर solstone ऐप की जोड़ी{ $slot2 }बनी है। आप जो इसके साथ साझा करें, वह करीब हर 5 मिनट में आपके जर्नल तक पहुँचता है।
 
-journal.window.home.disclosure.label.review.originals = मूल प्रतियों की समीक्षा करें
-
 journal.window.home.disclosure.label.what.this.summary.covers = इस सार में क्या शामिल है
 
 journal.window.home.download.speech.progress = बोली की पहचान का मॉडल डाउनलोड हो रहा है · { $total_gb } GB में से { $downloaded_gb } GB
@@ -2152,8 +2150,6 @@ journal.window.home.originals.copy.bulk.select.all = इस पेज के स
 
 journal.window.home.originals.copy.card.empty = आपकी कार्रवाई की प्रतीक्षा में कुछ नहीं है।
 
-journal.window.home.originals.copy.card.heading = समीक्षा के लिए मूल प्रतियाँ
-
 journal.window.home.originals.copy.card.loading = मूल प्रतियाँ लोड हो रही हैं…
 
 journal.window.home.originals.copy.card.subhead = मिटाने के लिए चिह्नित मूल ऑडियो और वीडियो, और मिटाने की अधूरी कार्रवाइयों से बची चीज़ें। यहाँ चिह्नित कोई भी चीज़ आपकी मंज़ूरी के बिना नहीं मिटती।
@@ -2284,8 +2280,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [one] ट्रैश से इसके पूरी तरह मिटने पर इसकी जगह खाली होगी।
    *[other] ट्रैश से इनके पूरी तरह मिटने पर इनकी जगह खाली होगी।
 }
-
-journal.window.home.originals.review.unfinished = मूल प्रतियों की समीक्षा करें · मिटाने की अधूरी कार्रवाइयों की समीक्षा ज़रूरी है
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 मूल प्रति · { $size }

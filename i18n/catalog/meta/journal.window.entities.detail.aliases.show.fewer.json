@@ -1,0 +1,16 @@
+{
+  "description": "Button that folds an entity's other names back to two lines.",
+  "context": "Follows the full list of other names on an entity's page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1fa9d47f9fced510c702fe8624f06ddf828d1964ba8c06bb74b4688753841feb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

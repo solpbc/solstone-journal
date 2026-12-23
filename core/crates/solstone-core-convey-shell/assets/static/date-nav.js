@@ -66,6 +66,10 @@
   const FRESHNESS_REREAD_DELAYS_MS = [2000, 4000, 8000, 16000, 30000, 30000, 30000];
   const CHANGE_SETTLE_MS = 500;
 
+  const CALENDAR_ICON =
+    '<svg class="date-nav-content__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
+
   let mountAbort = null;
   let freshnessTimer = null;
   let freshnessRereads = 0;
@@ -707,8 +711,7 @@
       `<button class="date-nav-content__arrow" type="button" data-date-nav-prev aria-label="${previous}">‹</button>` +
       '<button class="date-nav-content__trigger" type="button" data-date-nav-trigger aria-haspopup="dialog" aria-expanded="false">' +
       '<span data-date-nav-label></span>' +
-      '<svg class="date-nav-content__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' +
+      CALENDAR_ICON +
       '<span class="date-nav-content__warning" data-date-nav-warning aria-hidden="true" hidden>!</span>' +
       '</button>' +
       `<button class="date-nav-content__arrow" type="button" data-date-nav-next aria-label="${next}">›</button>` +
@@ -765,7 +768,10 @@
           textNode.nodeValue = heading;
         }
         if (window.JournalClock) {
-          window.JournalClock.placeNote(state.heading, { inside: true });
+          // A view that shows the date only here hides its heading, and the
+          // note still has to be seen.
+          const hidden = state.heading.classList.contains('visually-hidden');
+          window.JournalClock.placeNote(state.heading, { inside: !hidden });
         }
       } else {
         state.heading.textContent = '';
@@ -1485,8 +1491,13 @@
     }
   }
 
-  // Scoped consumers (stats) own a controller. They deliberately do not use
-  // the legacy module singleton above, parse a path day, or hard-navigate.
+  // Scoped consumers (stats, thinking) own a controller. They deliberately do
+  // not use the legacy module singleton above, parse a path day, or
+  // hard-navigate. With `fieldLabel` the day between the arrows also picks: it
+  // has no calendar of its own, so the browser's date field lies over it.
+  const FIRST_FIELD_DAY = '19000101';
+  const fieldDay = day => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`;
+
   function createScopedController(options) {
     const apiBase = String(options.apiBase || '').replace(/\/?$/, '/');
     const local = {
@@ -1495,29 +1506,36 @@
       day: parseDayString(options.initialDay),
       allowFuture: Boolean(options.allowFuture),
       onSelect: options.onSelect,
+      withField: Boolean(options.fieldLabel),
       abort: new AbortController()
     };
     if (!local.host || !local.day || typeof local.onSelect !== 'function') return null;
+    const arrowClass = local.withField ? 'class="date-nav-content__arrow" ' : '';
+    const previous = `<button ${arrowClass}type="button" data-date-nav-prev aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.previous.day')}">‹</button>`;
+    const next = `<button ${arrowClass}type="button" data-date-nav-next aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.next.day')}">›</button>`;
     local.host.innerHTML =
       '<div class="date-nav-content" data-date-nav-root>' +
-      `<button type="button" data-date-nav-prev aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.previous.day')}">‹</button>` +
-      '<span data-date-nav-label></span>' +
-      `<button type="button" data-date-nav-next aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.next.day')}">›</button>` +
+      (local.withField
+        ? '<div class="date-nav-content__bar">' + previous +
+          '<span class="date-nav-content__trigger date-nav-content__trigger--field" data-date-nav-face>' +
+          '<span data-date-nav-label aria-hidden="true"></span>' + CALENDAR_ICON +
+          '<input class="date-nav-content__field" type="date" data-date-nav-field>' +
+          '</span>' + next + '</div>'
+        : previous + '<span data-date-nav-label></span>' + next) +
       '</div>';
     const label = local.host.querySelector('[data-date-nav-label]');
     const prevButton = local.host.querySelector('[data-date-nav-prev]');
     const nextButton = local.host.querySelector('[data-date-nav-next]');
+    const face = local.host.querySelector('[data-date-nav-face]');
+    const field = local.host.querySelector('[data-date-nav-field]');
     const nextIsBlocked = () => !local.allowFuture && isFutureDay(addDays(local.day, 1));
     const render = () => {
       label.textContent = controlLabel(local.day);
-      if (nextButton) {
-        const wasFocused = document.activeElement === nextButton;
-        const blocked = nextIsBlocked();
-        nextButton.disabled = blocked;
-        if (blocked && wasFocused && prevButton && typeof prevButton.focus === 'function') {
-          prevButton.focus();
-        }
+      if (field) {
+        field.value = fieldDay(local.day);
+        field.max = local.allowFuture ? '' : fieldDay(nowDayKey(currentNow()));
       }
+      setArrows(prevButton, nextButton, false, nextIsBlocked(), field);
       if (window.JournalClock) {
         window.JournalClock.placeNote(label, { inside: false });
       }
@@ -1548,6 +1566,23 @@
       if (nextIsBlocked()) return;
       select(addDays(local.day, 1));
     }, { signal: local.abort.signal });
+    if (field) {
+      field.setAttribute('aria-label', options.fieldLabel);
+      field.min = fieldDay(FIRST_FIELD_DAY);
+      field.addEventListener('change', () => {
+        // A typed year is a date at every digit, and the first ones are
+        // centuries back.
+        const day = parseDayString(field.value.replace(/-/g, ''));
+        if (!day || day < FIRST_FIELD_DAY || (!local.allowFuture && isFutureDay(day))) return;
+        select(day);
+      }, { signal: local.abort.signal });
+      // The day in words is what shows, except while one is being typed.
+      field.addEventListener('keydown', () => face.classList.add('date-nav-content__trigger--typing'), { signal: local.abort.signal });
+      field.addEventListener('blur', () => {
+        face.classList.remove('date-nav-content__trigger--typing');
+        render();
+      }, { signal: local.abort.signal });
+    }
     render();
     return { setDay, unmount: () => { local.abort.abort(); local.host.replaceChildren(); } };
   }

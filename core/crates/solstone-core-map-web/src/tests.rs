@@ -102,13 +102,14 @@ async fn a_day_lists_its_records_and_draws_the_same_ones() {
     let (status, _, day) = get(journal.path(), "/app/map/api/day/20261003").await;
     assert_eq!(status, StatusCode::OK);
     let entries = day["entries"].as_array().unwrap();
-    assert_eq!(entries.len(), 2);
+    // The reading made during the visit, where it was, counts with it.
+    assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["kind"], "visit");
     assert_eq!(entries[0]["area"]["label"], "near Denver, Colorado");
     assert_eq!(entries[0]["departure"], Value::Null);
-    assert_eq!(entries[1]["kind"], "readings");
+    assert_eq!(entries[0]["readings"], 1);
     assert_eq!(
-        entries[1]["segments"][0]["url"],
+        entries[0]["segments"][0]["url"],
         "/app/transcripts/20261003?stream=phone_location#090000_300"
     );
     let map = &day["map"];
@@ -779,6 +780,317 @@ async fn the_day_and_week_list_each_visit_once_when_its_complete_report_lands_th
     );
 }
 
+/// A phone and a tablet at one spot overnight, and a phone's early report of
+/// arriving that its full report, two days on, was never matched with.
+#[tokio::test]
+async fn an_overnight_stay_two_devices_reported_is_one_row_with_both_its_dates() {
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir_all(root.path().join("config")).unwrap();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+    let report = |day: &str, stream: &str, line: String| {
+        write(
+            root.path(),
+            day,
+            stream,
+            "080000_300",
+            &format!("{IPHONE_HEADER}\n{line}\n").replace("\"h_acc\":40", "\"h_acc\":20"),
+        );
+    };
+    let at = |arrival: &str, departure: Option<&str>| visit(arrival, departure, 39.7527, -105.0001);
+    // 21:00 on October 1 to 07:00 on October 3, by the owner's clock.
+    report(
+        "20261001",
+        "phone_location",
+        at("2026-10-02T03:00:00Z", None),
+    );
+    let left = Some("2026-10-03T13:00:00Z");
+    report(
+        "20261003",
+        "phone_location",
+        at("2026-10-02T03:01:00Z", left),
+    );
+    report(
+        "20261003",
+        "tablet_location",
+        at("2026-10-02T03:04:00Z", left),
+    );
+    let mut reconciler = Reconciler::default();
+    solstone_core_location::reconcile_journal(root.path(), &mut reconciler).unwrap();
+
+    let (_, _, list) = get(root.path(), "/app/map/api/places").await;
+    let place = &list["places"][0];
+    assert_eq!(place["dates"], 3, "the day between counts: {place}");
+    assert_eq!(place["night_dates"], 2);
+    let uri = format!("/app/map/api/place/{}", place["id"].as_str().unwrap());
+    let (_, _, place) = get(root.path(), &uri).await;
+    assert_eq!(
+        place["stays"],
+        json!([{
+            "day": "20261003",
+            "start": {"day": "20261001", "clock": "21:00"},
+            "end": {"day": "20261003", "clock": "07:00"},
+            "kind": "reported",
+        }])
+    );
+
+    let (_, _, day) = get(root.path(), "/app/map/api/day/20261003").await;
+    let entries = day["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["reports"].as_array().unwrap().len(), 2);
+    assert_eq!(entries[0]["segments"].as_array().unwrap().len(), 2);
+}
+
+/// A phone reported arriving at 18:00 on October 1, and a tablet was there from
+/// 18:05 to 20:00. `phone` is what else the phone recorded, by day.
+fn arrived_with_a_tablet(phone: &[(&str, String)]) -> tempfile::TempDir {
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir_all(root.path().join("config")).unwrap();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+    let report = |day: &str, stream: &str, segment: &str, lines: &str| {
+        write(
+            root.path(),
+            day,
+            stream,
+            segment,
+            &format!("{IPHONE_HEADER}\n{lines}\n"),
+        );
+    };
+    let (lat, lon) = HOME;
+    // An earlier date there, so the spot is a place.
+    let earlier = visit(
+        "2026-09-29T00:00:00Z",
+        Some("2026-09-29T01:00:00Z"),
+        lat,
+        lon,
+    );
+    report("20260928", "phone_location", "180000_300", &earlier);
+    let arrived = visit("2026-10-02T00:00:00Z", None, lat, lon);
+    report("20261001", "phone_location", "180000_300", &arrived);
+    let tablet: Vec<String> = (5..=120)
+        .step_by(5)
+        .map(|minute| {
+            let (hour, minute) = (minute / 60, minute % 60);
+            fix(&format!("2026-10-02T{hour:02}:{minute:02}:00Z"), lat, lon)
+        })
+        .collect();
+    report(
+        "20261001",
+        "tablet_location",
+        "180500_300",
+        &tablet.join("\n"),
+    );
+    for (day, lines) in phone {
+        report(day, "phone_location", "203000_300", lines);
+    }
+    let mut reconciler = Reconciler::default();
+    solstone_core_location::reconcile_journal(root.path(), &mut reconciler).unwrap();
+    root
+}
+
+const HOME: (f64, f64) = (39.7527, -105.0001);
+/// 800 m from it.
+const DOWN_THE_ROAD: (f64, f64) = (39.7599, -105.0001);
+
+/// When the stop that began at 18:00 on October 1 ended, by the day, the week,
+/// the month and the place's page, as of `now`.
+fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
+    let now: jiff::Timestamp = now.parse().unwrap();
+    let lately = Lately::new(root, now);
+    let store = PlaceStore::read(root);
+    let tier = solstone_core_location::area_tier().unwrap();
+    let views = |keys: &[String]| {
+        solstone_core_location::read_journal_days_with_unnamed_readings(root, keys).unwrap()
+    };
+    let only = |items: &Value| {
+        assert_eq!(departures(items).len(), 1, "{items}");
+        let visit = items.as_array().unwrap().iter();
+        let left = &visit.clone().find(|item| item["kind"] == "visit").unwrap()["departure"];
+        Some(format!(
+            "{} {}",
+            left["day"].as_str()?,
+            left["clock"].as_str()?
+        ))
+    };
+
+    let view = solstone_core_location::read_journal_day(root, "20261001").unwrap();
+    let day = day_payload(&view, tier, &[], &store, &lately, ENGLISH);
+
+    let monday = solstone_core_time::parse_day("20260928").unwrap();
+    let keys: Vec<String> = ["20260928", "20260929", "20260930", "20261001"]
+        .map(str::to_owned)
+        .to_vec();
+    let week = places::build_week_json(
+        monday,
+        keys.clone(),
+        views(&keys),
+        &store,
+        &lately,
+        String::new(),
+        String::new(),
+        ENGLISH,
+    );
+
+    let mut keys = vec!["20260930".to_owned()];
+    keys.extend((1..=31).map(|date| format!("202610{date:02}")));
+    keys.push("20261101".to_owned());
+    let month = places::build_month_json(
+        root,
+        "202610",
+        String::new(),
+        String::new(),
+        "20261001".to_owned(),
+        keys.clone(),
+        views(&keys),
+        tier,
+        &store,
+        &lately,
+        ENGLISH,
+    );
+
+    let id = &store.places[0].id;
+    let place = solstone_core_location::read_place(root, id, now)
+        .unwrap()
+        .unwrap();
+    let stay = place
+        .stays
+        .iter()
+        .find(|stay| {
+            stay.start.as_ref().is_some_and(|start| {
+                (start.day.as_str(), start.clock.as_str()) == ("20261001", "18:00")
+            })
+        })
+        .unwrap();
+    [
+        only(&day["entries"]),
+        only(&week["days"][3]["items"]),
+        only(&month["days"][0]["items"]),
+        (stay.end.as_ref()).map(|end| format!("{} {}", end.day, end.clock)),
+    ]
+}
+
+#[test]
+fn every_page_agrees_on_whether_a_stop_is_still_going() {
+    let at =
+        |clock: &str, (lat, lon): (f64, f64)| fix(&format!("2026-10-02T{clock}:00Z"), lat, lon);
+    let home_until_2030 = format!(
+        "{}\n{}\n{}",
+        at("00:01", DOWN_THE_ROAD),
+        at("01:00", HOME),
+        at("02:30", HOME)
+    );
+    let going = || [None, None, None, None];
+    let ended = || [(); 4].map(|()| Some("20261001 20:00".to_owned()));
+
+    // One reading down the road as the phone arrived, then home until 20:30.
+    let root = arrived_with_a_tablet(&[("20261001", home_until_2030.clone())]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-02T02:45:00Z"),
+        going()
+    );
+
+    // Down the road and not back.
+    let left = format!("{home_until_2030}\n{}", at("02:40", DOWN_THE_ROAD));
+    let root = arrived_with_a_tablet(&[("20261001", left)]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-02T02:45:00Z"),
+        ended()
+    );
+
+    // It never recorded anything again.
+    let root = arrived_with_a_tablet(&[]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-02T23:59:00Z"),
+        going()
+    );
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-03T00:01:00Z"),
+        ended()
+    );
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-12-01T00:00:00Z"),
+        ended()
+    );
+
+    // Still there two days on, and there again after a visit elsewhere.
+    let (lat, lon) = HOME;
+    let sunday = ("20261003", fix("2026-10-03T16:00:00Z", lat, lon));
+    let root = arrived_with_a_tablet(std::slice::from_ref(&sunday));
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-03T17:00:00Z"),
+        going()
+    );
+    let (lat, lon) = DOWN_THE_ROAD;
+    let away = visit(
+        "2026-10-02T17:00:00Z",
+        Some("2026-10-02T18:00:00Z"),
+        lat,
+        lon,
+    );
+    let root = arrived_with_a_tablet(&[("20261002", away), sunday]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-03T17:00:00Z"),
+        ended()
+    );
+}
+
+/// The phone's full report is kept under the day it left, two midnights on.
+#[test]
+fn a_stop_ends_when_the_phone_said_days_later_that_it_left() {
+    let (lat, lon) = HOME;
+    let full = |arrival: &str, left: &str| visit(arrival, Some(left), lat, lon);
+    let left = |end: &str| [(); 4].map(|()| Some(end.to_owned()));
+
+    let report = full("2026-10-02T00:01:00Z", "2026-10-03T13:00:00Z");
+    let root = arrived_with_a_tablet(&[("20261003", report)]);
+    for now in ["2026-10-03T14:00:00Z", "2026-12-01T00:00:00Z"] {
+        assert_eq!(end_on_each_page(root.path(), now), left("20261003 07:00"));
+    }
+    // The phone's own line says so too.
+    let view = solstone_core_location::read_journal_day(root.path(), "20261001").unwrap();
+    let lately = Lately::new(root.path(), "2026-12-01T00:00:00Z".parse().unwrap());
+    let store = PlaceStore::read(root.path());
+    let line = line_json(&day_lines(&view, &store, &lately)[0], &store, ENGLISH);
+    let phone = &line["reports"][0];
+    assert_eq!(phone["departure"], Value::Null);
+    assert_eq!(phone["left"]["day"], "20261003");
+    assert_eq!(phone["left"]["clock"], "07:00");
+
+    // The clocks went back an hour on November 1, while it was there.
+    let report = full("2026-10-02T00:01:00Z", "2026-11-02T14:00:00Z");
+    let root = arrived_with_a_tablet(&[("20261102", report)]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-11-02T15:00:00Z"),
+        left("20261102 07:00")
+    );
+
+    // A full report of another arrival doesn't say when this one ended.
+    let report = full("2026-10-03T00:00:00Z", "2026-10-03T13:00:00Z");
+    let root = arrived_with_a_tablet(&[("20261003", report)]);
+    assert_eq!(
+        end_on_each_page(root.path(), "2026-10-03T14:00:00Z"),
+        left("20261001 20:00")
+    );
+}
+
+#[test]
+fn a_visit_placed_by_another_device_s_readings_says_so() {
+    let root = arrived_with_a_tablet(&[]);
+    let view = solstone_core_location::read_journal_day(root.path(), "20261001").unwrap();
+    let lately = Lately::new(root.path(), jiff::Timestamp::now());
+    let lines = day_lines(&view, &PlaceStore::read(root.path()), &lately);
+    let line = line_json(&lines[0], &PlaceStore::default(), ENGLISH);
+    assert_eq!(line["kind"], "visit");
+    assert_eq!(line["placed_by"], "stay");
+}
+
 #[tokio::test]
 async fn month_stats_uses_month_bounds_and_includes_visit_only_days() {
     let root = tempfile::tempdir().unwrap();
@@ -1063,6 +1375,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         assert!(place.is_some(), "Entry::Stay keeps pack place");
     }
 
+    let lately = Lately::new(root.path(), jiff::Timestamp::now());
     let expected_oct = places::build_month_json(
         root.path(),
         "202610",
@@ -1073,6 +1386,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         named_oct,
         tier,
         &store,
+        &lately,
         "en-US",
     );
     let actual_oct = places::build_month_json(
@@ -1085,6 +1399,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         unnamed_oct,
         tier,
         &store,
+        &lately,
         "en-US",
     );
     assert_eq!(actual_oct, expected_oct);
@@ -1155,6 +1470,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         week_keys.clone(),
         named_week,
         &store,
+        &lately,
         "20260921".to_owned(),
         "20261005".to_owned(),
         "en-US",
@@ -1164,13 +1480,16 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         week_keys,
         unnamed_week,
         &store,
+        &lately,
         "20260921".to_owned(),
         "20261005".to_owned(),
         "en-US",
     );
     assert_eq!(actual_week, expected_week);
-    let (st_w, _, http_week) = get(root.path(), "/app/map/api/week/20261001").await;
+    let (st_w, _, mut http_week) = get(root.path(), "/app/map/api/week/20261001").await;
     assert_eq!(st_w, StatusCode::OK);
+    let now = http_week.as_object_mut().unwrap().remove("now").unwrap();
+    assert!(now["day"].is_string() && now["clock"].is_string());
     assert_eq!(http_week, expected_week);
 
     // (f) Empty month (202608) when another month has a valid build record -> journal_has_location == true.

@@ -448,23 +448,31 @@ fn one_place_reads_as_the_list_shows_it() {
     let root = tempfile::tempdir().unwrap();
     seed_place_days(root.path());
     reconcile(root.path(), &mut Reconciler::default());
-    let listed = crate::read_places(root.path()).unwrap();
+    let listed = crate::read_places(root.path(), jiff::Timestamp::now()).unwrap();
     assert_eq!(listed.len(), 1);
     let id = listed[0].place.id.clone();
-    let one = crate::read_place(root.path(), &id)
+    let one = crate::read_place(root.path(), &id, jiff::Timestamp::now())
         .unwrap()
         .expect("the place");
     assert_eq!(format!("{one:?}"), format!("{:?}", listed[0]));
     assert!(
-        crate::read_place(root.path(), "no-such-place")
+        crate::read_place(root.path(), "no-such-place", jiff::Timestamp::now())
             .unwrap()
             .is_none()
     );
 
     // A place whose stays are in the trash isn't shown, in the list or alone.
     PlaceStore::update(root.path(), |store| store.places[0].dormant = true).unwrap();
-    assert!(crate::read_places(root.path()).unwrap().is_empty());
-    assert!(crate::read_place(root.path(), &id).unwrap().is_none());
+    assert!(
+        crate::read_places(root.path(), jiff::Timestamp::now())
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        crate::read_place(root.path(), &id, jiff::Timestamp::now())
+            .unwrap()
+            .is_none()
+    );
 }
 
 #[test]

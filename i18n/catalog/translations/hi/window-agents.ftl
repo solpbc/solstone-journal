@@ -1857,17 +1857,9 @@ journal.window.network.modal.title = डिवाइस की जोड़ी �
 
 journal.window.network.mode.byo.body.note = आपके डिवाइस सीधे आपके जर्नल से कनेक्ट होते हैं। { $company } से होकर कुछ नहीं जाता।
 
-journal.window.network.mode.byo.desc = आपके डिवाइस आपके अपने नेटवर्क से जर्नल तक पहुँचते हैं, उसी Wi‑Fi या आपके अपने VPN पर। यह डिफ़ॉल्ट सेटिंग है।
-
-journal.window.network.mode.byo.desc.closed = जर्नल को अपने डिवाइसों के लिए खोलने पर वे आपके अपने नेटवर्क से उस तक पहुँचते हैं, उसी Wi‑Fi या आपके अपने VPN पर।
-
-journal.window.network.mode.byo.disclosure = कनेक्शन कभी { $company } से होकर नहीं जाता
-
 journal.window.network.mode.byo.name = आपका अपना
 
 journal.window.network.mode.hosted.desc = कहीं से भी अपने जर्नल तक पहुँचें। इसके लिए { $company } आपके लिए एक रिले चलाता है।
-
-journal.window.network.mode.hosted.disclosure = { $company } के संचालन में
 
 journal.window.network.mode.hosted.name = निजी नेटवर्क
 
@@ -2707,11 +2699,7 @@ journal.window.thinking.button.label.hours = 24 घंटे
 
 journal.window.thinking.button.label.instructions = निर्देश
 
-journal.window.thinking.button.label.next.day = अगला दिन
-
 journal.window.thinking.button.label.output = आउटपुट
-
-journal.window.thinking.button.label.previous.day = पिछला दिन
 
 journal.window.thinking.button.label.run.log = रन लॉग
 
@@ -4513,10 +4501,6 @@ journal.window.oauth.step.two.reconnect = 2 में से चरण 2 · फ�
 journal.window.network.free.selector.hint = आपकी पसंद है, कभी भी बदलें। दोनों ही तरीकों में, आपके डिवाइसों और आपके जर्नल के बीच का कनेक्शन एंड-टू-एंड एन्क्रिप्टेड होता है; बीच में कोई भी चीज़ इसे पढ़ नहीं सकती।
 
 journal.window.network.free.mode.hosted.desc = कहीं से भी अपने जर्नल तक पहुँचें, उस रिले के ज़रिए जिसे { $slot1 } आपके लिए चलाता है। मुफ़्त, और किसी साइन-इन की ज़रूरत नहीं।
-
-journal.window.network.free.turnon.surface = { $slot1 } यह रिले चलाता है और इसके लिए ज़िम्मेदार है। कनेक्शन एंड-टू-एंड एन्क्रिप्टेड है; रिले ऐसे एन्क्रिप्टेड बाइट्स आगे भेजता है जिन्हें वह पढ़ नहीं सकता। { $slot2 } को दिखता है कि एक एन्क्रिप्टेड कनेक्शन बना था।
-
-journal.window.network.free.active.surface = आपके डिवाइस कहीं से भी आपके जर्नल तक पहुँचते हैं। { $slot1 } यह रिले चलाता है और इसके लिए ज़िम्मेदार है। कनेक्शन एंड-टू-एंड एन्क्रिप्टेड है, और { $slot2 } को दिखता है कि एक एन्क्रिप्टेड कनेक्शन बना था।
 
 journal.window.network.free.detail.summary = इसे सुरक्षित कैसे रखा जाता है
 

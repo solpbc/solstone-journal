@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = ఎంటిటీ
 
 journal.window.entities.accessible.name.sort.entities = ఎంటిటీలను క్రమబద్ధం చేయండి
 
-journal.window.entities.aliases.other.names = ఇతర పేర్లు: { $aliases }
-
 journal.window.entities.button.detail.reattach = మళ్ళీ జోడించండి
 
 journal.window.entities.button.label.attach.to.facet = ఫాసెట్‌కు జోడించండి
@@ -1913,8 +1911,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = బదులుగా "{ $source_name }" పేరునే ఉంచండి
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = { $entity_name } ఎంటిటీని మళ్ళీ చూపారు.
 
 journal.window.entities.visible.text.attach.to = జోడించండి
@@ -2609,8 +2605,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = మూల ఆ�
 journal.window.facets.curation.disclosure.label.source.identifiers = మూల ఐడెంటిఫయర్‌లు
 
 journal.window.facets.curation.disclosure.label.technical.details = సాంకేతిక వివరాలు
-
-journal.window.facets.curation.evidence.drawer.title = ఆధారం
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     [one] { $total_quantity ->
@@ -4171,11 +4165,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
     [one] { $count } కొలత
    *[other] { $count } కొలతలు
-}
-
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } నమోదు
-   *[other] { $count } నమోదులు
 }
 
 journal.window.map.count.visit = { $quantity ->

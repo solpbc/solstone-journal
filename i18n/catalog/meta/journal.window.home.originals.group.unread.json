@@ -1,0 +1,16 @@
+{
+  "description": "the originals of one month and device could not be read",
+  "context": "shown under the row whose button was pressed",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1fe8dfea1d3910d10ebfc004d2e731ac2ed8f64e6ff76c6cf4a6ab4f5f28dc6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

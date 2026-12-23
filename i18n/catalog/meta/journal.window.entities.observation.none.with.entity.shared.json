@@ -1,6 +1,6 @@
 {
-  "description": "Empty moments line on an entity detail view when the connections section above shows shared-event connections.",
-  "context": "Shown under the moments heading when the entity has no direct moments in the current view, to explain why connections above still show shared moments or events.",
+  "description": "Empty notes line on an entity detail view when the connections section above shows shared-event connections.",
+  "context": "Shown under the notes heading when the entity has no notes in the current view, to explain why connections above still show shared events.",
   "bundles": [
     "journal-window"
   ],
@@ -12,7 +12,7 @@
   ],
   "format_intent": "text",
   "max_length": 240,
-  "source_revision": "f2e9c171f812099833de834ed33ae37749f866ac9ba78e3ce6c4bf1767391b5c",
+  "source_revision": "7f278d5230853b28ed110a6d68729c12505298c4de35c7e44baef46120e15f5f",
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

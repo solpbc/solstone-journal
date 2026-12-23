@@ -1893,17 +1893,9 @@ journal.window.network.modal.title = associer un appareil
 
 journal.window.network.mode.byo.body.note = tes appareils se connectent directement à ton journal. rien ne passe par { $company }.
 
-journal.window.network.mode.byo.desc = tes appareils joignent ton journal via ton propre réseau : le même Wi-Fi ou ton propre VPN. c’est le mode par défaut.
-
-journal.window.network.mode.byo.desc.closed = tes appareils joignent ton journal sur ton propre réseau, via le même Wi-Fi ou ton propre VPN, dès que tu le leur ouvres.
-
-journal.window.network.mode.byo.disclosure = { $company } ne se trouve jamais sur le chemin
-
 journal.window.network.mode.byo.name = le tien
 
 journal.window.network.mode.hosted.desc = joins ton journal de n’importe où, via un relais qu’exploite { $company } pour toi.
-
-journal.window.network.mode.hosted.disclosure = exploité par { $company }
 
 journal.window.network.mode.hosted.name = réseau privé
 
@@ -2755,11 +2747,7 @@ journal.window.thinking.button.label.hours = 24 heures
 
 journal.window.thinking.button.label.instructions = instructions
 
-journal.window.thinking.button.label.next.day = jour suivant
-
 journal.window.thinking.button.label.output = sortie
-
-journal.window.thinking.button.label.previous.day = jour précédent
 
 journal.window.thinking.button.label.run.log = log d’exécution
 
@@ -4641,10 +4629,6 @@ journal.window.oauth.step.two.reconnect = étape 2 sur 2 · reconnexion
 journal.window.network.free.selector.hint = c’est ton choix, change à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
 
 journal.window.network.free.mode.hosted.desc = joins ton journal de n’importe où, via un relais qu’exploite { $slot1 } pour toi. gratuit, sans avoir à te connecter.
-
-journal.window.network.free.turnon.surface = { $slot1 } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout ; le relais transmet des octets chiffrés qu’il ne peut pas lire. { $slot2 } voit qu’une connexion chiffrée a eu lieu.
-
-journal.window.network.free.active.surface = tes appareils joignent ton journal de n’importe où. { $slot1 } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout, et { $slot2 } voit qu’une connexion chiffrée a eu lieu.
 
 journal.window.network.free.detail.summary = comment cette connexion est protégée
 

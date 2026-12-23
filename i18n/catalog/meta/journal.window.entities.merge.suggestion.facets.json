@@ -1,0 +1,21 @@
+{
+  "description": "The facets a possible duplicate was found in.",
+  "context": "Follows the reason a possible duplicate is suggested. $facets is one facet's title or a list of them: in Work and Home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c5ea40561f69ca1be833e22ed6f62137776298a5cf857c612eea8c2fa2198d1c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

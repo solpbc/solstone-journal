@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the tab was hidden or the phone was locked",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1319cea36e3eb7f5f397122714bc651f2ec92d70a7aca1f17580299c40e5079c",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

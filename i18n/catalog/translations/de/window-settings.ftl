@@ -390,17 +390,9 @@ journal.window.network.modal.title = Gerät koppeln
 
 journal.window.network.mode.byo.body.note = deine Geräte verbinden sich direkt mit deinem Journal. nichts wird über { $company } geleitet.
 
-journal.window.network.mode.byo.desc = deine Geräte erreichen dein Journal über dein eigenes Netzwerk: dasselbe WLAN oder dein eigenes VPN. die Vorgabe.
-
-journal.window.network.mode.byo.desc.closed = deine Geräte erreichen dein Journal über dein eigenes Netzwerk, dasselbe WLAN oder dein eigenes VPN, sobald du es für sie öffnest.
-
-journal.window.network.mode.byo.disclosure = nichts läuft jemals über { $company }
-
 journal.window.network.mode.byo.name = dein eigenes Netzwerk
 
 journal.window.network.mode.hosted.desc = dein Journal von überall erreichen, über ein Relay, das { $company } für dich betreibt.
-
-journal.window.network.mode.hosted.disclosure = von { $company } betrieben
 
 journal.window.network.mode.hosted.name = privates Netzwerk
 
@@ -7612,10 +7604,6 @@ journal.window.sources.folders.photos.review.show.more = mehr anzeigen ({ $remai
 journal.window.network.free.selector.hint = deine Wahl, jederzeit wechseln. so oder so ist die Verbindung zwischen deinen Geräten und deinem Journal Ende-zu-Ende-verschlüsselt; nichts dazwischen kann sie lesen.
 
 journal.window.network.free.mode.hosted.desc = dein Journal von überall erreichen, über ein Relay, das { $slot1 } für dich betreibt. kostenlos und ohne Anmeldung.
-
-journal.window.network.free.turnon.surface = { $slot1 } betreibt dieses Relay und ist dafür verantwortlich. die Verbindung ist Ende-zu-Ende-verschlüsselt; das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot2 } sieht, dass es eine verschlüsselte Verbindung gab.
-
-journal.window.network.free.active.surface = deine Geräte erreichen dein Journal von überall. { $slot1 } betreibt dieses Relay und ist dafür verantwortlich. die Verbindung ist Ende-zu-Ende-verschlüsselt, und { $slot2 } sieht, dass es eine verschlüsselte Verbindung gab.
 
 journal.window.network.free.detail.summary = wie das geschützt ist
 

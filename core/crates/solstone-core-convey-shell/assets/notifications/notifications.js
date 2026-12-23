@@ -91,6 +91,29 @@
     return '';
   }
 
+  function dayOf(iso) {
+    const date = new Date(iso || '');
+    if (Number.isNaN(date.getTime())) return '';
+    const locale = (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date).toLocaleLowerCase(locale);
+  }
+
+  // A notice whose cause is gone says so, rather than still asking for the fix.
+  function bodyText(item) {
+    if (!item.settled) return String(item.body || '');
+    const day = dayOf(item.resolved_at);
+    return day
+      ? text('journal.window.notifications.settled.day', [['day', day]])
+      : text('journal.window.notifications.settled');
+  }
+
+  function readLabel(item) {
+    const state = stateLabel(item.state);
+    if (item.settled && state) return state;
+    const read = text(item.read ? 'journal.window.notifications.read' : 'journal.window.notifications.unread');
+    return state ? read + '\u00a0\u00b7 ' + state : read;
+  }
+
   function classify(response, body) {
     if (!response) return 'offline';
     if (response.status === 401 || response.status === 403) return 'locked';
@@ -331,7 +354,9 @@
         + '<button type="button" class="notices-action notices-filter" data-action="filter" aria-pressed="' + (filterUnread ? 'true' : 'false') + '">' + esc(unreadLabel) + '</button>'
         + '</div>';
       if (shownUnread.length) {
-        html += '<button type="button" class="notices-action" data-action="mark-shown"' + busyAttr + '>' + esc(text('journal.window.notifications.mark.shown', [['count', shownUnread.length]])) + '</button>';
+        // "all" only when no unread one is waiting on an older page.
+        const markKey = unreadCount > shownUnread.length ? 'journal.window.notifications.mark.shown' : 'journal.window.notifications.mark.all';
+        html += '<button type="button" class="notices-action" data-action="mark-shown"' + busyAttr + '>' + esc(text(markKey, [['count', shownUnread.length]])) + '</button>';
       }
       html += '</div>';
       if (batchNote) {
@@ -365,7 +390,6 @@
 
     function ordinaryDetail(open, wide) {
       const dest = notice.parseTarget(open.target);
-      const condition = stateLabel(open.state);
       const back = backControl(wide);
       let actions;
       if (removeAsk) {
@@ -373,7 +397,7 @@
       } else {
         actions = '<div class="notices-actions">'
           + (dest ? '<a class="notices-action" data-action="open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
-          + '<button type="button" class="notices-action" data-action="read">' + esc(text(open.read ? 'journal.window.notifications.mark.unread' : 'journal.window.notifications.mark.read')) + '</button>'
+          + (open.settled ? '' : '<button type="button" class="notices-action" data-action="read">' + esc(text(open.read ? 'journal.window.notifications.mark.unread' : 'journal.window.notifications.mark.read')) + '</button>')
           + '<button type="button" class="notices-action" data-action="remove-ask">' + esc(text('journal.window.notifications.remove.short')) + '</button>'
           + '</div>'
           + (open.state === 'active' ? '<p class="notices-remove-note">' + esc(text('journal.window.notifications.remove.note')) + '</p>' : '');
@@ -382,11 +406,10 @@
         + '<article class="notices-message" tabindex="-1" data-notice-focus="message" data-id="' + esc(open.id) + '">'
         + '<h2>' + esc(open.title) + '</h2>'
         + sourceHtml(open.kind, 'p')
-        + '<p class="notices-body">' + esc(open.body) + '</p>'
+        + '<p class="notices-body">' + esc(bodyText(open)) + '</p>'
         + '<div class="notices-meta">'
         + '<p class="notices-time" data-created-at="' + esc(open.created_at) + '">' + esc(clock(open.created_at)) + '</p>'
-        + (condition ? '<p class="notices-state">' + esc(condition) + '</p>' : '')
-        + '<p class="notices-read">' + esc(open.read ? text('journal.window.notifications.read') : text('journal.window.notifications.unread')) + '</p>'
+        + '<p class="notices-read">' + esc(readLabel(open)) + '</p>'
         + '</div>'
         + (open.viewed_at ? '<p class="notices-viewed" data-viewed-at="' + esc(open.viewed_at) + '" hidden></p>' : '')
         + actions
@@ -427,15 +450,12 @@
           if (!group || !group.length) return;
           listHtml += '<section><h2>' + esc(text('journal.window.notifications.group.' + key)) + '</h2>';
           group.forEach((item) => {
-            const unread = item.read ? text('journal.window.notifications.read') : text('journal.window.notifications.unread');
-            const condition = stateLabel(item.state);
-            const state = condition ? ' \u00b7 ' + condition : '';
             listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
               + sourceHtml(item.kind, 'span')
               + '<span class="notices-title">' + esc(item.title) + '</span>'
-              + '<span class="notices-body">' + esc(String(item.body || '').slice(0, 80)) + '</span>'
+              + '<span class="notices-body">' + esc(bodyText(item).slice(0, 80)) + '</span>'
               + '<span class="notices-time" data-created-at="' + esc(item.created_at) + '">' + esc(clock(item.created_at)) + '</span>'
-              + '<span class="notices-read">' + esc(unread + state) + '</span>'
+              + '<span class="notices-read">' + esc(readLabel(item)) + '</span>'
               + '</button>';
           });
           listHtml += '</section>';
@@ -517,6 +537,12 @@
       return 'same';
     }
 
+    // Someone read or unread it on another device. One that settled reads as
+    // done by itself.
+    function readElsewhere(prior, row) {
+      return prior.read !== row.read && !!prior.settled === !!row.settled && !localTouch.has(row.id);
+    }
+
     function newerRow(incoming, held) {
       if (!held) return incoming;
       const revOrder = numberOrder(incoming.revision, held.revision);
@@ -560,7 +586,7 @@
       if (!append && hasLoadedList) {
         page.forEach((row) => {
           const prior = priorById.get(row.id);
-          if (prior && prior.read !== row.read && !localTouch.has(row.id)) remoteNote = 'sync';
+          if (prior && readElsewhere(prior, row)) remoteNote = 'sync';
         });
       }
       hasLoadedList = true;
@@ -590,7 +616,7 @@
       }
       if (index === -1) items.push(item);
       else {
-        if (items[index].read !== item.read && !localTouch.has(item.id)) remoteNote = 'sync';
+        if (readElsewhere(items[index], item)) remoteNote = 'sync';
         items[index] = item;
       }
       if (typeof body.unread_total === 'number') unreadTotal = body.unread_total;

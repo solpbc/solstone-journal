@@ -9,7 +9,7 @@
   <div id="link-dashboard-content" hidden>
   <div id="network-list-shell">
   <h1 class="link-page-title">{{journal.window.view.network.label}}</h1>
-  <p class="link-brandlock"><span class="link-lockdot" aria-hidden="true"></span><span data-copy="BRANDLOCK_LINE"></span></p>
+  <p class="link-brandlock" data-copy="BRANDLOCK_LINE"></p>
   <div id="network-access-notice" hidden></div>
 
   <section id="link-identity-header" class="link-identity" hidden>
@@ -79,7 +79,6 @@
           <span class="link-segname" data-copy="MODE_BYO_NAME"></span>
         </span>
         <span class="link-segdesc" data-copy="MODE_BYO_DESC"></span>
-        <span class="link-seg-byob" data-copy="MODE_BYO_DISCLOSURE"></span>
       </button>
       <button
         type="button"
@@ -94,7 +93,6 @@
           <span class="link-segname" data-copy="MODE_HOSTED_NAME"></span>
         </span>
         <span class="link-segdesc" data-copy="MODE_HOSTED_DESC"></span>
-        <span class="link-seg-oper" data-copy="MODE_HOSTED_DISCLOSURE"></span>
       </button>
     </div>
 
@@ -165,11 +163,21 @@
         </div>
         <p id="link-host-address-error" class="link-host-address-error" role="alert" hidden></p>
       </details>
-      <p id="link-mode-byo-note" class="link-mode-note" data-copy="MODE_BYO_BODY_NOTE"></p>
+      <details id="link-mode-byo-note" class="link-relay-disclosure">
+        <summary>{{journal.window.network.free.detail.summary}}</summary>
+        <div class="link-relay-disclosure-body">
+          <p data-copy="MODE_BYO_BODY_NOTE"></p>
+        </div>
+      </details>
     </div>
 
     <div id="link-mode-hosted-setup" class="link-modebody" hidden>
-      <p id="link-hosted-setup-legacy-note" class="link-mode-note" data-copy="MODE_HOSTED_SETUP_NOTE"></p>
+      <details id="link-hosted-setup-legacy-note" class="link-relay-disclosure">
+        <summary>{{journal.window.network.free.detail.summary}}</summary>
+        <div class="link-relay-disclosure-body">
+          <p data-copy="MODE_HOSTED_SETUP_NOTE"></p>
+        </div>
+      </details>
       <div id="link-hosted-setup-free" hidden>
         <p id="link-hosted-setup-free-surface" class="link-reach-detail" data-disclosure="relay"></p>
         <details id="link-hosted-setup-free-details" class="link-relay-disclosure" data-disclosure="relay-detail">
@@ -197,7 +205,12 @@
 
     <div id="link-mode-hosted-active" class="link-modebody" hidden>
       <p id="link-hosted-active-legacy-body" class="link-reach-detail" data-copy="REACH_SPL_ACTIVE_BODY"></p>
-      <p id="link-hosted-active-legacy-trust" class="link-reach-detail link-spl-trust-line" data-copy="REACH_SPL_TRUST_LINE"></p>
+      <details id="link-hosted-active-legacy-trust" class="link-relay-disclosure">
+        <summary>{{journal.window.network.free.detail.summary}}</summary>
+        <div class="link-relay-disclosure-body">
+          <p data-copy="REACH_SPL_TRUST_LINE"></p>
+        </div>
+      </details>
       <div id="link-hosted-active-portal-handoff" class="link-handoff">
         <a href="https://services.solstone.app/" target="_blank" rel="noopener noreferrer" data-copy="REACH_SPL_MANAGE_LABEL"></a>
       </div>
@@ -432,8 +445,7 @@ solstone-linux setup &lt; pairing-link.txt
   .link-identity-id-copy { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--hairline-2); background: var(--paper); color: var(--orange-text-aa); border-radius: 7px; padding: 0.2em 0.8em; cursor: pointer; font-size: 0.85rem; }
 
 
-  .link-brandlock { font-size: 0.9rem; color: var(--orange-text-aa); font-weight: 600; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
-  .link-lockdot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex: none; }
+  .link-brandlock { font-size: 0.9rem; color: var(--ink); margin: 0 0 14px; }
   .link-reach-selector { border: 1px solid var(--hairline); border-radius: 12px; background: var(--paper); padding: 1.15em 1.25em; margin-bottom: 0; overflow-wrap: anywhere; }
   .link-reach-selector[hidden] { display: none; }
   .link-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1em; flex-wrap: wrap; }
@@ -449,8 +461,6 @@ solstone-linux setup &lt; pairing-link.txt
   .link-seg.is-selected .link-seg-radio { border-color: var(--orange); background: radial-gradient(circle at center, var(--orange) 0 5px, var(--paper) 5px 7px); }
   .link-segname { font-weight: 600; font-size: 0.98rem; }
   .link-segdesc { display: block; font-size: 0.82rem; color: var(--ink-faint); margin-top: 6px; line-height: 1.4; }
-  .link-seg-oper { font-size: 0.76rem; color: var(--orange-text-aa); font-weight: 600; margin-top: 8px; display: inline-block; }
-  .link-seg-byob { font-size: 0.76rem; color: var(--ink-faint); font-weight: 600; margin-top: 8px; display: inline-block; }
   .link-modebody { margin-top: 14px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); padding: 14px 16px; }
   .link-modebody[hidden] { display: none; }
   .link-mode-note { font-size: 0.84rem; color: var(--ink-faint); margin: 8px 0 0; line-height: 1.45; }
@@ -1305,7 +1315,9 @@ solstone-linux setup &lt; pairing-link.txt
       container.querySelector('.link-mark-chips').setAttribute('aria-hidden', 'true');
       container.querySelector('.link-mark-words').setAttribute('aria-hidden', 'true');
       const description = [...icons.map(icon => `${icon.color.name} ${icon.name} ${icon.rot}°`), ...words].join(' · ');
+      // The words are drawn above; the drawing's own description is for a screen reader.
       const full = document.createElement('small');
+      full.className = 'visually-hidden';
       full.textContent = description;
       container.appendChild(full);
       const chips = container.querySelectorAll('.link-mark-chip');
@@ -1728,14 +1740,14 @@ solstone-linux setup &lt; pairing-link.txt
       setText(document.querySelector('#link-reach-selector .link-secthint'), t('journal.window.network.free.selector.hint'));
       setText(document.querySelector('#link-seg-hosted .link-segdesc'), t('journal.window.network.free.mode.hosted.desc'));
       setText(privateLinkSetup, t('journal.window.network.free.turnon.cta'));
-      setText(document.getElementById('link-hosted-setup-free-surface'), t('journal.window.network.free.turnon.surface'));
+      setText(document.getElementById('link-hosted-setup-free-surface'), t('journal.window.network.free.relay.sees'));
       setText(document.getElementById('link-hosted-setup-free-summary'), t('journal.window.network.free.detail.summary'));
       setText(document.getElementById('link-hosted-setup-free-p1'), t('journal.window.network.free.detail.p1'));
       setText(document.getElementById('link-hosted-setup-free-p2'), t('journal.window.network.free.detail.p2'));
       setText(document.getElementById('link-hosted-setup-free-p3'), t('journal.window.network.free.detail.p3'));
       setText(document.getElementById('link-hosted-setup-free-p4'), t('journal.window.network.free.detail.p4'));
       setText(hostedSetupAwayNote, t('journal.window.network.free.already.away.note'));
-      setText(hostedActiveFreeSurface, t('journal.window.network.free.active.surface'));
+      setText(hostedActiveFreeSurface, t('journal.window.network.free.relay.sees'));
       setText(document.getElementById('link-hosted-active-free-summary'), t('journal.window.network.free.detail.summary'));
       setText(document.getElementById('link-hosted-active-free-p1'), t('journal.window.network.free.detail.p1'));
       setText(document.getElementById('link-hosted-active-free-p2'), t('journal.window.network.free.detail.p2'));
@@ -1793,7 +1805,7 @@ solstone-linux setup &lt; pairing-link.txt
       if (freePrivateNetwork && hostedActiveFreeSurface) {
         setText(hostedActiveFreeSurface, cond === 'renewal_outage'
           ? window.JournalI18n.render('journal.window.network.free.outage.body')
-          : window.JournalI18n.render('journal.window.network.free.active.surface'));
+          : window.JournalI18n.render('journal.window.network.free.relay.sees'));
       }
       renderFreeAwayNotes();
       renderSplState(data, mode);

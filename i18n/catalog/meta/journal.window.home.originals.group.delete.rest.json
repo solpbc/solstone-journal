@@ -1,0 +1,16 @@
+{
+  "description": "what deleting the originals does not touch",
+  "context": "last sentence about what is deleted, in the dialog for one month and device",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "837d2b746fc111e0c71b8d51e714843544d903b56f8821a503be684c269b99bf",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

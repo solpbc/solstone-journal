@@ -38,6 +38,7 @@ solstone-core-journal-io.workspace = true
 solstone-core-retention.workspace = true
 solstone-core-retention-client.workspace = true
 solstone-core-time.workspace = true
+solstone-core-transcripts-web.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 
 [dev-dependencies]

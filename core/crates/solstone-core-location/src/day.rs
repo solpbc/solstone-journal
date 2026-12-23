@@ -40,8 +40,8 @@ const RUN_BREAK_SECONDS: i64 = 60 * 60;
 /// A complete report is the arrival-only one again when it comes from the same
 /// device, arrived no earlier and at most this much later, and within
 /// [`TWIN_DISTANCE_M`]: the phone refines both when it reports the departure.
-const TWIN_ARRIVAL_SECONDS: i64 = 3 * 60;
-const TWIN_DISTANCE_M: f64 = 300.0;
+pub(crate) const TWIN_ARRIVAL_SECONDS: i64 = 3 * 60;
+pub(crate) const TWIN_DISTANCE_M: f64 = 300.0;
 
 /// Whether a stream directory is the direct layout or a named stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -169,6 +169,9 @@ pub enum Entry {
         points: Vec<Point>,
         /// Timestamp of each reading, parallel to `points`.
         times: Vec<LocalTime>,
+        /// Which of `sources` each reading is from and its line there,
+        /// parallel to `points`.
+        origins: Vec<(usize, u32)>,
         sources: Vec<SourceRef>,
     },
     /// A visit the iPhone reported.
@@ -208,7 +211,7 @@ pub enum Entry {
 }
 
 impl Entry {
-    fn sort_time(&self) -> Option<Timestamp> {
+    pub(crate) fn sort_time(&self) -> Option<Timestamp> {
         match self {
             Self::Readings { first, .. } | Self::Stay { first, .. } => Some(first.utc),
             Self::Visit {
@@ -648,7 +651,7 @@ fn completes(entry: &Entry, arrived: Timestamp, at: &Point) -> bool {
             <= TWIN_DISTANCE_M
 }
 
-fn add_sources(into: &mut Vec<SourceRef>, from: &[SourceRef]) {
+pub(crate) fn add_sources(into: &mut Vec<SourceRef>, from: &[SourceRef]) {
     for source in from {
         match into.iter_mut().find(|existing| {
             existing.day == source.day
@@ -1136,6 +1139,7 @@ fn assemble(
                     last,
                     points,
                     times,
+                    origins,
                     sources,
                     ..
                 },
@@ -1145,6 +1149,7 @@ fn assemble(
                 *last = observation.time;
                 points.push(observation.point);
                 times.push(observation.time);
+                origins.push((observation.source, observation.line));
                 add_line(
                     sources,
                     &located_segments,
@@ -1173,6 +1178,7 @@ fn assemble(
                 last: observation.time,
                 points: vec![observation.point],
                 times: vec![observation.time],
+                origins: vec![(observation.source, observation.line)],
                 sources,
             },
             run_key,
@@ -1195,6 +1201,23 @@ fn assemble(
             source.lines.sort_unstable();
         }
         sources.sort();
+        // Until here an origin names the segment by its place in the day.
+        if let Entry::Readings {
+            origins, sources, ..
+        } = entry
+        {
+            for (origin, _) in origins {
+                let from = &located_segments[*origin].source;
+                *origin = sources
+                    .iter()
+                    .position(|source| {
+                        source.stream == from.stream
+                            && source.segment == from.segment
+                            && source.layout == from.layout
+                    })
+                    .unwrap_or_default();
+            }
+        }
     }
     DayLocation {
         day: day.to_owned(),

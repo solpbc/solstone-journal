@@ -996,6 +996,56 @@ async fn test_rows_are_not_unread_and_push_test_writes_no_history() {
     assert_eq!(listed["items"].as_array().unwrap().len(), 2);
 }
 
+/// Once its cause is gone a notice asks nothing, so it reads as done and leaves
+/// the count, whether or not the owner opened it. One that still holds doesn't,
+/// and neither does a device's own, whose words now say that it recovered.
+#[tokio::test]
+async fn a_notice_whose_cause_is_gone_reads_as_done() {
+    let root = journal();
+    let now = format_notification_at(OffsetDateTime::now_utc());
+    for (title, kind, state, ended) in [
+        ("fixed", "security_update", "resolved", Some(now.as_str())),
+        ("called off", "disk", "withdrawn", Some(now.as_str())),
+        ("still true", "disk", "active", None),
+        (
+            "recovered",
+            "windows_offline",
+            "resolved",
+            Some(now.as_str()),
+        ),
+    ] {
+        testing_insert(
+            root.path(),
+            TestingRow {
+                kind,
+                title,
+                body: "body",
+                target: None,
+                state,
+                created_at: &now,
+                resolved_at: ended,
+                read: false,
+            },
+        );
+    }
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(listed["unread_total"], 2);
+    let rows = listed["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    for row in rows {
+        let done = row["title"] == "fixed" || row["title"] == "called off";
+        assert_eq!(row["read"], done, "{row}");
+        assert_eq!(row["settled"], done, "{row}");
+    }
+    let path = "/api/notifications?unread=1&limit=2";
+    let (_, listed, _) = call(&app, "GET", path, Some(localhost()), None).await;
+    assert_eq!(listed["total"], 2);
+    let rows = listed["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert!(rows.iter().all(|row| row["read"] == false), "{rows:?}");
+}
+
 #[tokio::test]
 async fn retention_follows_resolution_and_compaction_resets_the_feed() {
     let root = journal();

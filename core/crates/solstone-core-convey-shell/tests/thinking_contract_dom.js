@@ -757,7 +757,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     day: (key) => `day ${key}`, duration: (s) => `${s} s`, timestamp: () => 'at a time', processingLane: (lane) => String(lane || ''),
     stream: (s) => String(s), compactTokens: (n) => String(n), segmentTime: () => 'a time',
   };
-  window.JournalClock = { today: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: (at, options) => options?.year ? new Date(at).toLocaleDateString('en-US', options) : 'nov 14', placeNote() {} };
+  window.JournalClock = { today: () => TODAY, dayKey: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: (at, options) => options?.year ? new Date(at).toLocaleDateString('en-US', options) : 'nov 14', placeNote() {} };
   window.SurfaceState = {
     loading: ({ text }) => `<div class="surface-state" role="status"><span>${text}</span></div>`,
     error: ({ heading, retry }) => `<div class="surface-state"><h2>${heading}</h2>${retry ? '<button type="button" class="surface-state-retry">try again</button>' : ''}</div>`,
@@ -904,6 +904,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'date-nav.js'), 'utf8'), context);
   // The page's router is on, as it is once a contract view has mounted.
   window.SolViews.register('network', { mount(ctx) { ctx.ready('content'); return () => {}; } });
   window.solRouter.start('thinking');
@@ -1021,7 +1022,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(!/\son[a-z]+="/.test(workspace), 'no inline handler attribute');
     assert.ok(!/<script>/.test(workspace), 'no inline script');
     const order = [...workspace.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepStrictEqual(order, ['/static/vendor/marked/marked.min.js', '/static/vendor/dompurify/dompurify.min.js', '/app/thinking/static/thinking.js']);
+    assert.deepStrictEqual(order, ['/static/date-nav.js', '/static/vendor/marked/marked.min.js', '/static/vendor/dompurify/dompurify.min.js', '/app/thinking/static/thinking.js']);
     assert.ok(!/history\.(pushState|replaceState)/.test(script), 'the address is written only through the view contract');
     assert.ok(!/window\.apiJson/.test(script), 'every read goes through the view\'s store');
     assert.ok(!/(^|[^.\w])setTimeout\(/m.test(script), 'every timer goes through the view');
@@ -1383,9 +1384,17 @@ module.exports = async function thinkingContractCases(crateDir) {
     p.press(p.byId('thinkingRunsTab'));
     await settle();
     assert.ok(p.window.location.hash === `#runs/${TODAY}`, `the runs tab moves to today's runs (${p.window.location.hash})`);
-    p.press(p.byId('thinkingRunsPrevious'));
+    const nextDay = p.q('#thinkingRunsDay [data-date-nav-next]');
+    assert.ok(nextDay.disabled === true, 'nothing after today');
+    p.press(p.q('#thinkingRunsDay [data-date-nav-prev]'));
     await settle();
     assert.ok(p.window.location.hash === '#runs/20261113', `the previous day (${p.window.location.hash})`);
+    assert.ok(nextDay.disabled === false, 'and today again');
+    const pick = p.q('#thinkingRunsDay [data-date-nav-field]');
+    pick.value = '2026-10-02';
+    pick.fire({ type: 'change' });
+    await settle();
+    assert.ok(p.window.location.hash === '#runs/20261002', `a day picked from the field (${p.window.location.hash})`);
     p.press(p.byId('thinkingSetupTab'));
     await settle();
     assert.ok(p.window.location.hash === '#main', `setup (${p.window.location.hash})`);
@@ -1509,7 +1518,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     const p = await boot(env);
     p.press(p.byId('thinkingRunsTab'));
     await settle();
-    p.press(p.byId('thinkingRunsPrevious'));
+    p.press(p.q('#thinkingRunsDay [data-date-nav-prev]'));
     await settle();
     const ids = p.entries.map((e) => e.state?.solRoute?.id);
     assert.ok(ids.every((id) => typeof id === 'string') && new Set(ids).size === ids.length, `each entry has its own id (${ids.join(',')})`);
@@ -1519,7 +1528,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.window.location.hash === `#runs/${TODAY}` && shownSections(p).includes('runs'), 'back: today\'s runs');
     assert.ok(p.window.solRouter.held().entryId === ids[1], 'the router follows the entry');
     // The section's heading, or the tab the owner is on, as at the base: never the page.
-    assert.ok(['H2#thinkingRunsHeading', 'BUTTON#thinkingRunsTab', 'BUTTON#thinkingRunsPrevious'].includes(focusOn(p)), `focus stays with thinking (${focusOn(p)})`);
+    assert.ok(['H2#thinkingRunsHeading', 'BUTTON#thinkingRunsTab'].includes(focusOn(p)) || p.byId('thinkingRunsDay').contains(p.doc.activeElement), `focus stays with thinking (${focusOn(p)})`);
     p.window.history.back();
     await settle();
     assert.ok(shownSections(p).includes('main'), 'back: setup');

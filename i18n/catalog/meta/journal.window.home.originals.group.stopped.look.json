@@ -1,0 +1,16 @@
+{
+  "description": "text before a link that names the recording the work stopped at",
+  "context": "after an answer for one month and device stopped early; a date and time follows as a link",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0549b9f4a6bb7ad9ba5006f86772a6c03a07a2c86eaea6dd86ea5fbd7a1589de",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -23,7 +23,9 @@ use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_respon
 use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_location::accuracy::{StopWords, margin_m};
 use solstone_core_location::day::{Device, LocalTime, Point};
+use solstone_core_location::lately::Lately;
 use solstone_core_location::places::PlaceStore;
+use solstone_core_location::stops::{Line, day_lines};
 use solstone_core_location::{
     AreaName, AreaTier, Boundary, Bounds, DayLocation, Entry, Reconciler, SourceRef, TownPoint,
 };
@@ -367,7 +369,8 @@ async fn day_view(
         };
         let days = solstone_core_location::list_location_days(&journal_root);
         let store = PlaceStore::read(&journal_root);
-        let mut payload = day_payload(&view, tier, &days, &store, locale);
+        let lately = Lately::new(&journal_root, jiff::Timestamp::now());
+        let mut payload = day_payload(&view, tier, &days, &store, &lately, locale);
         payload["accuracy"] = accuracy::status(&journal_root, locale);
         Json(payload).into_response()
     })
@@ -489,7 +492,7 @@ pub(crate) fn place_ref(store: &PlaceStore, point: &Point, locale: &str) -> Valu
     }
 }
 
-pub(crate) fn entry_json(entry: &Entry, store: &PlaceStore, locale: &str) -> Value {
+fn entry_json(entry: &Entry, store: &PlaceStore, locale: &str) -> Value {
     match entry {
         Entry::Readings {
             device,
@@ -576,6 +579,66 @@ pub(crate) fn entry_json(entry: &Entry, store: &PlaceStore, locale: &str) -> Val
     }
 }
 
+/// [`entry_json`] for a line of the day: a stop also says how many readings
+/// count with it and, when more than one device reported it, what each said.
+pub(crate) fn line_json(line: &Line, store: &PlaceStore, locale: &str) -> Value {
+    let mut value = entry_json(&line.entry, store, locale);
+    if line.readings > 0 {
+        value["readings"] = json!(line.readings);
+    }
+    if line.placed_by_stay {
+        value["placed_by"] = json!("stay");
+    }
+    if line.reports.len() > 1 {
+        value["reports"] = (line.reports.iter())
+            .map(|report| {
+                let mut value = report_json(report);
+                // The report of that day has no departure, and the month tells
+                // it from the full one by that, so this stands beside it.
+                if value["departure"].is_null()
+                    && let Entry::Visit { device, .. } = report
+                    && let Some(left) = line.left_later.get(device)
+                {
+                    value["left"] = time_json(left);
+                }
+                value
+            })
+            .collect();
+    }
+    value
+}
+
+/// One device's own report of a stop.
+fn report_json(report: &Entry) -> Value {
+    match report {
+        Entry::Visit {
+            device,
+            arrival,
+            departure,
+            ..
+        } => json!({
+            "kind": "visit",
+            "device": device,
+            "arrival": arrival.as_ref().map(time_json),
+            "departure": departure.as_ref().map(time_json),
+        }),
+        Entry::Stay {
+            device,
+            first,
+            last,
+            count,
+            ..
+        } => json!({
+            "kind": "stay",
+            "device": device,
+            "first": time_json(first),
+            "last": time_json(last),
+            "count": count,
+        }),
+        Entry::Readings { .. } | Entry::Unreadable { .. } => Value::Null,
+    }
+}
+
 /// The smallest box holding every point the day's records draw, or `None`.
 fn record_bounds(view: &DayLocation, store: &PlaceStore) -> Option<Bounds> {
     let mut bounds: Option<Bounds> = None;
@@ -653,6 +716,7 @@ fn day_payload(
     tier: &AreaTier,
     days: &[(String, u64)],
     store: &PlaceStore,
+    lately: &Lately<'_>,
     locale: &str,
 ) -> Value {
     let records = record_bounds(view, store);
@@ -683,7 +747,7 @@ fn day_payload(
             .enumerate()
             .map(|(index, device)| device_json(view, index, device, locale))
             .collect::<Vec<_>>(),
-        "entries": view.entries.iter().map(|entry| entry_json(entry, store, locale)).collect::<Vec<_>>(),
+        "entries": day_lines(view, store, lately).iter().map(|line| line_json(line, store, locale)).collect::<Vec<_>>(),
         "map": map,
         "journal_has_location": !days.is_empty() || !view.is_empty(),
         "nearby": {"previous": previous, "next": next},

@@ -393,7 +393,7 @@ pub(crate) fn open_entity_merge_row_is_live(
 fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, String> {
     if query.group.as_deref() == Some("pair") {
         let offset = query.offset.unwrap_or(0);
-        let (items, total) = pair_page(root, offset, page_limit(query.limit))?;
+        let (items, total) = pair_page(root, offset, page_limit(query.limit), query.owner_view)?;
         return Ok(json!({"group":"pair", "items":items, "total":total,"offset":offset}));
     }
     let owner_view = query.owner_view;
@@ -562,7 +562,7 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
             .limit
             .map(|n| page_limit(Some(n)))
             .unwrap_or(usize::MAX);
-        let (items, total) = pair_page(root, 0, limit)?;
+        let (items, total) = pair_page(root, 0, limit, owner_view)?;
         if query.limit.is_some() {
             state = first_pages(state, query.limit);
             state["totals"]["pair"] = json!(total);
@@ -888,9 +888,25 @@ fn speaker_item(row: Value) -> Value {
     )
 }
 
-// Rank by the same rounded score and canonical key as the full list. Only the
-// requested rows need recording lookups and copies of the evidence.
-fn pair_page(root: &Path, offset: usize, limit: usize) -> Result<(Vec<Value>, usize), String> {
+/// How much the two voices of a pair are heard, the quieter one first: a pair
+/// matters when both of its voices are heard a lot, and a voice heard often
+/// would otherwise put every pair it is in at the top.
+fn pair_heard(row: &Value) -> (i64, i64) {
+    let heard = |key: &str| solstone_core_entity::json_i64(row["evidence"].get(key));
+    let (source, target) = (heard("source_intervals"), heard("target_intervals"));
+    (source.min(target), source.max(target))
+}
+
+// Rank by how much the voices are heard, then by the same rounded score and
+// canonical key as the full list. Only the requested rows need recording
+// lookups and copies of the evidence. The words said are the owner's to read,
+// so only the page asks for them.
+fn pair_page(
+    root: &Path,
+    offset: usize,
+    limit: usize,
+    with_words: bool,
+) -> Result<(Vec<Value>, usize), String> {
     let mut rows = pair_store::load_candidates(root)
         .map_err(|error| error.to_string())?
         .into_iter()
@@ -906,21 +922,30 @@ fn pair_page(root: &Path, offset: usize, limit: usize) -> Result<(Vec<Value>, us
         })
         .collect::<Vec<_>>();
     rows.sort_by(|left, right| {
-        solstone_core_entity::cmp_composite_then_key(
-            left.0 as f64,
-            &left.1,
-            right.0 as f64,
-            &right.1,
-        )
+        pair_heard(&right.3)
+            .cmp(&pair_heard(&left.3))
+            .then_with(|| {
+                solstone_core_entity::cmp_composite_then_key(
+                    left.0 as f64,
+                    &left.1,
+                    right.0 as f64,
+                    &right.1,
+                )
+            })
     });
     let total = rows.len();
     let mut removed_segments = std::collections::HashMap::new();
+    let mut transcripts = std::collections::HashMap::new();
     let items = rows
         .into_iter()
         .skip(offset)
         .take(limit)
         .map(|(score, key, similarity, row)| {
-            pair_item(root, row, key, similarity, score, &mut removed_segments)
+            let mut item = pair_item(root, row, key, similarity, score, &mut removed_segments);
+            if with_words {
+                add_pair_words(root, &mut item, &mut transcripts);
+            }
+            item
         })
         .collect();
     Ok((items, total))
@@ -971,6 +996,92 @@ fn pair_item(
         Value::Object(evidence),
         score,
     )
+}
+
+/// The most of one line a pair shows for a recording.
+const PAIR_WORDS_MAX_CHARS: usize = 140;
+
+type PairTranscripts =
+    std::collections::HashMap<PathBuf, Vec<solstone_core_speaker_id::transcript::TranscriptRow>>;
+
+/// Give each recording of a pair something its voice said there, and where that
+/// starts, and put the recordings that have words first.
+fn add_pair_words(root: &Path, item: &mut Value, transcripts: &mut PairTranscripts) {
+    for side in ["source_samples", "target_samples"] {
+        let Some(samples) = item["evidence"].get_mut(side).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for sample in samples.iter_mut() {
+            let Some((words, starts_at)) = sample_words(root, sample, transcripts) else {
+                continue;
+            };
+            sample["words"] = Value::String(words);
+            if let Some(starts_at) = starts_at {
+                sample["words_start_s"] = json!(starts_at);
+            }
+        }
+        samples.sort_by_key(|sample| sample.get("words").is_none());
+    }
+}
+
+/// The longest line the sample's voice said in its recording. The suggestion
+/// carries the voice's number in that recording's transcript; -1 is a recording
+/// with one voice, whose lines are all that voice's.
+fn sample_words(
+    root: &Path,
+    sample: &Value,
+    transcripts: &mut PairTranscripts,
+) -> Option<(String, Option<f64>)> {
+    let voice = sample.get("cluster_label")?.as_i64()?;
+    let audio = resolve_serve_audio_path(root, sample.get("audio_url")?.as_str()?)?;
+    let transcript = audio.with_extension("jsonl");
+    let rows = transcripts.entry(transcript).or_insert_with_key(|path| {
+        std::fs::read(path)
+            .ok()
+            .and_then(|bytes| {
+                solstone_core_speaker_id::transcript::read_transcript_rows(&bytes).ok()
+            })
+            .map(|read| read.rows)
+            .unwrap_or_default()
+    });
+    let text = |row: &Value| -> String {
+        row.get("text")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let mut longest: Option<(usize, String, &Value)> = None;
+    for row in rows.iter() {
+        if voice != -1 && row.value.get("speaker").and_then(Value::as_i64) != Some(voice) {
+            continue;
+        }
+        let words = text(&row.value);
+        let length = words.chars().count();
+        if length > longest.as_ref().map_or(0, |(length, _, _)| *length) {
+            longest = Some((length, words, &row.value));
+        }
+    }
+    let (_, words, row) = longest?;
+    let segment = sample.get("segment_key").and_then(Value::as_str)?;
+    let (starts_at, _) =
+        solstone_core_speaker_resolve::owner_candidate_hydrate::row_playback_range(row, segment);
+    Some((clip_words(&words, PAIR_WORDS_MAX_CHARS), starts_at))
+}
+
+/// `words` cut to at most `max` characters, at the end of a word when it has one.
+fn clip_words(words: &str, max: usize) -> String {
+    if words.chars().count() <= max {
+        return words.to_owned();
+    }
+    let room = words.chars().take(max).collect::<String>();
+    // Some languages rarely use a space; don't lose most of a line to one.
+    let kept = match room.rfind(' ').filter(|end| *end >= room.len() / 2) {
+        Some(end) => room[..end].to_owned(),
+        None => words.chars().take(max - 1).collect(),
+    };
+    format!("{kept}…")
 }
 
 fn strip_missing_pair_audio_in_state(root: &Path, state: &mut Value) {
@@ -2901,7 +3012,131 @@ mod tests {
         assert_eq!(page["total"], 3);
         assert_eq!(page["items"].as_array().unwrap().len(), 1);
         assert_eq!(page["items"][0]["key"], pair_key("a", "b"));
-        assert!(pair_page(root, 3, 1).unwrap().0.is_empty());
+        assert!(pair_page(root, 3, 1, false).unwrap().0.is_empty());
+    }
+
+    // Thousands of pairs can wait, so the first ones have to be the ones that
+    // matter: both voices heard a lot, however close the match is.
+    #[test]
+    fn pairs_of_voices_heard_most_come_first() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let rows = [
+            ("close", 0.95, 30, 31),
+            ("one-loud", 0.90, 5000, 32),
+            ("both-loud", 0.50, 400, 900),
+        ]
+        .into_iter()
+        .map(|(a, score, source, target)| {
+            format!(
+                "{}\n",
+                json!({
+                    "key":pair_key(a,"z"),"anchor_a":a,"anchor_b":"z","status":"open",
+                    "evidence":{"similarity":score,"source_intervals":source,"target_intervals":target}
+                })
+            )
+        })
+        .collect::<String>();
+        crate::test_support::write(
+            &root.join("speakers/candidate-pair-review-candidates.jsonl"),
+            &rows,
+        );
+        let order = pair_page(root, 0, 10, false)
+            .unwrap()
+            .0
+            .iter()
+            .map(|item| string(item, "source_slug"))
+            .collect::<Vec<_>>();
+        assert_eq!(order, ["both-loud", "one-loud", "close"]);
+    }
+
+    #[test]
+    fn a_pair_shows_the_owner_only_what_that_voice_said_in_each_recording() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let url = |segment: &str| {
+            format!("/app/speakers/api/serve_audio/20260510/mic/{segment}/audio.flac")
+        };
+        let sample = |segment: &str, voice: i64| {
+            json!({"day":"20260510","stream":"mic","segment_key":segment,"source":"audio",
+                "cluster_label":voice,"audio_url":url(segment)})
+        };
+        for (segment, rows) in [
+            (
+                "100000_300",
+                vec![
+                    json!({"start":"10:00:05","speaker":1,"text":"hi"}),
+                    json!({"start":"10:01:10","speaker":1,"text":"the  boat leaves\nat noon"}),
+                    json!({"start":"10:02:00","speaker":2,"text":"then we should pack the lunches tonight"}),
+                ],
+            ),
+            (
+                "110000_300",
+                vec![json!({"start":"11:00:02","text":"one voice, talking alone"})],
+            ),
+            (
+                "120000_300",
+                vec![json!({"start":"12:00:02","speaker":2,"text":""})],
+            ),
+        ] {
+            let transcript = std::iter::once(json!({"raw":"audio.flac"}))
+                .chain(rows)
+                .map(|row| format!("{row}\n"))
+                .collect::<String>();
+            crate::test_support::write(
+                &root.join(format!("chronicle/20260510/mic/{segment}/audio.jsonl")),
+                &transcript,
+            );
+        }
+        crate::test_support::write(
+            &root.join("speakers/candidate-pair-review-candidates.jsonl"),
+            &format!(
+                "{}\n",
+                json!({
+                    "key":pair_key("a","b"),"anchor_a":"a","anchor_b":"b","status":"open",
+                    "evidence":{
+                        "source_samples":[sample("100000_300",1), sample("110000_300",-1)],
+                        "target_samples":[sample("120000_300",2), sample("100000_300",2)],
+                    }
+                })
+            ),
+        );
+        let words = |side: &str| {
+            pair_page(root, 0, 1, true).unwrap().0[0]["evidence"][side]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|sample| (sample["words"].clone(), sample["words_start_s"].clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            words("source_samples"),
+            [
+                (json!("the boat leaves at noon"), json!(70.0)),
+                (json!("one voice, talking alone"), json!(2.0)),
+            ]
+        );
+        // The recording with nothing said comes after the one with words.
+        assert_eq!(
+            words("target_samples"),
+            [
+                (
+                    json!("then we should pack the lunches tonight"),
+                    json!(120.0)
+                ),
+                (Value::Null, Value::Null),
+            ]
+        );
+        // Another reader of the same state gets no words.
+        let plain = load_state(root, "en-US", &StateQuery::default()).unwrap();
+        assert!(!plain.to_string().contains("the boat"));
+    }
+
+    #[test]
+    fn long_words_are_cut_at_a_word() {
+        assert_eq!(clip_words("short enough", 20), "short enough");
+        assert_eq!(clip_words("a few words too many", 12), "a few words…");
+        assert_eq!(clip_words(&"日".repeat(30), 10).chars().count(), 10);
     }
 
     #[test]

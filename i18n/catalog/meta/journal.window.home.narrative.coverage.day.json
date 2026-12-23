@@ -1,0 +1,30 @@
+{
+  "description": "What the today paragraph was written from, when nothing says when the last one was written.",
+  "context": "Journal window, /app/home/, under the today paragraph, inside \"what this summary covers\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "activity_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "771f1c06ac31515077cf5f4ea8baf6a015db1f41f8b4da1d230ac8561de6b34f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "activity_quantity",
+    "type": "cardinal"
+  }
+}

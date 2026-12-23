@@ -26,6 +26,7 @@ mod day_display;
 pub mod fingerprint;
 pub mod h3_cell;
 pub mod install;
+pub mod lately;
 pub mod old_imports;
 pub mod pack;
 pub mod places;
@@ -34,6 +35,7 @@ mod reconcile_io;
 pub mod record;
 pub mod segment_format;
 pub mod stay;
+pub mod stops;
 
 pub use fingerprint::daily_location_fingerprint;
 
@@ -290,14 +292,34 @@ pub fn area_tier_path() -> Result<PathBuf, asset::AssetError> {
     asset::resolve_area_tier_path()
 }
 
-/// One place as the map app shows it: the owner's choices, the stays it
-/// rests on, what the record says about it, and the words for where it is.
+/// An instant as a date and a clock in the owner's zone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnerTime {
+    /// `YYYYMMDD`.
+    pub day: String,
+    /// `HH:MM`.
+    pub clock: String,
+}
+
+/// One stay at a place as the map app lists it.
+#[derive(Debug, Clone)]
+pub struct PlaceStay {
+    /// The day whose page lists it whole: the one its last report is kept
+    /// under, which for a stay past midnight is the one it ended on.
+    pub day: String,
+    pub start: Option<OwnerTime>,
+    pub end: Option<OwnerTime>,
+    /// [`places::StayRecord::kind`].
+    pub kind: String,
+}
+
+/// One place as the map app shows it: the owner's choices, the stays at it,
+/// what the record says about it, and the words for where it is.
 #[derive(Debug, Clone)]
 pub struct PlaceView {
     pub place: places::Place,
-    pub stays: Vec<places::StayRecord>,
-    /// Each stay's start and end as a clock in the owner's zone.
-    pub clocks: Vec<(Option<String>, Option<String>)>,
+    /// In time order, each stay once however many devices reported it.
+    pub stays: Vec<PlaceStay>,
     pub description: places::Description,
     /// The area or containment words for where it is.
     pub area: AreaName,
@@ -345,29 +367,38 @@ pub(crate) fn seconds_into_day(time: jiff::civil::Time) -> u32 {
     seconds.unsigned_abs()
 }
 
-/// Every place in the journal with the stays it rests on, most recent first.
-pub fn read_places(journal: &Path) -> Result<Vec<PlaceView>, area::AreaTierError> {
+/// Every place in the journal with the stays it rests on, most recent first, as
+/// of `now`.
+pub fn read_places(
+    journal: &Path,
+    now: jiff::Timestamp,
+) -> Result<Vec<PlaceView>, area::AreaTierError> {
     let tier = area_tier()?;
     let packs = accuracy::installed_packs(journal);
     let store = places::PlaceStore::read(journal);
     let stays = projection::all_stays(journal);
     let zone = solstone_core_journal_config::owner_zone(journal);
+    let lately = lately::Lately::new(journal, now);
     let mut views: Vec<PlaceView> =
         in_spatial_order(members_by_place(&store, &stays), |place, members| {
-            place_view(place, members, tier, packs.as_deref(), &zone)
+            let away = places::seen_away(&stays, &store, place);
+            place_view(place, members, away, &lately, tier, packs.as_deref(), &zone)
         });
     views.sort_by(|a, b| {
-        b.description
-            .last
-            .cmp(&a.description.last)
-            .then_with(|| b.description.dates.cmp(&a.description.dates))
+        (b.description.days.last())
+            .cmp(&a.description.days.last())
+            .then_with(|| b.description.days.len().cmp(&a.description.days.len()))
     });
     Ok(views)
 }
 
 /// The one place [`read_places`] shows with `id`, as it shows it, or `None`.
 /// Only that place's words are looked up.
-pub fn read_place(journal: &Path, id: &str) -> Result<Option<PlaceView>, area::AreaTierError> {
+pub fn read_place(
+    journal: &Path,
+    id: &str,
+    now: jiff::Timestamp,
+) -> Result<Option<PlaceView>, area::AreaTierError> {
     let tier = area_tier()?;
     let store = places::PlaceStore::read(journal);
     if !store
@@ -380,10 +411,14 @@ pub fn read_place(journal: &Path, id: &str) -> Result<Option<PlaceView>, area::A
     let packs = accuracy::installed_packs(journal);
     let stays = projection::all_stays(journal);
     let zone = solstone_core_journal_config::owner_zone(journal);
+    let lately = lately::Lately::new(journal, now);
     Ok(members_by_place(&store, &stays)
         .into_iter()
         .find(|(place, _)| place.id == id)
-        .map(|(place, members)| place_view(place, members, tier, packs.as_deref(), &zone)))
+        .map(|(place, members)| {
+            let away = places::seen_away(&stays, &store, place);
+            place_view(place, members, away, &lately, tier, packs.as_deref(), &zone)
+        }))
 }
 
 /// One place [`read_places`] shows, by the days of its stays in a range.
@@ -398,9 +433,10 @@ pub struct PlaceDays {
 
 /// The places [`read_places`] shows that have a stay on a day from `from` to
 /// `to`, with those days and the same label, in no set order. Only those
-/// days' build records are opened, unless the location-accuracy download is
-/// installed: the words for a spot then weigh every stay it rests on, so
-/// every day's are read.
+/// days' build records are opened, and the next few, which hold a stay that
+/// was still going at the end of `to` ([`projection::stays_through`]). With the
+/// location-accuracy download installed, the words for a spot weigh every stay
+/// it rests on, so every day's are read.
 pub fn read_place_days_between(
     journal: &Path,
     from: &str,
@@ -422,13 +458,15 @@ pub fn read_place_days_between_in(
     let stays = if packs.is_some() {
         projection::all_stays(journal)
     } else {
-        projection::stays_between(journal, from, to)
+        projection::stays_through(journal, from, to)
     };
+    let zone = solstone_core_journal_config::owner_zone(journal);
+    let offset = owner_offset(&zone);
     Ok(
         in_spatial_order(members_by_place(&store, &stays), |place, members| {
             let days: BTreeSet<String> = members
                 .iter()
-                .map(|stay| stay.day.clone())
+                .flat_map(|stay| places::stay_dates(stay, &offset))
                 .filter(|day| from <= day.as_str() && day.as_str() <= to)
                 .collect();
             if days.is_empty() {
@@ -569,28 +607,49 @@ fn members_by_place<'a>(
         .collect()
 }
 
+/// Seconds between UTC and the owner's clock at an instant.
+pub fn owner_offset(zone: &jiff::tz::TimeZone) -> impl Fn(i64) -> i64 {
+    |at| jiff::Timestamp::new(at, 0).map_or(0, |utc| i64::from(zone.to_offset(utc).seconds()))
+}
+
 fn place_view(
     place: &places::Place,
     members: Vec<places::StayRecord>,
+    away: impl Fn(&str, i64, i64) -> bool,
+    lately: &lately::Lately<'_>,
     tier: &AreaTier,
     packs: Option<&accuracy::Packs>,
     zone: &jiff::tz::TimeZone,
 ) -> PlaceView {
-    let offset = |at: i64| {
-        jiff::Timestamp::new(at, 0).map_or(0, |utc| i64::from(zone.to_offset(utc).seconds()))
+    let offset = owner_offset(zone);
+    let description = places::describe(&members.iter().collect::<Vec<_>>(), &offset);
+    let owner_time = |at: Option<i64>| {
+        let local = jiff::Timestamp::new(at?, 0)
+            .ok()?
+            .to_zoned_datetime(zone.clone());
+        Some(OwnerTime {
+            day: solstone_core_time::day_key(local.date()),
+            clock: local.strftime("%H:%M").to_string(),
+        })
     };
-    let description = places::describe(&members.iter().collect::<Vec<_>>(), offset);
-    let clock = |at: Option<i64>| {
-        at.and_then(|at| jiff::Timestamp::new(at, 0).ok())
-            .map(|utc| {
-                utc.to_zoned_datetime(zone.clone())
-                    .strftime("%H:%M")
-                    .to_string()
-            })
+    let since = |stay: &places::StayRecord| {
+        let spot = day::Point {
+            latitude: stay.latitude,
+            longitude: stay.longitude,
+            accuracy_m: Some(stay.margin_m),
+        };
+        stay.start.map_or(lately::Since::Gone, |start| {
+            lately.since(&stay.device, &spot, start)
+        })
     };
-    let clocks = members
-        .iter()
-        .map(|stay| (clock(stay.start), clock(stay.end)))
+    let stays = places::joined(&members, away, since)
+        .into_iter()
+        .map(|places::Joined { stay, .. }| PlaceStay {
+            start: owner_time(stay.start),
+            end: owner_time(stay.end),
+            day: stay.day,
+            kind: stay.kind,
+        })
         .collect();
     let mut area = tier.name_point(place.latitude, place.longitude);
     let mut words = None;
@@ -620,8 +679,7 @@ fn place_view(
     }
     PlaceView {
         place: place.clone(),
-        stays: members,
-        clocks,
+        stays,
         description,
         area,
         words,

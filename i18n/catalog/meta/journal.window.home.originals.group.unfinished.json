@@ -1,0 +1,30 @@
+{
+  "description": "recordings a deletion left unfinished",
+  "context": "on the row for one month and device, and after an answer for it",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "recording_count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "4b1a4ecab7d608af4f3ea58c6cd644898a37bd8ab4a2066cb1fe86ecdf31b144",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

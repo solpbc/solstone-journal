@@ -1900,15 +1900,9 @@ journal.window.network.reach.selector.hint = tu elección, cambia cuando quieras
 
 journal.window.network.mode.byo.name = tu propia red
 
-journal.window.network.mode.byo.desc = tus dispositivos se conectan con tu diario por tu propia red: la misma red wifi o tu propia VPN. es la opción predeterminada.
-
-journal.window.network.mode.byo.disclosure = { $company } nunca está en la ruta.
-
 journal.window.network.mode.hosted.name = red privada
 
 journal.window.network.mode.hosted.desc = conéctate con tu diario desde cualquier lugar por un servidor de retransmisión que { $company } opera para ti.
-
-journal.window.network.mode.hosted.disclosure = a cargo de { $company }
 
 journal.window.network.mode.byo.body.note = tus dispositivos se conectan directamente con tu diario. nada pasa por { $company }.
 
@@ -2049,8 +2043,6 @@ journal.window.network.pair.local.network.closed.body = tu diario está cerrado 
 journal.window.network.pair.local.network.closed.without.local.body = tu diario está cerrado a los dispositivos de tu red. ábrelo para vincular dispositivos en el mismo wifi o VPN, o configura el servidor de retransmisión que { $company } opera para vincular desde cualquier lugar.
 
 journal.window.network.pair.this.computer.cta = vincular la app de solstone en esta computadora
-
-journal.window.network.mode.byo.desc.closed = cuando abras tu diario a tus dispositivos, podrán conectarse por tu propia red, ya sea la misma red wifi o tu propia VPN.
 
 journal.window.network.private.link.disable.confirm.closed = ¿desactivar tu red privada? mientras el acceso por la red local esté desactivado, tus otros dispositivos no podrán conectarse con tu diario. los dispositivos siguen vinculados y desactivar la red privada aquí no cambia nada en el portal de servicios.
 
@@ -7824,10 +7816,6 @@ journal.window.sources.folders.photos.review.show.more = mostrar más ({ $remain
 journal.window.network.free.selector.hint = tu elección, cambia cuando quieras. de cualquier forma, la conexión entre tus dispositivos y tu diario está cifrada de extremo a extremo; nada en medio puede leerla.
 
 journal.window.network.free.mode.hosted.desc = conéctate con tu diario desde cualquier lugar por un servidor de retransmisión que { $slot1 } opera para ti. gratis y sin iniciar sesión.
-
-journal.window.network.free.turnon.surface = { $slot1 } opera este servidor de retransmisión y es responsable de él. la conexión está cifrada de extremo a extremo; el servidor de retransmisión pasa bytes cifrados que no puede leer. { $slot2 } ve que hubo una conexión cifrada.
-
-journal.window.network.free.active.surface = tus dispositivos se conectan con tu diario desde cualquier lugar. { $slot1 } opera este servidor de retransmisión y es responsable de él. la conexión está cifrada de extremo a extremo, y { $slot2 } ve que hubo una conexión cifrada.
 
 journal.window.network.free.detail.summary = cómo se protege esto
 

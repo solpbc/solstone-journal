@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = पहचानी
 
 journal.window.entities.accessible.name.sort.entities = पहचानी गई इकाइयों का क्रम बदलें
 
-journal.window.entities.aliases.other.names = दूसरे नाम: { $aliases }
-
 journal.window.entities.button.detail.reattach = फिर जोड़ें
 
 journal.window.entities.button.label.attach.to.facet = पहलू से जोड़ें
@@ -1909,8 +1907,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = इसकी जगह "{ $source_name }" को नाम रखें
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = { $entity_name } को फिर दिखा दिया गया।
 
 journal.window.entities.visible.text.attach.to = इससे जोड़ें
@@ -2603,8 +2599,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = डेटा �
 journal.window.facets.curation.disclosure.label.source.identifiers = डेटा स्रोतों के पहचानकर्ता
 
 journal.window.facets.curation.disclosure.label.technical.details = तकनीकी विवरण
-
-journal.window.facets.curation.evidence.drawer.title = साक्ष्य
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     [one] { $total_quantity ->
@@ -4140,11 +4134,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
     [one] { $count } रीडिंग
    *[other] { $count } रीडिंग
-    }
-
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } रिकॉर्ड
-    *[other] { $count } रिकॉर्ड
     }
 
 journal.window.map.count.visit = { $quantity ->

@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = cerca le schede de
 
 journal.window.entities.accessible.name.sort.entities = ordina le entità
 
-journal.window.entities.aliases.other.names = altri nomi: { $aliases }
-
 journal.window.entities.button.detail.reattach = associa di nuovo
 
 journal.window.entities.button.label.attach.to.facet = associa alla faccetta
@@ -1978,8 +1976,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
     }
     }
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = hai mostrato di nuovo { $entity_name }.
 
 journal.window.entities.visible.text.attach.to = associa a
@@ -2620,8 +2616,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = prova della fo
 journal.window.facets.curation.disclosure.label.source.identifiers = identificatori della fonte
 
 journal.window.facets.curation.disclosure.label.technical.details = dettagli tecnici
-
-journal.window.facets.curation.evidence.drawer.title = prova
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     [one] elementi visibili: { $shown } su { $total_quantity ->
@@ -3345,12 +3339,6 @@ journal.window.map.count.reading = { $quantity ->
     [one] { $count } lettura
     [many] { $count } di letture
    *[other] { $count } letture
-    }
-
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } registro
-    [many] { $count } di registri
-   *[other] { $count } registri
     }
 
 journal.window.map.count.visit = { $quantity ->

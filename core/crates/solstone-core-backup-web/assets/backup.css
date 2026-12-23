@@ -39,12 +39,9 @@
 
 /* the journal-bound brand-lock — the trust promise, always visible */
 .backup-lock {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
   margin: 0;
-  color: var(--orange-text-aa);
-  font-size: 0.95rem;
+  color: var(--ink);
+  font-size: 0.9rem;
 }
 
 .backup-dot {

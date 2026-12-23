@@ -2031,11 +2031,7 @@ journal.window.thinking.button.label.hours = 24 Stunden
 
 journal.window.thinking.button.label.instructions = Anleitung
 
-journal.window.thinking.button.label.next.day = nächster Tag
-
 journal.window.thinking.button.label.output = Ausgabe
-
-journal.window.thinking.button.label.previous.day = vorheriger Tag
 
 journal.window.thinking.button.label.run.log = Laufprotokoll
 

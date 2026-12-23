@@ -1,0 +1,16 @@
+{
+  "description": "What was read from the recording is damaged or missing.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it. Not the same as silence.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a11784c3718efcdaca58b52f2650205c226983aa6239eb4063d0a2d76b639aab",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

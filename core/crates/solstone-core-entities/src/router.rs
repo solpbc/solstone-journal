@@ -3333,20 +3333,29 @@ fn unique_principal_id(
     principals.next().is_none().then_some(first)
 }
 
-fn entity_open_merge_summary(
+/// The other entities this one may be a duplicate of, strongest first, one row
+/// each. A pair can be suggested in several facets and in either direction, so
+/// its rows are joined: every reason, and every facet by its own title.
+fn entity_open_merge_suggestions(
     root: &Path,
     entity_dir: &str,
     entity_id: Option<&str>,
     resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
-) -> (usize, Option<Value>) {
+) -> Vec<Value> {
+    struct Suggestion<'a> {
+        other_id: String,
+        other_dir: &'a str,
+        other_name: String,
+        bases: Vec<String>,
+        facets: Vec<String>,
+    }
     let Some(target_id) = entity_id else {
-        return (0, None);
+        return Vec::new();
     };
     let Ok(rows) = solstone_core_entity::load_merge_candidates(root, None, None) else {
-        return (0, None);
+        return Vec::new();
     };
-    let mut matches: Vec<(f64, String, Value)> = Vec::new();
-    let mut seen_others = HashSet::<String>::new();
+    let mut matches: Vec<(f64, String, String, String, String)> = Vec::new();
     for row in rows {
         if solstone_core_entity::entity_merge_open_class(&row)
             != solstone_core_entity::EntityMergeOpenClass::Open
@@ -3369,12 +3378,6 @@ fn entity_open_merge_summary(
         } else {
             continue;
         };
-        let Some((other_dir, other_identity)) = resolved_identities.get(other_slug) else {
-            continue;
-        };
-        if solstone_core_entity::entity_is_hidden(other_identity) {
-            continue;
-        }
         let facet = row.get("facet").and_then(Value::as_str).unwrap_or_default();
         let evidence = row.get("evidence").and_then(Value::as_object);
         let strength =
@@ -3383,38 +3386,80 @@ fn entity_open_merge_summary(
             .and_then(|e| e.get("basis"))
             .and_then(Value::as_str)
             .unwrap_or("name-variant");
-        let key = solstone_core_entity::entity_merge_row_key(facet, source_slug, target_slug);
-        let other_name = other_identity
-            .get("name")
-            .and_then(Value::as_str)
-            .filter(|n| !n.is_empty())
-            .unwrap_or(other_slug);
         matches.push((
             strength,
-            key.clone(),
-            json!({
-                "key": key,
-                "facet": facet,
-                "basis": basis,
-                "source_slug": source_slug,
-                "target_slug": target_slug,
-                "other_id": other_slug,
-                "other_dir": other_dir,
-                "other_name": other_name,
-            }),
+            solstone_core_entity::entity_merge_row_key(facet, source_slug, target_slug),
+            other_slug.to_owned(),
+            basis.to_owned(),
+            facet.to_owned(),
         ));
     }
     matches.sort_by(|left, right| {
         solstone_core_entity::cmp_composite_then_key(left.0, &left.1, right.0, &right.1)
     });
-    let mut best = None;
-    for (_, _, item) in matches {
-        let other_id = item["other_id"].as_str().unwrap_or_default().to_owned();
-        if seen_others.insert(other_id) && best.is_none() {
-            best = Some(item);
+    let mut suggestions: Vec<Suggestion<'_>> = Vec::new();
+    for (_, _, other_id, basis, facet) in matches {
+        let Some((other_dir, other_identity)) = resolved_identities.get(&other_id) else {
+            continue;
+        };
+        if solstone_core_entity::entity_is_hidden(other_identity) {
+            continue;
+        }
+        let at = suggestions
+            .iter()
+            .position(|row| row.other_dir == other_dir)
+            .unwrap_or_else(|| {
+                suggestions.push(Suggestion {
+                    other_name: other_identity
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .filter(|name| !name.is_empty())
+                        .unwrap_or(&other_id)
+                        .to_owned(),
+                    other_id,
+                    other_dir,
+                    bases: Vec::new(),
+                    facets: Vec::new(),
+                });
+                suggestions.len() - 1
+            });
+        let row = &mut suggestions[at];
+        if !row.bases.contains(&basis) {
+            row.bases.push(basis);
+        }
+        if !row.facets.contains(&facet) {
+            row.facets.push(facet);
         }
     }
-    (seen_others.len(), best)
+    let mut titles = HashMap::<String, Option<String>>::new();
+    suggestions
+        .into_iter()
+        .map(|row| {
+            let facets = row
+                .facets
+                .into_iter()
+                .filter_map(|facet| {
+                    titles
+                        .entry(facet.clone())
+                        .or_insert_with(|| {
+                            solstone_core_facets::read_facet_declaration(root, &facet)
+                                .ok()
+                                .flatten()
+                                .map(|declaration| declaration.title)
+                                .filter(|title| !title.is_empty())
+                        })
+                        .clone()
+                })
+                .collect::<Vec<_>>();
+            json!({
+                "other_id": row.other_id,
+                "other_dir": row.other_dir,
+                "other_name": row.other_name,
+                "bases": row.bases,
+                "facets": facets,
+            })
+        })
+        .collect()
 }
 
 fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Value>, String> {
@@ -3638,15 +3683,14 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
         None => 0,
     };
 
-    let (open_merge_suggestions_count, open_merge_suggestion) =
-        entity_open_merge_summary(root, id, winning_entity_id.as_deref(), &resolved_identities);
+    let open_merge_suggestions =
+        entity_open_merge_suggestions(root, id, winning_entity_id.as_deref(), &resolved_identities);
 
     Ok(Some(json!({
         "entity": entity,
         "looks_like_id": looks_like_id,
         "voice_sample_count": voice_sample_count,
-        "open_merge_suggestions_count": open_merge_suggestions_count,
-        "open_merge_suggestion": open_merge_suggestion,
+        "open_merge_suggestions": open_merge_suggestions,
     })))
 }
 

@@ -273,7 +273,8 @@ fn search_response_with_index_in(
         .map(|(day, count)| (day.clone(), *count))
         .collect::<Vec<_>>();
     days.sort_by(|left, right| right.0.cmp(&left.0));
-    let total = if day_from.is_some() || day_to.is_some() {
+    // The owner's page lists matches by day, so one with no day isn't counted.
+    let total = if owner_view || day_from.is_some() || day_to.is_some() {
         days.iter().map(|(_, count)| count).sum::<u64>()
     } else {
         filtered.total
@@ -350,10 +351,21 @@ fn search_response_with_index_in(
                     None
                 };
                 let projected = projections.remove(&hit.row_id);
-                let display_text = if let Some(shown) = &projected {
-                    unescape_display_text(&hit.metadata.path, shown)
+                let display_text = if owner_view
+                    && solstone_core_format::content::is_facet_entity_path(&hit.metadata.path)
+                {
+                    Cow::Owned(solstone_core_format::content::owner_facet_entity_excerpt(
+                        projected.as_deref().unwrap_or(&hit.text),
+                        locale,
+                    ))
+                } else if let Some(shown) = &projected {
+                    Cow::Owned(owner_entry_text(&hit.metadata.path, shown, locale))
+                } else if let Some(sense) = sense.as_deref() {
+                    Cow::Borrowed(sense)
+                } else if owner_view {
+                    Cow::Owned(owner_entry_text(&hit.metadata.path, &hit.text, locale))
                 } else {
-                    sense.as_deref().map_or_else(|| search_display_text(&hit.metadata.path, &hit.text), Cow::Borrowed)
+                    search_display_text(&hit.metadata.path, &hit.text)
                 };
                 let agent_label = if sense.is_some() {
                     if is_sense_list { text(locale, "journal.window.search.hit.names") } else { String::new() }
@@ -469,7 +481,81 @@ fn search_response_with_index_in(
     if filtered.degraded.is_some() && solstone_core_indexer_query::full_pass_working(journal_root) {
         body["rebuilding"] = Value::Bool(true);
     }
+    if owner_view && offset == 0 && !query.transactions {
+        let named = named_entities(journal_root, owner_index, &request.query);
+        if !named.is_empty() {
+            body["entities"] = Value::Array(named);
+        }
+    }
     axum::Json(body).into_response()
+}
+
+/// The entities whose name, or one of whose other names, is the whole query,
+/// case and accents aside. The index finds them and each entity's own record
+/// decides, so one renamed, hidden or merged since it was indexed isn't
+/// offered. Without a readable index entry there is nothing to offer.
+fn named_entities(
+    journal_root: &std::path::Path,
+    owner_index: &OwnerIndex,
+    query: &str,
+) -> Vec<Value> {
+    use solstone_core_entity_matching::name_spelling_key;
+    const SHOWN: usize = 3;
+    let query = query.trim_matches('"').trim();
+    let wanted = name_spelling_key(query);
+    if wanted.is_empty() {
+        return Vec::new();
+    }
+    // The name and other names lead an entry: `Name (Type)`, then all the others
+    // on one line. A name can hold a comma, so it is compared part by part.
+    let parts = |names: &str| names.split(',').map(name_spelling_key).collect::<Vec<_>>();
+    let wanted_parts = parts(query);
+    let leads = |entry: &str| {
+        let mut lines = entry.lines();
+        let name = lines.next().unwrap_or_default();
+        let name = name.rsplit_once(" (").map_or(name, |(name, _)| name);
+        name_spelling_key(name) == wanted
+            || lines
+                .next()
+                .and_then(|line| line.strip_prefix("Also known as: "))
+                .is_some_and(|names| {
+                    parts(names)
+                        .windows(wanted_parts.len())
+                        .any(|run| run == wanted_parts)
+                })
+    };
+    let mut named = owner_index
+        .entities_mentioning(query)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|(_, entry)| leads(entry))
+        .filter_map(|(id, _)| {
+            let record = solstone_core_entity::read_entity_identity(journal_root, &id).ok()??;
+            let record = record.value();
+            if solstone_core_entity::entity_is_hidden(record) {
+                return None;
+            }
+            let is_wanted = |name: &&str| name_spelling_key(name) == wanted;
+            let name = record["name"].as_str()?;
+            let other_name = if is_wanted(&name) {
+                None
+            } else {
+                let names = record["aka"].as_array()?;
+                Some(names.iter().filter_map(Value::as_str).find(is_wanted)?)
+            };
+            Some((
+                other_name.is_some(),
+                json!({
+                    "id": id,
+                    "name": name,
+                    "type": record["type"].as_str(),
+                    "other_name": other_name,
+                }),
+            ))
+        })
+        .collect::<Vec<_>>();
+    named.sort_by_key(|(by_other_name, _)| *by_other_name);
+    named.into_iter().take(SHOWN).map(|(_, row)| row).collect()
 }
 
 fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) -> Option<()> {
@@ -707,24 +793,25 @@ async fn entry_response(
                 std::iter::once(query.idx),
             )?;
             let text = display.get(query.idx, entry.content()?)?;
-            Some(unescape_display_text(&query.path, text).into_owned())
+            Some(owner_entry_text(&query.path, text, locale))
         });
         Ok::<_, IndexAccessError>((entry, projected))
     })
     .await;
+    let shown = |projection: Option<String>, content: &str| match projection {
+        Some(text) => text,
+        None if owner_display => owner_entry_text(&path, content, locale),
+        None => search_display_text(&path, content).into_owned(),
+    };
     match result {
         Ok(Ok((IndexedEntry::Found(content), projection))) => {
-            let content = projection
-                .map(Cow::Owned)
-                .unwrap_or_else(|| search_display_text(&path, &content));
+            let content = shown(projection, &content);
             axum::Json(json!({"content": content})).into_response()
         }
         // The file was indexed again after the search. What sits at the same
         // place now is served, marked so it is not taken for the search's text.
         Ok(Ok((IndexedEntry::Reindexed(content), projection))) => {
-            let content = projection
-                .map(Cow::Owned)
-                .unwrap_or_else(|| search_display_text(&path, &content));
+            let content = shown(projection, &content);
             axum::Json(json!({"content": content, "reindexed_since_search": true})).into_response()
         }
         Ok(Ok((IndexedEntry::TooLarge, _))) => invalid_value(
@@ -1301,6 +1388,32 @@ fn search_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
         })
         .unwrap_or(Cow::Borrowed(text));
     Cow::Owned(unescape_display_text(path, &clocked).into_owned())
+}
+
+/// An indexed entry as the owner reads it. The page says when beside it, on
+/// the owner's clock, so a screen's own heading leaves the time out; a note on
+/// a person or project leaves out where it is filed.
+fn owner_entry_text(path: &str, text: &str, locale: &str) -> String {
+    use solstone_core_format::content::{
+        is_facet_entity_path, owner_facet_entity_text,
+        screen_text::{
+            is_screen_text_path, screen_text_clock, screen_text_segment,
+            screen_text_without_offsets,
+        },
+    };
+    if is_facet_entity_path(path) {
+        return owner_facet_entity_text(text, locale);
+    }
+    let timed = is_screen_text_path(path)
+        && screen_text_segment(path)
+            .and_then(|segment| screen_text_clock(segment, 0))
+            .is_some();
+    let text = if timed {
+        screen_text_without_offsets(text)
+    } else {
+        Cow::Borrowed(text)
+    };
+    unescape_display_text(path, &text).into_owned()
 }
 
 fn unescape_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
@@ -2559,11 +2672,34 @@ mod facet_reader_tests {
             .await,
         )
         .await;
-        // The owner reads the entry as text, with its clock time; the stored
-        // file stays literal Markdown with its offset (checked above).
+        // The owner reads the entry as text. The card says when, so it doesn't;
+        // the stored file stays literal Markdown with its offset (checked above).
         assert_eq!(
             entry["content"],
-            "## 10:00:12 · terminal\n- screen test content, & <img src=x> &lt;tag&gt;"
+            "## terminal\n- screen test content, & <img src=x> &lt;tag&gt;"
+        );
+        let owner = body_to_json(search_response(
+            root.clone(),
+            SearchQuery {
+                q: Some("content".to_string()),
+                owner_view: true,
+                ..Default::default()
+            },
+        ))
+        .await;
+        let owner_hit = owner["days"][0]["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|h| h["path"].as_str().unwrap().ends_with("screen_text.md"))
+            .unwrap();
+        assert_eq!(owner_hit["time"], "10:00:12");
+        assert!(
+            owner_hit["text"]
+                .as_str()
+                .unwrap()
+                .starts_with("terminal screen test "),
+            "{owner_hit}"
         );
 
         let audio_hit = hits
@@ -2590,6 +2726,137 @@ mod facet_reader_tests {
         assert!(hits2[0]["path"].as_str().unwrap().ends_with("audio.md"));
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[tokio::test]
+    async fn an_exact_name_offers_the_entity_and_never_one_it_should_not() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let entity = |id: &str, record: Value| {
+            let path = root.join("entities").join(id);
+            std::fs::create_dir_all(&path).unwrap();
+            std::fs::write(path.join("entity.json"), record.to_string()).unwrap();
+        };
+        entity(
+            "ada",
+            json!({"id":"ada","name":"Zoë Reyes","type":"Person","aka":["Addie", "Reyes, Zoë"]}),
+        );
+        entity("shed", json!({"id":"shed","name":"Addie","type":"Project"}));
+        entity(
+            "kin",
+            json!({"id":"kin","name":"Zoe Reyes Lane","type":"Person"}),
+        );
+        entity(
+            "gone",
+            json!({"id":"gone","name":"Zoe Reyes","type":"Person","blocked":true}),
+        );
+        entity(
+            "later",
+            json!({"id":"later","name":"Zoe Reyes","type":"Person"}),
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        // Hidden after it was indexed.
+        entity(
+            "later",
+            json!({"id":"later","name":"Zoe Reyes","type":"Person","blocked":true}),
+        );
+
+        let offered = |q: &str, owner_view: bool, offset: usize, transactions: bool| {
+            let query = SearchQuery {
+                q: Some(q.to_owned()),
+                owner_view,
+                offset: Some(offset),
+                transactions,
+                ..Default::default()
+            };
+            let root = root.to_path_buf();
+            async move {
+                body_to_json(search_response(root, query)).await["entities"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|row| row["id"].as_str().unwrap().to_owned())
+                    .collect::<Vec<_>>()
+            }
+        };
+        assert_eq!(offered("  zoe  REYES", true, 0, false).await, ["ada"]);
+        assert_eq!(offered("\"Zoë Reyes\"", true, 0, false).await, ["ada"]);
+        // A name comes before another entity's other name.
+        assert_eq!(offered("addie", true, 0, false).await, ["shed", "ada"]);
+        assert_eq!(offered("reyes, zoe", true, 0, false).await, ["ada"]);
+        assert!(offered("zoe", true, 0, false).await.is_empty());
+        assert!(offered("person", true, 0, false).await.is_empty());
+        assert!(offered("addie shed", true, 0, false).await.is_empty());
+        assert!(offered("addie", false, 0, false).await.is_empty());
+        assert!(offered("addie", true, 20, false).await.is_empty());
+        assert!(offered("addie", true, 0, true).await.is_empty());
+
+        // An entry with no day is never listed for the owner, so it isn't counted.
+        let total = |owner_view| {
+            let query = SearchQuery {
+                q: Some("addie".into()),
+                owner_view,
+                ..Default::default()
+            };
+            search_response(root.to_path_buf(), query)
+        };
+        assert_eq!(body_to_json(total(true)).await["total"], 0);
+        assert_ne!(body_to_json(total(false)).await["total"], 0);
+    }
+
+    #[tokio::test]
+    async fn a_note_on_a_person_shows_no_path_in_results_or_when_opened() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let path = root.join("facets/work/entities/20260101.jsonl");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(
+            &path,
+            "{\"id\":\"ada\",\"type\":\"Person\",\"name\":\"Ada Reyes\",\"description\":\"Painted the porch.\",\"described_by\":\"20260101/desk/120000_65\",\"segments\":[\"20260101/desk/120000_65\"]}\n",
+        )
+        .unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |owner_view| {
+            search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("porch".into()),
+                    owner_view,
+                    ..Default::default()
+                },
+            )
+        };
+        let owner = body_to_json(search(true)).await;
+        let hit = &owner["days"][0]["results"][0];
+        assert_eq!(
+            hit["text"],
+            "Person: Ada Reyes · Painted the <strong>porch</strong>."
+        );
+        let entry = body_to_json(
+            entry_api(
+                root.to_path_buf(),
+                Query(EntryQuery {
+                    path: hit["path"].as_str().unwrap().to_owned(),
+                    idx: hit["idx"].as_i64().unwrap(),
+                    entry_id: hit["entry_id"].as_i64().unwrap(),
+                }),
+                ENGLISH,
+            )
+            .await,
+        )
+        .await;
+        assert_eq!(
+            entry["content"],
+            "### Person: Ada Reyes\n\nPainted the porch."
+        );
+        // An agent still reads where the note came from.
+        let agent = body_to_json(search(false)).await;
+        assert!(
+            agent["days"][0]["results"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("20260101/desk/120000_65")
+        );
     }
 
     #[tokio::test]

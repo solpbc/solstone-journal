@@ -392,17 +392,9 @@ journal.window.network.modal.title = abbina un dispositivo
 
 journal.window.network.mode.byo.body.note = i tuoi dispositivi si connettono direttamente al tuo diario. niente passa attraverso { $company }.
 
-journal.window.network.mode.byo.desc = i tuoi dispositivi si connettono al tuo diario sulla tua rete: la stessa rete wifi o la tua VPN. è l'opzione predefinita.
-
-journal.window.network.mode.byo.desc.closed = quando apri il tuo diario ai tuoi dispositivi, possono connettersi sulla tua rete, tramite la stessa rete wifi o la tua VPN.
-
-journal.window.network.mode.byo.disclosure = { $company } non è mai nel percorso
-
 journal.window.network.mode.byo.name = la tua rete
 
 journal.window.network.mode.hosted.desc = connettiti al tuo diario da qualsiasi luogo tramite un relay che { $company } gestisce per te.
-
-journal.window.network.mode.hosted.disclosure = gestito da { $company }
 
 journal.window.network.mode.hosted.name = rete privata
 
@@ -7819,10 +7811,6 @@ journal.window.sources.folders.photos.review.show.more = mostra altro (ancora { 
 journal.window.network.free.selector.hint = scegli tu, cambia quando vuoi. in entrambi i casi, la connessione tra i tuoi dispositivi e il tuo diario è cifrata end-to-end; niente in mezzo può leggerla.
 
 journal.window.network.free.mode.hosted.desc = connettiti al tuo diario da qualsiasi luogo tramite un relay che { $slot1 } gestisce per te. gratuito, senza dover accedere.
-
-journal.window.network.free.turnon.surface = { $slot1 } gestisce questo relay e ne è responsabile. la connessione è cifrata end-to-end; il relay inoltra byte cifrati che non può leggere. { $slot2 } vede che c'è stata una connessione cifrata.
-
-journal.window.network.free.active.surface = i tuoi dispositivi si connettono al tuo diario da qualsiasi luogo. { $slot1 } gestisce questo relay e ne è responsabile. la connessione è cifrata end-to-end e { $slot2 } vede che c'è stata una connessione cifrata.
 
 journal.window.network.free.detail.summary = come viene protetto
 

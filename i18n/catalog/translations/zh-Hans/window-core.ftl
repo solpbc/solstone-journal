@@ -1718,8 +1718,6 @@ journal.window.home.device.paired = 在{ $slot1 }{ $name }{ $slot2 }上的 solst
 
 journal.window.home.device.paired.awaiting = 在{ $slot1 }{ $name }{ $slot2 }上的 solstone 应用已配对。你分享给它的内容大约每 5 分钟送到你的 journal。
 
-journal.window.home.disclosure.label.review.originals = 检查原始文件
-
 journal.window.home.disclosure.label.what.this.summary.covers = 这份摘要涵盖的内容
 
 journal.window.home.download.speech.progress = 正在下载语音模型 · { $downloaded_gb } GB，共 { $total_gb } GB
@@ -2117,8 +2115,6 @@ journal.window.home.originals.copy.bulk.select.all = 选择本页
 
 journal.window.home.originals.copy.card.empty = 没有事情在等你。
 
-journal.window.home.originals.copy.card.heading = 等你处理的原始文件
-
 journal.window.home.originals.copy.card.loading = 正在加载原始文件…
 
 journal.window.home.originals.copy.card.subhead = 已标记待删除的原始音频和视频，以及删除未完成而留下的内容。在你说可以之前，这里标记的内容不会被删除。
@@ -2247,8 +2243,6 @@ journal.window.home.originals.receipt.space.after.erase = { $quantity ->
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] 从回收站抹掉时，空间会释放。
 }
-
-journal.window.home.originals.review.unfinished = 检查原始文件 · 未完成的删除需要检查
 
 journal.window.home.originals.row.contents.count = { $quantity ->
    *[other] { $original_count } 个原始文件 · { $size }

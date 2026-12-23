@@ -677,6 +677,7 @@
     if (!error) return;
     error.textContent = message || '';
     error.hidden = !message;
+    if (message) error.scrollIntoView({block: 'nearest'});
   }
 
   function updating(node) {
@@ -740,6 +741,7 @@
         }
         error.textContent = message;
         error.hidden = false;
+        error.scrollIntoView({block: 'nearest'});
       }
     }
     onChange();

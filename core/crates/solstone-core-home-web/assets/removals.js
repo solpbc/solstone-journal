@@ -8,6 +8,8 @@
   let originalsCtx = null;
 
   const LIST_URL = '/app/home/api/removals';
+  const GROUP_URL = LIST_URL + '/group';
+  const REVIEW_URL = LIST_URL + '/review';
   const APPROVE_URL = '/app/home/api/approve';
   const DECLINE_URL = '/app/home/api/decline';
   const RECOVER_URL = '/app/home/api/recover';
@@ -16,6 +18,12 @@
   const TRASH_URL = '/app/settings#trash';
   const MAX_SELECTED_MARKS = 32;
   const POLL_INTERVAL_MS = 2000;
+  // How long a group's answer waits for one reply. A read that takes longer
+  // hasn't been answered; a write that does may still have been done.
+  const READ_WAIT_MS = 30000;
+  const WRITE_WAIT_MS = 60000;
+  // The groups shown before the owner asks for the rest.
+  const GROUPS_SHOWN = 6;
   let retired = false;
   let mountEpoch = 0;
   let activeAction = null;
@@ -34,10 +42,26 @@
   let nextOffset = null;
   let totalRows = 0;
   let previousOffsets = [];
-  let expanded = false;
+  // What is on the page now, so a check that changes nothing leaves the page,
+  // and where the owner is in it, alone.
+  let shown = null;
   // The days a moved original waits in the trash, from the list; null when it
   // didn't say, and the dialog uses its forms without a number.
   let trashDays = null;
+  // Every month and device with something waiting, and the one the list is
+  // narrowed to, if any.
+  let groups = [];
+  let filter = null;
+  let allGroups = false;
+  // The group that was asked for and couldn't be read.
+  let unreadGroup = null;
+  // The latest dialog asked for. An answer about any other comes too late.
+  let asking = 0;
+  // The approval the last list read found at work, whoever started it.
+  let runningNow = null;
+  // An answer for a whole group, given in batches while this page is open.
+  let run = null;
+  let whenSeen = [];
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -123,6 +147,33 @@
     return '<p class="removals-card-identity" data-removal-identity' + title + '>' + text + '</p>';
   }
 
+  // What the row's original says, or why there are no words to show.
+  const LINES = {
+    heard: 'journal.window.home.originals.row.says.heard',
+    shown: 'journal.window.home.originals.row.says.shown',
+    described: 'journal.window.home.originals.row.says.described',
+    nothing_heard: 'journal.window.home.originals.row.says.nothing.heard',
+    nothing_shown: 'journal.window.home.originals.row.says.nothing.shown',
+    not_read: 'journal.window.home.originals.row.says.not.read',
+    unreadable: 'journal.window.home.originals.row.says.unreadable',
+    private: 'journal.window.home.originals.row.says.private'
+  };
+
+  function recordingHref(row) {
+    return '/app/transcripts/' + encodeURIComponent(row.day ?? '') + '?stream=' + encodeURIComponent(row.stream ?? '')
+      + '#' + encodeURIComponent(row.dir ?? '');
+  }
+
+  function lineHtml(row) {
+    const says = row.line?.says;
+    const key = Object.hasOwn(LINES, says ?? '') ? LINES[says] : null;
+    const words = typeof row.line?.text === 'string' ? row.line.text : null;
+    const line = key === null ? '' : '<p class="removals-card-line' + (words === null ? ' removals-card-line--none' : '') + '" data-removal-line="' + says + '">'
+      + renderHtml(key, words === null ? [] : [['words', words]]) + '</p>';
+    return line + '<p class="removals-card-open"><a href="' + escapeHtml(recordingHref(row)) + '">'
+      + renderHtml('journal.window.home.originals.row.open.transcripts') + '</a></p>';
+  }
+
   function rowCount(row) {
     return Number(row.count) || 0;
   }
@@ -164,6 +215,7 @@
       : String(row.size ?? '');
     return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '">'
       + identity(identityText(row), row)
+      + lineHtml(row)
       + '<label class="removals-select">' + selectionLabel(row.id, checked) + '</label>'
       + '<p class="removals-card-what">' + renderHtml('journal.window.home.originals.row.contents.count', [quantity(count), originalCount(count), ['size', rowSize]]) + '</p>'
       + '<button type="button" data-removal-action="approve" data-mark-id="' + escapeHtml(row.id) + '">'
@@ -178,6 +230,7 @@
   function failedRow(row) {
     return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '">'
       + identity(identityText(row), row)
+      + lineHtml(row)
       + '<p class="removals-card-failed-badge">' + renderHtml('journal.window.home.originals.copy.failed.badge') + '</p>'
       + '<p class="removals-card-failed-body">'
       + renderHtml('journal.window.home.originals.copy.failed.body')
@@ -234,26 +287,205 @@
     return '<p class="removals-card-origin" data-removals-note>' + notes.join(' ') + '</p>';
   }
 
+  // The choices for a selection appear with one. The cap on it is stated where
+  // it can act: on the live count, at the moment a selection passes it. G1-204.
   function toolbarHtml() {
     if (markedRows().length === 0) return '';
     const n = selected.size;
-    const disabled = n === 0 ? ' disabled' : '';
-    // The standing sentence used to promise a 32-item cap beside a 20-row
-    // page, leaving the owner to reconcile two numbers on a screen whose
-    // actions are irreversible. The cap is stated where it can act: on the
-    // live count, at the moment a selection passes it. G1-204.
-    const count = n === 0
-      ? ''
-      : '<span>' + (n > MAX_SELECTED_MARKS
-        ? renderHtml('journal.window.home.originals.bulk.selection.over.cap', [['selected_count', String(n)], ['selection_limit', String(MAX_SELECTED_MARKS)]])
-        : renderHtml('journal.window.home.originals.bulk.selection.count', [quantity(n), ['selected_count', String(n)]])) + '</span>';
-    return '<div class="removals-card-toolbar">'
-      + '<button type="button" data-removal-action="select-all">' + renderHtml('journal.window.home.originals.copy.bulk.select.all') + '</button>'
+    const selectAll = '<button type="button" data-removal-action="select-all">' + renderHtml('journal.window.home.originals.copy.bulk.select.all') + '</button>';
+    if (n === 0) return '<div class="removals-card-toolbar">' + selectAll + '</div>';
+    const count = n > MAX_SELECTED_MARKS
+      ? renderHtml('journal.window.home.originals.bulk.selection.over.cap', [['selected_count', String(n)], ['selection_limit', String(MAX_SELECTED_MARKS)]])
+      : renderHtml('journal.window.home.originals.bulk.selection.count', [quantity(n), ['selected_count', String(n)]]);
+    return '<div class="removals-card-toolbar removals-card-toolbar--selected">'
+      + '<span role="status">' + count + '</span>'
+      + '<button type="button" data-removal-action="delete-selected">' + renderHtml('journal.window.home.originals.copy.bulk.delete') + '</button>'
+      + '<button type="button" data-removal-action="keep-selected">' + renderHtml('journal.window.home.originals.copy.bulk.keep') + '</button>'
+      + selectAll
       + '<button type="button" data-removal-action="clear-selection">' + renderHtml('journal.window.home.originals.copy.bulk.clear') + '</button>'
-      + count
-      + '<button type="button" data-removal-action="delete-selected"' + disabled + '>' + renderHtml('journal.window.home.originals.copy.bulk.delete') + '</button>'
-      + '<button type="button" data-removal-action="keep-selected"' + disabled + '>' + renderHtml('journal.window.home.originals.copy.bulk.keep') + '</button>'
+      + '<p class="removals-card-scope">' + renderHtml('journal.window.home.originals.copy.page.selection') + '</p>'
       + '</div>';
+  }
+
+  // Nothing is deleted or kept from here while a deletion is at work, whoever
+  // started it, or while an answer for a group is being carried out.
+  function busy() {
+    return !!activeAction?.locked || !!run?.going;
+  }
+
+  // Why nothing can be deleted or kept just now, at the top of the page.
+  function waitHtml() {
+    if (run?.going || activeAction?.kind !== 'approve' || !activeAction.locked) return '';
+    const over = ['held', 'unknown'].includes(activeAction.phase);
+    return '<p class="removals-card-running" role="status">' + renderHtml(over
+      ? 'journal.window.home.originals.copy.operation.' + activeAction.phase
+      : 'journal.window.home.originals.group.wait') + '</p>';
+  }
+
+  function groupKey(group) {
+    return group.month + '/' + group.device;
+  }
+
+  // A group is deleted by its name, so no name may cover more than the group:
+  // one with no device recorded says that, never the month alone, and where
+  // two devices carry one label the key behind it is part of the name.
+  function groupName(group) {
+    const label = window.JournalFormat.stream(group.device);
+    const shared = group.device !== '_default' && groups.some(function (other) {
+      return other.device !== group.device && window.JournalFormat.stream(other.device) === label;
+    });
+    return window.JournalI18n.render('journal.window.home.originals.row.identity.stream', [
+      ['date_and_time', window.JournalFormat.month(group.month)], ['stream_name', shared ? label + ' (' + group.device + ')' : label]
+    ]);
+  }
+
+  function counted(name, count) {
+    return [name, Number(count).toLocaleString(window.JournalI18n.formatLocale)];
+  }
+
+  function unfinishedHtml(count) {
+    return renderHtml('journal.window.home.originals.group.unfinished', [quantity(count), counted('recording_count', count)]);
+  }
+
+  function groupHtml(group, index) {
+    const key = groupKey(group);
+    const id = 'removals-group-' + index;
+    const button = function (action, message) {
+      return '<button type="button" data-removal-action="' + action + '" data-mark-id="' + escapeHtml(key) + '" aria-describedby="' + id + '">'
+        + renderHtml(message) + '</button>';
+    };
+    const open = filter && groupKey(filter) === key;
+    return '<article class="removals-group" data-removal-group>'
+      + '<p class="removals-card-identity" id="' + id + '"' + (group.device === '_default' ? '' : ' title="' + escapeHtml(group.device) + '"') + '>' + escapeHtml(groupName(group)) + '</p>'
+      + (group.originals > 0 ? '<p class="removals-card-what">' + renderHtml('journal.window.home.originals.row.contents.count',
+        [quantity(group.originals), counted('original_count', group.originals), ['size', formatBytes(group.bytes)]]) + '</p>' : '')
+      + (group.failed > 0 ? '<p class="removals-card-what">' + unfinishedHtml(group.failed) + '</p>' : '')
+      + '<div class="removals-group-choices">'
+      + (group.originals > 0 ? button('group-delete', 'journal.window.home.originals.copy.row.delete') + button('group-keep', 'journal.window.home.originals.copy.row.keep') : '')
+      + (open ? '' : button('open-group', 'journal.window.home.originals.group.open'))
+      + '</div>'
+      + (unreadGroup === key ? '<p class="removals-card-failed-badge" role="alert">' + renderHtml('journal.window.home.originals.group.unread') + '</p>' : '')
+      + (confirmation?.kind === 'group' && groupKey(confirmation.group) === key ? groupConfirmHtml() : '')
+      + '</article>';
+  }
+
+  function groupsHtml() {
+    if (groups.length === 0) return '';
+    const listed = filter ? groups.filter(function (group) { return groupKey(group) === groupKey(filter); }) : groups;
+    const shownGroups = allGroups ? listed : listed.slice(0, GROUPS_SHOWN);
+    const more = listed.length - shownGroups.length;
+    return '<section class="removals-groups"><h2>' + renderHtml('journal.window.home.originals.group.heading') + '</h2>'
+      + shownGroups.map(groupHtml).join('')
+      + (more > 0 ? '<button type="button" data-removal-action="more-groups">' + renderHtml('journal.window.home.originals.group.show.more', [counted('group_count', more)]) + '</button>' : '')
+      + (filter ? '<button type="button" data-removal-action="show-all">' + renderHtml('journal.window.home.originals.group.show.all') + '</button>' : '')
+      + '</section>';
+  }
+
+  function groupConfirmHtml() {
+    const { act, group, set } = confirmation;
+    const name = [['group_name', groupName(group)]];
+    const moved = set.to_trash;
+    const gone = set.permanent;
+    const leftOut = set.failed + set.left_out.length;
+    const sized = function (part) { return [quantity(part.count), counted('original_count', part.count), ['size', formatBytes(part.bytes)]]; };
+    const last = [
+      leftOut > 0 ? renderHtml('journal.window.home.originals.group.left.out', [quantity(leftOut), counted('recording_count', leftOut)]) : '',
+      renderHtml('journal.window.home.originals.group.stay.open')
+    ].filter(Boolean);
+    let heading, paragraphs, go;
+    if (act === 'decline') {
+      heading = renderHtml('journal.window.home.originals.group.keep.heading', name);
+      const back = [
+        set.policy ? renderHtml('journal.window.home.originals.group.keep.retention') : '',
+        set.backup ? renderHtml('journal.window.home.originals.group.keep.backup') : ''
+      ].filter(Boolean);
+      const all = moved.count + gone.count;
+      paragraphs = [renderHtml('journal.window.home.originals.group.keep.count', sized({ count: all, bytes: moved.bytes + gone.bytes })), back.join(' ')];
+      go = renderHtml('journal.window.home.originals.copy.row.keep');
+    } else {
+      heading = renderHtml('journal.window.home.originals.group.delete.heading', name);
+      const days = set.trash_days === null ? [] : [['days_quantity', cardinalQuantity(set.trash_days)], ['retention_days', String(set.trash_days)]];
+      paragraphs = [
+        moved.count > 0 ? [
+          renderHtml('journal.window.home.originals.group.delete.trash', sized(moved)),
+          renderHtml(days.length ? 'journal.window.home.originals.confirm.trash.until.erase.named.stream.third' : 'journal.window.home.originals.confirm.trash.named.stream.third', [quantity(moved.count), ...days]),
+          renderHtml('journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth', [quantity(moved.count)])
+        ].join(' ') : '',
+        gone.count > 0 ? [
+          renderHtml('journal.window.home.originals.group.delete.permanent', sized(gone)),
+          renderHtml('journal.window.home.originals.confirm.delete.named.stream.second'),
+          renderHtml('journal.window.home.originals.confirm.delete.named.stream.fourth')
+        ].join(' ') : '',
+        renderHtml('journal.window.home.originals.group.delete.rest')
+      ].filter(Boolean);
+      go = gone.count > 0
+        ? renderHtml('journal.window.home.originals.confirm.delete.action', [quantity(moved.count + gone.count)])
+        : renderHtml('journal.window.home.originals.copy.confirm.go.trash');
+    }
+    return confirmSection(heading, paragraphs.concat(last), go, act === 'decline' || gone.count === 0);
+  }
+
+  // Files a deletion took that the journal couldn't place: the trash wasn't
+  // readable, and they are never called deleted on a guess.
+  function unplacedHtml(count) {
+    return renderHtml('journal.window.home.originals.receipt.placed.unknown', [quantity(count), counted('original_count', count)]);
+  }
+
+  // Where a group's answer has got to, then what came of it. What was done is
+  // counted from the receipts alone; what is left is what the list says.
+  function runHtml() {
+    if (!run) return '';
+    if (run.halt?.why === 'left') {
+      return '<section class="removals-card-outcome removals-card-outcome--trash" data-removal-run><p>'
+        + renderHtml('journal.window.home.originals.group.stopped.left', [['group_name', run.name]]) + '</p></section>';
+    }
+    const done = run.trashed + run.removed + run.unplaced + run.kept;
+    let html = '<h2>' + escapeHtml(run.name) + '</h2>';
+    if (run.going) {
+      const all = run.set.to_trash.count + run.set.permanent.count;
+      html += '<p role="status">' + renderHtml(run.act === 'approve' ? 'journal.window.home.originals.group.progress.delete' : 'journal.window.home.originals.group.progress.keep',
+        [counted('done_count', done), quantity(all), counted('original_count', all)]) + '</p>'
+        + '<p>' + renderHtml(run.stopping ? 'journal.window.home.originals.group.stopping' : 'journal.window.home.originals.group.stay.open') + '</p>'
+        + (activeAction?.observationUnavailable ? '<p>' + renderHtml('journal.window.home.originals.copy.operation.unavailable') + '</p>' : '')
+        + '<button type="button" data-removal-action="stop-run"' + (run.stopping === 'owner' ? ' disabled' : '') + '>' + renderHtml('journal.window.home.originals.group.stop') + '</button>';
+      return '<section class="removals-card-outcome removals-card-outcome--trash" data-removal-run>' + html + '</section>';
+    }
+    if (run.halt) {
+      html += '<p>' + renderHtml('journal.window.home.originals.group.stopped.' + run.halt.why) + '</p>';
+      if (run.halt.at) {
+        const at = { day: run.halt.at.day, dir: run.halt.at.dir, stream: run.group.device };
+        html += '<p class="removals-card-open">' + renderHtml('journal.window.home.originals.group.stopped.look')
+          + ' <a href="' + escapeHtml(recordingHref(at)) + '">' + escapeHtml(identityLabel(at)) + '</a></p>';
+      }
+      html += refusalList(run.halt.said || []);
+    }
+    const did = [
+      run.removed > 0 ? renderHtml('journal.window.home.originals.receipt.deleted', [quantity(run.removed), counted('original_count', run.removed)]) : '',
+      run.trashed > 0 ? renderHtml('journal.window.home.originals.receipt.moved.to.trash', [quantity(run.trashed), counted('original_count', run.trashed)]) : '',
+      run.unplaced > 0 ? unplacedHtml(run.unplaced) : '',
+      run.kept > 0 ? renderHtml('journal.window.home.originals.receipt.kept', [quantity(run.kept), counted('original_count', run.kept)]) : '',
+      done === 0 && run.halt && !run.sent ? renderHtml('journal.window.home.originals.group.nothing.done') : ''
+    ].filter(Boolean);
+    if (did.length) html += '<p>' + did.join(' ') + '</p>';
+    if (run.trashed > 0) {
+      const erase = eraseDate(run.eraseAt);
+      html += '<p>' + (erase
+        ? renderHtml('journal.window.home.originals.receipt.space.after.erase', [quantity(run.trashed), ['erase_day', erase]])
+        : renderHtml('journal.window.home.originals.receipt.space.without.erase.day', [quantity(run.trashed)])) + '</p>';
+    }
+    if (run.left) {
+      const { originals, failed } = run.left;
+      const left = [
+        originals > 0 ? renderHtml('journal.window.home.originals.group.left.count', [quantity(originals), counted('original_count', originals)]) : '',
+        failed > 0 ? unfinishedHtml(failed) : ''
+      ].filter(Boolean);
+      html += '<p>' + (left.join(' ') || renderHtml('journal.window.home.originals.group.left.none')) + '</p>';
+    }
+    if (run.trashed > 0) {
+      html += '<p><a href="' + TRASH_URL + '" data-removal-open-trash>' + renderHtml('journal.window.home.originals.copy.done.open.trash') + '</a></p>';
+    }
+    const quiet = run.removed + run.unplaced === 0 && (!run.halt || ['owner', 'hidden'].includes(run.halt.why));
+    return '<section class="removals-card-outcome' + (quiet ? ' removals-card-outcome--trash' : '') + '" data-removal-run>' + html + '</section>';
   }
 
   function finishHtml() {
@@ -264,10 +496,10 @@
   }
 
   function confirmationHtml() {
-    if (!confirmation) return '';
+    if (!confirmation || confirmation.kind === 'group') return '';
     if (confirmation.kind === 'recover') {
       return '<section class="removals-card-confirm" role="dialog">'
-        + '<h3>' + renderHtml('journal.window.home.originals.copy.confirm.recover.heading') + '</h3>'
+        + '<h2>' + renderHtml('journal.window.home.originals.copy.confirm.recover.heading') + '</h2>'
         + '<p>' + renderHtml('journal.window.home.originals.copy.confirm.recover.body') + '</p>'
         + '<button type="button" data-removal-action="confirm-finish">' + renderHtml('journal.window.home.originals.copy.confirm.recover.go') + '</button>'
         + '<button type="button" data-removal-action="cancel">' + renderHtml('journal.window.home.originals.copy.confirm.cancel') + '</button>'
@@ -378,7 +610,7 @@
   // its button isn't danger.
   function confirmSection(heading, paragraphs, go, toTrash) {
     return '<section class="removals-card-confirm' + (toTrash ? ' removals-card-confirm--trash' : '') + '" role="dialog">'
-      + '<h3>' + heading + '</h3>'
+      + '<h2>' + heading + '</h2>'
       + paragraphs.map(function (text) { return '<p>' + text + '</p>'; }).join('')
       + '<button type="button" data-removal-action="confirm"' + (toTrash ? ' class="removals-go-trash"' : '') + '>' + go + '</button>'
       + '<button type="button" data-removal-action="cancel">' + renderHtml('journal.window.home.originals.copy.confirm.cancel') + '</button>'
@@ -393,17 +625,50 @@
       + (nextOffset === null ? ' disabled' : '') + `>${window.JournalI18n.renderHtml('journal.window.home.visible.text.next')}</button></nav>`;
   }
 
-  function render() {
+  const FOCUSABLE = '[data-removal-action], [data-removal-select], a[href]';
+
+  function controlKey(control) {
+    return [control.dataset.removalAction, control.dataset.removalSelect, control.dataset.markId, control.getAttribute('href')]
+      .map(function (part) { return part || '-'; }).join(' ');
+  }
+
+  function actionKey(action, markId) {
+    return [action, '-', markId || '-', '-'].join(' ');
+  }
+
+  // The control the owner is on, null when they are outside the list.
+  function focusedKey() {
+    const at = document.activeElement;
+    if (!at || !card.contains(at)) return null;
+    if (at === card) return 'card';
+    return at.matches(FOCUSABLE) ? controlKey(at) : '';
+  }
+
+  // Drawing the page again replaces its controls. The one the owner was on is
+  // found again by what it does; when it is gone, focus goes to what came of it.
+  function focusOn(key) {
+    const same = Array.from(card.querySelectorAll(FOCUSABLE)).find(function (control) {
+      return !control.disabled && controlKey(control) === key;
+    });
+    if (same) { same.focus({ preventScroll: true }); return; }
+    const outcome = card.querySelector('.removals-card-outcome');
+    const next = outcome || card;
+    next.tabIndex = -1;
+    // Already reading it: a new count in it must not pull the page back there.
+    next.focus({ preventScroll: !outcome || key === '' });
+  }
+
+  function render(focusKey) {
     if (!card || retired || mountedRoot !== document.querySelector('[data-home-root]')) return;
-    renderGeneration += 1;
     const pageHead = '<header class="removals-page-head">'
       + '<a class="removals-back-link" href="/app/home/"><span aria-hidden="true">←</span> ' + renderHtml('journal.window.home.originals.back.today') + '</a>'
       + '<h1 class="removals-page-title">' + renderHtml('journal.window.home.originals.page.title') + '</h1>'
       + '</header>';
-    const heading = '<h2 class="pulse-section-header">' + renderHtml('journal.window.home.originals.copy.card.heading') + '</h2><p>' + renderHtml('journal.window.home.originals.copy.card.subhead') + '</p>';
+    const about = '<p>' + renderHtml('journal.window.home.originals.copy.card.subhead') + '</p>' + runHtml() + waitHtml();
+    const one = groups.length ? '<h2>' + renderHtml('journal.window.home.originals.group.one.by.one') + '</h2>' : '';
+    let body;
     if (listState === 'list.empty') {
-      card.innerHTML = pageHead + '<section class="removals-card">' + heading
-        + '<p>' + renderHtml('journal.window.home.originals.copy.card.empty') + '</p>' + outcomeHtml + operationHtml() + '</section>';
+      body = about + '<p>' + renderHtml('journal.window.home.originals.copy.card.empty') + '</p>' + outcomeHtml + operationHtml();
     } else if (listState === 'list.ready') {
       const totals = total();
       const totalItemsText = totalRows > 0
@@ -416,28 +681,29 @@
         ? renderHtml('journal.window.home.originals.card.page.total', [quantity(totals.count), originalCount(totals.count), ['size', formatBytes(totals.bytes)]])
         : '';
       const summaryLine = [totalItemsText, pageTotalText].filter(Boolean).join(' · ');
-      card.innerHTML = pageHead + '<section class="removals-card">' + heading
-        + '<p class="removals-card-total">' + summaryLine
-        + '</p><details class="removals-review"' + (expanded ? ' open' : '') + `><summary>${window.JournalI18n.renderHtml(rows.some(row => row.state === 'failed') ? 'journal.window.home.originals.review.unfinished' : 'journal.window.home.disclosure.label.review.originals')}</summary>`
-        + listNoteHtml() + toolbarHtml() + '<p class="removals-card-scope">' + renderHtml('journal.window.home.originals.copy.page.selection') + '</p>' + cardRows()
-        + pagesHtml()
-        + finishHtml() + '</details>' + confirmationHtml() + outcomeHtml + operationHtml() + '</section>';
+      body = about + groupsHtml() + one + '<p class="removals-card-total">' + summaryLine + '</p>'
+        + listNoteHtml() + toolbarHtml() + cardRows()
+        + pagesHtml() + finishHtml() + confirmationHtml() + outcomeHtml + operationHtml();
     } else if (listState === 'list.review_too_large') {
-      card.innerHTML = pageHead + '<section class="removals-card">' + heading
-        + rows.map(row => identity(identityText(row), row)).join('')
+      body = about + groupsHtml() + one + rows.map(row => identity(identityText(row), row) + lineHtml(row)).join('')
         + '<p data-removals-list-unavailable>' + renderHtml('journal.window.home.originals.copy.card.too.large') + '</p>'
         + '<p><a href="/app/support/">' + renderHtml('journal.window.home.originals.copy.card.support') + '</a></p>'
-        + pagesHtml() + outcomeHtml + operationHtml() + '</section>';
+        + pagesHtml() + outcomeHtml + operationHtml();
     } else if (listState === 'list.loading') {
-      card.innerHTML = pageHead + '<section class="removals-card">' + heading
-        + '<p role="status">' + renderHtml('journal.window.home.originals.copy.card.loading') + '</p>' + operationHtml() + '</section>';
+      body = about + groupsHtml() + one + '<p role="status">' + renderHtml('journal.window.home.originals.copy.card.loading') + '</p>' + operationHtml();
     } else {
-      card.innerHTML = pageHead + '<section class="removals-card">' + heading
-        + '<p data-removals-list-unavailable>' + renderHtml('journal.window.home.originals.copy.card.unavailable') + '</p>' + outcomeHtml + operationHtml() + '</section>';
+      body = about + '<p data-removals-list-unavailable>' + renderHtml('journal.window.home.originals.copy.card.unavailable') + '</p>' + outcomeHtml + operationHtml();
     }
+    const html = pageHead + '<section class="removals-card">' + body + '</section>';
+    const locked = busy();
+    if (shown && shown.html === html && shown.reviewContext === reviewContext && shown.locked === locked) return;
+    shown = { html, reviewContext, locked };
+    renderGeneration += 1;
+    const was = focusedKey();
+    card.innerHTML = html;
     wire();
-    const focus = card.querySelector('.removals-card-confirm');
-    if (focus) { focus.tabIndex = -1; focus.focus(); }
+    const confirm = card.querySelector('.removals-card-confirm');
+    if (confirm) { confirm.tabIndex = -1; confirm.focus(); } else if (was !== null) focusOn(focusKey ?? was);
   }
 
   function refusalItems(response) {
@@ -488,6 +754,7 @@
   }
 
   function showOutcome(response, context) {
+    const found = adoptRunning();
     const items = refusalItems(response);
     const rows = context.rows;
     const decline = context.action === 'decline';
@@ -536,7 +803,11 @@
       default:
         setOutcome('');
     }
-    render();
+    // One row kept is one of many to go through: on to the row now in its place.
+    const next = response.state === 'declined.done' && context.rows.length === 1
+      ? markedRows()[Math.min(context.at, markedRows().length - 1)] : undefined;
+    render(next && actionKey('decline', next.id));
+    if (found) poll(found);
     return response.state;
   }
 
@@ -571,7 +842,8 @@
     const root = mountedRoot;
     let response;
     try {
-      response = await request(LIST_URL + '?offset=' + pageOffset);
+      response = await request(LIST_URL + '?offset=' + pageOffset + (filter
+        ? '&month=' + encodeURIComponent(filter.month) + '&device=' + encodeURIComponent(filter.device) : ''));
     } catch (_) {
       response = { state: 'list.register_unavailable' };
     }
@@ -585,6 +857,13 @@
     const trustworthy = validPage && (response?.state === 'list.ready' || response?.state === 'list.empty')
       && Array.isArray(response.removals)
       && typeof response.review_context === 'string' && response.review_context.length > 0;
+    if (trustworthy && filter && response.total_rows === 0) {
+      // The group is done with: back to all of them.
+      filter = null;
+      pageOffset = 0;
+      previousOffsets = [];
+      return refresh();
+    }
     const nextContext = trustworthy ? response.review_context : null;
     if (nextContext !== reviewContext || !trustworthy) {
       selected = new Set();
@@ -595,6 +874,17 @@
       && response.trash_days >= 1 && response.trash_days <= 30 ? response.trash_days : null;
     listState = trustworthy || oversized ? response.state : 'list.register_unavailable';
     rows = trustworthy || oversized ? response.removals : [];
+    groups = (trustworthy || oversized) && Array.isArray(response.groups) ? response.groups.filter(validGroup) : [];
+    if (confirmation?.kind === 'group' && !groups.some(group => groupKey(group) === groupKey(confirmation.group))) confirmation = null;
+    // What is left of a group's answer is what this list says, each time one
+    // is read: a deletion still at work when the answer ended goes on changing it.
+    if (run?.group) {
+      run.left = trustworthy
+        ? groups.find(group => groupKey(group) === groupKey(run.group)) || { originals: 0, failed: 0 }
+        : null;
+    }
+    runningNow = canonicalGeneration(response?.running) ? response.running : null;
+    const found = adoptRunning();
     if (trustworthy || oversized) {
       if (pageOffset !== response.offset) previousOffsets = [];
       pageOffset = response.offset;
@@ -604,8 +894,33 @@
     const markedIds = new Set(markedRows().map(function (row) { return row.id; }));
     selected = new Set(Array.from(selected).filter(function (id) { return markedIds.has(id); }));
     render();
+    if (found) poll(found);
     reportHomeReady(trustworthy || oversized ? (rows.length ? 'content' : 'empty') : 'error');
     return trustworthy;
+  }
+
+  function validGroup(group) {
+    return /^[0-9]{6}$/.test(group?.month) && typeof group.device === 'string'
+      && [group.originals, group.bytes, group.failed].every(function (count) { return Number.isSafeInteger(count) && count >= 0; });
+  }
+
+  function track(kind, selectionRows, context, more) {
+    return Object.assign({
+      kind: kind, rows: selectionRows.slice(), at: 0, reviewContext: context, mountEpoch: mountEpoch,
+      generation: null, phase: 'submitting', settled: false, locked: true,
+      pollInFlight: false, stopInFlight: false, cancellationRequested: false,
+      observationUnavailable: false, report: null, timer: null, run: null
+    }, more);
+  }
+
+  // A deletion this page didn't start, or no longer knew of, is watched like
+  // its own until it settles.
+  function adoptRunning() {
+    if (runningNow === null || busy()) return null;
+    activeAction = track('approve', [], null, { generation: runningNow, phase: 'running' });
+    confirmation = null;
+    selected = new Set();
+    return activeAction;
   }
 
   function currentAction(action) {
@@ -622,7 +937,7 @@
 
   function operationHtml() {
     const action = activeAction;
-    if (!action || action.kind !== 'approve') return '';
+    if (!action || action.kind !== 'approve' || action.run) return '';
     let key = action.phase;
     if (!action.settled && action.cancellationRequested) key = 'stopping';
     else if (!action.settled && action.stopInFlight) key = 'stop.pending';
@@ -647,6 +962,11 @@
           ? renderHtml('journal.window.home.originals.receipt.space.after.erase', [quantity(trashed.length), ['erase_day', erase]])
           : renderHtml('journal.window.home.originals.receipt.space.without.erase.day', [quantity(trashed.length)])) + '</p>';
       }
+      const unplaced = targets.flatMap(target => Array.isArray(target.unplaced) ? target.unplaced : []);
+      if (unplaced.length) {
+        html += '<p>' + unplacedHtml(unplaced.length) + '</p>';
+        html += '<ul>' + unplaced.map(name => '<li>' + escapeHtml(name) + '</li>').join('') + '</ul>';
+      }
       const refusals = targets.flatMap(target => target.not_removed);
       if (refusals.length) {
         html += '<p>' + renderHtml('journal.window.home.originals.receipt.not.removed', [quantity(refusals.length), ['remaining_count', String(refusals.length)]]) + '</p>';
@@ -655,9 +975,9 @@
       if (trashed.length) {
         html += '<p><a href="' + TRASH_URL + '" data-removal-open-trash>' + renderHtml('journal.window.home.originals.copy.done.open.trash') + '</a></p>';
       }
-      toTrashOnly = trashed.length > 0 && removed.length === 0 && refusals.length === 0
+      toTrashOnly = trashed.length > 0 && removed.length + unplaced.length + refusals.length === 0
         && !action.observationUnavailable && (key === 'running' || key === 'completed');
-    } else {
+    } else if (action.settled) {
       html += '<p>' + renderHtml('journal.window.home.originals.copy.operation.record.unavailable') + '</p>';
     }
     if (action.generation && !action.settled) {
@@ -669,8 +989,13 @@
       + '" data-removal-operation>' + html + '</section>';
   }
 
+  // While the page is out of view, a group's answer asks for nothing at all.
+  function outOfView(action) {
+    return !!action.run && document.visibilityState === 'hidden';
+  }
+
   function schedulePoll(action) {
-    if (!currentAction(action) || action.settled || action.timer !== null) return;
+    if (!currentAction(action) || action.settled || action.timer !== null || outOfView(action)) return;
     action.timer = window.setTimeout(function () {
       action.timer = null;
       poll(action);
@@ -678,7 +1003,10 @@
   }
 
   async function poll(action) {
-    if (!currentAction(action) || action.settled || action.pollInFlight) return;
+    // With no generation yet there is nothing to ask about, and the answer
+    // about nothing would read as this one's.
+    if (!currentAction(action) || !canonicalGeneration(action.generation)
+        || action.settled || action.pollInFlight || outOfView(action)) return;
     action.pollInFlight = true;
     try {
       const response = await request(APPROVE_URL + '/' + action.generation, { cache: 'no-store' });
@@ -695,8 +1023,8 @@
         if (Array.isArray(response.report?.outcome?.targets)
             && response.report.outcome.targets.every(target => Array.isArray(target.removed)
               && target.removed.every(name => typeof name === 'string')
-              && (target.trashed === undefined
-                || (Array.isArray(target.trashed) && target.trashed.every(name => typeof name === 'string')))
+              && [target.trashed, target.unplaced].every(names => names === undefined
+                || (Array.isArray(names) && names.every(name => typeof name === 'string')))
               && Array.isArray(target.not_removed)
               && target.not_removed.every(item => typeof item?.entry === 'string' && typeof item.reason === 'string'))) {
           action.report = response.report;
@@ -704,14 +1032,28 @@
         action.phase = response.state === 'completed' && !response.worker_settled ? 'running' : response.state;
         action.settled = response.worker_settled && response.state !== 'running';
         action.locked = !action.settled || !['completed', 'refused'].includes(response.state);
-        if (action.settled) {
+        if (action.settled && action.onSettled) {
+          action.onSettled(response);
+        } else if (action.settled) {
           render();
           await refresh();
           if (!currentAction(action)) return;
         }
       }
-    } catch (_) {
+    } catch (error) {
       if (!currentAction(action)) return;
+      if (error?.payload?.state === 'approve.stale') {
+        // The journal restarted, or has moved on to another deletion, so there
+        // will never be an answer about this one. What it did is unknown; the
+        // list read again is what is still there.
+        action.observationUnavailable = false;
+        action.phase = 'unknown';
+        action.settled = true;
+        if (action.onSettled) { action.onSettled(null); return; }
+        action.locked = false;
+        await refresh();
+        return;
+      }
       action.observationUnavailable = true;
     } finally {
       if (currentAction(action)) {
@@ -749,14 +1091,12 @@
   }
 
   async function submit(action, selectionRows, context) {
-    if (activeAction?.locked || typeof context !== 'string' || !context || context !== reviewContext) return;
+    if (busy() || typeof context !== 'string' || !context || context !== reviewContext) return;
     const endpoint = action === 'approve' ? APPROVE_URL : DECLINE_URL;
-    const tracking = {
-      kind: action, rows: selectionRows.slice(), reviewContext: context, mountEpoch: mountEpoch,
-      generation: null, phase: 'submitting', settled: false, locked: true,
-      pollInFlight: false, stopInFlight: false, cancellationRequested: false,
-      observationUnavailable: false, report: null, timer: null
-    };
+    const tracking = track(action, selectionRows, context, {
+      at: markedRows().findIndex(function (row) { return row.id === selectionRows[0].id; })
+    });
+    run = null;
     activeAction = tracking;
     confirmation = null;
     selected = new Set();
@@ -789,7 +1129,7 @@
         tracking.phase = 'unknown'; render(); return;
       }
       activeAction = null;
-      showOutcome(response, { action: action, rows: tracking.rows });
+      showOutcome(response, { action: action, rows: tracking.rows, at: tracking.at });
     } catch (_) {
       if (!currentAction(tracking)) return;
       if (action === 'approve') {
@@ -805,7 +1145,8 @@
   }
 
   async function submitRecover() {
-    if (activeAction?.locked) return;
+    if (busy()) return;
+    run = null;
     confirmation = null;
     selected = new Set();
     let response;
@@ -822,10 +1163,327 @@
     showRecoverOutcome(response, trustworthy);
   }
 
+  function validSet(set) {
+    const count = function (value) { return Number.isSafeInteger(value) && value >= 0; };
+    return set?.state === 'group.ready' && Array.isArray(set.batches) && Array.isArray(set.left_out) && count(set.failed)
+      && [set.to_trash, set.permanent].every(function (part) { return count(part?.count) && count(part.bytes); })
+      && (set.trash_days === null || (Number.isInteger(set.trash_days) && set.trash_days >= 1))
+      && set.batches.every(function (batch) {
+        return Array.isArray(batch) && batch.length > 0 && batch.every(function (mark) {
+          return typeof mark?.id === 'string' && typeof mark.revision === 'string';
+        });
+      });
+  }
+
+  // The dialog's numbers and everything sent after it come from this one
+  // answer. Nothing marked later can join it.
+  async function askGroup(act, group) {
+    if (busy()) return;
+    const opener = focusedKey();
+    const epoch = mountEpoch;
+    const generation = refreshGeneration;
+    const number = ++asking;
+    confirmation = null;
+    run = null;
+    unreadGroup = null;
+    setOutcome('');
+    render();
+    let set;
+    try {
+      set = await request(GROUP_URL + '?month=' + encodeURIComponent(group.month) + '&device=' + encodeURIComponent(group.device));
+    } catch (_) {
+      set = null;
+    }
+    if (retired || epoch !== mountEpoch || generation !== refreshGeneration
+        || number !== asking || busy()) return;
+    if (!validSet(set)) {
+      unreadGroup = groupKey(group);
+      render();
+      return;
+    }
+    if (set.batches.length === 0) {
+      // Nothing here can be answered for together, so look at them one by one.
+      turnTo(function () { filter = { month: group.month, device: group.device }; }, '[data-removal-action="show-all"]');
+      return;
+    }
+    confirmation = { kind: 'group', act: act, group: group, set: set, opener: opener };
+    render();
+  }
+
+  function currentRun(going) {
+    return !retired && run === going && going.epoch === mountEpoch
+      && mountedRoot === document.querySelector('[data-home-root]');
+  }
+
+  // Rejects when the reply takes longer than `ms`. The request itself is left
+  // alone: a write may still be done, and is never sent a second time. A reply
+  // that comes after that goes to `late`.
+  function post(url, body, ms, late) {
+    return new Promise(function (resolve, reject) {
+      let over = false;
+      const timer = window.setTimeout(function () { over = true; reject(new Error('no answer')); }, ms);
+      request(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then(function (response) {
+        if (over) late?.(response); else resolve(response);
+      }, reject).finally(function () { window.clearTimeout(timer); });
+    });
+  }
+
+  // Resolves once the page can be seen.
+  async function inView() {
+    if (document.visibilityState === 'hidden') await new Promise(function (seen) { whenSeen.push(seen); });
+  }
+
+  // The reply came after the page had stopped waiting for it. A deletion the
+  // owner had already stopped is told so, and the list says what was done.
+  async function repliedLate(going, response) {
+    if (going.stopping === 'owner' && response?.state === 'approve.started' && canonicalGeneration(response.generation)) {
+      try {
+        await request(APPROVE_URL + '/' + response.generation + '/cancel', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+      } catch (_) {
+        // The list read next shows whether it is still at work.
+      }
+    }
+    await inView();
+    // Anything at work reads the list again itself when it ends.
+    if (retired || going.epoch !== mountEpoch || busy()) return;
+    await refresh();
+  }
+
+  async function startRun() {
+    const { act, group, set } = confirmation;
+    const going = {
+      act: act, group: group, set: set, name: groupName(group), epoch: mountEpoch,
+      going: true, stopping: null, sent: false, removed: 0, trashed: 0, unplaced: 0, kept: 0, eraseAt: null, halt: null, left: null
+    };
+    run = going;
+    activeAction = null;
+    confirmation = null;
+    selected = new Set();
+    setOutcome('');
+    render();
+    const halt = await workThrough(going);
+    if (!currentRun(going)) return;
+    await inView();
+    if (!currentRun(going)) return;
+    going.halt = halt;
+    activeAction = null;
+    if (halt) {
+      // What it stopped at is among the first still listed for the group.
+      filter = { month: group.month, device: group.device };
+      pageOffset = 0;
+      previousOffsets = [];
+    }
+    await refresh();
+    if (!currentRun(going)) return;
+    going.going = false;
+    const found = adoptRunning();
+    render();
+    if (found) poll(found);
+  }
+
+  // One batch at a time, each asked for again and sent once. It goes on only
+  // from a batch that is wholly accounted for; anything else ends it, and
+  // nothing is ever sent a second time. Answers null when all of it is done.
+  async function workThrough(going) {
+    for (const batch of going.set.batches) {
+      if (going.stopping) return { why: going.stopping };
+      let review;
+      try {
+        review = await post(REVIEW_URL, { marks: batch.map(function (mark) { return { id: mark.id, revision: mark.revision }; }) }, READ_WAIT_MS);
+      } catch (_) {
+        review = null;
+      }
+      if (!currentRun(going)) return { why: 'left' };
+      if (going.stopping) return { why: going.stopping };
+      if (review?.state === 'review.changed') {
+        return { why: 'changed', at: batch.find(function (mark) { return review.changed?.includes(mark.id); }) };
+      }
+      if (review?.state !== 'review.ready' || typeof review.review_context !== 'string'
+          || !Array.isArray(review.to_trash) || !Array.isArray(review.permanent)) return { why: 'unread' };
+      if (review.trash_days !== going.set.trash_days) return { why: 'days' };
+      going.sent = true;
+      const halt = going.act === 'approve' ? await deleteBatch(going, batch, review) : await keepBatch(going, batch, review);
+      if (halt) return halt;
+    }
+    return null;
+  }
+
+  async function keepBatch(going, batch, review) {
+    let response;
+    try {
+      response = await post(DECLINE_URL, { review_context: review.review_context, mark_ids: batch.map(function (mark) { return mark.id; }) },
+        WRITE_WAIT_MS, function (late) { repliedLate(going, late); });
+    } catch (error) {
+      // The journal says it is busy before it touches anything.
+      return { why: error?.status === 409 ? 'refused' : 'unknown' };
+    }
+    if (!currentRun(going)) return { why: 'left' };
+    if (response?.state === 'declined.refused') return { why: 'notkept' };
+    if (response?.state !== 'declined.done' || response.requested_count !== batch.length || response.declined_count !== batch.length) {
+      return { why: 'unknown' };
+    }
+    going.kept += review.to_trash.length + review.permanent.length;
+    render();
+    return null;
+  }
+
+  async function deleteBatch(going, batch, review) {
+    const action = track('approve', [], review.review_context, { run: going });
+    // Before anything can settle it: the page can be hidden and shown again
+    // while the approval is still being asked for.
+    const settled = new Promise(function (resolve) { action.onSettled = resolve; });
+    activeAction = action;
+    let started;
+    try {
+      started = await post(APPROVE_URL, { review_context: review.review_context, mark_ids: batch.map(function (mark) { return mark.id; }) },
+        WRITE_WAIT_MS, function (late) { repliedLate(going, late); });
+    } catch (_) {
+      return { why: 'unknown' };
+    }
+    if (!currentAction(action)) return { why: 'left' };
+    if (started?.state === 'approve.refused_before_start') return { why: 'refused' };
+    if (started?.state !== 'approve.started' || !canonicalGeneration(started.generation)) return { why: 'unknown' };
+    action.generation = started.generation;
+    action.phase = 'running';
+    if (going.stopping === 'owner') stop(action);
+    poll(action);
+    const status = await settled;
+    if (!currentAction(action)) return { why: 'left' };
+    if (status === null) return { why: 'unknown' };
+    const report = ownReport(action.report, batch, review, going.group.device);
+    going.removed += report.removed.length;
+    going.trashed += report.trashed.length;
+    going.unplaced += report.unplaced.length;
+    const eraseAt = report.trashed.length ? action.report.trash?.erase_at : null;
+    if (eraseAt && (!going.eraseAt || eraseAt < going.eraseAt)) going.eraseAt = eraseAt;
+    render();
+    // Another deletion's report: it says nothing about this batch.
+    if (report.foreign) return { why: 'unknown' };
+    if (accountedFor(status, batch, review, going.group.device)) return null;
+    const done = [...report.removed, ...report.trashed, ...report.unplaced];
+    const problem = done.length > 0 || !!action.report?.outcome?.halted || report.targets.some(inTrouble);
+    if (status.state === 'refused' && !problem) return { why: going.stopping === 'owner' ? 'owner' : 'refused' };
+    return {
+      why: ['completed', 'refused'].includes(status.state) ? 'partial' : 'unknown',
+      at: stoppedAt(report.targets, batch, done, going.group.device),
+      said: whatItSaid(action.report?.outcome)
+    };
+  }
+
+  // What a report says about this batch's own recordings and files. Approvals
+  // are numbered from 1 again when the journal restarts, so one with the right
+  // number can still be about another page's deletion.
+  function ownReport(report, batch, review, device) {
+    const rows = report?.outcome?.targets || [];
+    const sent = new Set(batch.map(function (mark) { return targetKey({ day: mark.day, stream: device, dir: mark.dir }); }));
+    const files = new Set([...review.to_trash, ...review.permanent]);
+    const targets = rows.filter(function (row) { return sent.has(targetKey(row.target)); });
+    const own = function (place) {
+      return targets.flatMap(function (row) { return row[place] || []; }).filter(function (path) { return files.has(path); });
+    };
+    const foreign = targets.length !== rows.length || rows.some(function (row) {
+      return ['removed', 'trashed', 'unplaced'].some(function (place) {
+        return (row[place] || []).some(function (path) { return !files.has(path); });
+      });
+    });
+    return { foreign: foreign, targets: targets, removed: own('removed'), trashed: own('trashed'), unplaced: own('unplaced') };
+  }
+
+  function inTrouble(row) {
+    return !!row.post_commit_failure || row.not_removed.length > 0;
+  }
+
+  function sameNames(found, expected) {
+    return found.length === expected.length && new Set(found).size === found.length
+      && expected.every(function (name) { return found.includes(name); });
+  }
+
+  function targetKey(target) {
+    return JSON.stringify([target?.day, target?.stream, target?.dir]);
+  }
+
+  // Whether every file of the batch went exactly where the dialog said, and
+  // nothing else happened. ⛔ Anything short of this ends the run.
+  function accountedFor(status, batch, review, device) {
+    const outcome = status.report?.outcome;
+    const targets = outcome?.targets;
+    if (status.state !== 'completed' || status.worker_settled !== true || status.actor_phase !== 'done'
+        || !Array.isArray(targets) || outcome.halted !== null || status.report.post_commit_failure) return false;
+    const sent = batch.map(function (mark) { return targetKey({ day: mark.day, stream: device, dir: mark.dir }); }).sort();
+    const reported = targets.map(function (row) { return targetKey(row.target); }).sort();
+    return sent.length === reported.length && sent.every(function (key, index) { return key === reported[index]; })
+      && targets.every(function (row) {
+        return !row.post_commit_failure && Array.isArray(row.not_removed) && row.not_removed.length === 0;
+      })
+      && sameNames(targets.flatMap(function (row) { return row.trashed || []; }), review.to_trash)
+      && sameNames(targets.flatMap(function (row) { return row.removed; }), review.permanent);
+  }
+
+  // The reasons the journal gave for what it didn't delete.
+  function whatItSaid(outcome) {
+    const items = (outcome?.targets || []).flatMap(function (row) { return row.not_removed; })
+      .map(function (item) { return { state: 'refusal.item_named', name: item.entry, reason: item.reason }; });
+    if (outcome?.halted?.reason) items.push({ state: 'refusal.item_unnamed', reason: outcome.halted.reason });
+    return refusalItems({ refusals: items });
+  }
+
+  // The recording to look at by itself: the first that kept something or
+  // reported a problem. None when the journal said nothing about any of them.
+  function stoppedAt(targets, batch, done, device) {
+    if (targets.length === 0) return undefined;
+    const trouble = targets.find(inTrouble);
+    if (trouble) {
+      return batch.find(function (mark) {
+        return targetKey({ day: mark.day, stream: device, dir: mark.dir }) === targetKey(trouble.target);
+      });
+    }
+    return batch.find(function (mark) {
+      return !done.some(function (path) { return path.includes('/' + mark.dir + '/') && path.includes('/' + mark.day + '/'); });
+    });
+  }
+
+  function viewChanged() {
+    if (document.visibilityState === 'hidden') {
+      if (run?.going) run.stopping ||= 'hidden';
+      return;
+    }
+    const seen = whenSeen;
+    whenSeen = [];
+    seen.forEach(function (resolve) { resolve(); });
+    if (activeAction?.run) poll(activeAction);
+    if (run) render();
+  }
+
+  // Another stretch of the list: a page of it, one group, or all of it again.
+  function turnTo(change, focusAt) {
+    change();
+    pageOffset = 0;
+    previousOffsets = [];
+    loadList(focusAt);
+  }
+
+  function loadList(focusAt) {
+    selected = new Set();
+    confirmation = null;
+    reviewContext = null;
+    listState = 'list.loading';
+    render();
+    const pageCard = card;
+    const pageEpoch = mountEpoch;
+    refresh().then(function () {
+      if (card === pageCard && mountEpoch === pageEpoch) card?.querySelector(focusAt)?.focus();
+    });
+  }
+
   function openDeleteConfirmation(rows) {
-    expanded = true;
-    if (activeAction?.locked || !reviewContext) return;
-    confirmation = { kind: 'delete', rows: rows, reviewContext: reviewContext };
+    if (busy() || !reviewContext) return;
+    asking += 1;
+    confirmation = { kind: 'delete', rows: rows, reviewContext: reviewContext, opener: focusedKey() };
     render();
   }
 
@@ -839,14 +1497,23 @@
     const generation = renderGeneration;
     const context = reviewContext;
     const renderedRows = rows;
-    card.querySelector('.removals-review')?.addEventListener('toggle', event => { expanded = event.currentTarget.open; });
     card.querySelectorAll('[data-removal-action]').forEach(function (control) {
-      if (activeAction?.locked && !['stop', 'previous', 'next'].includes(control.dataset.removalAction)) control.disabled = true;
+      const looking = ['previous', 'next', 'open-group', 'show-all', 'more-groups'].includes(control.dataset.removalAction);
+      if (busy() && !looking && !['stop', 'stop-run'].includes(control.dataset.removalAction)) control.disabled = true;
       control.addEventListener('click', function () {
         if (generation !== renderGeneration || context !== reviewContext) return;
         const action = control.dataset.removalAction;
         if (action === 'stop') { stop(activeAction); return; }
-        if (activeAction?.locked && action !== 'previous' && action !== 'next') return;
+        if (action === 'stop-run') {
+          // Also after the page was out of view: only the owner's own stop
+          // asks the part under way to stop too.
+          if (!run?.going || run.stopping === 'owner') return;
+          run.stopping = 'owner';
+          if (activeAction?.run === run) stop(activeAction);
+          render();
+          return;
+        }
+        if (busy() && !looking) return;
         const row = renderedRows.find(function (candidate) {
           return candidate.id === control.dataset.markId;
         });
@@ -859,26 +1526,32 @@
             if (!previousOffsets.length) return;
             pageOffset = previousOffsets.pop();
           }
-          selected = new Set();
-          confirmation = null;
-          reviewContext = null;
-          listState = 'list.loading';
-          expanded = true;
-          render();
-          const pageCard = card;
-          const pageEpoch = mountEpoch;
-          refresh().then(() => {
-            if (card === pageCard && mountEpoch === pageEpoch) {
-              card?.querySelector('.removals-card-pages button:not(:disabled)')?.focus();
-            }
-          });
+          loadList('.removals-card-pages button:not(:disabled)');
           return;
         }
+        const group = groups.find(function (candidate) { return groupKey(candidate) === control.dataset.markId; });
+        if (action === 'open-group' && group) {
+          turnTo(function () { filter = { month: group.month, device: group.device }; }, '[data-removal-action="show-all"]');
+          return;
+        }
+        if (action === 'show-all') {
+          turnTo(function () { filter = null; }, '[data-removal-action="open-group"]');
+          return;
+        }
+        if (action === 'more-groups') {
+          allGroups = true;
+          render(groups[GROUPS_SHOWN] && actionKey('group-delete', groupKey(groups[GROUPS_SHOWN])));
+          return;
+        }
+        if (action === 'group-delete' && group) askGroup('approve', group);
+        if (action === 'group-keep' && group) askGroup('decline', group);
+        if (action === 'confirm' && confirmation?.kind === 'group') { startRun(); return; }
         if (action === 'approve' && row) openDeleteConfirmation([row]);
         if (action === 'decline' && row) submit('decline', [row], context);
         if (action === 'cancel') {
+          const opener = confirmation?.opener;
           confirmation = null;
-          render();
+          render(opener);
         }
         if (action === 'confirm' && confirmation && confirmation.kind === 'delete') {
           submit('approve', confirmation.rows, confirmation.reviewContext);
@@ -889,7 +1562,7 @@
         }
         if (action === 'clear-selection') {
           selected = new Set();
-          render();
+          render(actionKey('select-all'));
         }
         if (action === 'delete-selected') {
           if (selected.size === 0) return;
@@ -908,16 +1581,17 @@
           submit('decline', selectedRows(), context);
         }
         if (action === 'finish') {
-          confirmation = { kind: 'recover' };
+          asking += 1;
+          confirmation = { kind: 'recover', opener: focusedKey() };
           render();
         }
         if (action === 'confirm-finish') submitRecover();
       });
     });
     card.querySelectorAll('[data-removal-select]').forEach(function (control) {
-      control.disabled = !!activeAction?.locked;
+      control.disabled = busy();
       control.addEventListener('click', function () {
-        if (activeAction?.locked || generation !== renderGeneration || context !== reviewContext || !context) return;
+        if (busy() || generation !== renderGeneration || context !== reviewContext || !context) return;
         const id = control.dataset.markId;
         if (!id) return;
         if (selected.has(id)) selected.delete(id);
@@ -928,6 +1602,11 @@
   }
 
   function detach() {
+    // The batch in flight finishes on its own and no other starts. The next
+    // visit, which can run a new copy of this script, says so.
+    if (run?.going && window.HomeOriginals) window.HomeOriginals.left = run.name;
+    run = null;
+    whenSeen = [];
     mountEpoch += 1;
     refreshGeneration += 1;
     renderGeneration += 1;
@@ -953,6 +1632,14 @@
     selected = new Set();
     confirmation = null;
     outcomeHtml = '';
+    shown = null;
+    groups = [];
+    filter = null;
+    allGroups = false;
+    unreadGroup = null;
+    runningNow = null;
+    if (window.HomeOriginals.left) run = { name: window.HomeOriginals.left, going: false, halt: { why: 'left' } };
+    window.HomeOriginals.left = null;
     mountedRoot = root;
     card = document.createElement('div');
     card.setAttribute('data-removals-card', '');
@@ -961,10 +1648,13 @@
   }
 
   window.HomeOriginals = {
+    // The group whose answer was cut short by leaving the page, if any.
+    left: window.HomeOriginals?.left || null,
     mount(ctx) {
       originalsCtx = ctx;
       reportHomeReady = ctx.ready;
       retired = false;
+      ctx.on(document, 'visibilitychange', viewChanged);
       ctx.onDispose(function () {
         detach();
         if (originalsCtx === ctx) {

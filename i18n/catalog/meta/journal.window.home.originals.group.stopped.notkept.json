@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: keeping was refused",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bff5f8fc1c0794b13358f9224dbf9dbca2247466a8eb763b8164d5cf30d8dc2c",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

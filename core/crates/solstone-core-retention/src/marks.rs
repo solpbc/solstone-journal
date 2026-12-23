@@ -174,6 +174,17 @@ pub struct Mark {
     pub offload: Option<OffloadOffer>,
 }
 
+impl Mark {
+    /// A digest of the whole mark. A mark that was taken off the list and
+    /// offered again keeps its id, so only this tells the two apart.
+    #[must_use]
+    pub fn revision(&self) -> Option<String> {
+        serde_json::to_vec(self)
+            .ok()
+            .map(|bytes| format!("{:x}", Sha256::digest(&bytes)))
+    }
+}
+
 /// Human-readable proposed removal scope.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

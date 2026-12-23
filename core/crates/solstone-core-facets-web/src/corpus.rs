@@ -313,6 +313,10 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
                 ("CUR_UNDO_FAILED", "the merge couldn't be undone."),
                 ("CUR_FACET_DISMISS_ACTION", "not now"),
                 (
+                    "CUR_SPEAKER_CANDIDATE_PAIR_BODY",
+                    "two voices in your journal sound alike. merge them?",
+                ),
+                (
                     "CUR_SPEAKER_CANDIDATE_PAIR_MERGE_ACTION",
                     "merge candidates",
                 ),

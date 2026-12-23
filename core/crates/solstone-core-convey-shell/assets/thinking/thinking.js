@@ -108,6 +108,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     runsGroupKey: '',
     runsGroupOpen: new Map(),
     runsGroupShown: new Map(),
+    runsDayNav: null,
     runsFacet: '',
     runsFacetTitles: new Map(),
     runsFacetExplicit: false,
@@ -1804,20 +1805,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
   }
 
-  function runsDayInputValue(day) {
-    return `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  }
-
-  function runsDayFromInput(value) {
-    const day = String(value || '').replace(/-/g, '');
-    return /^\d{8}$/.test(day) ? day : '';
-  }
-
-  function shiftThinkingDay(day, amount) {
-    const value = new Date(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8)) + amount);
-    return `${value.getFullYear()}${String(value.getMonth() + 1).padStart(2, '0')}${String(value.getDate()).padStart(2, '0')}`;
-  }
-
   function currentRunsSelectionKey() {
     return `${state.runsRouteKey}:facet:${state.runsFacet}`;
   }
@@ -2401,16 +2388,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return state.runsFacetExplicit ? `${path}?facet=${encodeURIComponent(state.runsFacet)}` : path;
   }
 
+  // The shared day control stops at today: tomorrow hasn't happened, and an
+  // empty future day reads as missing processing.
   function updateThinkingRunsDayControls(route) {
-    const today = todayThinkingDay();
-    const date = $('thinkingRunsDate');
-    if (date) {
-      date.value = runsDayInputValue(route.day);
-      date.max = runsDayInputValue(today);
-    }
-    // Tomorrow has not happened; an empty future day reads as missing processing.
-    const next = $('thinkingRunsNext');
-    if (next) next.disabled = route.day >= today;
+    state.runsDayNav?.setDay(route.day);
   }
 
   function resetThinkingRunGroups(key) {
@@ -2749,19 +2730,19 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     bindThinkingTablist('thinkingRunsDetailTabs', (tab, origin) => {
       activateThinkingRunDetailTab(tab.id, origin);
     });
-    $('thinkingRunsPrevious')?.addEventListener('click', () => navigateThinkingRunsDay(-1));
-    $('thinkingRunsNext')?.addEventListener('click', () => navigateThinkingRunsDay(1));
-    $('thinkingRunsDate')?.addEventListener('change', (event) => navigateThinkingRunsDay(0, runsDayFromInput(event.target.value)));
+    state.runsDayNav = window.DateNav.mountScoped({
+      host: $('thinkingRunsDay'),
+      initialDay: todayThinkingDay(),
+      fieldLabel: window.JournalI18n.render('journal.window.thinking.field.label.journal.day'),
+      onSelect: navigateThinkingRunsDay,
+    });
+    if (state.runsDayNav) ctx.onDispose(state.runsDayNav.unmount);
     $('thinkingRunsFacet')?.addEventListener('change', (event) => applyRunsFacetSelection(event.target.value));
     $('thinkingRunsPrompt')?.addEventListener('click', openThinkingPrompt);
     $('thinkingRunsPromptClose')?.addEventListener('click', closeThinkingPrompt);
   }
 
-  function navigateThinkingRunsDay(amount, requestedDay = '') {
-    const route = parseThinkingHash();
-    const today = todayThinkingDay();
-    const requested = requestedDay || shiftThinkingDay(route?.day || today, amount);
-    const day = requested > today ? today : requested;
+  function navigateThinkingRunsDay(day) {
     const next = currentThinkingRunsRoute({kind: 'runs', day, talent: '', useId: ''});
     writeEntry('push', thinkingRunsHash(next));
     routeThinkingHash('pointer');

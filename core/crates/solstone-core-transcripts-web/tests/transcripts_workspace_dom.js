@@ -633,7 +633,7 @@ function createTranscriptsDOM(options = {}) {
 
   const timeline = doc.createElement('div');
   timeline.id = 'trTimeline';
-  timeline.clientHeight = 800;
+  timeline.clientHeight = options.timelineClientHeight !== undefined ? options.timelineClientHeight : 800;
   timeline.clientWidth = 1000;
   doc.body.appendChild(timeline);
 
@@ -5132,6 +5132,20 @@ test('the latest line says nothing on another day, or on a today with nothing ca
   assert.strictEqual(past.doc.getElementById('trDayLatest').hidden, true);
   const quiet = await createEnvironment(undefined, 'analyzed', false, [TODAY_SEGMENTS[2]], { journalFormat: deviceFormat(), journalClock: clockAt() });
   assert.strictEqual(quiet.doc.getElementById('trDayLatest').hidden, true);
+});
+
+test('on a short rail no hour label runs into the one at the end of the day', async () => {
+  for (const timelineClientHeight of [220, 420, 800]) {
+    const env = await createEnvironment(undefined, 'analyzed', false, null, {
+      timelineClientHeight, audioRanges: [{ start: '09:00', end: '23:00', streams: ['room'], state: 'analyzed' }],
+    });
+    const tops = env.doc.getElementById('trLabels').children.map((label) => parseFloat(label.style.top));
+    const end = tops.pop();
+    // The last label stands above its line; the others are centred on theirs.
+    const lineOfText = 18;
+    assert.ok(tops.length > 2);
+    assert.ok(tops.every((top) => top + lineOfText / 2 < end - lineOfText), `${timelineClientHeight}: ${tops} then ${end}`);
+  }
 });
 
 async function liveToday() {

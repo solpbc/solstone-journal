@@ -1472,6 +1472,15 @@ pub fn held_paths(journal: &Path) -> Result<Vec<String>, TrashError> {
     Ok(paths)
 }
 
+/// Every item that still holds its files: whatever its state but erasing. One
+/// read of the trash, for an answer about many paths. An unreadable record is
+/// an error: without it, what it holds would look deleted.
+pub fn holding(journal: &Path) -> Result<Vec<Item>, TrashError> {
+    let mut items = every_item(journal, true)?;
+    items.retain(|item| item.state != State::Erasing);
+    Ok(items)
+}
+
 /// Every item that holds `path` (or a path above it), whatever its state but
 /// erasing, other than `except`.
 pub fn holders(journal: &Path, path: &str, except: &str) -> Result<Vec<String>, TrashError> {

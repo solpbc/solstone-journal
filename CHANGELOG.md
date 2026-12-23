@@ -31,6 +31,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the year view, a day's color now shows how it compares with the rest of your year, so quiet and busy days look different even when one day has far more than the others.
 - on the today view, "ready to shape" now only lists things you can open.
 - on the activities view, a long title stops at three lines when there's a summary under it. tap "show full title" to read the rest.
+- on the today view, the summary now covers your day so far, starting with the most recent thing you did. before, it was written only from what your journal had just processed. when there's nothing new, the earlier summary stays, with its time.
+- on the map view, a day now opens on its map, then lists your visits and stays, with the readings between them folded into a line you can open.
+- on the map view, a stop that more than one of your devices reported is now one row, under the most precise place name. the week stops at now, with no days ahead.
+- in search, typing a person's or project's exact name, or another name they go by, now puts a link to their page above the results.
+- in search, a result from your journal's people and projects now shows what it says about them, without file paths. each result shows one time, on your own clock.
+- on the entities view, each possible duplicate of a person or project now has one row, with the reasons in plain words and a "review merge" button. a long list of other names takes two lines, with the rest one press away.
+- on the items view, a screenshot is now named by the first real line on it instead of the clock and battery at its top, and a note kept as a file is named by its own heading or first line. the list shows one date for each.
+- on the items view on a phone, the list now starts near the top, and the source and text filters wait behind one button.
+- on the transcripts view, the day is now named once, and deleting a stretch of time comes after the day instead of above it. the hours in view now have a plain outline, in a color no source uses.
+- on the thinking view, "runs" now uses the same day control as the other views.
+- on the network view, each choice is now one short sentence, with the detail under "how this is protected".
+- on the originals view, you can now delete or keep all the originals listed from one month and device with one answer. before you confirm, it says how many move to the trash, how many are deleted without going there, and their size. each recording now also shows a few words from it, when there are any, with a link to it in transcripts.
+- on the suggestions view, two voices that sound alike now come with what each one said, with the voices heard most listed first. the explanation for suggested facets now appears once, above them, and if an answer can't be saved, the reason shows right under the buttons.
 - the wording in Telugu and Simplified Chinese now reads more clearly on your journal's views and in the terminal, and, for Telugu, in the journal apps on windows and mac too.
 
 ### Fixed
@@ -39,6 +52,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a picture attached to an email could wait an hour to be read if the local model was still starting when it arrived. your journal now tries again after a minute.
 - some terminal messages in German, Italian, Telugu, Latin American Spanish, French and Hindi now make clear when they mean the journal's owner. in German, Italian and Telugu, merge messages that could read as if an AI agent could approve the merge on your behalf now say the owner gives the approval.
 - on the thinking view, the text under your own Google, OpenAI or Anthropic key said your questions were stored only briefly and never used for training. that isn't true for a free Google key: Google may use what your journal sends to improve its products and train its AI, and people may read it. the view now makes neither promise for any of the three and warns you about free Google keys, which Google's terms say not to use for personal, confidential or sensitive information. the view's OpenAI terms link now opens the terms for API use.
+- on the notifications view, a notification now reads as done once the problem behind it is gone. it leaves the unread count, says nothing is left to do and gives the day it was settled. before, a finished security update still counted as unread and still asked for the update.
+- on the today and activities views, a very long word or file name no longer runs past its column.
+- on a place's page, a stay past midnight now shows both its dates, and an ended visit no longer leaves an open row behind.
+- on the entities view, the connections tab, its summary and its list now give the same count, and a few spots that called notes "moments" or "observations" now say notes.
+- on the items view, an opened transcript now shows when each line was said, where your journal knows it, on your own clock.
 - the one-time language notice on the today view now says that opening the view with `solstone journal open` uses your computer's language on linux only.
 - on windows, starting, stopping or restarting your journal twice at the same time could still show an "access is denied" error. that's fixed.
 - on the status view, checking remaining work now finishes faster on larger journals.

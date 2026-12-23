@@ -1,6 +1,6 @@
 {
-  "description": "Facet suggestion card. $facet_name is the suggested display name.",
-  "context": "Journal window. Facet suggestion card. $facet_name is the suggested display name.",
+  "description": "The question on one facet suggestion, under the shared explanation. $facet_name is the suggested display name.",
+  "context": "Journal window, suggestions view. The question on one facet suggestion, under the shared explanation. $facet_name is the suggested display name.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "c3a3b6897b88961efa9380845cefe49e5359389a35473822f54d22f18ac65651",
+  "source_revision": "80debed3edf4053a0cee7728d66a88877fd1d39817e066afe51400f51e6fa8cf",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

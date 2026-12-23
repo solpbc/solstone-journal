@@ -1,6 +1,6 @@
 {
-  "description": "Drawer summary when the full evidence is shown.",
-  "context": "Journal window. Drawer summary when the full evidence is shown.",
+  "description": "Label of the fold on a facet suggestion: how many moments in the journal it rests on.",
+  "context": "Journal window, suggestions view. Label of the fold on a facet suggestion: how many moments in the journal it rests on.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "9cfc8d4f4211449b88b564dc2a65a8d15c98a76ef5d95b3dd4d88da06bab87dd",
+  "source_revision": "5aa3b460dd2c1de723659ad4e637f9900ba19d10e3f68778d2de89b4d6e888dd",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

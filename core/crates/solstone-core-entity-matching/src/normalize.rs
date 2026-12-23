@@ -13,6 +13,18 @@ pub fn normalize_resolution_query(query: &str) -> String {
     default_case_fold_str(&collapsed)
 }
 
+/// The form two spellings of one name share when they differ only by case,
+/// accents or spacing. Only the accents written over Latin, Greek and Cyrillic
+/// letters go: the vowel signs of other scripts are part of the word.
+pub fn name_spelling_key(name: &str) -> String {
+    let plain: String = name
+        .nfkd()
+        .filter(|ch| !matches!(ch, '\u{0300}'..='\u{036F}'))
+        .collect();
+    let folded: String = default_case_fold_str(&plain).nfc().collect();
+    collapse_python_whitespace(&folded)
+}
+
 pub fn matchable_resolution_query(query: &str) -> String {
     let normalized: String = query.nfkc().collect();
     collapse_python_whitespace(&normalized)
@@ -86,7 +98,8 @@ fn is_python_regex_whitespace(ch: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        is_python_regex_whitespace, matchable_resolution_query, normalize_resolution_query,
+        is_python_regex_whitespace, matchable_resolution_query, name_spelling_key,
+        normalize_resolution_query,
     };
 
     #[test]
@@ -118,6 +131,17 @@ mod tests {
             assert!(is_python_regex_whitespace(ch));
         }
         assert_eq!(normalize_resolution_query("A\u{1C}B"), "a b");
+    }
+
+    #[test]
+    fn a_name_is_the_same_name_without_its_case_accents_or_spacing() {
+        let same = |a: &str, b: &str| name_spelling_key(a) == name_spelling_key(b);
+        assert!(same("  josé   NÚÑEZ ", "Jose Nunez"));
+        assert!(same("Straße", "STRASSE"));
+        assert!(!same("Ada", "Ada Reyes"));
+        // These marks change the word.
+        assert!(!same("कमल", "कमला"));
+        assert!(!same("がく", "かく"));
     }
 
     #[test]

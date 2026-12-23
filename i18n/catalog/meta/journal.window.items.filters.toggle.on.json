@@ -1,0 +1,16 @@
+{
+  "description": "The same button while a source or a text filter is set, so the owner knows the list is filtered with the filters out of sight.",
+  "context": "Journal window, items view. Button beside the page title. Pairs with journal.window.items.filters.toggle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "780d6b114c873aaab8a5f55ef7a01a4c988fae05b6a0cca18fe9059310cc0cad",
+  "max_length": 32,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

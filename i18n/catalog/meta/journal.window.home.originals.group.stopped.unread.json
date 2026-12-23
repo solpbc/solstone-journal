@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the journal did not answer the check made before each part",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f5b1d2c23df1e458eed75bc43c3611581b426f16f67552f3ea4cc1ff9f647f7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

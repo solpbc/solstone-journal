@@ -67,6 +67,8 @@ class TextNode {
 }
 
 function simpleMatch(el, part) {
+  const not = /^([^:]+):not\(([^()]+)\)$/.exec(part);
+  if (not) return simpleMatch(el, not[1]) && !simpleMatch(el, not[2]);
   const re = /:nth-child\((\d+)\)|([a-zA-Z][a-zA-Z0-9-]*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g;
   let m;
   let any = false;
@@ -1006,6 +1008,25 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(bodyEl.getAttribute('data-copy'), 'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'updates to localhost copy on settle');
     assert.strictEqual(p.q('[data-pairing-action="local-network-open"]').hidden, false);
     assert.strictEqual(p.q('[data-pairing-action="this-computer"]').hidden, false);
+    p.leave();
+  });
+
+  await test('the mark shows its two words once, and its description is only for a screen reader', async () => {
+    const icon = (name) => ({ name, rot: 45, svg: '<path d="M4 4h16"/>', color: { name: 'teal', hex: '#0f766e' } });
+    const answers = journal(copy, {
+      'GET /app/network/api/identity': {
+        availability: 'ready', instance_id: 'sample-journal',
+        mark: { icon1: icon('kite'), icon2: icon('anchor'), words: ['lantern', 'meadow'] },
+      },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    const mark = p.byId('link-identity-mark');
+    const spoken = mark.children.filter((el) => el.getAttribute('aria-hidden') !== 'true');
+    assert.strictEqual(spoken.length, 1, 'one thing for a screen reader to read');
+    assert.ok(spoken[0].classList.contains('visually-hidden'), 'and it is not drawn beside the words');
+    for (const part of ['kite', 'anchor', 'lantern', 'meadow']) assert.ok(spoken[0].textContent.includes(part), part);
+    const drawn = mark.children.filter((el) => el !== spoken[0]).map((el) => el.textContent).join(' ');
+    for (const word of ['lantern', 'meadow']) assert.strictEqual(drawn.split(word).length - 1, 1, `${word} is drawn once`);
     p.leave();
   });
 

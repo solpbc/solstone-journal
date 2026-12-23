@@ -12,6 +12,7 @@
     background: var(--panel);
     border-radius: var(--radius, 14px);
     box-sizing: border-box;
+    container-type: inline-size;
   }
   .items-page *, .items-page *::before, .items-page *::after { box-sizing: border-box; }
   .items-head {
@@ -22,7 +23,14 @@
     gap: 12px 20px;
     margin: 0 0 14px;
   }
-  .items-head-copy { min-width: 0; flex: 1 1 320px; }
+  .items-head-copy {
+    min-width: 0;
+    flex: 1 1 320px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+  }
   .items-title {
     font-family: var(--font-display);
     font-weight: var(--weight-display, 700);
@@ -32,6 +40,7 @@
     color: var(--ink);
   }
   .items-lede {
+    grid-column: 1 / -1;
     margin: 0;
     color: var(--ink-soft);
     font-size: 0.94rem;
@@ -90,6 +99,8 @@
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 32px;
     gap: 4px;
     border-bottom: 1px solid var(--hairline);
     margin: 0 0 10px;
@@ -429,6 +440,7 @@
   .items-turn-speaker { font-weight: 600; color: var(--ink); }
   .items-turn-text { margin: 0; font-size: 0.94rem; line-height: 1.5; color: var(--ink); }
   .items-gallery-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .items-inspector-slot:empty { display: none; }
   .items-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -487,6 +499,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* The time is what tells one of these from the next. */
+  .items-tile-title--untitled { white-space: normal; }
   .items-tile-meta {
     font-size: 0.78rem;
     color: var(--ink-faint);
@@ -561,6 +575,12 @@
     border-radius: var(--radius-sm, 9px);
     cursor: pointer;
   }
+  .items-filters-toggle { display: none; }
+  .items-filters-toggle[data-on="true"] {
+    font-weight: 600;
+    background: var(--orange-wash);
+    border-color: var(--orange-ink);
+  }
   .items-select:focus-visible,
   .items-filter:focus-visible,
   .items-kind-tab:focus-visible,
@@ -575,6 +595,8 @@
     outline: 2px solid var(--focus, #B06A1A);
     outline-offset: 2px;
   }
+  /* The sliding row clips anything drawn outside it. */
+  .items-kind-tab:focus-visible { outline-offset: -3px; }
   .items-fchip {
     display: inline-flex;
     align-items: center;
@@ -618,20 +640,16 @@
     .items-list-col { position: static; max-height: none; overflow-y: visible; padding-right: 0; }
     .items-split[data-has-selection="false"] .items-reader { display: none; }
     .items-split[data-has-selection="true"] .items-list-col { display: none; }
-    .items-control-group { flex: 1 1 100%; max-width: none; }
-    .items-select { flex: 1 1 auto; min-width: 0; }
     .items-reader { padding: 16px 14px 20px; }
     .items-reader-close { display: inline-flex; align-items: center; justify-content: center; }
   }
-  @media (max-width: 640px) {
-    .items-kind-bar {
-      flex-wrap: wrap;
-      overflow-x: visible;
-      padding-right: 0;
-      gap: 4px 6px;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
+  /* Too narrow for the source and text filters beside each other: they wait
+     behind the filter button, so the list starts near the top. */
+  @container (max-width: 640px) {
+    .items-filters-toggle { display: inline-flex; align-items: center; }
+    .items-controls[data-open="false"] { display: none; }
+    .items-control-group, .items-control-group--filter { flex: 1 1 100%; max-width: none; }
+    .items-select { flex: 1 1 auto; min-width: 0; }
   }
   @media (max-width: 480px) {
     .items-gallery { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }

@@ -1,0 +1,16 @@
+{
+  "description": "The recording holds something the owner chose to leave out.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ab54e8f1004e8e02ff78a629f4c5e829b2b548e41da10014efe6efad47ba1d6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

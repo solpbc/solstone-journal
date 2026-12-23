@@ -3,7 +3,7 @@
 
 //! Cadence-pulse hook stages.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -33,6 +33,12 @@ const SENTENCE_MAX: usize = 240;
 const DETAILS_MAX: usize = 1800;
 const NEED_MAX: usize = 240;
 const SENSE_BYTES_MAX: usize = 64 * 1024;
+/// The day's longest activities stand for the day; a busy one has dozens.
+const MAX_DAY_ACTIVITIES: usize = 16;
+const DAY_TEXT_MAX: usize = 240;
+/// Devices overlap and finish at different speeds, so whatever ended this close
+/// to the day's latest is still the most recent thing.
+const RECENT_SECONDS: u64 = 30 * 60;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PulseSummary {
@@ -48,6 +54,8 @@ pub struct PulseWindowNote {
     activities: usize,
     input_segments: usize,
     input_activities: usize,
+    /// Of the day's activities, how many the account was written from.
+    day_activities: usize,
     since_ms: Value,
     gaps: Vec<Copy>,
 }
@@ -58,6 +66,7 @@ pub struct PulsePreState {
     default: PulseSummary,
     window: PulseWindowNote,
     completed_since: String,
+    day_so_far: String,
     as_of: String,
     awareness: String,
     recent_entities: String,
@@ -76,20 +85,40 @@ pub fn build(
     context: &ExecutionContext,
 ) -> Result<PrePostState, RuntimeOutcome> {
     // Preserve solstone/talent/pulse.py:284-333: a failed source packet skips generation.
-    build_packet(prepared, context)
-        .map(|state| PrePostState::Pulse(Box::new(state)))
-        .map_err(|detail| RuntimeOutcome::Skipped {
-            stage: "pulse".to_owned(),
-            talent: prepared.name.clone(),
-            reason: format!("pulse pre-hook failed: {detail}"),
-        })
+    let skipped = |reason: String| RuntimeOutcome::Skipped {
+        stage: "pulse".to_owned(),
+        talent: prepared.name.clone(),
+        reason,
+    };
+    let state = build_packet(prepared, context)
+        .map_err(|detail| skipped(format!("pulse pre-hook failed: {detail}")))?;
+    // Nothing new to say: the day's last account stands, with its own time.
+    if state.window.segments == 0
+        && state.window.activities == 0
+        && has_written_account(&context.journal, &state.day)
+    {
+        return Err(skipped("no_new_activity".to_owned()));
+    }
+    Ok(PrePostState::Pulse(Box::new(state)))
+}
+
+/// Whether the day already holds an account a model wrote, rather than the
+/// stand-in published when there was nothing to write from.
+fn has_written_account(journal: &Path, day: &str) -> bool {
+    let home = HomeContext::new(journal, Timestamp::now());
+    solstone_core_home::readers::read_latest(&home, day, "pulse", 0).is_some_and(|record| {
+        record.get("model").is_some_and(Value::is_string)
+            && string_or(record.get("full_details"), "") != default_pulse().full_details
+    })
 }
 
 /// Missing, deleted or hidden completion references are not activity evidence.
 pub fn unavailable_before_generate(state: &PrePostState) -> Option<&'static str> {
     match state {
         PrePostState::Pulse(state)
-            if state.window.segments == 0 && state.window.activities == 0 =>
+            if state.window.segments == 0
+                && state.window.activities == 0
+                && state.window.day_activities == 0 =>
         {
             Some("no_activity")
         }
@@ -112,7 +141,11 @@ pub fn unavailable_commit(
             "missing pulse state",
         ));
     };
-    if reason != "no_activity" || pulse.window.segments != 0 || pulse.window.activities != 0 {
+    if reason != "no_activity"
+        || pulse.window.segments != 0
+        || pulse.window.activities != 0
+        || pulse.window.day_activities != 0
+    {
         return Err(stage_error(
             "unavailable_commit",
             "pulse",
@@ -148,6 +181,10 @@ pub fn apply_prompt_override(
             (
                 "completed_since".to_owned(),
                 Value::String(state.completed_since.clone()),
+            ),
+            (
+                "day_so_far".to_owned(),
+                Value::String(state.day_so_far.clone()),
             ),
             (
                 "awareness".to_owned(),
@@ -259,7 +296,25 @@ fn build_packet(
     let day = pulse_day(prepared, &home);
     let mut gaps = Vec::new();
     let default = default_pulse();
-    let (completed, mut window) = completed_since(&prepared.config, context, &mut gaps);
+    let activities = day_activities(&home, &day);
+    let (units, mut window) =
+        completed_since(&prepared.config, context, &day, &activities, &mut gaps);
+    let (recent, earlier) = split_day(units, activities);
+    window.day_activities = recent
+        .iter()
+        .chain(&earlier)
+        .filter_map(|unit| unit.activity.as_deref())
+        .collect::<BTreeSet<_>>()
+        .len();
+    let of_kind = |activity: bool| {
+        recent
+            .iter()
+            .filter(|unit| unit.activity.is_some() == activity)
+            .map(|unit| unit.value.clone())
+            .collect::<Vec<_>>()
+    };
+    let completed = json!({"since_ms": window.since_ms, "input_segments": window.input_segments, "input_activities": window.input_activities, "segments": of_kind(false), "activities": of_kind(true)});
+    let day_so_far = earlier.into_iter().map(|unit| unit.value).collect();
     let awareness = awareness_context(&context.journal, &mut gaps);
     let recent = match load_recent_entity_names(&context.journal, 12) {
         Ok(Some(names)) => names,
@@ -277,6 +332,7 @@ fn build_packet(
         default,
         window,
         completed_since: compact_json(completed),
+        day_so_far: compact_json(Value::Array(day_so_far)),
         as_of: solstone_core_time::zoned_rfc3339(&home.now_local(), Precision::Secs, false),
         awareness: compact_json(awareness),
         recent_entities: compact_json(json!(recent)),
@@ -302,83 +358,217 @@ fn pulse_day(prepared: &PreparedTalent, home: &HomeContext) -> String {
         .map_or_else(|| home.today(), str::to_owned)
 }
 
+/// Something the day held: an activity, or a segment no activity covers yet.
+#[derive(Clone, Debug)]
+struct Unit {
+    /// The activity's id. A segment has none.
+    activity: Option<String>,
+    segments: Vec<String>,
+    /// When it ended, and how long it ran, in seconds.
+    ended: u64,
+    seconds: u64,
+    value: Value,
+}
+
+/// When a segment ended, in seconds into its day, and how long it ran, from its
+/// own name.
+fn segment_span(segment: &str) -> Option<(u64, u64)> {
+    let (began, length) = segment.split_once('_')?;
+    let part = |range: std::ops::Range<usize>| began.get(range)?.parse::<u64>().ok();
+    let began = part(0..2)? * 3600 + part(2..4)? * 60 + part(4..6)?;
+    let length = length.split('_').next()?.parse::<u64>().unwrap_or(0);
+    Some((began + length, length))
+}
+
+fn segment_names(record: &Map<String, Value>) -> Vec<String> {
+    record
+        .get("segments")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|segment| segment.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// A line of the day before what happened last: when it began and what it was.
+fn day_line(began: &str, facet: Option<&Value>, text: &str) -> Value {
+    json!({"began": began, "facet": facet, "activity": truncate(text, DAY_TEXT_MAX)})
+}
+
+/// The day's activities the owner can see.
+fn day_activities(home: &HomeContext, day: &str) -> Vec<Unit> {
+    solstone_core_home::readers::collect_activities(home, day, None)
+        .into_iter()
+        .filter_map(|record| {
+            let record = record.as_object()?;
+            if solstone_core_format::content::is_strava_reading(record) {
+                return None;
+            }
+            let text = string_or(
+                record.get("description"),
+                &string_or(record.get("title"), ""),
+            );
+            if text.is_empty() {
+                return None;
+            }
+            let time = string_or(record.get("display_time"), "");
+            let began = time.get(11..16).unwrap_or_default();
+            let segments = segment_names(record);
+            let spans = || segments.iter().filter_map(|name| segment_span(name));
+            Some(Unit {
+                activity: Some(string_or(record.get("id"), "")),
+                ended: spans().map(|(ended, _)| ended).max().unwrap_or_else(|| {
+                    segment_span(&format!("{}00_0", began.replace(':', "")))
+                        .map_or(0, |(ended, _)| ended)
+                }),
+                seconds: spans().map(|(_, seconds)| seconds).sum(),
+                value: day_line(began, record.get("facet"), &text),
+                segments,
+            })
+        })
+        .collect()
+}
+
+/// What happened last, and the day before it in the order it happened. New to
+/// the journal isn't the same as recent, because a device can hand over the
+/// morning after the afternoon: what ended well before the day's latest goes
+/// where it happened. A day with more than the prompt can carry keeps what took
+/// the most time.
+fn split_day(units: Vec<Unit>, mut day: Vec<Unit>) -> (Vec<Unit>, Vec<Unit>) {
+    let latest = units.iter().chain(&day).map(|unit| unit.ended).max();
+    let (mut recent, late): (Vec<_>, Vec<_>) = units
+        .into_iter()
+        .partition(|unit| Some(unit.ended + RECENT_SECONDS) >= latest);
+    day.retain(|held| !recent.iter().any(|unit| unit.activity == held.activity));
+    for unit in late {
+        let [name] = unit.segments.as_slice() else {
+            continue;
+        };
+        if unit.activity.is_some() || day.iter().any(|held| held.segments.contains(name)) {
+            continue;
+        }
+        let began = unit.ended.saturating_sub(unit.seconds);
+        let began = format!("{:02}:{:02}", began / 3600, began % 3600 / 60);
+        let text = string_or(unit.value.get("activity"), "");
+        day.push(Unit {
+            value: day_line(&began, None, &text),
+            ..unit
+        });
+    }
+    if recent.is_empty()
+        && let Some(last) = (0..day.len()).max_by_key(|&at| day[at].ended)
+    {
+        recent.push(day.swap_remove(last));
+    }
+    day.sort_by_key(|unit| std::cmp::Reverse(unit.seconds));
+    day.truncate(MAX_DAY_ACTIVITIES);
+    day.sort_by(|left, right| {
+        left.value["began"]
+            .as_str()
+            .cmp(&right.value["began"].as_str())
+    });
+    (recent, day)
+}
+
+/// The day's newly processed segments and activities that can be read, the
+/// latest first.
 fn completed_since(
     config: &Map<String, Value>,
     context: &ExecutionContext,
+    day: &str,
+    day_activities: &[Unit],
     gaps: &mut Vec<Copy>,
-) -> (Value, PulseWindowNote) {
+) -> (Vec<Unit>, PulseWindowNote) {
     let window = config.get("cadence_window").and_then(Value::as_object);
-    let mut segment_units = window
-        .and_then(|value| value.get("segments"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+    let mut listed = |kind: &str| {
+        let units = window
+            .and_then(|value| value.get(kind))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_object);
+        let mut of_day = Vec::new();
+        for unit in units {
+            match unit.get("day").and_then(Value::as_str) {
+                // Another day's work is no news about this one.
+                Some(other) if other != day => {}
+                Some(_) => of_day.push(unit.clone()),
+                None => gaps.push(Copy::MissingDay),
+            }
+        }
+        of_day
+    };
+    let mut segment_units = listed("segments");
     segment_units.retain(|unit| {
-        !unit["stream"]
-            .as_str()
+        !unit
+            .get("stream")
+            .and_then(Value::as_str)
             .is_some_and(|name| name.starts_with("lunchmoney."))
     });
-    let activity_units = window
-        .and_then(|value| value.get("activities"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    let since_ms = window
-        .and_then(|value| value.get("since_ms"))
-        .cloned()
-        .unwrap_or(Value::Null);
-    let mut units = segment_units
-        .iter()
-        .filter_map(|unit| {
-            unit.as_object()
-                .cloned()
-                .map(|unit| (unit_timestamp(&unit), "segment", unit))
-        })
-        .collect::<Vec<_>>();
-    units.extend(activity_units.iter().filter_map(|unit| {
-        unit.as_object()
-            .cloned()
-            .map(|unit| (unit_timestamp(&unit), "activity", unit))
-    }));
-    units.sort_by_key(|(ts, _, _)| std::cmp::Reverse(*ts));
-    let mut segments = Vec::new();
-    let mut activities = Vec::new();
-    for (_, kind, unit) in units.into_iter().take(MAX_UNITS) {
-        let Some(day) = unit.get("day").and_then(Value::as_str) else {
-            gaps.push(Copy::MissingDay);
-            continue;
-        };
-        if kind == "segment" {
-            if let Some(value) = read_segment_activity(day, &unit, context, gaps) {
-                segments.push(value);
-            }
-        } else if let Some(value) = read_activity(day, &unit, context, gaps) {
-            activities.push(value);
-        }
-    }
-    let note = PulseWindowNote {
-        segments: segments.len(),
-        activities: activities.len(),
+    let activity_units = listed("activities");
+    let mut note = PulseWindowNote {
+        segments: 0,
+        activities: 0,
         input_segments: segment_units.len(),
         input_activities: activity_units.len(),
-        since_ms: since_ms.clone(),
-        gaps: gaps.clone(),
+        day_activities: 0,
+        since_ms: window
+            .and_then(|value| value.get("since_ms"))
+            .cloned()
+            .unwrap_or(Value::Null),
+        gaps: Vec::new(),
     };
-    (
-        json!({"since_ms": since_ms, "input_segments": segment_units.len(), "input_activities": activity_units.len(), "segments": segments, "activities": activities}),
-        note,
-    )
-}
-
-fn unit_timestamp(unit: &Map<String, Value>) -> i64 {
-    unit.get("ts")
-        .and_then(Value::as_i64)
-        .or_else(|| {
-            unit.get("ts")
-                .and_then(Value::as_str)
-                .and_then(|value| value.parse().ok())
+    // One that can't be placed in the day is looked at first, so what is wrong
+    // with it is known.
+    let mut units = segment_units
+        .into_iter()
+        .map(|unit| {
+            let name = string_or(unit.get("segment"), "");
+            (segment_span(&name).map(|(ended, _)| ended), false, unit)
         })
-        .unwrap_or(0)
+        .chain(activity_units.into_iter().map(|unit| {
+            let id = string_or(unit.get("activity"), "");
+            let held = day_activities
+                .iter()
+                .find(|held| held.activity.as_deref() == Some(&id));
+            (held.map(|held| held.ended), true, unit)
+        }))
+        .collect::<Vec<_>>();
+    units.sort_by_key(|(ended, ..)| std::cmp::Reverse(ended.unwrap_or(u64::MAX)));
+    let mut read = Vec::new();
+    for (ended, is_activity, unit) in units {
+        if read.len() == MAX_UNITS {
+            break;
+        }
+        let value = if is_activity {
+            read_activity(day, &unit, context, gaps)
+        } else {
+            read_segment_activity(day, &unit, context, gaps)
+        };
+        let Some(value) = value else { continue };
+        if is_activity {
+            note.activities += 1;
+        } else {
+            note.segments += 1;
+        }
+        let segments = if is_activity {
+            value.as_object().map(segment_names).unwrap_or_default()
+        } else {
+            vec![string_or(unit.get("segment"), "")]
+        };
+        let spans = || segments.iter().filter_map(|name| segment_span(name));
+        read.push(Unit {
+            activity: is_activity.then(|| string_or(unit.get("activity"), "")),
+            ended: ended
+                .or_else(|| spans().map(|(ended, _)| ended).max())
+                .unwrap_or(0),
+            seconds: spans().map(|(_, seconds)| seconds).sum(),
+            segments,
+            value,
+        });
+    }
+    note.gaps = gaps.clone();
+    (read, note)
 }
 
 fn read_segment_activity(
@@ -667,7 +857,7 @@ fn summary_value(summary: &PulseSummary) -> Value {
     json!({"full_details": summary.full_details, "needs_you": summary.needs_you, "one_sentence": summary.one_sentence, "title": summary.title})
 }
 fn window_value(window: &PulseWindowNote) -> Value {
-    json!({"segments": window.segments, "activities": window.activities, "input_segments": window.input_segments, "input_activities": window.input_activities, "since_ms": window.since_ms, "gaps": window.gaps.iter().map(|gap| gap.render(ENGLISH)).collect::<Vec<_>>()})
+    json!({"segments": window.segments, "activities": window.activities, "input_segments": window.input_segments, "input_activities": window.input_activities, "day_activities": window.day_activities, "since_ms": window.since_ms, "gaps": window.gaps.iter().map(|gap| gap.render(ENGLISH)).collect::<Vec<_>>()})
 }
 
 #[cfg(test)]
@@ -746,6 +936,102 @@ mod tests {
     }
 
     #[test]
+    fn the_day_so_far_keeps_its_longest_activities_in_order() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("facets/work/activities")).unwrap();
+        fs::write(
+            root.path().join("facets/work/facet.json"),
+            r#"{"title":"Work"}"#,
+        )
+        .unwrap();
+        let mut rows: Vec<Value> = (0..20)
+            .map(|hour| {
+                json!({"id":format!("a{hour}"),"description":format!("activity {hour}"),"segments":[format!("{hour:02}0000_{}", if hour < 4 { 60 } else { 600 })]})
+            })
+            .collect();
+        rows.push(
+            json!({"id":"private","description":"private","hidden":true,"segments":["210000_900"]}),
+        );
+        rows.push(json!({"id":"run","description":"run","stream":"import.strava","segments":["220000_900"]}));
+        fs::write(
+            root.path().join("facets/work/activities/20261003.jsonl"),
+            rows.iter()
+                .map(|row| format!("{row}\n"))
+                .collect::<String>(),
+        )
+        .unwrap();
+        let home = HomeContext::new(root.path(), Timestamp::now());
+        let (recent, earlier) = split_day(Vec::new(), day_activities(&home, "20261003"));
+        assert_eq!(texts(&recent), ["activity 19"]);
+        let mut earlier = texts(&earlier);
+        assert_eq!(earlier.len(), MAX_DAY_ACTIVITIES);
+        let long = (4..19)
+            .map(|hour| format!("activity {hour}"))
+            .collect::<Vec<_>>();
+        earlier.retain(|text| long.iter().any(|kept| kept == text));
+        assert_eq!(earlier, long);
+    }
+
+    fn texts(units: &[Unit]) -> Vec<&str> {
+        units
+            .iter()
+            .map(|unit| unit.value["activity"].as_str().unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn what_reaches_the_journal_late_is_told_where_it_happened() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20261003";
+        fs::create_dir_all(root.path().join("facets/work/activities")).unwrap();
+        fs::write(root.path().join("facets/work/facet.json"), "{}").unwrap();
+        fs::write(
+            root.path().join("facets/work/activities/20261003.jsonl"),
+            [
+                json!({"id":"walk","description":"Walked the river path","segments":["080000_600"]}),
+                json!({"id":"plan","description":"Planned the workshop","segments":["150000_600"]}),
+            ]
+            .map(|row| format!("{row}\n"))
+            .concat(),
+        )
+        .unwrap();
+        let context = ExecutionContext {
+            journal: root.path().to_owned(),
+        };
+        let home = HomeContext::new(root.path(), Timestamp::now());
+        let told = |unit_day: &str, segment: &str, text: &str| {
+            let dir = format!("chronicle/{unit_day}/phone/{segment}/talents");
+            fs::create_dir_all(root.path().join(&dir)).unwrap();
+            fs::write(root.path().join(&dir).join("activity.md"), text).unwrap();
+            let config = json!({"cadence_window":{"segments":[{"day":unit_day,"stream":"phone","segment":segment,"ts":9}]}});
+            let held = day_activities(&home, day);
+            let config = config.as_object().unwrap();
+            let (units, note) = completed_since(config, &context, day, &held, &mut Vec::new());
+            let (recent, earlier) = split_day(units, held);
+            let owned = |units: &[Unit]| texts(units).join(" / ");
+            (note.input_segments, owned(&recent), owned(&earlier))
+        };
+        assert_eq!(
+            told(day, "073000_300", "Fed the hens"),
+            (
+                1,
+                "Planned the workshop".to_owned(),
+                "Fed the hens / Walked the river path".to_owned()
+            )
+        );
+        assert_eq!(
+            told(day, "151200_300", "Moved two tables"),
+            (
+                1,
+                "Moved two tables".to_owned(),
+                "Walked the river path / Planned the workshop".to_owned()
+            )
+        );
+        // The day before is no news about this one.
+        assert_eq!(told("20261002", "235000_300", "Locked up").0, 0);
+    }
+
+    #[test]
     fn bounded_batch_preserves_input_counts_and_missing_source_gaps() {
         let root = tempfile::TempDir::new().unwrap();
         let context = ExecutionContext {
@@ -761,12 +1047,13 @@ mod tests {
             .collect();
         let config = json!({"cadence_window":{"since_ms":1,"segments":segments,"activities":[{"day":"20260907","facet":"missing","activity":"missing","ts":20}]}});
         let mut gaps = Vec::new();
-        let (packet, window) = completed_since(config.as_object().unwrap(), &context, &mut gaps);
+        let config = config.as_object().unwrap();
+        let (read, window) = completed_since(config, &context, "20260907", &[], &mut gaps);
         assert_eq!(window.input_segments, 10);
         assert_eq!(window.input_activities, 1);
-        assert_eq!(window.segments, 7);
+        assert_eq!(window.segments, MAX_UNITS);
         assert_eq!(window.activities, 0);
-        assert_eq!(packet["segments"].as_array().unwrap().len(), 7);
+        assert_eq!(read.len(), MAX_UNITS);
         assert!(!window.gaps.is_empty());
     }
 
@@ -794,8 +1081,9 @@ mod tests {
         };
         let config = json!({"cadence_window":{"segments":[{"day":"20261017", "stream":"device_audio", "segment":"231713_12", "ts":1}]}});
         let mut gaps = Vec::new();
-        let (packet, window) = completed_since(config.as_object().unwrap(), &context, &mut gaps);
-        let segment = &packet["segments"][0];
+        let config = config.as_object().unwrap();
+        let (read, window) = completed_since(config, &context, "20261017", &[], &mut gaps);
+        let segment = &read[0].value;
         assert_eq!(segment["activity"], "Checked the irrigation pump.");
         assert_eq!(segment["segment"], "231713_12");
         assert_eq!(segment["stream"], "device_audio");
@@ -948,10 +1236,12 @@ mod tests {
                 activities: 0,
                 input_segments: 0,
                 input_activities: 0,
+                day_activities: 0,
                 since_ms: Value::Null,
                 gaps: Vec::new(),
             },
             completed_since: String::new(),
+            day_so_far: String::new(),
             as_of: "2026-09-07T09:34:00-06:00".to_owned(),
             awareness: String::new(),
             recent_entities: String::new(),

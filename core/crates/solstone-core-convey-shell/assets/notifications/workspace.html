@@ -19,7 +19,7 @@
     text-align: left;
   }
   .notices-row { display: flex; flex-wrap: wrap; gap: 4px 8px; width: 100%; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; }
-  .notices-row .notices-read::before { content: '\00b7'; margin-right: 8px; color: var(--ink-faint); font-weight: 400; }
+  .notices-row .notices-time::after, .notices-meta > *:not(:last-child)::after { content: '\00b7'; margin-left: 8px; color: var(--ink-faint); font-weight: 400; }
   .notices-action { display: inline-flex; align-items: center; padding: 0 14px; margin: 0 8px 8px 0; cursor: pointer; text-decoration: none; }
   .notices-toolbar .notices-action, .notices-actions .notices-action, .notices-undo .notices-action { margin: 0; }
   .notices-filter { border-color: transparent; background: transparent; color: var(--ink-soft); border-radius: 7px; }
@@ -44,7 +44,6 @@
   .notices-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .notices-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
   .notices-meta p { margin: 0; }
-  .notices-meta > * + *::before { content: '\00b7'; margin-right: 8px; color: var(--ink-faint); font-weight: 400; }
   .notices-message { outline: none; }
   .notices-message:not(.notices-week-bar) {
     background: var(--cream-bright);

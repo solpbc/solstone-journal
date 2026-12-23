@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
@@ -168,6 +168,7 @@ fn network_has_exact_shape_undated_rows_and_truncation() {
         BTreeSet::from(
             [
                 "entity_id",
+                "evidence_class_totals",
                 "evidence_limit",
                 "filters",
                 "limit",
@@ -797,6 +798,7 @@ fn empty_partial_and_absent_indexes_have_distinct_results_without_writes() {
         BTreeSet::from(
             [
                 "entity_id",
+                "evidence_class_totals",
                 "evidence_limit",
                 "filters",
                 "limit",
@@ -1108,6 +1110,8 @@ fn network_preview_caps_high_degree_and_zero_limit() {
     prin.weight = 100;
     rows.push(prin);
 
+    rows.push(SeedEdge::new("self", "seen", "attended-with", None, "seen"));
+
     let mut future = SeedEdge::new("self", "future", "works-with", Some("20270101"), "future");
     future.weight = 100;
     rows.push(future);
@@ -1122,7 +1126,7 @@ fn network_preview_caps_high_degree_and_zero_limit() {
         ..NetworkRequest::default()
     };
     let response = load_entity_network(&root, "self", &req, Some("prin"), ATTENDANCE).unwrap();
-    assert_eq!(response.total_neighbors, 101);
+    assert_eq!(response.total_neighbors, 102);
     assert_eq!(response.neighbors.len(), 100);
     for n in 0..100 {
         assert_eq!(response.neighbors[n].entity_id, format!("p{n:03}"));
@@ -1141,7 +1145,12 @@ fn network_preview_caps_high_degree_and_zero_limit() {
     let zero_resp =
         load_entity_network(&root, "self", &zero_req, Some("prin"), ATTENDANCE).unwrap();
     assert!(zero_resp.neighbors.is_empty());
-    assert_eq!(zero_resp.total_neighbors, 101);
+    assert_eq!(zero_resp.total_neighbors, 102);
+    // Every neighbor is counted in its class, returned or not.
+    assert_eq!(
+        zero_resp.evidence_class_totals,
+        BTreeMap::from([("attendance".to_string(), 1), ("semantic".to_string(), 101)])
+    );
 
     cleanup(root);
 }

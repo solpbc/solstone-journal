@@ -1,0 +1,26 @@
+{
+  "description": "Button: mark every unread notification as read.",
+  "context": "Notification history, /app/notifications/. Shown when every unread notification is on screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "60e07994d7d1a2ec84bf6f0ae8f749879df2f3734bd1a1550696acc6f8c9a5b8",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

@@ -289,8 +289,13 @@ assert(!firstBatch.includes(clockSentence), firstBatch);
 const prevFormat = window.JournalFormat;
 window.JournalFormat = { timestamp: (iso) => iso };
 const laterBatch = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, since_ms: 1700000000000, gaps: []}});
+// An account of the day says so, and doesn't call itself anything less.
+const dayAccount = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, day_activities: 12, since_ms: 1700000000000, gaps: ['<missing>']}});
 window.JournalFormat = prevFormat;
 assert(laterBatch.includes(clockSentence), laterBatch);
+assert(dayAccount.includes('12') && dayAccount.includes(new Date(1700000000000).toISOString()), dayAccount);
+assert(!dayAccount.includes(window.JournalI18n.render('journal.window.home.narrative.coverage.overlap')), dayAccount);
+assert(dayAccount.includes('&lt;missing&gt;'), dayAccount);
 
 const markdownCalls = [];
 window.AppServices = {

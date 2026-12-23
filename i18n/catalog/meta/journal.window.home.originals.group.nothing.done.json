@@ -1,0 +1,16 @@
+{
+  "description": "the answer stopped before it did anything",
+  "context": "after an answer for one month and device stopped at once",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e7983c1715f93003382237a86fdd263b0026f1a23d9ad6be0d4987d84af8054",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

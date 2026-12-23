@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = ค้นหาก
 
 journal.window.entities.accessible.name.sort.entities = จัดเรียงเอนทิตี
 
-journal.window.entities.aliases.other.names = ชื่ออื่น: { $aliases }
-
 journal.window.entities.button.detail.reattach = เชื่อมโยงอีกครั้ง
 
 journal.window.entities.button.label.attach.to.facet = เชื่อมโยงกับ facet
@@ -1694,8 +1692,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = ใช้ "{ $source_name }" เป็นชื่อแทน
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = เลิกซ่อน { $entity_name } แล้ว
 
 journal.window.entities.visible.text.attach.to = เชื่อมโยงกับ
@@ -2372,8 +2368,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = หลัก�
 journal.window.facets.curation.disclosure.label.source.identifiers = ตัวระบุแหล่งข้อมูล
 
 journal.window.facets.curation.disclosure.label.technical.details = รายละเอียดทางเทคนิค
-
-journal.window.facets.curation.evidence.drawer.title = หลักฐาน
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     *[other] แสดง { $shown } จาก { $total_quantity ->
@@ -3845,10 +3839,6 @@ journal.window.map.count.night = { $quantity ->
 
 journal.window.map.count.reading = { $quantity ->
     *[other] ค่าที่วัดได้ { $count } ค่า
-}
-
-journal.window.map.count.record = { $quantity ->
-    *[other] { $count } รายการ
 }
 
 journal.window.map.count.visit = { $quantity ->

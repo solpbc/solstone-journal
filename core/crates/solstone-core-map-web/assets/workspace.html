@@ -350,17 +350,16 @@
   .map-columns {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
+  /* First in the page, for a narrow one and for a screen reader; beside the
+     list where there's room. */
   .map-figure-card {
+    grid-area: 1 / 2;
     position: sticky;
     top: var(--space-4);
   }
-}
-
-.map-list-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
+  .map-day-list {
+    grid-area: 1 / 1;
+  }
 }
 
 .map-list {
@@ -385,6 +384,55 @@
 .map-row[data-active] {
   background: var(--cream-bright);
   box-shadow: inset 3px 0 var(--orange);
+}
+
+.map-fold {
+  border-top: 1px solid var(--hairline);
+}
+
+.map-fold:first-child {
+  border-top: 0;
+}
+
+.map-fold-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+
+.map-fold-line::before {
+  content: "▸";
+  font-size: 0.85em;
+  color: var(--orange-text-aa);
+  transition: transform 0.15s ease;
+}
+
+.map-fold-line[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.map-fold-line:hover {
+  color: var(--ink);
+}
+
+.map-fold-line:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.map-fold-rows {
+  margin-bottom: var(--space-3);
 }
 
 .map-row-time {
@@ -449,6 +497,7 @@
   color: var(--orange-text-aa);
   font: inherit;
   font-size: 0.9rem;
+  text-align: start;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -468,6 +517,8 @@
 
 .map-pieces summary {
   cursor: pointer;
+  min-height: var(--touch-min);
+  align-content: center;
 }
 
 .map-pieces ul {
@@ -484,6 +535,12 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
   background: var(--panel);
+}
+
+@media (max-width: 599px) {
+  .map-canvas {
+    height: 300px;
+  }
 }
 
 .map-canvas .leaflet-container,
@@ -814,6 +871,7 @@ button.map-month-row:hover { background: var(--cream); }
   ];
   const DEVICE_TIERS = new Set(['light', 'balanced', 'full']);
   let mapState = null;
+  let dayData = null;
   let ctx = null;
   let epoch = 0;
   let pageAbort = null;
@@ -1231,7 +1289,7 @@ button.map-month-row:hover { background: var(--cream); }
     if (entry.place_ref?.owner_name) {
       reasons.push(window.JournalI18n.render('journal.window.map.place.named.reason', [['name', String(entry.place_ref.owner_name)]]));
     }
-    if (entry.kind === "stay") {
+    if (entry.kind === "stay" && !entry.reports) {
       reasons.push(window.JournalI18n.render('journal.window.map.entry.stay.precise.reason', [...quantityArgs(entry.count)]));
     }
     // A stay's margin is the journal's circle around its readings, not one
@@ -1239,7 +1297,8 @@ button.map-month-row:hover { background: var(--cream); }
     const entryDevice = asArray(data.devices)[entry.device] || {};
     const isPhotoVisit = entry.kind === "visit" && (entryDevice.platform === "photo" || entryDevice.word_key === "photo");
     const isCheckIn = entry.kind === "visit" && entryDevice.platform === "check_in";
-    const kind = entry.kind === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : (isCheckIn ? 'checkin' : 'visit'));
+    // A visit one device reported can be placed by a stay another made.
+    const kind = entry.kind === 'stay' || entry.placed_by === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : (isCheckIn ? 'checkin' : 'visit'));
     if (place?.at) {
       reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.margin.inside.place`, [
         ['margin_meters', String(margin)], ['place', String(place.at.name)],
@@ -1257,7 +1316,7 @@ button.map-month-row:hover { background: var(--cream); }
         ? window.JournalI18n.render('journal.window.map.entry.margin.within', [['area', String(within)]])
         : entry.kind === "readings"
           ? window.JournalI18n.render('journal.window.map.entry.readings.within', [['area', String(within)]])
-          : entry.kind === "stay"
+          : kind === "stay"
             ? window.JournalI18n.render('journal.window.map.entry.stay.within', [['area', String(within)]])
             : isPhotoVisit
               ? window.JournalI18n.render('journal.window.map.entry.photo.within', [['area', String(within)]])
@@ -1268,7 +1327,7 @@ button.map-month-row:hover { background: var(--cream); }
       reasons.push(window.JournalI18n.render('journal.window.map.entry.area.town.reason', [['town', String(entry.area.town)], ['distance_km', String(entry.area.town_km)]]));
     }
     const accuracy = entry.kind === "visit" ? entry.point?.[2] : null;
-    if (entry.kind === "visit" && !place && data.accuracy?.installed && Number.isFinite(accuracy) && accuracy > 100) {
+    if (kind !== "stay" && entry.kind === "visit" && !place && data.accuracy?.installed && Number.isFinite(accuracy) && accuracy > 100) {
       reasons.push(window.JournalI18n.render(
         isPhotoVisit
           ? 'journal.window.map.entry.photo.margin.too.wide'
@@ -1299,6 +1358,14 @@ button.map-month-row:hover { background: var(--cream); }
     return entry.at ? moment(entry.at, day) : "";
   }
 
+  // What a row rests on: each device's own report of the stop, then the
+  // readings that count with it.
+  function entryMetaLines(entry, data) {
+    const lines = (entry.reports || [entry]).map((report) => entryMeta(report, data));
+    if (entry.readings) lines.push(plural(entry.readings, "reading"));
+    return lines;
+  }
+
   function entryMeta(entry, data) {
     const device = asArray(data.devices)[entry.device] || {};
     const many = asArray(data.devices).length > 1;
@@ -1317,10 +1384,12 @@ button.map-month-row:hover { background: var(--cream); }
           : 'journal.window.map.window.explanation.from.a.photo'));
         if (entry.arrival) parts.push(moment(entry.arrival, data.day));
       } else {
-        const displayDay = rangeDay(entry.arrival, entry.departure, data.day);
+        // A device can say it left on a later day than this one.
+        const left = entry.departure || entry.left;
+        const displayDay = rangeDay(entry.arrival, left, data.day);
         parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
         parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
-        parts.push(entry.departure ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(entry.departure, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
+        parts.push(left ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(left, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
       }
     } else {
       parts.push(deviceDescription('from', device, 'journal.window.map.device.from'));
@@ -1374,7 +1443,7 @@ button.map-month-row:hover { background: var(--cream); }
       <span class="map-row-time">${escapeHtml(time)}</span>
       <span class="map-row-mark ${markClass(entry)}" aria-hidden="true"></span>
       <div><p class="map-row-title">${escapeHtml(entryTitle(entry))}</p>${where}${placeLink(entry.place_ref)}
-      <p class="map-muted">${escapeHtml(entryMeta(entry, data))}</p>${why}${entryActions(entry, index)}</div></li>`;
+      ${entryMetaLines(entry, data).map((line) => `<p class="map-muted">${escapeHtml(line)}</p>`).join("")}${why}${entryActions(entry, index)}</div></li>`;
   }
 
   function accuracyCard(status) {
@@ -1508,14 +1577,15 @@ button.map-month-row:hover { background: var(--cream); }
     return markupHtml(window.JournalI18n.renderMarkup(`journal.window.map.attribution.${source}`, [], { elements }));
   }
 
-  // A grouped record can link to several segments. Only a unique record
-  // for this exact day, stream and segment can take us back to the right row.
+  // A row can link to several segments, and a segment can be behind several
+  // rows. A link takes us to the one row with this exact day, stream and
+  // segment, or to the one stop when loose readings share its segment.
   function linkedEntry(entries, day) {
     const target = new URLSearchParams(window.location.hash.slice(1));
     const stream = target.get("stream");
     const key = target.get("segment");
     if (!stream || !key) return -1;
-    let found = -1;
+    const found = [];
     for (const [index, entry] of entries.entries()) {
       const matches = asArray(entry.segments).some((segment) => {
         if (segment.segment !== key) return false;
@@ -1523,17 +1593,151 @@ button.map-month-row:hover { background: var(--cream); }
         return link.origin === window.location.origin && link.pathname === `/app/transcripts/${day}` &&
           link.searchParams.get("stream") === stream && link.hash === `#${key}`;
       });
-      if (!matches) continue;
-      if (found !== -1) return -1;
-      found = index;
+      if (matches) found.push(index);
     }
-    return found;
+    const stops = found.filter((index) => ["visit", "stay"].includes(entries[index].kind));
+    if (found.length === 1) return found[0];
+    return stops.length === 1 ? stops[0] : -1;
+  }
+
+  // The day's readings between two stops are one line that opens in place. A
+  // day can hold hundreds, so rows are written when it opens, a page at a time.
+  const ROWS_PAGE = 40;
+  let dayFolds = [];
+  // How far each fold was open, by the page's place in the browser's history,
+  // so Back finds the day as it was left.
+  const openFolds = new Map();
+
+  function openFoldsHere() {
+    const id = window.history?.state?.solRoute?.id;
+    if (!id) return null;
+    if (!openFolds.has(id)) openFolds.set(id, new Map());
+    return openFolds.get(id);
+  }
+
+  function foldKey(fold, data) {
+    return `${data.day} ${data.entries[fold.indexes[0]].first?.utc}`;
+  }
+
+  function foldRows(fold, data, from) {
+    return fold.indexes.slice(from, fold.shown).map((index) => renderEntry(data.entries[index], index, data)).join("");
+  }
+
+  function foldMore(fold) {
+    const left = fold.indexes.length - fold.shown;
+    return left > 0
+      ? `<button type="button" class="map-stays-more" data-map-fold-more>${window.JournalI18n.renderHtml('journal.window.map.place.stays.show.more', [['remaining', String(left)]])}</button>`
+      : "";
+  }
+
+  // "12 readings · 7:41 AM–9:05 AM"
+  function foldLine(fold, data) {
+    const runs = fold.indexes.map((index) => data.entries[index]);
+    const count = runs.reduce((sum, run) => sum + run.count, 0);
+    const last = runs.map((run) => run.last).reduce((a, b) => (Date.parse(b?.utc) > Date.parse(a?.utc) ? b : a));
+    const { first } = runs[0];
+    const when = first.day === last.day && first.clock === last.clock ? moment(first, data.day) : range(first, last, data.day);
+    return `${plural(count, "reading")} · ${when}`;
+  }
+
+  function renderDayList(data) {
+    const entries = asArray(data.entries);
+    const between = entries.some((entry) => entry.kind === "visit" || entry.kind === "stay");
+    const known = openFoldsHere();
+    dayFolds = [];
+    if (!entries.length) return "";
+    const items = [];
+    let run = null;
+    entries.forEach((entry, index) => {
+      if (between && entry.kind !== "readings") {
+        run = null;
+        items.push(renderEntry(entry, index, data));
+        return;
+      }
+      if (!run) {
+        run = { indexes: [], shown: 0 };
+        items.push(dayFolds.push(run) - 1);
+      }
+      run.indexes.push(index);
+    });
+    dayFolds.forEach((fold) => {
+      // With no stop to be between, the readings are the day and stay open.
+      fold.shown = Math.min(fold.indexes.length, known?.get(foldKey(fold, data)) || (between ? 0 : ROWS_PAGE));
+    });
+    if (!between) {
+      return `<div data-map-fold="0"><ol class="map-list" data-map-fold-rows>${foldRows(dayFolds[0], data, 0)}</ol>${foldMore(dayFolds[0])}</div>`;
+    }
+    return `<ol class="map-list">${items.map((item) => {
+      if (typeof item === "string") return item;
+      const fold = dayFolds[item];
+      const open = fold.shown > 0;
+      return `<li class="map-fold" data-map-fold="${item}"><button type="button" class="map-fold-line" aria-expanded="${open}" aria-controls="map-fold-${item}">${escapeHtml(foldLine(fold, data))}</button>
+        <div class="map-fold-rows" id="map-fold-${item}"${open ? "" : " hidden"}><ol class="map-list" data-map-fold-rows>${foldRows(fold, data, 0)}</ol>${open ? foldMore(fold) : ""}</div></li>`;
+    }).join("")}</ol>`;
+  }
+
+  // Write a fold's rows up to `shown`, and the button for any after them.
+  function growFold(fold, box, data, shown) {
+    const from = fold.shown;
+    fold.shown = Math.min(fold.indexes.length, shown);
+    openFoldsHere()?.set(foldKey(fold, data), fold.shown);
+    const list = box.querySelector("[data-map-fold-rows]");
+    list.insertAdjacentHTML("beforeend", foldRows(fold, data, from));
+    box.querySelector("[data-map-fold-more]")?.remove();
+    list.insertAdjacentHTML("afterend", foldMore(fold));
+  }
+
+  function setFold(fold, box, data, open) {
+    const line = box.querySelector(".map-fold-line");
+    if (!line) return;
+    line.setAttribute("aria-expanded", String(open));
+    const rows = box.querySelector(".map-fold-rows");
+    if (open) {
+      rows.removeAttribute("hidden");
+      if (!fold.shown) growFold(fold, box, data, ROWS_PAGE);
+      openFoldsHere()?.set(foldKey(fold, data), fold.shown);
+    } else {
+      rows.setAttribute("hidden", "");
+      openFoldsHere()?.delete(foldKey(fold, data));
+    }
+  }
+
+  // The row of a record, its fold opened as far as it if it's in one.
+  function rowOf(index) {
+    const at = dayFolds.findIndex((fold) => fold.indexes.includes(index));
+    const box = at === -1 ? null : root.querySelector(`[data-map-fold="${at}"]`);
+    if (box && dayData) {
+      const fold = dayFolds[at];
+      setFold(fold, box, dayData, true);
+      const place = fold.indexes.indexOf(index);
+      if (place >= fold.shown) growFold(fold, box, dayData, Math.ceil((place + 1) / ROWS_PAGE) * ROWS_PAGE);
+    }
+    return root.querySelector(`[data-map-entry="${index}"]`);
+  }
+
+  function onDayListClick(event, data) {
+    const show = event.target.closest("[data-map-show]");
+    if (show) {
+      focusEntry(Number(show.getAttribute("data-map-show")), true);
+      return;
+    }
+    const box = event.target.closest("[data-map-fold]");
+    const fold = box && dayFolds[Number(box.getAttribute("data-map-fold"))];
+    if (!fold) return;
+    const line = event.target.closest(".map-fold-line");
+    if (line) {
+      setFold(fold, box, data, line.getAttribute("aria-expanded") !== "true");
+    } else if (event.target.closest("[data-map-fold-more]")) {
+      // The button is written again below the new rows; focus goes to the first.
+      const next = fold.indexes[fold.shown];
+      growFold(fold, box, data, fold.shown + ROWS_PAGE);
+      focusNode(box.querySelector(`[data-map-entry="${next}"]`));
+    }
   }
 
   function renderDay(data) {
-    const entries = asArray(data.entries);
+    dayData = data;
     const devices = asArray(data.devices);
-    const list = entries.map((entry, index) => renderEntry(entry, index, data)).join("");
     const mapCard = data.map
       ? `<section class="map-card map-figure-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.map')}">
           <div class="map-canvas" id="map-canvas" role="region" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.map.of.the.records.listed.here')}"></div>
@@ -1546,15 +1750,14 @@ button.map-month-row:hover { background: var(--cream); }
     const tabsMarkup = mapTabsNav("day", { day: data.day });
     if (dayNavEl) dayNavEl.innerHTML = tabsMarkup;
     reveal(`${dayNavEl ? "" : tabsMarkup}
-      ${devices.map((device) => renderDevice(device, data.day)).join("")}
       <div class="map-columns">
-        <section class="map-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
-          <div class="map-list-head"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.the.day.in.order')}</h2>
-          <span class="map-muted">${escapeHtml(plural(entries.length, "record"))}</span></div>
-          <ol class="map-list">${list}</ol>
-        </section>
         ${mapCard}
+        <section class="map-card map-day-list" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
+          <h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.the.day.in.order')}</h2>
+          ${renderDayList(data)}
+        </section>
       </div>
+      ${devices.map((device) => renderDevice(device, data.day)).join("")}
       ${accuracy}
       <section class="map-card"><details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.this.is.drawn')}</summary>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.your.journal.draws.this.from.the')}</p>
@@ -1563,14 +1766,13 @@ button.map-month-row:hover { background: var(--cream); }
         ${accuracyDrawn(data.accuracy)}
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.for.readings.the.times.are.the')}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stay.is.worked.out.from')}</p>
+        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.one.stop.one.row')}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.on.the.map.a.run.of')}</p>
       </details></section>
       <section class="map-card"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.deleting.any.of.this')}</h2>
         <p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.every.record.above.opens.in.transcripts')}</p>
       </section>`);
-    root.querySelectorAll("[data-map-show]").forEach((button) => {
-      button.addEventListener("click", () => focusEntry(Number(button.getAttribute("data-map-show")), true));
-    });
+    root.querySelector(".map-day-list")?.addEventListener("click", (event) => onDayListClick(event, data));
     root.querySelectorAll("[data-accuracy]").forEach((button) => {
       button.addEventListener("click", () => accuracyAction(button.getAttribute("data-accuracy"), data));
     });
@@ -1603,7 +1805,10 @@ button.map-month-row:hover { background: var(--cream); }
     if (!L || !element || !data.map) return;
     const ink = cssColor("--ink-soft", "#5B5246");
     const orange = cssColor("--orange", "#e8913a");
-    const map = L.map(element, { attributionControl: false, zoomControl: false, zoomSnap: 0.5, worldCopyJump: false });
+    // The map is the first thing on the day. Under a finger, one scrolls the
+    // page past it and two move the map.
+    const touch = Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+    const map = L.map(element, { attributionControl: false, zoomControl: false, zoomSnap: 0.5, worldCopyJump: false, dragging: !touch });
     L.control.zoom({
       zoomInTitle: window.JournalI18n.render('journal.window.map.leaflet.zoom.in'),
       zoomOutTitle: window.JournalI18n.render('journal.window.map.leaflet.zoom.out'),
@@ -1692,12 +1897,12 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function focusEntry(index, onMap, scroll = { block: "nearest", behavior: "smooth" }) {
+    const row = rowOf(index);
     root.querySelectorAll("[data-map-entry]").forEach((row) => {
       if (Number(row.getAttribute("data-map-entry")) === index) row.setAttribute("data-active", "");
       else row.removeAttribute("data-active");
     });
     if (!scroll) return;
-    const row = root.querySelector(`[data-map-entry="${index}"]`);
     if (!onMap) {
       row?.scrollIntoView?.(scroll);
       return;
@@ -1900,24 +2105,16 @@ button.map-month-row:hover { background: var(--cream); }
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
           : stay.kind === "check_in"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
-          : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported');
+          : "";
       const date = dayDate(stay.day);
       const dayText = String(stay.day || "").slice(0, 4) !== currentYear ? shortDayWithYear(stay.day) : shortDay(stay.day);
       const label = date ? window.JournalI18n.render('journal.window.map.date.short.weekday', [['weekday', String(SHORT_WEEKDAYS[date.getDay()])], ['date', String(dayText)]]) : stay.day;
-      const startClock = stay.start ? formatClock(stay.start) : "";
-      const endClock = stay.end ? formatClock(stay.end) : "";
-      let when;
-      if (stay.kind === "photo" || (startClock && endClock && startClock === endClock)) {
-        when = startClock || endClock || "";
-      } else if (startClock && !endClock) {
-        when = window.JournalI18n.render('journal.window.map.time.since', [['start', String(startClock)]]);
-      } else if (!startClock && endClock) {
-        when = window.JournalI18n.render('journal.window.map.time.until', [['end', String(endClock)]]);
-      } else {
-        when = `${startClock}–${endClock}`;
-      }
+      const { start, end } = stay;
+      const when = start && end && start.day === end.day && start.clock === end.clock
+        ? moment(start, stay.day)
+        : range(start, end, stay.day);
       return `<li><span class="map-muted"><a class="map-link" href="/app/map/${escapeHtml(stay.day)}">${escapeHtml(label)}</a></span>
-        <span>${escapeHtml(when)} · ${escapeHtml(how)}</span></li>`;
+        <span>${escapeHtml([when, how].filter(Boolean).join(" · "))}</span></li>`;
     };
     let shownStays = Math.min(stays.length, PLACE_STAYS_PAGE);
     const visits = stays.slice(0, shownStays).map(renderStayRow).join("");
@@ -1951,6 +2148,7 @@ button.map-month-row:hover { background: var(--cream); }
     const staysList = root.querySelector("[data-place-stays-list]");
     moreBtn?.addEventListener("click", () => {
       const nextEnd = Math.min(stays.length, shownStays + PLACE_STAYS_PAGE);
+      const firstNew = shownStays;
       if (staysList) staysList.insertAdjacentHTML("beforeend", stays.slice(shownStays, nextEnd).map(renderStayRow).join(""));
       shownStays = nextEnd;
       const left = stays.length - shownStays;
@@ -1958,6 +2156,7 @@ button.map-month-row:hover { background: var(--cream); }
         moreBtn.textContent = window.JournalI18n.render('journal.window.map.place.stays.show.more', [['remaining', String(left)]]);
       } else {
         moreBtn.remove();
+        focusNode(staysList?.querySelectorAll("li")[firstNew]);
       }
     });
     const form = root.querySelector("[data-place-form]");
@@ -2002,7 +2201,9 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function renderWeek(data) {
-    const days = asArray(data.days);
+    // Days that haven't come are left out, unless something is kept on one.
+    const now = data.now;
+    const days = asArray(data.days).filter((day) => !now || day.day <= now.day || day.readings || asArray(day.items).length);
     const sections = days.map((day) => {
       const items = asArray(day.items);
       const blocks = items.map((item) => {
@@ -2016,18 +2217,20 @@ button.map-month-row:hover { background: var(--cream); }
           return h * 60 + m;
         };
         const from = minute(start, 0);
-        const to = Math.max(minute(end, 1440), from + 1);
+        // A stop still going today has only reached the present.
+        const to = Math.max(minute(end, day.day === now?.day ? minute(now, 1440) : 1440), from + 1);
         return `<span data-kind="${escapeHtml(item.kind)}" style="left:${(from / 14.4).toFixed(2)}%;width:${((to - from) / 14.4).toFixed(2)}%"></span>`;
       }).join("");
       const dayDevices = asArray(day.devices);
       const manyDevices = dayDevices.length > 1;
       const rows = items.map((item) => {
         const rawDev = Number.isInteger(item.device) ? dayDevices[item.device] : null;
+        const names = new Set(asArray(item.reports || [item]).map((report) => dayDevices[report.device]).filter(Boolean));
         const devLabel = rawDev === "photo"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
           : rawDev === "check-in"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
-          : (manyDevices && rawDev ? rawDev : null);
+          : (manyDevices ? listed([...names]) : null);
         const metaParts = [];
         if (devLabel) metaParts.push(`<span class="map-muted">${escapeHtml(devLabel)}</span>`);
         if (item.place_ref?.id) {
@@ -2045,11 +2248,13 @@ button.map-month-row:hover { background: var(--cream); }
         ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
-    const weekStep = `<a class="map-link" href="/app/map/week/${escapeHtml(data.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>
-      <a class="map-link" href="/app/map/week/${escapeHtml(data.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
+    const after = now && data.next > now.day
+      ? ""
+      : `<a class="map-link" href="/app/map/week/${escapeHtml(data.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
+    const weekStep = `<a class="map-link" href="/app/map/week/${escapeHtml(data.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>${after}`;
     pageShell(
       window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(data.start))]]),
-      `<section class="map-card">${sections}</section>
+      `<section class="map-card">${sections || `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.calendar.location.none')}</p>`}</section>
       <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>`,
       mapTabsNav("week", { day: data.start }),
       { stepNav: weekStep, stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.other.weeks.and.this.month') }
@@ -2311,7 +2516,16 @@ button.map-month-row:hover { background: var(--cream); }
         const dev = devArr[it.device];
         const deviceKey = dev?.key ?? (typeof it.device === "string" ? it.device : String(it.device ?? ""));
         const isPhoto = dev?.platform === "photo" || dev?.word_key === "photo";
-        rawItems.push({ item: it, deviceKey, deviceObj: dev || null, isPhoto, dayStr });
+        // What each device said of the stop: more than one when they agreed.
+        const reports = asArray(it.reports || [it]).map((report) => ({
+          kind: report.kind,
+          count: report.count,
+          deviceKey: it.reports ? devArr[report.device]?.key ?? String(report.device ?? "") : deviceKey,
+          deviceObj: devArr[report.device] || null,
+          start: (report.arrival ?? report.first)?.utc ?? null,
+          end: (report.departure ?? report.last)?.utc ?? null,
+        }));
+        rawItems.push({ item: it, deviceKey, isPhoto, reports, dayStr });
       }
     }
 
@@ -2321,45 +2535,21 @@ button.map-month-row:hover { background: var(--cream); }
     }
     if (data.after) pushDayItems(data.after.items, data.after.devices, "after");
 
-    // 1. Drop exact duplicates
+    // 1. A stop on two days is one: the same report is in both.
+    const sameReport = (a, b) => a.deviceKey === b.deviceKey && a.kind === b.kind && a.start === b.start && a.end === b.end;
     const deduped = [];
     for (const raw of rawItems) {
-      const it = raw.item;
-      const isDup = deduped.some((ex) => {
-        const exIt = ex.item;
-        if (ex.deviceKey !== raw.deviceKey) return false;
-        if (exIt.kind !== it.kind) return false;
-        const arrEx = (exIt.arrival ?? exIt.first)?.utc ?? null;
-        const arrIt = (it.arrival ?? it.first)?.utc ?? null;
-        const depEx = (exIt.departure ?? exIt.last)?.utc ?? null;
-        const depIt = (it.departure ?? it.last)?.utc ?? null;
-        return arrEx === arrIt && depEx === depIt;
-      });
-      if (!isDup) deduped.push(raw);
+      if (!deduped.some((ex) => ex.reports.some((a) => raw.reports.some((b) => sameReport(a, b))))) deduped.push(raw);
     }
 
-    // 2. Drop arrival-only visit when complete report is later, within 3 min UTC, points <= 300m
-    const merged = [];
-    for (let i = 0; i < deduped.length; i++) {
-      const a = deduped[i];
-      const itA = a.item;
-      const isArrivalOnly = itA.kind === "visit" && itA.arrival && !itA.departure;
-      if (isArrivalOnly && itA.arrival.utc && itA.point) {
-        const tA = Date.parse(itA.arrival.utc);
-        const hasComplete = deduped.some((b, j) => {
-          if (i === j) return false;
-          const itB = b.item;
-          if (b.deviceKey !== a.deviceKey) return false;
-          if (itB.kind !== "visit" || !itB.arrival || !itB.departure || !itB.arrival.utc || !itB.point) return false;
-          const tB = Date.parse(itB.arrival.utc);
-          if (tB < tA) return false;
-          if (tB - tA > 3 * 60 * 1000) return false;
-          return ptDist(itA.point, itB.point) <= 300;
-        });
-        if (hasComplete) continue;
-      }
-      merged.push(a);
-    }
+    // 2. Drop a visit a device reported only on arrival when its complete
+    // report is no earlier, within 3 min UTC, and no more than 300 m away
+    const completes = (a, b) => a.deviceKey === b.deviceKey && a.kind === "visit" && b.kind === "visit"
+      && a.start && !a.end && b.start && b.end
+      && Date.parse(b.start) >= Date.parse(a.start) && Date.parse(b.start) - Date.parse(a.start) <= 3 * 60 * 1000;
+    const merged = deduped.filter((a) => !deduped.some((b) => b !== a && a.item.point && b.item.point
+      && a.reports.some((ra) => b.reports.some((rb) => completes(ra, rb)))
+      && ptDist(a.item.point, b.item.point) <= 300));
 
     // 3. Local minutes from month start
     function localMinute(timeObj) {
@@ -2471,8 +2661,8 @@ button.map-month-row:hover { background: var(--cream); }
 
       return {
         device: s.deviceKey,
-        deviceObj: s.raw?.deviceObj || null,
         isPhoto: Boolean(s.raw?.isPhoto),
+        reports: s.raw.reports,
         kind: it.kind,
         days: s.days,
         openEnded: s.openEnded,
@@ -3295,15 +3485,15 @@ button.map-month-row:hover { background: var(--cream); }
             const choiceOfStop = m.choices.find((c) => c.test(s));
             const cellOfStop = choiceOfStop?.areas.find((a) => a.id === s.cellId);
             const bits = [
-              s.kind === "stay"
-                ? window.JournalI18n.render('journal.window.map.month.day.stay.readings', quantityArgs(s.item.count))
+              ...s.reports.map((report) => report.kind === "stay"
+                ? window.JournalI18n.render('journal.window.map.month.day.stay.readings', quantityArgs(report.count))
                 : s.isPhoto
                   ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
-                  : s.deviceObj?.platform === "check_in"
+                  : report.deviceObj?.platform === "check_in"
                   ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
-                  : s.deviceObj
-                    ? deviceDescription('visit', s.deviceObj, 'journal.window.map.entry.reported.visit', String(s.deviceObj.phrase ?? ''))
-                    : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported'),
+                  : report.deviceObj
+                    ? deviceDescription('visit', report.deviceObj, 'journal.window.map.entry.reported.visit', String(report.deviceObj.phrase ?? ''))
+                    : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported')),
               s.start == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.arrival') : s.end == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.departure') : "",
             ].filter(Boolean);
             if (!s.onMap) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.hidden.from.the.map'));

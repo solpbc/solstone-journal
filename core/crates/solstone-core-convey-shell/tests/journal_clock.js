@@ -365,6 +365,10 @@ if (!isReverse) {
   const segTime = Format.segmentTime('143000');
   assert.ok(segTime.includes('14:30'), `segmentTime must contain 14:30: ${segTime}`);
 
+  // Only a caller whose lines share a minute asks for the seconds.
+  assert.ok(Format.segmentTimeOfDay('143007_0', { seconds: true }).includes('30:07'));
+  assert.ok(!Format.segmentTimeOfDay('143007_0').includes('07'));
+
   // The key's own wall time, rendered the way the page renders times, with
   // no zone applied to it.
   const segDisplay = NetworkRender.segmentDisplay({ day: '20260930', name: '143000' });

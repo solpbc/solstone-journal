@@ -1821,17 +1821,9 @@ journal.window.network.modal.title = จับคู่อุปกรณ์
 
 journal.window.network.mode.byo.body.note = อุปกรณ์ของคุณเชื่อมต่อกับ journal โดยตรง ไม่มีข้อมูลผ่าน { $company }
 
-journal.window.network.mode.byo.desc = อุปกรณ์ของคุณเข้าถึง journal ผ่านเครือข่ายของคุณเอง ไม่ว่าจะเป็น wifi เดียวกันหรือ VPN ของคุณ นี่คือค่าเริ่มต้น
-
-journal.window.network.mode.byo.desc.closed = อุปกรณ์ของคุณเข้าถึง journal ผ่านเครือข่ายของคุณเอง ไม่ว่าจะเป็น wifi เดียวกันหรือ VPN ของคุณ เมื่อคุณเปิดให้เข้าถึง
-
-journal.window.network.mode.byo.disclosure = เส้นทางนี้ไม่ผ่าน { $company }
-
 journal.window.network.mode.byo.name = ของคุณเอง
 
 journal.window.network.mode.hosted.desc = เข้าถึง journal ของคุณจากที่ไหนก็ได้ผ่านรีเลย์ที่ { $company } ดำเนินการให้คุณ
-
-journal.window.network.mode.hosted.disclosure = ดำเนินการโดย { $company }
 
 journal.window.network.mode.hosted.name = เครือข่ายส่วนตัว
 
@@ -2659,11 +2651,7 @@ journal.window.thinking.button.label.hours = 24 ชั่วโมง
 
 journal.window.thinking.button.label.instructions = คำแนะนำ
 
-journal.window.thinking.button.label.next.day = วันถัดไป
-
 journal.window.thinking.button.label.output = ผลลัพธ์
-
-journal.window.thinking.button.label.previous.day = วันก่อนหน้า
 
 journal.window.thinking.button.label.run.log = บันทึกการทำงาน
 
@@ -4419,10 +4407,6 @@ journal.window.oauth.step.two.reconnect = ขั้นตอนที่ 2 จ�
 journal.window.network.free.selector.hint = คุณเลือกได้ เปลี่ยนได้ทุกเมื่อ ไม่ว่าจะแบบไหน การเชื่อมต่อระหว่างอุปกรณ์กับ journal ของคุณก็เข้ารหัสจากต้นทางถึงปลายทาง ไม่มีสิ่งใดระหว่างทางอ่านการเชื่อมต่อนั้นได้
 
 journal.window.network.free.mode.hosted.desc = เชื่อมต่อกับ journal ของคุณจากที่ไหนก็ได้ผ่านรีเลย์ที่ { $slot1 } ดำเนินการให้คุณ ใช้งานฟรี ไม่ต้องลงชื่อเข้าใช้
-
-journal.window.network.free.turnon.surface = { $slot1 } เป็นผู้ดำเนินการและรับผิดชอบรีเลย์นี้ การเชื่อมต่อเข้ารหัสจากต้นทางถึงปลายทาง รีเลย์ส่งต่อข้อมูลที่เข้ารหัสซึ่งรีเลย์อ่านไม่ได้ { $slot2 } เห็นว่ามีการเชื่อมต่อที่เข้ารหัส
-
-journal.window.network.free.active.surface = อุปกรณ์ของคุณเชื่อมต่อกับ journal ได้จากที่ไหนก็ได้ { $slot1 } เป็นผู้ดำเนินการและรับผิดชอบรีเลย์นี้ การเชื่อมต่อเข้ารหัสจากต้นทางถึงปลายทาง และ { $slot2 } เห็นว่ามีการเชื่อมต่อที่เข้ารหัส
 
 journal.window.network.free.detail.summary = วิธีปกป้องการเชื่อมต่อนี้
 

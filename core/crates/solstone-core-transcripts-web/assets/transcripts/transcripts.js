@@ -2596,11 +2596,11 @@
       const startHour = timelineStart / 60;
       const endHour = timelineEnd / 60;
       const hourPx = endHour > startHour ? (y(timelineStart + 60) - y(timelineStart)) : 0;
-      // On compressed mobile rails the bottom "midnight" label shifts upward by its
-      // own height so it stays inside the rail; stepping every 2 hours (and skipping
-      // the penultimate hour when tight) keeps every label readable without colliding.
+      // On a short rail, label every second hour. The last label sits above its
+      // line to stay inside the rail, so an hour close to the end gives way to it:
+      // one line of text, half the next, and a gap.
       const labelStep = hourPx > 0 && hourPx < 22 ? 2 : 1;
-      const skipPenultimate = hourPx > 0 && hourPx < 26;
+      const crowdsEnd = h => hourPx > 0 && h < endHour && (endHour - h) * hourPx < 32;
 
       for (let h = startHour; h <= endHour; h++) {
         const hourLine = document.createElement('div');
@@ -2609,8 +2609,7 @@
         grid.appendChild(hourLine);
 
         const isBoundary = h === startHour || h === endHour;
-        const isPenultimate = h === endHour - 1 && endHour - startHour >= 2;
-        if (isBoundary || (!((skipPenultimate && isPenultimate)) && (h - startHour) % labelStep === 0)) {
+        if (isBoundary || (!crowdsEnd(h) && (h - startHour) % labelStep === 0)) {
           const lab = document.createElement('div');
           lab.className = 'tr-label';
           lab.style.top = y(h * 60) + 'px';
@@ -10415,7 +10414,7 @@
       });
       showSwitch.append(link);
     }
-    document.querySelector('.tr-day-head')?.insertBefore(showSwitch, document.getElementById('trStretchBtn'));
+    document.querySelector('.tr-day-head')?.append(showSwitch);
 
     function chooseShow(choice) {
       if (choice === showFilter) return;

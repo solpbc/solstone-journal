@@ -232,11 +232,14 @@ test('a filed note replaces file-derived metadata and keeps the matched entry ac
   const note = env.window.renderHit({ ...hit, item }, '/app/transcripts/20260403');
   const metadata = note.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(baseline.includes(hit.agent_label));
-  assert.ok(baseline.includes(hit.time));
+  // One time, however many the hit carries, and never the stored one.
   const clock = env.window.JournalFormat.time(hit.ts);
+  const stored = env.window.JournalFormat.segmentTimeOfDay(hit.segment);
   assert.ok(baseline.includes(clock));
+  assert.ok(!baseline.includes(stored));
+  assert.ok(!baseline.includes(hit.time));
   assert.ok(!metadata.includes(clock));
-  assert.ok(!metadata.includes(hit.time));
+  assert.ok(!metadata.includes(stored));
   assert.ok(!metadata.includes(hit.agent_label));
   assert.ok(metadata.includes(env.window.JournalFormat.importItem(item)));
   assert.ok(metadata.includes(env.window.JournalFormat.filedDay(hit.day)));
@@ -246,7 +249,7 @@ test('a filed note replaces file-derived metadata and keeps the matched entry ac
   const transcript = { kind: 'transcripts', source: 'imported' };
   const timed = metaSpans(env, { ...hit, item: transcript }).map((span) => span.textContent);
   assert.ok(timed.includes(clock));
-  assert.ok(timed.includes(hit.time));
+  assert.ok(!timed.includes(stored));
   assert.ok(!timed.includes(hit.agent_label));
 });
 
@@ -268,8 +271,10 @@ test('screen-text continuation hits retain their segment citation and direct lin
       stream: 'ja1r', segment: '090000_300', minute: '02:05', time: '09:02:05',
       text: 'a continuation chunk without its original heading',
     }, '/app/transcripts/20260403');
-    // The citation is the time the server names.
-    assert.strictEqual(card.querySelector('.search-citation').textContent, '09:02:05');
+    // The citation is the time the server names, on the page's clock.
+    assert.strictEqual(card.querySelector('.search-citation').textContent, env.window.JournalFormat.segmentTimeOfDay('090205'));
+    assert.ok(!card.querySelector('.search-meta').textContent.includes('09:02:05'));
+    assert.ok(!card.textContent.includes('090000_300'));
     const links = card.querySelectorAll('a');
     assert.strictEqual(links.length, 1);
     assert.strictEqual(links[0].href, '/app/transcripts/20260403?stream=ja1r#090000_300');
@@ -503,7 +508,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   });
 
   // 1. Voice hit: omits modality badge, keeps glow label even when device label contains "glow",
-  //    prepends .search-speaker, trims HH:MM:SS to HH:MM (full time in title), ignores hit.ts duplicate,
+  //    prepends .search-speaker, names one time on the page's clock, ignores hit.ts duplicate,
   //    links to hit.glow_url, and omits raw stored-entry button/pre.
   const voiceCard = env.window.renderHit({
     day: '20261212',
@@ -528,10 +533,9 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   assert.deepStrictEqual(voiceMeta, [
     i18n.render('journal.window.search.glow.label'),
     'My Glow Phone',
-    '09:14',
+    env.window.JournalFormat.segmentTimeOfDay('091422'),
   ]);
   assert.strictEqual(voiceSpans[1].getAttribute('title'), 'glow_dev_1');
-  assert.strictEqual(voiceSpans[2].getAttribute('title'), '09:14:22');
   const voiceSpeakers = voiceCard.querySelectorAll('.search-speaker');
   assert.strictEqual(voiceSpeakers.length, 1);
   assert.strictEqual(voiceSpeakers[0].textContent, i18n.render('journal.window.search.message.you') + ':');
@@ -565,7 +569,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     i18n.render('journal.window.search.glow.label'),
     i18n.render('journal.window.search.glow.modality.typed'),
     'Desk Mac',
-    '09:15',
+    env.window.JournalFormat.segmentTimeOfDay('091504'),
   ]);
   assert.strictEqual(typedCard.querySelectorAll('.search-speaker').length, 0, 'typed hit must never render .search-speaker');
 

@@ -5,7 +5,6 @@
   'use strict';
 
   // --- owner-facing strings ---
-  const DRAWER_LABEL = window.JournalI18n.render('journal.window.facets.curation.evidence.drawer.title');
   const META_SEPARATOR = ' · ';
   // --- end owner-facing strings ---
 
@@ -21,19 +20,22 @@
     return Number.isFinite(count) && count > sampleCount ? count : sampleCount;
   }
 
-  function formatEvidenceLine(displayedCount, totalCount) {
-    // G2-B08: a bare "3 of 29" beside the word "evidence" reads as an id or a
-    // rank. Say what the two numbers are.
-    const total = window.JournalI18n.cardinalQuantity(totalCount);
-    if (displayedCount < totalCount) {
-      return window.JournalI18n.render('journal.window.facets.curation.evidence.showing.partial', [
-        ['shown_quantity', window.JournalI18n.cardinalQuantity(displayedCount)], ['shown', String(displayedCount)],
-        ['total_quantity', total], ['total', String(totalCount)],
-      ]);
-    }
-    return window.JournalI18n.render('journal.window.facets.curation.evidence.total.pieces', [
-      ['quantity', total], ['count', String(totalCount)],
-    ]);
+  function countArgs(name, value) {
+    return [[name === 'count' ? 'quantity' : `${name}_quantity`, window.JournalI18n.cardinalQuantity(value)],
+      [name, value.toLocaleString(window.JournalI18n.formatLocale)]];
+  }
+
+  // The fold says how much there is; how much of it is listed is said once it
+  // is open, where the list is.
+  function formatEvidenceLabel(totalCount) {
+    return window.JournalI18n.render('journal.window.facets.curation.evidence.total.pieces', countArgs('count', totalCount));
+  }
+
+  function shownHtml(displayedCount, totalCount) {
+    if (displayedCount >= totalCount) return '';
+    return `<p class="curation-evidence-shown">${window.JournalI18n.renderHtml('journal.window.facets.curation.evidence.showing.partial', [
+      ...countArgs('shown', displayedCount), ...countArgs('total', totalCount),
+    ])}</p>`;
   }
 
   function sampleFields(sample) {
@@ -89,19 +91,17 @@
     const sampleCount = samples.length;
     if (sampleCount === 0) return null;
     const totalCount = totalCountFor(item, sampleCount);
-    const bodyHtml = `<ul class="drawer-evidence">${samples.map(renderSample).join('')}</ul>`;
+    const bodyHtml = `${shownHtml(sampleCount, totalCount)}<ul class="drawer-evidence">${samples.map(renderSample).join('')}</ul>`;
     return {
       id: `curation-evidence:${String(item?.kind ?? '')}:${String(item?.key ?? '')}`,
       open: false,
-      label: DRAWER_LABEL,
-      line: formatEvidenceLine(sampleCount, totalCount),
+      label: formatEvidenceLabel(totalCount),
       bodyHtml,
     };
   }
 
   const CurationEvidence = {
     buildEvidenceDrawerProps,
-    formatEvidenceLine,
   };
   global.CurationEvidence = CurationEvidence;
   if (typeof module !== 'undefined' && module.exports) {

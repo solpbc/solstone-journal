@@ -732,6 +732,7 @@ async fn index_plate_network_returns_neighbors_for_a_directory_hit() {
                 "limit",
                 "evidence_limit",
                 "total_neighbors",
+                "evidence_class_totals",
                 "neighbors"
             ]
             .map(str::to_string)
@@ -9176,6 +9177,63 @@ async fn tidy_up_shows_discovered_pairs_with_their_basis_and_real_facets() {
 }
 
 #[tokio::test]
+async fn an_entity_lists_each_possible_duplicate_once_by_facet_title() {
+    let j = Journal::new();
+    write(
+        j.path(),
+        "facets/work/facet.json",
+        json!({"title": "Harbor Team"}),
+    );
+    write(
+        j.path(),
+        "facets/home/facet.json",
+        json!({"title": "At Home"}),
+    );
+    for (id, name) in [("ann", "Ann"), ("annie", "Annie"), ("anna", "Anna")] {
+        seed_entity(j.path(), id, name);
+    }
+    write(
+        j.path(),
+        "entities/hidden/entity.json",
+        json!({"id":"hidden","name":"Hidden","type":"Person","blocked":true}),
+    );
+    let candidates = [
+        r#"{"facet":"work","source_slug":"ann","target_slug":"annie","status":"open","evidence":{"basis":"same-email","detection_count":5}}"#,
+        r#"{"facet":"home","source_slug":"annie","target_slug":"ann","status":"open","evidence":{"basis":"shared-alias","detection_count":3}}"#,
+        r#"{"facet":"retired","source_slug":"ann","target_slug":"annie","status":"open","evidence":{"basis":"same-email","detection_count":2}}"#,
+        r#"{"facet":"home","source_slug":"anna","target_slug":"ann","status":"open","evidence":{"basis":"name-variant","detection_count":1}}"#,
+        r#"{"facet":"home","source_slug":"hidden","target_slug":"ann","status":"open","evidence":{"detection_count":9}}"#,
+        r#"{"facet":"home","source_slug":"gone","target_slug":"ann","status":"open","evidence":{"detection_count":9}}"#,
+        r#"{"facet":"home","source_slug":"annie","target_slug":"anna","status":"open","evidence":{"detection_count":9}}"#,
+    ]
+    .join("\n")
+        + "\n";
+    write_raw(
+        j.path(),
+        "entities/review-candidates.jsonl",
+        candidates.as_bytes(),
+    );
+    let (status, body) = call(j.path(), "/app/entities/api/journal/entity/ann").await;
+    assert_eq!(status, 200, "{body}");
+    // Joined across facets and directions; a facet with no title is not named.
+    assert_eq!(
+        body["open_merge_suggestions"],
+        json!([
+            {
+                "other_id": "annie", "other_dir": "annie", "other_name": "Annie",
+                "bases": ["same-email", "shared-alias"],
+                "facets": ["Harbor Team", "At Home"],
+            },
+            {
+                "other_id": "anna", "other_dir": "anna", "other_name": "Anna",
+                "bases": ["name-variant"],
+                "facets": ["At Home"],
+            },
+        ])
+    );
+}
+
+#[tokio::test]
 async fn tidy_up_pages_both_groups() {
     let j = Journal::new();
     write(j.path(), "facets/work/facet.json", json!({"title": "Work"}));
@@ -10715,8 +10773,7 @@ async fn journal_entity_route_surfaces_looks_like_id_voice_count_and_hydrated_vo
     assert_eq!(status, 200, "{id_payload}");
     assert_eq!(id_payload["looks_like_id"], true);
     assert_eq!(id_payload["voice_sample_count"], 0);
-    assert_eq!(id_payload["open_merge_suggestions_count"], 0);
-    assert!(id_payload["open_merge_suggestion"].is_null());
+    assert_eq!(id_payload["open_merge_suggestions"], json!([]));
 
     // 2. Person with saved voiceprints + segment audio + transcript reports count
     //    on detail and hydrates audio_url/text/offset_s/end_s when ?hydrate=1.

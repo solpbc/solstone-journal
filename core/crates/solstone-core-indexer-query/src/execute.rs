@@ -1758,6 +1758,22 @@ impl OwnerIndex {
             .fetch_day_hits(&plan.0, days, limit, true, true)
     }
 
+    /// The entities whose search entry holds `phrase`, each with the text of
+    /// one entry. Matches and entity entries are intersected by row id, so a
+    /// name found in thousands of ordinary entries reads none of their text.
+    pub fn entities_mentioning(
+        &self,
+        phrase: &str,
+    ) -> Result<BTreeMap<String, String>, IndexAccessError> {
+        if !self.connection.has_table("chunk_sources")? {
+            return Ok(BTreeMap::new());
+        }
+        let expression = format!("\"{}\"", phrase.replace('"', "\"\""));
+        self.connection
+            .entity_entries(&expression)
+            .map_err(|error| self.connection.classify(error))
+    }
+
     #[cfg(any(test, feature = "test-hooks"))]
     pub fn query_counters(&self) -> QueryCounters {
         QueryCounters {
@@ -5033,6 +5049,31 @@ impl QueryConnection {
             .map_err(|error| self.classify(error))?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| self.classify(error))
+    }
+
+    fn entity_entries(&self, expression: &str) -> rusqlite::Result<BTreeMap<String, String>> {
+        let rowids = self
+            .connection
+            .prepare(
+                "SELECT rowid FROM chunk_sources \
+                 WHERE path >= 'entity_search:' AND path < 'entity_search;' \
+                 INTERSECT SELECT rowid FROM chunks WHERE chunks MATCH ?",
+            )?
+            .query_map([expression], |row| row.get::<_, i64>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut entry = self
+            .connection
+            .prepare("SELECT path, content FROM chunks WHERE rowid = ?")?;
+        let mut entries = BTreeMap::new();
+        for rowid in rowids {
+            let (path, content) = entry.query_row([rowid], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?;
+            if let Some(entity_id) = path.strip_prefix("entity_search:") {
+                entries.entry(entity_id.to_owned()).or_insert(content);
+            }
+        }
+        Ok(entries)
     }
 
     fn indexed_entity_ids(&mut self) -> Result<BTreeSet<String>, IndexAccessError> {

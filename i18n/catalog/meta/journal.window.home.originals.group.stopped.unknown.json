@@ -1,0 +1,16 @@
+{
+  "description": "why the work for one month and device stopped: the result of the last part could not be learned",
+  "context": "after an answer for one month and device stopped early",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "00b01c2fd9b3bcf7625007ffb1a230a1799abe74ae1437996091529e6591188a",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

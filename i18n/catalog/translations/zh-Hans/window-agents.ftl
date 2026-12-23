@@ -1821,17 +1821,9 @@ journal.window.network.modal.title = 配对设备
 
 journal.window.network.mode.byo.body.note = 你的设备直接连到你的 journal。没有任何流量经过 { $company }。
 
-journal.window.network.mode.byo.desc = 你的设备通过你自己的网络连上你的 journal：同一无线局域网，或你自己的 VPN。这是默认选项。
-
-journal.window.network.mode.byo.desc.closed = 一旦你向这些设备开放，你的设备就能通过你自己的网络连上你的 journal，同一无线局域网或你自己的 VPN 都可以。
-
-journal.window.network.mode.byo.disclosure = 连接从不经过 { $company }
-
 journal.window.network.mode.byo.name = 你自己的
 
 journal.window.network.mode.hosted.desc = 通过 { $company } 为你运行的中继，从任何地方连上你的 journal。
-
-journal.window.network.mode.hosted.disclosure = 由 { $company } 运营
 
 journal.window.network.mode.hosted.name = 专用网络
 
@@ -2659,11 +2651,7 @@ journal.window.thinking.button.label.hours = 24 小时
 
 journal.window.thinking.button.label.instructions = 指令
 
-journal.window.thinking.button.label.next.day = 下一天
-
 journal.window.thinking.button.label.output = 输出
-
-journal.window.thinking.button.label.previous.day = 上一天
 
 journal.window.thinking.button.label.run.log = 运行日志
 
@@ -4419,10 +4407,6 @@ journal.window.oauth.step.two.reconnect = 第 2 步，共 2 步 · 重新连接
 journal.window.network.free.selector.hint = 由你选择，随时可切换。无论哪种方式，你的设备和你的 journal 之间的连接都是端到端加密的；中间任何环节都无法读取。
 
 journal.window.network.free.mode.hosted.desc = 通过 { $slot1 } 为你运行的中继，从任何地方连上你的 journal。免费，且无需登录。
-
-journal.window.network.free.turnon.surface = { $slot1 } 运行这个中继并对其负责。连接经过端到端加密；中继转发它无法读取的加密字节。{ $slot2 } 能看到曾经有过一次加密连接。
-
-journal.window.network.free.active.surface = 你的设备可以从任何地方连上你的 journal。{ $slot1 } 运行这个中继并对其负责。连接经过端到端加密，且 { $slot2 } 能看到曾经有过一次加密连接。
 
 journal.window.network.free.detail.summary = 这是如何受保护的
 

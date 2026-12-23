@@ -1288,6 +1288,7 @@ fn policy_only_approval_settles_locally_and_frees_the_slot() {
         Some("done"),
         "{observed:?}"
     );
+    assert_eq!(running(&deps.operations), None);
     let report = observed.report.as_ref().unwrap();
     assert_eq!(report["settlement"]["state"], "settled");
     assert_eq!(report["attempts"][0]["native"]["effect"], "deleted");
@@ -1407,6 +1408,11 @@ fn policy_only_uncertain_remnant_stays_in_the_slot_and_status_reports_it() {
     let observed = status(&deps.operations, started.generation()).unwrap();
     assert!(observed.worker_settled);
     assert_eq!(observed.state, ApprovalState::Held, "{observed:?}");
+    // It still keeps the slot, so a page that opens now has to know.
+    assert_eq!(
+        running(&deps.operations).as_deref(),
+        Some(started.generation())
+    );
     assert_eq!(observed.actor_phase.as_deref(), Some("degraded"));
     assert_eq!(observed.reason_code.as_deref(), Some("failed"));
     assert_eq!(
@@ -1469,6 +1475,15 @@ fn a_busy_segment_refuses_the_approval_and_releases_nothing() {
     let observed = status(&deps.operations, started.generation()).unwrap();
     assert_eq!(observed.state, ApprovalState::Refused, "{observed:?}");
     assert_eq!(observed.reason_code.as_deref(), Some("trash_unavailable"));
+    // Until a page is told, the refusal keeps every other operation out.
+    assert!(operation::is_busy(&deps.operations));
+    assert_eq!(
+        running(&deps.operations).as_deref(),
+        Some(started.generation())
+    );
+    let _told = response(&deps.operations, started.generation()).unwrap();
+    assert_eq!(running(&deps.operations), None);
+    assert!(!operation::is_busy(&deps.operations));
     assert!(segment.join("audio.flac").exists());
     assert!(
         solstone_core_trash::list(journal.path())

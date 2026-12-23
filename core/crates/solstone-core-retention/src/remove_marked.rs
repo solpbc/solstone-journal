@@ -1224,6 +1224,18 @@ impl ReviewedGroup {
     }
 }
 
+/// The journal-relative path of each file `mark` names, in its own order: what
+/// a removal's report calls it.
+#[cfg(any(unix, windows))]
+#[must_use]
+pub fn reviewed_files(mark: &Mark) -> Vec<String> {
+    mark.proposal
+        .names
+        .iter()
+        .map(|name| reviewed_relative(mark, name))
+        .collect()
+}
+
 #[cfg(any(unix, windows))]
 fn reviewed_layout(mark: &Mark) -> solstone_core_journal_io::paths::SegmentLayout {
     use solstone_core_journal_io::paths::{DEFAULT_STREAM, SegmentLayout};

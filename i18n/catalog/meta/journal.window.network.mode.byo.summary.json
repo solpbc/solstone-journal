@@ -1,0 +1,23 @@
+{
+  "description": "Network view copy, one sentence on the choice where devices reach the journal over the owner's own network.",
+  "context": "Journal window. Network view copy, one sentence on the choice where devices reach the journal over the owner's own network.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e76d1b5b14ca06b695753a29529caf70b21842ffa3a1f300aab43cd29c32f259",
+  "max_length": 138,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

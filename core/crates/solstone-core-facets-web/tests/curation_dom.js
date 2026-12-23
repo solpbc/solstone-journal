@@ -18,6 +18,10 @@ const dateFormatSource = fs.readFileSync(
   path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static/date_format.js'),
   'utf8'
 );
+const drawerSource = fs.readFileSync(
+  path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static/drawer.js'),
+  'utf8'
+);
 const curationEvidenceSource = fs.readFileSync(
   path.join(manifestDir, 'assets/curation/curation_evidence.js'),
   'utf8'
@@ -49,11 +53,15 @@ function dataKey(attribute) {
   return attribute.slice(5).replace(/-([a-z])/g, (_, character) => character.toUpperCase());
 }
 
+function decodeEntities(value) {
+  return value.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity]);
+}
+
 function parseAttributes(source, element) {
   const pattern = /([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
   let match;
   while ((match = pattern.exec(source))) {
-    element.setAttribute(match[1], match[2] ?? match[3] ?? match[4] ?? '');
+    element.setAttribute(match[1], decodeEntities(match[2] ?? match[3] ?? match[4] ?? ''));
   }
 }
 
@@ -65,7 +73,7 @@ function parseHtml(html, root) {
   let match;
   const text = (element, value) => {
     const trimmed = value.replace(/\s+/g, ' ').trim();
-    const decoded = trimmed.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity]);
+    const decoded = decodeEntities(trimmed);
     if (trimmed) element.ownText = (element.ownText ? element.ownText + ' ' : '') + decoded;
   };
   while ((match = tags.exec(html))) {
@@ -89,6 +97,11 @@ function parseHtml(html, root) {
 }
 
 function selectorMatches(element, selector) {
+  if (selector.includes(':')) {
+    if (selector.includes(':checked') && !element.checked) return false;
+    if (selector.includes(':not([disabled])') && element.disabled) return false;
+    return selectorMatches(element, selector.replace(':checked', '').replace(':not([disabled])', ''));
+  }
   const attributes = [...selector.matchAll(/\[([^\]=]+)(?:=["']?([^\]"']+)["']?)?\]/g)];
   const simple = selector.replace(/\[[^\]]+\]/g, '');
   const tag = simple.match(/^[a-zA-Z][\w-]*/);
@@ -156,6 +169,23 @@ class Element {
     this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
     this.parentElement = null;
   }
+  get nextElementSibling() { return this.sibling(1); }
+  get previousElementSibling() { return this.sibling(-1); }
+  sibling(step) {
+    const siblings = this.parentElement?.children || [];
+    return siblings[siblings.indexOf(this) + step] || null;
+  }
+  insertAdjacentElement(place, element) {
+    assert.ok(['beforebegin', 'afterend'].includes(place), place);
+    element.remove();
+    const siblings = this.parentElement.children;
+    siblings.splice(siblings.indexOf(this) + (place === 'afterend' ? 1 : 0), 0, element);
+    element.parentElement = this.parentElement;
+    return element;
+  }
+  replaceWith(element) { this.insertAdjacentElement('afterend', element); this.remove(); }
+  prepend(child) { child.parentElement = this; this.children.unshift(child); }
+  scrollIntoView() { this.scrolledTo = true; }
   matches(selector) { return selector.split(',').some((part) => selectorMatches(this, part.trim())); }
   closest(selector) {
     let current = this;
@@ -164,32 +194,55 @@ class Element {
   }
   querySelector(selector) { return queryAll(this, selector)[0] || null; }
   querySelectorAll(selector) { return queryAll(this, selector); }
-  addEventListener() {}
+  addEventListener(type, listener) {
+    this.listeners ??= {};
+    (this.listeners[type] ??= []).push(listener);
+  }
 }
 
 function flush() {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-async function renderWorkspace(payload) {
+async function renderWorkspace(payload, post = async () => ({})) {
   const root = new Element('section');
   root.setAttribute('data-curation-root', '');
+  const body = new Element('body');
+  body.appendChild(root);
+  let focused = body;
+  Element.prototype.focus = function focus() { focused = this; };
   const windowObj = { createViewReady: () => () => {},
     AppServices: { escapeHtml: escapeForTest },
-    Drawer: { render: () => '', preserveOpen: (_root, render) => render() },
-    apiJson: async () => JSON.parse(JSON.stringify(payload)),
+    apiJson: async (url, options) => (options?.method === 'POST'
+      ? post(url)
+      : JSON.parse(JSON.stringify(payload))),
   };
   const context = vm.createContext({
     window: windowObj,
-    document: { querySelector: (selector) => (selector === '[data-curation-root]' ? root : null) },
+    document: {
+      body,
+      // What the page loses focus with, a removed element, gives it back.
+      get activeElement() { return focused.closest('body') || body === focused ? focused : body; },
+      createElement: (tag) => new Element(tag),
+      querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
+    },
     console,
   });
   loadWindowCatalog(context);
   vm.runInContext(dateFormatSource, context);
+  vm.runInContext(drawerSource, context);
   vm.runInContext(curationEvidenceSource, context);
   vm.runInContext(workspaceScript, context);
   for (let i = 0; i < 5; i += 1) await flush();
+  root.page = context;
   return root;
+}
+
+async function press(root, button) {
+  assert.ok(button, 'the button to press is on the page');
+  button.focus();
+  root.listeners.click.forEach((listener) => listener({ type: 'click', target: button }));
+  for (let i = 0; i < 5; i += 1) await flush();
 }
 
 // The served state still carries entity merge suggestions; the page sets them
@@ -336,24 +389,103 @@ test('curation evidence plain sample renders seeded stream label with raw name i
   assert.strictEqual(spanMatch[2], 'LABEL-ONE', 'span text is seeded label');
 });
 
-test('a speaker pair sample reads its label and keeps the raw stream name in technical details', () => {
-  const html = fs.readFileSync(path.join(manifestDir, 'assets/curation/workspace.html'), 'utf8');
-  const start = html.indexOf('  function speakerCandidatePairSampleHtml(sample) {');
-  assert.ok(start > 0, 'test exercises the production sample renderer');
-  let depth = 0;
-  let end = html.indexOf('{', start);
-  for (; end < html.length; end += 1) {
-    if (html[end] === '{') depth += 1;
-    if (html[end] === '}' && --depth === 0) break;
-  }
+test('the fold on a facet suggestion says how much there is, not only how much it lists', () => {
   const env = createCurationEnvironment();
-  env.window.JournalFormat.installStreamLabels({ status: 'complete', labels: { ja1r: 'LABEL-ONE' } });
-  env.context.escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  env.context.sampleAudioHtml = () => '';
-  vm.runInContext(html.slice(start, end + 1), env.context);
-  const out = vm.runInContext('speakerCandidatePairSampleHtml({ day: "20260403", stream: "ja1r", segment_key: "120000_300" })', env.context);
-  assert.ok(out.includes('<span title="ja1r">LABEL-ONE</span>'), 'the readable line uses the label');
-  assert.ok(out.includes('<li>stream: ja1r</li>'), 'technical details keep the raw stream name');
+  const props = env.window.CurationEvidence.buildEvidenceDrawerProps({
+    kind: 'facet_candidate',
+    key: 'garden',
+    evidence: { count: 44, samples: [{ day: '20260403', segment: '120000_300' }, { day: '20260404', segment: '120000_300' }] },
+  });
+  assert.match(props.label, /44/);
+  assert.match(props.bodyHtml, /\b2\b[^<]*44/, 'and says so where it lists fewer');
+});
+
+const PAIR_SAMPLES = ['100000_300', '110000_300', '120000_300'].map((segment, index) => ({
+  day: '20260510',
+  stream: 'ja1r',
+  segment_key: segment,
+  source: 'audio',
+  cluster_label: 4,
+  audio_url: `/app/speakers/api/serve_audio/20260510/ja1r/${segment}/audio.flac`,
+  words: `line <${index}> of what was said`,
+  words_start_s: 70,
+}));
+
+asyncTest('a pair shows what each voice said beside its choices, and folds the rest away', async () => {
+  const pair = populatedState.speaker_candidate_pair_items[0];
+  const root = await renderWorkspace({
+    ...populatedState,
+    speaker_candidate_pair_items: [{
+      ...pair,
+      evidence: { ...pair.evidence, source_samples: PAIR_SAMPLES, target_samples: PAIR_SAMPLES.slice(0, 1) },
+    }],
+  });
+  const card = root.querySelector('[data-kind="speaker_candidate_pair"]');
+  const fold = card.querySelector('details');
+  assert.strictEqual(card.querySelectorAll('details').length, 1, 'one fold');
+  const folded = (text) => fold.textContent.includes(text);
+  assert.ok(card.textContent.includes('line <0> of what was said'), 'the words are on the card');
+  assert.ok(!folded('line <0> of') && !folded('line <1> of') && folded('line <2> of'));
+  assert.ok(folded('ja1r') && folded('100000_300'), 'the raw names stay, in the fold');
+  assert.strictEqual(fold.querySelector('[data-action="speaker-pair-dismiss"]'), null, 'the choices are not folded away');
+
+  const listen = card.querySelector('[data-action="pair-sample-listen"]');
+  await press(root, listen);
+  const audio = card.querySelector('audio');
+  audio.listeners.loadedmetadata.forEach((listener) => listener());
+  assert.strictEqual(audio.currentTime, 70, 'listening starts at the words on the card');
+});
+
+// A failed choice once wrote its message under the evidence, off the screen.
+asyncTest('a choice that did not go through says so right under its own buttons, in every kind of suggestion', async () => {
+  const state = stateWithEveryGroup();
+  state.copy = { ...state.copy, CUR_ACTION_FAILED: 'that did not happen' };
+  let fail = true;
+  const root = await renderWorkspace(state, async () => {
+    if (fail) throw new Error('no answer');
+    return {};
+  });
+  const failsHere = async (button, scope) => {
+    // Twice: a second try doesn't leave the first message behind.
+    for (let i = 0; i < 2; i += 1) await press(root, button);
+    const errors = scope.querySelectorAll('.curation-item-error');
+    const about = `${scope.dataset.kind || 'receipt'} ${button.dataset.action}`;
+    assert.strictEqual(errors.length, 1, about);
+    assert.strictEqual((button.closest('.curation-actions') || button).nextElementSibling, errors[0], about);
+    assert.strictEqual(errors[0].getAttribute('role'), 'alert', about);
+    assert.ok(errors[0].textContent && errors[0].scrolledTo, about);
+    assert.strictEqual(button.disabled, false, about);
+  };
+  const choices = {
+    facet_candidate: ['facet-accept', 'facet-dismiss'],
+    ambiguity_group: ['ambiguity-group-resolve', 'ambiguity-dismiss'],
+    speaker_name_variant: ['speaker-preview', 'speaker-dismiss'],
+    speaker_candidate_pair: ['speaker-pair-dismiss', 'speaker-pair-confirm'],
+    entity_ambiguity_set_aside: ['review-restore'],
+  };
+  for (const [kind, actions] of Object.entries(choices)) {
+    const scope = root.querySelector(`[data-kind="${kind}"]`);
+    for (const action of actions) await failsHere(scope.querySelector(`[data-action="${action}"]`), scope);
+  }
+
+  fail = false;
+  await press(root, root.querySelector('[data-action="facet-dismiss"]'));
+  fail = true;
+  const receipt = root.querySelector('[data-facet-receipt]');
+  await failsHere(receipt.querySelector('[data-action="facet-restore"]'), receipt);
+});
+
+asyncTest('answering a suggestion hands the keyboard to the next one', async () => {
+  const [first, second] = populatedState.speaker_candidate_pair_items.concat({
+    ...populatedState.speaker_candidate_pair_items[0], key: 'next-pair',
+  });
+  const root = await renderWorkspace({ ...populatedState, speaker_candidate_pair_items: [first, second] });
+  await press(root, root.querySelector('[data-action="speaker-pair-dismiss"]'));
+  const active = root.page.document.activeElement;
+  assert.strictEqual(active.tagName, 'BUTTON');
+  assert.strictEqual(active.closest('[data-curation-item]').dataset.key, 'next-pair');
+  await press(root, root.querySelector('[data-action="speaker-pair-dismiss"]'));
+  assert.strictEqual(root.page.document.activeElement.closest('[data-review-group]').dataset.reviewGroup, 'pair');
 });
 
 asyncTest('entity merge suggestions do not render; every other group does', async () => {

@@ -1104,6 +1104,52 @@ async function main() {
     assert.strictEqual(openLink.textContent, 'inspect this device');
   });
 
+  await runner.test('a notice whose cause is gone drops its old text and can\'t be marked unread', async () => {
+    const items = [
+      makeItem(ID1, { kind: 'security_update', state: 'resolved', settled: true, read: true, resolved_at: '2026-04-06T12:00:00Z', body: 'install the fix' }),
+      makeItem(ID2, { kind: 'security_update', state: 'active', body: 'install the other fix' }),
+    ];
+    const open = async (id) => {
+      const env = mountNotifications({
+        pathname: `/app/notifications/${id}`,
+        fetch: async (url) => {
+          const envelope = { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1 };
+          if (url.startsWith('/api/notifications?')) return jsonResponse(200, { ...envelope, total: 2, items });
+          return jsonResponse(200, { ...envelope, item: items.find((item) => url.includes(item.id)) || items[0] });
+        },
+      });
+      await flush();
+      return env.root;
+    };
+    const gone = await open(ID1);
+    assert.ok(!gone.textContent.includes('install the fix'));
+    assert.ok(gone.querySelector('.notices-message .notices-body').textContent.includes('2026'));
+    assert.strictEqual(gone.querySelector('[data-action="read"]'), null);
+    const holds = await open(ID2);
+    assert.ok(holds.querySelector('.notices-message .notices-body').textContent.includes('install the other fix'));
+    assert.ok(holds.querySelector('[data-action="read"]'));
+  });
+
+  await runner.test('only a notice read somewhere else says the list came from another device', async () => {
+    const changed = async (after) => {
+      let revision = 1;
+      const env = mountNotifications({
+        fetch: async () => jsonResponse(200, {
+          protocol_version: 1, generation: 'g1', revision, unread_total: 2 - revision, total: 1,
+          items: [makeItem(ID1, revision === 1 ? { read: false, settled: false } : { read: true, revision, ...after })],
+        }),
+      });
+      await flush();
+      revision = 2;
+      env.appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision });
+      await flush();
+      assert.strictEqual(env.root.querySelector('.notices-row').getAttribute('data-unread'), 'false');
+      return env.root.querySelector('[data-notice-remote]');
+    };
+    assert.strictEqual(await changed({ settled: true, state: 'resolved' }), null);
+    assert.ok(await changed({ settled: false }));
+  });
+
   runner.finish();
 }
 

@@ -1,0 +1,16 @@
+{
+  "description": "button that goes back from one month and device to the whole list",
+  "context": "on the originals page, where the owner decides which original audio and video to delete",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "968085ccf4416efe16c872e67aabc073d33c124c36f0c0f91da9582395646a9f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

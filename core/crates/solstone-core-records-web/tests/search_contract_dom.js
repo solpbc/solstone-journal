@@ -506,6 +506,25 @@ module.exports = async function searchContractCases(env) {
     assert.deepStrictEqual(p.ready, ['content']);
   });
 
+  await test('an entity the words name is offered above the results, and alone when there are none', async () => {
+    const p = page('/app/search/?q=ada');
+    await p.mount();
+    const entities = [{ id: 'ada reyes', name: 'Ada <b>Reyes', type: 'Person', other_name: null }];
+    p.searches()[0].answer(answer([day('20260403', 1)], { entities }));
+    await settle();
+    const [first, second] = p.q('.search-results').children;
+    assert.strictEqual(new URL(first.querySelector('a').href).pathname, '/app/entities/');
+    assert.strictEqual(new URL(first.querySelector('a').href).hash, '#ada%20reyes');
+    assert.strictEqual(first.querySelector('a').textContent, 'Ada <b>Reyes');
+    assert.strictEqual(second.className, 'search-day');
+    const alone = page('/app/search/?q=ada&from=2020-01-01&to=2020-01-02');
+    await alone.mount();
+    alone.searches()[0].answer(answer([], { entities }));
+    await settle();
+    assert.strictEqual(alone.q('.search-results').querySelectorAll('.search-entity').length, 1);
+    assert.deepStrictEqual(alone.ready, ['content']);
+  });
+
   await test('transactions can be browsed without search words', async () => {
     const p = page('/app/search/');
     await p.mount();

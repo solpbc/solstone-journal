@@ -2971,8 +2971,6 @@ journal.window.home.device.paired = o app solstone em{ $slot1 }{ $name }{ $slot2
 
 journal.window.home.device.paired.awaiting = o app solstone em{ $slot1 }{ $name }{ $slot2 }está pareado. o que você compartilha com ele chega ao seu diário mais ou menos a cada 5 minutos.
 
-journal.window.home.disclosure.label.review.originals = revisar arquivos originais
-
 journal.window.home.disclosure.label.what.this.summary.covers = o que este resumo abrange
 
 journal.window.home.download.speech.progress = baixando o modelo de fala · { $downloaded_gb } GB de { $total_gb } GB
@@ -3527,8 +3525,6 @@ journal.window.home.originals.copy.bulk.select.all = selecionar esta página
 
 journal.window.home.originals.copy.card.empty = nada está esperando por você.
 
-journal.window.home.originals.copy.card.heading = arquivos originais esperando por você
-
 journal.window.home.originals.copy.card.loading = carregando arquivos originais…
 
 journal.window.home.originals.copy.card.subhead = áudios e vídeos originais marcados para exclusão, além de tudo o que uma exclusão deixou incompleto. nada marcado aqui é excluído até você mandar.
@@ -3679,8 +3675,6 @@ journal.window.home.originals.receipt.space.without.erase.day =
         [many] o espaço deles é liberado quando forem apagados da lixeira.
        *[other] o espaço deles é liberado quando forem apagados da lixeira.
     }
-
-journal.window.home.originals.review.unfinished = revisar arquivos originais · há exclusões não concluídas que precisam de revisão
 
 journal.window.home.originals.row.contents.count =
     { $quantity ->

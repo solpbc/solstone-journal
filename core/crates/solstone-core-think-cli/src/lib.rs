@@ -2935,7 +2935,7 @@ mod tests {
             journal.path(),
             "work",
             "20260813",
-            serde_json::json!({"id":"meeting_1", "activity":"meeting", "title":"Release review", "description":"Resolved the current blocker"}),
+            serde_json::json!({"id":"meeting_1", "activity":"meeting", "title":"Release review", "description":"Resolved the current blocker", "segments":["093000_600"]}),
         );
         // Yesterday can complete after midnight. Identical IDs on two days
         // must stay distinct and retain their own source coordinate.
@@ -3027,23 +3027,18 @@ mod tests {
                     .unwrap();
                 let packet: Value =
                     serde_json::from_str(prepared.config["prompt"].as_str().unwrap()).unwrap();
+                // Yesterday's late work is no news about today.
+                assert_eq!(packet["segments"].as_array().unwrap().len(), 1);
+                assert_eq!(packet["activities"].as_array().unwrap().len(), 1);
                 assert_eq!(
-                    packet["segments"][1]["activity"],
+                    packet["segments"][0]["activity"],
                     "Reviewed the current release."
                 );
-                assert_eq!(packet["segments"][1]["stream"], "default");
-                assert_eq!(packet["segments"][1]["ts"], 1);
-                assert_eq!(packet["activities"][1]["title"], "Release review");
-                assert_eq!(packet["activities"][1]["facet"], "work");
-                assert_eq!(packet["activities"][1]["ts"], 2);
-                assert_eq!(packet["segments"].as_array().unwrap().len(), 2);
-                assert_eq!(packet["activities"].as_array().unwrap().len(), 2);
-                assert_eq!(packet["segments"][0]["activity"], "Yesterday's review.");
-                assert_eq!(packet["segments"][0]["day"], "20260812");
-                assert_eq!(packet["segments"][1]["day"], "20260813");
-                assert_eq!(packet["activities"][0]["title"], "Yesterday's meeting");
-                assert_eq!(packet["activities"][0]["day"], "20260812");
-                assert_eq!(packet["activities"][1]["day"], "20260813");
+                assert_eq!(packet["segments"][0]["stream"], "default");
+                assert_eq!(packet["segments"][0]["ts"], 1);
+                assert_eq!(packet["activities"][0]["title"], "Release review");
+                assert_eq!(packet["activities"][0]["facet"], "work");
+                assert_eq!(packet["activities"][0]["ts"], 2);
             }
         }
     }

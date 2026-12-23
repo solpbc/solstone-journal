@@ -39,6 +39,20 @@
   ];
 
   const MONTHS_SHORT = MONTHS_SHORT_IDS.map(id => window.JournalI18n.render(id));
+  const MONTHS_IDS = [
+    'journal.window.shared.date.nav.months.label.january',
+    'journal.window.shared.date.nav.months.label.february',
+    'journal.window.shared.date.nav.months.label.march',
+    'journal.window.shared.date.nav.months.label.april',
+    'journal.window.shared.date.nav.months.label.may',
+    'journal.window.shared.date.nav.months.label.june',
+    'journal.window.shared.date.nav.months.label.july',
+    'journal.window.shared.date.nav.months.label.august',
+    'journal.window.shared.date.nav.months.label.september',
+    'journal.window.shared.date.nav.months.label.october',
+    'journal.window.shared.date.nav.months.label.november',
+    'journal.window.shared.date.nav.months.label.december'
+  ];
 
   function parseDay(dateString) {
     dateString = String(dateString || '');
@@ -113,6 +127,15 @@
       weekday, month: 'short', day: 'numeric', timeZone: 'UTC',
       year: year === currentJournalYear() ? undefined : 'numeric',
     });
+  }
+
+  // A journal month (`YYYYMM`) by its name, with the year when it isn't this one.
+  function formatMonth(month) {
+    const parsed = parseDay(`${month}01`);
+    if (!parsed) return String(month ?? '');
+    const year = parsed.getFullYear() === currentJournalYear() ? undefined : 'numeric';
+    return window.JournalI18n.formatDate(parsed, { month: 'long', year })
+      || window.JournalI18n.render(MONTHS_IDS[parsed.getMonth()]) + (year ? ` ${parsed.getFullYear()}` : '');
   }
 
   function formatAnchoredDay(parsed, sourceEnglish) {
@@ -377,13 +400,14 @@
 
   // The same segment prefix on the page's own clock. `formatSegmentTime` is
   // 24-hour and always carries seconds, which is right inside a disclosure and
-  // wrong on a row that sits under a "10:55 PM". G1-202.
-  function formatSegmentTimeOfDay(segment, { omitMissing = false, sourceEnglish = false } = {}) {
+  // wrong on a row that sits under a "10:55 PM". G1-202. `seconds` is for lines
+  // that share a minute.
+  function formatSegmentTimeOfDay(segment, { omitMissing = false, sourceEnglish = false, seconds = false } = {}) {
     const clock = parseSegmentClock(segment);
     if (!clock) return omitMissing ? null : window.JournalI18n.render('journal.window.shared.date.format.time.unavailable');
     const locale = sourceEnglish ? undefined : window.JournalI18n.formatLocale;
     return new Date(2000, 0, 1, Number(clock[1]), Number(clock[2]), Number(clock[3]))
-      .toLocaleString(locale, { hour: 'numeric', minute: '2-digit' });
+      .toLocaleString(locale, { hour: 'numeric', minute: '2-digit', second: seconds ? '2-digit' : undefined });
   }
 
   function formatTimestamp(timestamp) {
@@ -596,6 +620,7 @@
     compactTokens: value => value >= 999500 ? `${Math.round(value / 1000000)}M` : value >= 1000 ? `${Math.round(value / 1000)}K` : String(Math.round(value)),
     day: formatDateShort,
     dayFull: formatDateFull,
+    month: formatMonth,
     stream: formatStreamLabel,
     streamSays: streamLabelSays,
     installStreamLabels,

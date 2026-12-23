@@ -256,12 +256,6 @@ journal.window.map.count.reading = { $quantity ->
    *[other] { $count } leituras
 }
 
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } item
-    [many] { $count } de itens
-   *[other] { $count } itens
-}
-
 journal.window.map.count.visit = { $quantity ->
     [one] { $count } visita
     [many] { $count } de visitas

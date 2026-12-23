@@ -201,8 +201,6 @@ journal.window.entities.accessible.name.search.entity.cards = buscar cartões de
 
 journal.window.entities.accessible.name.sort.entities = ordenar entidades
 
-journal.window.entities.aliases.other.names = outros nomes: { $aliases }
-
 journal.window.entities.button.detail.reattach = reassociar
 
 journal.window.entities.button.label.attach.to.facet = associar à faceta
@@ -2463,8 +2461,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = manter "{ $source_name }" como o nome em vez disso
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = { $entity_name } está visível de novo.
 
 journal.window.entities.visible.text.attach.to = associar a
@@ -2926,8 +2922,6 @@ journal.window.network.expired.button = este código expirou. mostrar um novo
 
 journal.window.network.field.label.your.name.for.this.device = nome que você dá a este dispositivo
 
-journal.window.network.free.active.surface = os seus dispositivos se conectam ao seu diário de qualquer lugar. { $slot1 } opera este retransmissor e é responsável por ele. a conexão é criptografada de ponta a ponta, e { $slot2 } vê que houve uma conexão criptografada.
-
 journal.window.network.free.already.away.note = já pareou um celular em casa? na próxima vez que ele se conectar pelo seu Wi-Fi ou VPN, ele passa a se conectar de qualquer lugar automaticamente. não é preciso parear de novo.
 
 journal.window.network.free.cancel.cta = cancelar
@@ -2983,8 +2977,6 @@ journal.window.network.free.turning.on.detail = conectando ao retransmissor de {
 journal.window.network.free.turning.on.status = ativando a sua rede privada...
 
 journal.window.network.free.turnon.cta = ativar a rede privada
-
-journal.window.network.free.turnon.surface = { $slot1 } opera este retransmissor e é responsável por ele. a conexão é criptografada de ponta a ponta; o retransmissor repassa bytes criptografados que ele não consegue ler. { $slot2 } vê que houve uma conexão criptografada.
 
 journal.window.network.heading.can.t.reach.pairing.service = não é possível conectar ao seu diário agora
 
@@ -3046,17 +3038,9 @@ journal.window.network.modal.title = parear um dispositivo
 
 journal.window.network.mode.byo.body.note = os seus dispositivos se conectam direto ao seu diário. nada passa por { $company }.
 
-journal.window.network.mode.byo.desc = os seus dispositivos se conectam ao seu diário pela sua própria rede: o mesmo Wi-Fi ou a sua própria VPN. é o padrão.
-
-journal.window.network.mode.byo.desc.closed = os seus dispositivos se conectam ao seu diário pela sua própria rede, o mesmo Wi-Fi ou a sua própria VPN, quando você abre o diário para eles.
-
-journal.window.network.mode.byo.disclosure = { $company } nunca fica no caminho
-
 journal.window.network.mode.byo.name = a sua
 
 journal.window.network.mode.hosted.desc = conecte-se ao seu diário de qualquer lugar, por um retransmissor que { $company } opera para você.
-
-journal.window.network.mode.hosted.disclosure = operada por { $company }
 
 journal.window.network.mode.hosted.name = rede privada
 

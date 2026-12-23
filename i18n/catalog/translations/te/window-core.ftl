@@ -1750,8 +1750,6 @@ journal.window.home.device.paired = { $name }లోని{ $slot1 }solstone య�
 
 journal.window.home.device.paired.awaiting = { $name }లోని{ $slot1 }solstone యాప్{ $slot2 }పెయిర్ అయింది. మీరు దానితో పంచుకున్నది సుమారు 5 నిమిషాలకు ఒకసారి మీ జర్నల్‌కు చేరుతుంది.
 
-journal.window.home.disclosure.label.review.originals = అసలు ప్రతులను సమీక్షించండి
-
 journal.window.home.disclosure.label.what.this.summary.covers = ఈ సారాంశంలో ఏముంది
 
 journal.window.home.download.speech.progress = మాట మోడల్ డౌన్‌లోడ్ అవుతోంది · { $downloaded_gb } GB / { $total_gb } GB
@@ -2175,8 +2173,6 @@ journal.window.home.originals.copy.bulk.select.all = ఈ పేజీలో ఉ�
 
 journal.window.home.originals.copy.card.empty = మీ కోసం ఏమీ వేచి లేదు.
 
-journal.window.home.originals.copy.card.heading = సమీక్షించాల్సిన అసలు ప్రతులు
-
 journal.window.home.originals.copy.card.loading = అసలు ప్రతులు లోడ్ అవుతున్నాయి…
 
 journal.window.home.originals.copy.card.subhead = తొలగించడానికి గుర్తు పెట్టిన అసలు ఆడియో, వీడియో, అలాగే మధ్యలో ఆగిన తొలగింపుల్లో మిగిలినవి ఇక్కడ ఉంటాయి. మీరు చెప్పే వరకు గుర్తు పెట్టినవేవీ తొలగించబడవు.
@@ -2307,8 +2303,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [one] ట్రాష్ నుంచి దాన్ని తుడిచివేసినప్పుడు అది ఆక్రమించిన స్థలం ఖాళీ అవుతుంది.
    *[other] ట్రాష్ నుంచి వాటిని తుడిచివేసినప్పుడు అవి ఆక్రమించిన స్థలం ఖాళీ అవుతుంది.
 }
-
-journal.window.home.originals.review.unfinished = అసలు ప్రతులను సమీక్షించండి · కొన్ని తొలగింపులు ఇంకా పూర్తి కాలేదు. వాటిని సమీక్షించండి.
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 అసలు ప్రతి · { $size }

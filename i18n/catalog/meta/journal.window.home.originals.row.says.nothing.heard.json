@@ -1,0 +1,16 @@
+{
+  "description": "The audio recording was read, and nobody spoke.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65406ec373e2fbdde7bce56c71bdb8a64aae7c963261107003a61f9716dad517",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -44,6 +44,10 @@ pub struct PulseWindow {
     pub activities: u64,
     pub input_segments: u64,
     pub input_activities: u64,
+    /// How many of the day's activities the account was written from. Absent on
+    /// records written before accounts covered the day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day_activities: Option<u64>,
     pub since_ms: Option<i64>,
     pub gaps: Vec<String>,
 }

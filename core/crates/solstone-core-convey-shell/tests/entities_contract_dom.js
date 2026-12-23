@@ -285,6 +285,9 @@ class Element extends Target {
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }
+  // Text wraps at 40 characters to a line.
+  get offsetHeight() { return Math.ceil(this.textContent.length / 40) * LINE_HEIGHT; }
+  get clientWidth() { return 320; }
   scrollIntoView() {}
   focus() {
     if (!this.isConnected || !this.checkVisibility()) return;
@@ -306,6 +309,7 @@ class Element extends Target {
   }
 }
 
+const LINE_HEIGHT = 20;
 const ENTITIES = { '&times;': '×', '&hellip;': '…', '&rarr;': '→', '&larr;': '←', '&nbsp;': ' ', '&middot;': '·' };
 function decode(text) {
   return text.replace(/&[a-z]+;/g, (e) => ENTITIES[e] || e)
@@ -475,7 +479,6 @@ function journal(copy) {
       return summary({ offset: Number(u.searchParams.get('offset') || 0), total: hidden ? 5 : (u.searchParams.get('q') ? 3 : 120), folder: hidden ? 'hidden' : '' });
     }
     if (u.pathname === '/app/entities/api/journal/tidy-up') return { id_shaped: { count: 0, members: [], items: [] }, duplicates: { count: 0, members: [], items: [] }, damage: { count: 0, paths: [] } };
-    if (u.pathname === '/app/entities/api/merge-candidates') return { items: [] };
     const entity = /^\/app\/entities\/api\/journal\/entity\/([^/]+)$/.exec(u.pathname);
     if (entity) return detail(decodeURIComponent(entity[1]));
     if (/^\/app\/entities\/api\/journal\/entity\/[^/]+\/(history|suggestions|preview)/.test(u.pathname)) return { items: [] };
@@ -627,6 +630,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     performance: { mark() {}, clearMarks() {} },
+    getComputedStyle: () => ({ lineHeight: `${LINE_HEIGHT}px` }),
   });
   context.self = window;
   // The window's own names, and the view's code sees the page's names.
@@ -2142,7 +2146,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(p.reads('/app/entities/api/journal/tidy-up').length, 0, 'deep-link skips tidy-up');
     assert.strictEqual(p.reads('/app/entities/api/network').length, 0, 'connections tab lazy-loads on click');
     assert.strictEqual(p.reads('/app/entities/api/journal/entity/p3/voice-samples').length, 0, 'voice tab lazy-loads on click');
-    assert.strictEqual(p.reads('/app/entities/api/merge-candidates').length, 0, 'manage tab lazy-loads on click');
+    assert.strictEqual(p.reads('/app/entities/api/journal/entity/p3/history').length, 0, 'manage tab lazy-loads on click');
     assert.strictEqual(p.byId('journal-tab-moments').getAttribute('aria-selected'), 'true', 'moments tab is active on open');
     assert.strictEqual(p.byId('journal-tab-count-voice').textContent, '2', 'voice tab badge comes from single-entity payload');
 
@@ -2159,15 +2163,121 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(voiceReads.length, 1, 'voice tab reads once when opened');
     assert.ok(voiceReads[0].url.includes('hydrate=1'), 'voice tab requests hydrated playback data');
 
-    // Manage tab lazy-loads history & merge-candidates once
+    // Manage tab lazy-loads history once
     p.byId('journal-tab-manage').click();
     await settle();
-    assert.strictEqual(p.reads('/app/entities/api/merge-candidates').length, 1, 'manage tab reads merge-candidates when opened');
+    assert.strictEqual(p.reads('/app/entities/api/journal/entity/p3/history').length, 1, 'manage tab reads history when opened');
 
     // Navigating back to the list loads summary on demand
     p.q('#journal-entity-detail-view [data-entities-action="list"]').click();
     await settle();
     assert.strictEqual(p.reads('/app/entities/api/journal/summary').length, 1, 'returning to list loads summary');
+  });
+
+  await test('each possible duplicate has one row, with its reasons, its facets by title and the same review as the banner', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.open_merge_suggestions = [
+          { other_id: 'ada_r', other_dir: 'ada_r', other_name: 'Ada R', bases: ['same-email', 'shared-alias'], facets: ['Work', 'Home'] },
+          { other_id: 'ada_x', other_dir: 'ada_x', other_name: 'Ada X', bases: ['name-variant'], facets: [] },
+        ];
+        return body;
+      }
+      return serve(url, opts);
+    };
+    const reviews = (p) => p.calls.filter((c) => c.method === 'POST' && c.url.includes('/merge')).map((c) => [c.url, c.body]);
+    const fromBanner = await boot(env, '/app/entities/#p3', { answers });
+    assert.strictEqual(fromBanner.byId('journal-tab-dot-manage').hidden, false, 'the manage tab is marked');
+    fromBanner.byId('journal-detail-hero-banners').querySelector('.entity-hero-banner-actions button').click();
+    await settle();
+
+    const p = await boot(env, '/app/entities/?tab=manage#p3', { answers });
+    const rows = p.byId('journal-detail-suggestions').querySelectorAll('.entity-merge-row');
+    assert.deepStrictEqual(rows.map((row) => row.querySelector('strong').textContent), ['Ada R', 'Ada X'], 'one row a name');
+    const bases = rows.map((row) => row.querySelectorAll('span').map((node) => node.dataset.mergeBasis).filter(Boolean));
+    assert.deepStrictEqual(bases, [['same-email', 'shared-alias'], ['name-variant']], 'every reason for it');
+    assert.ok(rows[0].textContent.includes('Work and Home'), 'the facets by title');
+    rows[0].querySelector('button').click();
+    await settle();
+    assert.ok(reviews(p).length > 0, 'review asks for the preview');
+    assert.deepStrictEqual(reviews(p), reviews(fromBanner), 'the same review as the banner, and nothing merges');
+    assert.strictEqual(p.byId('journal-detail-merge-target').value, 'Ada R', 'with the other one chosen');
+    focusIsSomewhere(p, 'review merge');
+  });
+
+  await test('a hidden entity offers no merge', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname !== '/app/entities/api/journal/entity/p3') return serve(url, opts);
+      const body = detail('p3');
+      body.entity.blocked = true;
+      body.open_merge_suggestions = [{ other_id: 'ada_r', other_dir: 'ada_r', other_name: 'Ada R', bases: ['same-email'], facets: [] }];
+      return body;
+    };
+    const p = await boot(env, '/app/entities/?tab=manage#p3', { answers });
+    assert.strictEqual(p.byId('journal-detail-suggestions').querySelector('button'), null, 'no review to open');
+    assert.ok(p.byId('journal-tab-dot-manage').hidden, 'and no mark on the tab');
+  });
+
+  await test('other names past two lines fold behind a count, open in place and close again, on both entity pages', async () => {
+    const serve = journal(copy);
+    const names = Array.from({ length: 1240 }, (_, i) => `Alias ${i}`);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.aka = names;
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/work/entity/w1') {
+        return { entity: { id: 'w1', name: 'Work One', type: 'Person', aka: names, attached: true, detached: false }, observations: [] };
+      }
+      return serve(url, opts);
+    };
+    for (const [address, id] of [['/app/entities/#p3', 'journal-detail-aka'], ['/app/entities/?facet=work#w1', 'detail-aka']]) {
+      const p = await boot(env, address, { answers });
+      const box = p.byId(id);
+      const toggle = box.querySelector('button');
+      const text = () => p.byId(toggle.getAttribute('aria-controls')).textContent;
+      const drawn = () => names.filter((name) => text().split(/, |: /).includes(name)).length;
+      const shown = drawn();
+      assert.ok(shown > 0 && shown < names.length, `${id}: only what fits is drawn`);
+      assert.ok(toggle.textContent.includes((names.length - shown).toLocaleString('en-US')), `${id}: the rest are counted`);
+      assert.strictEqual(toggle.getAttribute('aria-expanded'), 'false');
+      toggle.focus();
+      toggle.click();
+      assert.strictEqual(drawn(), names.length, `${id}: all of them open in place`);
+      assert.strictEqual(toggle.getAttribute('aria-expanded'), 'true');
+      assert.strictEqual(p.doc.activeElement, toggle, `${id}: focus stays on the control`);
+      toggle.click();
+      assert.strictEqual(drawn(), shown, `${id}: and close again`);
+      assert.strictEqual(toggle.getAttribute('aria-expanded'), 'false');
+    }
+  });
+
+  await test('the connections tab, its summary and its end all count every connection, not the ones loaded', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname !== '/app/entities/api/network') return serve(url, opts);
+      return {
+        resolved: 'p3',
+        reference_day: '20261101',
+        total_neighbors: 1374,
+        evidence_class_totals: { semantic: 1200, mixed: 100, attendance: 74 },
+        neighbors: [{ entity_id: 'n1', name: 'Direct Peer', evidence_class: 'semantic', total: 3, last_day: '20261101', kinds: { 'spoke-with': { count: 3 } } }],
+      };
+    };
+    const p = await boot(env, '/app/entities/?tab=connections#p3', { answers });
+    const box = p.byId('journal-detail-connections');
+    assert.strictEqual(p.byId('journal-tab-count-connections').textContent, '1,374');
+    const summary = box.querySelector('.entity-conn-summary').textContent;
+    assert.ok(summary.includes('1,300') && summary.includes('74'), summary);
+    assert.ok(box.querySelector('.entity-conn-more-bar').textContent.includes('1,374'), 'the end of the list agrees');
   });
 
   await test('deep-linking with ?tab=voice opens the voice tab immediately', async () => {

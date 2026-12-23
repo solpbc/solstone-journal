@@ -1,0 +1,34 @@
+{
+  "description": "What the today paragraph was written from: the day's activities, and what the journal processed since the last paragraph.",
+  "context": "Journal window, /app/home/, under the today paragraph, inside \"what this summary covers\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "start_time",
+      "type": "string"
+    },
+    {
+      "name": "activity_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "fddbf143273dd70339df15710e9d981467cd0032e16bf741fd118b0bb1ec267f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "activity_quantity",
+    "type": "cardinal"
+  }
+}

@@ -81,7 +81,8 @@
 
 .tr-legend-item[hidden] { display: none; }
 
-/* Beside the heading on today: which device last added something, and when. */
+/* On today, which device last added something, and when. The bar above names
+   the day, so the day's own heading is there for screen readers. */
 .tr-day-title {
   display: flex;
   flex-wrap: wrap;
@@ -96,7 +97,7 @@
   color: var(--ink-soft);
 }
 
-/* Under the day heading, only when part of the day was recorded on another
+/* Under the day's bar, only when part of the day was recorded on another
    clock: says which, so the grid's times read right. */
 .tr-day-zones {
   display: inline-block;
@@ -222,7 +223,8 @@
   transform: translateY(-100%);
 }
 
-/* Selection box */
+/* The hours in view. Every colour on the rail names a source, so this is
+   drawn in ink and stays clear inside: the blocks under it keep their own. */
 .tr-sel-wrap {
   position: absolute;
   left: 64px;
@@ -236,10 +238,10 @@
   left: 0;
   right: 0;
   height: 100%;
-  background: var(--orange-wash);
-  border: 1px solid var(--orange);
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border: 2px solid var(--ink);
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(0,0,0,.06);
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -250,8 +252,7 @@
 }
 
 .tr-sel:hover {
-  background: var(--orange-wash);
-  border-color: var(--orange-ink);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
 .tr-sel:focus-visible {
@@ -259,36 +260,31 @@
   outline-offset: 2px;
 }
 
+/* The grips stand on the box's edge and outside it, so they never cover a block
+   when the box is short. Each can be taken hold of a little past what is drawn. */
 .tr-bumper {
   position: absolute;
-  left: 20%;
-  right: 20%;
-  margin: auto;
-  height: 8px;
-  border: 1px solid var(--orange);
+  left: 35%;
+  right: 35%;
+  height: 6px;
   border-radius: 999px;
-  background: var(--orange-wash);
+  background: var(--ink);
   cursor: ns-resize;
   touch-action: none;
-  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tr-bumper::before {
+  content: "";
+  position: absolute;
+  inset: -4px -50%;
 }
 
 .tr-bumper-top {
-  top: -4px;
+  top: -6px;
 }
 
 .tr-bumper-bottom {
-  bottom: -4px;
-}
-
-.tr-bumper:hover {
-  background: var(--orange-wash);
-  border-color: var(--orange-ink);
-}
-
-.tr-bumper:active {
-  background: var(--orange-wash);
-  border-color: var(--orange-ink);
+  bottom: -6px;
 }
 
 /* Segments lane (audio/screen indicators) */
@@ -1847,9 +1843,13 @@
   color: color-mix(in srgb, var(--ink-on-dark) 62%, transparent);
 }
 
-/* deleting a stretch of time: the day-level act on the heading row, and the dialog's fields */
+/* What the bar doesn't say: today's latest capture, the journal's clock, the
+   day switch. With none of them the row takes no room. */
+.tr-wrap:not(.tr-browsing) [data-date-nav] { margin-bottom: 12px; }
 .tr-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; }
-.tr-day-head .tr-day-heading { margin: 0; font-size: 1.5rem; line-height: 1.2; color: var(--ink); }
+.tr-day-title:not(:has(> :not([hidden], .visually-hidden))) { position: absolute; }
+.tr-day-title > .zone-note { margin: 0; }
+.tr-day-head:not(:has(.tr-day-title > :not([hidden], .visually-hidden), .tr-show:not([hidden]))) { margin: 0; padding: 0; border: 0; }
 .tr-location-map-back { margin: 12px 0 0; }
 .tr-location-map-link { color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
 /* The day switch: everything, transcripts or messages. */
@@ -1863,12 +1863,12 @@
 .tr-day-left-out { margin: 12px 4px 0; color: var(--ink-soft); }
 .tr-day-left-out a { color: var(--orange-text-aa); }
 @media (max-width: 600px) {
-  /* On a phone the switch spans the width directly under the day's title. */
-  .tr-show { order: 1; flex: 1 0 100%; margin-right: 0; }
-  .tr-day-head .tr-stretch-btn { order: 2; }
+  /* On a phone the switch spans the width. */
+  .tr-show { flex: 1 0 100%; margin-right: 0; }
   .tr-show-item { flex: 1; padding: 0 8px; }
 }
-.tr-stretch-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; background: var(--paper); color: var(--ink-soft); border: 1px solid var(--hairline); border-radius: 9px; font: inherit; font-size: .9em; cursor: pointer; }
+/* Deleting a stretch of time isn't why a day is opened, so it comes after it. */
+.tr-stretch-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 16px; padding: 0 14px; background: var(--paper); color: var(--ink-soft); border: 1px solid var(--hairline); border-radius: 9px; font: inherit; font-size: .9em; cursor: pointer; }
 .tr-stretch-btn[hidden] { display: none; }
 .tr-stretch-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
 .tr-stretch-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
@@ -4642,7 +4642,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     padding: 2px 4px;
   }
 }
-.tr-browsing :is(.tr-timeline,.tr-zoom,.tr-legend,.tr-social-filter,.tr-day-heading,.tr-show,
+.tr-browsing :is(.tr-timeline,.tr-zoom,.tr-legend,.tr-social-filter,.tr-day-title > .zone-note,.tr-show,
   .tr-segment-picker,.tr-head-actions,#trStretchBtn),
 .tr-browsing [hidden]:is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-failed,.tr-b-lines,.tr-b-tip),
 .tr-browsing:not(.tr-b-ready) #trBrowse { display: none; }
@@ -4658,7 +4658,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   border-bottom: 1px solid var(--hairline);
 }
 .tr-browsing .tr-day-head { flex: 1; justify-content: flex-end; border: 0; background: none; margin: 0; padding: 0; gap: 4px; }
-.tr-browsing .tr-day-title:has(.tr-day-latest[hidden]) { display: none; }
+.tr-browsing .tr-day-title:has(.tr-day-latest[hidden]) { position: absolute; }
 .tr-browsing .tr-day-latest { padding: 4px; }
 .tr-browsing .tr-b-top .date-nav-content__bar { gap: 0; }
 .tr-browsing .tr-b-top :is(.date-nav-content__trigger,.date-nav-content__arrow) {
@@ -5067,10 +5067,9 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   <div data-date-nav data-date-nav-keep-search></div>
   <div class="tr-day-head">
     <div class="tr-day-title">
-      <h1 class="tr-day-heading" data-date-nav-heading></h1>
+      <h1 class="visually-hidden" data-date-nav-heading></h1>
       <p class="tr-day-latest" id="trDayLatest" hidden></p>
     </div>
-    <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
   </div>
   </div>
   <p class="tr-day-zones" id="trDayZones" hidden></p>
@@ -5192,6 +5191,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
       </div>
     </div>
   </div>
+  <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
 </div>
 
 <aside id="trBodyPanel" class="tr-body-panel" aria-hidden="true" aria-labelledby="trBodyPanelTitle">

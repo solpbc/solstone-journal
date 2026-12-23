@@ -563,6 +563,24 @@ pub fn status(
     snapshot(&state, generation)
 }
 
+/// The approval that isn't over, whoever started it: at work, ended held or
+/// unknown, or refused with nobody told yet. All of them keep the slot, and
+/// only reading its status lets go of the last, so a page has to know of it.
+/// It grants nothing: `start` decides for itself.
+#[must_use]
+pub fn running(slot: &SharedOperationSlot) -> Option<String> {
+    let state = slot.lock().ok()?;
+    let approval = &state.archive.approval;
+    let status = snapshot(&state, approval.generation?).ok()?;
+    let over = status.worker_settled
+        && !approval.is_busy()
+        && matches!(
+            status.state,
+            ApprovalState::Completed | ApprovalState::Refused
+        );
+    (!over).then_some(status.generation)
+}
+
 /// Serialize under the same mutex before discharging a genuine unused input.
 /// Admitted Held/Unknown and rejected returns are never released here.
 pub fn response(slot: &SharedOperationSlot, id: &str) -> Result<Response, ApprovalStatusRefusal> {

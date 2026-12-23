@@ -1,0 +1,21 @@
+{
+  "description": "button that shows the rest of the months and devices",
+  "context": "on the originals page, where the owner decides which original audio and video to delete",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "group_count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c3e32d952779b7bc19c49c239f1cef2aa6b5915e024ffebf13998f5a13ba56df",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

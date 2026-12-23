@@ -1,0 +1,16 @@
+{
+  "description": "The recording has not been transcribed or read yet.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it. Not the same as silence.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "016fa931c6a95448eabf153a485c9ecd0ebe09a825c9cf95928076791e1e54e2",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

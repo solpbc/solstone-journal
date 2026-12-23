@@ -2157,7 +2157,17 @@
       if (!scope || !keys.every(key => Number.isSafeInteger(scope[key]) && scope[key] >= 0)) {
         return `<p class="pulse-narrative-meta" data-narrative-scope="unknown">${window.JournalI18n.renderHtml('journal.window.home.visible.text.what.this.summary.covers.wasn.t')}</p>`;
       }
-      const sentences = [
+      const wholeDay = Number.isSafeInteger(scope.day_activities) && scope.day_activities > 0;
+      const since = scope.since_ms > 0 && Number.isFinite(scope.since_ms) && Math.abs(scope.since_ms) <= 8640000000000000
+        ? window.JournalFormat.timestamp(new Date(scope.since_ms).toISOString())
+        : '';
+      const day = [['activity_quantity', window.JournalI18n.cardinalQuantity(scope.day_activities || 0)],
+        ['count', String(scope.day_activities || 0)]];
+      const sentences = wholeDay ? [
+        since
+          ? window.JournalI18n.render('journal.window.home.narrative.coverage.day.since', [...day, ['start_time', since]])
+          : window.JournalI18n.render('journal.window.home.narrative.coverage.day', day)
+      ] : [
         window.JournalI18n.render('journal.window.home.narrative.coverage.batch.counts', [
           ['segment_quantity', window.JournalI18n.cardinalQuantity(scope.input_segments)],
           ['activity_quantity', window.JournalI18n.cardinalQuantity(scope.input_activities)],
@@ -2166,9 +2176,8 @@
         ]),
         window.JournalI18n.render('journal.window.home.narrative.coverage.overlap')
       ];
-      if (scope.since_ms > 0 && Number.isFinite(scope.since_ms) && Math.abs(scope.since_ms) <= 8640000000000000) {
-        const start = window.JournalFormat.timestamp(new Date(scope.since_ms).toISOString());
-        sentences.push(window.JournalI18n.render('journal.window.home.narrative.coverage.started', [['start_time', start]]),
+      if (!wholeDay && since) {
+        sentences.push(window.JournalI18n.render('journal.window.home.narrative.coverage.started', [['start_time', since]]),
           window.JournalI18n.render('journal.window.home.narrative.coverage.clock'));
       }
       const gaps = Array.isArray(scope.gaps) ? scope.gaps : [];

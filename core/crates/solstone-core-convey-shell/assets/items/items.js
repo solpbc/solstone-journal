@@ -107,22 +107,66 @@
     return `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
   }
 
-  function formatTime(hhmm) {
-    const raw = String(hhmm || '').trim();
+  function formatTime(clock, seconds) {
+    const raw = String(clock || '').trim();
     if (!raw) return '';
-    const match = /^(\d{2}):(\d{2})$/.exec(raw);
+    const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(raw);
     if (!match) return raw;
     const h = Number(match[1]);
     const m = Number(match[2]);
-    if (h > 23 || m > 59) return raw;
+    const s = Number(match[3] || 0);
+    if (h > 23 || m > 59 || s > 59) return raw;
     let formatted;
     if (global.JournalFormat && typeof global.JournalFormat.segmentTimeOfDay === 'function') {
-      formatted = global.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}00_0`);
+      formatted = global.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}${match[3] || '00'}_0`, { seconds: Boolean(seconds) });
     } else {
       const locale = global.JournalI18n && global.JournalI18n.formatLocale;
-      formatted = new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: 'numeric', minute: '2-digit' });
+      formatted = new Date(2000, 0, 1, h, m, s)
+        .toLocaleString(locale, { hour: 'numeric', minute: '2-digit', second: seconds ? '2-digit' : undefined });
     }
     return String(formatted).replace(/\s+([APap]\.?[Mm]\.?)/g, '\u00a0$1');
+  }
+
+  // The first line of a minute says the minute. A later line in the same minute
+  // adds its seconds, unless it carries the very same time. A line that only
+  // knows its place in a recording keeps the time it was written with.
+  function turnTimes(turns) {
+    const firstInMinute = new Map();
+    return turns.map((turn) => {
+      if (!turn.clock) return turn.time || '';
+      const minute = turn.clock.slice(0, 5);
+      if (!firstInMinute.has(minute)) firstInMinute.set(minute, turn.clock);
+      return formatTime(turn.clock, firstInMinute.get(minute) !== turn.clock);
+    });
+  }
+
+  // A photo or screenshot with nothing to name it by says what it is and when.
+  function itemTitle(item) {
+    if (item.title) return item.title;
+    const untitled = {
+      photos: 'journal.window.items.photo.untitled',
+      screenshots: 'journal.window.items.screenshot.untitled',
+    }[item.kind];
+    return untitled ? [t(untitled), formatTime(item.time)].filter(Boolean).join(' \u00b7 ') : '';
+  }
+
+  // The folder of each note whose title another folder's note on the list
+  // shares: its own name, or the whole path when the names are the same too.
+  function sharedTitleFolders(items) {
+    const folderOf = (item) => String(item.filename || '').split('/').slice(0, -1).join('/');
+    const nameOf = (folder) => folder.slice(folder.lastIndexOf('/') + 1);
+    const titleOf = (item) => String(item.title || '').trim().toLowerCase();
+    const byTitle = new Map();
+    items.filter((item) => item.kind === 'notes').forEach((item) => {
+      if (!byTitle.has(titleOf(item))) byTitle.set(titleOf(item), new Set());
+      byTitle.get(titleOf(item)).add(folderOf(item));
+    });
+    return (item) => {
+      const folders = byTitle.get(titleOf(item));
+      if (item.kind !== 'notes' || !folders || folders.size < 2) return '';
+      const names = new Set(Array.from(folders, nameOf));
+      return names.size === folders.size ? nameOf(folderOf(item)) : folderOf(item);
+    };
   }
 
   function sameLabel(a, b) {
@@ -131,42 +175,43 @@
     return Boolean(left && right && left === right);
   }
 
-  function buildImportLabelMap(imports) {
+  // Each import by id: `label` for the source menu, which tells imports of the
+  // same kind apart by their date, `source` for an item's own line, where the
+  // only date is the item's, and `day` for the opened item.
+  function buildImportMap(imports) {
     const map = new Map();
     const list = Array.isArray(imports) ? imports : [];
     const entries = list.map((imp) => {
       const id = String((imp && imp.id) || '');
       const dateMatch = /^(\d{8})(?:_(\d{2})(\d{2}))?/.exec(id);
+      const day = dateMatch ? formatDay(dateMatch[1]) : '';
       if (!imp || imp.has_filename !== false || !dateMatch) {
-        return { id, base: String((imp && imp.label) || id), hhmm: null, synthetic: false };
+        const label = String((imp && imp.label) || id);
+        return { id, label, source: label, day, hhmm: null, synthetic: false };
       }
-      const dayText = formatDay(dateMatch[1]);
-      const prefix = imp.source_title ? String(imp.source_title).trim() : '';
-      const base = prefix ? `${prefix} \u00b7 ${dayText}` : dayText;
+      const source = imp.source_title ? String(imp.source_title).trim() : '';
       const hhmm = (dateMatch[2] && dateMatch[3]) ? `${dateMatch[2]}:${dateMatch[3]}` : null;
-      return { id, base, hhmm, synthetic: true };
+      return { id, label: [source, day].filter(Boolean).join(' \u00b7 '), source, day, hhmm, synthetic: true };
     });
-    const baseCounts = new Map();
+    const labelCounts = new Map();
     entries.forEach((e) => {
-      if (e.synthetic) baseCounts.set(e.base, (baseCounts.get(e.base) || 0) + 1);
+      if (e.synthetic) labelCounts.set(e.label, (labelCounts.get(e.label) || 0) + 1);
     });
     entries.forEach((e) => {
-      if (e.synthetic && (baseCounts.get(e.base) || 0) > 1 && e.hhmm) {
-        const clock = formatTime(e.hhmm);
-        map.set(e.id, clock ? `${e.base}, ${clock}` : e.base);
-      } else {
-        map.set(e.id, e.base);
-      }
+      const clock = e.synthetic && labelCounts.get(e.label) > 1 ? formatTime(e.hhmm) : '';
+      map.set(e.id, { label: clock ? `${e.label}, ${clock}` : e.label, source: e.source, day: e.day });
     });
     return map;
   }
 
-  function resolveSourceLabel(record, importLabels) {
-    if (!record) return '';
-    if (record.source_kind === 'import' && record.source_id && importLabels && importLabels.has(record.source_id)) {
-      return importLabels.get(record.source_id);
-    }
-    return record.source_label || '';
+  function importOf(record, imports) {
+    return record && record.source_kind === 'import' && imports ? imports.get(record.source_id) : undefined;
+  }
+
+  function resolveSourceLabel(record, imports) {
+    const imported = importOf(record, imports);
+    if (imported) return imported.source;
+    return (record && record.source_label) || '';
   }
 
   function formatSize(bytes) {
@@ -274,9 +319,9 @@
     const d = detailState.data;
     const head = el(doc, 'header', 'items-reader-head');
     const titleWrap = el(doc, 'div', '');
-    titleWrap.appendChild(el(doc, 'h2', 'items-reader-title', d.title || ''));
+    titleWrap.appendChild(el(doc, 'h2', 'items-reader-title', itemTitle(d)));
     const meta = el(doc, 'div', 'items-reader-meta');
-    const sourceLabel = resolveSourceLabel(d, opts.importLabels);
+    const sourceLabel = resolveSourceLabel(d, opts.importMap);
     const parts = [sourceLabel, formatDay(d.day), formatTime(d.time)].filter(Boolean);
     if (d.filename && !sameLabel(d.filename, d.title) && !sameLabel(d.filename, sourceLabel)) parts.push(d.filename);
     if (d.format_label) parts.push(d.format_label);
@@ -288,6 +333,8 @@
     }
     const sizeText = formatSize(d.size_bytes);
     if (sizeText) parts.push(sizeText);
+    const imported = importOf(d, opts.importMap);
+    if (imported && imported.day && imported.day !== formatDay(d.day)) parts.push(t('journal.window.items.reader.imported', [['day', imported.day]]));
     meta.appendChild(el(doc, 'span', '', parts.join('\u00a0\u00b7 ')));
     const chip = facetChip(doc, d.facet);
     if (chip) meta.appendChild(chip);
@@ -324,7 +371,7 @@
         const mediaWrap = el(doc, 'div', 'items-inspector-media');
         const img = el(doc, 'img', 'items-inspector-img');
         img.setAttribute('src', d.media_url);
-        img.setAttribute('alt', d.title || '');
+        img.setAttribute('alt', itemTitle(d));
         mediaWrap.appendChild(img);
         container.appendChild(mediaWrap);
       }
@@ -354,12 +401,13 @@
 
     if (Array.isArray(d.turns) && d.turns.length > 0) {
       const list = el(doc, 'ol', 'items-turns');
-      d.turns.forEach((turn) => {
+      const times = turnTimes(d.turns);
+      d.turns.forEach((turn, idx) => {
         const li = el(doc, 'li', 'items-turn');
-        if (turn.speaker || turn.time) {
+        if (turn.speaker || times[idx]) {
           const th = el(doc, 'div', 'items-turn-head');
           if (turn.speaker) th.appendChild(el(doc, 'span', 'items-turn-speaker', turn.speaker));
-          if (turn.time) th.appendChild(el(doc, 'span', '', turn.time));
+          if (times[idx]) th.appendChild(el(doc, 'span', '', times[idx]));
           li.appendChild(th);
         }
         li.appendChild(el(doc, 'p', 'items-turn-text', turn.text || ''));
@@ -384,6 +432,7 @@
       box.appendChild(el(doc, 'p', 'items-empty-heading', t('journal.window.items.empty.filter')));
       const clearBtn = el(doc, 'button', 'items-btn', t('journal.window.items.action.clear.filter'));
       clearBtn.setAttribute('type', 'button');
+      clearBtn.setAttribute('data-focus-key', 'clear');
       clearBtn.addEventListener('click', () => opts.clearFilter());
       box.appendChild(clearBtn);
       return box;
@@ -462,12 +511,68 @@
     return box;
   }
 
+  // The kind tabs are one row that slides. A new drawing keeps the row where it
+  // was, moved only as far as the selected tab needs to stand clear of the fades
+  // at either end. This runs once the whole view is in place: measuring part way
+  // through would also lose how far down the page the owner was.
+  const KIND_BAR_FADE = 32;
+
+  function settleKindBar(bar) {
+    if (!bar || typeof bar.clientWidth !== 'number' || typeof bar.getBoundingClientRect !== 'function') return;
+    const tab = bar.querySelector('[aria-selected="true"]');
+    if (tab) {
+      const frame = bar.getBoundingClientRect();
+      const box = tab.getBoundingClientRect();
+      if (box.left < frame.left + KIND_BAR_FADE) {
+        bar.scrollLeft -= frame.left + KIND_BAR_FADE - box.left;
+      } else if (box.right > frame.right - KIND_BAR_FADE) {
+        bar.scrollLeft += box.right - (frame.right - KIND_BAR_FADE);
+      }
+    }
+    markKindBarEnds(bar);
+  }
+
+  function markKindBarEnds(bar) {
+    const left = bar.scrollLeft || 0;
+    bar.setAttribute('data-at-start', left <= 2 ? 'true' : 'false');
+    bar.setAttribute('data-at-end', left + bar.clientWidth >= bar.scrollWidth - 2 ? 'true' : 'false');
+  }
+
   function render(doc, root, model, opts) {
+    const before = root.querySelector('.items-kind-bar');
+    const slid = (before && before.scrollLeft) || 0;
+    const readiness = renderView(doc, root, model, opts);
+    const bar = root.querySelector('.items-kind-bar');
+    if (bar) {
+      bar.scrollLeft = slid;
+      settleKindBar(bar);
+      if (typeof global.ResizeObserver === 'function') {
+        new global.ResizeObserver(() => settleKindBar(bar)).observe(bar);
+      }
+    }
+    return readiness;
+  }
+
+  function renderView(doc, root, model, opts) {
     root.textContent = '';
 
     const head = el(doc, 'header', 'items-head');
     const copy = el(doc, 'div', 'items-head-copy');
     copy.appendChild(el(doc, 'h1', 'items-title', t('journal.window.items.title')));
+    if (model.payload) {
+      // Shown only where the view is narrow; the stylesheet decides.
+      const on = model.state.scope !== 'all' || Boolean(model.state.q);
+      const toggle = el(doc, 'button', 'items-btn items-filters-toggle', t(on
+        ? 'journal.window.items.filters.toggle.on'
+        : 'journal.window.items.filters.toggle'));
+      toggle.setAttribute('type', 'button');
+      toggle.setAttribute('data-focus-key', 'filters');
+      toggle.setAttribute('data-on', on ? 'true' : 'false');
+      toggle.setAttribute('aria-expanded', model.filtersOpen ? 'true' : 'false');
+      toggle.setAttribute('aria-controls', 'items-controls');
+      toggle.addEventListener('click', () => opts.toggleFilters());
+      copy.appendChild(toggle);
+    }
     copy.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.subtitle')));
     head.appendChild(copy);
     root.appendChild(head);
@@ -516,12 +621,15 @@
 
     // Controls: scope selector + filter input.
     const controls = el(doc, 'div', 'items-controls');
+    controls.setAttribute('id', 'items-controls');
+    controls.setAttribute('data-open', model.filtersOpen ? 'true' : 'false');
 
     const scopeGroup = el(doc, 'div', 'items-control-group');
     const scopeLabel = el(doc, 'label', 'items-control-label', t('journal.window.items.scope.label'));
     scopeLabel.setAttribute('for', 'items-scope');
     const select = el(doc, 'select', 'items-select');
     select.setAttribute('id', 'items-scope');
+    select.setAttribute('data-focus-key', 'scope');
 
     const allOpt = el(doc, 'option', '', t('journal.window.items.scope.all'));
     allOpt.setAttribute('value', 'all');
@@ -543,13 +651,13 @@
     }
 
     const imports = (payload.scopes && payload.scopes.imports) || [];
-    const importLabels = buildImportLabelMap(imports);
+    const importMap = buildImportMap(imports);
     if (imports.length > 0) {
       const ig = el(doc, 'optgroup', '');
       ig.setAttribute('label', t('journal.window.items.scope.group.imports'));
       imports.forEach((imp) => {
         const val = 'import:' + imp.id;
-        const label = importLabels.get(imp.id) || imp.label;
+        const label = (importMap.get(imp.id) || imp).label;
         const opt = el(doc, 'option', '', `${label} (${formatCount(imp.count)})`);
         opt.setAttribute('value', val);
         if (state.scope === val) opt.setAttribute('selected', '');
@@ -569,6 +677,7 @@
     filterLabel.setAttribute('for', 'items-filter');
     const filterInput = el(doc, 'input', 'items-filter');
     filterInput.setAttribute('id', 'items-filter');
+    filterInput.setAttribute('data-focus-key', 'query');
     filterInput.setAttribute('type', 'search');
     filterInput.setAttribute('autocomplete', 'off');
     filterInput.setAttribute('placeholder', t('journal.window.items.filter.placeholder'));
@@ -591,6 +700,7 @@
       notice.appendChild(el(doc, 'p', '', t('journal.window.items.notice.scope.missing')));
       const resetBtn = el(doc, 'button', 'items-btn', t('journal.window.items.action.show.all'));
       resetBtn.setAttribute('type', 'button');
+      resetBtn.setAttribute('data-focus-key', 'reset');
       resetBtn.addEventListener('click', () => opts.setScope('all'));
       notice.appendChild(resetBtn);
       root.appendChild(notice);
@@ -607,54 +717,44 @@
     const kindBar = el(doc, 'div', 'items-kind-bar');
     kindBar.setAttribute('role', 'tablist');
     kindBar.setAttribute('aria-label', t('journal.window.items.tabs.kind.label'));
-    let activeKindBtn = null;
     KINDS.forEach((k) => {
       const btn = el(doc, 'button', 'items-kind-tab');
       btn.setAttribute('type', 'button');
       btn.setAttribute('role', 'tab');
       btn.setAttribute('data-kind', k);
+      btn.setAttribute('data-focus-key', `kind:${k}`);
       btn.setAttribute('aria-selected', k === activeKind ? 'true' : 'false');
       btn.appendChild(el(doc, 'span', '', kindLabel(k)));
       btn.appendChild(el(doc, 'span', 'items-tab-count', formatCount(counts[k])));
       btn.addEventListener('click', () => opts.setKind(k));
       kindBar.appendChild(btn);
-      if (k === activeKind) activeKindBtn = btn;
     });
-    const syncKindBarEdge = () => {
-      if (typeof kindBar.scrollWidth === 'number' && typeof kindBar.clientWidth === 'number') {
-        const atStart = (kindBar.scrollLeft || 0) <= 2;
-        const atEnd = kindBar.scrollWidth <= kindBar.clientWidth + 2
-          || ((kindBar.scrollLeft || 0) + kindBar.clientWidth) >= kindBar.scrollWidth - 2;
-        kindBar.setAttribute('data-at-start', atStart ? 'true' : 'false');
-        kindBar.setAttribute('data-at-end', atEnd ? 'true' : 'false');
-      }
-    };
-    kindBar.addEventListener('scroll', syncKindBarEdge);
+    kindBar.addEventListener('scroll', () => markKindBarEnds(kindBar));
     root.appendChild(kindBar);
-    if (activeKindBtn && typeof activeKindBtn.scrollIntoView === 'function') {
-      activeKindBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-    }
-    syncKindBarEdge();
 
-    // Row 2: Sub-tabs for the active kind.
-    const subList = SUBS[activeKind] || ['all'];
-    const subBar = el(doc, 'div', 'items-sub-bar');
-    subBar.setAttribute('role', 'tablist');
-    subBar.setAttribute('aria-label', t('journal.window.items.tabs.sub.label'));
-    subList.forEach((s) => {
-      const btn = el(doc, 'button', 'items-sub-tab');
-      btn.setAttribute('type', 'button');
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('data-sub', s);
-      btn.setAttribute('aria-selected', s === activeSub ? 'true' : 'false');
-      btn.appendChild(el(doc, 'span', '', subLabel(activeKind, s)));
-      if (!isReloading || Object.prototype.hasOwnProperty.call(subCounts, s)) {
-        btn.appendChild(el(doc, 'span', 'items-sub-count', formatCount(subCounts[s])));
-      }
-      btn.addEventListener('click', () => opts.setSub(s));
-      subBar.appendChild(btn);
-    });
-    root.appendChild(subBar);
+    // Row 2: Sub-tabs for the active kind. One with nothing in it is left out
+    // unless it's the one selected, and so is the row when it offers no choice.
+    const filled = (SUBS[activeKind] || []).filter((s) => s !== 'all' && Number(subCounts[s] || 0) > 0);
+    if (filled.length > 1 || (activeSub !== 'all' && !filled.includes(activeSub))) {
+      const subBar = el(doc, 'div', 'items-sub-bar');
+      subBar.setAttribute('role', 'tablist');
+      subBar.setAttribute('aria-label', t('journal.window.items.tabs.sub.label'));
+      SUBS[activeKind].filter((s) => s === 'all' || s === activeSub || filled.includes(s)).forEach((s) => {
+        const btn = el(doc, 'button', 'items-sub-tab');
+        btn.setAttribute('type', 'button');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('data-sub', s);
+        btn.setAttribute('data-focus-key', `sub:${s}`);
+        btn.setAttribute('aria-selected', s === activeSub ? 'true' : 'false');
+        btn.appendChild(el(doc, 'span', '', subLabel(activeKind, s)));
+        if (!isReloading || Object.prototype.hasOwnProperty.call(subCounts, s)) {
+          btn.appendChild(el(doc, 'span', 'items-sub-count', formatCount(subCounts[s])));
+        }
+        btn.addEventListener('click', () => opts.setSub(s));
+        subBar.appendChild(btn);
+      });
+      root.appendChild(subBar);
+    }
 
     if (isReloading) {
       root.appendChild(renderLoadingBox(doc, true));
@@ -674,7 +774,7 @@
         renderReaderBody(doc, inspector, model.detail, {
           retryItem: opts.retryItem,
           onClose: () => opts.selectItem(null),
-          importLabels,
+          importMap,
         });
         inspectorSlot.appendChild(inspector);
       }
@@ -692,16 +792,16 @@
         if (item.media_url) {
           const img = el(doc, 'img', 'items-tile-img');
           img.setAttribute('src', item.media_url);
-          img.setAttribute('alt', item.title || '');
+          img.setAttribute('alt', itemTitle(item));
           img.setAttribute('loading', 'lazy');
           media.appendChild(img);
         } else {
-          media.appendChild(el(doc, 'span', 'items-tile-placeholder', item.snippet || item.title || ''));
+          media.appendChild(el(doc, 'span', 'items-tile-placeholder', item.snippet || itemTitle(item)));
         }
         tile.appendChild(media);
         const cap = el(doc, 'div', 'items-tile-caption');
-        cap.appendChild(el(doc, 'span', 'items-tile-title', item.title || ''));
-        cap.appendChild(el(doc, 'span', 'items-tile-meta', [resolveSourceLabel(item, importLabels), formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
+        cap.appendChild(el(doc, 'span', item.title ? 'items-tile-title' : 'items-tile-title items-tile-title--untitled', itemTitle(item)));
+        cap.appendChild(el(doc, 'span', 'items-tile-meta', [resolveSourceLabel(item, importMap), formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
         tile.appendChild(cap);
         tile.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
         grid.appendChild(tile);
@@ -711,6 +811,7 @@
         const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
         const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
         moreBtn.setAttribute('type', 'button');
+        moreBtn.setAttribute('data-focus-key', 'more');
         moreBtn.addEventListener('click', () => opts.loadMore());
         wrap.appendChild(moreBtn);
         if (model.loadMoreError) {
@@ -729,6 +830,7 @@
     const listCol = el(doc, 'div', 'items-list-col');
     listCol.setAttribute('role', 'listbox');
     listCol.setAttribute('aria-label', t('journal.window.items.list.label'));
+    const folderFor = sharedTitleFolders(items);
     items.forEach((item) => {
       const row = el(doc, 'button', 'items-row');
       row.setAttribute('type', 'button');
@@ -744,7 +846,12 @@
       row.appendChild(top);
 
       const meta = el(doc, 'div', 'items-row-meta');
-      meta.appendChild(el(doc, 'span', '', [resolveSourceLabel(item, importLabels), formatDay(item.day), formatTime(item.time)].filter(Boolean).join(' \u00b7 ')));
+      meta.appendChild(el(doc, 'span', '', [
+        resolveSourceLabel(item, importMap),
+        folderFor(item),
+        formatDay(item.day),
+        formatTime(item.time),
+      ].filter(Boolean).join(' \u00b7 ')));
       const chip = facetChip(doc, item.facet);
       if (chip) meta.appendChild(chip);
       row.appendChild(meta);
@@ -760,6 +867,7 @@
       const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
       const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
       moreBtn.setAttribute('type', 'button');
+      moreBtn.setAttribute('data-focus-key', 'more');
       moreBtn.addEventListener('click', () => opts.loadMore());
       listCol.appendChild(moreBtn);
       if (model.loadMoreError) {
@@ -774,7 +882,7 @@
       retryItem: opts.retryItem,
       closeClass: 'items-btn items-reader-close',
       onClose: () => opts.closeReader(),
-      importLabels,
+      importMap,
     });
 
     split.appendChild(listCol);
@@ -795,17 +903,38 @@
     let items = [];
     let selectedId = state.item;
     let detail = { status: 'idle', id: null, data: null };
+    let filtersOpen = false;
     let listSerial = 0;
     let itemSerial = 0;
     let debounceTimer = 0;
     let reported = false;
 
+    // Every paint draws the controls again. Put focus back on the one that had
+    // it, or on the nearest one still there.
+    function restoreFocus(key) {
+      const nearest = {
+        clear: ['query', 'filters'],
+        query: ['filters'],
+        scope: ['filters'],
+        reset: ['scope', 'filters'],
+      }[key] || [];
+      const named = (name) => root.querySelector(`[data-focus-key="${name}"]`);
+      const candidates = [key, ...nearest].map(named);
+      if (key === 'more') candidates.push(root.querySelectorAll('[data-item-id]')[items.length - 1]);
+      candidates.push(named(`kind:${state.kind || (payload && payload.kind)}`), root);
+      candidates.some((node) => {
+        if (!node || typeof node.focus !== 'function') return false;
+        node.focus({ preventScroll: true });
+        return doc.activeElement === node;
+      });
+    }
+
     function paint() {
       if (ctx.disposed) return;
       const activeEl = doc.activeElement;
-      const keepFilterFocus = activeEl && activeEl.getAttribute && activeEl.getAttribute('id') === 'items-filter';
-      const selStart = keepFilterFocus ? activeEl.selectionStart : null;
-      const selEnd = keepFilterFocus ? activeEl.selectionEnd : null;
+      const focusKey = activeEl && activeEl.getAttribute ? activeEl.getAttribute('data-focus-key') : null;
+      const selStart = focusKey === 'query' ? activeEl.selectionStart : null;
+      const selEnd = focusKey === 'query' ? activeEl.selectionEnd : null;
 
       const readiness = render(doc, root, {
         state,
@@ -815,15 +944,14 @@
         items,
         selectedId,
         detail,
+        filtersOpen,
       }, opts);
 
-      if (keepFilterFocus) {
-        const nextInput = root.querySelector('#items-filter');
-        if (nextInput && typeof nextInput.focus === 'function') {
-          nextInput.focus();
-          if (typeof nextInput.setSelectionRange === 'function' && selStart != null && selEnd != null) {
-            nextInput.setSelectionRange(selStart, selEnd);
-          }
+      if (focusKey) restoreFocus(focusKey);
+      if (selStart != null && selEnd != null) {
+        const nextInput = root.querySelector('[data-focus-key="query"]');
+        if (nextInput && nextInput === doc.activeElement && typeof nextInput.setSelectionRange === 'function') {
+          nextInput.setSelectionRange(selStart, selEnd);
         }
       }
       if (!reported && readiness !== 'loading') {
@@ -834,7 +962,7 @@
 
     function paintDetailOnly() {
       if (ctx.disposed) return false;
-      const importLabels = buildImportLabelMap(payload && payload.scopes && payload.scopes.imports);
+      const importMap = buildImportMap(payload && payload.scopes && payload.scopes.imports);
       const inspectorSlot = root.querySelector('.items-inspector-slot');
       if (inspectorSlot) {
         inspectorSlot.innerHTML = '';
@@ -843,7 +971,7 @@
           renderReaderBody(doc, inspector, detail, {
             retryItem: opts.retryItem,
             onClose: () => opts.selectItem(null),
-            importLabels,
+            importMap,
           });
           inspectorSlot.appendChild(inspector);
         }
@@ -860,7 +988,7 @@
           retryItem: opts.retryItem,
           closeClass: 'items-btn items-reader-close',
           onClose: () => opts.closeReader(),
-          importLabels,
+          importMap,
         });
         root.querySelectorAll('.items-row[data-item-id]').forEach((row) => {
           row.setAttribute('aria-selected', row.getAttribute('data-item-id') === selectedId ? 'true' : 'false');
@@ -975,6 +1103,11 @@
     }
 
     const opts = {
+      toggleFilters() {
+        filtersOpen = !filtersOpen;
+        root.querySelector('[data-focus-key="filters"]').setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
+        root.querySelector('#items-controls').setAttribute('data-open', filtersOpen ? 'true' : 'false');
+      },
       setScope(scope) {
         commitState({ scope, kind: null, sub: 'all', q: state.q, item: null }, 'push', true);
       },

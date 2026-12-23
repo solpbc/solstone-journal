@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = Entitätskarten su
 
 journal.window.entities.accessible.name.sort.entities = Entitäten sortieren
 
-journal.window.entities.aliases.other.names = auch bekannt als: { $aliases }
-
 journal.window.entities.button.detail.reattach = wieder anhängen
 
 journal.window.entities.button.label.attach.to.facet = an Facette anhängen
@@ -1913,8 +1911,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = stattdessen "{ $source_name }" als Namen behalten
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = { $entity_name } wieder eingeblendet.
 
 journal.window.entities.visible.text.attach.to = anhängen an
@@ -2609,8 +2605,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = Quellennachwei
 journal.window.facets.curation.disclosure.label.source.identifiers = Quellenkennungen
 
 journal.window.facets.curation.disclosure.label.technical.details = technische Details
-
-journal.window.facets.curation.evidence.drawer.title = Nachweis
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     [one] { $shown } von { $total_quantity ->
@@ -4170,11 +4164,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
     [one] { $count } Messwert
    *[other] { $count } Messwerte
-}
-
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } Datensatz
-   *[other] { $count } Datensätze
 }
 
 journal.window.map.count.visit = { $quantity ->

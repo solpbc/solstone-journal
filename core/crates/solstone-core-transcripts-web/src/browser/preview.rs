@@ -718,8 +718,8 @@ pub(crate) fn extract_segment_preview(
     if seg.data_state.contains_key("screen") && lines.len() < max_lines {
         extract_screen_preview(
             &dir,
-            &seg.key,
-            &files,
+            Some(&seg.key),
+            files.iter().filter(|path| is_screen_analysis(path)),
             seg_start_sec,
             max_lines,
             &mut lines,
@@ -1122,7 +1122,7 @@ fn clock_offset_from_segment(clock_sec: u32, seg_start_sec: u32) -> Option<u32> 
 }
 
 #[allow(clippy::too_many_arguments)]
-fn extract_audio_preview(
+pub(super) fn extract_audio_preview(
     dir: &Path,
     files: &[std::path::PathBuf],
     conversation_items: &[solstone_core_format::content::conversation::ConversationItem],
@@ -1320,10 +1320,25 @@ fn extract_audio_preview(
     }
 }
 
-fn extract_screen_preview(
+fn is_screen_analysis(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name == "screen.jsonl" || name.ends_with("_screen.jsonl"))
+}
+
+/// Whether `analysis` is the only screen analysis in the segment.
+pub(super) fn only_screen_analysis(dir: &Path, analysis: &Path) -> bool {
+    !list_segment_files(dir)
+        .iter()
+        .any(|path| is_screen_analysis(path) && path != analysis)
+}
+
+/// Lines from the screen analyses at `analyses`, then, when `segment_text` names
+/// the segment, the screen text kept for the segment as a whole.
+pub(super) fn extract_screen_preview<'p>(
     dir: &Path,
-    seg_key: &str,
-    files: &[std::path::PathBuf],
+    segment_text: Option<&str>,
+    analyses: impl IntoIterator<Item = &'p std::path::PathBuf>,
     seg_start_sec: u32,
     max_lines: usize,
     lines: &mut Vec<PreviewLine>,
@@ -1333,15 +1348,9 @@ fn extract_screen_preview(
     // if `screen.jsonl` yields no extracted text, or collect extracted screen lines first.
     let mut described_fallbacks = Vec::<PreviewLine>::new();
 
-    for path in files {
+    for path in analyses {
         if lines.len() >= max_lines {
             break;
-        }
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-            continue;
-        };
-        if name != "screen.jsonl" && !name.ends_with("_screen.jsonl") {
-            continue;
         }
         let Some((rows, file_damaged)) = parse_bounded_jsonl(path) else {
             continue;
@@ -1395,7 +1404,10 @@ fn extract_screen_preview(
     // Check `talents/screen_text.md` before falling back to VLM visual descriptions
     // so OCR/extracted text takes priority over described text.
     let screen_text_path = dir.join("talents/screen_text.md");
-    if lines.len() < max_lines && screen_text_path.is_file() {
+    if let Some(seg_key) = segment_text
+        && lines.len() < max_lines
+        && screen_text_path.is_file()
+    {
         extract_screen_text_md(&screen_text_path, seg_key, max_lines, lines);
     }
 
@@ -1831,7 +1843,7 @@ fn extract_glow_preview(
 
 /// Returns `true` when photo description was explicitly detected as unavailable.
 #[allow(clippy::too_many_arguments)]
-fn extract_photo_preview(
+pub(super) fn extract_photo_preview(
     journal_root: &Path,
     dir: &Path,
     stream: &str,

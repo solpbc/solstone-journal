@@ -448,6 +448,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             RouteClassification::AlreadyIsolated,
         ),
         (
+            "/app/home/api/removals/group",
+            RouteClassification::AlreadyIsolated,
+        ),
+        (
             "/app/home/api/pulse",
             RouteClassification::Moved(OwnerReadRole::HomePulse),
         ),
@@ -809,6 +813,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         already_isolated,
         BTreeSet::from([
             "/app/home/api/removals",
+            "/app/home/api/removals/group",
             "/api/health/full",
             "/app/settings/api/bluesky",
             "/app/settings/api/home-assistant",

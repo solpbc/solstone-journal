@@ -778,8 +778,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] el espacio que ocupan se libera cuando se borran de la papelera.
 }
 
-journal.window.home.originals.review.unfinished = revisar originales · hay eliminaciones pendientes de revisión
-
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 original · { $size }
     [many] { $original_count } originales · { $size }
@@ -1837,8 +1835,6 @@ journal.window.home.device.paired = la app de solstone en{ $slot1 }{ $name }{ $s
 
 journal.window.home.device.paired.awaiting = la app de solstone en{ $slot1 }{ $name }{ $slot2 }está vinculada. lo que compartes con ella llega a tu diario más o menos cada 5 minutos.
 
-journal.window.home.disclosure.label.review.originals = revisar los originales
-
 journal.window.home.disclosure.label.what.this.summary.covers = qué cubre este resumen
 
 journal.window.home.first.segment.arrived = tu primer segmento, de las{ $slot1 }{ $time }, llegó.
@@ -1928,8 +1924,6 @@ journal.window.home.originals.copy.bulk.keep = conservar lo seleccionado
 journal.window.home.originals.copy.bulk.select.all = seleccionar todo en esta página
 
 journal.window.home.originals.copy.card.empty = nada te está esperando.
-
-journal.window.home.originals.copy.card.heading = originales pendientes de revisión
 
 journal.window.home.originals.copy.card.loading = cargando originales…
 

@@ -1204,8 +1204,6 @@ journal.window.facets.curation.disclosure.label.source.identifiers = identificad
 
 journal.window.facets.curation.disclosure.label.technical.details = detalhes técnicos
 
-journal.window.facets.curation.evidence.drawer.title = indícios
-
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
         [one] mostrando { $shown } de { $total_quantity ->
             [one] { $total }

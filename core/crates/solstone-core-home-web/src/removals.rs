@@ -17,11 +17,14 @@ use solstone_core_journal_io::JournalRoot;
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, MutationStatus, decline_reviewed,
 };
-use solstone_core_retention::marks::{Approval, MarkId, MarkState};
+use solstone_core_retention::marks::{Approval, MarkId, MarkState, Register};
 use solstone_core_retention::review_context::{
     ReviewContext, ReviewRefusal, check_review_context, load_at_root, read_review_context,
 };
 use solstone_core_retention_client as retention;
+
+mod groups;
+pub use groups::{group, review};
 
 const LIST_EMPTY: &str = "list.empty";
 const LIST_READY: &str = "list.ready";
@@ -78,6 +81,10 @@ const REVIEW_PAGE_SIZE: usize = 20;
 pub struct ReviewPageQuery {
     #[serde(default)]
     offset: usize,
+    /// The month, `YYYYMM`, and the stream key of the one group to list. Both
+    /// or neither.
+    month: Option<String>,
+    device: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -88,25 +95,34 @@ struct ReviewPage {
     offset: usize,
     next_offset: Option<usize>,
     total_rows: usize,
+    /// Every month and device with something waiting, whichever group is listed.
+    groups: Vec<groups::Group>,
 }
 
 pub async fn list(
     State(journal_root): State<PathBuf>,
+    deps: Option<Extension<solstone_core_backup_web::BackupWebDeps>>,
     Query(query): Query<ReviewPageQuery>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        rendered_review(&journal_root, query.offset).map(|page| {
+        // Asked before the list is read, so an approval that finishes in
+        // between is still waited for, and the list read again after it.
+        let running = deps.and_then(|Extension(deps)| {
+            solstone_core_backup_web::archive_worker::removal::running(&deps.operations)
+        });
+        rendered_review(&journal_root, &query).map(|page| {
             // The days a policy original waits in the trash, for the dialog.
             let days = solstone_core_retention::original_trash::erase_after_days(&journal_root);
-            (page, days)
+            (page, days, running)
         })
     })
     .await
     {
-        Ok(Ok((page, days))) => {
+        Ok(Ok((page, days, running))) => {
             let mut page = serde_json::to_value(page).unwrap_or_else(|_| json!({}));
             if let Value::Object(fields) = &mut page {
                 fields.insert("trash_days".to_owned(), json!(days));
+                fields.insert("running".to_owned(), json!(running));
             }
             uncached(Json(page).into_response())
         }
@@ -115,25 +131,60 @@ pub async fn list(
     }
 }
 
-/// The originals list's item total as the list's first page reports it, for
-/// home's waiting list: `0` when that page is empty, `null` when the register
-/// can't be read. Pulse carries it, so home needn't read the list too.
+/// The originals list's item total, for home's waiting list: `null` when the
+/// register can't be read. Pulse carries it, so home needn't read the list too,
+/// and it counts the marks alone: no row's words are read for a number.
 pub(crate) fn originals_total(journal_root: &Path) -> serde_json::Value {
-    match rendered_review(journal_root, 0) {
-        Ok(page) if page.state == LIST_EMPTY => serde_json::json!(0),
-        Ok(page) => serde_json::json!(page.total_rows),
-        Err(_) => serde_json::Value::Null,
-    }
+    JournalRoot::open(journal_root)
+        .ok()
+        .and_then(|root| load_at_root(&root).ok())
+        .map_or(serde_json::Value::Null, |register| {
+            json!(listed_marks(&register).len())
+        })
 }
 
-fn rendered_review(journal_root: &Path, offset: usize) -> Result<ReviewPage, &'static str> {
-    let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
-    let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
-    let mut marks = register
+/// The marks the owner is asked about, in no order.
+fn listed_marks(register: &Register) -> Vec<&retention::Mark> {
+    register
         .marks
         .values()
         .filter(|mark| project_mark((*mark).clone()).is_some())
-        .collect::<Vec<_>>();
+        .collect()
+}
+
+/// Put what each original says beside its row. Only the owner's page of rows
+/// gets it: it is never part of the review context, and nothing keeps it.
+fn add_lines(journal_root: &Path, context: &ReviewContext, removals: &mut [Value]) {
+    for row in removals {
+        let Some(mark) = context
+            .marks()
+            .iter()
+            .find(|mark| row["id"] == mark.id.as_str())
+        else {
+            continue;
+        };
+        row["line"] = json!(solstone_core_transcripts_web::original_preview(
+            journal_root,
+            &mark.target.day,
+            &mark.target.stream,
+            &mark.target.dir,
+            &mark.proposal.names,
+        ));
+    }
+}
+
+fn rendered_review(
+    journal_root: &Path,
+    query: &ReviewPageQuery,
+) -> Result<ReviewPage, &'static str> {
+    let offset = query.offset;
+    let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
+    let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
+    let mut marks = listed_marks(&register);
+    let groups = groups::groups(&marks);
+    if let (Some(month), Some(device)) = (&query.month, &query.device) {
+        marks.retain(|mark| groups::holds(month, device, mark));
+    }
     marks.sort_by(|left, right| {
         (&right.target.day, &right.target.dir, right.id.as_str()).cmp(&(
             &left.target.day,
@@ -157,7 +208,8 @@ fn rendered_review(journal_root: &Path, offset: usize) -> Result<ReviewPage, &'s
         let next = offset + ids.len();
         let next_offset = (next < total_rows).then_some(next);
         if serialized.len() <= MAX_REVIEW_CONTEXT_BYTES {
-            let removals = project_context(&context);
+            let mut removals = project_context(&context);
+            add_lines(journal_root, &context, &mut removals);
             return Ok(ReviewPage {
                 state: if removals.is_empty() {
                     LIST_EMPTY
@@ -169,18 +221,22 @@ fn rendered_review(journal_root: &Path, offset: usize) -> Result<ReviewPage, &'s
                 offset,
                 next_offset,
                 total_rows,
+                groups,
             });
         }
         if ids.len() == 1 {
             // Keep the identity visible and allow navigation past this item, but
             // never send truncated approval evidence or actionable controls.
+            let mut removals = project_context(&context);
+            add_lines(journal_root, &context, &mut removals);
             return Ok(ReviewPage {
                 state: LIST_REVIEW_TOO_LARGE,
-                removals: project_context(&context),
+                removals,
                 review_context: None,
                 offset,
                 next_offset,
                 total_rows,
+                groups,
             });
         }
         ids.pop();
@@ -1041,13 +1097,20 @@ mod tests {
         (dir, marks)
     }
 
+    fn at(offset: usize) -> super::ReviewPageQuery {
+        super::ReviewPageQuery {
+            offset,
+            ..Default::default()
+        }
+    }
+
     #[test]
     fn review_pages_bound_complete_contexts_without_skipping_marks() {
         let (dir, marks) = review_fixture(25, 40_000);
         let mut offset = 0;
         let mut seen = std::collections::BTreeSet::new();
         loop {
-            let page = super::rendered_review(dir.path(), offset).unwrap();
+            let page = super::rendered_review(dir.path(), &at(offset)).unwrap();
             assert_eq!(page.total_rows, marks.len());
             assert_eq!(page.offset, offset);
             let serialized = page.review_context.unwrap();
@@ -1071,6 +1134,41 @@ mod tests {
         assert_eq!(seen.len(), marks.len());
     }
 
+    // The words are the owner's own. They are read for the page that shows them,
+    // and must not travel with the consent, which is kept in receipts.
+    #[test]
+    fn a_rows_words_are_never_part_of_the_consent() {
+        let (dir, marks) = review_fixture(2, 10);
+        let segment = dir
+            .path()
+            .join("chronicle/20260101")
+            .join(&marks[1].target.dir);
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(
+            segment.join("audio.jsonl"),
+            "{\"_solstone_processing\":{\"state\":\"analyzed\"}}\n{\"start\":\"00:00:01\",\"text\":\"we land at noon\"}\n",
+        )
+        .unwrap();
+        let before = fs::read(dir.path().join("health/retention-marks.json")).unwrap();
+        let page = super::rendered_review(dir.path(), &at(0)).unwrap();
+        let line = |id: &str| {
+            page.removals
+                .iter()
+                .find(|row| row["id"] == id)
+                .map(|row| row["line"].clone())
+        };
+        assert_eq!(
+            line(marks[1].id.as_str()),
+            Some(json!({"says": "heard", "text": "we land at noon"}))
+        );
+        assert!(!page.review_context.unwrap().contains("we land at noon"));
+        assert_eq!(
+            fs::read(dir.path().join("health/retention-marks.json")).unwrap(),
+            before
+        );
+        assert_eq!(super::originals_total(dir.path()), json!(2));
+    }
+
     #[test]
     fn an_oversized_mark_has_no_consent_context_and_can_be_passed() {
         let (dir, mut marks) = review_fixture(2, super::MAX_REVIEW_CONTEXT_BYTES);
@@ -1087,12 +1185,12 @@ mod tests {
             serde_json::to_vec(&register).unwrap(),
         )
         .unwrap();
-        let first = super::rendered_review(dir.path(), 0).unwrap();
+        let first = super::rendered_review(dir.path(), &at(0)).unwrap();
         assert_eq!(first.state, super::LIST_REVIEW_TOO_LARGE);
         assert!(first.review_context.is_none());
         assert_eq!(first.removals.len(), 1);
         assert_eq!(first.next_offset, Some(1));
-        let next = super::rendered_review(dir.path(), first.next_offset.unwrap()).unwrap();
+        let next = super::rendered_review(dir.path(), &at(first.next_offset.unwrap())).unwrap();
         assert_ne!(first.removals[0]["id"], next.removals[0]["id"]);
         assert_eq!(next.state, super::LIST_READY);
         assert!(next.review_context.is_some());
@@ -1103,7 +1201,7 @@ mod tests {
     fn paged_review_retains_stale_proposal_refusal() {
         use solstone_core_retention::marks::Register;
         let (dir, mut marks) = review_fixture(21, 10);
-        let page = super::rendered_review(dir.path(), 20).unwrap();
+        let page = super::rendered_review(dir.path(), &at(20)).unwrap();
         let context: super::ReviewContext =
             serde_json::from_str(&page.review_context.unwrap()).unwrap();
         let id = &context.marks()[0].id;

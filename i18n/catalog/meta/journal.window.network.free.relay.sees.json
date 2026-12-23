@@ -1,0 +1,23 @@
+{
+  "description": "Network view copy, what the relay's operator sees, beside the free private network whether it is on or off.",
+  "context": "Journal window. Network view copy, what the relay's operator sees, beside the free private network whether it is on or off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71aaa650bb18d9fdfcc933b65daff54ee0ebd8713a7f141d5ba15df7abbe2b16",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

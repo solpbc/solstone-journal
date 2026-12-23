@@ -1,0 +1,21 @@
+{
+  "description": "Words shown in a screen recording.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "words",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b891d546a5cfb5f96d11e548d7cfa64d475439027061a934c1b3f214a43ae0ee",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

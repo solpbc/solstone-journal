@@ -6568,6 +6568,7 @@ dependencies = [
  "solstone-core-retention",
  "solstone-core-retention-client",
  "solstone-core-time",
+ "solstone-core-transcripts-web",
  "tokio",
 ]
 
@@ -7500,6 +7501,8 @@ dependencies = [
  "serde",
  "serde_json",
  "solstone-core-convey-http",
+ "solstone-core-entity",
+ "solstone-core-entity-matching",
  "solstone-core-facets",
  "solstone-core-format",
  "solstone-core-home",

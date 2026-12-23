@@ -144,6 +144,73 @@ fn render_record(record: &JsonObject, detected_day: Option<&str>, locale: &str) 
     }
 }
 
+/// Split one facet entity's indexed text into what its owner reads: the lines
+/// that say who it is and what is said about it, then its tags and other names.
+///
+/// `render_record` writes every other stored field after those as a
+/// `**Label:** value` line, and some name the files a note came from. They are
+/// left out here and not in the index: a past day's file is never indexed
+/// again, and a translation is matched to its row by the row's exact text.
+fn owner_lines<'a>(content: &'a str, locale: &str) -> (Vec<&'a str>, Vec<&'a str>) {
+    // A row whose translation can't be used is shown in English.
+    let labels = [locale, ENGLISH]
+        .into_iter()
+        .flat_map(|locale| {
+            [
+                "journal.window.content.entity.tags",
+                "journal.window.content.entity.aka",
+            ]
+            .map(|id| strings(locale, id, [("items", "")]))
+        })
+        // The bold label, without the marks a language puts around the value.
+        .filter_map(|line| Some(line.rsplit_once("**")?.0.to_owned()))
+        .filter(|label| !label.is_empty())
+        .collect::<Vec<_>>();
+    let kept = |line: &str| labels.iter().any(|label| line.starts_with(label));
+    let mut said = content.lines().collect::<Vec<_>>();
+    // Heading, blank, description, blank, fields. A description can hold a
+    // paragraph that looks like a field, so the last such block is theirs.
+    let fields = (3..said.len())
+        .rfind(|&at| {
+            said[at - 1].is_empty()
+                && (kept(said[at]) || (said[at].starts_with("**") && said[at].contains(":** ")))
+        })
+        .map(|at| said.split_off(at))
+        .unwrap_or_default();
+    (said, fields.into_iter().filter(|line| kept(line)).collect())
+}
+
+/// A facet entity's indexed text for its owner, still Markdown.
+pub fn owner_facet_entity_text(content: &str, locale: &str) -> String {
+    let (mut lines, fields) = owner_lines(content, locale);
+    lines.extend(fields);
+    lines.join("\n").trim_end().to_owned()
+}
+
+/// The same, as the plain line a search result shows.
+pub fn owner_facet_entity_excerpt(content: &str, locale: &str) -> String {
+    let (lines, fields) = owner_lines(content, locale);
+    let nothing_said = [locale, ENGLISH]
+        .map(|locale| text(locale, "journal.window.content.entity.description.none"));
+    let mut lines = lines.into_iter();
+    let name = lines.next().unwrap_or_default();
+    let said = lines
+        .filter(|line| !line.is_empty() && nothing_said.iter().all(|nothing| line != nothing))
+        .collect::<Vec<_>>()
+        .join("\n");
+    [name.trim_start_matches('#').trim_start().to_owned(), said]
+        .into_iter()
+        .chain(fields.iter().map(|line| line.replacen("**", "", 2)))
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Whether `rel` is a facet's list of entities, detected or attached.
+pub fn is_facet_entity_path(rel: &str) -> bool {
+    super::resolve_spec(rel).is_some_and(|spec| spec.family == super::Family::FacetEntity)
+}
+
 /// When a facet entity record's activity happened, if it says.
 ///
 /// Links store `updated_at` and `attached_at` as epoch milliseconds or RFC
@@ -226,6 +293,56 @@ mod tests {
         assert_eq!(
             chunk.occurrence_time_ms,
             Some(OccurrenceTimeMs(1_790_533_800_000))
+        );
+    }
+
+    #[test]
+    fn an_owner_reads_what_is_said_and_never_where_it_is_filed() {
+        let row = record(json!({
+            "id": "ada_reyes", "type": "Person", "name": "Ada Reyes",
+            "description": "Discussed the porch.\n\n**Next:** paint",
+            "tags": ["neighbor"], "aka": ["Addie"],
+            "described_by": "20260101/desk/120000_65",
+            "segments": ["20260101/desk/120000_65", "20260101/desk/121000_65"],
+            "a_later_field": "20260101/desk",
+        }));
+        let quiet = record(json!({
+            "type": "Project", "name": "Shed", "segments": ["20260101/desk/120000_65"],
+        }));
+        // A row that can't be translated is shown in English to anyone.
+        for (written, read) in [
+            (ENGLISH, ENGLISH),
+            ("fr", "fr"),
+            ("zh-Hans", "zh-Hans"),
+            (ENGLISH, "fr"),
+        ] {
+            let indexed = render_record(&row, Some("20260101"), written).content;
+            let indexed = indexed.trim();
+            let shown = owner_facet_entity_text(indexed, read);
+            let excerpt = owner_facet_entity_excerpt(indexed, read);
+            for kept in [
+                "Ada Reyes",
+                "Discussed the porch.",
+                "paint",
+                "neighbor",
+                "Addie",
+            ] {
+                assert!(shown.contains(kept), "{read}: {shown}");
+                assert!(excerpt.contains(kept), "{read}: {excerpt}");
+            }
+            for stored in ["20260101", "Described By", "Segments", "A Later Field"] {
+                assert!(!shown.contains(stored), "{read}: {shown}");
+                assert!(!excerpt.contains(stored), "{read}: {excerpt}");
+            }
+            let indexed = render_record(&quiet, Some("20260101"), written).content;
+            assert_eq!(
+                owner_facet_entity_excerpt(indexed.trim(), read),
+                "Project: Shed"
+            );
+        }
+        assert_eq!(
+            owner_facet_entity_excerpt("### Person: Ada Reyes\n\nPaints.", ENGLISH),
+            "Person: Ada Reyes · Paints."
         );
     }
 

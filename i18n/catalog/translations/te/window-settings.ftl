@@ -390,17 +390,9 @@ journal.window.network.modal.title = ఒక పరికరాన్ని ప�
 
 journal.window.network.mode.byo.body.note = మీ పరికరాలు మీ జర్నల్‌కు నేరుగా కనెక్ట్ అవుతాయి. { $company } ద్వారా ఏదీ వెళ్లదు.
 
-journal.window.network.mode.byo.desc = మీ పరికరాలు మీ సొంత నెట్‌వర్క్ ద్వారా, అదే wifi లేదా మీ సొంత VPN ద్వారా, మీ జర్నల్‌కు కనెక్ట్ అవుతాయి. ఇదే డిఫాల్ట్.
-
-journal.window.network.mode.byo.desc.closed = మీ జర్నల్‌ను మీ పరికరాలకు తెరిచిన తర్వాత, అవి మీ సొంత నెట్‌వర్క్ ద్వారా, అదే wifi లేదా మీ సొంత VPN ద్వారా, కనెక్ట్ అవుతాయి.
-
-journal.window.network.mode.byo.disclosure = { $company } ద్వారా ఎప్పుడూ ఏదీ వెళ్లదు
-
 journal.window.network.mode.byo.name = మీ స్వంతం
 
 journal.window.network.mode.hosted.desc = మీ కోసం { $company } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
-
-journal.window.network.mode.hosted.disclosure = { $company } నిర్వహిస్తుంది
 
 journal.window.network.mode.hosted.name = ప్రైవేట్ నెట్‌వర్క్
 
@@ -7625,10 +7617,6 @@ journal.window.sources.folders.photos.review.show.more = మరిన్ని �
 journal.window.network.free.selector.hint = మీ ఎంపిక, ఎప్పుడైనా మార్చండి. ఏ విధంగా అయినా, మీ పరికరాలకు, మీ జర్నల్‌కు మధ్య ఉన్న కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంటుంది; మధ్యలో ఏదీ దాన్ని చదవలేదు.
 
 journal.window.network.free.mode.hosted.desc = మీ కోసం { $slot1 } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు. ఉచితం, సైన్-ఇన్ అవసరం లేదు.
-
-journal.window.network.free.turnon.surface = { $slot1 } ఈ రిలేను నడుపుతుంది, దీనికి బాధ్యత వహిస్తుంది. కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంది; రిలే తాను చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను పంపుతుంది. ఎన్‌క్రిప్ట్ చేసిన కనెక్షన్ ఏర్పడిందని { $slot2 } చూడగలదు.
-
-journal.window.network.free.active.surface = మీ పరికరాలు ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ అవుతాయి. { $slot1 } ఈ రిలేను నడుపుతుంది, దీనికి బాధ్యత వహిస్తుంది. కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంది, ఎన్‌క్రిప్ట్ చేసిన కనెక్షన్ ఏర్పడిందని { $slot2 } చూడగలదు.
 
 journal.window.network.free.detail.summary = ఇది ఎలా రక్షించబడుతుంది
 

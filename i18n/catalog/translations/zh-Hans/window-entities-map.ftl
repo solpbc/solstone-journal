@@ -12,8 +12,6 @@ journal.window.entities.accessible.name.search.entity.cards = 搜索实体卡片
 
 journal.window.entities.accessible.name.sort.entities = 为实体排序
 
-journal.window.entities.aliases.other.names = 别名：{ $aliases }
-
 journal.window.entities.button.detail.reattach = 重新关联
 
 journal.window.entities.button.label.attach.to.facet = 关联到分面
@@ -1694,8 +1692,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 
 journal.window.entities.trust.merge.swap.direction = 改为保留“{ $source_name }”作为名称
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = 已取消隐藏 { $entity_name }。
 
 journal.window.entities.visible.text.attach.to = 关联到
@@ -2372,8 +2368,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = 来源证据
 journal.window.facets.curation.disclosure.label.source.identifiers = 来源标识符
 
 journal.window.facets.curation.disclosure.label.technical.details = 技术详细信息
-
-journal.window.facets.curation.evidence.drawer.title = 证据
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     *[other] 显示 { $shown } 项，共 { $total_quantity ->
@@ -3846,10 +3840,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
    *[other] { $count } 个读数
     }
-
-journal.window.map.count.record = { $quantity ->
-    *[other] { $count } 条记录
-}
 
 journal.window.map.count.visit = { $quantity ->
     *[other] { $count } 次经过

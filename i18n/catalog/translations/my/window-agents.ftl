@@ -1822,17 +1822,9 @@ journal.window.network.modal.title = စက် တွဲချိတ်
 
 journal.window.network.mode.byo.body.note = စက်များက ဂျာနယ်ကို တိုက်ရိုက် ချိတ်ဆက်သည်။ { $company } မှတစ်ဆင့် ဘာမှ မပို့ပါ။
 
-journal.window.network.mode.byo.desc = စက်များက ကိုယ်ပိုင် ကွန်ရက်မှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်သည်။ wifi တူ သို့မဟုတ် ကိုယ်ပိုင် VPN ကို သုံးသည်။ ယင်းက မူလသတ်မှတ်ချက် ဖြစ်သည်။
-
-journal.window.network.mode.byo.desc.closed = စက်များအတွက် ဖွင့်ပြီးလျှင် ကိုယ်ပိုင် ကွန်ရက်မှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ wifi တူ သို့မဟုတ် ကိုယ်ပိုင် VPN ကို သုံးသည်။
-
-journal.window.network.mode.byo.disclosure = ချိတ်ဆက်ရာလမ်းကြောင်းတွင် { $company } လုံးဝ မပါပါ
-
 journal.window.network.mode.byo.name = ကိုယ်ပိုင်
 
 journal.window.network.mode.hosted.desc = { $company } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်ပါ။
-
-journal.window.network.mode.hosted.disclosure = { $company } လည်ပတ်ပေးသည်
 
 journal.window.network.mode.hosted.name = သီးသန့်ကွန်ရက်
 
@@ -2660,11 +2652,7 @@ journal.window.thinking.button.label.hours = 24 နာရီ
 
 journal.window.thinking.button.label.instructions = ညွှန်ကြားချက်များ
 
-journal.window.thinking.button.label.next.day = နောက်တစ်ရက်
-
 journal.window.thinking.button.label.output = ရလဒ်
-
-journal.window.thinking.button.label.previous.day = ယခင်ရက်
 
 journal.window.thinking.button.label.run.log = လုပ်ဆောင်မှုမှတ်တမ်း
 
@@ -4420,10 +4408,6 @@ journal.window.oauth.step.two.reconnect = အဆင့် 2 ဆင့်အန�
 journal.window.network.free.selector.hint = ကြိုက်ရာရွေးပြီး အချိန်မရွေး ပြောင်းနိုင်သည်။ နှစ်နည်းလုံးတွင် စက်များနှင့် ဂျာနယ်ကြား ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားသဖြင့် ကြားထဲရှိ မည်သည့်အရာကမျှ ယင်းကို မဖတ်နိုင်ပါ။
 
 journal.window.network.free.mode.hosted.desc = { $slot1 } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်ပါ။ အခမဲ့ ဖြစ်ပြီး လက်မှတ်ထိုးဝင်ရန် မလိုပါ။
-
-journal.window.network.free.turnon.surface = { $slot1 } က ဤရီလေးကို လည်ပတ်ပေးပြီး တာဝန်ယူထားသည်။ ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားသည်။ ရီလေးက ၎င်း မဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသော ဘိုက်များကို ပို့ပေးသည်။ ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း { $slot2 } မြင်ရသည်။
-
-journal.window.network.free.active.surface = စက်များက မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ { $slot1 } က ဤရီလေးကို လည်ပတ်ပေးပြီး တာဝန်ယူထားသည်။ ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားပြီး ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း { $slot2 } မြင်ရသည်။
 
 journal.window.network.free.detail.summary = ကာကွယ်ထားပုံ
 

@@ -1,0 +1,21 @@
+{
+  "description": "A written description of a screen recording, shown when no words on it could be shown.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it. Not a quote.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "words",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0268597b35cbc6740da249bc17cd4014e5ad3ab8aed14d63340864b375f62d66",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

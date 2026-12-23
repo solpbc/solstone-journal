@@ -1787,8 +1787,6 @@ journal.window.home.device.paired = l’app solstone sur{ $slot1 }{ $name }{ $sl
 
 journal.window.home.device.paired.awaiting = l’app solstone sur{ $slot1 }{ $name }{ $slot2 }est associée. ce que tu partages avec elle arrive dans ton journal environ toutes les 5 min.
 
-journal.window.home.disclosure.label.review.originals = examiner les originaux
-
 journal.window.home.disclosure.label.what.this.summary.covers = ce que couvre ce résumé
 
 journal.window.home.download.speech.progress = téléchargement du modèle de reconnaissance vocale · { $downloaded_gb } Go sur { $total_gb } Go
@@ -2267,8 +2265,6 @@ journal.window.home.originals.copy.bulk.select.all = sélectionner cette page
 
 journal.window.home.originals.copy.card.empty = rien n’attend ton intervention.
 
-journal.window.home.originals.copy.card.heading = originaux en attente de ton intervention
-
 journal.window.home.originals.copy.card.loading = chargement des originaux…
 
 journal.window.home.originals.copy.card.subhead = originaux audio et vidéo marqués pour suppression et éléments laissés par une suppression inachevée. rien de ce qui est marqué ici n’est supprimé sans ton accord.
@@ -2408,8 +2404,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [many] la place qu’ils occupent sera libérée quand ils seront effacés de la corbeille.
    *[other] la place qu’ils occupent sera libérée quand ils seront effacés de la corbeille.
 }
-
-journal.window.home.originals.review.unfinished = examiner les originaux · les suppressions inachevées sont à vérifier
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] { $original_count } original · { $size }

@@ -424,6 +424,8 @@ pub struct NetworkResponse {
     pub limit: i64,
     pub evidence_limit: i64,
     pub total_neighbors: usize,
+    /// How many of `total_neighbors` are in each evidence class.
+    pub evidence_class_totals: BTreeMap<String, usize>,
     pub neighbors: Vec<NetworkNeighbor>,
 }
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -577,14 +579,14 @@ fn load_entity_network_unreported(
     let neighbor_limit = request.limit as usize;
     let mut retained = Vec::with_capacity(neighbor_limit);
     let mut in_flight: Option<NetworkNeighbor> = None;
-    let mut total_neighbors = 0;
+    let mut evidence_class_totals = BTreeMap::new();
 
     let finish_in_flight = |in_flight: &mut Option<NetworkNeighbor>,
                             retained: &mut Vec<NetworkNeighbor>,
-                            total_neighbors: &mut usize| {
+                            totals: &mut BTreeMap<String, usize>| {
         if let Some(mut neighbor) = in_flight.take() {
-            *total_neighbors += 1;
             neighbor.evidence_class = evidence_class(&neighbor.kinds, attendance_kinds);
+            *totals.entry(neighbor.evidence_class.clone()).or_default() += 1;
             consider_neighbor(retained, neighbor, neighbor_limit);
         }
     };
@@ -594,7 +596,7 @@ fn load_entity_network_unreported(
             .as_ref()
             .is_some_and(|current| current.entity_id != row.peer)
         {
-            finish_in_flight(&mut in_flight, &mut retained, &mut total_neighbors);
+            finish_in_flight(&mut in_flight, &mut retained, &mut evidence_class_totals);
         }
         // This carries Python's three-clause rule. The subject cannot be its own
         // peer because ranking SQL already excludes it, but fidelity keeps the clause.
@@ -634,7 +636,7 @@ fn load_entity_network_unreported(
         update_seen(&mut neighbor.first_seen, &mut neighbor.last_seen, row.day);
         Ok(())
     })?;
-    finish_in_flight(&mut in_flight, &mut retained, &mut total_neighbors);
+    finish_in_flight(&mut in_flight, &mut retained, &mut evidence_class_totals);
 
     retained.sort_by(|a, b| {
         b.score
@@ -676,7 +678,8 @@ fn load_entity_network_unreported(
         filters: NetworkFilters::from((&filter, request.include_principal)),
         limit: request.limit,
         evidence_limit: request.evidence_limit,
-        total_neighbors,
+        total_neighbors: evidence_class_totals.values().sum(),
+        evidence_class_totals,
         neighbors: retained,
     })
 }

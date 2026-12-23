@@ -217,6 +217,29 @@ fn a_report_says_what_waits_in_the_trash() {
     );
 }
 
+// One record that can't be read could be the one holding these files. They must
+// not be reported as gone.
+#[test]
+fn a_report_never_calls_files_deleted_when_the_trash_cant_be_read() {
+    let bed = Bed::new();
+    fs::write(bed.segment().join("a.flac"), b"audio1").unwrap();
+    release(&bed, &[proof("a.flac", 6)]);
+    let item = solstone_core_trash::list(&bed.0).unwrap().remove(0);
+    let record = bed.0.join(".trash").join(&item.id).join("item.json");
+    assert!(record.is_file());
+    fs::write(&record, b"{").unwrap();
+    let trashed = format!("chronicle/{DAY}/{STREAM}/{DIR}/a.flac");
+    let mut report = serde_json::json!({
+        "outcome": {"targets": [{"removed": [trashed], "not_removed": []}]}
+    });
+    annotate_report(&bed.0, &mut report);
+    let target = &report["outcome"]["targets"][0];
+    assert_eq!(target["removed"], serde_json::json!([]));
+    assert_eq!(target["trashed"], serde_json::json!([]));
+    assert_eq!(target["unplaced"], serde_json::json!([trashed]));
+    assert!(report["trash"].is_null());
+}
+
 #[test]
 fn what_the_door_keeps_never_goes_to_the_trash() {
     let bed = Bed::new();

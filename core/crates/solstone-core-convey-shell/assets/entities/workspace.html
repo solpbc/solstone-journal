@@ -337,6 +337,29 @@
   line-height: 1.4;
 }
 
+.entity-other-names-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange-text-aa);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.entity-other-names-toggle[hidden] {
+  display: none;
+}
+
+.entity-other-names-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .entity-detail-indicators {
   display: block;
   margin-top: 0.75em;
@@ -431,6 +454,27 @@
   color: var(--ink-faint);
   font-size: 0.85em;
   line-height: 1.45;
+}
+
+.entity-merge-row {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+}
+
+.entity-merge-row .btn {
+  min-height: 44px;
+}
+
+.entity-merge-row-text {
+  flex: 1 1 14em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entity-merge-why > span + span::before {
+  content: "·";
+  margin: 0 0.45em;
 }
 
 /* Description section */
@@ -2861,6 +2905,25 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   flex: 1 1 auto;
   min-width: 0;
 }
+/* In a narrow card only the name sits beside the picture; what follows it
+   starts at the card's edge. */
+.entity-hero-identity { container-type: inline-size; }
+@container (max-width: 560px) {
+  .entity-hero-identity .entity-hero-top {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+  }
+  .entity-hero-main { display: contents; }
+  .entity-hero-title-row {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .entity-hero-main > :not(.entity-hero-title-row) {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+}
 .entity-hero-title-row {
   display: flex;
   flex-wrap: wrap;
@@ -3429,6 +3492,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
     <div id="journal-detail-ready-shell">
       <section class="entity-dossier-panel entity-hero-card entity-detail-header">
+        <div class="entity-hero-identity">
         <div class="entity-hero-top">
           <div class="entity-hero-avatar-wrap">
             <div class="entity-hero-avatar" id="journal-detail-hero-avatar" aria-hidden="true"></div>
@@ -3445,6 +3509,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
             <div class="entity-detail-indicators" id="journal-detail-indicators"></div>
             <div class="entity-hero-facets" id="journal-detail-hero-facets" hidden></div>
           </div>
+        </div>
         </div>
 
         <div class="entity-hero-banners" id="journal-detail-hero-banners"></div>
@@ -4641,7 +4706,7 @@ function observationGridTotal(data) {
 function observationGridLede(data) {
   const n = observationGridTotal(data);
   const d = activeObservationGridDays(data).length;
-  return window.JournalI18n.render('journal.window.entities.observation.coverage', [...entityCountArgs('observations', n, String(n)), ...entityCountArgs('days', d, String(d))]);
+  return window.JournalI18n.render('journal.window.entities.observation.coverage', [...entityCountArgs('observations', n), ...entityCountArgs('days', d)]);
 }
 
 function formatObservationRange(range) {
@@ -5721,13 +5786,13 @@ function renderJournalMoments(entity, token) {
           slug: 'all',
           color: '',
           label: window.JournalI18n.render('journal.window.entities.curation.notes.filter.all', [
-            ['count', String(hasServerFacetCounts ? allCount : items.length)],
+            ['count', groupedCount(hasServerFacetCounts ? allCount : items.length)],
           ]),
         },
         ...entries.map((entry) => ({
           slug: entry.slug,
           color: entry.color,
-          label: `${entry.title} (${entry.count})`,
+          label: `${entry.title} (${groupedCount(entry.count)})`,
         })),
       ];
       const existingPills = Array.from(filtersEl.querySelectorAll('.notes-filter-pill'));
@@ -5790,7 +5855,7 @@ function renderJournalMoments(entity, token) {
   const momentsCountEl = document.getElementById('journal-tab-count-moments');
   if (momentsCountEl) {
     const shownTotal = hasServerFacetCounts ? allCount : total;
-    momentsCountEl.textContent = Number.isFinite(Number(shownTotal)) ? String(shownTotal) : '';
+    momentsCountEl.textContent = Number.isFinite(Number(shownTotal)) ? groupedCount(shownTotal) : '';
   }
 
   const visibleItems = journalMoments.filterFacet === 'all'
@@ -6037,6 +6102,7 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
       referenceDay,
       isPrincipal,
       totalNeighbors,
+      network.evidence_class_totals,
       () => renderConnectionsSection(entityId, containerId, isPrincipal, Math.min(totalNeighbors, ENTITY_CONN_NEIGHBOR_MAX))
     );
     let hasWithYou = false;
@@ -6064,8 +6130,9 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
       }
     }
 
-    const hasSharedNeighbors = neighbors.some((n) => n.evidence_class === 'attendance');
-    const hasNonSharedNeighbors = neighbors.some((n) => n.evidence_class !== 'attendance');
+    const classTotals = connectionClassTotals(neighbors, network.evidence_class_totals);
+    const hasSharedNeighbors = classTotals.shared > 0;
+    const hasNonSharedNeighbors = classTotals.direct + classTotals.scheduled + classTotals.other > 0;
     const withYouHasNonShared = hasWithYou && !withYouFailed && !withYouIsSharedEvent;
     const allConnectionsShared = !withYouFailed
       && (hasSharedNeighbors || withYouIsSharedEvent)
@@ -6087,7 +6154,8 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
     if (containerId === 'journal-detail-connections') {
       const connCountEl = document.getElementById('journal-tab-count-connections');
       if (connCountEl) {
-        connCountEl.textContent = String(totalNeighbors + (hasWithYou ? 1 : 0));
+        // The same total the panel gives; your own card is only counted when it is all there is.
+        connCountEl.textContent = groupedCount(totalNeighbors || (hasWithYou ? 1 : 0));
       }
     }
     if (network.horizon_day && network.horizon_earlier_days > 0) {
@@ -6154,7 +6222,22 @@ function renderConnectionsLoadFailed(container, entityId, containerId, isPrincip
   if (retryBtn) retryBtn.onclick = () => renderConnectionsSection(entityId, containerId, isPrincipal);
 }
 
-function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal, totalNeighbors = neighbors.length, onShowMore = null) {
+// How many connections rest on what, loaded or not.
+function connectionClassTotals(neighbors, totals) {
+  const counts = totals || neighbors.reduce((all, neighbor) => {
+    all[neighbor.evidence_class] = (all[neighbor.evidence_class] || 0) + 1;
+    return all;
+  }, {});
+  const {semantic = 0, mixed = 0, attendance = 0, scheduled = 0, ...rest} = counts;
+  return {
+    direct: semantic + mixed,
+    shared: attendance,
+    scheduled,
+    other: Object.values(rest).reduce((sum, count) => sum + count, 0),
+  };
+}
+
+function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal, totalNeighbors = neighbors.length, evidenceClassTotals = null, onShowMore = null) {
   container.innerHTML = '';
   const withYouSlot = document.createElement('div');
   withYouSlot.className = 'entity-conn-with-you';
@@ -6165,18 +6248,14 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
   if (neighbors.length > 0) {
     const summary = document.createElement('div');
     summary.className = 'entity-conn-summary';
-    const directCount = neighbors.filter(neighbor => (
-      neighbor.evidence_class === 'semantic' || neighbor.evidence_class === 'mixed'
-    )).length;
-    const attendanceCount = neighbors.filter(neighbor => neighbor.evidence_class === 'attendance').length;
-    const scheduledCount = neighbors.filter(neighbor => neighbor.evidence_class === 'scheduled').length;
+    const totals = connectionClassTotals(neighbors, evidenceClassTotals);
     const facts = [
-      ...entityCountArgs('direct', directCount, String(directCount)),
-      ...entityCountArgs('shared', attendanceCount, String(attendanceCount)),
+      ...entityCountArgs('direct', totals.direct),
+      ...entityCountArgs('shared', totals.shared),
     ];
-    summary.textContent = scheduledCount > 0
+    summary.textContent = totals.scheduled > 0
       ? window.JournalI18n.render('journal.window.entities.connections.summary.with.calendar', [
-        ...facts, ...entityCountArgs('calendar', scheduledCount, String(scheduledCount))
+        ...facts, ...entityCountArgs('calendar', totals.scheduled)
       ])
       : window.JournalI18n.render('journal.window.entities.connections.summary', facts);
     container.appendChild(summary);
@@ -6198,7 +6277,7 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
         const shelfHead = document.createElement('div');
         shelfHead.className = 'entity-conn-shelf-head';
         shelfHead.textContent = entityWindowText('journal.window.entities.connections.direct.heading', {
-          count: String(directNeighbors.length),
+          count: groupedCount(totals.direct),
         });
         container.appendChild(shelfHead);
       }
@@ -6215,7 +6294,7 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
         const shelfHead = document.createElement('div');
         shelfHead.className = 'entity-conn-shelf-head';
         shelfHead.textContent = entityWindowText('journal.window.entities.connections.calendar.heading', {
-          count: String(scheduledNeighbors.length),
+          count: groupedCount(totals.scheduled),
         });
         container.appendChild(shelfHead);
       }
@@ -6245,7 +6324,7 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
       const disclosureSummary = document.createElement('summary');
       disclosureSummary.textContent = window.JournalI18n.render(
         'journal.window.entities.connections.events.disclosure',
-        entityCountArgs('events', attendanceNeighbors.length, String(attendanceNeighbors.length))
+        entityCountArgs('events', totals.shared)
       );
       const list = document.createElement('div');
       list.className = 'entity-conn-list';
@@ -6316,7 +6395,7 @@ function renderWithYouBlock(container, entityId, history, referenceDay) {
     const kind = latest.kind || '';
     const knownKind = Object.hasOwn(entityConnCopyMap('ENT_CONN_KIND_WORDS'), kind);
     const key = knownKind ? kind.replaceAll('-', '.') : 'fallback';
-    const args = [...entityCountArgs('moments', total, String(total)), ['day', day]];
+    const args = [...entityCountArgs('moments', total), ['day', day]];
     if (!knownKind) args.push(['evidence_name', kind]);
     summary.textContent = window.JournalI18n.render(`journal.window.entities.connections.you.latest.${key}`, args);
   }
@@ -6437,7 +6516,7 @@ function entityConnRowMeta(neighbor, referenceDay) {
   }
   const type = neighbor.evidence_class === 'attendance' ? 'attendance' : 'direct';
   return window.JournalI18n.render(`journal.window.entities.connections.row.${type}`, [
-    ...entityCountArgs('total', count, String(count)), ['day', day]
+    ...entityCountArgs('total', count), ['day', day]
   ]);
 }
 
@@ -6551,7 +6630,7 @@ function renderEvidenceActions(pane, entityId, peerId, referenceDay, showViewLin
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'entity-conn-evidence-more';
-    more.textContent = window.JournalI18n.render('journal.window.entities.connections.evidence.show.more', [...entityCountArgs('shown', offset, String(offset)), ...entityCountArgs('total', total, String(total))]);
+    more.textContent = window.JournalI18n.render('journal.window.entities.connections.evidence.show.more', [...entityCountArgs('shown', offset), ...entityCountArgs('total', total)]);
     more.onclick = async () => {
       more.disabled = true;
       try {
@@ -6998,7 +7077,7 @@ function showFacetDetailView(entityId) {
   document.getElementById('detail-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-allfacets-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-type').textContent = '';
-  document.getElementById('detail-aka').textContent = '';
+  renderEntityOtherNames('detail-aka', []);
   document.getElementById('detail-indicators').innerHTML = '';
   document.getElementById('detail-description-container').innerHTML = `<span class="entity-desc-display empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   document.getElementById('detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
@@ -7334,7 +7413,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
   document.getElementById('journal-detail-name').textContent = knownName || window.JournalI18n.render('journal.window.entities.visible.text.loading');
   setJournalEditLoading(window.JournalI18n.render('journal.window.entities.window.state.text.loading.this.entity'), window.JournalI18n.render('journal.window.entities.state.edit.loading'));
   document.getElementById('journal-detail-type').textContent = '';
-  document.getElementById('journal-detail-aka').textContent = '';
+  renderEntityOtherNames('journal-detail-aka', []);
   document.getElementById('journal-detail-indicators').innerHTML = '';
   const heroFacets = document.getElementById('journal-detail-hero-facets');
   if (heroFacets) { heroFacets.hidden = true; heroFacets.replaceChildren(); }
@@ -7375,8 +7454,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
       const entity = data.entity;
       if (typeof data.looks_like_id === 'boolean') entity._looks_like_id = data.looks_like_id;
       if (Number.isFinite(Number(data.voice_sample_count))) entity._voice_sample_count = Number(data.voice_sample_count);
-      if (Number.isFinite(Number(data.open_merge_suggestions_count))) entity._open_merge_suggestions_count = Number(data.open_merge_suggestions_count);
-      if (data.open_merge_suggestion) entity._open_merge_suggestion = data.open_merge_suggestion;
+      if (Array.isArray(data.open_merge_suggestions)) entity._open_merge_suggestions = data.open_merge_suggestions;
       currentDetailEntity = entity;
       setJournalDetailLoadingState(false);
       renderJournalDetailView(entity, { initialFilterFacet });
@@ -7509,13 +7587,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   }
   renderEntityDeleteAction(entity);
 
-  // AKAs
-  const akaEl = document.getElementById('journal-detail-aka');
-  if (entity.aka && entity.aka.length > 0) {
-    akaEl.textContent = window.JournalI18n.render('journal.window.entities.detail.aliases.other.names', [['aliases', String(entity.aka.join(', '))]]);
-  } else {
-    akaEl.textContent = '';
-  }
+  renderEntityOtherNames('journal-detail-aka', entity.aka);
 
   // A muted facet is left out here as in the facet menu and the moments:
   // its row would open nothing, and its notes aren't in the count.
@@ -8072,8 +8144,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
         banner.append(txt, actions);
         heroBannersEl.appendChild(banner);
       }
-      if (entity._open_merge_suggestion) {
-        const sug = entity._open_merge_suggestion;
+      const [suggestion] = openMergeSuggestions(entity);
+      if (suggestion) {
         const banner = document.createElement('div');
         banner.className = 'entity-hero-banner';
         const txt = document.createElement('div');
@@ -8081,40 +8153,15 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
         const title = document.createElement('p');
         title.className = 'entity-hero-banner-title';
         title.textContent = entityWindowText('journal.window.entities.detail.hero.duplicate.title', {
-          other_name: sug.other_name || sug.other_id || '',
+          other_name: suggestion.other_name || suggestion.other_id || '',
         });
         const sub = document.createElement('p');
-        sub.className = 'entity-hero-banner-sub';
-        let basisText = '';
-        if (sug.basis === FACES_MERGE_BASIS) {
-          basisText = ENT_COPY.ENT_FACES_MERGE_REASON || '';
-        } else if (sug.basis === 'same-email') {
-          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.same.email');
-        } else if (sug.basis === 'shared-alias') {
-          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.shared.alias');
-        } else if (sug.basis === 'name-variant') {
-          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant');
-        }
-        sub.textContent = basisText
-          ? (sug.facet ? `${basisText} (${sug.facet})` : basisText)
-          : (sug.facet || '');
+        sub.className = 'entity-hero-banner-sub entity-merge-why';
+        appendMergeWhy(sub, suggestion);
         txt.append(title, sub);
         const actions = document.createElement('div');
         actions.className = 'entity-hero-banner-actions';
-        const reviewBtn = document.createElement('button');
-        reviewBtn.type = 'button';
-        reviewBtn.className = 'btn btn-secondary';
-        reviewBtn.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.duplicate.review');
-        reviewBtn.onclick = () => {
-          selectJournalDetailTab('manage');
-          const trustHeading = document.getElementById('journal-detail-trust-heading');
-          if (trustHeading) trustHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          const targetId = sug.other_dir || sug.other_id;
-          if (targetId) {
-            selectJournalMergeTarget({ id: targetId, name: sug.other_name || targetId });
-            previewJournalEntityMerge(entity.id, targetId, { scrollIntoView: true });
-          }
-        };
+        const reviewBtn = mergeReviewButton(entity, suggestion);
         actions.appendChild(reviewBtn);
         banner.append(txt, actions);
         heroBannersEl.appendChild(banner);
@@ -8142,21 +8189,21 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   const momentsCountEl = document.getElementById('journal-tab-count-moments');
   if (momentsCountEl) {
     const obsCount = isBlocked ? 0 : (Number(entity.total_observation_count) || 0);
-    momentsCountEl.textContent = String(obsCount);
+    momentsCountEl.textContent = groupedCount(obsCount);
   }
   const connCountEl = document.getElementById('journal-tab-count-connections');
   if (connCountEl) connCountEl.textContent = '';
   const voiceCountEl = document.getElementById('journal-tab-count-voice');
   if (voiceCountEl) {
     voiceCountEl.textContent = Number.isFinite(entity._voice_sample_count)
-      ? String(entity._voice_sample_count)
+      ? groupedCount(entity._voice_sample_count)
       : '';
   }
   const facetsCountEl = document.getElementById('journal-tab-count-facets');
   if (facetsCountEl) facetsCountEl.textContent = String(liveFacets.length);
   const manageDotEl = document.getElementById('journal-tab-dot-manage');
   if (manageDotEl) {
-    manageDotEl.hidden = !((entity._open_merge_suggestions_count || 0) > 0 && !isBlocked);
+    manageDotEl.hidden = openMergeSuggestions(entity).length === 0;
   }
 
   journalDetailTabState = {
@@ -8219,7 +8266,7 @@ function resetJournalTrustSurface() {
   document.getElementById('journal-detail-merge-preview').innerHTML = '';
   document.getElementById('journal-detail-merge-panel').hidden = true;
   document.getElementById('journal-detail-merge-panel').innerHTML = '';
-  document.getElementById('journal-detail-suggestions').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
+  document.getElementById('journal-detail-suggestions').replaceChildren();
   document.getElementById('journal-detail-history').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   hideInlineError('journal-detail-trust-error');
 }
@@ -8357,8 +8404,8 @@ function handleJournalMergeKeys(event, entity) {
 
 function renderJournalTrustControls(entity) {
   journalMergeTarget = null;
-  journalMergeSuggestions = [];
   resetJournalTrustSurface();
+  renderJournalEntitySuggestions(entity);
   const input = document.getElementById('journal-detail-merge-target');
   const mergeButton = document.getElementById('journal-detail-merge-btn');
   input.value = '';
@@ -8383,61 +8430,93 @@ function renderJournalTrustControls(entity) {
 
 async function loadJournalTrustDetails(entityId) {
   try {
-    const [history, candidates] = await Promise.all([
-      apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/history`),
-      apiJson('/app/entities/api/merge-candidates?status=open')
-    ]);
+    const history = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/history`);
     if (currentDetailEntity?.id !== entityId) return;
     renderJournalEntityHistory(entityId, history.items || []);
-    renderJournalEntitySuggestions(entityId, candidates.items || []);
   } catch (err) {
     if (currentDetailEntity?.id !== entityId) return;
     showInlineError(
       'journal-detail-trust-error',
       entityErrorMessage(err, ENT_COPY.ENT_TRUST_LOAD_FAILED)
     );
-    document.getElementById('journal-detail-suggestions').textContent = ENT_COPY.ENT_TRUST_LOAD_FAILED || '';
     document.getElementById('journal-detail-history').textContent = ENT_COPY.ENT_TRUST_LOAD_FAILED || '';
   }
 }
 
-function renderJournalEntitySuggestions(entityId, rows) {
+// The other entities this one may be, one entry each. A hidden entity can't be merged.
+function openMergeSuggestions(entity) {
+  return entity.blocked === true ? [] : (entity._open_merge_suggestions || []);
+}
+
+// Every reason a pair was suggested, then the facets it was found in.
+function appendMergeWhy(container, suggestion) {
+  (suggestion.bases || []).forEach((basis) => {
+    const text = mergeReasonText(basis);
+    if (!text) return;
+    const reason = document.createElement('span');
+    reason.dataset.mergeBasis = basis;
+    reason.textContent = text;
+    container.append(reason);
+  });
+  if (suggestion.facets?.length) {
+    const facets = document.createElement('span');
+    facets.textContent = entityWindowText('journal.window.entities.merge.suggestion.facets', {
+      facets: formatFacetTitleList(suggestion.facets),
+    });
+    container.append(facets);
+  }
+}
+
+// Opens the pair for review on the manage tab. Nothing merges until it is confirmed there.
+function mergeReviewButton(entity, suggestion) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-secondary';
+  button.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.duplicate.review');
+  button.onclick = () => {
+    selectJournalDetailTab('manage');
+    const trustHeading = document.getElementById('journal-detail-trust-heading');
+    if (trustHeading) trustHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const targetId = suggestion.other_dir || suggestion.other_id;
+    if (targetId) {
+      selectJournalMergeTarget({ id: targetId, name: suggestion.other_name || targetId });
+      previewJournalEntityMerge(entity.id, targetId, { scrollIntoView: true });
+    }
+  };
+  return button;
+}
+
+function renderJournalEntitySuggestions(entity) {
   const container = document.getElementById('journal-detail-suggestions');
-  container.innerHTML = '';
-  const relevant = rows.filter((row) => (
-    row.source_slug === entityId || row.target_slug === entityId
-  ));
-  journalMergeSuggestions = relevant
-    .map((row) => {
-      const isSource = row.source_slug === entityId;
-      const id = isSource ? row.target_slug : row.source_slug;
-      return {id, name: (isSource ? row.target : row.source) || id};
-    })
-    .filter((row) => row.id && row.id !== entityId);
-  if (!relevant.length) {
+  const suggestions = openMergeSuggestions(entity);
+  journalMergeSuggestions = suggestions.map((row) => ({
+    id: row.other_dir || row.other_id,
+    name: row.other_name || row.other_id,
+  }));
+  if (!suggestions.length) {
     container.textContent = ENT_COPY.ENT_TRUST_SUGGESTIONS_EMPTY || '';
     return;
   }
   const list = document.createElement('div');
   list.className = 'entity-trust-list';
-  relevant.forEach((row) => {
+  suggestions.forEach((suggestion, index) => {
     const item = document.createElement('div');
-    item.className = 'entity-trust-row';
-    item.textContent = entityWindowText('journal.window.entities.trust.suggestion.details', {
-      source_name: row.source || row.source_slug,
-      target_name: row.target || row.target_slug,
-      facet_name: row.facet || ''
-    });
-    if (row.evidence?.basis === FACES_MERGE_BASIS) {
-      const why = document.createElement('div');
-      why.className = 'entity-trust-meta';
-      why.dataset.mergeBasis = FACES_MERGE_BASIS;
-      why.textContent = ENT_COPY.ENT_FACES_MERGE_REASON || '';
-      item.appendChild(why);
-    }
+    item.className = 'entity-trust-row entity-merge-row';
+    const what = document.createElement('div');
+    what.className = 'entity-merge-row-text';
+    const name = document.createElement('strong');
+    name.id = `journal-detail-suggestion-${index}`;
+    name.textContent = suggestion.other_name || suggestion.other_id;
+    const why = document.createElement('div');
+    why.className = 'entity-trust-meta entity-merge-why';
+    appendMergeWhy(why, suggestion);
+    what.append(name, why);
+    const review = mergeReviewButton(entity, suggestion);
+    review.setAttribute('aria-describedby', name.id);
+    item.append(what, review);
     list.appendChild(item);
   });
-  container.appendChild(list);
+  container.replaceChildren(list);
 }
 
 function renderJournalEntityHistory(entityId, rows) {
@@ -8748,12 +8827,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     // Update header display
     document.getElementById('journal-detail-name').textContent = name;
     document.getElementById('journal-detail-type').textContent = type;
-    const akaEl = document.getElementById('journal-detail-aka');
-    if (aka.length > 0) {
-      akaEl.textContent = window.JournalI18n.render('journal.window.entities.aliases.other.names', [['aliases', String(aka.join(', '))]]);
-    } else {
-      akaEl.textContent = '';
-    }
+    renderEntityOtherNames('journal-detail-aka', aka);
 
     errorEl.style.display = 'none';
     saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
@@ -10152,13 +10226,7 @@ function renderDetailView(entity, observations, detailData) {
     principalBadge.remove();
   }
 
-  // AKAs
-  const akaEl = document.getElementById('detail-aka');
-  if (entity.aka && entity.aka.length > 0) {
-    akaEl.textContent = window.JournalI18n.render('journal.window.entities.detail.aliases.other.names', [['aliases', String(entity.aka.join(', '))]]);
-  } else {
-    akaEl.textContent = '';
-  }
+  renderEntityOtherNames('detail-aka', entity.aka);
 
   // Indicators (last seen, voiceprint)
   const indicators = [];
@@ -10233,6 +10301,71 @@ function renderDetailView(entity, observations, detailData) {
       detachBtn.onclick = () => showDetachConfirmModal(entity);
     }
   }
+}
+
+// An entity's other names under its own: two lines of them, and the rest a
+// press away. How many fit is measured, so it is worked out again when the
+// width changes, or when the view the names are in is first shown.
+const ENTITY_OTHER_NAMES_LINES = 2;
+const entityOtherNames = new WeakMap();
+
+function renderEntityOtherNames(id, names) {
+  const container = document.getElementById(id);
+  entityOtherNames.get(container)?.observer?.disconnect();
+  entityOtherNames.delete(container);
+  container.replaceChildren();
+  if (!names?.length) return;
+  const text = document.createElement('div');
+  text.id = `${id}-names`;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'entity-other-names-toggle';
+  toggle.setAttribute('aria-controls', text.id);
+  const state = { container, names: names.map(String), text, toggle, open: false, width: 0, observer: null };
+  toggle.onclick = () => {
+    state.open = !state.open;
+    fitEntityOtherNames(state);
+  };
+  container.append(text, toggle);
+  entityOtherNames.set(container, state);
+  fitEntityOtherNames(state);
+  if (typeof ResizeObserver === 'function') {
+    state.observer = ctx.observe(new ResizeObserver(() => {
+      if (container.clientWidth !== state.width) fitEntityOtherNames(state);
+    }));
+    state.observer.observe(container);
+  }
+}
+
+function fitEntityOtherNames(state) {
+  const { container, names, text, toggle } = state;
+  state.width = container.clientWidth;
+  const show = (count) => {
+    text.textContent = window.JournalI18n.render('journal.window.entities.detail.aliases.other.names', [
+      ['aliases', names.slice(0, count).join(', ')],
+    ]);
+  };
+  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+  const fits = () => !(text.offsetHeight > lineHeight * (ENTITY_OTHER_NAMES_LINES + 0.5));
+  show(names.length);
+  let shown = names.length;
+  if (!fits()) {
+    let over = names.length;
+    shown = 1;
+    while (over - shown > 1) {
+      const middle = Math.floor((shown + over) / 2);
+      show(middle);
+      if (fits()) shown = middle;
+      else over = middle;
+    }
+  }
+  const more = names.length - shown;
+  show(state.open ? names.length : shown);
+  toggle.hidden = more === 0;
+  toggle.setAttribute('aria-expanded', String(state.open));
+  toggle.textContent = state.open
+    ? window.JournalI18n.render('journal.window.entities.detail.aliases.show.fewer')
+    : window.JournalI18n.render('journal.window.entities.detail.aliases.more', entityCountArgs('more', more));
 }
 
 function renderDescriptionSection(entity) {
@@ -12451,22 +12584,20 @@ function planDuplicateMerge(members, selected) {
   return {kept, leaving};
 }
 
+function mergeReasonText(basis) {
+  switch (basis) {
+    case FACES_MERGE_BASIS: return ENT_COPY.ENT_FACES_MERGE_REASON || '';
+    case 'same-email': return window.JournalI18n.render('journal.window.entities.merge.evidence.same.email');
+    case 'shared-alias': return window.JournalI18n.render('journal.window.entities.merge.evidence.shared.alias');
+    case 'name-variant': return window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant');
+    default: return '';
+  }
+}
+
 function duplicateProvenanceNode(item) {
   const bases = Array.isArray(item.bases) ? item.bases : [];
-  const labels = [];
-  const shownBases = [];
-  if (bases.includes('same-email')) {
-    labels.push(window.JournalI18n.render('journal.window.entities.merge.evidence.same.email'));
-    shownBases.push('same-email');
-  }
-  if (bases.includes('shared-alias')) {
-    labels.push(window.JournalI18n.render('journal.window.entities.merge.evidence.shared.alias'));
-    shownBases.push('shared-alias');
-  }
-  if (bases.includes('name-variant')) {
-    labels.push(window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant'));
-    shownBases.push('name-variant');
-  }
+  const shownBases = ['same-email', 'shared-alias', 'name-variant'].filter((basis) => bases.includes(basis));
+  const labels = shownBases.map(mergeReasonText);
   if (!labels.length) return null;
   const reason = document.createElement('span');
   reason.className = 'journal-dup-reason';

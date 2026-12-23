@@ -1,0 +1,16 @@
+{
+  "description": "when kept originals are offered again",
+  "context": "in the dialog for keeping one month and device; only for originals the retention settings marked",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7ba7553dec3fa3bf480b557336196a52742a8fc838d4516b0b7aef2412f7640",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

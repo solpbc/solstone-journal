@@ -391,23 +391,30 @@ mod tests {
         fs::write(folder.join(format!("{day}.jsonl")), lines).unwrap();
     }
 
+    /// A visit from the afternoon of `from` to that of `day`, where its report
+    /// is kept.
+    fn visit(root: &Path, from: &str, day: &str, lat: f64) {
+        let iso = |day: &str| format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
+        let (from, to) = (iso(from), iso(day));
+        let dir = root
+            .join("chronicle")
+            .join(day)
+            .join("phone_location")
+            .join("150000_300");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("location.jsonl"),
+            format!(
+                "{LOCATION_HEADER}\n{{\"arrival\":\"{from}T21:02:00Z\",\"departure\":\"{to}T22:40:00Z\",\"h_acc\":20,\"lat\":{lat},\"lon\":-105.0001,\"schema\":\"solstone.location.visit/1\"}}\n"
+            ),
+        )
+        .unwrap();
+    }
+
     /// A visit on each day at one spot, so the journal holds one place.
     fn visits(root: &Path, days: &[&str], lat: f64) {
         for day in days {
-            let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
-            let dir = root
-                .join("chronicle")
-                .join(day)
-                .join("phone_location")
-                .join("150000_300");
-            fs::create_dir_all(&dir).unwrap();
-            fs::write(
-                dir.join("location.jsonl"),
-                format!(
-                    "{LOCATION_HEADER}\n{{\"arrival\":\"{iso}T21:02:00Z\",\"departure\":\"{iso}T22:40:00Z\",\"h_acc\":20,\"lat\":{lat},\"lon\":-105.0001,\"schema\":\"solstone.location.visit/1\"}}\n"
-                ),
-            )
-            .unwrap();
+            visit(root, day, day, lat);
         }
         let mut reconciler = solstone_core_location::Reconciler::default();
         solstone_core_location::reconcile_journal(root, &mut reconciler).unwrap();
@@ -443,31 +450,33 @@ mod tests {
             .filter(|place| place.hidden)
             .filter_map(|place| place.name.clone())
             .collect();
-        let (places, places_unavailable) = match solstone_core_location::read_places(root) {
-            Ok(views) => {
-                let places = views
-                    .into_iter()
-                    .filter(|view| {
-                        !view.place.hidden
-                            && !store.hides(view.place.latitude, view.place.longitude)
-                    })
-                    .map(|view| {
-                        let days: BTreeSet<String> = view
-                            .stays
-                            .iter()
-                            .map(|stay| stay.day.clone())
-                            .filter(|day| held(day))
-                            .collect();
-                        (view.place.id.clone(), view.label(), days)
-                    })
-                    .collect::<Vec<_>>();
-                (places, false)
-            }
-            Err(error) => {
-                log::warn!("year: places not listed: {error}");
-                (Vec::new(), true)
-            }
-        };
+        let (places, places_unavailable) =
+            match solstone_core_location::read_places(root, jiff::Timestamp::now()) {
+                Ok(views) => {
+                    let places = views
+                        .into_iter()
+                        .filter(|view| {
+                            !view.place.hidden
+                                && !store.hides(view.place.latitude, view.place.longitude)
+                        })
+                        .map(|view| {
+                            let days: BTreeSet<String> = view
+                                .description
+                                .days
+                                .iter()
+                                .filter(|day| held(day))
+                                .cloned()
+                                .collect();
+                            (view.place.id.clone(), view.label(), days)
+                        })
+                        .collect::<Vec<_>>();
+                    (places, false)
+                }
+                Err(error) => {
+                    log::warn!("year: places not listed: {error}");
+                    (Vec::new(), true)
+                }
+            };
 
         let mut years: BTreeSet<String> = BTreeSet::new();
         let mut note = |day: &str| {
@@ -580,12 +589,14 @@ mod tests {
         detect(root, "work", "20250103", &["Cy Young"]);
         detect(root, "home", "20270101", &["Dee Ray"]);
         solstone_core_facets::hide_detected_name(root, "work", "Ben Okri").unwrap();
+        // One stay runs from December 31 into the third recorded day after it.
+        visit(root, "20241231", "20250103", 39.7527);
+        visits(root, &["20250101", "20250102"], 39.7727);
         visits(root, &["20240610", "20251001"], 39.7527);
         visits(root, &["20251002", "20251003"], 39.7627);
-        let hidden = PlaceStore::read(root).places[1].id.clone();
         PlaceStore::update(root, |store| {
             for place in &mut store.places {
-                if place.id == hidden {
+                if (place.latitude - 39.7627).abs() < 0.001 {
                     place.hidden = true;
                     place.name = Some("Blue Door".to_owned());
                 }
@@ -597,6 +608,8 @@ mod tests {
             year_view(root, "20261117", None)["years"],
             json!(["2024", "2025", "2026"])
         );
+        let view = year_view(root, "20261117", Some("2024"));
+        assert_eq!(view["places"][0]["days"], json!(["20240610", "20241231"]));
         let view = year_view(root, "20261117", Some("2025"));
         assert_eq!(view["places"].as_array().unwrap().len(), 1);
         assert!(!view.to_string().contains("Blue Door"));

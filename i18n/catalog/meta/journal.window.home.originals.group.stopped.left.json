@@ -1,0 +1,21 @@
+{
+  "description": "why the work for one month and device stopped: the owner went to another page while it was at work",
+  "context": "shown on coming back to the page. group_name is a month and a device, like \"December · your watch\"",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "group_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fb964b5769d9cfc83b023f932e3fc0a4183501b54fd692af374a739bfecd6bf5",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

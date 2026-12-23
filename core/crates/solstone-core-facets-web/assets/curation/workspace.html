@@ -164,6 +164,7 @@
   margin: 0.75em 0 0;
   color: var(--danger);
   line-height: 1.4;
+  scroll-margin: 16px;
 }
 
 .curation-outcomes {
@@ -229,29 +230,47 @@
 
 .curation-pair-sample-readable {
   margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+}
+
+.curation-pair-sample-words {
+  margin: 0.15em 0 0;
   color: var(--ink);
 }
 
-.curation-pair-sample-details,
-.curation-pair-technical {
+.curation-pair-more {
   margin-top: 0.35em;
 }
 
-.curation-pair-sample-details summary,
-.curation-pair-technical summary {
+.curation-pair-more summary {
   cursor: pointer;
   color: var(--ink-faint);
   padding: 0.3em 0;
 }
 
-.curation-pair-sample-details ul {
-  margin: 0;
-  padding-left: 1.2em;
-  color: var(--ink-soft);
+.curation-pair-more .curation-speaker-pair-summary {
+  margin: 0.35em 0 0;
 }
 
-.curation-pair-technical .curation-speaker-pair-summary {
+.curation-pair-technical {
   margin: 0.35em 0 0;
+  padding-left: 1.2em;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.curation-group-lead {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.curation-evidence-shown {
+  margin: 0 0 0.5em;
+  color: var(--ink-faint);
+  font-size: 0.9em;
 }
 
 .curation-group-families {
@@ -267,6 +286,13 @@
   font-size: 0.85em;
   font-weight: 400;
   line-height: 1.4;
+}
+
+/* The dock covers the end of the page at this width. */
+@media (max-width: 700px) {
+  .curation-item-error {
+    scroll-margin-bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 16px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -331,10 +357,10 @@
 .sg-people{list-style:none;margin:0;padding:0;display:grid;gap:.3em}.sg-people strong{font-weight:650;overflow-wrap:anywhere}.sg-person-meta{display:block;color:var(--ink-faint);font-size:.88em;line-height:1.4}
 .sg-keep{display:flex;flex-wrap:wrap;gap:.2em 1.2em}.sg-keep-option{display:inline-flex;align-items:center;gap:.5em;min-height:44px;cursor:pointer;overflow-wrap:anywhere}.sg-keep-option input{width:1.1em;height:1.1em;margin:0;accent-color:var(--orange);flex:none}
 .sg-edit label{display:block;font-weight:650;font-size:.92em;margin:1em 0 .35em}.sg-edit textarea,.sg-edit input{width:100%;box-sizing:border-box;border:1px solid var(--hairline-2);border-radius:8px;padding:.6em .7em;font:inherit;background:var(--paper);color:var(--ink);line-height:1.5}.sg-edit textarea{min-height:7.5em;resize:vertical}.sg-hint{margin:.35em 0 0;color:var(--ink-faint);font-size:.88em}
-.sg-receipt{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-updating{color:var(--ink-faint)}
+.sg-receipt{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-receipt .curation-item-error{flex-basis:100%}.sg-updating{color:var(--ink-faint)}
 .sg-stale{border-left:3px solid var(--warn)}.sg-stale-lead{margin:.8em 0 0;line-height:1.5}.sg-chip{font-size:.75em;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--warn-wash);color:var(--ink);margin-left:.4em;vertical-align:.12em}
 .sg-earlier{border-top:1px solid var(--hairline);padding-top:.4em}.sg-earlier>summary{cursor:pointer;color:var(--ink-soft);font-weight:600;min-height:44px;display:flex;align-items:center}.sg-earlier ul{list-style:none;margin:0;padding:0}.sg-earlier li{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;padding:.55em 0;border-top:1px solid var(--hairline);line-height:1.4}.sg-earlier li:first-child{border-top:0}.sg-earlier .what{flex:1;min-width:14em}.sg-earlier .meta{color:var(--ink-faint);font-size:.88em}.sg-earlier a{color:var(--orange-text-aa);text-underline-offset:2px;display:inline-flex;align-items:center;min-height:44px}
-@media (max-width:640px){.curation-shell{margin:8px;padding:14px 12px}.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
+@media (max-width:640px){.curation-shell{margin:8px;padding:14px 12px}.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-group-lead{padding:0 12px 14px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
 </style>
 
 <section class="curation-shell" data-curation-root>
@@ -414,7 +440,9 @@ window.CUR_COPY = CUR_COPY;
 
   function sampleAudioHtml(sample) {
     if (!sample?.audio_url) return '';
-    return `<button class="curation-button curation-listen-btn" type="button" data-action="pair-sample-listen" data-audio-src="${escapeHtml(sample.audio_url)}">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.listen')}</button>`;
+    const start = Number(sample.words_start_s);
+    const startAttr = start > 0 ? ` data-start-s="${escapeHtml(start)}"` : '';
+    return `<button class="curation-button curation-listen-btn" type="button" data-action="pair-sample-listen" data-audio-src="${escapeHtml(sample.audio_url)}"${startAttr}>${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.listen')}</button>`;
   }
 
   function hydratePairAudio(scope) {
@@ -427,13 +455,14 @@ window.CUR_COPY = CUR_COPY;
     });
   }
 
-  // G2-25: lead with a readable date/source/time; the raw stream, segment
-  // key, source file and cluster id are technical evidence, not the
-  // description — they move into a per-sample disclosure.
+  // G2-25: lead with a readable date/source/time and what the voice said; the
+  // raw stream, segment key, source file and cluster id are technical
+  // evidence, not the description, and wait in the pair's one fold.
   function speakerCandidatePairSampleHtml(sample) {
     const day = sample?.day ? String(sample.day) : '';
     const stream = sample?.stream ? String(sample.stream) : '';
     const segment = sample?.segment_key ? String(sample.segment_key) : '';
+    const words = sample?.words ? String(sample.words) : '';
     const dayHtml = day ? escapeHtml(window.JournalFormat.day(day)) : '';
     const streamHtml = stream ? `<span title="${escapeHtml(stream)}">${escapeHtml(window.JournalFormat.stream(stream))}</span>` : '';
     const rawSegmentTime = segment
@@ -447,47 +476,79 @@ window.CUR_COPY = CUR_COPY;
       ? escapeHtml(String(rawSegmentTime).replace(/\s+([APap]\.?[Mm]\.?)/g, '\u00a0$1'))
       : '';
     const readableHtml = [dayHtml, streamHtml, segmentHtml].filter(Boolean).join(' · ');
-    const rawRows = [
-      day && `<li>${window.JournalI18n.renderHtml('journal.window.facets.curation.visible.text.day')} ${escapeHtml(day)}</li>`,
-      stream && `<li>${window.JournalI18n.renderHtml('journal.window.facets.curation.visible.text.stream')} ${escapeHtml(stream)}</li>`,
-      segment && `<li>${window.JournalI18n.renderHtml('journal.window.facets.curation.visible.text.segment')} ${escapeHtml(segment)}</li>`,
-      sample?.source && `<li>${window.JournalI18n.renderHtml('journal.window.facets.curation.visible.text.source')} ${escapeHtml(sample.source)}</li>`,
-      (sample?.cluster_label !== undefined && sample.cluster_label >= 0) && `<li>${window.JournalI18n.renderHtml('journal.window.facets.curation.visible.text.cluster')} ${escapeHtml(sample.cluster_label)}</li>`
-    ].filter(Boolean).join('');
     return `
       <li class="curation-pair-sample">
         ${readableHtml ? `<p class="curation-pair-sample-readable">${readableHtml}</p>` : ''}
+        ${words ? `<p class="curation-pair-sample-words">"${escapeHtml(words)}"</p>` : ''}
         ${sampleAudioHtml(sample)}
-        ${rawRows ? `<details class="curation-pair-sample-details"><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.technical.details')}</summary><ul>${rawRows}</ul></details>` : ''}
       </li>
     `;
   }
 
-  function speakerCandidatePairEvidenceHtml(item) {
+  function speakerCandidatePairTechnicalHtml(sample) {
+    const field = (id, value) => `${window.JournalI18n.renderHtml(id)} ${escapeHtml(value)}`;
+    const parts = [
+      sample?.day && field('journal.window.facets.curation.visible.text.day', sample.day),
+      sample?.stream && field('journal.window.facets.curation.visible.text.stream', sample.stream),
+      sample?.segment_key && field('journal.window.facets.curation.visible.text.segment', sample.segment_key),
+      sample?.source && field('journal.window.facets.curation.visible.text.source', sample.source),
+      sample?.cluster_label >= 0 && field('journal.window.facets.curation.visible.text.cluster', sample.cluster_label)
+    ].filter(Boolean);
+    return parts.length ? `<li>${parts.join(' · ')}</li>` : '';
+  }
+
+  const PAIR_SAMPLES_SHOWN = 2;
+
+  function speakerCandidatePairVoices(item) {
     const evidence = item.evidence || {};
-    const sourceSamples = evidence.source_samples || [];
-    const targetSamples = evidence.target_samples || [];
+    return [
+      {label: CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SOURCE_LABEL, samples: evidence.source_samples || []},
+      {label: CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_TARGET_LABEL, samples: evidence.target_samples || []}
+    ];
+  }
+
+  function speakerCandidatePairSamplesHtml(voices) {
     return `
-      <div class="curation-pair-evidence">
-        <div class="curation-speaker-pair-samples">
-          <section>
-            <h3>${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SOURCE_LABEL)}</h3>
-            <ul>${sourceSamples.map(speakerCandidatePairSampleHtml).join('')}</ul>
-          </section>
-          <section>
-            <h3>${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_TARGET_LABEL)}</h3>
-            <ul>${targetSamples.map(speakerCandidatePairSampleHtml).join('')}</ul>
-          </section>
-        </div>
-        <details class="curation-pair-technical">
-          <summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.technical.details')}</summary>
-          <p class="curation-speaker-pair-summary">
-            ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SIMILARITY_LABEL)}: ${escapeHtml(formatSimilarity(evidence.similarity))}
-            · ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SOURCE_LABEL)} ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_INTERVALS_LABEL)}: ${escapeHtml(evidence.source_intervals || 0)}
-            · ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_TARGET_LABEL)} ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_INTERVALS_LABEL)}: ${escapeHtml(evidence.target_intervals || 0)}
-          </p>
-        </details>
+      <div class="curation-speaker-pair-samples">
+        ${voices.map(({label, samples}) => `<section>
+          <h3>${escapeHtml(label)}</h3>
+          <ul>${samples.map(speakerCandidatePairSampleHtml).join('')}</ul>
+        </section>`).join('')}
       </div>
+    `;
+  }
+
+  // The recordings the two choices rest on: the first few of each voice.
+  function speakerCandidatePairEvidenceHtml(item) {
+    const voices = speakerCandidatePairVoices(item)
+      .map((voice) => ({...voice, samples: voice.samples.slice(0, PAIR_SAMPLES_SHOWN)}));
+    return `<div class="curation-pair-evidence">${speakerCandidatePairSamplesHtml(voices)}</div>`;
+  }
+
+  // Everything else about the pair, in one fold after the choices.
+  function speakerCandidatePairMoreHtml(item) {
+    const evidence = item.evidence || {};
+    const voices = speakerCandidatePairVoices(item);
+    const rest = voices
+      .map((voice) => ({...voice, samples: voice.samples.slice(PAIR_SAMPLES_SHOWN)}))
+      .filter((voice) => voice.samples.length);
+    const label = window.JournalI18n.renderHtml(rest.length
+      ? 'journal.window.facets.curation.pair.more'
+      : 'journal.window.facets.curation.disclosure.label.technical.details');
+    return `
+      <details class="curation-pair-more">
+        <summary>${label}</summary>
+        ${rest.length ? speakerCandidatePairSamplesHtml(rest) : ''}
+        <p class="curation-speaker-pair-summary">
+          ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SIMILARITY_LABEL)}: ${escapeHtml(formatSimilarity(evidence.similarity))}
+          · ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_SOURCE_LABEL)} ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_INTERVALS_LABEL)}: ${escapeHtml(formatGroupCount(evidence.source_intervals || 0))}
+          · ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_TARGET_LABEL)} ${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_INTERVALS_LABEL)}: ${escapeHtml(formatGroupCount(evidence.target_intervals || 0))}
+        </p>
+        ${voices.map(({label: voiceLabel, samples}) => {
+          const rows = samples.map(speakerCandidatePairTechnicalHtml).join('');
+          return rows ? `<p class="curation-speaker-pair-summary">${escapeHtml(voiceLabel)}</p><ul class="curation-pair-technical">${rows}</ul>` : '';
+        }).join('')}
+      </details>
     `;
   }
 
@@ -571,13 +632,11 @@ window.CUR_COPY = CUR_COPY;
     return `
       <article class="curation-item" data-curation-item data-kind="facet_candidate" data-name-key="${escapeHtml(group.key)}" data-facet-name="${escapeHtml(group.display || '')}" data-name-keys="${escapeHtml(JSON.stringify(group.keys))}">
         <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.question', [['facet_name', String(group.display ?? '')]])}${additionalNames ? ` ${additionalNames}` : ''}</p>
-        <p class="curation-meta">${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.scope')}</p>
         <div class="curation-actions">
           <button class="curation-button curation-button-primary" type="button" data-action="facet-accept" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_CREATE_ACTION)}</button>
           <button class="curation-button" type="button" data-action="facet-dismiss" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_DISMISS_ACTION)}</button>
         </div>
         ${evidenceHtml}
-        <p class="curation-item-error" hidden></p>
       </article>
     `;
   }
@@ -616,7 +675,6 @@ window.CUR_COPY = CUR_COPY;
           <button class="curation-button" type="button" data-action="ambiguity-dismiss" data-ambiguity-id="${escapeHtml(item.key)}">${escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION)}</button>
         </div>
         ${evidence}
-        <p class="curation-item-error" hidden></p>
       </article>
     `;
   }
@@ -670,7 +728,6 @@ window.CUR_COPY = CUR_COPY;
             <button class="curation-button" type="button" data-action="ambiguity-dismiss" data-ambiguity-id="${escapeHtml(m.ambiguity_id)}">${escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION)}</button>
             ${renderOriginDaysHtml(m.origins)}</div>`).join('')}
         </details>
-        <p class="curation-item-error" hidden></p>
       </article>
     `;
   }
@@ -712,7 +769,6 @@ window.CUR_COPY = CUR_COPY;
           <button class="curation-button" type="button" data-action="review-restore" data-restore='${escapeHtml(JSON.stringify(item.restore))}'>${escapeHtml(CUR_COPY.CUR_REVIEW_RESTORE_ACTION || window.JournalI18n.render('journal.window.facets.curation.status.text.restore.to.review'))}</button>
         </div>
         <details class="curation-origin-details"><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.source.evidence')}</summary>${(item.evidence?.ranked_candidates || []).length ? `<ul>${(item.evidence?.ranked_candidates || []).map(c => `<li>${escapeHtml(c.name)} · ${escapeHtml(String(c.score))}</li>`).join('')}</ul>` : ''}${renderOriginDaysHtml(item.evidence?.origins)}<p>${escapeHtml(item.evidence?.summary || '')}</p></details>
-        <p class="curation-item-error" hidden></p>
       </article>
     `;
   }
@@ -726,7 +782,6 @@ window.CUR_COPY = CUR_COPY;
           <button class="curation-button" type="button" data-action="speaker-dismiss">${escapeHtml(CUR_COPY.CUR_SPEAKER_DISMISS_ACTION)}</button>
         </div>
         <div class="curation-preview" hidden></div>
-        <p class="curation-item-error" hidden></p>
       </article>
     `;
   }
@@ -748,7 +803,7 @@ window.CUR_COPY = CUR_COPY;
             <button class="curation-button" type="button" data-action="speaker-pair-cancel">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.confirm.cancel')}</button>
           </div>
         </div>
-        <p class="curation-item-error" hidden></p>
+        ${speakerCandidatePairMoreHtml(item)}
       </article>
     `;
   }
@@ -790,11 +845,11 @@ window.CUR_COPY = CUR_COPY;
       : '';
   }
 
-  function reviewGroup(key, label, items, renderItem, subtitle = '') {
+  function reviewGroup(key, label, items, renderItem, {subtitle = '', lead = ''} = {}) {
     if (!items.length) return '';
     const unloaded = unloadedCount(key, items.length);
     const noteHtml = subtitle ? `<span class="curation-set-aside-note">${escapeHtml(subtitle)}</span>` : '';
-    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span>${noteHtml}</span></summary><div class="curation-group-items">${items.map(renderItem).join('')}${loadMoreHtml(key, items.length)}</div></details>`;
+    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span>${noteHtml}</span></summary><div class="curation-group-items">${lead ? `<p class="curation-group-lead">${escapeHtml(lead)}</p>` : ''}${items.map(renderItem).join('')}${loadMoreHtml(key, items.length)}</div></details>`;
   }
 
   function refreshGroupCounts() {
@@ -838,11 +893,11 @@ window.CUR_COPY = CUR_COPY;
         <div class="curation-outcomes" data-curation-outcomes></div>
         <div class="curation-list" data-curation-list>
           ${agentGroup}
-          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetItems, facetItemHtml)}
+          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetItems, facetItemHtml, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope')})}
           ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups, ambiguityGroupHtml)}
           ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems, speakerItemHtml)}
           ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems, speakerCandidatePairItemHtml)}
-          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, setAsideItemHtml, window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle'))}
+          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, setAsideItemHtml, {subtitle: window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle')})}
         </div>
       `;
       const outcomes = root.querySelector('[data-curation-outcomes]');
@@ -945,6 +1000,7 @@ window.CUR_COPY = CUR_COPY;
     note.setAttribute('role', 'alert');
     note.textContent = CUR_COPY.CUR_ACTION_FAILED;
     button.insertAdjacentElement('afterend', note);
+    note.scrollIntoView({block: 'nearest'});
   }
 
   function clearLoadMoreError(button) {
@@ -956,11 +1012,36 @@ window.CUR_COPY = CUR_COPY;
     return node ? node.closest('[data-curation-item], [data-review-history]') : null;
   }
 
-  function showError(item, message) {
-    const errorNode = item?.querySelector('.curation-item-error');
-    if (!errorNode) return;
-    errorNode.textContent = message || '';
-    errorNode.hidden = !message;
+  function clearError(button) {
+    const scope = itemFor(button) || button.closest('[data-facet-receipt]');
+    scope?.querySelectorAll('.curation-item-error').forEach((note) => note.remove());
+  }
+
+  // Every kind of suggestion says a choice didn't go through in the same
+  // place: right under the buttons that were pressed, whatever is folded below
+  // them, announced, and never left behind the edge of the screen.
+  function showError(button, message) {
+    clearError(button);
+    if (!message) return;
+    const note = document.createElement('p');
+    note.className = 'curation-item-error';
+    note.setAttribute('role', 'alert');
+    note.textContent = message;
+    (button.closest('.curation-actions') || button).insertAdjacentElement('afterend', note);
+    if (focusWasLost()) button.focus({preventScroll: true});
+    note.scrollIntoView({block: 'nearest'});
+  }
+
+  // A pressed button is disabled while its choice is saved, and an answered
+  // suggestion leaves the page; either way the keyboard loses its place.
+  function focusWasLost() {
+    const active = document.activeElement;
+    return !active || active === document.body || active.disabled === true;
+  }
+
+  function startAction(button) {
+    clearError(button);
+    setBusy(button, true);
   }
 
   function ambiguityErrorMessage(err) {
@@ -998,7 +1079,7 @@ window.CUR_COPY = CUR_COPY;
     } else {
       setBusy(button, false);
     }
-    showError(item, mutationErrorMessage(err, fallback));
+    showError(button, mutationErrorMessage(err, fallback));
   }
 
   function postJson(path, payload) {
@@ -1011,9 +1092,24 @@ window.CUR_COPY = CUR_COPY;
 
   function removeItem(item) {
     if (!item) return;
+    const group = item.closest('[data-review-group]');
+    const next = item.nextElementSibling || item.previousElementSibling;
     item.dataset.removing = 'true';
     item.remove();
     refreshGroupCounts();
+    if (focusWasLost()) {
+      (next?.querySelector('button:not([disabled])') || group?.querySelector('summary'))?.focus({preventScroll: true});
+    }
+  }
+
+  // Answering here draws the page again, so the group the owner was in takes
+  // the keyboard back.
+  async function refreshAfterAnswer(reviewGroupKey) {
+    await refreshCurationState();
+    if (focusWasLost()) {
+      (root.querySelector(`[data-review-group="${reviewGroupKey}"] > summary`) || root.querySelector('summary'))
+        ?.focus({preventScroll: true});
+    }
   }
 
   function syncAmbiguityGroupButtons(card) {
@@ -1178,7 +1274,7 @@ window.CUR_COPY = CUR_COPY;
     }
 
     if (action === 'ambiguity-resolve') {
-      setBusy(button, true);
+      startAction(button);
       postJson(
         `/app/entities/api/ambiguities/${encodeURIComponent(button.dataset.ambiguityId)}/resolve`,
         {entity_id: button.dataset.entityId}
@@ -1186,7 +1282,7 @@ window.CUR_COPY = CUR_COPY;
         .then(() => removeItem(item))
         .catch((err) => {
           setBusy(button, false);
-          showError(item, ambiguityErrorMessage(err));
+          showError(button, ambiguityErrorMessage(err));
         });
       return;
     }
@@ -1198,7 +1294,10 @@ window.CUR_COPY = CUR_COPY;
       audio.controls = true;
       audio.autoplay = true;
       audio.src = url;
+      const start = Number(button.dataset.startS);
+      if (start > 0) audio.addEventListener('loadedmetadata', () => { audio.currentTime = start; }, {once: true});
       button.replaceWith(audio);
+      audio.focus({preventScroll: true});
       return;
     }
 
@@ -1224,14 +1323,14 @@ window.CUR_COPY = CUR_COPY;
         });
       }
       if (!memberIds.length) {
-        showError(card, window.JournalI18n.render('journal.window.facets.curation.status.text.please.select.at.least.one.question'));
+        showError(button, window.JournalI18n.render('journal.window.facets.curation.status.text.please.select.at.least.one.question'));
         return;
       }
       const totalBoxes = card.querySelectorAll('input[data-action="ambiguity-family-select"]').length;
       const resolvedQuestions = checkedBoxes.length || 1;
       const remainingQuestions = Math.max(0, totalBoxes - checkedBoxes.length);
       const candidateName = button.dataset.candidateName || '';
-      setBusy(button, true);
+      startAction(button);
       postJson('/app/entities/api/ambiguities/group-resolve', {
         entity_id: entityId,
         member_ids: memberIds,
@@ -1250,12 +1349,12 @@ window.CUR_COPY = CUR_COPY;
               ]);
           appendStatusOutcome(msg);
           try {
-            await refreshCurationState();
+            await refreshAfterAnswer('ambiguity');
           } catch (refreshErr) {
             setBusy(button, false);
             syncAmbiguityGroupButtons(card);
             showError(
-              card,
+              button,
               window.SurfaceState?.serverMessageFrom(refreshErr)
                 || window.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions')
             );
@@ -1265,20 +1364,18 @@ window.CUR_COPY = CUR_COPY;
         .catch((err) => {
           setBusy(button, false);
           syncAmbiguityGroupButtons(card);
-          showError(card, ambiguityErrorMessage(err));
+          showError(button, ambiguityErrorMessage(err));
         });
       return;
     }
 
     if (action === 'review-restore') {
-      setBusy(button, true);
+      startAction(button);
       postJson('/app/entities/api/review/restore', JSON.parse(button.dataset.restore))
-        .then(async () => {
-          await refreshCurationState();
-        })
+        .then(() => refreshAfterAnswer('set_aside'))
         .catch((err) => {
           setBusy(button, false);
-          showError(item, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
         });
       return;
     }
@@ -1287,15 +1384,15 @@ window.CUR_COPY = CUR_COPY;
     // the served list filters to status == "open"; a re-observation of the
     // same name updates the dismissed row in place and does not reopen it.
     if (action === 'ambiguity-dismiss') {
-      setBusy(button, true);
+      startAction(button);
       postJson(
         `/app/entities/api/ambiguities/${encodeURIComponent(button.dataset.ambiguityId)}/dismiss`,
         {}
       )
-        .then(() => refreshCurationState())
+        .then(() => refreshAfterAnswer('ambiguity'))
         .catch((err) => {
           setBusy(button, false);
-          showError(item, ambiguityErrorMessage(err));
+          showError(button, ambiguityErrorMessage(err));
         });
       return;
     }
@@ -1306,6 +1403,7 @@ window.CUR_COPY = CUR_COPY;
         preview.hidden = true;
         preview.innerHTML = '';
       }
+      item?.querySelector('[data-action="speaker-preview"]')?.focus();
       return;
     }
 
@@ -1318,21 +1416,12 @@ window.CUR_COPY = CUR_COPY;
         keys = [];
       }
       if (!keys.length) return;
-      setBusy(button, true);
+      startAction(button);
       Promise.all(keys.map((key) => postJson('/app/curation/api/facet/restore', { name_key: key })))
-        .then(() => refreshCurationState())
+        .then(() => refreshAfterAnswer('facet'))
         .catch((err) => {
           setBusy(button, false);
-          if (receipt) {
-            let errEl = receipt.querySelector('.curation-item-error');
-            if (!errEl) {
-              errEl = document.createElement('p');
-              errEl.className = 'curation-item-error';
-              receipt.appendChild(errEl);
-            }
-            errEl.textContent = window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED;
-            errEl.hidden = false;
-          }
+          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
         });
       return;
     }
@@ -1354,7 +1443,7 @@ window.CUR_COPY = CUR_COPY;
       const path = action === 'facet-accept'
         ? '/app/curation/api/facet/accept'
         : '/app/curation/api/facet/dismiss';
-      setBusy(button, true);
+      startAction(button);
       postJson(path, { name_key: nameKey })
         .then(() => Promise.all(rest.map((key) => postJson('/app/curation/api/facet/dismiss', { name_key: key }))))
         .then(() => {
@@ -1367,20 +1456,21 @@ window.CUR_COPY = CUR_COPY;
             receipt.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.dismissed.receipt', [['facet_name', String(facetName)]])}</p><button class="curation-button" type="button" data-action="facet-restore">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.undo')}</button>`;
             item.replaceWith(receipt);
             refreshGroupCounts();
+            if (focusWasLost()) receipt.querySelector('button').focus({preventScroll: true});
           } else {
             removeItem(item);
           }
         })
         .catch((err) => {
           setBusy(button, false);
-          showError(item, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
         });
       return;
     }
 
     if (action === 'speaker-preview') {
       const payload = speakerPayload(button);
-      setBusy(button, true);
+      startAction(button);
       postJson('/app/curation/api/speaker/preview', payload)
         .then((result) => {
           setBusy(button, false);
@@ -1388,7 +1478,7 @@ window.CUR_COPY = CUR_COPY;
         })
         .catch((err) => {
           setBusy(button, false);
-          showError(item, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
         });
       return;
     }
@@ -1398,7 +1488,7 @@ window.CUR_COPY = CUR_COPY;
       const path = action === 'speaker-accept'
         ? '/app/curation/api/speaker/accept'
         : '/app/curation/api/speaker/dismiss';
-      setBusy(button, true);
+      startAction(button);
       postJson(path, payload)
         .then((data) => {
           if (action === 'speaker-accept') appendMergeOutcome(data.merge_id, data.candidate?.target_label || data.key);
@@ -1409,7 +1499,7 @@ window.CUR_COPY = CUR_COPY;
             showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED);
           } else {
             setBusy(button, false);
-            showError(item, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+            showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
           }
         });
       return;
@@ -1436,7 +1526,7 @@ window.CUR_COPY = CUR_COPY;
       const path = action === 'speaker-pair-confirm'
         ? '/app/curation/api/speaker-candidate-pair/accept'
         : '/app/curation/api/speaker-candidate-pair/dismiss';
-      setBusy(button, true);
+      startAction(button);
       postJson(path, payload)
         .then(() => {
           if (action === 'speaker-pair-confirm') {
@@ -1449,7 +1539,7 @@ window.CUR_COPY = CUR_COPY;
             showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED);
           } else {
             setBusy(button, false);
-            showError(item, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+            showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
           }
         });
     }

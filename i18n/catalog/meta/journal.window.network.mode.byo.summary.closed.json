@@ -1,0 +1,23 @@
+{
+  "description": "Network view copy, the same choice while the journal is closed to devices on the network.",
+  "context": "Journal window. Network view copy, the same choice while the journal is closed to devices on the network.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0100314fb9591e151617c0ad4bcf00d5313728b577e5cbfe8eb69ad46fa61905",
+  "max_length": 178,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

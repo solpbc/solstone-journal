@@ -1645,8 +1645,6 @@ journal.window.home.device.paired = l'app di solstone su{ $slot1 }{ $name }{ $sl
 
 journal.window.home.device.paired.awaiting = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è abbinata. ciò che condividi con lei arriva nel tuo diario circa ogni 5 minuti.
 
-journal.window.home.disclosure.label.review.originals = rivedi gli originali
-
 journal.window.home.disclosure.label.what.this.summary.covers = che cosa copre questo riepilogo
 
 journal.window.home.download.speech.progress = scaricamento del modello del parlato · { $downloaded_gb } GB di { $total_gb } GB
@@ -2055,8 +2053,6 @@ journal.window.home.originals.copy.bulk.select.all = seleziona tutto in questa p
 
 journal.window.home.originals.copy.card.empty = non c'è nulla da fare qui.
 
-journal.window.home.originals.copy.card.heading = originali da rivedere
-
 journal.window.home.originals.copy.card.loading = caricamento degli originali…
 
 journal.window.home.originals.copy.card.subhead = audio e video originali segnati per l'eliminazione ed elementi di eliminazioni interrotte. niente di ciò che è segnato viene eliminato senza il tuo assenso.
@@ -2196,8 +2192,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [many] lo spazio che occupano si libera quando vengono cancellati dal cestino.
    *[other] lo spazio che occupano si libera quando vengono cancellati dal cestino.
 }
-
-journal.window.home.originals.review.unfinished = rivedi gli originali · controlla le eliminazioni rimaste in sospeso
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 originale · { $size }

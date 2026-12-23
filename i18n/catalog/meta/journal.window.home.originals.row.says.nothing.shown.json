@@ -1,0 +1,16 @@
+{
+  "description": "The screen recording was read, and it showed no words.",
+  "context": "Originals list, in one row, under its date. It says what the row's recording holds, so the owner can decide about it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b345571117db63d8f0a060d100a6f78789d3e4a7bd857fa35ada1c4fb08c7a40",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

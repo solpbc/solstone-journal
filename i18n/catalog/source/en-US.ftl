@@ -1419,8 +1419,6 @@ journal.window.chrome.unknown.error = something went wrong. reload to try again.
 
 journal.window.chrome.zone.time = { $label } time
 
-journal.window.entities.aliases.other.names = also known as: { $aliases }
-
 journal.window.entities.connections.calendar.last.day = { $day }
 
 journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
@@ -1701,6 +1699,13 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 journal.window.entities.delete.they.erase.unless.you.recover = they erase { $erase_day } unless you recover them.
 
 journal.window.entities.detail.aliases.other.names = also known as: { $aliases }
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+        [one] and { $more } more
+       *[other] and { $more } more
+    }
+
+journal.window.entities.detail.aliases.show.fewer = show fewer
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
         [one] 1 facet
@@ -2059,11 +2064,11 @@ journal.window.entities.notes.count = { $notes_quantity ->
     }
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-        [one] { $observations } observation across { $days_quantity ->
+        [one] { $observations } note across { $days_quantity ->
         [one] { $days } day
        *[other] { $days } days
     }
-       *[other] { $observations } observations across { $days_quantity ->
+       *[other] { $observations } notes across { $days_quantity ->
         [one] { $days } day
        *[other] { $days } days
     }
@@ -2071,18 +2076,18 @@ journal.window.entities.observation.coverage = { $observations_quantity ->
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
         [one] showing the { $visible } most recent of { $total_quantity ->
-        [one] { $total } moment
-       *[other] { $total } moments
+        [one] { $total } note
+       *[other] { $total } notes
     }
        *[other] showing the { $visible } most recent of { $total_quantity ->
-        [one] { $total } moment
-       *[other] { $total } moments
+        [one] { $total } note
+       *[other] { $total } notes
     }
     }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-        [one] 1 moment
-       *[other] { $count } moments
+        [one] 1 note
+       *[other] { $count } notes
     }
 
 journal.window.entities.observation.latest.day = most recent day: { $day }
@@ -2092,8 +2097,8 @@ journal.window.entities.observation.none.with.entity = nothing with { $entity_na
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-        [one] show { $observations } observation
-       *[other] show all { $observations } observations
+        [one] show { $observations } note
+       *[other] show all { $observations } notes
     }
 
 journal.window.entities.response.alias.conflict = Alias '{ $alias }' conflicts with entity '{ $conflicting_name }'.
@@ -2239,8 +2244,6 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
     }
 
 journal.window.entities.trust.merge.swap.direction = keep "{ $source_name }" as the name instead
-
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
 
 journal.window.entities.visible.text.detected.entities = detected entities
 
@@ -2428,15 +2431,15 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-        [one] 1 piece
-       *[other] { $count } pieces
+        [one] 1 moment
+       *[other] { $count } moments
     }
 
 journal.window.facets.curation.facet.additional.names = also seen as { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = journal activity doesn't fit your facets well. create the "{ $facet_name }" facet?
+journal.window.facets.curation.facet.create.question = create the "{ $facet_name }" facet?
 
-journal.window.facets.curation.facet.create.scope = a new facet starts empty and fills from future days. past activities stay where they are, and you can still create it later in settings.
+journal.window.facets.curation.facet.create.scope = part of your journal doesn't fit your facets well. a new facet starts empty and fills from future days. past activities stay where they are, and you can still create one later in settings.
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
 
@@ -2449,6 +2452,8 @@ journal.window.facets.curation.pair.confirm.body = this combines their voice sam
 journal.window.facets.curation.pair.confirm.cancel = keep separate
 
 journal.window.facets.curation.pair.confirm.title = combine these two voices?
+
+journal.window.facets.curation.pair.more = more recordings and details
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
         [one] activity records changed: { $count }
@@ -3450,6 +3455,16 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
 
 journal.window.home.narrative.coverage.clock = this is when your journal processed them, not when they happened.
 
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] written from { $count } activity today.
+   *[other] written from { $count } activities today.
+}
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] written from { $count } activity today and what your journal processed since { $start_time }.
+   *[other] written from { $count } activities today and what your journal processed since { $start_time }.
+}
+
 journal.window.home.narrative.coverage.overlap = entries may overlap; this isn't a whole-day summary.
 
 journal.window.home.narrative.coverage.started = includes entries processed since { $start_time }.
@@ -3632,6 +3647,102 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
     }, and their space comes back then.
     }
 
+journal.window.home.originals.group.delete.heading = delete the originals from { $group_name }?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] 1 original ({ $size }) is deleted now, without going to the trash.
+   *[other] { $original_count } originals ({ $size }) are deleted now, without going to the trash.
+    }
+
+journal.window.home.originals.group.delete.rest = the text, the notes and everything else stay.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] 1 original ({ $size }) moves to the trash.
+   *[other] { $original_count } originals ({ $size }) move to the trash.
+    }
+
+journal.window.home.originals.group.heading = by month and device
+
+journal.window.home.originals.group.keep.backup = the ones your backup copied will be back on this list after your next backup.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] 1 original ({ $size }) stays where it is.
+   *[other] { $original_count } originals ({ $size }) stay where they are.
+    }
+
+journal.window.home.originals.group.keep.heading = keep the originals from { $group_name } for now?
+
+journal.window.home.originals.group.keep.retention = the ones your retention settings marked will be back on this list the next time it rebuilds, which is every day.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] 1 original is left.
+   *[other] { $original_count } originals are left.
+    }
+
+journal.window.home.originals.group.left.none = nothing is left to decide here.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] 1 recording isn't part of this. review it by itself.
+   *[other] { $recording_count } recordings aren't part of this. review them one by one.
+    }
+
+journal.window.home.originals.group.nothing.done = nothing was deleted or taken off the list.
+
+journal.window.home.originals.group.one.by.one = one by one
+
+journal.window.home.originals.group.open = show only these
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] deleting: { $done_count } of 1 original so far.
+   *[other] deleting: { $done_count } of { $original_count } originals so far.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] keeping: { $done_count } of 1 original so far.
+   *[other] keeping: { $done_count } of { $original_count } originals so far.
+    }
+
+journal.window.home.originals.group.show.all = show all originals
+
+journal.window.home.originals.group.show.more = show { $group_count } more
+
+journal.window.home.originals.group.stay.open = keep this page in view until it finishes. it stops if you leave or switch away.
+
+journal.window.home.originals.group.stop = stop
+
+journal.window.home.originals.group.stopped.changed = it stopped because one of these has changed since you answered.
+
+journal.window.home.originals.group.stopped.days = it stopped because the number of days originals wait in the trash has changed since you answered.
+
+journal.window.home.originals.group.stopped.hidden = it stopped because this page was out of view.
+
+journal.window.home.originals.group.stopped.left = { $group_name }: it stopped when you left this page. it may have finished the originals it was already on. what's listed here is what's left.
+
+journal.window.home.originals.group.stopped.look = review this one by itself:
+
+journal.window.home.originals.group.stopped.notkept = it stopped because some of these couldn't be taken off the list.
+
+journal.window.home.originals.group.stopped.owner = you stopped it.
+
+journal.window.home.originals.group.stopped.partial = it stopped because one of these didn't go as planned.
+
+journal.window.home.originals.group.stopped.refused = it stopped because it couldn't start on the next ones. something else may be using these originals, like a backup or another tab.
+
+journal.window.home.originals.group.stopped.unknown = it stopped because it's unclear what happened to the last ones.
+
+journal.window.home.originals.group.stopped.unread = it stopped because the next ones couldn't be read.
+
+journal.window.home.originals.group.stopping = stopping. waiting for it to finish the ones it's on.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] deleting 1 recording didn't finish. you can finish it from the list below.
+   *[other] deleting { $recording_count } recordings didn't finish. you can finish them from the list below.
+    }
+
+journal.window.home.originals.group.unread = these originals couldn't be read. nothing was deleted.
+
+journal.window.home.originals.group.wait = a deletion is running. you can delete or keep more when it finishes.
+
 journal.window.home.originals.heading.count = { $quantity ->
         [one] originals · 1 item
        *[other] originals · { $count } items
@@ -3669,6 +3780,11 @@ journal.window.home.originals.receipt.not.removed = { $quantity ->
    *[other] { $remaining_count } more couldn't be deleted.
     }
 
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] 1 original was deleted or moved to the trash. the trash couldn't be read, so it's unclear which.
+   *[other] { $original_count } originals were deleted or moved to the trash. the trash couldn't be read, so it's unclear which.
+    }
+
 journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
 
 journal.window.home.originals.receipt.refused.reason = { $reason }
@@ -3682,8 +3798,6 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
     [one] its space comes back when it's erased from the trash.
    *[other] their space comes back when they're erased from the trash.
     }
-
-journal.window.home.originals.review.unfinished = review originals · unfinished deletions need review
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 original · { $size }
@@ -3713,6 +3827,24 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
     [one] nothing else goes with it.
    *[other] nothing else goes with them.
     }
+
+journal.window.home.originals.row.open.transcripts = open in transcripts
+
+journal.window.home.originals.row.says.described = description: { $words }
+
+journal.window.home.originals.row.says.heard = heard: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = not read yet, so there are no words to show.
+
+journal.window.home.originals.row.says.nothing.heard = no speech found.
+
+journal.window.home.originals.row.says.nothing.shown = no words found on the screen.
+
+journal.window.home.originals.row.says.private = you chose to leave this out, so there are no words to show.
+
+journal.window.home.originals.row.says.shown = on the screen: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = the words couldn't be read.
 
 journal.window.home.originals.selection.label = { $checkbox } select this item
 
@@ -4544,11 +4676,6 @@ journal.window.map.count.night = { $quantity ->
 journal.window.map.count.reading = { $quantity ->
     [one] { $count } reading
    *[other] { $count } readings
-}
-
-journal.window.map.count.record = { $quantity ->
-    [one] { $count } record
-   *[other] { $count } records
 }
 
 journal.window.map.count.visit = { $quantity ->
@@ -7081,11 +7208,9 @@ journal.window.network.brandlock.line = your journal is always private, only you
 journal.window.network.reach.selector.title = how your devices reach your journal
 journal.window.network.reach.selector.hint = your choice, switch anytime. either way, what syncs is end-to-end encrypted and only your devices can read it.
 journal.window.network.mode.byo.name = your own
-journal.window.network.mode.byo.desc = your devices reach your journal over your own network: same wifi, or your own VPN. the default.
-journal.window.network.mode.byo.disclosure = { $company } is never in the path
+journal.window.network.mode.byo.summary = the default: over your own wifi or VPN, never through { $company }.
 journal.window.network.mode.hosted.name = private network
 journal.window.network.mode.hosted.desc = reach your journal from anywhere, through a relay { $company } runs for you.
-journal.window.network.mode.hosted.disclosure = operated by { $company }
 journal.window.network.mode.byo.body.note = your devices connect straight to your journal. nothing routes through { $company }.
 journal.window.network.mode.hosted.setup.note = the relay only passes along encrypted traffic it can't read.
 journal.window.network.mode.hosted.setup.cta = set up the relay →
@@ -7163,7 +7288,7 @@ journal.window.network.pair.local.network.closed.body = your journal is closed t
 journal.window.network.pair.local.network.closed.without.local.body = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or set up the relay { $company } runs to pair from anywhere.
 journal.window.network.pair.local.network.closed.paired.body = your journal is closed to devices on your network. open local network access on the computer running your journal to pair devices on the same wifi or VPN, or set up the relay { $company } runs to pair from anywhere.
 journal.window.network.pair.this.computer.cta = pair the solstone app on this computer
-journal.window.network.mode.byo.desc.closed = your devices reach your journal over your own network, same wifi or your own VPN, once you open it to them.
+journal.window.network.mode.byo.summary.closed = over your own wifi or VPN once you open it to your devices, never through { $company }.
 journal.window.network.private.link.disable.confirm.closed = turn off your private network? your other devices won't reach your journal at all while local network access is off. your devices stay paired, and turning this off here changes nothing in the services portal.
 
 journal.window.network.private.link.disable.success.closed = private network is off. open local network access or turn it back on for other devices to reach your journal.
@@ -9422,13 +9547,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = show all { $slot1 } { $slot2 }
 
-journal.window.entities.copy.grid.title = moments over time
+journal.window.entities.copy.grid.title = notes over time
 
 journal.window.entities.copy.grid.unit.none = nothing yet
 
-journal.window.entities.copy.grid.unit.one = moment
+journal.window.entities.copy.grid.unit.one = note
 
-journal.window.entities.copy.grid.unit.other = moments
+journal.window.entities.copy.grid.unit.other = notes
 
 journal.window.entities.copy.hide.pane.help = moves it to hidden, where you can unhide it. its notes, and its detections in its facets, leave search, and connected agents can't reach them.
 
@@ -9436,9 +9561,9 @@ journal.window.entities.copy.obs.disclosure = showing the { $slot1 } most recent
 
 journal.window.entities.copy.obs.empty = nothing with { $slot1 } yet.
 
-journal.window.entities.copy.obs.heading = moments
+journal.window.entities.copy.obs.heading = notes
 
-journal.window.entities.copy.obs.load.failed = these moments couldn't be loaded. try again →
+journal.window.entities.copy.obs.load.failed = these notes couldn't be loaded. try again →
 
 journal.window.entities.copy.obs.source.link.title = see this day
 
@@ -10153,7 +10278,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = couldn'
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = couldn't search for a merge target.
 
-journal.window.entities.window.explanation.failed.to.load.observations = failed to load observations
+journal.window.entities.window.explanation.failed.to.load.observations = these notes couldn't be loaded
 
 journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = this entity couldn't be loaded, so it can't be edited.
 
@@ -10521,8 +10646,6 @@ journal.window.facets.curation.disclosure.label.source.identifiers = source iden
 
 journal.window.facets.curation.disclosure.label.technical.details = technical details
 
-journal.window.facets.curation.evidence.drawer.title = evidence
-
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = this is a speaker label, not a name
 
 journal.window.facets.curation.response.batch.candidate.identity.missing = candidate is missing facet, source_slug, or target_slug
@@ -10629,7 +10752,7 @@ journal.window.facets.curation.response.copy.review.restore.action = restore to 
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" and "{ $slot2 }" may be the same speaker. merge them?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = two voices in your journal sound alike. merge them?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = two voices in your journal sound alike. combine them?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = keep separate
 
@@ -11628,8 +11751,6 @@ journal.window.home.device.paired = the solstone app on{ $slot1 }{ $name }{ $slo
 
 journal.window.home.device.paired.awaiting = the solstone app on{ $slot1 }{ $name }{ $slot2 }is paired. what you share with it arrives in your journal about every 5 minutes.
 
-journal.window.home.disclosure.label.review.originals = review originals
-
 journal.window.home.disclosure.label.what.this.summary.covers = what this summary covers
 
 journal.window.home.first.segment.arrived = your first segment, from{ $slot1 }{ $time }, has arrived.
@@ -11719,8 +11840,6 @@ journal.window.home.originals.copy.bulk.keep = keep selected
 journal.window.home.originals.copy.bulk.select.all = select this page
 
 journal.window.home.originals.copy.card.empty = nothing is waiting on you.
-
-journal.window.home.originals.copy.card.heading = originals waiting on you
 
 journal.window.home.originals.copy.card.loading = loading originals…
 
@@ -12489,6 +12608,8 @@ journal.window.map.visible.text.not.drawn.here = not drawn here:
 journal.window.map.visible.text.nothing.drawn.here = · nothing drawn here
 
 journal.window.map.visible.text.on.the.map.a.run.of = on the map, a run of precise readings shows as one dot at its middle reading, so a day doesn't read as a route. the list counts every reading.
+
+journal.window.map.visible.text.one.stop.one.row = when more than one of your devices was at a stop, it's one row. readings taken there at the time count with it.
 
 journal.window.map.visible.text.saved = saved.
 
@@ -14789,11 +14910,7 @@ journal.window.thinking.button.label.hours = 24 hours
 
 journal.window.thinking.button.label.instructions = instructions
 
-journal.window.thinking.button.label.next.day = next day
-
 journal.window.thinking.button.label.output = output
-
-journal.window.thinking.button.label.previous.day = previous day
 
 journal.window.thinking.button.label.run.log = run log
 
@@ -23173,9 +23290,9 @@ journal.window.search.agent.document.transcript = document transcript
 
 journal.window.search.agent.documents = documents
 
-journal.window.search.agent.entity.attached = entity:attached
+journal.window.search.agent.entity.attached = from your journal's people and projects
 
-journal.window.search.agent.entity.detected = entity:detected
+journal.window.search.agent.entity.detected = from your journal's people and projects
 
 journal.window.search.agent.event = event
 
@@ -23201,7 +23318,7 @@ journal.window.search.agent.note.transcript = note transcript
 
 journal.window.search.agent.objects = objects
 
-journal.window.search.agent.observation = observation
+journal.window.search.agent.observation = from your journal's people and projects
 
 journal.window.search.agent.possible.names = possible names
 
@@ -24666,11 +24783,13 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.originals.zero.byte.link = open status
 
-journal.window.entities.merge.evidence.same.email = same email address
+journal.window.entities.merge.evidence.same.email = both have the same email address
 
-journal.window.entities.merge.evidence.shared.alias = shared alias
+journal.window.entities.merge.evidence.shared.alias = both are known by the same name
 
-journal.window.entities.merge.evidence.name.variant = similar name
+journal.window.entities.merge.evidence.name.variant = the two names are similar
+
+journal.window.entities.merge.suggestion.facets = in { $facets }
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } merges into { $target_name } · keeps "{ $source_name }" as another name
 
@@ -29039,6 +29158,10 @@ journal.window.items.scope.group.folders = folders
 
 journal.window.items.scope.group.imports = imports
 
+journal.window.items.filters.toggle = filter
+
+journal.window.items.filters.toggle.on = filter: on
+
 journal.window.items.filter.label = filter items
 
 journal.window.items.filter.placeholder = filter by title, file or preview
@@ -29102,6 +29225,8 @@ journal.window.items.reader.truncated = this item is large, so only the first pa
 journal.window.items.reader.merged.fallback = multiple items from this entry couldn't be split apart, so they're shown together here.
 
 journal.window.items.reader.close = close
+
+journal.window.items.reader.imported = imported { $day }
 
 journal.window.items.audio.player.label = recording audio
 
@@ -31372,11 +31497,10 @@ journal.window.speakers.known.samples.empty = no saved voice samples found.
 
 journal.window.speakers.known.samples.error = couldn't load voice samples.
 journal.window.network.free.selector.hint = your choice, switch anytime. either way, the connection between your devices and your journal is end-to-end encrypted; nothing in between can read it.
-journal.window.network.free.mode.hosted.desc = reach your journal from anywhere, through a relay { $slot1 } runs for you. free, with no sign-in.
-journal.window.network.free.turnon.surface = { $slot1 } runs this relay and is responsible for it. the connection is end-to-end encrypted; the relay passes along encrypted bytes it can't read. { $slot2 } sees that there was an encrypted connection.
-journal.window.network.free.active.surface = your devices reach your journal from anywhere. { $slot1 } runs this relay and is responsible for it. the connection is end-to-end encrypted, and { $slot2 } sees that there was an encrypted connection.
+journal.window.network.free.mode.hosted.desc = reach your journal from anywhere, through a free relay { $slot1 } runs for you.
+journal.window.network.free.relay.sees = { $company } sees that there was a connection.
 journal.window.network.free.detail.summary = how this is protected
-journal.window.network.free.detail.p1 = { $slot1 } operates this relay on { $slot2 }. { $slot3 } and { $slot4 } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
+journal.window.network.free.detail.p1 = { $slot1 } operates this relay on { $slot2 } and is responsible for it. the relay passes along encrypted bytes it can't read. { $slot3 } and { $slot4 } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
 journal.window.network.free.detail.p2 = the computer running your journal still needs to be awake for devices to reach it when you're away.
 journal.window.network.free.detail.p3 = if { $slot1 }'s services are unreachable for a while, remote reach may pause until they return. local network and VPN access aren't affected.
 journal.window.network.free.detail.p4 = turning private network off stops remote reach and stops your journal from renewing relay access.
@@ -31969,6 +32093,8 @@ journal.window.items.reader.open.photo.day = open this day
 
 journal.window.items.photo.untitled = photo
 
+journal.window.items.screenshot.untitled = screenshot
+
 journal.window.items.import.generic = imported files
 
 journal.window.stats.chart.other = other
@@ -32120,10 +32246,19 @@ journal.window.notifications.placeholder.title = select a notification
 
 journal.window.notifications.placeholder.body = nothing is marked read until you open it and it shows on screen.
 
-journal.window.notifications.mark.shown = { $count ->
-    [one] mark { $count } shown read
-   *[other] mark { $count } shown read
+journal.window.notifications.mark.all = { $count ->
+    [one] mark as read
+   *[other] mark all { $count } as read
 }
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] mark this one as read
+   *[other] mark these { $count } as read
+}
+
+journal.window.notifications.settled = nothing left to do here.
+
+journal.window.notifications.settled.day = nothing left to do here. this was settled { $day }.
 
 journal.window.notifications.undo.text = { $count ->
     [one] marked { $count } read. newer arrivals stay unread.
@@ -32553,7 +32688,7 @@ journal.window.oauth.reconnect.edit.heading.all = change permissions for { $agen
 
 journal.window.loading.threads = loading threads…
 
-journal.window.entities.observation.none.with.entity.shared = no direct moments with { $entity_name } here yet. the connections above come from shared events.
+journal.window.entities.observation.none.with.entity.shared = no notes on { $entity_name } here yet. the connections above come from shared events.
 
 journal.window.settings.trash.erase.after.autosave = saves automatically
 

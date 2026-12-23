@@ -1,0 +1,16 @@
+{
+  "description": "when kept originals are offered again",
+  "context": "in the dialog for keeping one month and device; only for originals copied off the device by a backup",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec2d3632cb0364959f8b302169d4402516566e7c6a6178c703066111bf8a0087",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

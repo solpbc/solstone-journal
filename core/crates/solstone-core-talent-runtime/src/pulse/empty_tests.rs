@@ -46,6 +46,13 @@ fn execute_fixture(
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("pulse.jsonl"),json!({"full_details":"Old background plan.","needs_you":["Unknown old obligation"],"ts":1}).to_string()+"\n").unwrap();
     }
+    if shape == "written" {
+        fs::write(
+            journal.join("chronicle/20261105/talents/pulse.jsonl"),
+            json!({"full_details":"You planned the repair with Rowan.","model":"configured-model","ts":1}).to_string()+"\n",
+        )
+        .unwrap();
+    }
     let calls = AtomicUsize::new(0);
     let executor = |_: &solstone_core_generate::GenerateRequest| {
         calls.fetch_add(1, Ordering::SeqCst);
@@ -171,6 +178,20 @@ fn empty_retained_evidence_publishes_default_without_generation() {
             if shape == "hidden" { 1 } else { 0 }
         );
     }
+}
+
+/// With nothing new to say, the day's last account keeps its place and its time.
+#[test]
+fn an_empty_batch_leaves_the_days_written_account_alone() {
+    let (outcome, calls, record, _) = execute_fixture("written", "transport");
+    assert_eq!(calls, 0);
+    assert!(
+        matches!(&outcome, RuntimeOutcome::Skipped { reason, .. } if reason == "no_new_activity"),
+        "{outcome:?}"
+    );
+    let record = record.unwrap();
+    assert_eq!(record["full_details"], "You planned the repair with Rowan.");
+    assert_eq!(record["ts"], 1);
 }
 
 #[test]

@@ -17,7 +17,10 @@ use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, StreamLocation, iter_s
 use solstone_core_location::accuracy::StopWords;
 use solstone_core_location::day::{DayLocation, Entry, Point};
 use solstone_core_location::h3_cell::{ApproxCell, res8_cell};
-use solstone_core_location::places::{Place, PlaceStore};
+use solstone_core_location::lately::Since;
+use solstone_core_location::places::{
+    Place, PlaceStore, StayRecord, joined, seen_away, stay_dates,
+};
 use solstone_core_location::projection::{Reach, hidden_reach};
 
 use crate::dispatch::fold_literal;
@@ -604,7 +607,9 @@ fn place_matches_filters(
 }
 
 /// Build the owner's visible named-places roster (`places.json`), counted from
-/// surviving non-future stays in `[from, to]`, sorted by `days_count` desc.
+/// surviving non-future stays in `[from, to]`, sorted by `days_count` desc. A
+/// stay counts on each date it ran on, by the owner's clock, as on their own
+/// place page, and only its dates and hours inside the range are counted.
 ///
 /// Fails closed (`None`) if `places.json` is unreadable, corrupt, or escapes
 /// containment.
@@ -698,11 +703,19 @@ fn build_places_roster_inner(
         by_day: BTreeMap<String, (usize, u64)>,
     }
 
-    let stays = solstone_core_location::projection::stays_between(journal, eff_from, eff_to);
+    let zone = solstone_core_journal_config::owner_zone(journal);
+    let offset = solstone_core_location::owner_offset(&zone);
+    // A stay still going at the end of the range is kept under a later day.
+    // Nothing of it outside the range is counted.
+    let dates_in_range = |stay: &StayRecord| -> BTreeSet<String> {
+        let mut dates = stay_dates(stay, &offset);
+        dates.retain(|day| eff_from <= day.as_str() && day.as_str() <= eff_to);
+        dates
+    };
     let mut live_days: BTreeMap<String, bool> = BTreeMap::new();
-    let mut tallies_by_place: BTreeMap<&str, PlaceTally> = BTreeMap::new();
-    for stay in &stays {
-        if stay.day.as_str() > eff_to {
+    let mut stays: Vec<StayRecord> = Vec::new();
+    for stay in solstone_core_location::projection::stays_through(journal, eff_from, eff_to) {
+        if stay.day.as_str() > today || dates_in_range(&stay).is_empty() {
             continue;
         }
         let live = *live_days.entry(stay.day.clone()).or_insert_with(|| {
@@ -710,35 +723,76 @@ fn build_places_roster_inner(
             crate::activity_admit::read_contained_source(journal, &record_rel).is_some()
                 && day_has_live_location_segment(journal, &stay.day)
         });
-        if !live {
-            continue;
+        // Nor is anything at a place the owner hid, even to say a device left.
+        let shown = match store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
+            Some(place) => !place.hidden && !place.dormant,
+            None => !store.hides(stay.latitude, stay.longitude),
+        };
+        if live && shown {
+            stays.push(stay);
         }
-        if let Some(place) = store.place_for(stay.latitude, stay.longitude, stay.margin_m)
-            && !place.hidden
-            && !place.dormant
-        {
-            let tally = tallies_by_place.entry(place.id.as_str()).or_default();
-            tally.days.insert(stay.day.clone());
+    }
+    let mut stays_by_place: BTreeMap<&str, Vec<StayRecord>> = BTreeMap::new();
+    for stay in &stays {
+        if let Some(place) = store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
+            stays_by_place
+                .entry(place.id.as_str())
+                .or_default()
+                .push(stay.clone());
+        }
+    }
+    let seconds_on = |day: &str, (start, end): (i64, i64)| -> u64 {
+        // A day starts later where the clocks skip midnight.
+        let midnight = |date: jiff::civil::Date| {
+            (0..24)
+                .find_map(|hour| {
+                    solstone_core_time::from_local(&zone, date.at(hour, 0, 0, 0)).earliest()
+                })
+                .map(|first| first.timestamp().as_second())
+        };
+        solstone_core_time::parse_day(day)
+            .and_then(|date| Some((midnight(date)?, midnight(date.tomorrow().ok()?)?)))
+            .and_then(|(from, to)| u64::try_from(end.min(to) - start.max(from)).ok())
+            .unwrap_or(0)
+    };
+    // Two devices at one stop, or a report of arriving and the full one after
+    // it, are one visit, as on the map.
+    let mut tallies_by_place: BTreeMap<&str, PlaceTally> = BTreeMap::new();
+    for (id, at_place) in stays_by_place {
+        let Some(place) = store.get(id) else {
+            continue;
+        };
+        let tally = tallies_by_place.entry(id).or_default();
+        // Whether one is still going isn't asked: only known hours are counted.
+        for stop in joined(&at_place, seen_away(&stays, &store, place), |_| Since::Gone) {
             tally.visits += 1;
-            let elapsed = match (stay.start, stay.end) {
-                (Some(start), Some(end)) => end
-                    .checked_sub(start)
-                    .and_then(|s| u64::try_from(s).ok())
-                    .unwrap_or(0),
-                _ => 0,
-            };
-            tally.duration_sec = tally.duration_sec.saturating_add(elapsed);
-            if include_by_day {
-                let day_entry = tally.by_day.entry(stay.day.clone()).or_insert((0, 0));
-                day_entry.0 += 1;
-                day_entry.1 = day_entry.1.saturating_add(elapsed);
+            // The hours any device knows of, though another is still there.
+            let span = (stop.reports.iter().filter_map(|stay| stay.start).min())
+                .zip(stop.reports.iter().filter_map(|stay| stay.end).max());
+            let dates: BTreeSet<String> = stop.reports.iter().flat_map(&dates_in_range).collect();
+            for day in dates {
+                let elapsed = span.map_or(0, |span| seconds_on(&day, span));
+                tally.duration_sec = tally.duration_sec.saturating_add(elapsed);
+                if include_by_day {
+                    let day_entry = tally.by_day.entry(day.clone()).or_insert((0, 0));
+                    day_entry.0 += 1;
+                    day_entry.1 = day_entry.1.saturating_add(elapsed);
+                }
+                tally.days.insert(day);
             }
         }
     }
 
-    let days_read: Vec<String> = live_days
+    // The days in the range whose location this read: those with a record of
+    // their own, and those a later record told of.
+    let days_read: BTreeSet<String> = live_days
         .into_iter()
-        .filter_map(|(day, live)| live.then_some(day))
+        .filter_map(|(day, live)| (live && day.as_str() <= eff_to).then_some(day))
+        .chain(
+            tallies_by_place
+                .values()
+                .flat_map(|tally| tally.days.iter().cloned()),
+        )
         .collect();
 
     let mut rows: Vec<(&Place, Option<String>, PlaceTally)> = store
@@ -835,7 +889,7 @@ fn build_places_roster_inner(
     Some(PlacesRoster {
         items,
         truncated,
-        days_read,
+        days_read: days_read.into_iter().collect(),
     })
 }
 

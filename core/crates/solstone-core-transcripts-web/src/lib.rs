@@ -43,6 +43,7 @@ mod stretch;
 #[cfg(test)]
 mod corpus;
 
+pub use browser::{OriginalPreview, OriginalSays, original_preview};
 #[cfg(feature = "test-hooks")]
 pub use inventory::{
     calendar_lifecycle_hooks, install_calendar_identity_barrier, release_calendar_identity_barrier,

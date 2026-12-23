@@ -1,0 +1,16 @@
+{
+  "description": "stop was asked for, and nothing more will be sent",
+  "context": "shown while the last part finishes",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "714c28e28952a1ba1450189b1847ed79c3b7d76609670d692c8b292eb33d5123",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

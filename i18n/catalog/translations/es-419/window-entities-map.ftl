@@ -1,5 +1,3 @@
-journal.window.entities.aliases.other.names = también se conoce como: { $aliases }
-
 journal.window.entities.connections.calendar.last.day = { $day }
 
 journal.window.entities.connections.evidence.show.more =
@@ -1208,8 +1206,6 @@ journal.window.entities.trust.merge.preview.summary =
 
 journal.window.entities.trust.merge.swap.direction = conservar "{ $source_name }" como nombre
 
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
-
 journal.window.entities.unhide.done = se volvió a mostrar: { $entity_name }.
 
 journal.window.entities.visible.text.detected.entities = entidades detectadas
@@ -1772,13 +1768,6 @@ journal.window.map.count.reading =
         [one] { $count } lectura
         [many] { $count } lecturas
        *[other] { $count } lecturas
-    }
-
-journal.window.map.count.record =
-    { $quantity ->
-        [one] { $count } registro
-        [many] { $count } registros
-       *[other] { $count } registros
     }
 
 journal.window.map.count.visit =
@@ -3763,8 +3752,6 @@ journal.window.facets.curation.disclosure.label.source.evidence = evidencia de l
 journal.window.facets.curation.disclosure.label.source.identifiers = identificadores de la fuente
 
 journal.window.facets.curation.disclosure.label.technical.details = detalles técnicos
-
-journal.window.facets.curation.evidence.drawer.title = evidencia
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = esta es una etiqueta de hablante, no un nombre
 

@@ -1,6 +1,6 @@
 {
-  "description": "Drawer summary with counts of displayed and total evidence pieces.",
-  "context": "Journal window. Drawer summary with counts of displayed and total evidence pieces.",
+  "description": "Inside the open fold of a facet suggestion, when it lists only some of its moments.",
+  "context": "Journal window, suggestions view. Inside the open fold of a facet suggestion, when it lists only some of its moments.",
   "bundles": [
     "journal-window"
   ],

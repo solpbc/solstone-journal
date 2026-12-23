@@ -1644,8 +1644,6 @@ journal.window.home.device.paired = { $name }{ $slot1 }ပေါ်က solstone 
 
 journal.window.home.device.paired.awaiting = { $name }{ $slot1 }ပေါ်က solstone အက်ပ်ကို{ $slot2 }တွဲချိတ်ထားသည်။ အက်ပ်နှင့် မျှဝေသမျှ ဂျာနယ်ထဲ 5 မိနစ်ခန့် တစ်ကြိမ် ရောက်လာသည်။
 
-journal.window.home.disclosure.label.review.originals = မူရင်းများ စစ်ဆေး
-
 journal.window.home.disclosure.label.what.this.summary.covers = ဤအနှစ်ချုပ်တွင် ပါဝင်သည့်အရာများ
 
 journal.window.home.download.speech.progress = စကားသံမော်ဒယ် ဒေါင်းလုဒ်လုပ်နေသည် · { $total_gb } GB အနက် { $downloaded_gb } GB
@@ -2004,8 +2002,6 @@ journal.window.home.originals.copy.bulk.select.all = ဤစာမျက်နှ
 
 journal.window.home.originals.copy.card.empty = လုပ်ပေးရန် ဘာမှ မကျန်ပါ။
 
-journal.window.home.originals.copy.card.heading = စစ်ပေးရန် စောင့်နေသည့် မူရင်းဖိုင်များ
-
 journal.window.home.originals.copy.card.loading = မူရင်းဖိုင်များ ဖွင့်နေသည်…
 
 journal.window.home.originals.copy.card.subhead = ဖျက်ရန် သတ်မှတ်ထားသည့် မူရင်း အသံနှင့် ဗီဒီယိုဖိုင်များ၊ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည့် ဖိုင်များ ဖြစ်သည်။ ဖျက်ရန် မရွေးမချင်း ဤနေရာမှ မည်သည့်အရာကိုမျှ မဖျက်ပါ။
@@ -2127,8 +2123,6 @@ journal.window.home.originals.receipt.space.after.erase = { $quantity ->
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] အမှိုက်ပုံးမှ အပြီးဖျက်လျှင် သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
-
-journal.window.home.originals.review.unfinished = မူရင်းဖိုင်များ ပြန်စစ် · မပြီးသေးသည့် ဖျက်ခြင်းများကို ပြန်စစ်ရန်လိုသည်
 
 journal.window.home.originals.row.contents.count = { $quantity ->
    *[other] မူရင်းဖိုင် { $original_count } ခု · { $size }

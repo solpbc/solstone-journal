@@ -1,0 +1,16 @@
+{
+  "description": "the work goes on only while the page is open",
+  "context": "in the dialog for one month and device, and while the work runs",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1c0db9bcd54d613a419b5f0267e03d7285b87a7705330f4be104299602b920a2",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

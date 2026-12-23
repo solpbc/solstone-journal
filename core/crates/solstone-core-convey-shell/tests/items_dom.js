@@ -229,7 +229,7 @@ test('two-pane render displays kind tabs, sub-tabs, rows, and reader day link', 
   assert.strictEqual(kindTabs.length, 5);
   assert.strictEqual(kindTabs[0].getAttribute('aria-selected'), 'true');
   const subTabs = root.querySelectorAll('.items-sub-tab');
-  assert.deepStrictEqual(subTabs.map((b) => b.getAttribute('data-sub')), ['all', 'pdf', 'word-other', 'text']);
+  assert.deepStrictEqual(subTabs.map((b) => b.getAttribute('data-sub')), ['all', 'pdf', 'word-other']);
   const rows = root.querySelectorAll('.items-row');
   assert.strictEqual(rows.length, 2);
   assert.strictEqual(rows[0].getAttribute('aria-selected'), 'true');
@@ -245,6 +245,111 @@ test('two-pane render displays kind tabs, sub-tabs, rows, and reader day link', 
     ['select', SAMPLE_LIST.items[1].id],
   ]);
   delete globalThis.solShellChrome;
+});
+
+test('chips are left out when they hold nothing or offer no choice', () => {
+  const chips = (search, sub, subCounts) => draw({
+    state: items.stateFromSearch(search),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, { sub, sub_counts: subCounts }),
+    items: SAMPLE_LIST.items,
+    selectedId: null,
+    detail: { status: 'idle', id: null, data: null },
+  }).root.querySelectorAll('.items-sub-tab').map((b) => b.getAttribute('data-sub'));
+  assert.deepStrictEqual(chips('', 'all', { all: 2, pdf: 2, 'word-other': 0, text: 0 }), []);
+  assert.deepStrictEqual(chips('', 'all', { all: 3, pdf: 2, 'word-other': 0, text: 1 }), ['all', 'pdf', 'text']);
+  // A chip that is selected stays, so there is always a way back to all.
+  assert.deepStrictEqual(
+    chips('?kind=documents&sub=text', 'text', { all: 2, pdf: 2, 'word-other': 0, text: 0 }),
+    ['all', 'pdf', 'text'],
+  );
+});
+
+test('note rows show one date, and the folder only where two titles match', () => {
+  const note = (n, title, filename) => ({
+    id: `note:${n}`,
+    kind: 'notes',
+    title,
+    filename,
+    source_kind: 'import',
+    source_id: '20260530_090000',
+    source_label: 'vault · 2026-05-30',
+    day: '20260529',
+    time: '16:48',
+    snippet: '',
+  });
+  const notes = [
+    note(1, 'to do', 'home/garden/list.md'),
+    note(2, 'to do', 'home/kitchen/list.md'),
+    note(3, 'seed order', 'home/garden/seeds.md'),
+  ];
+  const { root } = draw({
+    state: items.stateFromSearch('?kind=notes'),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, {
+      kind: 'notes',
+      scopes: {
+        folders: [],
+        imports: [{ id: '20260530_090000', label: 'vault · 2026-05-30', source_title: 'vault', has_filename: false, count: 3 }],
+      },
+    }),
+    items: notes,
+    selectedId: 'note:1',
+    detail: { status: 'ready', id: 'note:1', data: Object.assign({ markdown: 'Water the beans.', turns: [] }, notes[0]) },
+  });
+  const metas = root.querySelectorAll('.items-row-meta').map((m) => m.textContent);
+  assert.deepStrictEqual(metas.map((m) => m.includes('garden')), [true, false, false]);
+  assert.deepStrictEqual(metas.map((m) => m.includes('kitchen')), [false, true, false]);
+  metas.forEach((m) => assert.ok(m.includes('29') && !m.includes('30'), `only the note's own day: ${m}`));
+  const opened = root.querySelector('.items-reader-meta').textContent;
+  ['29', '30', 'home/garden/list.md'].forEach((part) => assert.ok(opened.includes(part), opened));
+  // The source menu still tells one import from the next by its date.
+  assert.ok(root.querySelectorAll('option')[1].textContent.includes('30'));
+});
+
+test('an opened transcript reads on the owner clock, with seconds only where lines share a minute', () => {
+  const { root } = draw({
+    state: items.stateFromSearch('?kind=transcripts'),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, { kind: 'transcripts' }),
+    items: SAMPLE_LIST.items,
+    selectedId: 'x',
+    detail: {
+      status: 'ready',
+      id: 'x',
+      data: Object.assign({}, SAMPLE_DETAIL, {
+        kind: 'transcripts',
+        markdown: null,
+        turns: [
+          { speaker: 'Alex', clock: '14:17:58', time: '14:17:58', text: 'one' },
+          { speaker: 'Rosa', clock: '14:17:58', time: '14:17:58', text: 'two' },
+          { speaker: 'Alex', clock: '14:17:59', time: '14:17:59', text: 'three' },
+          { speaker: 'Rosa', clock: '14:18:03', time: '14:18:03', text: 'four' },
+          { speaker: 'Alex', clock: null, time: '00:41', text: 'five' },
+        ],
+      }),
+    },
+  });
+  const times = root.querySelectorAll('.items-turn').map((turn) => turn.querySelectorAll('span')[1].textContent);
+  assert.deepStrictEqual(times, ['2:17\u00a0PM', '2:17\u00a0PM', '2:17:59\u00a0PM', '2:18\u00a0PM', '00:41']);
+});
+
+test('a screenshot with no words is named by its time on the owner clock', () => {
+  const shot = {
+    id: 'shot', kind: 'screenshots', title: '', source_label: 'phone', day: '20261201', time: '14:04', media_url: '/x.png',
+  };
+  const { root } = draw({
+    state: items.stateFromSearch('?kind=screenshots'),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, { kind: 'screenshots' }),
+    items: [shot],
+    selectedId: 'shot',
+    detail: { status: 'ready', id: 'shot', data: shot },
+  });
+  const title = root.querySelector('.items-tile-title').textContent;
+  assert.ok(title.includes('2:04'), title);
+  assert.strictEqual(root.querySelector('.items-reader-title').textContent, title);
+  assert.strictEqual(root.querySelector('.items-tile-img').getAttribute('alt'), title);
 });
 
 test('folder kind-off empty state distinguishes disabled kinds from enabled empty kinds', () => {
@@ -433,6 +538,87 @@ test('narrow viewport skips auto-select, keeps close reachable on loading/error,
     if (prevMatchMedia === undefined) delete globalThis.matchMedia;
     else globalThis.matchMedia = prevMatchMedia;
   }
+});
+
+test('the filter button shows its state, and a new drawing keeps the focus', async () => {
+  const root = make('main');
+  const doc = {
+    getElementById: (id) => (id === 'items-root' ? root : null),
+    activeElement: null,
+  };
+  // Focus as a browser has it: a control that is gone or out of sight can't take it.
+  const attached = (node) => node === root || Boolean(node.parent && attached(node.parent));
+  let narrow = false;
+  doc.createElement = (tag) => {
+    const node = make(tag);
+    node.focus = () => {
+      const inFilters = ['items-scope', 'items-filter'].includes(node.attrs.id);
+      const open = root.querySelector('#items-controls');
+      if (!attached(node) || (inFilters && narrow && open.attrs['data-open'] !== 'true')) return;
+      doc.activeElement = node;
+    };
+    return node;
+  };
+  globalThis.document = doc;
+  globalThis.location = { search: '?q=trail' };
+  const go = (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; };
+  const lists = [];
+  let page = SAMPLE_LIST;
+  items.mount({
+    disposed: false,
+    fetch: async (url) => {
+      const list = url.startsWith('/app/items/api/list?');
+      if (list) lists.push(url);
+      return { status: 200, json: async () => (list ? page : SAMPLE_DETAIL) };
+    },
+    ready: () => {},
+    on: () => {},
+    setTimeout: (fn) => { fn(); return 1; },
+    clearTimeout: () => {},
+    history: { push: go, replace: go },
+  });
+  const focusIs = (node, why) => assert.ok(
+    node && doc.activeElement === node,
+    `${why || 'focus'}: ${JSON.stringify(doc.activeElement && doc.activeElement.attrs)}`,
+  );
+  const settle = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r)); };
+  await settle();
+  const toggle = () => root.querySelector('.items-filters-toggle');
+  assert.strictEqual(toggle().getAttribute('data-on'), 'true', 'a text filter in the address shows on the button');
+  assert.strictEqual(toggle().getAttribute('aria-expanded'), 'false');
+  toggle().click();
+  assert.strictEqual(toggle().getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(root.querySelector('#items-controls').getAttribute('data-open'), 'true');
+
+  const press = async (sel) => {
+    const node = root.querySelector(sel);
+    node.focus();
+    node.click();
+    await settle();
+  };
+  await press('[data-kind="notes"]');
+  focusIs(root.querySelector('[data-kind="notes"]'));
+  assert.strictEqual(root.querySelector('#items-controls').getAttribute('data-open'), 'true', 'open filters stay open');
+
+  // The chip that was pressed is gone once nothing is in its row.
+  await press('[data-kind="documents"]');
+  page = Object.assign({}, SAMPLE_LIST, { sub: 'all', sub_counts: { all: 1, pdf: 1, 'word-other': 0, text: 0 } });
+  await press('[data-sub="pdf"]');
+  assert.strictEqual(root.querySelector('[data-sub="pdf"]'), null);
+  focusIs(root.querySelector('[data-kind="documents"]'));
+
+  // Clearing takes its own button away, and the filters may be out of sight.
+  page = Object.assign({}, SAMPLE_LIST, { items: [], total_matching: 0 });
+  root.querySelector('#items-filter').value = 'fern';
+  root.querySelector('#items-filter').fire('input');
+  await settle();
+  toggle().click();
+  narrow = true;
+  page = SAMPLE_LIST;
+  await press('[data-focus-key="clear"]');
+  assert.strictEqual(lists[lists.length - 1].includes('q='), false);
+  focusIs(toggle());
+  assert.strictEqual(toggle().getAttribute('data-on'), 'false');
 });
 
 chain.then(() => {

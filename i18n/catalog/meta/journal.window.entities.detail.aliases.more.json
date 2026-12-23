@@ -1,0 +1,30 @@
+{
+  "description": "Button after the first two lines of an entity's other names. It shows the rest in place.",
+  "context": "Follows a list of names on an entity's page: also known as: Ada, Addie, then this button. $more is how many names are not shown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "more",
+      "type": "string"
+    },
+    {
+      "name": "more_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "ff1e1d0613b237cf008d30415550660c2b7cd9fd05cc3740d603b46efcca532f",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "more_quantity",
+    "type": "cardinal"
+  }
+}

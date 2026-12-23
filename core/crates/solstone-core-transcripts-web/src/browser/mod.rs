@@ -6,6 +6,7 @@
 pub(crate) mod cache;
 mod compare;
 mod day;
+mod original;
 mod preview;
 mod thumb;
 
@@ -29,6 +30,7 @@ use crate::legacy_error_response;
 
 pub(crate) use compare::compare;
 pub(crate) use day::{build_or_get_day_overview, day};
+pub use original::{OriginalPreview, OriginalSays, original_preview};
 pub(crate) use preview::window;
 pub(crate) use thumb::thumb;
 

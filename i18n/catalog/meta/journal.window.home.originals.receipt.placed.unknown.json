@@ -1,0 +1,30 @@
+{
+  "description": "the originals left the recording, and the trash could not be read to see whether they are in it",
+  "context": "in the result of a deletion on the originals page",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "original_count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "44ccd3f1992862e75e4e1c722bc844ebb7d28bd6b086931117b2b48cbd849acc",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -33,7 +33,7 @@ use super::{
     DEVICE_EPISODE_PREFIX, DEVICE_FUTURE_MAX_SECS, FUTURE_SKEW_SECS, Item, LIVE_ALERT_WINDOW_SECS,
     PROTOCOL_VERSION, Store, drop_pending, expired, is_retired, lock_history, note, public_item,
     push_item, random_hex, read_history, remember_operation, retain, retire_episode,
-    retire_episodes_for_item, save, unread_total_at, valid_hex_id,
+    retire_episodes_for_item, save, unread, unread_total_at, valid_hex_id,
 };
 
 const BODY_LIMIT: usize = 64 * 1024;
@@ -164,7 +164,7 @@ fn list_value(
         .items
         .iter()
         .filter(|item| !expired(item, now))
-        .filter(|item| !unread_only || (item.kind != "test" && !item.read))
+        .filter(|item| !unread_only || (item.kind != "test" && unread(item)))
         .collect();
     rows.sort_by(|left, right| {
         right
@@ -755,6 +755,18 @@ enum DeviceNoticeKind {
     WindowsStopped,
     #[serde(rename = "windows_offline")]
     WindowsOffline,
+}
+
+/// Whether a paired device reports this kind for itself.
+pub(super) fn is_device_kind(kind: &str) -> bool {
+    [
+        DeviceNoticeKind::MacUpdate,
+        DeviceNoticeKind::WindowsPermission,
+        DeviceNoticeKind::WindowsStopped,
+        DeviceNoticeKind::WindowsOffline,
+    ]
+    .iter()
+    .any(|known| known.as_str() == kind)
 }
 
 impl DeviceNoticeKind {

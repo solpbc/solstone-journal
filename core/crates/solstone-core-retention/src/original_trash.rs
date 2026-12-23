@@ -464,7 +464,8 @@ fn spoken_day(day: &str, today: &str) -> Option<String> {
 /// Split a release report's `outcome.targets[].removed` into what waits in
 /// the trash, `trashed`, and what is gone, `removed`; and add `trash` with
 /// `erase_at`, the earliest erase of the items holding them, for the owner's
-/// result. Paths are journal-relative.
+/// result. Paths are journal-relative. ⛔ When the trash can't be read in full,
+/// where the files went is unknown: they are `unplaced`, never `removed`.
 pub fn annotate_report(journal: &Path, report: &mut Value) {
     let Some(targets) = report
         .pointer_mut("/outcome/targets")
@@ -472,6 +473,22 @@ pub fn annotate_report(journal: &Path, report: &mut Value) {
     else {
         return;
     };
+    // The trash is read once for the whole report: it can hold thousands.
+    let held = solstone_core_trash::holding(journal)
+        .inspect_err(|error| log::warn!("originals: the trash couldn't be read: {error}"))
+        .ok()
+        .map(|items| {
+            items
+                .into_iter()
+                .filter(|item| matches!(item.unit, Unit::Originals { .. }))
+                .flat_map(|item| {
+                    let erase_at = item.erase_at;
+                    item.paths
+                        .into_iter()
+                        .map(move |path| (path, erase_at.clone()))
+                })
+                .collect::<std::collections::BTreeMap<String, String>>()
+        });
     let mut earliest: Option<String> = None;
     let mut count = 0_usize;
     for target in targets {
@@ -481,15 +498,18 @@ pub fn annotate_report(journal: &Path, report: &mut Value) {
         let Some(removed) = fields.get("removed").and_then(Value::as_array).cloned() else {
             continue;
         };
+        let Some(held) = &held else {
+            fields.insert("removed".to_owned(), Value::Array(Vec::new()));
+            fields.insert("trashed".to_owned(), Value::Array(Vec::new()));
+            fields.insert("unplaced".to_owned(), Value::Array(removed));
+            continue;
+        };
         let (mut trashed, mut gone) = (Vec::new(), Vec::new());
         for entry in removed {
-            let holder = entry
-                .as_str()
-                .and_then(|path| originals_holder(journal, path));
-            match holder {
-                Some(item) => {
-                    if earliest.as_ref().is_none_or(|at| item.erase_at < *at) {
-                        earliest = Some(item.erase_at.clone());
+            match entry.as_str().and_then(|path| held.get(path)) {
+                Some(erase_at) => {
+                    if earliest.as_ref().is_none_or(|at| erase_at < at) {
+                        earliest = Some(erase_at.clone());
                     }
                     trashed.push(entry);
                 }
@@ -503,7 +523,10 @@ pub fn annotate_report(journal: &Path, report: &mut Value) {
     if let Some(fields) = report.as_object_mut() {
         fields.insert(
             "trash".to_owned(),
-            serde_json::json!({ "count": count, "erase_at": earliest }),
+            held.map_or(
+                Value::Null,
+                |_| serde_json::json!({ "count": count, "erase_at": earliest }),
+            ),
         );
     }
 }
