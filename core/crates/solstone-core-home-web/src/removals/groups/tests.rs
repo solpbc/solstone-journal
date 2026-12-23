@@ -16,7 +16,7 @@ use solstone_core_retention::marks::{
     Failure, Mark, MarkId, MarkState, Proposal, Register, RemovalClass,
 };
 
-use super::super::{ReviewPageQuery, rendered_review};
+use super::super::{ReviewPageQuery, originals_total, rendered_review};
 use super::{agreed_batch, agreed_set, groups, review_batch};
 
 struct Bed {
@@ -113,6 +113,15 @@ impl Bed {
             reason: "stopped".into(),
             staged: None,
         });
+    }
+
+    /// The last mark's offer was made for this journal in another place.
+    fn move_last(&mut self) {
+        let offer = self.marks.last_mut().unwrap().offload.as_mut().unwrap();
+        let mut proof = offer.proof.clone();
+        let digit = proof.journal_id.pop().unwrap();
+        proof.journal_id.push(if digit == '0' { '1' } else { '0' });
+        *offer = OffloadOffer::new(proof).unwrap();
     }
 
     fn save(&self) {
@@ -471,4 +480,101 @@ fn every_mark_of_a_large_group_is_in_one_batch() {
         assert_eq!(set["to_trash"], json!({"count": 214, "bytes": 214_000}));
         assert_eq!(set["permanent"]["count"], 0);
     }
+}
+
+/// Every row the page shows, following it from its first page to its last.
+fn followed(bed: &Bed, total: usize) -> Vec<String> {
+    let mut rows = Vec::new();
+    let mut offset = 0;
+    loop {
+        let page = bed.list(offset, "202612", "watch");
+        assert_eq!(page["state"], "list.ready");
+        assert_eq!(page["total_rows"], total);
+        assert!(page["review_context"].is_string());
+        for row in page["removals"].as_array().unwrap() {
+            rows.push(row["dir"].as_str().unwrap().to_owned());
+        }
+        match page["next_offset"].as_u64() {
+            Some(next) => offset = usize::try_from(next).unwrap(),
+            None => return rows,
+        }
+    }
+}
+
+#[test]
+fn an_offer_from_another_place_never_hides_a_row() {
+    // The list is newest first, so a lower time is a later page. With 25 rows
+    // the offer would be first, in the middle, or past the first page; with 20
+    // it would be alone on the second.
+    for (rows, at) in [
+        (25, "235900_60"),
+        (25, "110012_60"),
+        (25, "000000_60"),
+        (20, "000000_60"),
+    ] {
+        for failed in [false, true] {
+            let mut bed = Bed::new();
+            let mut own = (0..rows)
+                .map(|index| format!("{}_60", 110_000 + index))
+                .filter(|dir| dir != at)
+                .collect::<Vec<_>>();
+            for dir in &own {
+                bed.policy(("20261201", "watch", dir), &["a.flac"], 1);
+            }
+            bed.backup(("20261201", "watch", at), &["a.flac"], 1, 'b');
+            bed.move_last();
+            if failed {
+                bed.fail_last();
+            }
+            bed.save();
+            let register = bed.dir.path().join("health/retention-marks.json");
+            let before = fs::read(&register).unwrap();
+            own.reverse();
+            assert_eq!(
+                followed(&bed, own.len()),
+                own,
+                "{rows} rows, {at}, {failed}"
+            );
+            assert_eq!(originals_total(bed.dir.path()), json!(own.len()));
+            let set = bed.set("202612", "watch");
+            assert_eq!(set["to_trash"]["count"], own.len());
+            assert_eq!(set["left_out"], json!([]));
+            assert_eq!(set["failed"], 0);
+            assert_eq!(fs::read(&register).unwrap(), before);
+        }
+    }
+}
+
+#[test]
+fn only_offers_from_another_place_leave_nothing_to_decide() {
+    let mut bed = Bed::new();
+    bed.backup(("20261201", "watch", "110000_60"), &["a.flac"], 1, 'b');
+    bed.move_last();
+    bed.save();
+    let page = bed.list(0, "202612", "watch");
+    assert_eq!(page["state"], "list.empty");
+    assert_eq!(page["groups"], json!([]));
+    assert_eq!(originals_total(bed.dir.path()), json!(0));
+}
+
+#[test]
+fn an_offer_from_another_place_changes_nothing_the_owner_agrees_to() {
+    let at = ("20261201", "watch", "110000_60");
+    let mut bed = Bed::new();
+    // Both name the same file: it is counted, and goes, as the policy row says.
+    bed.policy(at, &["a.flac"], 5);
+    bed.backup(at, &["a.flac"], 5, 'b');
+    bed.move_last();
+    // This journal's own offer for another recording is still answered.
+    bed.backup(("20261201", "watch", "120000_60"), &["a.flac"], 7, 'b');
+    bed.save();
+    let set = bed.set("202612", "watch");
+    assert_eq!(set["to_trash"], json!({"count": 1, "bytes": 5}));
+    assert_eq!(set["permanent"]["count"], 1);
+    assert_eq!(set["left_out"], json!([]));
+    let batches = set["batches"].as_array().unwrap();
+    assert_eq!(batches.len(), 1);
+    assert_eq!(dirs(&batches[0]), ["120000_60", "110000_60"]);
+    let review = review_batch(bed.dir.path(), &agreed(&batches[0])).unwrap();
+    assert_eq!(review["state"], "review.ready");
 }
