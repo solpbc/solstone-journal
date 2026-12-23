@@ -361,13 +361,13 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     'the person was deleted elsewhere': (j) => j.entities.delete('p3'),
     'the person was deleted elsewhere, and another was merged': (j) => {
       j.entities.delete('p3');
-      j.history.set('p1', [{ kind: 'merge', operation: { merge_id: 'em_0', source_id: 'p9' }, ts: '2026-11-12T10:00:00Z' }]);
+      j.history.set('p1', [{ kind: 'merge', operation: { merge_id: 'em_0', source_id: 'p9' }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }]);
     },
     'the person was deleted elsewhere, and an earlier merge of theirs had been undone': (j) => {
       j.entities.delete('p3');
       j.history.set('p1', [{ kind: 'merge', operation: { merge_id: 'em_0', source_id: 'p3' }, merge_state: 'undone', ts: '2026-11-12T10:00:00Z' }]);
     },
-    'an earlier merge of theirs was undone': (j) => j.history.set('p1', [{ kind: 'merge', operation: { merge_id: 'em_0', source_id: 'p3' }, ts: '2026-11-12T10:00:00Z' }]),
+    'they were merged before and are there again': (j) => j.history.set('p1', [{ kind: 'merge', operation: { merge_id: 'em_0', source_id: 'p3' }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }]),
   })) {
     await test(`a merge that was not made, while ${name}: not taken for a merge`, async () => {
       const p = await open('/app/entities/#p3');
@@ -1129,6 +1129,20 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     q.byId('attach-description').value = 'half a reason';
     readOnce(await locked(q), readOf('/app/entities/?facet=home#p1'));
     assert.strictEqual(q.byId('attach-description').value, 'half a reason');
+  });
+
+  await test('a lock over an entity\'s page: the list behind it is current too, before the owner goes back to it', async () => {
+    for (const [at, view, list] of [['/app/entities/#p1', 'journal-entity-detail-view', 'journal-entity-cards-content'], ['/app/entities/?facet=work#p1', 'entity-detail-view', 'all-entities-tbody']]) {
+      const p = await open(at, withList);
+      await locked(p, () => {
+        p.j.entities.get('p2').name = 'Renamed';
+        p.j.detected.push({ name: 'Renamed too', type: 'Person', count: 1, last_seen: '20261101' });
+      });
+      p.holds.push((call) => call.method === 'GET');
+      p.byId(view).querySelector('[data-entities-action="list"]').click();
+      await settle();
+      assert.ok(p.byId(list).textContent.includes('Renamed'), at);
+    }
   });
 
   await test('a lock over the lists: what is typed, picked and open stays', async () => {

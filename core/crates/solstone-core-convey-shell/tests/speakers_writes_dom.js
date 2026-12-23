@@ -423,6 +423,23 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.strictEqual(p.q('.spk-who-backdrop').hidden, true);
   });
 
+  await test('a name the journal answered but didn\'t give, with another voice open by then: told in a notice, not in that sheet', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    await closeSheet(p);
+    await openVoice(p, 'c2');
+    const drawn = sheet(p).innerHTML;
+    p.writes()[0].answer({ status: 'not_identified' });
+    await settle();
+    assert.ok(sheet(p).innerHTML === drawn);
+    assert.strictEqual(p.notices.length, 1);
+    assert.ok(card(p, 'c1'), 'the voice stays in the list');
+  });
+
   await test('naming that takes minutes keeps its question open, and a name typed meanwhile stays', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');
@@ -1500,6 +1517,62 @@ module.exports = async function speakersWritesCases(manifestDir) {
       assert.deepStrictEqual([p.j.commits, p.j.sent.length], [[change.commit], 1]);
     });
   }
+
+  await test('a name told in a notice as unconfirmed, and then seen on a return: the notice goes, and the voice leaves the list', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.j.next = { late: true, reply: () => undefined };
+    p.q('.spk-who-confirm').click();
+    await settle();
+    await closeSheet(p);
+    p.writes()[0].fail(noAnswer());
+    await settle();
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), [unconfirmed(p)]);
+    p.j.late.shift()();
+    readOnce(await locked(p), LISTS.overview);
+    assert.strictEqual(p.notices.length, 0);
+    assert.ok(!card(p, 'c1') && card(p, 'c2'));
+  });
+
+  await test('the owner steps to another day while a line\'s change is out: how it ended is told in a notice, until a return shows it', async () => {
+    const p = await LOCKED['correcting a line'].start();
+    p.j.next = { late: true, reply: () => undefined };
+    LOCKED['correcting a line'].press(p);
+    await settle();
+    p.window.solRouter.navigate(`/app/speakers/${TODAY}`);
+    await settle();
+    const drawn = p.byId('spkSegmentList').textContent;
+    p.writes()[0].fail(noAnswer());
+    await settle();
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), [unconfirmed(p)]);
+    p.j.late.shift()();
+    readOnce(await locked(p), LISTS.today);
+    assert.strictEqual(p.notices.length, 0);
+    assert.strictEqual(p.byId('spkSegmentList').textContent, drawn);
+  });
+
+  await test('a change of the voice on the overview, unconfirmed and then seen on a return: the same press later is a new change', async () => {
+    const change = LOCKED['the overview, not now'];
+    const p = await change.start();
+    p.j.next = { late: true, reply: noAnswer };
+    change.press(p);
+    await settle();
+    p.j.late.shift()();
+    p.j.next = null;
+    const back = async () => {
+      p.link(false);
+      p.link(true);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+    };
+    await back();
+    assert.ok(change.done(p));
+    p.j.voice = CANDIDATE;
+    await back();
+    change.press(p);
+    await settle();
+    assert.deepStrictEqual([p.asked.length, p.j.commits], [0, [change.commit, change.commit]]);
+  });
 
   await test('a lock with nothing out: what the page shows is read once and is current, and the next press works', async () => {
     const j = voiceJournal(env);

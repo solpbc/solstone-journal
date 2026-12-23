@@ -2156,9 +2156,10 @@ function notSavedText(result, fallback = window.JournalI18n.render('journal.wind
 }
 
 // For an ending with no place left on the page. `item` is what it was about,
-// in the view's words, and `where` the address it was made at.
+// in the view's words, and `where` the address it was made at. Returns the
+// notice's id, to take it away once the change is known.
 function notifyNotSaved(text, item, where = window.location.pathname) {
-  window.AppServices.notifications.show({ icon: 'triangle-alert', title: text, message: item, action: where });
+  return window.AppServices.notifications.show({ icon: 'triangle-alert', title: text, message: item, action: where });
 }
 
 function postJson(payload) {
