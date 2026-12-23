@@ -1423,6 +1423,19 @@ module.exports = async function blueskySourceCases(manifestDir) {
     await env.shell.tick();
     assert.ok(CHANGES.cancel.made(env) && !says(env, EXPIRED) && !unsure(env), env.root.textContent.slice(0, 300));
     env.shell.dispose();
+
+    // A clear no to the second press leaves the first in doubt.
+    const twice = await open(CHANGES.callback);
+    twice.j.fate = 'gone';
+    await press(twice.env, 'cancel-signin');
+    assert.ok(unsure(twice.env));
+    twice.j.fate = REFUSED;
+    await press(twice.env, 'cancel-signin');
+    assert.ok(!unsure(twice.env));
+    twice.j.pending = null;
+    await twice.env.shell.tick();
+    assert.ok(!says(twice.env, EXPIRED), twice.env.root.textContent.slice(0, 300));
+    twice.env.shell.dispose();
   });
 
   // A press the owner is told is in doubt, and what answers it afterwards.
@@ -1522,6 +1535,79 @@ module.exports = async function blueskySourceCases(manifestDir) {
     await other.reply({ accounts: other.j.accounts });
     assert.strictEqual(phaseOf(other.env), 'paused');
     other.env.shell.dispose();
+  });
+
+  await test('a late reply to a check, a pause or a disconnect says nothing of the newer change, and is read about once', async () => {
+    for (const [name, body] of [
+      ['check', { accepted: false, phase: 'paused' }], ['pause', { accounts: [mkAccount({})] }], ['disconnect', { accounts: [mkAccount({})] }],
+    ]) {
+      const { env, j, reply } = await inDoubt({}, name);
+      j.fate = 'gone';
+      await CHANGES.selection.press(env);
+      const before = accountReads(env);
+      await reply(body);
+      assert.ok(unsure(env), `${name}: the newer one is still in doubt`);
+      assert.ok(CHANGES.selection.kept(env), `${name}: its choice stays open`);
+      assert.strictEqual(accountReads(env) - before, 1, name);
+      env.shell.dispose();
+    }
+
+    // Paused when it was asked for, and not any more.
+    const { env, reply } = await inDoubt({}, 'check');
+    await reply({ accepted: false, phase: 'paused' });
+    assert.ok(!unsure(env) && !says(env, 'journal.window.sources.bluesky.state.paused'));
+    env.shell.dispose();
+  });
+
+  await test('a sign-in the journal began late leaves a newer change where it is', async () => {
+    const { env, j } = await open({});
+    await press(env, 'show-add-another');
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await CHANGES.signIn.press(env);
+    await env.shell.wait(31000);
+    await env.shell.wait(31000);
+    assert.ok(unsure(env));
+    j.fate = null;
+    await press(env, 'pause');
+    j.pending = { attempt_id: 'att-9', state: 'pending', handle: 'new.example', authorize_url: 'https://bsky.social/auth' };
+    answer({ body: j.pending });
+    await env.settle();
+    assert.ok(CHANGES.pause.made(env) && !CHANGES.signIn.made(env));
+    env.shell.dispose();
+  });
+
+  await test('a late reply to a callback is told by what has become of the sign-in since', async () => {
+    const { env, j, reply } = await inDoubt(CHANGES.callback, 'callback');
+    j.pending = { ...j.pending, state: 'failed', error_code: 'denied' };
+    await reply(VERIFIED('att-0'));
+    assert.ok(!CHANGES.callback.made(env) && !unsure(env));
+    env.shell.dispose();
+  });
+
+  await test('a confirm is proved by the account and by its setup being gone, also when that is seen later', async () => {
+    const there = [mkAccount({ did: 'did:plc:new1', handle: 'new.example' })];
+    const { env, j } = await open(CHANGES.confirm);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await CHANGES.confirm.press(env);
+    j.accounts = there;
+    answer(LOST);
+    await env.settle();
+    assert.ok(unsure(env), 'its setup is still there');
+    env.shell.dispose();
+
+    const later = await open({ ...CHANGES.confirm, pending: { ...VERIFIED('att-0'), preview_done: false, counts: { post: 1 }, estimate: null } });
+    later.j.fate = 'gone';
+    await CHANGES.confirm.press(later.env);
+    later.j.pending = null;
+    await later.env.shell.tick();
+    assert.ok(unsure(later.env) && !later.env.root.querySelector('[data-section="confirm"]'));
+    later.j.accounts = there;
+    await later.env.shell.show(false);
+    await later.env.shell.show(true);
+    assert.ok(CHANGES.confirm.made(later.env) && !unsure(later.env));
+    later.env.shell.dispose();
   });
 
   await test('a sign-in the journal began late is waited for only while it is still there', async () => {
