@@ -13,6 +13,9 @@ const PLAUD_SIGNIN = '/app/settings/api/plaud/sign-in';
 const SYNC_PREFS = '/app/settings/api/sync';
 const KEEP_ORIGINALS = '/app/import/api/keep-originals';
 
+// A check the journal made by itself since.
+const LATER = '2026-12-01T11:55:00Z';
+
 let cases = 0;
 async function test(name, fn) {
   try {
@@ -442,19 +445,24 @@ module.exports = async function plaudSourceCases(manifestDir) {
       open: page(NOTHING),
       press: (h) => act(h, 'sign-in') && act(h, 'sign-in').click(),
       done: (h) => waiting(h) && shownState(h) === 'setting_up',
+      elsewhere: (h) => { h.attempt = { ...PENDING, id: 'att-other' }; },
+      refusal: { status: 409, body: { error: 'because of that', code: 'busy' }, says: () => 'because of that' },
     },
     'finish a sign-in': {
       open: pasting,
       press: (h) => paste(h),
       done: signedIn,
       kept: (h) => assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, CALLBACK),
+      denied: (h) => assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, ''),
       // How it answers for an attempt that is already signed in.
       after: [{ status: 400, body: { error: 'sign-in failed', code: 'signed_in' } }],
+      refusal: { status: 400, body: { error: 'because of that', code: 'callback_invalid' }, says: () => 'because of that' },
     },
     'cancel a sign-in': {
       open: () => plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING } }),
       press: (h) => act(h, 'cancel-sign-in') && act(h, 'cancel-sign-in').click(),
       done: (h) => !waiting(h) && shownState(h) === 'ready_to_set_up',
+      refusal: { status: 409, body: { error: 'because of that', code: 'attempt_owner_mismatch' }, says: () => 'because of that' },
     },
     'cancel a sign-in that waits for an address': {
       open: () => plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING, mode: 'paste' } }),
@@ -465,6 +473,10 @@ module.exports = async function plaudSourceCases(manifestDir) {
       open: page(CONNECTED),
       press: (h) => act(h, 'check').click(),
       done: (h) => act(h, 'check').getAttribute('aria-busy') === 'true' && h.root.textContent.includes(h.t('journal.window.settings.plaud.check.started')),
+      elsewhere: (h) => { h.status = { ...h.status, last_sync: LATER }; },
+      anew: true,
+      joins: true,
+      refusal: { status: 503, body: { error: 'because of that', code: 'unavailable' }, says: () => 'because of that' },
     },
     disconnect: {
       open: page(CONNECTED),
@@ -475,6 +487,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
         if (ok) ok.click();
       },
       done: (h) => shownState(h) === 'off',
+      undone: (h) => { h.status = { ...CONNECTED }; },
       // The sign-in is gone by then.
       after: [{ status: 500, body: { error: 'storage', code: 'storage' } }],
     },
@@ -492,6 +505,28 @@ module.exports = async function plaudSourceCases(manifestDir) {
     },
   };
   await harness.lostReplies(test, CHANGES);
+  const nine = { elsewhere: (h) => { h.status = { ...h.status, recordings: 9 }; }, current: (h) => h.root.textContent.includes('9') };
+  await harness.throughLock(test, {
+    'a connected account': { open: page(CONNECTED), ...nine },
+    'nothing connected yet': { open: page(NOTHING), elsewhere: (h) => { h.status = { ...CONNECTED }; }, current: (h) => Boolean(act(h, 'disconnect')) },
+    'an address half typed': {
+      open: pasting,
+      leave: (h) => h.type('#plaudPasteUrlInput', CALLBACK),
+      there: (h) => h.root.querySelector('#plaudPasteUrlInput')?.value === CALLBACK,
+    },
+    'a sign-in that ends meanwhile': {
+      open: pasting,
+      elsewhere: (h) => { h.attempt.state = 'cancelled'; },
+      current: (h) => !waiting(h) && Boolean(act(h, 'sign-in')),
+    },
+    'the question before a disconnect': {
+      open: page(CONNECTED),
+      leave: (h) => act(h, 'disconnect').click(),
+      there: (h) => Boolean(h.root.querySelector('[data-modal-confirm]')),
+      close: (h) => h.root.querySelector('[data-modal-cancel]').click(),
+      ...nine,
+    },
+  });
 
   for (const [name, id] of [['hourly sync', '#plaudSyncEnabledInput'], ['keep originals', '#plaudKeepOriginalsInput']]) {
     await test(`${name}, refused: the journal's reason, and the switch where it was`, async () => {
@@ -638,13 +673,123 @@ module.exports = async function plaudSourceCases(manifestDir) {
     act(h, 'sign-in').click();
     await h.advance(8000);
     assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
-    assert.ok(!waiting(h));
+    // Its attempt is still open.
+    assert.ok(waiting(h));
     await h.late.shift()();
     h.setHidden(true);
     h.setHidden(false);
     await h.settle();
     assert.ok(signedIn(h));
     assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
+  await test('the address a sign-in in the app came back to stays with it while it is open, and can be sent from there', async () => {
+    for (const [state, mode] of [['unconfirmed', 'never'], ['not_sent', 'unsent']]) {
+      let h = null;
+      h = await plaudPage(manifestDir, NOTHING, {
+        journalHost: {
+          ...nativeHost,
+          send(msg) {
+            if (msg.type === 'auth.authorize') h.mode = mode;
+            return nativeHost.send(msg);
+          },
+        },
+      });
+      const kept = [];
+      const { setItem } = h.win.sessionStorage;
+      h.win.sessionStorage.setItem = (key, value) => { kept.push(value); setItem(key, value); };
+      act(h, 'sign-in').click();
+      await h.advance(8000);
+      assert.ok(waiting(h));
+      assert.ok(h.root.textContent.includes(h.unsettled(state)), h.root.textContent);
+      assert.ok(h.root.querySelector('#plaudPasteUrlInput').value.includes('code=c'));
+      assert.ok(!JSON.stringify([kept, h.notices, h.win.location.href]).includes('code=c'));
+      h.mode = 'ok';
+      h.answers.push(true);
+      act(h, 'paste-submit').click();
+      await h.settle();
+      assert.ok(signedIn(h), h.root.textContent);
+      assert.strictEqual(h.sent.length, 3);
+      assert.strictEqual(h.questions.length, state === 'not_sent' ? 0 : 1);
+      h.dispose();
+    }
+  });
+
+  await test('an address in the app that belongs to another device\'s sign-in is kept nowhere', async () => {
+    let h = null;
+    h = await plaudPage(manifestDir, NOTHING, {
+      journalHost: {
+        ...nativeHost,
+        send(msg) {
+          if (msg.type === 'auth.authorize') h.mode = { refuse: true, status: 403, body: { error: 'because of that', code: 'attempt_owner_mismatch' } };
+          return nativeHost.send(msg);
+        },
+      },
+    });
+    act(h, 'sign-in').click();
+    await h.settle();
+    assert.ok(h.root.textContent.includes('because of that'));
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput'), null);
+    h.dispose();
+  });
+
+  await test('a cancel that was made after all is seen without a return, also where an address is waited for', async () => {
+    const h = await CHANGES['cancel a sign-in that waits for an address'].open();
+    h.mode = 'late';
+    act(h, 'cancel-sign-in').click();
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    await h.late.shift()();
+    await h.advance(10000);
+    assert.ok(!waiting(h));
+    assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
+  await test('an open sign-in is waited for, also when a lock came over the page\'s first read', async () => {
+    const h = await plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING } });
+    h.dispose();
+    h.readTakes = 3000;
+    h.mount();
+    await h.settle();
+    h.lock();
+    h.unlock();
+    await h.advance(10000);
+    assert.ok(waiting(h), h.root.textContent);
+    assert.deepStrictEqual(h.errors, []);
+    h.dispose();
+  });
+
+  await test('that address is gone with its sign-in', async () => {
+    const h = await pasting();
+    h.mode = 'never';
+    paste(h);
+    await h.advance(8000);
+    h.mode = 'ok';
+    act(h, 'cancel-sign-in').click();
+    await h.settle();
+    act(h, 'sign-in').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, '');
+    h.dispose();
+  });
+
+  await test('a sign-in that waits for an address is read once on return', async () => {
+    const h = await pasting();
+    h.type('#plaudPasteUrlInput', 'http://127');
+    const before = attemptReads(h);
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(attemptReads(h), before + 1);
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, 'http://127');
+    h.attempt.state = 'signed_in';
+    h.status = { ...CONNECTED };
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(signedIn(h));
     h.dispose();
   });
 

@@ -311,12 +311,22 @@ module.exports = async function ouraSourceCases(manifestDir) {
         assert.strictEqual(value(h, '#oura-client'), 'client-1');
         assert.strictEqual(value(h, '#oura-secret'), 'secret-1');
       },
+      elsewhere: (h) => { h.pending = { ...PENDING, attemptId: 'att-other' }; },
+      back: (h) => { h.pending = null; },
+      after: [{ status: 503, body: { error: 'storage' } }],
+      refusal: { status: 409, body: { error: 'busy' }, says: (h) => say(h, 'busy') },
     },
     'finish a sign-in': {
       open: page({ ...NOTHING, has_app: true }, { pending: PENDING }),
       press: (h) => paste(h),
       done: (h) => shownState(h) === 'on',
       kept: (h) => assert.strictEqual(value(h, '#oura-return'), CALLBACK),
+      denied: (h) => assert.strictEqual(value(h, '#oura-return'), ''),
+      elsewhere(h) {
+        h.status = { ...CONNECTED };
+        h.pending = null;
+      },
+      refusal: { status: 400, body: { error: 'invalid_callback' }, says: (h) => say(h, 'invalid') },
       // Used up on its first receipt, and saved before a last step that fails.
       after: [{ status: 404, body: { error: 'attempt_gone' } }, { status: 502, body: { error: 'journal_config' } }],
     },
@@ -325,12 +335,14 @@ module.exports = async function ouraSourceCases(manifestDir) {
       press: (h) => paste(h),
       done: (h) => shownState(h) === 'on',
       kept: (h) => assert.strictEqual(value(h, '#oura-return'), CALLBACK),
+      denied: (h) => assert.strictEqual(value(h, '#oura-return'), ''),
     },
     'cancel a sign-in': {
       open: page({ ...NOTHING, has_app: true }, { pending: PENDING }),
       press: (h) => button(h, CANCEL)?.click(),
       done: (h) => !waiting(h) && shownState(h) === 'ready_to_set_up',
       repeatable: true,
+      refusal: { status: 503, body: { error: 'storage' }, says: (h) => say(h, 'load') },
     },
     disconnect: {
       open: page(CONNECTED),
@@ -339,11 +351,35 @@ module.exports = async function ouraSourceCases(manifestDir) {
         if (button(h, CANCEL)) button(h, DISCONNECT).click();
       },
       done: (h) => shownState(h) === 'ready_to_set_up',
+      undone: (h) => { h.status = { ...CONNECTED }; },
       // The tokens are gone by then.
       after: [{ status: 503, body: { error: 'storage' } }],
+      refusal: { status: 403, body: { error: 'owner_required' }, says: (h) => say(h, 'failed') },
     },
   };
   await harness.lostReplies(test, CHANGES);
+  const faulty = { elsewhere: (h) => { h.status = { ...h.status, attention_code: 'auth' }; }, current: (h) => shownState(h) === 'needs_attention' };
+  await harness.throughLock(test, {
+    'a connected account': { open: page(CONNECTED), ...faulty },
+    'nothing connected yet': { open: page(NOTHING), elsewhere: (h) => { h.status = { ...CONNECTED }; }, current: (h) => shownState(h) === 'on' },
+    'an app half typed': {
+      open: page(NOTHING),
+      leave: typeApp,
+      there: (h) => value(h, '#oura-client') === 'client-1' && value(h, '#oura-secret') === 'secret-1',
+    },
+    'the address a sign-in came back to, half typed': {
+      open: page({ ...NOTHING, has_app: true }, { pending: PENDING }),
+      leave: (h) => h.type('#oura-return', CALLBACK),
+      there: (h) => value(h, '#oura-return') === CALLBACK,
+    },
+    'the question before a disconnect': {
+      open: page(CONNECTED),
+      leave: (h) => button(h, DISCONNECT).click(),
+      there: (h) => Boolean(button(h, CANCEL)),
+      close: (h) => button(h, CANCEL)?.click(),
+      ...faulty,
+    },
+  });
 
   await test('a start the journal refuses keeps the app\'s id and secret, in the form they were typed in', async () => {
     for (const status of [NOTHING, CONNECTED]) {
@@ -429,6 +465,136 @@ module.exports = async function ouraSourceCases(manifestDir) {
       h.dispose();
     });
   }
+
+  await test('an account connected somewhere else isn\'t taken for this sign-in', async () => {
+    for (const name of ['finish a sign-in', 'sign in again']) {
+      const h = await CHANGES[name].open();
+      h.status = { ...CONNECTED };
+      h.pending = null;
+      h.mode = 'never';
+      CHANGES[name].press(h);
+      await h.advance(8000);
+      assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')), h.root.textContent);
+      h.dispose();
+    }
+  });
+
+  await test('a sign-in that ended while its answer was late is told with the reason', async () => {
+    const h = await CHANGES['finish a sign-in'].open();
+    h.mode = { refuse: true, hold: true, status: 400, body: { error: 'authorization_declined' } };
+    paste(h);
+    await h.advance(100000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.pending = null;
+    h.held.shift()();
+    await h.settle();
+    assert.ok(!waiting(h) && !h.root.textContent.includes(h.unsettled('unconfirmed')));
+    assert.ok(h.root.textContent.includes(say(h, 'declined')));
+    h.dispose();
+  });
+
+  await test('the address a sign-in in the app came back to stays with it while it is open, and can be sent from there', async () => {
+    for (const [state, mode] of [['unconfirmed', 'never'], ['not_sent', 'unsent']]) {
+      let h = null;
+      h = await ouraPage(manifestDir, { ...NOTHING, has_app: true }, {
+        journalHost: { ...host, send(msg) { if (msg.type === 'auth.authorize') h.mode = mode; return host.send(msg); } },
+      });
+      const kept = [];
+      const { setItem } = h.win.sessionStorage;
+      h.win.sessionStorage.setItem = (key, text) => { kept.push(text); setItem(key, text); };
+      button(h, CONNECT).click();
+      await h.advance(8000);
+      assert.ok(h.root.textContent.includes(h.unsettled(state)), h.root.textContent);
+      assert.strictEqual(value(h, '#oura-return'), CALLBACK);
+      assert.ok(!JSON.stringify([kept, h.notices, h.win.location.href]).includes('code=ok'));
+      h.mode = 'ok';
+      h.answers.push(true);
+      button(h, FINISH).click();
+      await h.settle();
+      assert.strictEqual(shownState(h), 'on');
+      assert.strictEqual(h.questions.length, state === 'not_sent' ? 0 : 1);
+      h.dispose();
+    }
+  });
+
+  await test('that address is gone with its sign-in', async () => {
+    const h = await CHANGES['finish a sign-in'].open();
+    h.mode = 'never';
+    paste(h);
+    await h.advance(8000);
+    h.mode = 'ok';
+    button(h, CANCEL).click();
+    await h.settle();
+    button(h, CONNECT).click();
+    await h.settle();
+    assert.strictEqual(value(h, '#oura-return'), '');
+    h.dispose();
+  });
+
+  await test('a late answer leaves another screen alone, and tells a refusal there in a notice', async () => {
+    for (const [mode, notices] of [['slow', []], [{ refuse: true, hold: true, status: 403, body: { error: 'owner_required' } }, ['failed']]]) {
+      const h = await ouraPage(manifestDir, CONNECTED);
+      h.mode = mode;
+      CHANGES.disconnect.press(h);
+      await h.advance(100000);
+      button(h, 'journal.window.settings.button.label.change').click();
+      await h.settle();
+      typeApp(h);
+      h.held.shift()();
+      await h.settle();
+      CHANGES['start a sign-in'].kept(h);
+      assert.deepStrictEqual(h.notices.map((one) => one.title), notices.map((key) => say(h, key)));
+      h.dispose();
+    }
+  });
+
+  await test('a change that was made after all is shown on a page that no longer tells the doubt', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.mode = 'slow';
+    CHANGES.disconnect.press(h);
+    await h.advance(100000);
+    h.status = { ...h.status, attention_code: 'oura_reauth' };
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.held.shift()();
+    await h.settle();
+    assert.strictEqual(shownState(h), 'ready_to_set_up');
+    h.dispose();
+  });
+
+  await test('an app being typed stays when an earlier change turns out to be made', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.mode = 'late';
+    CHANGES.disconnect.press(h);
+    await h.advance(8000);
+    button(h, 'journal.window.settings.button.label.change').click();
+    await h.settle();
+    typeApp(h);
+    await h.late.shift()();
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    CHANGES['start a sign-in'].kept(h);
+    h.dispose();
+  });
+
+  await test('an address typed while another is out stays when its sign-in is drawn again, and isn\'t shown for the next', async () => {
+    const h = await CHANGES['finish a sign-in'].open();
+    h.mode = 'never';
+    paste(h);
+    h.type('#oura-return', CALLBACK + '&again');
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    assert.strictEqual(value(h, '#oura-return'), CALLBACK + '&again');
+    h.pending = { ...PENDING, attemptId: 'att-other' };
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(value(h, '#oura-return'), '');
+    h.dispose();
+  });
 
   await test('a sign-in the owner ends in the app frees its attempt', async () => {
     const h = await ouraPage(manifestDir, { ...NOTHING, has_app: true }, {

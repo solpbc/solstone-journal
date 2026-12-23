@@ -9,6 +9,9 @@ const harness = require('./source_detail_harness.js');
 const GRANOLA = '/app/settings/api/granola';
 const GRANOLA_SYNC = '/app/settings/api/granola/sync';
 
+// A check the journal made by itself since.
+const LATER = '2026-12-01T11:55:00Z';
+
 let cases = 0;
 async function test(name, fn) {
   try {
@@ -211,13 +214,20 @@ module.exports = async function granolaSourceCases(manifestDir) {
       },
       done: (h) => h.root.querySelector('#granolaKeyInput') === null && shownState(h) === 'setting_up',
       kept: (h) => assert.strictEqual(h.root.querySelector('#granolaKeyInput').value, 'grn_one'),
-      // It can fail after the key is kept.
-      after: [{ status: 400, body: { error: 'storage', code: 'storage' } }],
+      // It can fail after the key is kept, and a second copy of it meets the
+      // check the first one began.
+      after: ['storage', 'busy'].map((code) => ({ status: 400, body: { error: code, code } })),
+      elsewhere: (h) => { h.status = { ...h.status, connected: true }; },
+      refusal: { status: 400, body: { error: 'because of that', code: 'key' }, says: () => 'because of that' },
     },
     'check now': {
       open: from(CONNECTED),
       press: (h) => act(h, 'check').click(),
       done: (h) => act(h, 'check').getAttribute('aria-busy') === 'true' && h.root.textContent.includes(h.t('journal.window.settings.granola.checking.now')),
+      elsewhere: (h) => { h.status = { ...h.status, last_sync: LATER }; },
+      anew: true,
+      joins: true,
+      refusal: { status: 503, body: { error: 'because of that', code: 'unavailable' }, says: () => 'because of that' },
     },
     disconnect: {
       open: from(CONNECTED),
@@ -226,11 +236,35 @@ module.exports = async function granolaSourceCases(manifestDir) {
         h.root.querySelector('[data-modal-confirm]').click();
       },
       done: (h) => shownState(h) === 'off',
+      undone: (h) => { h.status = { ...CONNECTED }; },
       // The key is gone by then.
       after: ['busy', 'storage'].map((code) => ({ status: 400, body: { error: code, code } })),
     },
   };
   await harness.lostReplies(test, CHANGES);
+  const page = (status) => async () => {
+    const h = granolaPage(manifestDir, { ...status });
+    await h.settle();
+    return h;
+  };
+  const nine = { elsewhere: (h) => { h.status = { ...h.status, meetings: 9 }; }, current: (h) => h.root.textContent.includes('9') };
+  await harness.throughLock(test, {
+    'a connected account': { open: page(CONNECTED), ...nine },
+    'nothing connected yet': { open: page(NOTHING), elsewhere: (h) => { h.status = { ...CONNECTED }; }, current: (h) => Boolean(act(h, 'disconnect')) },
+    'a key half typed': {
+      open: page(CONNECTED),
+      leave: (h) => { act(h, 'replace').click(); h.type('#granolaKeyInput', 'grn_half'); },
+      there: (h) => h.root.querySelector('#granolaKeyInput')?.value === 'grn_half',
+      ...nine,
+    },
+    'the question before a disconnect': {
+      open: page(CONNECTED),
+      leave: (h) => act(h, 'disconnect').click(),
+      there: (h) => Boolean(h.root.querySelector('[data-modal-confirm]')),
+      close: (h) => h.root.querySelector('[data-modal-cancel]').click(),
+      ...nine,
+    },
+  });
 
   await test('a key that landed after the check is settled: disconnecting it asks nothing', async () => {
     const h = await CHANGES.connect.open();
@@ -250,10 +284,11 @@ module.exports = async function granolaSourceCases(manifestDir) {
   });
 
   for (const code of ['invalid_key', 'key', 'access', 'busy']) {
-    await test(`a key refused with ${code} gives the journal's reason, reads nothing and keeps the key typed`, async () => {
+    await test(`a key refused with ${code} gives the journal's reason, reads ${code === 'busy' ? 'once' : 'nothing'} after it and keeps the key typed`, async () => {
       const h = granolaPage(manifestDir, NOTHING);
       await h.settle();
-      const before = h.reads().length;
+      // One read is right before the key goes.
+      const before = h.reads().length + (code === 'busy' ? 2 : 1);
       h.mode = { refuse: true, status: 400, body: { error: `because ${code}`, code } };
       CHANGES.connect.press(h);
       act(h, 'connect').click();

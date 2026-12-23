@@ -9,6 +9,10 @@
   const SYNC_POLL_MS = 1500;
   // A new token is tried with Lunch Money before the journal answers.
   const SLOW_MS = 180000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
   const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
   // Message names are written whole: the build reads them to know what this
   // view needs.
@@ -49,14 +53,20 @@
     let lastBadgeSig = null;
     let lastListKey = '';
     let listWords = '';
+    let home = false; // the list, or the form there is while it is empty
     // Changes nothing has confirmed yet, by subject, with the view that told
     // so. A later status can.
     const unconfirmed = new Map();
+    let doubted = null; // the last of them the owner was told about
+    // Changes on their way, and whether a return came meanwhile. It is read for
+    // when they have ended, unless the page has read again by itself since.
+    let changing = 0, owed = false;
 
     const ended = () => disposed || ctx.disposed;
 
     function go(next) {
       view = next;
+      home = next === 'list';
       navSeq += 1;
       stopPoll?.();
       stopPoll = null;
@@ -82,52 +92,111 @@
       unconfirmed.delete(subject);
       global.SolWrites.settled(ctx, subject);
     }
-    async function readStatus(fresh = true) {
+    async function readStatus(fresh = true, from = ctx, options = {}) {
+      owed = false;
       statusReads += 1;
       const asked = statusReads;
-      const read = await ctx.read(endpoint, { fresh });
-      if (asked === statusReads) take(read);
+      const read = await from.read(endpoint, { fresh, ...options });
+      if (asked === statusReads && !ended()) take(read);
       return read;
     }
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
 
     // Sends one change and answers with its reply, if it came. Throws what to
     // tell the owner when nothing shows that it was made. `already` lists the
     // refusals that can also mean it was made before, and `at` is the view
-    // that will tell a doubt.
-    async function change(command, params, { subject, kind, repeatable, limitMs, shown, refused = [], already = [], at = view }) {
-      const result = await global.SolWrites.settle(ctx, {
-        subject, kind, repeatable, limitMs, shown,
-        intent: JSON.stringify([command, params]),
-        refused: [...refused, ...already],
-        send: async () => {
-          const reply = await ctx.read(endpoint, post(command, params));
-          if (!reply?.budgets && !reply?.attempt && !reply?.state) throw new Error('unreadable reply');
-          return reply;
-        },
-        check: () => readStatus(),
-        late: () => refresh(),
-      });
+    // that will tell a doubt. `shown` gets what was so before the change if it
+    // is `compared` with that, or null when no read said so, and `made` takes
+    // over what a reply without the budgets says. With `anew` each press is a
+    // change of its own, unless it answers that the one before still runs.
+    async function change(command, params, {
+      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, at = view,
+    }) {
+      const where = global.location.pathname;
+      const keep = reply => {
+        unconfirmed.delete(subject);
+        if (reply.budgets) take(reply);
+        else made(reply);
+      };
+      let proves = null;
+      const settle = () => {
+        let before = null;
+        proves = read => shown(read, before);
+        return global.SolWrites.settle(ctx, {
+          subject, kind, repeatable, limitMs, shown: proves,
+          intent: JSON.stringify([command, params]),
+          refused: [...refused, ...already],
+          send: async () => {
+            // A doubt about an earlier one must not settle this one.
+            unconfirmed.delete(subject);
+            if (compared) before = await readBefore();
+            if (compared && ended()) {
+              notify(global.SolWrites.unsettledText('not_sent'), where);
+              return UNSENT;
+            }
+            const reply = await ctx.read(endpoint, post(command, params));
+            if (!reply?.budgets && !reply?.attempt && !reply?.state) throw new Error('unreadable reply');
+            return reply;
+          },
+          check: () => readStatus(),
+          late: result => takeLate(subject, at, result, keep),
+        });
+      };
+      let result = await settle();
+      // The one before was made after all, and this press asks for one of its own.
+      if (anew && result.earlier && !ended() && !anew()) result = await settle();
+      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = result.error?.reasonCode;
       let saved = result.state === 'saved';
-      if (result.state === 'refused' && already.includes(code)) saved = await readStatus().then(shown, () => false);
+      if (result.state === 'refused' && already.includes(code)) saved = await readStatus().then(proves, () => false);
       if (saved) {
-        unconfirmed.delete(subject);
-        if (result.value?.budgets) take(result.value);
+        keep(result.value || {});
         return result.value || {};
       }
-      if (result.state === 'unconfirmed') unconfirmed.set(subject, { shown, at });
+      if (result.state === 'unconfirmed') {
+        unconfirmed.set(subject, { shown: proves, at });
+        doubted = subject;
+      }
       const error = new Error(result.state);
       error.code = code;
-      error.words = result.state === 'dropped' ? '' : global.SolWrites.unsettledText(result.state)
-        || (result.state === 'denied' && result.error?.payload?.error) || words(code);
+      error.words = result.state === 'dropped' ? '' : global.SolWrites.unsettledText(result.state) || reason(result);
       throw error;
     }
+    const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
 
+    // The answer to a change the owner was told couldn't be confirmed.
+    async function takeLate(subject, at, result, keep) {
+      // A view has one place for it, which another message can have taken.
+      const doubt = () => (doubted === subject && at === view
+        ? Array.from(root.querySelectorAll('[data-lm-error]')).find(el => el.textContent === global.SolWrites.unsettledText('unconfirmed')) : null);
+      unconfirmed.delete(subject);
+      if (result.state === 'saved') {
+        keep(result.value || {});
+        if (!result.value?.budgets) await readStatus().catch(() => {});
+        if (ended()) return;
+        if (doubt()) draw();
+        else drawChangedList();
+        return;
+      }
+      const text = reason(result);
+      const notice = doubt();
+      if (!notice) {
+        tell(text);
+        return;
+      }
+      if (at === 'list') listWords = text;
+      notice.replaceChildren(make('span', null, text));
+    }
+
+    function notify(title, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    }
     // For a change that ended badly after the owner went to another screen.
     function tell(text) {
-      if (text && !ended()) {
-        global.AppServices?.notifications?.show({ icon: 'triangle-alert', title: text, action: global.location.pathname });
-      }
+      if (text && !ended()) notify(text);
     }
 
     function panel(status) {
@@ -153,6 +222,15 @@
       parent.appendChild(notice);
     }
 
+    // Keeps a return's read until what a press began has ended.
+    async function during(work) {
+      changing += 1;
+      try { await work(); } finally {
+        changing -= 1;
+        if (owed) refresh();
+      }
+    }
+
     function runWithBusy(errorParent, btn, run) {
       return async () => {
         if (busySeq === navSeq || ended()) return;
@@ -162,13 +240,15 @@
         busySeq = mySeq;
         btn.disabled = true;
         const working = errorParent.appendChild(make('span', 'ss-helper-note', render('journal.window.health.status.working'), { role: 'status' }));
-        try { await run(); }
-        catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.words ?? words()); }
-        finally {
-          if (busySeq === mySeq) busySeq = 0;
-          btn.disabled = false;
-          working.remove();
-        }
+        await during(async () => {
+          try { await run(); }
+          catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.words ?? words()); }
+          finally {
+            if (busySeq === mySeq) busySeq = 0;
+            btn.disabled = false;
+            working.remove();
+          }
+        });
       };
     }
 
@@ -191,7 +271,7 @@
     const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
     const cancelToList = (row, errorHost) => {
       const host = errorHost || row.parentNode || row;
-      const btn = plainButton(row, action('cancel'), async () => {
+      const btn = plainButton(row, action('cancel'), () => during(async () => {
         if (btn.disabled || ended()) return;
         btn.disabled = true;
         if (!session) {
@@ -200,6 +280,10 @@
         }
         const { attempt } = session;
         const seq = navSeq;
+        // What this is known to have made, in case the next read gets no answer.
+        const over = () => {
+          if (status.pending_setup?.attempt === attempt) take({ ...status, pending_setup: null });
+        };
         clearErrors(host);
         try {
           await change('setup_cancel', { attempt }, {
@@ -207,6 +291,7 @@
             repeatable: true,
             refused: ['expired', 'storage'],
             shown: read => read.pending_setup?.attempt !== attempt,
+            made: over,
           });
         } catch (error) {
           btn.disabled = false;
@@ -214,12 +299,11 @@
             if (!ended() && seq === navSeq) fail(host, error.words);
             return;
           }
+          over();
         }
-        // What this is known to have made, in case the next read gets no answer.
-        if (status.pending_setup?.attempt === attempt) take({ ...status, pending_setup: null });
         await readStatus().catch(() => {});
         if (!ended() && (seq === navSeq || session?.attempt === attempt)) draw();
-      });
+      }));
       return btn;
     };
 
@@ -258,17 +342,20 @@
       const { invoke } = button(row, t('choose'), async () => {
         const token = input.value.trim();
         const params = expectedBudget ? { token, expected_id: expectedBudget } : { token };
-        const before = status?.pending_setup?.attempt;
-        const preview = await change('preview', params, {
+        await change('preview', params, {
           subject: 'lunchmoney setup',
           kind: 'lunchmoney-setup',
           limitMs: SLOW_MS,
           // Each comes before the setup there was is replaced.
           refused: ['token', 'changed', 'busy', 'limited', 'timeout', 'unavailable', 'response', 'storage'],
-          shown: read => Boolean(read.pending_setup) && read.pending_setup.attempt !== before
+          compared: true,
+          shown: (read, before) => Boolean(before && read.pending_setup)
+            && read.pending_setup.attempt !== before.pending_setup?.attempt
             && (read.pending_setup.expected_id || null) === (expectedBudget || null),
+          made: preview => {
+            if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
+          },
         });
-        if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
         input.value = '';
         if (ended() || seq !== navSeq) return;
         openSession(status.pending_setup);
@@ -401,7 +488,8 @@
       const ask = async () => {
         let st;
         try {
-          st = await ctx.read(endpoint, post('estimate_status', { attempt }));
+          // It reads, so one that hangs is a miss like any other.
+          st = await ctx.read(endpoint, { ...post('estimate_status', { attempt }), bounds: global.READ_BOUNDS.read });
         } catch (error) {
           // Without a reason from the journal this read only missed: the
           // estimate goes on.
@@ -423,7 +511,7 @@
       const subject = 'lunchmoney estimate ' + attempt;
       // The same estimate asked for again before this one was answered.
       const joined = () => view === 'estimating' && session?.attempt === attempt;
-      change('estimate_start', { attempt, selected }, {
+      during(() => change('estimate_start', { attempt, selected }, {
         subject,
         kind: 'lunchmoney-estimate',
         at: 'choose',
@@ -432,6 +520,10 @@
           const pending = read.pending_setup;
           return pending?.attempt === attempt && pending.job_id > before
             && ['running', 'ready', 'failed'].includes(pending.state) && same(pending.selected || [], selected);
+        },
+        made: started => {
+          if (status.pending_setup?.attempt !== attempt || started.job_id == null) return;
+          take({ ...status, pending_setup: { ...status.pending_setup, state: 'running', job_id: started.job_id, selected } });
         },
       }).then(started => {
         const startedJob = started.job_id ?? status.pending_setup?.job_id;
@@ -443,7 +535,7 @@
       }, error => {
         if (live()) leave(error.code, error.words);
         else if (!ended() && !joined()) forget(subject);
-      });
+      }));
     }
 
     function startEstimate() {
@@ -516,7 +608,6 @@
       const controls = actions(review);
       button(controls, t('start'), async () => {
         const { attempt, id, expectedBudget } = session;
-        const before = find(status, id);
         try {
           await change('connect', { attempt, selected }, {
             subject: 'lunchmoney budget ' + id,
@@ -529,9 +620,11 @@
             already: ['expired'],
             // Connected before with the same accounts, only the first check
             // and the fault a new token takes away can tell.
-            shown: read => {
+            compared: true,
+            shown: (read, was) => {
               const now = find(read, id);
-              return Boolean(now?.connected) && same(Object.keys(now.accounts), selected)
+              const before = find(was, id);
+              return Boolean(was && now?.connected) && same(Object.keys(now.accounts), selected)
                 && (!before?.connected || !same(Object.keys(before.accounts), selected)
                   || Boolean(before.checked && !now.checked) || (before.error === 'token' && !now.error));
             },
@@ -549,11 +642,15 @@
     }
 
     const MANAGE = {
-      sync: before => ({
-        subject: 'lunchmoney check ' + before.id,
+      sync: ({ id }) => ({
+        subject: 'lunchmoney check ' + id,
         kind: 'lunchmoney-check',
         already: ['selection', 'busy'],
-        shown: now => Boolean(now?.connected) && (now.syncing || now.checked !== before.checked || now.error !== before.error),
+        compared: true,
+        // Unless the one before is still running.
+        anew: () => Boolean(find(status, id)?.syncing),
+        shown: (now, before) => Boolean(now?.connected)
+          && (now.syncing || Boolean(before && (now.checked !== before.checked || now.error !== before.error))),
       }),
       pause: before => ({
         subject: 'lunchmoney pause ' + before.id, repeatable: true, already: ['selection'],
@@ -578,7 +675,7 @@
       const { shown, ...rules } = MANAGE[command](before);
       let problem = '';
       try {
-        await change(command, { id: before.id }, { ...rules, at: 'list', shown: read => shown(find(read, before.id)) });
+        await change(command, { id: before.id }, { ...rules, at: 'list', shown: (read, was) => shown(find(read, before.id), find(was, before.id)) });
       } catch (error) {
         problem = error.words;
       }
@@ -668,6 +765,7 @@
       budgets.forEach(b => budget(body, b));
       if (!active.length) {
         setup(body, false);
+        home = true;
       } else {
         plainButton(body, t('add'), () => setup(panel('ready_to_set_up'), true), false, { 'data-lm-add': 'true' });
       }
@@ -697,25 +795,36 @@
       frame.notifyBadgesRefresh?.();
     }
 
+    function drawChangedList() {
+      if (!home || busySeq === navSeq || root.querySelector('#lunchmoney-token')?.value) return;
+      if (JSON.stringify(status) !== lastListKey) renderList(status, listWords);
+    }
     // Reads again what is on screen. A list is drawn again when it changed, and
     // any screen when a doubt it told is gone.
     async function refresh() {
-      if (ended() || !status || busySeq === navSeq) return;
-      if (view !== 'list' && !unconfirmed.size) return;
+      if (ended()) return;
+      if (!status) {
+        await load(true);
+        return;
+      }
+      if (changing) {
+        owed = true;
+        return;
+      }
       const seq = navSeq;
       const doubts = Array.from(unconfirmed).filter(([, doubt]) => doubt.at === view).map(([subject]) => subject);
       try { await readStatus(); } catch (_) { return; }
       if (ended() || seq !== navSeq || busySeq === navSeq) return;
       if (doubts.some(subject => !unconfirmed.has(subject))) draw();
-      else if (view === 'list' && JSON.stringify(status) !== lastListKey) renderList(status, listWords);
+      else drawChangedList();
     }
 
-    async function load() {
+    async function load(fresh = Boolean(status)) {
       go(view);
       const seq = navSeq;
       let problem = '';
       try {
-        await readStatus(Boolean(status));
+        await readStatus(fresh);
       } catch (error) {
         if (ended() || seq !== navSeq) return;
         problem = error.payload?.error || words(error.reasonCode);

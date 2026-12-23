@@ -16,6 +16,10 @@
   const SYNC_PREFS_API = '/app/settings/api/sync';
   const KEEP_ORIGINALS_API = '/app/import/api/keep-originals';
   const POLL_SYNCING_MS = 2000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
   const POLL_ATTEMPT_MS = 1500;
   const MAX_POLL_ERRORS = 12;
   // The journal exchanges the address with Plaud, then waits its turn to save.
@@ -99,6 +103,8 @@
       signInController: null,
       signInCancellation: null,
       pending: null,
+      // The address of a sign-in works once: it is kept nowhere but here, and
+      // only while its attempt is open.
       pasteDraft: '',
       pasteError: '',
       signInError: '',
@@ -111,6 +117,11 @@
     };
     // Changes nothing has confirmed yet, by subject. A later read can.
     const unconfirmed = new Map();
+    // Changes on their way, and what a return that came meanwhile has still to
+    // read: that waits until they have ended, unless the page has read it again
+    // by itself since.
+    let changing = 0;
+    const owed = new Set();
 
     function reportReady(kind) {
       // Content after a first load that failed: the view hasn't failed any more.
@@ -133,16 +144,17 @@
 
     function schedulePollIfNeeded() {
       if (ended() || !state.data || state.signingIn || !state.data.syncing) clearPoll();
-      else if (!state.stopPoll) state.stopPoll = ctx.visibleInterval(() => fetchPlaudStatus(true), POLL_SYNCING_MS);
+      else if (!state.stopPoll) state.stopPoll = ctx.visibleInterval(() => readAgain([readStatus]), POLL_SYNCING_MS);
     }
 
     // Reads the status and keeps it, unless a newer read has been asked for.
-    async function readStatus(fresh) {
+    async function readStatus(fresh, from = ctx, options = {}) {
+      owed.delete(readStatus);
       state.statusSeq += 1;
       const asked = state.statusSeq;
-      const read = await ctx.read(PLAUD_API, { fresh });
+      const read = await from.read(PLAUD_API, { fresh, ...options });
       if (!read || typeof read.connected !== 'boolean') throw new TypeError('unreadable status');
-      if (asked !== state.statusSeq) return read;
+      if (asked !== state.statusSeq || ended()) return read;
       const prev = state.data;
       state.data = read;
       state.loadFailed = false;
@@ -158,6 +170,7 @@
 
     // A setting that was read stays as it is when a later read gets no answer.
     async function readSync() {
+      owed.delete(readSync);
       state.syncSeq += 1;
       const asked = state.syncSeq;
       try {
@@ -176,6 +189,7 @@
     }
 
     async function readOriginals() {
+      owed.delete(readOriginals);
       state.originalsSeq += 1;
       const asked = state.originalsSeq;
       try {
@@ -194,7 +208,10 @@
 
     const attemptUrl = (attemptId) => SIGN_IN_API + '/' + encodeURIComponent(attemptId);
     // Another device's attempt is an ordinary 403 here.
-    const readAttempt = (attemptId) => ctx.read(attemptUrl(attemptId), { fresh: true, noAuthRedirect: true });
+    const readAttempt = (attemptId) => {
+      owed.clear();
+      return ctx.read(attemptUrl(attemptId), { fresh: true, noAuthRedirect: true });
+    };
 
     function confirmFrom(source, read) {
       unconfirmed.forEach((change, subject) => {
@@ -202,14 +219,53 @@
         unconfirmed.delete(subject);
         global.SolWrites.settled(ctx, subject);
         state.lastKey = '';
-        change.saved();
+        change.saved(true);
       });
+    }
+
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+    const reasonOf = (result) => result.error && result.error.payload && result.error.payload.error;
+
+    // Settles a change that is `compared` with what was so right before it.
+    // `shown` gets that too, or null when no read said so, and `keep` the test
+    // for this one change. With `anew` each press is a change of its own.
+    async function settleCompared({ shown, send, keep = () => {}, anew = false, ...change }) {
+      const where = global.location.pathname;
+      const settle = () => {
+        let before = null;
+        const proves = (read) => shown(read, before);
+        keep(proves);
+        return global.SolWrites.settle(ctx, {
+          ...change,
+          shown: proves,
+          send: async () => {
+            // A doubt about an earlier one must not settle this one.
+            unconfirmed.delete(change.subject);
+            before = await readBefore();
+            if (ended()) {
+              global.AppServices?.notifications?.show({
+                icon: 'triangle-alert', title: global.SolWrites.unsettledText('not_sent'), action: where,
+              });
+              return UNSENT;
+            }
+            return send();
+          },
+        });
+      };
+      let result = await settle();
+      // The one before was made after all, and this press asks for one of its own.
+      if (anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
+      return result.value === UNSENT ? { state: 'not_sent' } : result;
     }
 
     // Sends one change. The journal can make it and then lose the reply or
     // answer with an error, so a read tells.
-    async function send(change) {
-      const { subject, shown, read } = change;
+    async function make(change) {
+      const { subject, read } = change;
+      let { shown } = change;
       async function take(result) {
         if (ended() || result.state === 'dropped') return;
         let saved = result.state === 'saved';
@@ -217,7 +273,7 @@
         if (result.state === 'refused' && change.already && change.already(result.error)) {
           saved = await read(true).then(shown, () => false);
         }
-        if (result.state === 'unconfirmed') unconfirmed.set(subject, change);
+        if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, shown });
         else if (result.state !== 'not_sent') unconfirmed.delete(subject);
         if (saved) {
           change.saved();
@@ -228,13 +284,12 @@
             await readStatus(true).catch(() => {});
           }
         } else {
-          const reason = result.error && result.error.payload && result.error.payload.error;
-          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
+          change.say(global.SolWrites.unsettledText(result.state) || reasonOf(result) || change.failure);
         }
         repaint();
         schedulePollIfNeeded();
       }
-      const result = await global.SolWrites.settle(ctx, {
+      const options = {
         subject,
         intent: change.intent,
         kind: change.kind,
@@ -244,10 +299,27 @@
         check: () => read(true),
         shown,
         late: take,
-      });
+      };
+      const result = await (change.compared
+        ? settleCompared({ ...options, anew: change.anew, keep(proves) { shown = proves; } })
+        : global.SolWrites.settle(ctx, options));
       if (ended()) return;
       change.release();
       await take(result);
+    }
+
+    const send = (change) => during(() => make(change));
+
+    // Keeps a return's reads until a change has ended.
+    async function during(work) {
+      changing += 1;
+      try { return await work(); } finally {
+        changing -= 1;
+        catchUp();
+      }
+    }
+    function catchUp() {
+      if (owed.size && !changing && !ended()) readAgain(Array.from(owed), true);
     }
 
     function released() {
@@ -294,14 +366,28 @@
     }
 
     // Sends the address the sign-in came back to. Answers with how the attempt
-    // ended, or, while it goes on, with what to say.
-    async function finishAttempt(attemptId, callbackUrl) {
+    // ended, or, while it goes on, with what to say. `late` gets the same once
+    // more if the answer comes after that.
+    async function finishAttempt(attemptId, callbackUrl, late) {
       let seen = null;
       const look = async () => {
         seen = await readAttempt(attemptId);
         return seen;
       };
-      const result = await global.SolWrites.settle(ctx, {
+      const ending = async (result) => {
+        if (result.state === 'saved') return { ...result.value, state: 'signed_in' };
+        if (result.state === 'refused') await look().catch(() => {});
+        if (seen && seen.state && seen.state !== 'pending') return seen;
+        if (result.state === 'denied') forgetReturn();
+        return {
+          state: 'pending',
+          lost: result.state === 'unconfirmed',
+          ours: result.state !== 'denied' && !NOT_YOURS.includes(codeOf(result.error || {})),
+          error: global.SolWrites.unsettledText(result.state) || reasonOf(result)
+            || t('journal.window.settings.plaud.response.callback.invalid'),
+        };
+      };
+      return ending(await global.SolWrites.settle(ctx, {
         subject: `plaud attempt ${attemptId}`,
         intent: callbackUrl,
         kind: 'plaud-finish',
@@ -313,17 +399,14 @@
         check: look,
         shown: (read) => read.state === 'signed_in',
         limitMs: FINISH_LIMIT_MS,
-      });
-      if (result.state === 'saved') return { ...result.value, state: 'signed_in' };
-      if (result.state === 'refused') await look().catch(() => {});
-      if (seen && seen.state && seen.state !== 'pending') return seen;
-      const reason = result.error && result.error.payload && result.error.payload.error;
-      return {
-        state: 'pending',
-        lost: result.state === 'unconfirmed',
-        error: global.SolWrites.unsettledText(result.state) || reason
-          || t('journal.window.settings.plaud.response.callback.invalid'),
-      };
+        late: async (answer) => late(await ending(answer)),
+      }));
+    }
+
+    function forgetReturn() {
+      state.pasteDraft = '';
+      const field = root.querySelector('#plaudPasteUrlInput');
+      if (field) field.value = '';
     }
 
     // Shows an attempt and waits for its end: by the address pasted here, or
@@ -343,7 +426,7 @@
         const cancel = () => done({ state: 'cancelled' });
         let looking = false;
         const look = async () => {
-          if (looking) return;
+          if (looking || settled) return;
           looking = true;
           try {
             const read = await readAttempt(attemptId);
@@ -361,7 +444,7 @@
           }
         };
         const follow = () => {
-          if (!stopFollowing && !settled) stopFollowing = ctx.visibleInterval(look, POLL_ATTEMPT_MS);
+          if (!stopFollowing && !settled) stopFollowing = ctx.visibleInterval(() => readAgain([readAttempt]), POLL_ATTEMPT_MS);
         };
         if (signal && signal.aborted) {
           cancel();
@@ -378,11 +461,9 @@
           openUrl: openAuthorizeUrl,
           cancel,
           follow,
-          submitPaste: async (callbackUrl) => {
-            state.pending.submitting = true;
-            state.pasteError = '';
-            paint();
-            const outcome = await finishAttempt(attemptId, callbackUrl);
+          look,
+          // What became of an address that was sent.
+          took(outcome, focusIds) {
             if (ended() || settled) return;
             if (outcome.state !== 'pending') {
               done(outcome);
@@ -392,10 +473,18 @@
             if (outcome.lost) follow();
             state.pending.submitting = false;
             state.pasteError = outcome.error;
-            paint(['plaud-paste-url']);
+            paint(focusIds);
+          },
+          submitPaste: async (callbackUrl) => {
+            const { took } = state.pending;
+            state.pending.submitting = true;
+            state.pasteError = '';
+            paint();
+            await during(async () => took(await finishAttempt(attemptId, callbackUrl, took), ['plaud-paste-url']));
           },
         };
         if (mode === 'loopback') follow();
+        catchUp();
       });
     }
 
@@ -410,6 +499,8 @@
       state.signingIn = false;
       state.busy = false;
       state.pending = null;
+      owed.delete(readAttempt);
+      forgetReturn();
       if (ended()) return;
       const cancelled = outcome.state === 'cancelled';
       if (outcome.state === 'signed_in') {
@@ -421,10 +512,12 @@
       } else if (!cancelled) {
         state.signInError = outcome.error || t('journal.window.settings.plaud.signin.failed');
       }
-      await Promise.allSettled([readStatus(true), readSync(), readOriginals()]);
+      // An unconfirmed start has just been looked for.
+      if (!outcome.looked) await Promise.allSettled([readStatus(true), readSync(), readOriginals()]);
       if (ended()) return;
       paint(cancelled ? ['plaud-sign-in', 'plaud-sign-in-again', 'plaud-check'] : undefined);
       schedulePollIfNeeded();
+      catchUp();
     }
 
     function hydratePending(ps) {
@@ -439,10 +532,10 @@
       }).then(afterSignIn);
     }
 
-    async function loadInitial() {
+    async function loadInitial(fresh = false) {
       const prefs = reloadPrefs();
       try {
-        await readStatus(false);
+        await readStatus(fresh);
       } catch (_) {
         if (ended()) return;
         state.loadFailed = true;
@@ -450,7 +543,8 @@
         reportReady('error');
         return;
       }
-      if (ended()) return;
+      // Without a status, a newer read is still out.
+      if (ended() || !state.data) return;
       hydratePending(state.data.pending_setup);
       paint();
       schedulePollIfNeeded();
@@ -458,15 +552,28 @@
       await prefs;
     }
 
-    function reloadPrefs() {
-      // Each is drawn as it comes; what failed is told by its own state.
-      return Promise.all([readSync, readOriginals].map((read) => read().catch(() => {}).then(repaintChanged)));
+    // Each is drawn as it comes; what failed is told by its own state.
+    function readEach(reads, fresh) {
+      return Promise.all(reads.map(async (read) => {
+        await read(fresh).catch(() => {});
+        repaintChanged();
+        if (read === readStatus) schedulePollIfNeeded();
+      }));
     }
 
-    async function fetchPlaudStatus(fromPoll) {
-      await readStatus(!fromPoll).catch(() => {});
-      repaintChanged();
-      schedulePollIfNeeded();
+    const PREFS = [readSync, readOriginals];
+    function reloadPrefs() {
+      return readEach(PREFS, true);
+    }
+
+    // While the page waits for a sign-in, that is what there is to read.
+    function readAgain(reads, fresh = false) {
+      const look = state.pending && state.pending.look;
+      if (changing || (state.signingIn && !look)) {
+        reads.forEach((read) => owed.add(read));
+        return undefined;
+      }
+      return state.signingIn ? look() : readEach(reads, fresh);
     }
 
     // A dialog on the page isn't drawn over; closing it draws what it held back.
@@ -555,6 +662,19 @@
       if (!state.pending || state.signInCancellation) return;
       const { attemptId } = state.pending;
       state.actionError = '';
+      const take = (result) => {
+        // The attempt can have ended meanwhile.
+        if (ended() || result.state === 'dropped' || !state.pending || state.pending.attemptId !== attemptId) return;
+        if (result.state === 'saved') {
+          leaveSignIn();
+          return;
+        }
+        // It may still be cancelled.
+        if (result.state === 'unconfirmed') state.pending.follow();
+        state.actionError = global.SolWrites.unsettledText(result.state)
+          || reasonOf(result) || t('journal.window.settings.plaud.signin.failed');
+        paint();
+      };
       state.signInCancellation = global.SolWrites.settle(ctx, {
         subject: `plaud cancel ${attemptId}`,
         intent: 'cancel',
@@ -563,32 +683,22 @@
         send: () => ctx.read(SIGN_IN_API, { method: 'DELETE', noAuthRedirect: true }),
         check: () => readAttempt(attemptId),
         shown: (read) => Boolean(read.state) && read.state !== 'pending',
+        late: take,
       });
       paint();
-      const result = await state.signInCancellation;
-      state.signInCancellation = null;
-      // The attempt can have ended meanwhile.
-      if (ended() || result.state === 'dropped' || !state.pending) return;
-      if (result.state === 'saved') {
-        leaveSignIn();
-        return;
-      }
-      // It may still be cancelled.
-      if (result.state === 'unconfirmed') state.pending.follow();
-      state.actionError = global.SolWrites.unsettledText(result.state)
-        || (result.error && result.error.payload && result.error.payload.error)
-        || t('journal.window.settings.plaud.signin.failed');
-      paint();
+      await during(async () => {
+        const result = await state.signInCancellation;
+        state.signInCancellation = null;
+        take(result);
+      });
     }
 
     // Starts an attempt. A lost reply is made good by the status, which names
     // the attempt this device has open.
     async function beginAttempt(payload) {
-      const before = state.data.pending_setup && state.data.pending_setup.attempt_id;
       const subject = 'plaud sign-in';
-      const shown = (read) => Boolean(read.pending_setup) && read.pending_setup.attempt_id !== before
-        && (!payload.redirect_uri || read.pending_setup.redirect_uri === payload.redirect_uri);
-      const result = await global.SolWrites.settle(ctx, {
+      let shown = null;
+      const result = await settleCompared({
         subject,
         intent: JSON.stringify(payload),
         kind: 'plaud-sign-in',
@@ -597,7 +707,22 @@
           method: 'POST', headers: JSON_TYPE, body: JSON.stringify(payload), noAuthRedirect: true,
         }),
         check: () => readStatus(true),
-        shown,
+        shown: (read, before) => Boolean(before && read.pending_setup)
+          && read.pending_setup.attempt_id !== (before.pending_setup && before.pending_setup.attempt_id)
+          && (!payload.redirect_uri || read.pending_setup.redirect_uri === payload.redirect_uri),
+        keep(proves) { shown = proves; },
+        async late(answer) {
+          unconfirmed.delete(subject);
+          if (state.signingIn) return;
+          if (answer.state === 'saved') {
+            await readStatus(true).catch(() => {});
+            if (ended()) return;
+            hydratePending(state.data.pending_setup || answer.value);
+          } else {
+            state.signInError = reasonOf(answer) || t('journal.window.settings.plaud.signin.failed');
+          }
+          repaint();
+        },
       });
       if (result.state === 'saved') {
         unconfirmed.delete(subject);
@@ -607,8 +732,7 @@
         unconfirmed.set(subject, { read: readStatus, shown, saved: () => hydratePending(state.data.pending_setup) });
       }
       const error = new Error(result.state);
-      error.serverMessage = global.SolWrites.unsettledText(result.state)
-        || (result.error && result.error.payload && result.error.payload.error);
+      error.serverMessage = global.SolWrites.unsettledText(result.state) || reasonOf(result);
       throw error;
     }
 
@@ -628,7 +752,6 @@
       state.busy = 'sign-in';
       state.signInError = '';
       state.pasteError = '';
-      state.pasteDraft = '';
       clearPoll();
       paint();
 
@@ -640,7 +763,7 @@
           signal: controller.signal,
           start: async ({ strategy, redirectUri }) => {
             const native = strategy === broker.STRATEGIES.NATIVE_BROKER;
-            const attempt = await beginAttempt(native && redirectUri ? { redirect_uri: redirectUri } : {});
+            const attempt = await during(() => beginAttempt(native && redirectUri ? { redirect_uri: redirectUri } : {}));
             if (native) {
               state.pending = { mode: 'native', attemptId: attempt.attempt_id };
               paint();
@@ -652,8 +775,19 @@
               redirectUri: attempt.redirect_uri,
             };
           },
-          finish: async ({ attemptId, callbackUrl }) => {
-            outcome = await finishAttempt(attemptId, callbackUrl);
+          finish: async ({ attemptId, callbackUrl, started, signal }) => {
+            let took = null;
+            outcome = await during(() => finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer)));
+            if (outcome.state === 'pending' && outcome.ours && !ended() && !signal.aborted) {
+              // Its attempt is still open, so the address can be sent from here.
+              state.pasteDraft = callbackUrl;
+              const waiting = awaitAttempt({
+                mode: 'paste', attemptId, authorizeUrl: started.authorizeUrl, showPaste: true, signal,
+              });
+              took = state.pending.took;
+              took(outcome, ['plaud-paste-url']);
+              outcome = await waiting;
+            }
             return outcome;
           },
           waitForCompletion: async ({ attemptId, started, opened, signal }) => {
@@ -673,7 +807,7 @@
         });
         if (!outcome) outcome = { state: run.outcome === 'cancelled' ? 'cancelled' : 'failed' };
       } catch (error) {
-        outcome = { state: 'failed', error: error.serverMessage };
+        outcome = { state: 'failed', error: error.serverMessage, looked: error.message === 'unconfirmed' };
       }
       if (state.signInCancellation) await state.signInCancellation;
       state.signInController = null;
@@ -693,7 +827,6 @@
 
     async function checkNow() {
       if (state.busy || (state.data && state.data.syncing)) return;
-      const checkedBefore = state.data && state.data.last_sync;
       state.busy = 'check';
       state.actionError = '';
       paint();
@@ -707,7 +840,9 @@
         refused: (error) => Boolean(codeOf(error)),
         already: (error) => codeOf(error) === 'busy',
         read: readStatus,
-        shown: (read) => Boolean(read.syncing) || read.last_sync !== checkedBefore,
+        compared: true,
+        anew: true,
+        shown: (read, before) => Boolean(read.syncing) || Boolean(before && read.last_sync !== before.last_sync),
         becomes: { syncing: true },
         release: released,
         saved() { state.actionError = ''; },
@@ -748,10 +883,10 @@
             shown: (read) => !read.connected,
             becomes: { connected: false, enabled: false, syncing: false, account_label: null, attention: null, attention_code: null },
             release: released,
-            saved() {
+            saved(found) {
               state.actionError = '';
               frame.notifyBadgesRefresh();
-              reloadPrefs();
+              if (!found) reloadPrefs();
             },
             failure: t('journal.window.settings.plaud.disconnect.failed'),
             say(text) { state.actionError = text; },
@@ -1149,11 +1284,8 @@
       restoreFocus(held, explicitFocusIds);
     }
 
-    // A poll reads on return by itself, and so does the wait for a sign-in.
-    ctx.onReturn(() => {
-      if (state.signingIn) return undefined;
-      return Promise.all([state.stopPoll ? null : fetchPlaudStatus(true), reloadPrefs()]);
-    });
+    // A poll reads on return by itself.
+    ctx.onReturn(() => (state.data ? readAgain(state.stopPoll ? PREFS : [readStatus, ...PREFS], true) : loadInitial(true)));
 
     loadInitial().catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-plaud' });
@@ -1163,6 +1295,7 @@
       dispose() {
         clearPoll();
         leaveSignIn();
+        forgetReturn();
         closeModal();
       },
     };

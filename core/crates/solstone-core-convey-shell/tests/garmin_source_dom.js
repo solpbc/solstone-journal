@@ -12,6 +12,9 @@ const GARMIN_FACET = '/app/settings/api/garmin/body-facet';
 const GARMIN_RUNS = '/app/settings/api/garmin/runs';
 const TRASH_RECOVER = '/app/settings/api/trash/recover';
 
+// A check the journal made by itself since.
+const LATER = '2026-12-01T11:55:00Z';
+
 let cases = 0;
 async function test(name, fn) {
   try {
@@ -359,6 +362,10 @@ module.exports = async function garminSourceCases(manifestDir) {
       },
       done: (h) => h.root.querySelector('#garminKeyInput') === null && shownState(h) === 'setting_up',
       kept: (h) => assert.strictEqual(h.root.querySelector('#garminKeyInput').value, 'key_one'),
+      // A second copy of it meets the check the first one began.
+      after: [{ status: 400, body: { error: 'busy', code: 'busy' } }],
+      elsewhere: (h) => { h.status = { ...h.status, connected: true }; },
+      refusal: { status: 400, body: { error: 'because of that', code: 'key' }, says: () => 'because of that' },
     },
     'a replaced key with a new date': {
       async open() {
@@ -366,6 +373,7 @@ module.exports = async function garminSourceCases(manifestDir) {
         act(h, 'replace').click();
         return h;
       },
+      reopen: (h) => act(h, 'replace').click(),
       press(h) {
         if (!act(h, 'connect')) return;
         h.type('#garminKeyInput', 'key_two');
@@ -377,11 +385,16 @@ module.exports = async function garminSourceCases(manifestDir) {
         assert.strictEqual(h.root.querySelector('#garminKeyInput').value, 'key_two');
         assert.strictEqual(h.root.querySelector('#garminExpiresInput').value, '2027-06-01');
       },
+      elsewhere: (h) => { h.status = { ...h.status, key_expires_on: '2027-06-01' }; },
     },
     'check now': {
       open: from(CONNECTED),
       press: (h) => act(h, 'check').click(),
       done: (h) => act(h, 'check').getAttribute('aria-busy') === 'true' && h.root.querySelector('[data-garmin-trash-run]').getAttribute('aria-disabled') === 'true' && !h.root.querySelector('[data-garmin-action="disconnect"]').hasAttribute('aria-disabled'),
+      elsewhere: (h) => { h.status = { ...h.status, last_sync: LATER }; },
+      anew: true,
+      joins: true,
+      refusal: { status: 503, body: { error: 'because of that', code: 'unavailable' }, says: () => 'because of that' },
     },
     disconnect: {
       open: from(CONNECTED),
@@ -391,6 +404,7 @@ module.exports = async function garminSourceCases(manifestDir) {
         confirmModal(h);
       },
       done: (h) => shownState(h) === 'off',
+      undone: (h) => { h.status = { ...CONNECTED }; },
       // The key is gone by then.
       after: ['busy', 'storage'].map((code) => ({ status: 400, body: { error: code, code } })),
     },
@@ -438,11 +452,29 @@ module.exports = async function garminSourceCases(manifestDir) {
     },
   };
   await harness.lostReplies(test, CHANGES);
+  const eleven = { elsewhere: (h) => { h.status = { ...h.status, days_covered: 11 }; }, current: (h) => h.root.textContent.includes('11') };
+  await harness.throughLock(test, {
+    'a connected account': { open: from(CONNECTED), ...eleven },
+    'nothing connected yet': { open: from(GARMIN_BASE), elsewhere: (h) => { h.status = { ...CONNECTED }; }, current: (h) => Boolean(act(h, 'disconnect')) },
+    'a key half typed': {
+      open: from(CONNECTED),
+      leave: (h) => { act(h, 'replace').click(); h.type('#garminKeyInput', 'key-half'); },
+      there: (h) => h.root.querySelector('#garminKeyInput')?.value === 'key-half',
+    },
+    'the question before a disconnect': {
+      open: from(CONNECTED),
+      leave: (h) => act(h, 'disconnect').click(),
+      there: (h) => Boolean(h.root.querySelector('[data-modal-confirm]')),
+      close: (h) => h.root.querySelector('[data-modal-cancel]').click(),
+      ...eleven,
+    },
+  });
 
   for (const code of ['unavailable_on_mobile', 'invalid_key', 'invalid_expiry', 'key', 'access', 'busy']) {
-    await test(`a key refused with ${code} gives the journal's reason, reads nothing and keeps what was typed`, async () => {
+    await test(`a key refused with ${code} gives the journal's reason, reads ${code === 'busy' ? 'once' : 'nothing'} after it and keeps what was typed`, async () => {
       const h = await garminPage(manifestDir, GARMIN_BASE);
-      const before = h.reads().length;
+      // One read is right before the key goes.
+      const before = h.reads().length + (code === 'busy' ? 2 : 1);
       h.mode = { refuse: true, status: 400, body: { error: `because ${code}`, code } };
       CHANGES.connect.press(h);
       await h.settle();
@@ -469,6 +501,32 @@ module.exports = async function garminSourceCases(manifestDir) {
       h.dispose();
     });
   }
+
+  await test('a facet chosen somewhere else isn\'t taken for the one chosen here', async () => {
+    const h = await CHANGES['use a facet'].open();
+    h.mode = 'never';
+    CHANGES['use a facet'].press(h);
+    h.facet = { state: 'chosen', facet: 'health' };
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
+  await test('a facet question that couldn\'t be read is asked for again on return', async () => {
+    const h = await garminPage(manifestDir, CONNECTED, { state: 'declined', facet: null });
+    h.dispose();
+    const late = makeHarness(manifestDir, (url) => (url === GARMIN_FACET
+      ? { body: { offer: ASK, facets: [{ name: 'body', title: 'Body' }], copy: { heading: 'Body facet' } } } : { body: CONNECTED }));
+    late.readFails = (call) => (call.url === GARMIN_FACET ? 500 : false);
+    await late.settle();
+    assert.ok(!late.root.querySelector('[data-garmin-facet-offer]'));
+    late.readFails = false;
+    late.setHidden(true);
+    late.setHidden(false);
+    await late.settle();
+    assert.ok(late.root.querySelector('[data-garmin-facet-offer]'));
+    late.dispose();
+  });
 
   await test('a check refused because one is running shows that one, not an error', async () => {
     const h = await garminPage(manifestDir, CONNECTED);

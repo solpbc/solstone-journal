@@ -10,6 +10,10 @@
   const copy = (key) => t('journal.window.sources.oura.' + key);
   // An attempt lives five minutes from when the journal began it.
   const FOLLOW_MS = 30000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
   const codeOf = (error) => (error && error.payload && error.payload.error) || '';
 
   function mount(ctx, root, frame) {
@@ -17,12 +21,20 @@
     let disposed = false;
     const ended = () => disposed || ctx.disposed;
     let status = null, active, reported = '';
-    let statusReads = 0, screens = 0, editing = false;
+    let statusReads = 0, loads = 0, screens = 0, editing = false, asking = false;
     let stopFollowing = null;
-    // What is typed, for a form that is drawn again.
+    // Changes on their way, and whether a return came meanwhile. It is read for
+    // when they have ended, unless the page has read again by itself since.
+    let changing = 0, owed = false;
+    let look = null; // what the wait for a sign-in reads
+    // What is typed, for a form that is drawn again. The address of a sign-in
+    // works once: it is kept nowhere but here, and only while its attempt is open.
     let draft = {}, returned = {};
     // Changes nothing has confirmed yet, by subject. A later status can.
     const unconfirmed = new Map();
+    // Where the owner was told so, by subject.
+    const told = new Map();
+    const drawn = (subject) => told.has(subject) && root.contains(told.get(subject));
     const copyTimers = new Map();
     const clearCopyTimers = () => {
       copyTimers.forEach((id) => unschedule(id));
@@ -48,10 +60,11 @@
       if (global.visualViewport) ctx.on(global.visualViewport, 'resize', keepReturnVisible);
     }
 
-    async function readStatus(fresh = true) {
+    async function readStatus(fresh = true, from = ctx, options = {}) {
+      owed = false;
       const asked = ++statusReads;
-      const read = await ctx.read(api, { fresh });
-      if (asked !== statusReads) return read;
+      const read = await from.read(api, { fresh, ...options });
+      if (asked !== statusReads || ended()) return read;
       status = read;
       unconfirmed.forEach((shown, subject) => {
         if (!shown(read)) return;
@@ -65,68 +78,143 @@
       statusReads += 1;
       status = { ...status, ...values };
     }
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+    function notify(title, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    }
+    const reason = (result) => (result.state === 'denied' && codeOf(result.error)) || copy(errorKey(codeOf(result.error)));
     // Sends one change and answers with its reply, if it came. Throws what to
-    // tell the owner when nothing shows that it was made. `over` is asked
-    // whether a reason given by the journal is how the change ended.
-    async function change(path, method, value, { subject, kind, repeatable, shown, refused, over = () => false }) {
+    // tell the owner when nothing shows that it was made. `shown` gets what was
+    // so before the change if it is `compared` with that, or null when no read
+    // said so, and `made` takes over what the change is known to have made.
+    // `over` is asked whether a reason given by the journal is how it ended.
+    async function make(path, method, value, {
+      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false,
+    }) {
       const request = { method, noAuthRedirect: true };
       if (value !== undefined) {
         request.headers = { 'Content-Type': 'application/json' };
         request.body = JSON.stringify(value);
       }
-      const result = await global.SolWrites.settle(ctx, {
-        subject, kind, repeatable, shown,
+      const where = global.location.pathname;
+      let before = null;
+      const proves = (read) => shown(read, before);
+      let result = await global.SolWrites.settle(ctx, {
+        subject, kind, repeatable,
         intent: JSON.stringify([method, value]),
         refused: (error) => refused.includes(codeOf(error)) || refused.includes(error.status),
-        send: () => ctx.read(api + path, request),
+        send: async () => {
+          // A doubt about an earlier one must not settle this one.
+          unconfirmed.delete(subject);
+          if (compared) before = await readBefore();
+          if (compared && ended()) {
+            notify(global.SolWrites.unsettledText('not_sent'), where);
+            return UNSENT;
+          }
+          return ctx.read(api + path, request);
+        },
         check: () => readStatus(),
-        late: () => refresh(),
+        shown: proves,
+        late: (answer) => takeLate(subject, answer, made),
       });
+      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = codeOf(result.error);
       let saved = result.state === 'saved';
       // An attempt that is gone may have been used by the same change before.
-      if (code === 'attempt_gone' && result.state === 'refused') saved = await readStatus().then(shown, () => false);
+      if (code === 'attempt_gone' && result.state === 'refused') saved = await readStatus().then(proves, () => false);
       if (saved) {
         unconfirmed.delete(subject);
+        made(result.value || {});
         return result.value || {};
       }
       const error = new Error(result.state);
-      const ended = result.state === 'unconfirmed' && code && over();
-      if (ended) global.SolWrites.settled(ctx, subject);
-      else if (result.state === 'unconfirmed') unconfirmed.set(subject, shown);
+      const isOver = result.state === 'unconfirmed' && code && over();
+      if (isOver) global.SolWrites.settled(ctx, subject);
+      else if (result.state === 'unconfirmed') unconfirmed.set(subject, proves);
       error.stays = code === 'invalid_callback';
-      error.words = (!ended && global.SolWrites.unsettledText(result.state))
-        || (result.state === 'denied' && code) || copy(errorKey(code));
+      error.words = (!isOver && global.SolWrites.unsettledText(result.state)) || reason(result);
+      error.subject = subject;
       throw error;
     }
+    async function change(...what) {
+      changing += 1;
+      try { return await make(...what); } finally {
+        // What follows is drawn first, and often reads by itself.
+        ctx.setTimeout(() => {
+          changing -= 1;
+          if (owed) readAgain();
+        }, 0);
+      }
+    }
+    // The answer to a change the owner was told couldn't be confirmed.
+    async function takeLate(subject, result, made) {
+      unconfirmed.delete(subject);
+      if (result.state === 'saved') {
+        const before = JSON.stringify(status);
+        made(result.value || {});
+        await readStatus().catch(() => {});
+        if (ended()) return;
+        if (drawn(subject)) draw();
+        else drawChanged(before);
+        return;
+      }
+      if (result.state === 'denied') forgetReturn();
+      const text = reason(result);
+      if (!drawn(subject)) {
+        notify(text);
+        return;
+      }
+      told.get(subject).textContent = text;
+      // It can have used the attempt up.
+      const id = status.pending_setup?.attemptId;
+      if (!id) return;
+      await readStatus().catch(() => {});
+      if (!ended() && drawn(subject) && status.pending_setup?.attemptId !== id) draw(text);
+    }
     async function start(value) {
-      const before = status?.pending_setup?.attemptId;
-      const started = await change('/sign-in', 'POST', value, {
+      await change('/sign-in', 'POST', value, {
         subject: 'oura sign-in',
         kind: 'oura-sign-in',
         // Each comes before the attempt there was is replaced.
         refused: ['owner_required', 400, 409],
-        shown: (read) => Boolean(read.pending_setup) && read.pending_setup.attemptId !== before
+        compared: true,
+        shown: (read, before) => Boolean(before && read.pending_setup)
+          && read.pending_setup.attemptId !== before.pending_setup?.attemptId
           && read.pending_setup.redirectUri === value.redirect_uri,
+        made: (started) => patch({ pending_setup: started.attemptId ? started : status.pending_setup }),
       });
-      const pending = started.attemptId ? started : status.pending_setup;
-      patch({ pending_setup: pending });
-      return pending;
+      return status.pending_setup;
+    }
+    function forgetReturn() {
+      returned = {};
+      const address = root.querySelector('#oura-return');
+      if (address) address.value = '';
     }
     async function finishAttempt(id, callbackUrl) {
-      const { connected, attention_code: attention } = status || {};
-      await change('/sign-in/' + encodeURIComponent(id), 'POST', { callback_url: callbackUrl }, {
-        subject: 'oura attempt ' + id,
-        kind: 'oura-finish',
-        // The last two use the attempt up without connecting anything.
-        refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback'],
-        // Already connected, only the fault it takes away can tell.
-        shown: (read) => read.connected && !read.pending_setup && (!connected || Boolean(attention && !read.attention_code)),
-        over: () => Boolean(status) && !status.connected && !status.pending_setup,
-      });
-      returned = {};
-      patch({ has_app: true, connected: true, attention_code: null, pending_setup: null });
-      frame.notifyBadgesRefresh?.();
+      returned = { id, value: callbackUrl };
+      try {
+        await change('/sign-in/' + encodeURIComponent(id), 'POST', { callback_url: callbackUrl }, {
+          subject: 'oura attempt ' + id,
+          kind: 'oura-finish',
+          // The last two use the attempt up without connecting anything.
+          refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback'],
+          compared: true,
+          // Already connected, only the fault it takes away can tell.
+          shown: (read, before) => Boolean(before) && read.connected && !read.pending_setup
+            && (!before.connected || Boolean(before.attention_code && !read.attention_code)),
+          over: () => Boolean(status) && !status.connected && !status.pending_setup,
+          made() {
+            patch({ has_app: true, connected: true, attention_code: null, pending_setup: null });
+            frame.notifyBadgesRefresh?.();
+          },
+        });
+      } catch (err) {
+        if (err.message === 'denied') forgetReturn();
+        throw err;
+      }
     }
     async function cancelAttempt(id) {
       await change('/sign-in/' + encodeURIComponent(id), 'DELETE', undefined, {
@@ -134,9 +222,11 @@
         repeatable: true,
         refused: ['owner_required', 'attempt_gone', 'storage'],
         shown: (read) => read.pending_setup?.attemptId !== id,
+        made() {
+          patch({ pending_setup: null });
+          frame.notifyBadgesRefresh?.();
+        },
       });
-      patch({ pending_setup: null });
-      frame.notifyBadgesRefresh?.();
     }
     // Frees an attempt of the app's own sign-in once this page is gone.
     function free(id) {
@@ -147,13 +237,22 @@
     function follow(id, gone) {
       const at = screens;
       const wasConnected = status.connected;
-      stopFollowing = ctx.visibleInterval(async () => {
+      look = async () => {
         const doubts = unconfirmed.size;
         try { await readStatus(); } catch (_) { return; }
         if (ended() || at !== screens || status.pending_setup?.attemptId === id) return;
         if (unconfirmed.has('oura attempt ' + id)) gone(global.SolWrites.unsettledText('unconfirmed'));
         else gone(unconfirmed.size < doubts || (status.connected && !wasConnected) ? null : copy('expired'));
-      }, FOLLOW_MS);
+      };
+      stopFollowing = ctx.visibleInterval(() => readAgain(), FOLLOW_MS);
+    }
+    function readAgain() {
+      if (changing) {
+        owed = true;
+        return undefined;
+      }
+      if (ended()) return undefined;
+      return stopFollowing ? look() : refresh();
     }
     function field(parent, label, type, id) {
       const group = frame.el(doc, 'div', 'ss-field');
@@ -171,15 +270,19 @@
     }
     function screen(state) {
       screens += 1;
+      asking = false;
       stopFollowing?.();
-      stopFollowing = null;
+      stopFollowing = look = null;
       clearCopyTimers();
       const shell = frame.renderDetailShell(doc, { title: copy('name'), state, lede: copy('description') });
       root.replaceChildren(shell.card);
       return shell.body;
     }
-    function message(body, text) {
-      body.appendChild(frame.renderNotice(doc, { tone: 'err', text }));
+    // `notice` is a text, or what `change` threw.
+    function message(body, notice) {
+      const line = frame.text(doc, 'span', null, notice.words || notice);
+      body.appendChild(frame.renderNotice(doc, { tone: 'err', children: [line] }));
+      if (notice.subject) told.set(notice.subject, line);
     }
     function errorKey(code) {
       return ({ invalid_callback: 'invalid', attempt_gone: 'expired', authorization_declined: 'declined',
@@ -206,11 +309,11 @@
         cancelBtn.disabled = true;
         try {
           await cancelAttempt(id);
-          returned = {};
           if (!ended()) await load();
         } catch (err) {
           if (ended()) return;
           feedback.textContent = err.words;
+          told.set(err.subject, feedback);
           cancelBtn.disabled = false;
         }
       });
@@ -221,9 +324,8 @@
       const returnRow = frame.el(doc, 'div', 'oura-return-row');
       address.parentNode.appendChild(returnRow);
       returnRow.appendChild(address);
-      if (returned.id !== id) returned = { id, value: '' };
-      address.value = returned.value;
-      address.addEventListener('input', () => { returned.value = address.value; });
+      address.value = returned.value || '';
+      address.addEventListener('input', () => { returned = { id, value: address.value }; });
       address.addEventListener('focus', keepReturnVisible);
       let finishing = false;
       const finish = button(returnRow, t('journal.window.settings.plaud.action.finish'), async () => {
@@ -237,7 +339,7 @@
           if (ended()) return;
           finishing = false;
           if (!err.stays) {
-            await load(err.words);
+            await load(err);
             return;
           }
           feedback.textContent = err.words;
@@ -269,26 +371,39 @@
       if (code === 'storage') return 'load';
       return '';
     }
-    async function load(notice, editApp = false) {
+    // The last one that was asked for draws.
+    async function load(notice, editApp = false, fresh = Boolean(status)) {
       const at = screens;
-      // Without an answer, what was read before still stands.
-      try { await readStatus(Boolean(status)); } catch (_) { /* Drawn below. */ }
-      if (ended() || at !== screens) return;
+      const asked = ++loads;
+      // Without an answer, what was read before still stands. An unconfirmed
+      // change has just been looked for.
+      try {
+        if (notice?.message !== 'unconfirmed') await readStatus(fresh);
+      } catch (_) { /* Drawn below. */ }
+      if (ended() || at !== screens || asked !== loads) return;
       draw(notice, editApp);
     }
     // Reads once, and draws only what that changes.
     async function refresh() {
+      if (!status) {
+        await load(null, false, true);
+        return;
+      }
       const at = screens;
       const before = JSON.stringify(status);
-      const doubts = unconfirmed.size;
+      const doubts = Array.from(unconfirmed.keys()).filter(drawn);
       try { await readStatus(); } catch (_) { return; }
       if (ended() || at !== screens) return;
-      if (unconfirmed.size < doubts) draw();
-      // An app being typed stays.
-      else if (!active && !draft.client && !draft.secret && JSON.stringify(status) !== before) draw(null, editing);
+      if (doubts.some((subject) => !unconfirmed.has(subject))) draw();
+      else drawChanged(before);
+    }
+    function drawChanged(before) {
+      // An app being typed stays, and so does a question.
+      if (!active && !asking && !draft.client && !draft.secret && JSON.stringify(status) !== before) draw(null, editing);
     }
     function draw(notice, editApp = false) {
       editing = editApp;
+      if (status?.pending_setup?.attemptId !== returned.id) returned = {};
       const attentionCode = status && status.connected && typeof status.attention_code === 'string'
         ? status.attention_code.trim()
         : '';
@@ -329,6 +444,7 @@
           attentionCode === 'auth',
         );
         button(actions, t('journal.window.sources.selective.action.disconnect'), () => {
+          asking = true;
           body.replaceChildren(frame.text(doc, 'p', 'ss-note', copy('disconnect')));
           const confirmActions = frame.el(doc, 'div', 'ss-act-row');
           body.appendChild(confirmActions);
@@ -344,10 +460,12 @@
                 // Its storage error can follow part of it.
                 refused: ['owner_required'],
                 shown: (read) => !read.connected,
+                made() {
+                  patch({ connected: false, attention_code: null, pending_setup: null });
+                  frame.notifyBadgesRefresh?.();
+                },
               });
-              patch({ connected: false, attention_code: null, pending_setup: null });
-              frame.notifyBadgesRefresh?.();
-            } catch (err) { problem = err.words; }
+            } catch (err) { problem = err; }
             if (!ended()) await load(problem);
           });
         });
@@ -490,7 +608,7 @@
           notice = copy(errorKey(result.reason || result.outcome));
         }
       } catch (err) {
-        if (!controller.signal.aborted) notice = err.words || copy(errorKey(err.message));
+        if (!controller.signal.aborted) notice = err.words ? err : copy(errorKey(err.message));
       }
       active = null;
       if (ended()) {
@@ -499,16 +617,21 @@
       }
       if (handed) return;
       if (attempt) {
-        try { await cancelAttempt(attempt); } catch (err) { if (explicitCancel) notice = err.words; }
+        try { await cancelAttempt(attempt); } catch (err) { if (explicitCancel) notice = err; }
       }
       if (!ended()) await load(notice, editApp && Boolean(draft.client));
     }
-    // An open attempt is followed on return by itself.
-    ctx.onReturn(() => (stopFollowing ? undefined : refresh()));
+    // A sign-in that is followed reads by itself, unless it is only followed
+    // since the page came back.
+    ctx.onReturn(() => {
+      owed = true;
+      ctx.setTimeout(() => { if (owed) readAgain(); }, 0);
+    });
     void load();
     return {
       dispose() {
         disposed = true;
+        returned = {};
         clearCopyTimers();
         if (active) active.abort();
       },

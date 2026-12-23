@@ -557,6 +557,8 @@ module.exports = async function lunchMoneyCases(dir) {
       },
       done: (h) => Boolean(box(h, 'synced.7')),
       kept: (h) => assert.strictEqual(token(h).value, 'tok-1'),
+      elsewhere: (h) => { h.setup = { ...SETUP, attempt: 'att-other' }; },
+      refusal: { status: 400, body: { reason_code: 'token' }, says: (h) => say(h, 'error.token') },
       after: [EMPTY],
     },
     estimate: {
@@ -568,6 +570,7 @@ module.exports = async function lunchMoneyCases(dir) {
       },
       done: (h) => estimating(h),
       kept: (h) => assert.strictEqual(box(h, 'synced.7').checked, true),
+      refusal: { status: 400, body: { reason_code: 'selection' }, says: (h) => say(h, 'error.selection') },
       after: [EMPTY],
     },
     connect: {
@@ -575,6 +578,8 @@ module.exports = async function lunchMoneyCases(dir) {
       press: (h) => reviewing(h) && primary(h),
       done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.textContent.includes('Cedar'),
       kept: (h) => assert.ok(reviewing(h)),
+      elsewhere: (h) => { h.budgets = [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' } }]; },
+      refusal: { status: 400, body: { reason_code: 'token' }, says: (h) => say(h, 'error.token') },
       // The setup is over once it is connected, and the check begins after that.
       after: [EMPTY, { status: 410, body: { reason_code: 'expired' } }, { status: 503, body: { reason_code: 'storage' } }],
     },
@@ -583,12 +588,14 @@ module.exports = async function lunchMoneyCases(dir) {
       press: (h) => reviewing(h) && primary(h),
       done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.textContent.includes('Cedar'),
       kept: (h) => assert.ok(reviewing(h)),
+      elsewhere: (h) => { h.budgets = [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' } }]; },
     },
     'connect again with the same accounts': {
       open: page({ budgets: [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' } }], setup: { ...ready, expected_id: 123 } }),
       press: (h) => reviewing(h) && primary(h),
       done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.budgets[0].checked === null,
       kept: (h) => assert.ok(reviewing(h)),
+      elsewhere: (h) => { h.budgets = [{ ...h.budgets[0], checked: null }]; },
     },
     'connect again over a token that failed, checked by the time it is read': {
       async open() {
@@ -599,6 +606,7 @@ module.exports = async function lunchMoneyCases(dir) {
       press: (h) => reviewing(h) && primary(h),
       done: (h) => shownState(h) === 'on',
       kept: (h) => assert.ok(reviewing(h)),
+      elsewhere: (h) => { h.budgets = [{ ...h.budgets[0], error: null }]; },
     },
     'cancel a setup': {
       open: page({ setup: SETUP }),
@@ -606,18 +614,24 @@ module.exports = async function lunchMoneyCases(dir) {
       done: (h) => Boolean(token(h)),
       repeatable: true,
       after: [{ status: 410, body: { reason_code: 'expired' } }],
+      refusal: { status: 503, body: { reason_code: 'storage' }, says: (h) => say(h, 'error.failed') },
     },
     'check now': {
       open: page({ budgets: [BUDGET] }),
       press: (h) => h.root.querySelector('[data-lm-check="123"]').click(),
       done: (h) => Boolean(h.root.querySelector('[data-lm-syncing="true"]')) && h.root.querySelector('[data-lm-check="123"]').disabled,
       after: [EMPTY, { status: 409, body: { reason_code: 'busy' } }, { status: 503, body: { reason_code: 'storage' } }],
+      elsewhere: (h) => { h.budgets = [{ ...h.budgets[0], checked: BUDGET.checked + 3600 }]; },
+      anew: true,
+      joins: true,
+      refusal: { status: 400, body: { reason_code: 'selection' }, says: (h) => say(h, 'error.selection') },
     },
     pause: {
       open: page({ budgets: [BUDGET] }),
       press: press(PAUSE),
       done: (h) => Boolean(button(h, RESUME)) && shownState(h) === 'paused',
       repeatable: true,
+      refusal: { status: 400, body: { reason_code: 'selection' }, says: (h) => say(h, 'error.selection') },
       after: [EMPTY, { status: 503, body: { reason_code: 'storage' } }],
     },
     resume: {
@@ -633,10 +647,34 @@ module.exports = async function lunchMoneyCases(dir) {
         press(DISCONNECT)(h);
       },
       done: (h) => shownState(h) === 'ready_to_set_up' && !h.root.querySelector('[data-lm-check="123"]'),
+      undone: (h) => { h.budgets = [BUDGET]; },
+      refusal: { status: 400, body: { reason_code: 'selection' }, says: (h) => say(h, 'error.selection') },
       after: [EMPTY, { status: 503, body: { reason_code: 'storage' } }],
     },
   };
   await harness.lostReplies(test, CHANGES);
+  const renamed = { elsewhere: (h) => { h.budgets = [{ ...BUDGET, name: 'Renamed' }]; }, current: (h) => h.root.textContent.includes('Renamed') };
+  await harness.throughLock(test, {
+    'a connected budget': { open: page({ budgets: [BUDGET] }), ...renamed },
+    'nothing connected yet': { open: page({}), elsewhere: (h) => { h.budgets = [BUDGET]; }, current: (h) => shownState(h) === 'on' },
+    'a token half typed': {
+      open: page({}),
+      leave: (h) => h.type('#lunchmoney-token', 'tok-half'),
+      there: (h) => token(h)?.value === 'tok-half',
+    },
+    'accounts picked': {
+      open: page({ setup: SETUP }),
+      leave: (h) => tick(h, 'synced.7'),
+      there: (h) => box(h, 'synced.7')?.checked === true,
+    },
+    'the question before a disconnect': {
+      open: page({ budgets: [BUDGET] }),
+      leave: press(DISCONNECT),
+      there: (h) => Boolean(button(h, CANCEL)) && !button(h, PAUSE),
+      close: press(CANCEL),
+      ...renamed,
+    },
+  });
 
   await test('a connect the journal calls expired goes back to the token, also when the budget was connected already', async () => {
     for (const budgets of [[], [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' }, error: 'token' }]]) {
@@ -694,6 +732,103 @@ module.exports = async function lunchMoneyCases(dir) {
     assert.strictEqual(h.alerts(), say(h, 'error.limited'));
     assert.strictEqual(box(h, 'synced.7').checked, true);
     assert.strictEqual(await asked(h, 5000), 0);
+    h.dispose();
+  });
+
+  await test('one estimate read that never answers doesn\'t end the wait for it', async () => {
+    const h = await budgetPage(dir, { setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } });
+    await h.advance(1000);
+    h.readTakes = 1e9;
+    await h.advance(500);
+    h.readTakes = 0;
+    h.setup = { ...h.setup, state: 'ready', estimate: ESTIMATE };
+    await h.advance(60000);
+    assert.ok(reviewing(h));
+    h.dispose();
+  });
+
+  await test('a return while a change is on its way is made good when the change ends', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET, { ...BUDGET, id: 456, name: 'Other' }] });
+    h.mode = { refuse: true, hold: true, ...harness.UNSENT };
+    press(PAUSE)(h);
+    await h.settle();
+    h.budgets = [BUDGET, { ...BUDGET, id: 456, name: 'Renamed' }];
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    h.held.shift()();
+    await h.settle();
+    assert.ok(h.root.textContent.includes('Renamed'));
+    // How it ended is still said.
+    assert.notStrictEqual(h.alerts(), '');
+    h.dispose();
+  });
+
+  await test('a late answer leaves a form alone, and tells a refusal there in a notice', async () => {
+    for (const [mode, notices] of [['slow', []], [{ refuse: true, hold: true, status: 400, body: { reason_code: 'selection' } }, ['error.selection']]]) {
+      const h = await budgetPage(dir, { budgets: [BUDGET] });
+      h.mode = mode;
+      press(PAUSE)(h);
+      await h.advance(100000);
+      h.root.querySelector('[data-lm-add="true"]').click();
+      h.type('#lunchmoney-token', 'tok-half');
+      h.held.shift()();
+      await h.settle();
+      assert.strictEqual(token(h).value, 'tok-half');
+      assert.deepStrictEqual(h.notices.map((one) => one.title), notices.map((key) => say(h, key)));
+      h.dispose();
+    }
+  });
+
+  await test('a change that was made after all is shown in a list that no longer tells the doubt', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET, { ...BUDGET, id: 456, name: 'Other' }] });
+    h.mode = 'slow';
+    press(PAUSE)(h);
+    await h.advance(100000);
+    h.mode = 'ok';
+    h.root.querySelector('[data-lm-check="456"]').click();
+    await h.settle();
+    assert.strictEqual(h.alerts(), '');
+    assert.ok(!button(h, RESUME));
+    h.held.shift()();
+    await h.settle();
+    assert.ok(button(h, RESUME));
+    h.dispose();
+  });
+
+  await test('a late reason stays said while the list goes on, and leaves the doubt about another change', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET] });
+    h.mode = { refuse: true, hold: true, status: 400, body: { reason_code: 'selection' } };
+    press(PAUSE)(h);
+    await h.advance(100000);
+    h.held.shift()();
+    await h.settle();
+    assert.strictEqual(h.alerts(), say(h, 'error.selection'));
+    h.budgets = [{ ...BUDGET, name: 'Renamed' }];
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(h.root.textContent.includes('Renamed'));
+    assert.strictEqual(h.alerts(), say(h, 'error.selection'));
+    press(PAUSE)(h);
+    await h.advance(100000);
+    h.mode = 'never';
+    h.root.querySelector('[data-lm-check="123"]').click();
+    await h.advance(8000);
+    h.held.shift()();
+    await h.settle();
+    assert.strictEqual(h.alerts(), h.unsettled('unconfirmed'));
+    assert.deepStrictEqual(h.notices.map((one) => one.title), [say(h, 'error.selection')]);
+    h.dispose();
+  });
+
+  await test('a setup that was over before its cancel is gone, also when the read after it misses', async () => {
+    const h = await budgetPage(dir, { setup: SETUP });
+    h.mode = { refuse: true, status: 410, body: { reason_code: 'expired' } };
+    h.readFails = 500;
+    press(CANCEL)(h);
+    await h.settle();
+    assert.ok(token(h));
     h.dispose();
   });
 
