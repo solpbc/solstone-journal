@@ -243,6 +243,7 @@
 
     let disposed = false;
     let requestSeq = 0;
+    let presses = 0;
     let endPoll = null;
     let pollAnswers = 0;
     let endLook = null;
@@ -312,12 +313,15 @@
     function applyServerPayload(payload, flags) {
       const f = flags || {};
       if (f.isPoll && lookedFor) {
-        if (!lookedFor(payload)) return;
+        // The press can still land while the run it was made on waits. A review
+        // that has gone on from there is drawn, whoever took it on.
+        if (!lookedFor(payload) && payload?.kind === 'selection_ready' && payload.run_id === state.data?.run_id) return;
         global.SolWrites.settled(ctx, subject);
       } else if (f.isPoll && JSON.stringify(payload) === JSON.stringify(state.data)) {
         return;
       }
       lookFor(null);
+      presses += 1;
       readOwed = false;
       const kind = payload && typeof payload === 'object' ? payload.kind : null;
       state.busy = false;
@@ -381,6 +385,7 @@
         if (isDead() || seq !== requestSeq) return;
         if (error.status === 410) {
           stopPoll();
+          lookFor(null);
           if (f.isPoll && state.view === 'confirmed') {
             paint();
             return;
@@ -396,6 +401,7 @@
           state.data = null;
           state.busy = false;
           stopPoll();
+          lookFor(null);
           paint();
           return;
         }
@@ -423,7 +429,8 @@
       if (isDead() || state.busy || state.view !== 'selection_ready' || !state.data) return;
       const runId = nonEmptyString(state.data.run_id);
       if (!runId) return;
-      const seq = ++requestSeq;
+      requestSeq += 1;
+      const press = ++presses;
       state.busy = true;
       state.actionError = '';
       state.staleNotice = false;
@@ -441,8 +448,9 @@
           if (result.state !== 'saved') global.AppServices.notifications.show({ icon: 'triangle-alert', title: reason, action: where });
           return;
         }
-        if (seq !== requestSeq) return;
+        if (press !== presses) return;
         if (result.state === 'saved') {
+          requestSeq += 1;
           applyServerPayload(result.value || read, { fromStale409: false });
           return;
         }

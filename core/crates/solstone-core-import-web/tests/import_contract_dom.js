@@ -22,6 +22,13 @@ const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
 let cases = 0;
+let pinRanOut = false;
+// Once for "lock now", and once for a PIN whose time ran out.
+async function testLocked(name, fn) {
+  for (pinRanOut of [false, true]) await test(pinRanOut ? `${name} (the PIN's time ran out)` : name, fn);
+  pinRanOut = false;
+}
+
 async function test(name, fn) {
   try {
     await fn();
@@ -853,11 +860,13 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     hide(hidden) { doc.hidden = hidden; doc.fire({ type: 'visibilitychange' }); },
     // Another tab, and back.
     async away() { page.hide(true); await settle(); page.hide(false); await settle(); },
-    // As the shell does it: "lock now", the time limit or an expired PIN.
+    // As the shell does it. "lock now" is told twice. When the PIN's time runs
+    // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
       window.solDashboardLock = { covered: true, beforeNavigation: async () => 'open' };
       window.fire({ type: 'sol-dashboard-pin-needed' });
-      window.fire({ type: 'sol-dashboard-lock-engaged' });
+      if (pinRanOut) page.shellHears.forEach(({ fn }) => fn.call(window, { type: 'sol-dashboard-lock-engaged' }));
+      else window.fire({ type: 'sol-dashboard-lock-engaged' });
       window.SolWrites.lock();
       await settle();
     },
@@ -972,6 +981,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       window.apiJson = (url, opts) => apiJson(url, { ...opts, viaApi: true });
     }
   }
+  page.shellHears = window.listeners.get('sol-dashboard-lock-engaged') || [];
   window.AppServices.visibleInterval = (fn, ms) => {
     let timer = null;
     const pause = () => { window.clearInterval(timer); timer = null; };
@@ -3204,6 +3214,28 @@ module.exports = async function importContractCases(crateDir) {
     assert.deepStrictEqual([p.window.SolQuestion.asked, j.commits.length], [0, 1]);
   });
 
+  await test("a start refused while the journal can't say how the import stands is a maybe, and asks before it goes again", async () => {
+    for (const state of ['unread', 'consumed']) {
+      const j = keeping((key) => key.endsWith('/start'));
+      j.mode = 'refuse-409';
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.answers[`GET /app/import/api/${SAVED}`] = () => {
+        const row = j.rows.get(SAVED);
+        if (!j.sent.length) return detailAnswer(SAVED, row);
+        return state === 'unread' ? new Answered(500, { error: 'no', reason_code: 'the_reason' }) : detailAnswer(SAVED, { ...row, saved_start: { state, active: false } });
+      };
+      await guidedTwice(p);
+      assert.deepStrictEqual([j.sent.length, said(p)], [1, [unsettled(p)]], state);
+      j.answers = {};
+      // A preview can come first.
+      for (let press = 0; press < 2 && !p.window.SolQuestion.asked; press += 1) {
+        p.press(p.byId('guidedStartBtn'));
+        await settle();
+      }
+      assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [1, 1], state);
+    }
+  });
+
   await test('a start with no answer and nothing to show for it: said so, one request, and not sent again without a yes', async () => {
     const j = keeping((key) => key.endsWith('/start'));
     j.mode = 'never';
@@ -4022,7 +4054,7 @@ module.exports = async function importContractCases(crateDir) {
     const quiet = (p) => [p.notices.length, p.errors.length, p.window.location.href].join();
 
     for (const answered of [false, true]) {
-      await test(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
+      await testLocked(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
         const { j, p, call, shown } = await openChange(change);
         await p.lock();
         const before = [shown(), quiet(p)];
@@ -4039,7 +4071,7 @@ module.exports = async function importContractCases(crateDir) {
       });
     }
 
-    await test(`a lock: ${name}, made only after it`, async () => {
+    await testLocked(`a lock: ${name}, made only after it`, async () => {
       const { j, p, call, shown } = await openChange(change);
       await p.lock();
       const before = shown();
@@ -4072,7 +4104,121 @@ module.exports = async function importContractCases(crateDir) {
     });
   }
 
-  await test('a lock over the list: one read, what was selected stays, and the next delete works', async () => {
+  const tick = (p, id) => {
+    const box = p.q(`tr[data-import-id="${id}"] input[data-import-pick]`);
+    box.checked = true;
+    p.press(box);
+  };
+  const picked = (p) => p.qa('input[data-import-pick]').filter((box) => box.checked).map((box) => box.closest('tr').getAttribute('data-import-id'));
+
+  await test('what is chosen while a delete is out stays chosen when it is answered', async () => {
+    const third = '20261102_090000';
+    for (const [ids, only] of [[DONE, 'DELETE'], [[DONE, SECOND], '/imports/delete']]) {
+      const j = keeping((key) => key.startsWith(only) || key.endsWith(only));
+      j.rows.set(third, { status: 'success' });
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.mode = 'held';
+      await confirmDelete(p, ids);
+      tick(p, third);
+      p.held().find((call) => call.method !== 'GET').answer(j.land());
+      await settle();
+      assert.ok([ids].flat().every((id) => !p.q(`tr[data-import-id="${id}"]`)));
+      assert.deepStrictEqual(picked(p), [third], only);
+      assert.ok(!p.byId('importPickBar').hidden);
+      j.mode = 'ok';
+      p.press(p.byId('importPickDelete'));
+      await settle();
+      p.press(p.byId('importDeleteModalConfirm'));
+      await settle();
+      assert.ok(!p.q(`tr[data-import-id="${third}"]`) && p.byId('importPickBar')?.hidden !== false);
+    }
+  });
+
+  await testLocked('a delete found after a lock ends the selection it was made from', async () => {
+    for (const [ids, only] of [[DONE, 'DELETE'], [[DONE, SECOND], '/imports/delete']]) {
+      const j = keeping((key) => key.startsWith(only) || key.endsWith(only));
+      j.rows.set('20261102_090000', { status: 'success' });
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.mode = 'held';
+      await confirmDelete(p, ids);
+      const call = p.held().find((one) => one.method !== 'GET');
+      await p.lock();
+      j.land();
+      call.fail();
+      await p.unlock();
+      assert.ok(gone([ids].flat()[0])(p));
+      assert.ok(p.byId('importPickBar').hidden && !p.byId('importSelectBtn').hidden, only);
+      assert.strictEqual(p.qa('input[data-import-pick]').length, 0, only);
+    }
+  });
+
+  await test('the list is read after a delete also while a save is out from before another tab', async () => {
+    const j = keeping((key) => key.endsWith('/save'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    j.mode = 'held';
+    await startGuided(p);
+    const save = p.held().find((call) => call.method !== 'GET');
+    await p.away();
+    p.window.history.back();
+    await settle();
+    await confirmDelete(p, DONE);
+    assert.ok(gone(DONE)(p), 'its row is gone at once');
+    const before = p.calls.filter(isList).length;
+    save.answer(j.land());
+    await settle();
+    assert.ok(p.calls.filter(isList).length > before, 'and the read the return owes is still made');
+  });
+
+  await test("an import's own page is read again also while a change is out from before another tab", async () => {
+    const { p, shown } = await openChange(CHANGES['its own page: a setting']);
+    await p.away();
+    const before = shown();
+    p.streams.filter((stream) => !stream.stopped).forEach((stream) => stream.fn({ event: 'completed', import_id: SAVED }));
+    await settle();
+    assert.strictEqual(shown() - before, 1);
+  });
+
+  await test("a set's receipt counts nothing by a list that couldn't be read on the return", async () => {
+    const j = keeping((key) => key.endsWith('/imports/delete'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    j.mode = 'held';
+    await confirmDelete(p, [DONE, SECOND]);
+    const call = p.held().find((one) => one.method !== 'GET');
+    await p.away();
+    j.answers['GET /app/import/api/list'] = () => new Answered(500, { error: 'no', reason_code: 'the_reason' });
+    call.answer({ done: [], failed: [{ id: DONE, key: 'other' }, { id: SECOND, key: 'other' }] });
+    await settle();
+    const receipt = p.notices.at(-1);
+    assert.ok(receipt && !receipt.message, receipt?.message);
+  });
+
+  await test('a start answered once its owner has gone back leaves the page where it is', async () => {
+    for (const [name, leave] of [
+      ['a start from the guide', async (p) => { p.window.history.back(); await settle(); }],
+      ['a start of one file', async (p) => { p.press(p.byId('detectModal')); await settle(); }],
+    ]) {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      await leave(p);
+      assert.strictEqual(p.byId('detectModal').style.display === 'block', false);
+      const { hash } = p.window.location;
+      const guide = p.byId('importGuide').style.display;
+      p.press(p.byId('importSelectBtn'));
+      tick(p, DONE);
+      p.press(p.byId('importPickDelete'));
+      await settle();
+      const asked = p.byId('importDeleteModal').style.display;
+      call.answer(j.land());
+      await settle();
+      assert.strictEqual(p.window.location.hash, hash, name);
+      assert.strictEqual(p.byId('importDeleteModal').style.display, asked, name);
+      assert.strictEqual(p.byId('importGuide').style.display, guide, name);
+      assert.ok(p.q(`tr[data-import-id="${SAVED}"]`), `${name}: the list has it`);
+      assert.deepStrictEqual(picked(p), [DONE], name);
+      assert.strictEqual(said(p).length, 0);
+    }
+  });
+
+  await testLocked('a lock over the list: one read, what was selected stays, and the next delete works', async () => {
     const j = keeping();
     const p = await boot(env, '/app/import/', { answers: j.answer });
     p.press(p.byId('importSelectBtn'));
@@ -4096,7 +4242,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.ok(gone(DONE)(p));
   });
 
-  await test('a lock over a guide: the file, the note and the next step stay', async () => {
+  await testLocked('a lock over a guide: the file, the note and the next step stay', async () => {
     const j = keeping();
     const p = await boot(env, '/app/import/', { answers: j.answer });
     await pressOn('[data-import-source="chatgpt"]')(p);
@@ -4114,7 +4260,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(j.rows.get(SAVED).import_json.setting, 'planning');
   });
 
-  await test("a lock over an import's own page: one read, and the note and the question stay", async () => {
+  await testLocked("a lock over an import's own page: one read, and the note and the question stay", async () => {
     const j = keeping();
     j.rows.set(SAVED, stagedText());
     const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
@@ -4133,7 +4279,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.window.location.pathname, '/app/import/');
   });
 
-  await test('after a lock, a press on a save or a start that went through sends nothing again', async () => {
+  await testLocked('after a lock, a press on a save or a start that went through sends nothing again', async () => {
     for (const [name, again] of [['a save from the guide', '#guidedStartBtn'], ['a save of one file', '#importForm'], ['a start from the guide', '#guidedStartBtn']]) {
       const { j, p, call } = await openChange(CHANGES[name]);
       await p.lock();
