@@ -448,12 +448,13 @@ before it changes anything, or is a function of the error. The answers are
 `refused`, `denied` (a `401` or `403` from the journal), `not_sent` (the change
 never reached the journal) and `unknown`. A `500` is `unknown`, because the
 journal can save a change and then fail. So is a lost reply, any other status
-you didn't list, and a refusal you listed, or one by the phone's proxy, if the
-page was hidden or the link lost while the change was on its way: the browser
-may have sent it twice. A bare status from 500 up never counts as listed,
-because a gateway can send it. Don't tell the owner that an `unknown` change failed, and don't send it
-again. The journal can still finish a change after the connection goes, so a
-read that doesn't show it yet doesn't mean it failed.
+you didn't list, and a refusal you listed if the link was lost while the change
+was on its way: the browser may have sent it twice. A refusal by the phone's
+proxy is `unknown` then too, and also if the page was hidden meanwhile. A bare
+status from 500 up never counts as listed, because a gateway can send it. Don't
+tell the owner that an `unknown` change failed, and don't send it again. The
+journal can still finish a change after the connection goes, so a read that
+doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
 it, reads the saved state when the reply is lost, and says what became of it. Its
