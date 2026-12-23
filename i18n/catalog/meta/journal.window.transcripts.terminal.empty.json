@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a terminal entry has no text to read. Its technical details follow.",
+  "context": "Journal window, an open terminal entry in the reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d471e2e5730d9181501276581314a1f4435d85072b31ac196751cc837d15389a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

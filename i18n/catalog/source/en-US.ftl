@@ -16735,11 +16735,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] this segment holds location only: { $readings } readings.
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-        [one] { $start_time } · 1 reading
-       *[other] { $start_time } · { $readings } readings
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
         [one] show 1 location segment
        *[other] show { $segments } location segments
@@ -16951,6 +16946,8 @@ journal.window.transcripts.stretch.removed.range.and.when = { $when ->
         [tomorrow] it went with everything from { $date_range }, and it comes back only with all of it. it erases tomorrow unless you recover it.
        *[date] it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_day } unless you recover it.
     }
+
+journal.window.transcripts.terminal.empty = this terminal entry has no text.
 
 journal.window.transcripts.timeline.day.range = day timeline ({ $start_time }–{ $end_time })
 
@@ -33014,6 +33011,8 @@ journal.window.transcripts.browse.at = at { $time }
 journal.window.transcripts.browse.gap = no entries in this window
 
 journal.window.transcripts.browse.filtered = nothing from this source here
+
+journal.window.transcripts.browse.absent = nothing from this source on this day
 
 journal.window.transcripts.browse.past = earlier at { $time }
 

@@ -115,10 +115,12 @@
     filter.prepend(glyph('filter'));
     root.hidden = false;
     wrap.classList.add('tr-browsing');
+    // On a clock with AM and PM a time takes more room.
+    wrap.classList.toggle('tr-b-am-pm', host.shortClock(780) !== host.clock(780));
     if (header) nav.append(header);
     top?.append(filter);
     root.parentElement.append(overview);
-    const { clock, identity, minutes } = host;
+    const { clock, clockLabel, shortClock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
     wrap.append(dialog);
     const detail = element('div', 'dialog-content');
@@ -132,6 +134,9 @@
     let rows = [], sources = [], shown = [], current = null;
     // Index only visible members. A source can share a key with another source.
     const groups = new Map();
+    // What each source is called, and the source each stream is shown under.
+    const sourceNames = new Map();
+    const sourceMembers = new Map();
     function burst(seg) {
       return groups.get(identity(seg)) || null;
     }
@@ -176,14 +181,14 @@
       if (container.querySelector('.tr-b-jump')) return;
       const targets = new Map();
       for (const stamp of container.querySelectorAll('.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)')) {
-        const label = stamp.textContent.trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
+        const label = (stamp.dataset.clock || stamp.textContent).trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
         if (label && !targets.has(label)) targets.set(label, stamp.closest('.tr-entry') || stamp);
       }
       if (targets.size < 3 || container.textContent.length < 1800) return;
       const jump = element('select', 'jump');
       jump.setAttribute('aria-label', render('minute'));
       jump.append(new Option(render('minute'), ''));
-      for (const label of targets.keys()) jump.append(new Option(label, label));
+      for (const label of targets.keys()) jump.append(new Option(clock(minutes(label)), label));
       jump.addEventListener('change', () => {
         const entry = targets.get(jump.value);
         if (!entry) return;
@@ -206,7 +211,10 @@
     const choice = r => r && current && r.id === current.id;
     const pool = () => rows.filter(r => !lane || r.source === lane);
     const timed = () => pool().filter(r => r.start !== null);
-    const windowText = () => clock(at) + ' – ' + clock(at + span);
+    const entryCount = count => window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
+      ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)],
+    ]);
+    const windowText = () => clock(at) + ' – ' + (at + span === 1440 ? clockLabel(1440) : clock(at + span));
     const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
 
     function makeRow(seg) {
@@ -216,7 +224,7 @@
       const point = seg.timing ? seg.timing === 'moment' : seg.locationRow || host.moment(seg);
       return {
         seg, start, end: start === null ? null : point || end === start ? start + 1 : end < start ? 1440 : end,
-        id: identity(seg), source: seg.stream, label: [host.label(seg), seg.capture_zone?.label].filter(Boolean).join(' · '),
+        id: identity(seg), source: host.sourceOf(seg), label: [host.label(seg), seg.capture_zone?.label].filter(Boolean).join(' · '),
         kind: host.kind(seg), photo: !!seg.visual || (!seg.timing && host.photo(seg)), title: host.title(seg),
       };
     }
@@ -235,6 +243,7 @@
           id: JSON.stringify(['body', event.start, event.end, event.kind]), source: '@body' });
       }
       rows.sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
+      nameSources();
       sources = [...new Set(rows.map(r => r.source))];
       groups.clear();
       const byKey = new Map(rows.filter(r => r.seg).map(r => [r.id, r.seg]));
@@ -246,6 +255,32 @@
         }
       }
       current = data.selected && rows.find(r => r.id === identity(data.selected));
+    }
+
+    // Two sources that would read the same in the chooser are told apart by
+    // their account. Where the journal holds no such name they are one source.
+    function nameSources() {
+      sourceNames.clear();
+      sourceMembers.clear();
+      const bySource = new Map();
+      for (const r of rows) {
+        if (!bySource.has(r.source)) bySource.set(r.source, []);
+        bySource.get(r.source).push(r);
+      }
+      const named = [...bySource].map(([source, group]) => ({ source, group, name: sourcePresentation(source, group).name }));
+      const first = new Map();
+      for (const { source, group, name } of named) {
+        const alike = named.filter(other => other.name === name).length > 1;
+        const full = alike ? [name, host.sourceAccount(source)].filter(Boolean).join(' · ') : name;
+        const kept = first.get(full) || source;
+        first.set(full, kept);
+        sourceNames.set(kept, full);
+        for (const r of group) {
+          r.source = kept;
+          if (r.seg) sourceMembers.set(r.seg.stream, kept);
+        }
+        sourceMembers.set(source, kept);
+      }
     }
 
     function writeAddress(push = false, clear = false) {
@@ -315,7 +350,8 @@
     }
     function open(r, keepMinute = false, thumbnail = false) {
       if (r.event) return host.openBody(r.event);
-      const photo = thumbnail && r.seg.types?.includes('image');
+      // A photo opens on its photos, from the strip and the list alike.
+      const photo = r.seg.types?.includes('image') && (thumbnail || ['image', 'screenshots'].includes(r.kind));
       const cue = photo ? null : cueFor(r);
       const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
       if (!current && inWindow(r, at, at + span) && cue?.clock && (minute < at || minute >= at + span)) {
@@ -357,6 +393,8 @@
     const KIND_ORDER = ['audio', 'screen', 'screenshots', 'image', 'location', 'browser', 'social', 'glow', 'folder', 'markdown', 'body'];
     function sourcePresentation(source, group) {
       if (!source) return { name: render('all'), kind: 'list' };
+      const sourceName = () => host.sourceLabel(source)
+        + (group.length || !host.sourceAccount(source) ? '' : ' · ' + host.sourceAccount(source));
       const rawKinds = [];
       for (const r of group) {
         if (r.kind === 'both') rawKinds.push('audio', 'screen');
@@ -368,20 +406,29 @@
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
       if (uniqueKinds.length > 1) {
-        const device = host.sourceLabel(source);
+        const device = sourceName();
         const labels = [];
         for (const k of uniqueKinds) {
           const text = typeof host.kindLabel === 'function' ? host.kindLabel(k) : k;
           if (text && !labels.includes(text)) labels.push(text);
         }
         const suffix = window.JournalI18n.list(labels);
-        const name = device ? (suffix ? device + ' · ' + suffix : device) : (suffix || host.sourceLabel(source));
-        return { name, kind: 'multi' };
+        const name = device ? (suffix ? device + ' · ' + suffix : device) : (suffix || device);
+        return { name: sourceNames.get(source) || name, kind: 'multi' };
       }
       return {
-        name: group[0]?.label || host.sourceLabel(source),
+        name: sourceNames.get(source) || group[0]?.label || sourceName(),
         kind: group[0]?.kind || 'unknown',
       };
+    }
+    // A picked source with nothing in view is shown at its entry nearest the
+    // time that was.
+    function toNearest() {
+      const list = timed();
+      if (!lane || !list.length || list.some(r => inWindow(r, at, at + span))) return false;
+      const away = r => Math.max(r.start - cursor, cursor - r.end + 1, 0);
+      position(list.reduce((nearest, r) => away(r) < away(nearest) ? r : nearest).start);
+      return true;
     }
     function pickSource() {
       const choices = lane && !sources.includes(lane) ? [lane, ...sources] : sources;
@@ -392,7 +439,7 @@
           dialog.close();
           lane = source;
           line = 0;
-          filterChanged();
+          filterChanged(toNearest());
         }, 'option');
         b.dataset.kind = kind;
         b.append(glyph(kind), element('span', 'name', name), element('b', 'count', group.length));
@@ -408,7 +455,7 @@
       time.id = 'trBrowseTime';
       time.type = 'time';
       time.required = true;
-      time.value = clock(cursor);
+      time.value = host.clockValue(cursor);
       const go = element('button', 'go', render('go'));
       go.type = 'submit';
       form.append(label, box('time-row', time, go));
@@ -484,7 +531,7 @@
       const cursorMark = element('span', 'cursor');
       cursorMark.style.left = cursor / 14.4 + '%';
       marks.append(region, grip, cursorMark);
-      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
+      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', shortClock(t * 60, t))));
       ticks.dir = 'ltr';
       slider.dir = 'ltr';
       return box('coverage', marks, box('scrub', slider), tip, ticks);
@@ -558,7 +605,7 @@
           if (style === 'row') label.append(by);
           else words.append(by);
         }
-        words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
+        words.append(element('span', cue || r.seg?.place ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
         if (style !== 'card') {
           media.querySelector('.tr-b-glyph')?.remove();
           media.prepend(icon);
@@ -692,7 +739,10 @@
         const m = hour * 60;
         const set = data.filter(r => inWindow(r, m, m + 60));
         const cell = button('', () => move(m, 60), 'hour');
-        const title = box('bar', element('time', '', clock(m)), element('span', 'count', set.length));
+        // An entry counts once, in the hour it starts, though every hour it
+        // runs into shows it.
+        const starts = data.filter(r => Math.floor(r.start / 60) === hour).length;
+        const title = box('bar', element('time', '', clock(m)), element('span', 'count', starts));
         cell.append(title);
         if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
         const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow) || set[0];
@@ -733,7 +783,7 @@
       if (!shown.length && !incomplete) {
         const before = data.filter(r => r.start < at).at(-1);
         const after = data.find(r => r.start >= at + span);
-        const blank = box('blank', element('p', '', render(lane ? 'filtered' : 'gap')));
+        const blank = box('blank', element('p', '', render(!lane ? 'gap' : pool().length ? 'filtered' : 'absent')));
         if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => open(before)));
         if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => open(after)));
         if (lane) blank.append(button(render('all'), () => { lane = ''; filterChanged(); }));
@@ -766,12 +816,7 @@
             if (!window.solRouter?.navigate?.(href)) window.location.href = href;
           }, 'option');
           const title = window.DateNav.controlLabel(d.day);
-          const countLabel = d.count
-            ? window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
-              ['quantity', window.JournalI18n.cardinalQuantity(d.count)],
-              ['count', String(d.count)],
-            ])
-            : render('none');
+          const countLabel = d.count ? entryCount(d.count) : render('none');
           const cues = box('copy', element('b', '', title), element('span', 'source', countLabel));
           for (const c of d.cues || []) {
             const by = provenance(c);
@@ -861,7 +906,7 @@
           const frame = frames.get(identity(seg));
           const item = tile(frame, 'thumb');
           if (Number.isFinite(seg.start_sec)) {
-            item.querySelector('time').textContent = clock(frame.start) + ':' + String(seg.start_sec % 60).padStart(2, '0');
+            item.querySelector('time').textContent = clock(frame.start, seg.start_sec % 60);
           }
           films.append(item);
         }
@@ -927,7 +972,7 @@
       }
       const source = button('', pickSource, 'sources');
       const { name } = sourcePresentation(lane, pool());
-      source.append(glyph('filter'), element('span', 'count', pool().length), element('span', 'source', name));
+      source.append(glyph('filter'), element('span', 'count', entryCount(pool().length)), element('span', 'source', name));
       pressed(filter, !!lane);
       const toolbar = box('bar', pressed(source, !!lane));
       if (!onlyDates) toolbar.append(views);
@@ -974,7 +1019,8 @@
           ? box('failed', element('span', '', render('locationerror')), button(render('retry'), host.retryLocation))
           : element('span', 'break', render('loading')));
       }
-      if (!onlyDates) list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
+      const absent = lane && !pool().length;
+      if (!onlyDates) list.append(mode === 'hours' && !absent ? hours(data) : ledger(data, incomplete));
       if (untimed.length) {
         const group = element('details', 'untimed');
         group.open = Boolean(expanded) || untimed.some(choice) || !data.length;
@@ -985,7 +1031,10 @@
       const notice = host.linkNotice();
       if (notice) list.prepend(box('notice', notice, button(render('close'), back, 'arrow', '×')));
       root.append(list);
-      if (!onlyDates && lane !== '@body') root.append(button(render('week'), compare, 'week'));
+      // The other days are asked for by one stream, so a source of several has
+      // no such comparison.
+      const comparable = !lane || (pool().length ? pool().every(r => r.seg?.stream === lane) : !lane.startsWith('import.') && lane !== '@body');
+      if (!onlyDates && comparable) root.append(button(render('week'), compare, 'week'));
       root.dataset.mode = mode;
       const map = !onlyDates && !current && mode !== 'hours';
       wrap.classList.toggle('tr-b-map', map);
@@ -1033,6 +1082,8 @@
         restore();
       }
       collect(data);
+      // An address can name one stream of a source shown as one.
+      lane = sourceMembers.get(lane) || lane;
       if (reason === 'pending' || reason === 'ready' || reason === 'receipt') {
         preview.clear();
         failures.clear();
