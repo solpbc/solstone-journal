@@ -171,18 +171,47 @@ fn count_transcripts_with(
                 continue;
             };
             counts.segments += 1;
-            if let Some(timestamp) = record.get("start").and_then(Value::as_str) {
-                timestamps.push(parse_timestamp(timestamp));
+            if let Some(timestamp) = record
+                .get("start")
+                .and_then(Value::as_str)
+                .and_then(parse_timestamp)
+            {
+                timestamps.push(timestamp);
             }
         }
-        if let (Some(minimum), Some(maximum)) = (
-            timestamps.iter().copied().reduce(f64::min),
-            timestamps.iter().copied().reduce(f64::max),
-        ) {
-            counts.duration += maximum - minimum;
-        }
+        counts.duration += clock_span(timestamps, recorded_seconds(path));
     }
     Ok(counts)
+}
+
+/// Seconds between the first and last clock time in one recording.
+///
+/// The clock starts over at midnight, so a recording that runs past it reads
+/// as nearly a day long. Its folder says how long it ran: when that is less
+/// than half a day and the times are further apart than that, the early ones
+/// belong to the next day.
+fn clock_span(mut times: Vec<f64>, recorded: Option<u64>) -> f64 {
+    const DAY: f64 = 86_400.0;
+    fn apart(times: &[f64]) -> f64 {
+        let first = times.iter().copied().reduce(f64::min);
+        let last = times.iter().copied().reduce(f64::max);
+        first.zip(last).map_or(0.0, |(first, last)| last - first)
+    }
+    let read = apart(&times);
+    if read <= DAY / 2.0 || recorded.is_none_or(|seconds| seconds as f64 >= DAY / 2.0) {
+        return read;
+    }
+    for at in times.iter_mut().filter(|at| **at < DAY / 2.0) {
+        *at += DAY;
+    }
+    apart(&times)
+}
+
+/// How long the folder a recording is filed in says it ran.
+fn recorded_seconds(path: &Path) -> Option<u64> {
+    let folder = path.parent()?.file_name()?.to_str()?;
+    let key = solstone_core_format::segment::segment_key(folder)?;
+    key.split_once('_')?.1.parse().ok()
 }
 
 #[derive(Default)]
@@ -304,21 +333,19 @@ fn has_nonempty_prefix(name: &str, suffix: &str) -> bool {
         .is_some_and(|prefix| !prefix.is_empty())
 }
 
-fn parse_timestamp(timestamp: &str) -> f64 {
-    let mut pieces = timestamp.split(':');
-    let Some(hours) = pieces.next().and_then(|piece| piece.parse::<f64>().ok()) else {
-        return 0.0;
-    };
-    let Some(minutes) = pieces.next().and_then(|piece| piece.parse::<f64>().ok()) else {
-        return 0.0;
-    };
-    let Some(seconds) = pieces.next().and_then(|piece| piece.parse::<f64>().ok()) else {
-        return 0.0;
-    };
-    if pieces.next().is_some() {
-        return 0.0;
-    }
-    hours * 3_600.0 + minutes * 60.0 + seconds
+/// Seconds into the day, or nothing for a time that can't be read. Reading one
+/// as midnight would stretch its recording to hours.
+fn parse_timestamp(timestamp: &str) -> Option<f64> {
+    let mut pieces = timestamp.split(':').map(str::parse::<f64>);
+    let (hours, minutes, seconds) = (
+        pieces.next()?.ok()?,
+        pieces.next()?.ok()?,
+        pieces.next()?.ok()?,
+    );
+    pieces
+        .next()
+        .is_none()
+        .then_some(hours * 3_600.0 + minutes * 60.0 + seconds)
 }
 
 fn read_dir(path: &Path) -> Result<Vec<fs::DirEntry>, JournalStatsError> {
@@ -361,6 +388,47 @@ mod speech_tests {
             crate::cache::bounded_input_mtime(temp.path())
                 .unwrap()
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn a_recording_that_passes_midnight_counts_only_the_time_it_ran() {
+        let duration = |folder: &str, starts: &[&str]| {
+            let temp = tempfile::TempDir::new().unwrap();
+            let segment = temp.path().join("phone.audio").join(folder);
+            fs::create_dir_all(&segment).unwrap();
+            let rows = starts
+                .iter()
+                .map(|start| format!("{{\"text\":\"line\",\"start\":\"{start}\"}}\n"))
+                .collect::<String>();
+            fs::write(segment.join("audio.jsonl"), format!("{{}}\n{rows}")).unwrap();
+            count_transcripts(&segment_files(temp.path()).unwrap())
+                .unwrap()
+                .duration
+        };
+        // Lines can be written a little out of order around midnight.
+        assert_eq!(
+            duration(
+                "235812_302",
+                &["23:58:12", "00:00:01", "23:59:59", "00:03:10"]
+            ),
+            298.0
+        );
+        // The last line can round to the start of the next day.
+        assert_eq!(duration("235500_300", &["23:55:10", "00:00:00"]), 290.0);
+        // Every line can fall on one side of midnight.
+        assert_eq!(duration("235812_302", &["00:00:10", "00:02:10"]), 120.0);
+        // Imported lines count from the start of their own recording.
+        assert_eq!(duration("235812_302", &["00:00:00", "00:04:00"]), 240.0);
+        // A recording that really ran most of a day keeps its length.
+        assert_eq!(
+            duration("080000_54000", &["08:00:00", "22:30:00"]),
+            52_200.0
+        );
+        // One time that can't be read is not midnight.
+        assert_eq!(
+            duration("140000_300", &["14:00:05", "?", "14:03:05"]),
+            180.0
         );
     }
 }
