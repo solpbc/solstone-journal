@@ -37,6 +37,7 @@ struct MessageJson {
     text: Value,
     photos: Vec<Value>,
     media: Vec<Value>,
+    share: Value,
     is_unsent: Value,
     #[serde(rename = "isUnsent")]
     encrypted_unsent: Value,
@@ -64,6 +65,24 @@ fn first_text(values: [&Value; 2]) -> String {
         .map(text)
         .find(|text| !text.is_empty())
         .unwrap_or_default()
+}
+
+/// The link a message carries beside its words, unless they already hold it.
+/// Facebook may write it there with another scheme, or without `www.`.
+fn attached_link(row: &MessageJson, words: &str) -> String {
+    let link = text(&row.share["link"]);
+    let Some((_, rest)) = link
+        .split_once("://")
+        .filter(|(scheme, _)| ["http", "https"].contains(&scheme.to_ascii_lowercase().as_str()))
+    else {
+        return String::new();
+    };
+    let rest = rest.to_lowercase();
+    let bare = rest.strip_prefix("www.").unwrap_or(&rest);
+    if words.to_lowercase().contains(bare.trim_end_matches('/')) {
+        return String::new();
+    }
+    link
 }
 
 /// The pictures a message names, each once.
@@ -96,7 +115,11 @@ fn messages(
         if !sender.is_empty() {
             chat.senders.insert(sender.clone());
         }
-        let words = first_text([&row.content, &row.text]);
+        let mut words = first_text([&row.content, &row.text]);
+        let mut link = attached_link(&row, &words);
+        if words.is_empty() {
+            words = std::mem::take(&mut link);
+        }
         let media = pictures(&row, path);
         let at = row
             .timestamp_ms
@@ -117,6 +140,7 @@ fn messages(
                 at,
                 sender,
                 words,
+                link,
                 media,
                 ..Message::default()
             });

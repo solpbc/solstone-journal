@@ -486,11 +486,12 @@ fn place(
         let mut contents = format!("{header}\n");
         let (mut chars, mut worded, mut rows, mut taken) = (0, 0, 0, 0);
         for (at, message) in &window.items {
-            let words = if message.subject.is_empty() {
-                message.words.clone()
-            } else {
-                format!("{}\n\n{}", message.subject, message.words)
-            };
+            let words = [&message.subject, &message.words, &message.link]
+                .into_iter()
+                .filter(|part| !part.is_empty())
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .join("\n\n");
             let mine = message.sender == owner;
             let speaker = match message.sender.as_str() {
                 _ if mine => "You",

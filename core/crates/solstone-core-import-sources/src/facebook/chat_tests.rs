@@ -340,6 +340,58 @@ fn receipts_and_kept_lines_hold_no_words_or_names() {
     );
 }
 
+/// Facebook often writes a link beside a message, not in its words.
+#[test]
+fn a_link_sent_with_a_message_comes_in_once_and_never_doubles_it() {
+    let link = "http://www.example.com/tides?day=5";
+    let said = [
+        (T, "Sam Reyes", "look at this"),
+        (T + MINUTE, ME, "you mean https://example.com/tides?day=5 ?"),
+        (T + 2 * MINUTE, "Sam Reyes", ""),
+        (
+            T + 3 * MINUTE,
+            "Sam Reyes",
+            "the other day: example.com/tides?day=4",
+        ),
+        (T + 4 * MINUTE, ME, "seen it"),
+    ];
+    let (name, bytes) = folder("inbox/samreyes_77", &["Sam Reyes", ME], &said);
+    let plain = (name.clone(), bytes.clone());
+    let mut value: Value = serde_json::from_slice(&bytes).unwrap();
+    for message in value["messages"].as_array_mut().unwrap() {
+        if message["content"] == "seen it" {
+            message["share"] = json!({"link": "fb-messenger://thread/1"});
+            continue;
+        }
+        if message["content"] == "" {
+            message.as_object_mut().unwrap().remove("content");
+        }
+        message["share"] = json!({"link": link, "share_text": "Tide times"});
+    }
+    let linked = (name, value.to_string().into_bytes());
+
+    let mut held = Held::default();
+    let review = held.bring("1", &[profile(ME), linked.clone()], &[]);
+    let lines = review.lines();
+    let words: Vec<_> = lines
+        .iter()
+        .map(|(_, line)| line["text"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        words,
+        [
+            "look at this\n\nhttp://www.example.com/tides?day=5",
+            "you mean https://example.com/tides?day=5 ?",
+            link,
+            "the other day: example.com/tides?day=4\n\nhttp://www.example.com/tides?day=5",
+            "seen it",
+        ]
+    );
+    // A copy without the links holds the same messages.
+    assert_eq!(held.review("2", &[profile(ME), plain], &[]).added(), 0);
+    assert_eq!(held.review("2", &[profile(ME), linked], &[]).added(), 0);
+}
+
 #[test]
 fn both_downloads_of_one_chat_give_one_copy_in_either_order() {
     let main = [

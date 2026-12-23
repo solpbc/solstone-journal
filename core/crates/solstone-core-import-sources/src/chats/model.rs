@@ -32,6 +32,9 @@ pub(crate) struct Message {
     pub words: String,
     /// Shown above the words, and no part of what makes a message the same.
     pub subject: String,
+    /// Shown below the words, when they do not hold it. No part of what makes a
+    /// message the same: a separate copy of the chat may leave it out.
+    pub link: String,
     /// It went with an invitation, and LinkedIn may show it again in the chat.
     pub note: bool,
     /// The pictures sent with it, by their paths in the export.
