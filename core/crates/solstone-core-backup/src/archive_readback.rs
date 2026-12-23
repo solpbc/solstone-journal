@@ -1203,12 +1203,6 @@ impl OwnedReadOperation {
     pub fn as_read(&self) -> &ReadOperation<'static> {
         &self.read
     }
-    pub fn archive_origin_failure(
-        &self,
-    ) -> Option<&solstone_core_journal_io::archive_origin::OriginObservationFailure> {
-        self.read.archive_origin_failure()
-    }
-
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.read.carrier()
     }
@@ -1941,11 +1935,6 @@ impl<'a> ReadOperation<'a> {
 
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.operation.carrier()
-    }
-    pub fn archive_origin_failure(
-        &self,
-    ) -> Option<&solstone_core_journal_io::archive_origin::OriginObservationFailure> {
-        self.operation.activity.origin().err()
     }
 
     pub fn activity(&self) -> &Arc<ActivityLease> {

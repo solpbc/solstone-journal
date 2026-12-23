@@ -31,7 +31,6 @@ struct RecoveryLockObservation {
 #[serde(deny_unknown_fields)]
 struct BindingWire {
     format_version: u8,
-    #[serde(deserialize_with = "crate::archive_origin::deserialize_evidence")]
     origin: ArchiveOriginEvidence,
     reservation_name: String,
     reservation_identity: MediaIdentity,
