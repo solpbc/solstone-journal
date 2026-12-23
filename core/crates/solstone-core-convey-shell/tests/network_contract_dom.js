@@ -3404,8 +3404,10 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         if (how === 'out of reach') {
           p.setLink(true);
           j.usedKeyed = used;
+          const before = checks().length;
           await pass(p, 126000);
           assert.ok(!dialog('expired').hidden && dialog('link-value').textContent === '', `${said}: its time is over`);
+          assert.ok(checks().length === before, `${said}: nothing is asked while nobody can answer`);
           p.setLink(false);
           await pass(p, 5000);
         } else if (how === 'a check out') {
@@ -3437,6 +3439,29 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         assert.ok(p.byId('link-pairing-dialog').hidden && j.changes.length === sent, `${said}: closed, with nothing left to end`);
       }
     }
+  });
+
+  await test('a link that ran out unheard is nothing to the next one', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const { p, j, dialog, open } = await openCode({ keyed: true });
+    j.ending = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark: { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] } } : body); };
+    await open();
+    p.press(p.q('[data-pairing-action="updated"]'));
+    await settle();
+    p.statuses.push([(call) => Boolean(call.body) && JSON.parse(call.body).invitation === 'check', 503]);
+    await pass(p, 127000);
+    assert.ok(!dialog('expired').hidden, 'its time is over, and nobody could say whether it was used');
+    p.statuses.length = 0;
+    p.press(dialog('expired').querySelector('[data-pairing-action="regenerate"]'));
+    await settle();
+    assert.ok(!dialog('material').hidden, 'the next one is shown');
+    j.usedKeyed = true;
+    await pass(p, 3000);
+    assert.ok(!dialog('complete').hidden, 'and pairs a device');
+    const sent = j.changes.length;
+    p.press(p.q('[data-pairing-action="close"]'));
+    await settle();
+    assert.ok(p.byId('link-pairing-dialog').hidden && j.changes.length === sent, 'used, it needs no ending');
   });
 
   await test('opening the network for one pairing does nothing to another, whatever its answer', async () => {
@@ -3484,13 +3509,16 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         assert.ok(headline(p) === copy.PRIVATE_LINK_DISABLE_SUCCESS, `${condition}: off, once it is (says "${headline(p)}")`);
       }
     }
-    // A turn-on that ends by itself wasn't called off.
-    const { p, j } = await keepingPage('/app/network/', { free: true, ending: 'never', link: { state: 'pending', reach_condition: 'off', posture: 'spl', actions: { cancel: true } } });
-    CHANGES['private network called off'].act(p);
-    j.link = offered('lapsed');
-    for (const ms of [3000, 40000]) {
-      await pass(p, ms);
-      assert.ok(j.changes.length === 1 && headline(p) === unsettled(p), `called off: it can't tell (says "${headline(p)}")`);
+    // A turn-on that ends by itself, at once or later, wasn't called off.
+    for (const later of [0, 40000]) {
+      const { p, j } = await keepingPage('/app/network/', { free: true, ending: 'never', link: { state: 'pending', reach_condition: 'off', posture: 'spl', actions: { cancel: true } } });
+      CHANGES['private network called off'].act(p);
+      await pass(p, later);
+      j.link = offered('lapsed');
+      for (const ms of [later ? 20000 : 3000, 40000]) {
+        await pass(p, ms);
+        assert.ok(j.changes.length === 1 && headline(p) === unsettled(p), `called off, ${later}: it can't tell (says "${headline(p)}")`);
+      }
     }
   });
 
@@ -3535,6 +3563,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const { p, j } = await pressed(CHANGES.forget, (call) => call.answer({ reason_code: 'migration_state_unavailable', error: 'journal says no' }, 503));
     await pass(p, 3000);
     j.ending = 'ok';
+    assert.ok(detail(p, '[data-forget-fallback-unpair]').hidden === false, '"unpair" is offered as well');
     p.press(detail(p, '[data-network-action="unpair"]'));
     answerQuestion(p);
     await settle();

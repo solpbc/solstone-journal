@@ -3185,7 +3185,10 @@ module.exports = async function agentsContractCases(manifestDir) {
         change.act(q);
         await pass(q, 1000);
         assert.ok(onOff(q, which) === 'true', `${name}, ${ending}: still open, and shown so`);
-        assert.ok(standing(q).join() === unsettled(q), `${name}, ${ending}: and it says it can't tell (${standing(q)})`);
+        for (const ms of [0, 21000]) {
+          await pass(q, ms);
+          assert.ok(standing(q).join() === unsettled(q), `${name}, ${ending}, ${ms}: and it says it can't tell (${standing(q)})`);
+        }
         open = false;
         await pass(q, 21000);
         assert.ok(onOff(q, which) === 'false' && slow.changes.length === 1, `${name}, ${ending}: closed, once it has`);
@@ -4243,6 +4246,16 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(!p.q('.convey-question') && j.changes.length === 2, `the trash has it, so nothing is asked (${j.changes.length} sent)`);
     await pass(p, 3000);
     assert.ok(!deleter(p, MEMORY) && p.notices.at(-1).title === said(p, 'journal.window.agents.title.your.journal.didn.t.answer'), `it is gone from the list, and nothing says erased (${p.notices.at(-1).title})`);
+  });
+
+  await test('an erased memory is known to be gone, also when the trash can\'t be read', async () => {
+    const { p } = await keepingPage({ ending: 'commit-no-answer' });
+    const erasing = CHANGES['a memory erased'];
+    await erasing.before(p);
+    noAnswer(p, '/app/settings/api/trash', 500);
+    erasing.act(p);
+    await pass(p, 3000);
+    assert.ok(erasing.done(p) && p.notices.length === 1 && !told(p).includes(unsettled(p)), `gone (says "${told(p)}")`);
   });
 
   await test('a name typed after the one that was saved stays for the next time', async () => {
