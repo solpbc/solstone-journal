@@ -1,0 +1,30 @@
+{
+  "description": "How many activities a leftover folder holds. One part of a line about that folder.",
+  "context": "Journal window, status view. How many activities a leftover folder holds. One part of a line about that folder.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "902821457bf252ff83652a6911eee7b057d4b79215a2d1e040ed15c8debaaef8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}
