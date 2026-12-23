@@ -318,6 +318,10 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
         .filter(|path| !path.starts_with("/static/tests/"))
         // Fetched by name, from the source the owner picks to import.
         .filter(|path| !path.starts_with("/app/import/api/guide/"))
+        // The message engine and each language's first part, until a page starts
+        // with them.
+        .filter(|path| *path != "/static/messages.js")
+        .filter(|path| !(path.starts_with("/static/messages/") && path.ends_with("/core.js")))
         .filter(|path| !KEPT_UNREFERENCED.iter().any(|(kept, _)| kept == path))
         .collect();
     assert!(

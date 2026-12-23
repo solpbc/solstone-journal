@@ -2975,6 +2975,20 @@ runtime = "none"
 
 
 [[suites]]
+id = "solstone-core-convey-shell::message_parts_dom"
+package = "solstone-core-convey-shell"
+target = "message_parts_dom"
+set = "component"
+areas = ["services"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+
+[[suites]]
 id = "solstone-core-convey-shell::node_test_guard"
 package = "solstone-core-convey-shell"
 target = "node_test_guard"

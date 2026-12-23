@@ -150,6 +150,11 @@ path = "tests/view_router_dom.rs"
 name = "shell_bundle_dom"
 path = "tests/shell_bundle_dom.rs"
 
+# The window catalog's parts: every message in every language, under Node.
+[[test]]
+name = "message_parts_dom"
+path = "tests/message_parts_dom.rs"
+
 # The node test guard preloaded through .cargo/config.toml.
 [[test]]
 name = "node_test_guard"

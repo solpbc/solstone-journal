@@ -168,6 +168,8 @@ mod link_health_cache;
 mod local_network;
 #[cfg(feature = "host")]
 mod loopback_guard;
+#[cfg(test)]
+mod message_parts_tests;
 #[cfg(feature = "host")]
 mod network;
 #[cfg(feature = "host")]

@@ -10,7 +10,15 @@
   const dynamicMessages = new Set(['view.document.title', 'view.status.document.title', 'zone.time', 'day.zones.part', 'day.zones.all']);
 
   function renderMessage(selected, id, args = []) {
-    const message = bundle.render(selected, id, args, { useIsolating: selected !== sourceLocale });
+    let message;
+    try {
+      message = bundle.render(selected, id, args, { useIsolating: selected !== sourceLocale });
+    } catch (error) {
+      if (bundle.add && /^(Unknown message|Unknown catalog|Message not found): /.test(error?.message)) {
+        noteMissing(error, id);
+      }
+      throw error;
+    }
     return selected === 'it' ? elideItalian(message) : message;
   }
 
@@ -156,11 +164,134 @@
       escapeMarkup(restricted ? renderEnglish(id) : render(id)));
   }
 
+  // The shell's and Today's messages come with the page, and every other
+  // view's when it opens (see convey_message_parts.rs). A page that carries the
+  // complete catalog, as setup does, has nothing to wait for.
+  const parts = new Map();
+  const reported = new Set();
+
+  // The build puts every message a view names in its part, so this is a
+  // mistake in the build or a fragment from a newer one. It is only told: the
+  // caller fails as it would for any unknown message, and nothing is loaded
+  // here. A mount that failed on one asks for every part when the owner tries
+  // again.
+  function noteMissing(error, id) {
+    error.name = 'MissingMessageError';
+    if (reported.has(id)) return;
+    reported.add(id);
+    window.logError?.(error, { context: 'message-missing' });
+  }
+
+  function partAddresses(view, all) {
+    if (!bundle.add) return [];
+    const table = window.__SOL_ENTRY_TABLE__ || {};
+    const views = table.views || {};
+    if (all) return Object.values(views).flatMap(row => row.messages || []).concat(table.restMessages || []);
+    return Object.hasOwn(views, view) ? views[view].messages || [] : [];
+  }
+
+  function has(view) {
+    return partAddresses(view).every(address => parts.get(address)?.loaded);
+  }
+
+  function partError(reason, address, { cause, status } = {}) {
+    const error = new Error(`Messages ${reason}: ${address}`, { cause });
+    error.name = 'MessagesError';
+    error.reason = reason;
+    error.status = status;
+    return reason === 'unreachable' ? window.noteUnanswered(error) : error;
+  }
+
+  async function loadPart(address, signal) {
+    let result;
+    let text;
+    try {
+      result = await window.boundedRequest(address, { credentials: 'same-origin' }, { signals: [signal] });
+      const { response } = result;
+      if (response.ok) text = await result.readText();
+    } catch (error) {
+      throw partError('unreachable', address, { cause: error });
+    }
+    const { response } = result;
+    if (!response.ok) {
+      result.discard();
+      const { status } = response;
+      throw partError(status === 404 ? 'stale'
+        : window.isLoopbackRefusal?.(response) ? 'refused'
+          : status === 401 || status === 403 ? 'denied'
+            : [502, 503, 504].includes(status) ? 'unreachable' : 'failed', address, { status });
+    }
+    try {
+      bundle.add(JSON.parse(text));
+    } catch (error) {
+      throw partError('failed', address, { cause: error });
+    }
+  }
+
+  // One download per part, however many callers wait. It stops when the last
+  // of them gives up, and a failed one is forgotten so the next call asks again.
+  function waitForPart(address, signal) {
+    let part = parts.get(address);
+    if (part?.loaded) return Promise.resolve();
+    if (!part) {
+      const controller = new AbortController();
+      part = { controller, waiting: 0, loaded: false };
+      part.done = loadPart(address, controller.signal).then(
+        () => { part.loaded = true; },
+        (error) => {
+          if (parts.get(address) === part) parts.delete(address);
+          throw error;
+        });
+      part.done.catch(() => {});
+      parts.set(address, part);
+    }
+    part.waiting += 1;
+    return new Promise((resolve, reject) => {
+      // An abort, an arrival or a failure, whichever is first, ends this wait.
+      let waiting = true;
+      const end = () => {
+        if (!waiting) return false;
+        waiting = false;
+        part.waiting -= 1;
+        signal?.removeEventListener('abort', stop);
+        return true;
+      };
+      const stop = () => {
+        if (!end()) return;
+        if (part.waiting === 0 && !part.loaded) {
+          if (parts.get(address) === part) parts.delete(address);
+          part.controller.abort();
+        }
+        reject(aborted());
+      };
+      signal?.addEventListener('abort', stop, { once: true });
+      part.done.then(() => { if (end()) resolve(); }, (error) => { if (end()) reject(error); });
+    });
+  }
+
+  function aborted() {
+    return new DOMException('The wait for messages was stopped', 'AbortError');
+  }
+
+  // Resolves once a view's messages are here, in English and in the page's own
+  // language. With `all`, once every view's are. It never draws, navigates or
+  // reloads. It rejects with an AbortError when `signal` ends the wait, or, as
+  // soon as one part can't be had, with a `reason`: `stale` (the journal is
+  // another build), `refused` (by a phone app's own proxy), `denied` (a 401 or
+  // 403 from the journal), `unreachable`, or `failed`.
+  async function ready(view, { signal, all = false } = {}) {
+    if (signal?.aborted) throw aborted();
+    await Promise.all(partAddresses(view, all).map(address => waitForPart(address, signal)));
+  }
+
   // Validate both the active locale and English before publishing either
   // global, so a partially loaded split catalog never leaves JournalI18n
   // half-initialized or lets a non-English page boot without en-US fallback.
   const staticChromeIds = bundle.messageIds
     .filter(id => id.startsWith(prefix) && !dynamicMessages.has(id.slice(prefix.length)));
+  if (bundle.add && staticChromeIds.length === 0) {
+    throw new Error(`Unknown catalog: ${sourceLocale}`);
+  }
   if (staticChromeIds.length > 0 && language !== sourceLocale) {
     renderEnglish(staticChromeIds[0]);
   }
@@ -186,6 +317,8 @@
     renderHtml: (id, args) => escapeMarkup(render(id, args)),
     renderEnglishHtml: (id, args) => escapeMarkup(renderEnglish(id, args)),
     renderWorkspace,
+    ready,
+    has,
     locale: language,
     // What a view hands to the browser's own formatters. A language the browser
     // lacks falls back to a day-first date and a 24-hour clock, not to whatever

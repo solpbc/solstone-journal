@@ -12,6 +12,7 @@ use sha2::{Digest, Sha256};
 
 include!("../../build-support/convey_asset_refs.rs");
 include!("../../build-support/convey_journal_catalog.rs");
+include!("../../build-support/convey_message_parts.rs");
 include!("../../build-support/convey_shell_bundle.rs");
 include!("../../build-support/convey_entry_table.rs");
 
@@ -356,10 +357,13 @@ fn main() {
     );
 
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("output dir"));
-    write_split_journal_catalog(&window_classic, &output, &locales, &mut assets);
+    let catalog_source =
+        write_split_journal_catalog(&window_classic, &output, &locales, &mut assets);
 
     let shell_page_path = static_root.join("shell.html");
     let shell_tags = shell_bundles(&shell_page_path, &output, &mut assets);
+    let message_parts =
+        write_message_parts(&catalog_source, &shell_tags, &output, &locales, &mut assets);
     assets.sort_by(|left, right| left.0.cmp(&right.0));
 
     let speakers = read_object(&speakers_copy);
@@ -372,8 +376,14 @@ fn main() {
     let home_address = Value::Object(read_object(&pairing_config));
     let not_in_new_voices = required_string(&speakers_copy, &speakers, "TR_NOT_IN_NEW_VOICES");
 
-    let (shared_statics, inventory_code, compressed_own) =
-        inventory(&assets, &shell_tags, &output, &locales, release);
+    let (shared_statics, inventory_code, compressed_own) = inventory(
+        &assets,
+        &shell_tags,
+        &message_parts,
+        &output,
+        &locales,
+        release,
+    );
 
     let mut generated = shared_statics;
     generated.push_str("pub(super) static GENERATED_ASSETS: &[EmbeddedAsset] = &[\n");
@@ -439,7 +449,7 @@ fn write_split_journal_catalog(
     output: &Path,
     locales: &[&str],
     assets: &mut Vec<(String, PathBuf)>,
-) {
+) -> String {
     let api_file = window_classic.join("api.js");
     let license_file = window_classic.join("LICENSE.fluent");
     println!("cargo:rerun-if-changed={}", api_file.display());
@@ -484,6 +494,104 @@ fn write_split_journal_catalog(
             }
         }
     }
+    source
+}
+
+/// Write the message engine and every part of the catalog, for every packaged
+/// language, and return the parts that hold messages.
+fn write_message_parts(
+    source: &str,
+    shell_tags: &ShellPageTags,
+    output: &Path,
+    locales: &[&str],
+    assets: &mut Vec<(String, PathBuf)>,
+) -> BTreeSet<String> {
+    let catalog = read_message_catalog(source, locales)
+        .unwrap_or_else(|error| panic!("cannot cut the window catalog into parts: {error}"));
+    let mut files: BTreeMap<String, PathBuf> = assets.iter().cloned().collect();
+    files.extend(
+        sibling_records()
+            .into_iter()
+            .map(|(_, route, _, file)| (route, file)),
+    );
+    let read = |route: &str| -> String {
+        let file = files
+            .get(route)
+            .unwrap_or_else(|| panic!("{route} is an embedded asset"));
+        fs::read_to_string(file)
+            .unwrap_or_else(|error| panic!("{} is readable: {error}", file.display()))
+    };
+    let named = |route: &str, text: &str| {
+        catalog
+            .named_in(route, text)
+            .unwrap_or_else(|error| panic!("{error}"))
+    };
+
+    // The shell: its page, every script it bundles and the app table.
+    let shell_files: BTreeSet<&str> = shell_tags
+        .scripts
+        .iter()
+        .map(|tag| tag.path.as_str())
+        .collect();
+    let mut core = catalog.ids_under("journal.window.chrome.");
+    core.extend(named("/static/shell.html", &read("/static/shell.html")));
+    for route in &shell_files {
+        core.extend(named(route, &read(route)));
+    }
+    let registry = registry::shell_registry_using(str::to_owned);
+    core.extend(named(
+        "the app registry",
+        &serde_json::to_string(&registry).expect("registry serializes"),
+    ));
+
+    // A view: its fragment, and every script that or another of its scripts names.
+    let mut views = BTreeMap::new();
+    for app in &registry.apps {
+        let mut ids = BTreeSet::new();
+        let mut seen = BTreeSet::from([app.workspace_url.clone()]);
+        let mut waiting = vec![app.workspace_url.clone()];
+        while let Some(route) = waiting.pop() {
+            let text = read(&route);
+            ids.extend(named(&route, &text));
+            for (start, end) in reference_spans(&text) {
+                let Some(target) = resolve_reference(&route, &text[start..end]) else {
+                    continue;
+                };
+                let is_view_code = target.ends_with(".js")
+                    && !target.starts_with("/static/vendor/")
+                    && !shell_files.contains(target.as_str())
+                    && files.contains_key(&target);
+                if is_view_code && seen.insert(target.clone()) {
+                    waiting.push(target);
+                }
+            }
+        }
+        if app.name == CORE_VIEW {
+            core.extend(ids);
+        } else {
+            views.insert(app.name.to_owned(), ids);
+        }
+    }
+    let mut parts = message_parts(&catalog, core, views).unwrap_or_else(|error| panic!("{error}"));
+    parts.retain(|_, ids| !ids.is_empty());
+
+    let directory = output.join("messages");
+    fs::create_dir_all(&directory).expect("messages directory");
+    let engine = directory.join("messages.js");
+    write_if_changed(&engine, catalog.engine_js.as_bytes());
+    assets.push((MESSAGE_ENGINE.to_owned(), engine));
+    for locale in locales {
+        let locale_directory = directory.join(locale);
+        fs::create_dir_all(&locale_directory).expect("messages language directory");
+        for (part, ids) in &parts {
+            let route = message_part_route(locale, part);
+            let name = route.rsplit('/').next().expect("message part file name");
+            let path = locale_directory.join(name);
+            write_if_changed(&path, catalog.part_file(locale, part, ids).as_bytes());
+            assets.push((route, path));
+        }
+    }
+    parts.into_keys().collect()
 }
 
 /// Concatenate the shell page's stylesheets into one file and its scripts into
@@ -742,7 +850,8 @@ fn compressible(content_type: &str) -> bool {
 const GZIP_MIN_BYTES: usize = 1024;
 /// Unedited compressible files at or above this threshold embed only their
 /// shared build-time gzip artifact instead of repeating multi-megabyte raw
-/// buffers across `GENERATED_ASSETS` and `#[cfg(test)]` `INVENTORY`.
+/// buffers across `GENERATED_ASSETS` and `#[cfg(test)]` `INVENTORY`. So does
+/// every message part, whatever its size: there are hundreds of them.
 const COMPRESSED_ONLY_MIN_BYTES: usize = 65_536;
 
 fn gzip(bytes: &[u8], release: bool) -> Vec<u8> {
@@ -856,7 +965,26 @@ fn entry_table_json(
     records: &[Record],
     index: &BTreeMap<String, usize>,
     hashed: &dyn Fn(&str) -> Option<String>,
+    message_parts: &BTreeSet<String>,
+    locale: &str,
 ) -> String {
+    // A part's address in English, and in the page's own language. Never in
+    // any other.
+    let messages = |part: &str| -> Vec<String> {
+        if !message_parts.contains(part) {
+            return Vec::new();
+        }
+        let mut tags = vec![SOURCE_LOCALE];
+        if locale != SOURCE_LOCALE {
+            tags.push(locale);
+        }
+        tags.into_iter()
+            .map(|tag| {
+                let route = message_part_route(tag, part);
+                hashed(&route).unwrap_or_else(|| panic!("{route} is a hashed asset"))
+            })
+            .collect()
+    };
     let payload = registry::shell_registry_using(str::to_owned);
     let mut views = serde_json::Map::new();
     let mut date_code: BTreeSet<String> = BTreeSet::new();
@@ -887,12 +1015,16 @@ fn entry_table_json(
                     .filter_map(|p| hashed(p)),
             );
         }
-        views.insert(
-            app.name.to_owned(),
-            entry_row(&app.workspace_url, &facts, hashed),
-        );
+        let mut row = entry_row(&app.workspace_url, &facts, hashed);
+        // The core view's messages come with the page.
+        row["messages"] = messages(app.name).into();
+        views.insert(app.name.to_owned(), row);
     }
-    entry_table_text(&serde_json::json!({ "views": views, "dateViewCode": date_code }))
+    entry_table_text(&serde_json::json!({
+        "views": views,
+        "dateViewCode": date_code,
+        "restMessages": messages(REST_PART),
+    }))
 }
 
 /// Hash every asset tree in dependency order, rewrite each reference to a tree
@@ -900,6 +1032,7 @@ fn entry_table_json(
 fn inventory(
     own: &[(String, PathBuf)],
     shell_tags: &ShellPageTags,
+    message_parts: &BTreeSet<String>,
     output: &Path,
     locales: &[&str],
     release: bool,
@@ -1045,9 +1178,9 @@ fn inventory(
 
     let build = server_build(&records);
     let mut hashes: BTreeMap<String, String> = BTreeMap::new();
-    // Set once every tree is hashed; only the shell page reads it, and the
-    // shell page is in no tree.
-    let entry_table: std::cell::OnceCell<String> = std::cell::OnceCell::new();
+    // One table per language, set once every tree is hashed; only the shell
+    // page reads them, and the shell page is in no tree.
+    let entry_tables: std::cell::OnceCell<BTreeMap<&str, String>> = std::cell::OnceCell::new();
     let hashed_of = |target: &str, hashes: &BTreeMap<String, String>| -> String {
         let tree = records[index[target]]
             .tree
@@ -1116,7 +1249,7 @@ fn inventory(
                     .any(|(from, to, _)| start < to && from < end)
             });
             edits.extend(replaced);
-            if let Some(table) = entry_table.get() {
+            if let Some(table) = entry_tables.get().map(|tables| &tables[locale]) {
                 let at = page
                     .find(ENTRY_TABLE_MARKER)
                     .expect("the shell page has the entry table's marker");
@@ -1193,14 +1326,22 @@ fn inventory(
         );
         hashes.insert(tree.clone(), hash);
     }
-    entry_table
-        .set(entry_table_json(&records, &index, &|target: &str| {
-            index
-                .get(target)
-                .filter(|found| records[**found].tree.is_some())
-                .map(|_| hashed_of(target, &hashes))
-        }))
-        .expect("the entry table is set once");
+    let hashed_name = |target: &str| {
+        index
+            .get(target)
+            .filter(|found| records[**found].tree.is_some())
+            .map(|_| hashed_of(target, &hashes))
+    };
+    let tables = locales
+        .iter()
+        .map(|locale| {
+            let table = entry_table_json(&records, &index, &hashed_name, message_parts, locale);
+            (*locale, table)
+        })
+        .collect();
+    entry_tables
+        .set(tables)
+        .expect("the entry tables are set once");
 
     let gzip_directory = output.join("gzip");
     fs::create_dir_all(&gzip_directory).expect("gzip directory");
@@ -1250,7 +1391,8 @@ fn inventory(
         let gzip_field = gzip_ident.as_deref().unwrap_or("&[]");
         let compressed_only = record.kind == Kind::File
             && emitted_edits.is_empty()
-            && record.bytes.len() >= COMPRESSED_ONLY_MIN_BYTES
+            && (record.bytes.len() >= COMPRESSED_ONLY_MIN_BYTES
+                || record.route.starts_with("/static/messages/"))
             && gzip_ident.is_some();
         if compressed_only && own_routes.contains(record.route.as_str()) {
             compressed_own.insert(

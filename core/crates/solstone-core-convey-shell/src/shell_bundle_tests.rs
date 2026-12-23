@@ -1605,6 +1605,14 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
     for locale in solstone_core_journal_config::packaged_locales() {
         compressed_paths.push(bundle::journal_catalog_locale_route(locale));
     }
+    // There are hundreds of message parts, so none is kept twice. One too
+    // small to compress is kept as it is.
+    let parts = assets::INVENTORY
+        .iter()
+        .filter(|record| record.byte_len >= 1024)
+        .map(|record| record.path)
+        .filter(|path| path.starts_with("/static/messages/"));
+    compressed_paths.extend(parts.map(str::to_owned));
     for path in &compressed_paths {
         let asset = assets::lookup(path).unwrap_or_else(|| panic!("{path} embedded"));
         assert!(
