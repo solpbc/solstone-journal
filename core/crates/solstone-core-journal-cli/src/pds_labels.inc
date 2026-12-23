@@ -1,0 +1,5 @@
+// Generated from solstone.app i18n/catalog by node i18n/update.mjs --write. Do not edit.
+const VERSION: &str = "1.0.2+f6a9f7e58c358db9";
+const ROLES: &[&str] = &["abuse","admin","administrator","assistanceofficielle","assistenzaufficiale","billing","help","kundendienst","login","moderator","official","recovery","security","soporteoficial","staff","suporteoficial","support","verification","verified","verify","आधिकारिकसहायता","అధికారికసహాయం","ฝ่ายบริการลูกค้า","တရားဝင်အကူအညီ","官方客服"];
+const BRAND_ROLES: &[&str] = &["officiel","offiziell","oficial","ufficiale"];
+const BLOCKED: &[&str] = &["buychildporn","childpornforsale","heilhitler","killallblacks","killallgays","killalljews","killallmuslims","matemtodososjudeus","mortauxjuifs","morteagliebrei","morteaosjudeus","muertealosjudios","muertealosjudíos","nigger","niggers","sellchildporn","todallenjuden","toddenjuden","सभीयहूदियोंकोमारडालो","सभीयहूदियोंकोमारो","యూదులందరినీచంపండి","యూదులందరినీచంపు","ฆ่าชาวยิวทั้งหมด","ฆ่าชาวยิวทุกคน","ဂျူးအားလုံးကိုသတ်","ဂျူးအားလုံးကိုသတ်ပါ","杀光所有犹太人","杀光犹太人"];

@@ -617,5 +617,49 @@
   {
     "input": "王小明",
     "expect": "eligible"
+  },
+  {
+    "input": "suporteoficial",
+    "expect": "unavailable"
+  },
+  {
+    "input": "Suporte-0ficial",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-suporteoficial",
+    "expect": "unavailable"
+  },
+  {
+    "input": "morteaosjudeus",
+    "expect": "unavailable"
+  },
+  {
+    "input": "matemtodososjudeus",
+    "expect": "unavailable"
+  },
+  {
+    "input": "m0rte-aos-judeus",
+    "expect": "unavailable"
+  },
+  {
+    "input": "suporte",
+    "expect": "eligible"
+  },
+  {
+    "input": "suporteoficialbr",
+    "expect": "eligible"
+  },
+  {
+    "input": "judeus",
+    "expect": "eligible"
+  },
+  {
+    "input": "judeusdobrasil",
+    "expect": "eligible"
+  },
+  {
+    "input": "morteaosjudeusnao",
+    "expect": "eligible"
   }
 ]
