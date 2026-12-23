@@ -5,7 +5,7 @@ use super::*;
 #[cfg(feature = "full-tests")]
 use serde_json::json;
 #[cfg(feature = "full-tests")]
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 #[cfg(any(feature = "full-tests", target_os = "android"))]
 use std::io::{Read, Write};
@@ -132,6 +132,25 @@ struct OperatedJournal {
     listener: Option<TcpListener>,
 }
 
+/// The record of one archived file, and where it is kept.
+#[cfg(feature = "full-tests")]
+fn archive_record(journal: &Path, directory: &str) -> (std::path::PathBuf, String) {
+    let event = json!({
+        "event_kind":"offload_archive_v2", "schema_version":2, "time":2,
+        "day":"20260101", "stream":"_default", "segment":"010000_001",
+        "segment_dir":directory, "layout":"direct",
+        "journal_id":"native-root-v1:unix:0000000000000001:0000000000000002",
+        "repository_id":"c".repeat(64), "snapshot_id":"b".repeat(64),
+        "manifest_id":"manifest", "files":[{
+            "witness_id":"witness", "name":"clip.webm", "bytes":3,
+            "sha256":"a".repeat(64), "archive_path":"/stage/clip.webm",
+            "processing":{"record":null,"has_analysis_row":true}
+        }]
+    });
+    let ledger = crate::ledger::ledger_path_for_day(journal, "20260101").unwrap();
+    (ledger, format!("{event}\n"))
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 impl OperatedJournal {
     fn new() -> Self {
@@ -169,21 +188,9 @@ impl OperatedJournal {
         let segment = self.temp.path().join("chronicle/20260101").join(directory);
         fs::create_dir_all(&segment).unwrap();
         if bound {
-            let event = json!({
-                "event_kind":"offload_archive_v2", "schema_version":2, "time":2,
-                "day":"20260101", "stream":"_default", "segment":"010000_001",
-                "segment_dir":directory, "layout":"direct",
-                "journal_id":"native-root-v1:unix:0000000000000001:0000000000000002",
-                "repository_id":"c".repeat(64), "snapshot_id":"b".repeat(64),
-                "manifest_id":"manifest", "files":[{
-                    "witness_id":"witness", "name":"clip.webm", "bytes":3,
-                    "sha256":"a".repeat(64), "archive_path":"/stage/clip.webm",
-                    "processing":{"record":null,"has_analysis_row":true}
-                }]
-            });
-            let ledger = crate::ledger::ledger_path_for_day(self.temp.path(), "20260101").unwrap();
+            let (ledger, event) = archive_record(self.temp.path(), directory);
             fs::create_dir_all(ledger.parent().unwrap()).unwrap();
-            fs::write(ledger, format!("{event}\n")).unwrap();
+            fs::write(ledger, event).unwrap();
         } else {
             crate::ledger::append_offload_event(
                 self.temp.path(),
@@ -308,10 +315,42 @@ struct HostedBackup {
     server: Option<std::thread::JoinHandle<()>>,
 }
 
+/// What the storage was asked to do, in order.
+#[cfg(feature = "full-tests")]
+#[derive(Debug, PartialEq, Eq)]
+enum Asked {
+    Objects,
+    Delete(Vec<String>),
+    Uploads,
+    Abort(String),
+}
+
+#[cfg(feature = "full-tests")]
+#[derive(Clone, Copy)]
+enum Instead {
+    Answer(&'static str),
+    /// Do all but the last of what was asked, and refuse that one.
+    Deny,
+    Fail,
+    /// Do what was asked, and close without a word.
+    Silence,
+}
+
+/// Sees every request so far, this one last, and may change how it is answered.
+#[cfg(feature = "full-tests")]
+type Interrupt = Box<dyn FnMut(&[Asked]) -> Option<Instead> + Send>;
+
 #[cfg(feature = "full-tests")]
 #[derive(Default)]
 struct HostedStorage {
     keys: BTreeSet<String>,
+    /// Uploads nobody finished: the object's key, and the upload's own id.
+    uploads: BTreeSet<(String, String)>,
+    asked: Vec<Asked>,
+    interrupt: Option<Interrupt>,
+    silent: bool,
+    /// Where each page that was handed out as unfinished goes on.
+    pages: BTreeMap<String, String>,
     archive: bool,
     /// The delete that names this file removes only it, and then fails, once.
     cut_after: Option<&'static str>,
@@ -374,12 +413,46 @@ impl HostedStorage {
                 .to_string(),
             );
         }
-        if asked == "POST /bucket?delete= HTTP/1.1" {
-            let named: Vec<_> = body
-                .split("<Key>")
-                .skip(1)
-                .map(|rest| rest.split_once("</Key>").unwrap().0.to_owned())
-                .collect();
+        let (method, target) = asked
+            .strip_suffix(" HTTP/1.1")
+            .and_then(|line| line.split_once(" /bucket"))
+            .unwrap_or_else(|| panic!("unexpected request: {asked}"));
+        let (path, query) = target.split_once('?').unwrap();
+        let query: BTreeMap<_, _> = query
+            .split('&')
+            .map(|pair| pair.split_once('=').unwrap())
+            .map(|(name, value)| (name, unescaped(value)))
+            .collect();
+        if method == "POST" {
+            let batch_delete = BTreeMap::from([("delete", String::new())]);
+            assert_eq!((path, &query), ("", &batch_delete), "{asked}");
+        }
+        let mut denied = None;
+        let mut named: Vec<_> = body
+            .split("<Key>")
+            .skip(1)
+            .map(|rest| rest.split_once("</Key>").unwrap().0.to_owned())
+            .collect();
+        let snapshots_only = query
+            .get("prefix")
+            .is_some_and(|prefix| prefix == "owner/snapshots/");
+        if !snapshots_only {
+            self.asked.push(match method {
+                "POST" => Asked::Delete(named.clone()),
+                "DELETE" => Asked::Abort(unescaped(path.trim_start_matches('/'))),
+                _ if query.contains_key("uploads") => Asked::Uploads,
+                _ => Asked::Objects,
+            });
+            match self.interrupt.as_mut().and_then(|look| look(&self.asked)) {
+                Some(Instead::Answer(answer)) => return Some(answer.to_owned()),
+                Some(Instead::Deny) => denied = named.pop(),
+                Some(Instead::Fail) => return None,
+                Some(Instead::Silence) => self.silent = true,
+                None => {}
+            }
+        }
+        if method == "POST" {
+            assert!(named.len() <= 1000, "one delete named {}", named.len());
             if let Some(cut) = self
                 .cut_after
                 .take_if(|cut| named.iter().any(|key| key == cut))
@@ -392,31 +465,90 @@ impl HostedStorage {
                 format!("<Deleted><Key>{key}</Key></Deleted>")
             });
             let deleted: String = deleted.collect();
-            return Some(format!("<DeleteResult>{deleted}</DeleteResult>"));
+            let denied = denied.map_or(String::new(), |key| {
+                format!("<Error><Key>{key}</Key><Code>AccessDenied</Code></Error>")
+            });
+            return Some(format!("<DeleteResult>{deleted}{denied}</DeleteResult>"));
         }
-        if asked.contains("&uploads=") {
-            return Some("<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>".into());
+        if method == "DELETE" {
+            let upload = (
+                unescaped(path.trim_start_matches('/')),
+                query["uploadId"].clone(),
+            );
+            return self.uploads.remove(&upload).then(String::new);
         }
-        let prefix = asked
-            .strip_prefix("GET /bucket?list-type=2&prefix=")
-            .and_then(|rest| rest.strip_suffix(" HTTP/1.1"))
-            .unwrap_or_else(|| panic!("unexpected request: {asked}"))
-            .replace("%2F", "/");
-        if prefix == "owner/snapshots/"
-            && let Some(odd) = self.odd_listing.take()
-        {
+        let prefix = &query["prefix"];
+        if query.contains_key("uploads") {
+            let from = query.get("upload-id-marker").map(|id| {
+                assert_eq!(self.pages.get(id), query.get("key-marker"), "{asked}");
+                (query["key-marker"].clone(), id.clone())
+            });
+            let mut left = self
+                .uploads
+                .iter()
+                .filter(|upload| upload.0.starts_with(prefix) && Some(*upload) > from.as_ref());
+            let page: Vec<_> = left.by_ref().take(2).cloned().collect();
+            let next = left.next().map(|_| page.last().unwrap());
+            let more = next.map(|(key, id)| {
+                self.pages.insert(id.clone(), key.clone());
+                format!("<NextKeyMarker>{key}</NextKeyMarker><NextUploadIdMarker>{id}</NextUploadIdMarker>")
+            });
+            let listed: String = page
+                .iter()
+                .map(|(key, id)| {
+                    format!("<Upload><Key>{key}</Key><UploadId>{id}</UploadId></Upload>")
+                })
+                .collect();
+            return Some(format!(
+                "<ListMultipartUploadsResult><Prefix>{prefix}</Prefix>{listed}<IsTruncated>{}</IsTruncated>{}</ListMultipartUploadsResult>",
+                more.is_some(),
+                more.unwrap_or_default()
+            ));
+        }
+        assert_eq!(
+            (method, path, query["list-type"].as_str()),
+            ("GET", "", "2"),
+            "{asked}"
+        );
+        if snapshots_only && let Some(odd) = self.odd_listing.take() {
             return odd.map(str::to_owned);
         }
-        let listed: String = self
+        let from = query
+            .get("continuation-token")
+            .map(|token| self.pages.get(token).expect("a page it was given").clone());
+        let mut left = self
             .keys
             .iter()
-            .filter(|key| key.starts_with(&prefix))
+            .filter(|key| key.starts_with(prefix) && Some(*key) > from.as_ref());
+        let page: Vec<_> = left.by_ref().take(1000).cloned().collect();
+        let more = left.next().map(|_| {
+            let token = format!("more/{}+=", self.pages.len());
+            self.pages
+                .insert(token.clone(), page.last().unwrap().clone());
+            format!("<NextContinuationToken>{token}</NextContinuationToken>")
+        });
+        let listed: String = page
+            .iter()
             .map(|key| format!("<Contents><Key>{key}</Key></Contents>"))
             .collect();
         Some(format!(
-            "<ListBucketResult><Prefix>{prefix}</Prefix>{listed}<IsTruncated>false</IsTruncated></ListBucketResult>"
+            "<ListBucketResult><Prefix>{prefix}</Prefix>{listed}<IsTruncated>{}</IsTruncated>{}</ListBucketResult>",
+            more.is_some(),
+            more.unwrap_or_default()
         ))
     }
+}
+
+/// A request line's percent-escapes undone.
+#[cfg(feature = "full-tests")]
+fn unescaped(value: &str) -> String {
+    let mut parts = value.split('%');
+    let mut bytes = parts.next().unwrap().as_bytes().to_vec();
+    for part in parts {
+        bytes.push(u8::from_str_radix(&part[..2], 16).unwrap());
+        bytes.extend_from_slice(&part.as_bytes()[2..]);
+    }
+    String::from_utf8(bytes).unwrap()
 }
 
 #[cfg(feature = "full-tests")]
@@ -457,7 +589,12 @@ impl HostedBackup {
                 let (head, body) = request(&mut peer);
                 let asked = head.lines().next().unwrap();
                 let body = String::from_utf8(body).unwrap();
-                let answer = answers.lock().unwrap().answer(&endpoint, asked, &body);
+                let mut storage = answers.lock().unwrap();
+                let answer = storage.answer(&endpoint, asked, &body);
+                if std::mem::take(&mut storage.silent) {
+                    continue;
+                }
+                drop(storage);
                 match answer {
                     Some(answer) => respond(&mut peer, answer.as_bytes()),
                     None => peer
@@ -501,8 +638,68 @@ impl HostedBackup {
             result.phase(),
             super::super::held_reason(&result)
         );
-        assert!(self.storage().keys.is_empty());
+        let storage = self.storage();
+        let ours = |key: &String| key.starts_with("owner/");
+        assert!(!storage.keys.iter().any(ours));
+        assert!(!storage.uploads.iter().any(|(key, _)| ours(key)));
     }
+
+    /// 2,500 objects, so three pages of them, and three unfinished uploads on two.
+    fn of_many_pages() -> Self {
+        let backup = Self::never_offloaded();
+        let mut storage = backup.storage();
+        storage.keys.insert("owner/keys/2".into());
+        for number in storage.keys.len()..2500 {
+            storage.keys.insert(format!("owner/data/bb/{number:04}"));
+        }
+        for number in 1..=3 {
+            let upload = (
+                format!("owner/data/cc/{number}"),
+                format!("upload+{number}"),
+            );
+            storage.uploads.insert(upload);
+        }
+        drop(storage);
+        backup
+    }
+
+    /// Answer the request `at` picks, once, from what was asked before it.
+    fn interrupt(
+        &self,
+        at: impl Fn(&[Asked]) -> bool + Send + 'static,
+        mut answer: impl FnMut() -> Option<Instead> + Send + 'static,
+    ) {
+        let mut waiting = true;
+        self.storage().interrupt = Some(Box::new(move |asked| {
+            if !waiting || !at(asked) {
+                return None;
+            }
+            waiting = false;
+            answer()
+        }));
+    }
+
+    /// Turn it off, stopped by the storage or by a change under it, and nothing
+    /// here cleared. How many deletes and aborts were sent, and how many held.
+    fn stopped(&self, reason: &str) -> [u64; 4] {
+        let result = self.journal.run();
+        assert_eq!(result.phase(), TeardownRunPhase::Remote);
+        assert_eq!(super::super::held_reason(&result), Some(reason));
+        assert!(!result.attempts().clear());
+        let remote = result.remote().unwrap();
+        [
+            remote.delete_attempts(),
+            remote.delete_confirmations(),
+            remote.abort_attempts(),
+            remote.abort_confirmations(),
+        ]
+    }
+}
+
+#[cfg(feature = "full-tests")]
+fn deletes(asked: &[Asked]) -> usize {
+    let sent = asked.iter().filter(|one| matches!(one, Asked::Delete(_)));
+    sent.count()
 }
 
 #[cfg(feature = "full-tests")]
@@ -556,6 +753,182 @@ fn a_hosted_delete_that_was_cut_short_can_be_finished() {
         drop(result);
         backup.finished();
     }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_backup_of_many_pages_is_deleted_whole_and_its_neighbours_are_not() {
+    let backup = HostedBackup::of_many_pages();
+    let neighbours = ["another/config", "ownerx/config", "ownerx/data/aa/1"].map(str::to_owned);
+    let upload = ("ownerx/data/cc/1".to_owned(), "theirs".to_owned());
+    backup.storage().keys.extend(neighbours.clone());
+    backup.storage().uploads.insert(upload.clone());
+    backup.finished();
+    let storage = backup.storage();
+    assert_eq!(storage.keys, BTreeSet::from(neighbours));
+    assert_eq!(storage.uploads, BTreeSet::from([upload]));
+    // It is all listed before any of it goes, and looked over again at the end.
+    let steps: Vec<_> = storage
+        .asked
+        .iter()
+        .map(|asked| match asked {
+            Asked::Objects => "objects".to_owned(),
+            Asked::Delete(keys) => format!("delete {}", keys.len()),
+            Asked::Uploads => "uploads".to_owned(),
+            Asked::Abort(key) => format!("abort {key}"),
+        })
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            "objects",
+            "objects",
+            "objects",
+            "delete 1000",
+            "delete 1000",
+            "delete 497",
+            "delete 3",
+            "uploads",
+            "uploads",
+            "abort owner/data/cc/1",
+            "abort owner/data/cc/2",
+            "abort owner/data/cc/3",
+            "objects",
+            "uploads",
+        ]
+    );
+    // What opens the backup goes last, so one cut short can still be looked in.
+    assert_eq!(
+        storage.asked[6],
+        Asked::Delete(
+            ["owner/config", "owner/keys/1", "owner/keys/2"]
+                .map(str::to_owned)
+                .into()
+        )
+    );
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn nothing_hosted_is_deleted_from_a_list_that_is_not_whole() {
+    let cut = "<ListBucketResult><Contents><Key>owner/data/bb/1000</Key></Contents><Contents><IsTruncated>false</IsTruncated></ListBucketResult>";
+    let unsaid =
+        "<ListBucketResult><Contents><Key>owner/data/bb/1000</Key></Contents></ListBucketResult>";
+    for second_page in [Instead::Fail, Instead::Answer(cut), Instead::Answer(unsaid)] {
+        let backup = HostedBackup::of_many_pages();
+        let (held, before) = (backup.storage().keys.clone(), backup.journal.effects());
+        backup.interrupt(|asked| asked.len() == 2, move || Some(second_page));
+        assert_eq!(backup.stopped("storage_unreached"), [0; 4]);
+        assert_eq!(backup.storage().asked, [Asked::Objects, Asked::Objects]);
+        assert_eq!(backup.storage().keys, held);
+        assert_eq!(backup.journal.effects(), before);
+        backup.finished();
+    }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_delete_that_fails_part_way_says_so_and_can_be_finished() {
+    for answer in [
+        Instead::Fail,
+        Instead::Silence,
+        Instead::Deny,
+        Instead::Answer("<DeleteResult/>"),
+    ] {
+        let backup = HostedBackup::of_many_pages();
+        let before = backup.journal.effects();
+        backup.interrupt(|asked| deletes(asked) == 2, move || Some(answer));
+        assert_eq!(backup.stopped("teardown_partial"), [2, 1, 0, 0]);
+        assert_eq!(deletes(&backup.storage().asked), 2);
+        assert_eq!(backup.journal.effects(), before);
+        backup.finished();
+    }
+    // The objects are gone, and the uploads can't be listed or stopped.
+    for (at, sent) in [
+        (Asked::Uploads, [4, 4, 0, 0]),
+        (Asked::Abort("owner/data/cc/2".into()), [4, 4, 2, 1]),
+    ] {
+        let backup = HostedBackup::of_many_pages();
+        let before = backup.journal.effects();
+        backup.interrupt(
+            move |asked| asked.last() == Some(&at),
+            || Some(Instead::Fail),
+        );
+        assert_eq!(backup.stopped("teardown_partial"), sent);
+        assert_eq!(backup.journal.effects(), before);
+        backup.finished();
+    }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_backup_with_nothing_in_it_is_turned_off_without_a_delete() {
+    let backup = HostedBackup::never_offloaded();
+    backup.storage().keys.clear();
+    let result = backup.journal.run();
+    assert!(matches!(result, OwnedTeardownOutcome::Finished(_)));
+    let steps = [
+        Asked::Objects,
+        Asked::Uploads,
+        Asked::Objects,
+        Asked::Uploads,
+    ];
+    assert_eq!(backup.storage().asked, steps);
+    let remote = result.remote().unwrap();
+    assert_eq!((remote.delete_attempts(), remote.abort_attempts()), (0, 0));
+}
+
+/// Media that is only in the backup can appear while it is being deleted.
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_delete_looks_at_the_journal_again_before_each_step() {
+    let nth = |step: fn(&Asked) -> bool, nth: usize| {
+        move |asked: &[Asked]| {
+            asked.last().is_some_and(step) && asked.iter().filter(|one| step(one)).count() == nth
+        }
+    };
+    let list = |one: &Asked| matches!(one, Asked::Objects);
+    let delete = |one: &Asked| matches!(one, Asked::Delete(_));
+    let abort = |one: &Asked| matches!(one, Asked::Abort(_));
+    // The file's record appears while the last page is listed, or while a
+    // delete or an abort is answered: the step after it is never asked for.
+    for (at, reason, sent, left) in [
+        (nth(list, 3), "storage_unreached", [0, 0, 0, 0], 2503),
+        (nth(delete, 1), "teardown_partial", [1, 1, 0, 0], 1503),
+        (nth(delete, 4), "teardown_partial", [4, 4, 0, 0], 3),
+        (nth(abort, 1), "teardown_partial", [4, 4, 1, 1], 2),
+    ] {
+        let backup = HostedBackup::of_many_pages();
+        let record = archive_record(backup.journal.temp.path(), "010000_001_full");
+        backup.interrupt(at, move || {
+            let (ledger, event) = &record;
+            fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+            fs::write(ledger, event).unwrap();
+            None
+        });
+        assert_eq!(backup.stopped(reason), sent);
+        let storage = backup.storage();
+        assert_eq!(storage.keys.len() + storage.uploads.len(), left);
+    }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_delete_stops_when_the_backup_settings_change_under_it() {
+    let backup = HostedBackup::of_many_pages();
+    let config = backup.journal.temp.path().join("config/journal.json");
+    backup.interrupt(
+        |asked| deletes(asked) == 1,
+        move || {
+            let mut changed: serde_json::Value =
+                serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+            changed["backup"]["enabled"] = json!(false);
+            fs::write(&config, serde_json::to_vec(&changed).unwrap()).unwrap();
+            None
+        },
+    );
+    assert_eq!(backup.stopped("teardown_partial"), [1, 0, 0, 0]);
+    assert_eq!(deletes(&backup.storage().asked), 1);
 }
 
 #[test]

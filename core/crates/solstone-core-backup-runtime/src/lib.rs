@@ -46,7 +46,7 @@ mod restore_catalog;
 pub mod restore_sweep;
 pub mod rotation;
 pub mod runner;
-pub mod s3_wipe;
+pub(crate) mod s3_wipe;
 pub mod schedule;
 pub mod storage_use;
 pub mod teardown;
@@ -127,7 +127,6 @@ pub use runner::{
     PassedHandle, ResticInvocation, ResticResult, SystemToolRunner, ToolOutput, ToolRequest,
     ToolRunner, reason_for_returncode, run_restic, select_summary,
 };
-pub use s3_wipe::{DELETE_OBJECT_BATCH_SIZE, S3Credentials, WipeResult};
 pub use teardown_admission::{
     CarrierTeardownAdmission, ClearedTeardownAdmission, TeardownAdmission,
     TeardownAdmissionRefusal, TeardownCarrierFailure, TeardownCarrierRefusal, TeardownClearFailure,
