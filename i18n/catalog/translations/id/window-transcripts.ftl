@@ -717,7 +717,7 @@ journal.window.map.month.day.stay.readings =
 
 journal.window.map.month.days.show.fewer = tampilkan lebih sedikit hari
 
-journal.window.map.month.explanation.midnight = hanya waktu di dalam{ $slot1 }{ $month }{ $slot2 }yang dihitung. kunjungan yang dimulai pada{ $slot3 }{ $previous }{ $slot4 }{ $day }{ $slot5 }dihitung mulai tengah malam.
+journal.window.map.month.explanation.midnight = hanya waktu di dalam{ $slot1 }{ $month }{ $slot2 }yang dihitung. kunjungan yang dimulai pada{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }dihitung mulai tengah malam.
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
