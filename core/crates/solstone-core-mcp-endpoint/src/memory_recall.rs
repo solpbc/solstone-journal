@@ -496,6 +496,17 @@ pub(crate) fn recall_until(
             break;
         }
     }
+    if reason.is_none()
+        && let OwnMemoryQueryMode::Terms(expression) = &query.mode
+        && solstone_core_indexer_store::word_search::uses_word_search(expression)
+        && !solstone_core_indexer_store::word_search::memory_source_complete(
+            &connection,
+            source_key.as_str(),
+        )
+        .unwrap_or(false)
+    {
+        reason = Some("memory_index_pending");
+    }
     drop(watchdog);
     if exhausted
         && continuation.is_none()
@@ -1529,12 +1540,28 @@ mod tests {
                 creation_label: "light fixture",
                 source: &source,
             },
-            "needle light original",
+            "今天的预算是1200元。",
             "light-operation",
             "2026-01-02T12:00:00Z".parse::<jiff::Timestamp>().unwrap(),
         )
         .unwrap() else {
             panic!("writer fixture must store");
+        };
+        let other = SourceKey::from_verified_id("other-source");
+        let AppendResult::Stored(_) = append_connection_memory(
+            &journal,
+            AuthenticatedMemorySource {
+                verified_id: "other-source",
+                agent_identity: "other-source",
+                creation_label: "separate fixture",
+                source: &other,
+            },
+            "今天的预算是1600元。",
+            "other-operation",
+            "2026-01-02T12:00:00Z".parse::<jiff::Timestamp>().unwrap(),
+        )
+        .unwrap() else {
+            panic!("second writer fixture must store");
         };
         scan_journal(&journal, false).unwrap();
         let codec = ReferenceCodec::new().unwrap();
@@ -1549,6 +1576,21 @@ mod tests {
         );
         assert!(recalled.complete, "{:?}", recalled.reason);
         assert_eq!(recalled.notes.len(), 1);
+        let term = recall(
+            &journal,
+            &codec,
+            "light-connection",
+            "light-source",
+            "light-credential",
+            RecallArgs {
+                query: Some("预算".into()),
+                ..RecallArgs::default()
+            },
+            jiff::civil::date(2026, 1, 2),
+        );
+        assert!(term.complete, "{:?}", term.reason);
+        assert_eq!(term.notes.len(), 1);
+        assert_eq!(term.notes[0].bytes, "今天的预算是1200元。".as_bytes());
     }
 
     #[cfg(feature = "full-tests")]

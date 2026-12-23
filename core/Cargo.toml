@@ -500,6 +500,11 @@ thiserror = "2.0.19"
 toml_edit = { version = "0.22.27", default-features = false, features = ["parse"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tower-http = { version = "0.6.11", default-features = false, features = ["limit", "compression-gzip"] }
+icu_collections = "=2.3.0"
+icu_provider = { version = "2.3.0", features = ["baked", "sync"] }
+zerovec = "0.11"
+icu_segmenter = { version = "=2.3.0", default-features = false, features = ["lstm", "unstable"] }
+jieba-rs = { version = "=0.10.4", default-features = false }
 unicode-normalization = "0.1.25"
 unidecode = "0.3.0"
 ureq = { version = "=3.4.0", default-features = false }

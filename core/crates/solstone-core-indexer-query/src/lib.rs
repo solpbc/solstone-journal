@@ -12,6 +12,7 @@ mod compile;
 mod edges;
 mod execute;
 mod ladder;
+mod matching;
 mod own_memory;
 mod predicate;
 mod temporal;

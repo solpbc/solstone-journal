@@ -7134,3 +7134,230 @@ fn imported_ai_chats_and_coding_sessions_search_under_messages_only() {
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn segmented_words_are_searchable_with_original_passage_offsets() {
+    let root = temp_root("words-search");
+    const DAY: &str = "20250618";
+    let turn = "今天的预算是1200元。";
+    write_rel(
+        &root,
+        "chronicle/20250618/import.claude/120000_300/conversation_transcript.jsonl",
+        &format!(
+            "{{\"source\":\"claude\"}}\n{{\"start\":\"12:00:00\",\"text\":\"说明会议目的\",\"speaker\":\"You\"}}\n{{\"start\":\"12:01:00\",\"text\":\"{turn}\",\"speaker\":\"You\"}}\n"
+        ),
+    );
+    for (path, text) in [
+        ("130000_300", "ฉันไปเที่ยวกับเพื่อนเมื่อวาน"),
+        ("140000_300", "သူကျောင်းသွားတယ်"),
+    ] {
+        write_rel(
+            &root,
+            &format!("chronicle/{DAY}/notes/{path}/note_transcript.md"),
+            text,
+        );
+    }
+    write_rel(
+        &root,
+        "chronicle/20250618/import.chatgpt/150000_300/conversation_transcript.jsonl",
+        "{\"source\":\"chatgpt\"}\n{\"start\":\"15:00:00\",\"text\":\"a daylily in the garden\",\"speaker\":\"You\"}\n",
+    );
+    write_rel(
+        &root,
+        "chronicle/20250618/import.text/151000_300/conversation_transcript.jsonl",
+        "{\"source\":\"text\"}\n{\"start\":\"15:10:00\",\"text\":\"daylily daylily daylily\",\"speaker\":\"You\"}\n",
+    );
+    scan_journal(&root, false).expect("index the synthetic journal");
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    for (query, expected) in [
+        ("的", Some(turn)),
+        ("预算", Some(turn)),
+        ("预", None),
+        ("เพื่อน", Some("เพื่อน")),
+        ("เพือน", None),
+        ("ကျောင်း", Some("ကျောင်း")),
+        ("ကျော", None),
+    ] {
+        let request = SearchRequest {
+            query: query.into(),
+            relax: true,
+            ..SearchRequest::default()
+        };
+        let hits = owner.search(&request, reference_date()).unwrap().results;
+        if let Some(expected) = expected {
+            assert_eq!(hits.len(), 1, "{query}: {hits:?}");
+            assert!(hits[0].text.contains(expected));
+        } else {
+            assert!(hits.is_empty(), "{query}: {hits:?}");
+        }
+    }
+
+    let request = SearchRequest {
+        query: "预算".into(),
+        ..SearchRequest::default()
+    };
+    let resolved = owner.resolve_counts(&request, reference_date()).unwrap();
+    assert_eq!(resolved.counts.total, 1);
+    let days = owner
+        .fetch_day_hits_with_passages(&resolved.plan, &[DAY.to_owned()], 5)
+        .unwrap();
+    let hit = &days[0].1[0];
+    let start = hit.text.find("预算").unwrap();
+    assert!(start > 0);
+    assert_eq!(hit.match_spans.len(), 1);
+    assert_eq!(hit.match_spans[0], start..start + "预算".len());
+    assert!(hit.text.contains(turn));
+
+    let mixed = SearchRequest {
+        query: "预算 OR daylily".into(),
+        ..SearchRequest::default()
+    };
+    let hits = owner.search(&mixed, reference_date()).unwrap().results;
+    assert_eq!(hits.len(), 3, "{hits:?}");
+    assert!(
+        hits.iter()
+            .any(|hit| hit.metadata.path.contains("/import.text/"))
+    );
+    assert_eq!(
+        owner
+            .resolve_counts(&mixed, reference_date())
+            .unwrap()
+            .counts
+            .total,
+        3
+    );
+    let boundary = connection_boundary(&["messages"], ConnectionScope::WholeJournal);
+    let mut request = ConnectionSearchRequest {
+        query: mixed.query,
+        order: Order::Relevance,
+        limit: 8,
+        ..ConnectionSearchRequest::default()
+    };
+    let all = crate::search_connection(&root, &boundary, &request, reference_date()).unwrap();
+    assert_eq!(all.results.len(), 2, "{all:?}");
+    request.limit = 1;
+    let first = crate::search_connection(&root, &boundary, &request, reference_date())
+        .unwrap()
+        .results
+        .remove(0);
+    request.start_after = Some(crate::ConnectionStartAfter {
+        day: first.metadata.day.clone(),
+        path: first.metadata.path.clone(),
+        idx: first.metadata.idx,
+        score_bits: Some(first.score.to_bits()),
+    });
+    let second = crate::search_connection(&root, &boundary, &request, reference_date())
+        .unwrap()
+        .results
+        .remove(0);
+    assert_eq!(vec![first, second], all.results);
+    // An older calendar-style rewrite leaves the rowid and mapping alone.
+    // The old posting must disappear, and both search responses must expose
+    // the missing new posting before an admitted writer repairs it.
+    let replacement = Connection::open(db_path(&root)).unwrap();
+    let prior_reader =
+        Connection::open_with_flags(db_path(&root), OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let previous = crate::matching::WordCoverage::read(&prior_reader, "预算").unwrap();
+    assert!(previous.still_complete(&prior_reader).unwrap());
+    replacement
+        .execute(
+            "UPDATE chunks SET content='今天的旅行安排' WHERE rowid=?",
+            [hit.row_id],
+        )
+        .unwrap();
+    assert!(!previous.still_complete(&prior_reader).unwrap());
+    drop(prior_reader);
+    let old = owner
+        .search(
+            &SearchRequest {
+                query: "预算".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(old.results.is_empty());
+    assert!(matches!(old.degraded, Some(IndexDegraded::Unknown)));
+    let absent = connection_search(&root, &boundary, "旅行");
+    assert!(absent.results.is_empty());
+    assert!(!absent.coverage_complete);
+    scan_journal(&root, false).expect("repair the pending older write");
+    let repaired = connection_search(&root, &boundary, "旅行");
+    assert_eq!(repaired.results.len(), 1);
+    assert!(repaired.coverage_complete);
+    let resolved = owner
+        .resolve_counts(
+            &SearchRequest {
+                query: "旅行".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert_eq!(resolved.counts.total, 1);
+
+    // An older reset can drop the source mapping and recreate the base table,
+    // while a plan from before the reset still holds the projected query.
+    replacement
+        .execute_batch(
+            "DROP TABLE chunk_sources;
+         UPDATE chunks SET content='a completely different entry'
+          WHERE path GLOB '*/conversation_transcript.jsonl';",
+        )
+        .unwrap();
+    let after_reset = owner
+        .fetch_day_hits_with_passages(&resolved.plan, &[DAY.to_owned()], 5)
+        .unwrap();
+    assert!(after_reset[0].1.is_empty());
+    drop(replacement);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn partial_word_coverage_does_not_degrade_other_searches() {
+    let (root, conn) = seeded_root("words-pending");
+    insert(
+        &conn,
+        "今天的预算是1200元",
+        "chinese.md",
+        "20260104",
+        "",
+        "note",
+        "notes",
+        0,
+    );
+    insert(
+        &conn,
+        "daylily",
+        "english.md",
+        "20260104",
+        "",
+        "note",
+        "notes",
+        0,
+    );
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    let base = owner
+        .search(
+            &SearchRequest {
+                query: "daylily".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(base.degraded.is_none());
+    assert_eq!(base.results.len(), 1);
+    let partial = owner
+        .search(
+            &SearchRequest {
+                query: "预算".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(matches!(partial.degraded, Some(IndexDegraded::Unknown)));
+    assert!(partial.results.is_empty());
+    fs::remove_dir_all(root).unwrap();
+}

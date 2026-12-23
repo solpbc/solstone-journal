@@ -7,7 +7,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::{Connection, OpenFlags, params_from_iter};
+
+use crate::matching;
 
 /// One FTS5 candidate hit pointing to an indexed visual still description or OCR file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -78,17 +80,6 @@ pub fn find_visual_still_token_hits(
     conn.busy_timeout(Duration::from_millis(250))
         .map_err(|err| format!("failed to configure busy timeout: {err}"))?;
 
-    let mut stmt = conn
-        .prepare(
-            "SELECT path, agent FROM chunks \
-             WHERE chunks MATCH ?1 \
-               AND agent IN ('image_transcript', 'screenshot_transcript', 'screen_text') \
-               AND (stream IN ('photos', 'import.image', 'screenshots') OR stream LIKE '%\\_screenshots' ESCAPE '\\') \
-             ORDER BY day DESC, path ASC \
-             LIMIT ?2",
-        )
-        .map_err(|err| format!("failed to prepare visual still FTS query: {err}"))?;
-
     let mut seen_segments = BTreeSet::<(String, String, String)>::new();
     let mut hits = Vec::new();
     let per_token_limit = i64::try_from(max_hits.saturating_mul(2).max(4)).unwrap_or(16);
@@ -99,8 +90,21 @@ pub fn find_visual_still_token_hits(
             continue;
         }
         let expr = quote_fts_phrase(trimmed);
+        let words = matching::words_available(&conn, &expr)
+            .map_err(|err| format!("failed to inspect visual still FTS index: {err}"))?;
+        let mut stmt = conn.prepare_cached(&format!(
+            "SELECT path, agent FROM chunks
+             WHERE {}
+               AND agent IN ('image_transcript', 'screenshot_transcript', 'screen_text')
+               AND (stream IN ('photos', 'import.image', 'screenshots') OR stream LIKE '%\\_screenshots' ESCAPE '\\')
+             ORDER BY day DESC, path ASC
+             LIMIT ?",
+            matching::predicate(words),
+        )).map_err(|err| format!("failed to prepare visual still FTS query: {err}"))?;
+        let mut values = matching::bindings(&expr, words);
+        values.push(per_token_limit.to_string());
         let rows = stmt
-            .query_map(rusqlite::params![expr, per_token_limit], |row| {
+            .query_map(params_from_iter(values.iter()), |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
             })
             .map_err(|err| format!("visual still FTS query failed: {err}"))?;

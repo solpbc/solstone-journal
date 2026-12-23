@@ -20,6 +20,7 @@ pub mod scan;
 mod screen_text;
 pub mod status;
 pub mod todo;
+pub mod word_search;
 pub(crate) mod writer_admission;
 
 pub use chunk_sources::{PathLookupStatus, apply_path_lookup, inspect_path_lookup};

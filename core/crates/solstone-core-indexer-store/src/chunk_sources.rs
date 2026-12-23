@@ -98,6 +98,18 @@ pub(crate) fn record_chunk_source(
     Ok(())
 }
 
+pub(crate) fn record_searchable_chunk(
+    conn: &Connection,
+    rowid: i64,
+    path: Option<&str>,
+    stream: Option<&str>,
+    content: &str,
+) -> Result<(), StoreError> {
+    record_chunk_source(conn, Some(rowid), path, stream)?;
+    crate::word_search::project_new_chunk(conn, rowid, content)?;
+    Ok(())
+}
+
 pub(crate) fn delete_chunk_source_rowids(
     conn: &Connection,
     rowids: &[i64],

@@ -406,7 +406,7 @@ const LEDGER: &[LedgerEntry] = &[
         "日本語",
         None,
         None,
-        "D1 preserves the CJK token; unicode61 has no CJK segmentation, so larger-run substring recall is excluded by policy"
+        "D1 preserves the Han query text; whole-word recall inside Chinese runs is exercised through the journal index"
     ),
     entry!(
         "cjk_kana",
@@ -1069,7 +1069,7 @@ fn all_compiled_corpus_expressions_are_valid_without_near() {
 
 #[test]
 fn non_ascii_differential_retrieval_preserves_indexable_terms() {
-    let excluded = ["cjk_subrun", "emoji"];
+    let excluded = ["emoji"];
     let fixture = fixture();
     for case in fixture["cases"].as_array().expect("fixture cases") {
         let id = case["case"].as_str().expect("case id");

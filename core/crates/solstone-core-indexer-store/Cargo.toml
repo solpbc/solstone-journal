@@ -6,10 +6,18 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
-[lints]
-workspace = true
+# The pinned ICU data provider contains upstream-generated zero-copy tables.
+[lints.rust]
+unsafe_code = "deny"
 
 [dependencies]
+icu_collections.workspace = true
+icu_provider.workspace = true
+icu_segmenter.workspace = true
+zerovec.workspace = true
+jieba-rs.workspace = true
+flate2.workspace = true
+unicode-normalization.workspace = true
 solstone-core-cli-copy.workspace = true
 solstone-core-indexer-todo.workspace = true
 solstone-core-entity.workspace = true

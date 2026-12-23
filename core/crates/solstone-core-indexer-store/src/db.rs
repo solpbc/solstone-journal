@@ -321,6 +321,7 @@ pub(crate) fn open_index_admitted(
     }
     // Its rows' keys are filled in a batch at a time, over the next writes.
     advance_chunk_source_keys(&mut conn, checkpoint)?;
+    crate::word_search::advance(&mut conn, checkpoint, false);
     Ok(conn)
 }
 
@@ -398,6 +399,7 @@ pub(crate) fn rebuild_empty_index(journal: &Path) -> Result<(), StoreError> {
     drop_views(&tx)?;
     tx.execute("DROP TABLE IF EXISTS speaker_edge_inputs", [])?;
     tx.execute("DROP TRIGGER IF EXISTS chunk_sources_keys", [])?;
+    crate::word_search::clear_schema(&tx)?;
     if sqlite_table_exists(&tx, "chunks")? {
         tx.execute("DROP TABLE chunks", [])?;
     } else {
@@ -437,6 +439,7 @@ pub(crate) fn rebuild_empty_index(journal: &Path) -> Result<(), StoreError> {
     // gate let through because it could not be read.
     tx.execute("DROP TABLE IF EXISTS index_meta", [])?;
     create_schema(&tx)?;
+    crate::word_search::ensure_schema(&tx, true)?;
     stamp_if_needed(&tx)?;
     tx.execute("DELETE FROM entity_search_watermark", [])?;
     tx.execute("DELETE FROM segment_aggregate_migration", [])?;
@@ -723,6 +726,7 @@ fn ensure_schema(
             [],
         )?;
     }
+    crate::word_search::ensure_schema(&tx, !chunks_existed)?;
     ensure_chunk_source_keys(&tx, !chunks_existed)?;
     admit_scan_journal(checkpoint)?;
     tx.commit()?;
@@ -798,10 +802,10 @@ pub(crate) fn migrate_legacy_chunks(conn: &Connection) -> Result<bool, StoreErro
         ),
         [],
     )?;
-    // The path lookup's trigger reads `chunks`, and SQLite refuses a rename
-    // while a trigger names a table that is gone. Opening the index again
-    // recreates it and fills the keys afresh.
+    // SQLite validates trigger bodies during rename. Remove the triggers
+    // and word postings tied to the old table before replacing it.
     conn.execute("DROP TRIGGER IF EXISTS chunk_sources_keys", [])?;
+    crate::word_search::clear_schema(conn)?;
     conn.execute("DROP TABLE chunks", [])?;
     conn.execute("ALTER TABLE chunks_native_migration RENAME TO chunks", [])?;
     Ok(true)

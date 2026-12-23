@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! End-to-end SQLite FTS5 (`unicode61`) search and fetch tests for Simplified
+//! End-to-end SQLite FTS5 search and fetch tests for Simplified
 //! Mandarin transcripts with unspaced Han text, mixed Mandarin/English terms,
 //! spoken clock phrases, and multi-speaker attribution.
 //!
 //! All transcripts in this test are freshly authored synthetic fixtures.
-//! These tests intentionally verify the unmodified `unicode61` tokenizer
-//! contract without adding a CJK word-segmentation tokenizer or schema change:
-//! punctuation- or space-delimited Han runs, prefix queries, and mixed Latin
-//! terms hit cleanly while interior substrings inside continuous unspaced Han
-//! clauses miss.
+//! Search uses Chinese word boundaries and returns the original spoken text.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -84,7 +80,7 @@ fn probe(journal: &Path, tool: &str, arguments: Value) -> Result<Value, McpProbe
 }
 
 #[test]
-fn mandarin_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
+fn mandarin_word_search_and_speaker_filtering() {
     let journal = fixture("solstone-mcp-speech-mandarin-");
     add_entity(journal.path(), "lin_wei", "Lin Wei", true);
     add_entity(journal.path(), "chen_mei", "Chen Mei", false);
@@ -147,6 +143,10 @@ fn mandarin_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         ("线路状态", "09:00:35", "West Park 线路状态"),
         ("没有异常", "09:00:35", "没有异常"),
         ("请顺便确认*", "09:00:28", "化学品存储清单"),
+        ("样品", "09:00:01", "样品容器的"),
+        ("核对", "09:00:35", "已经核对过"),
+        ("状态", "09:00:35", "线路状态"),
+        ("化学品", "09:00:28", "化学品存储清单"),
     ] {
         let res = probe(journal.path(), "search", json!({"query": query})).unwrap();
         let hits = res["results"].as_array().unwrap();
@@ -164,25 +164,8 @@ fn mandarin_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         );
     }
 
-    // 2. Interior unspaced Han substrings (glued inside continuous Han runs with no space
-    //    or punctuation boundary) MISS under unmodified SQLite FTS5 unicode61.
-    for miss_query in [
-        "化学品",
-        "存储清单",
-        "九点二十五",
-        "三点十五分",
-        "核对",
-        "状态",
-        "日志归档",
-    ] {
-        let res = probe(journal.path(), "search", json!({"query": miss_query})).unwrap();
-        let hits = res["results"].as_array().unwrap();
-        assert_eq!(
-            hits.len(),
-            0,
-            "interior unspaced Han term {miss_query:?} unexpectedly matched under unicode61: {res}"
-        );
-    }
+    let decoy = probe(journal.path(), "search", json!({"query": "核"})).unwrap();
+    assert!(decoy["results"].as_array().unwrap().is_empty(), "{decoy}");
 
     // 3. Speaker-scoped Mandarin search hits the speaking participant and returns 0 for the other.
     let chen_ph = probe(
@@ -207,7 +190,7 @@ fn mandarin_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
     let zhou_docker = probe(
         journal.path(),
         "search",
-        json!({"query": "Docker", "speaker": "Zhou Han"}),
+        json!({"query": "日志", "speaker": "Zhou Han"}),
     )
     .unwrap();
     let zhou_hits = zhou_docker["results"].as_array().unwrap();
@@ -218,7 +201,7 @@ fn mandarin_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
     let chen_docker = probe(
         journal.path(),
         "search",
-        json!({"query": "Docker", "speaker": "Chen Mei"}),
+        json!({"query": "日志", "speaker": "Chen Mei"}),
     )
     .unwrap();
     assert_eq!(chen_docker["results"].as_array().unwrap().len(), 0);

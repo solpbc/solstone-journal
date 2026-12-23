@@ -15,6 +15,7 @@ use solstone_core_format::agent_memory::{
 use solstone_core_indexer_store::db::{IndexBuildLifecycle, db_path, read_index_build_state};
 
 use crate::compile::{CompileOutcome, compile_query};
+use crate::matching;
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 use crate::types::QueryBoundary;
 
@@ -222,6 +223,15 @@ fn table_exists(connection: &Connection, name: &str) -> Result<bool, OwnMemoryOp
         .map_err(|_| OwnMemoryOpenError::Unavailable)
 }
 
+const ORIGINAL_COLUMNS: &str = "mo.path, mo.day, mo.stream, mo.segment, mo.source_key, mo.bytes, mo.origin_json, mo.digest, mo.byte_count, mo.created_at, mo.creation_label, mo.chain_json";
+
+fn words_available(connection: &Connection, query: &OwnMemoryQuery) -> rusqlite::Result<bool> {
+    match &query.mode {
+        OwnMemoryQueryMode::Terms(expression) => matching::words_available(connection, expression),
+        _ => Ok(false),
+    }
+}
+
 /// Fetch an ordered examination batch. The caller retains the connection so
 /// its interrupt handle can cancel an executing SQLite statement.
 pub fn own_memory_candidates(
@@ -232,9 +242,15 @@ pub fn own_memory_candidates(
     inclusive_anchor: bool,
     limit: usize,
 ) -> rusqlite::Result<Vec<MemoryOriginalRow>> {
-    let Some((sql, values)) =
-        own_memory_candidate_statement(boundary, query, anchor, inclusive_anchor, limit)
-    else {
+    let Some((sql, values)) = own_memory_candidate_select_statement(
+        ORIGINAL_COLUMNS,
+        boundary,
+        query,
+        anchor,
+        inclusive_anchor,
+        limit,
+        words_available(connection, query)?,
+    ) else {
         return Ok(Vec::new());
     };
     let mut statement = connection.prepare(&sql)?;
@@ -260,6 +276,7 @@ pub fn own_memory_candidate_paths(
         anchor,
         inclusive_anchor,
         limit,
+        words_available(connection, query)?,
     ) else {
         return Ok(Vec::new());
     };
@@ -279,12 +296,13 @@ pub fn own_memory_candidate_statement(
     limit: usize,
 ) -> Option<(String, Vec<Value>)> {
     own_memory_candidate_select_statement(
-        "mo.path, mo.day, mo.stream, mo.segment, mo.source_key, mo.bytes, mo.origin_json, mo.digest, mo.byte_count, mo.created_at, mo.creation_label, mo.chain_json",
+        ORIGINAL_COLUMNS,
         boundary,
         query,
         anchor,
         inclusive_anchor,
         limit,
+        false,
     )
 }
 
@@ -295,6 +313,7 @@ fn own_memory_candidate_select_statement(
     anchor: Option<(&str, &str)>,
     inclusive_anchor: bool,
     limit: usize,
+    words: bool,
 ) -> Option<(String, Vec<Value>)> {
     let QueryBoundary::OwnMemory { source_key } = boundary else {
         return None;
@@ -312,14 +331,19 @@ fn own_memory_candidate_select_statement(
     }
     sql.push_str(columns);
     sql.push_str(" FROM memory_originals mo ");
-    if matches!(&query.mode, OwnMemoryQueryMode::Terms(_)) {
-        sql.push_str("JOIN (SELECT DISTINCT path, stream FROM chunks WHERE chunks MATCH ?) matched ON matched.path=mo.path AND matched.stream=mo.stream ");
-    }
-    sql.push_str("WHERE mo.source_key=? AND mo.stream=?");
     let mut values = Vec::new();
     if let OwnMemoryQueryMode::Terms(expression) = &query.mode {
-        values.push(Value::Text(expression.clone()));
+        sql.push_str(&format!(
+            "JOIN (SELECT DISTINCT path, stream FROM chunks WHERE {}) matched ON matched.path=mo.path AND matched.stream=mo.stream ",
+            matching::predicate(words),
+        ));
+        values.extend(
+            matching::bindings(expression, words)
+                .into_iter()
+                .map(Value::Text),
+        );
     }
+    sql.push_str("WHERE mo.source_key=? AND mo.stream=?");
     values.extend([Value::Text(source_key.clone()), Value::Text(stream)]);
     append_date_predicate(&mut sql, &mut values, query);
     if let Some((day, path)) = anchor {
