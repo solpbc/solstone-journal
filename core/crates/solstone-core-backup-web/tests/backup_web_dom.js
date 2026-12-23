@@ -594,8 +594,9 @@ function createHarness(options = {}) {
   }
   // As in app.js.
   const notices = [];
+  const noticed = [];
   window.AppServices = {
-    notifications: { show(notice) { notices.push(notice.title); return notices.length; } },
+    notifications: { show(notice) { notices.push(notice.title); noticed.push(notice); return notices.length; } },
     visibleInterval(fn, ms) {
       let timer = null;
       const pause = () => { window.clearInterval(timer); timer = null; };
@@ -643,6 +644,7 @@ function createHarness(options = {}) {
     },
     eraseReads,
     notices,
+    noticed,
     subscriptions() { return eventListeners.size + connectionListeners.size; },
     detach() {
       elements.root.parentElement = null;
@@ -2911,6 +2913,7 @@ function backupJournal(saved, make = () => {}) {
       return new Promise((resolve, reject) => {
         journal.answer = () => resolve(response(reply));
         journal.lose = () => reject(new TypeError('Failed to fetch'));
+        journal.reject = (payload, code) => resolve(response(payload, code));
       });
     }
     return response(reply);
@@ -4357,6 +4360,248 @@ for (const [name, change] of Object.entries(LOCKED)) {
     assert.strictEqual(journal.sent(path), 1);
   });
 }
+
+const SAVED = 'journal.window.backup.copy.offload.messages.saved';
+const editTo = async (h, journal, mode) => {
+  click(h.destinationEdit);
+  typeDestination(h, 's3:host/bucket/new');
+  await submit(h.destinationForm);
+  journal.mode = mode;
+  click(h.switchConfirm);
+  await settle();
+};
+const beginAnother = (h) => { click(h.destinationCancel); click(h.destinationEdit); typeDestination(h, 's3:host/bucket/another'); };
+
+// Three choices about the same media settings, and two about the pause.
+const media = (enabled, more = {}) => on({ offload: { enabled, budget_bytes: 50e9, floor_bytes: 10e9, ...more } });
+const CHOICES = [
+  { paths: { pause: 'pause', resume: 'resume' }, from: () => on(), make: pauses,
+    holds: { pause: ({ paused_at }) => paused_at !== null, resume: ({ paused_at }) => paused_at === null } },
+  { paths: { 'offload-save': 'offload/config', 'offload-enable': 'offload/enable', 'offload-disable': 'offload/disable' }, from: (first) => media(first !== 'offload-enable'),
+    make(url, body, it) {
+      it.saved = { ...it.saved, offload: { ...it.saved.offload, ...body, ...(url.endsWith('/config') ? {} : { enabled: url.endsWith('/enable') }) } };
+      return it.media();
+    },
+    holds: { 'offload-save': ({ offload }) => offload.budget_bytes === 64 * 1e9, 'offload-enable': ({ offload }) => offload.enabled, 'offload-disable': ({ offload }) => !offload.enabled } },
+];
+async function openChoices({ from, make }, first) {
+  const journal = backupJournal(from(first), make);
+  const h = await openBackup(journal);
+  add(h.offloadForm, 'button', { 'data-action': 'offload-disable' });
+  add(h.offloadForm, 'p', { 'data-offload-config-status': '' });
+  // Turning on saves the limits first where there are any.
+  h.choose = async (action) => {
+    if (action.startsWith('offload-')) {
+      h.root.querySelector('[data-offload-budget-input]').value = action === 'offload-save' ? '64' : '';
+      h.root.querySelector('[data-offload-floor-input]').value = action === 'offload-save' ? '10' : '';
+    }
+    await h.press(action);
+  };
+  h.offers = (action) => !h.button(action).disabled && !h.button(action).hidden;
+  return { journal, h };
+}
+for (const group of CHOICES) {
+  for (const first of Object.keys(group.paths)) {
+    for (const second of Object.keys(group.paths)) {
+      if (first === second) continue;
+      // Turning on is only offered while there are no limits to save on their own.
+      if (first !== 'offload-save' || second !== 'offload-enable') asyncCase(`${second}, pressed after ${first} that nobody could confirm, is made`, async () => {
+        let pressed = 0;
+        for (const landed of [false, true]) {
+          const { journal, h } = await openChoices(group, first);
+          journal.mode = 'lost';
+          await h.choose(first);
+          assert.strictEqual(journal.sent(group.paths[first]), 1);
+          if (landed) group.make(`/${group.paths[first]}`, first === 'offload-save' ? { budget_bytes: 64 * 1e9 } : null, journal);
+          journal.mode = 'ok';
+          h.window.SolQuestion.yes = true;
+          if (landed) await comeBack(h, journal);
+          if (!h.offers(second)) continue;
+          pressed += 1;
+          await h.choose(second);
+          assert.strictEqual(journal.sent(group.paths[second]), 1);
+          assert.ok(group.holds[second](journal.saved));
+          assert.ok(!busy(h) && !h.root.textContent.includes(messageOf(h, UNCONFIRMED)));
+        }
+        assert.ok(pressed);
+      });
+
+      asyncCase(`${second} waits while ${first} is out, which is told as ever`, async () => {
+        const { journal, h } = await openChoices(group, first);
+        journal.mode = 'held';
+        await h.choose(first);
+        assert.strictEqual(journal.sent(group.paths[first]), 1);
+        h.button(second).disabled = false;
+        await h.press(second);
+        assert.strictEqual(journal.sent(group.paths[second]), 0);
+        journal.mode = 'ok';
+        journal.answer();
+        await settle(40);
+        if (group.paths.resume) assert.strictEqual(h.pausedSection.hidden, first !== 'pause');
+        else assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
+        if (!h.offers(second)) return;
+        await h.choose(second);
+        assert.strictEqual(journal.sent(group.paths[second]), 1);
+      });
+    }
+  }
+}
+
+asyncCase('a second day waits until the first one asked for is answered, and what is said of that one stays', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
+  const h = await openBackup(journal);
+  add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
+  const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  journal.mode = 'held';
+  click(one);
+  await settle();
+  const said = line('[data-offload-restore-status]')(h);
+  assert.ok(said);
+  click(two);
+  await settle();
+  assert.strictEqual(line('[data-offload-restore-status]')(h), said);
+  journal.answer();
+  await settle(40);
+  assert.ok(shows('restoring')(h));
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [one.getAttribute('data-offload-day-value')]);
+});
+
+asyncCase('a destination that landed after all is saved when it is pressed again', async () => {
+  const journal = backupJournal(on(), movesTo);
+  const h = await openBackup(journal);
+  await editTo(h, journal, 'lost');
+  assert.strictEqual(h.destinationStatus.textContent, messageOf(h, UNCONFIRMED));
+  movesTo('', { repository: 's3:host/bucket/new', backend: 's3' }, journal);
+  journal.mode = 'ok';
+  await submit(h.destinationForm);
+  click(h.switchConfirm);
+  await settle(40);
+  assert.strictEqual(journal.sent('destination'), 1);
+  assert.strictEqual(h.panelShown(), 'management');
+  assert.strictEqual(line('[data-byo-location-status]')(h), messageOf(h, SAVED));
+  assert.strictEqual(line('[data-byo-location-repository]')(h), 's3:host/bucket/new');
+});
+
+asyncCase('media turned on while the owner is asked whether to send it again is on, and not sent again', async () => {
+  const { journal, h } = await openChoices(CHOICES[1], 'offload-enable');
+  journal.mode = 'lost';
+  await h.choose('offload-enable');
+  assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, UNCONFIRMED));
+  h.window.SolQuestion.ask = async () => { journal.saved = media(true); return true; };
+  journal.mode = 'ok';
+  await h.press('offload-enable');
+  assert.strictEqual(journal.sent('offload/enable'), 1);
+  assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
+  assert.ok(h.button('offload-enable').hidden);
+});
+
+for (const [name, leave, panel] of [
+  ['closed', (h) => click(h.destinationCancel), 'management'],
+  ['closed and begun again', beginAnother, 'destination'],
+]) {
+  asyncCase(`a destination refused once its edit is ${name}: told by name, and the page is left alone`, async () => {
+    for (const [status, code] of [[400, 'auth_failed'], [400, 'existing_backup'], [502, 'locked']]) {
+      const journal = backupJournal(on(), movesTo);
+      const h = await openBackup(journal);
+      const before = journal.saved;
+      await editTo(h, journal, 'held');
+      journal.saved = before;
+      leave(h);
+      const drawn = h.destinationStatus.textContent;
+      journal.reject({ error: 'in the journal\'s words', reason_code: code }, status);
+      await settle(40);
+      assert.strictEqual(h.panelShown(), panel);
+      assert.ok(h.existingGate.hidden && h.destinationStatus.textContent === drawn, code);
+      assert.strictEqual(h.noticed.length, 1);
+      assert.ok(h.noticed[0].title && h.noticed[0].title !== messageOf(h, UNCONFIRMED));
+      assert.strictEqual(h.noticed[0].message, 's3:host/bucket/new');
+      if (panel === 'destination') assert.strictEqual(h.destinationForm.elements.repository.value, 's3:host/bucket/another');
+      assert.ok(!busy(h));
+    }
+  });
+}
+
+asyncCase('what a late answer clears is only what was said of its own press', async () => {
+  const journal = backupJournal(on());
+  const h = await openBackup(journal);
+  journal.mode = 'held';
+  await h.press('backup-now');
+  h.advance(61000);
+  await settle();
+  assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+  journal.refusal = [409, { error: 'in the journal\'s words' }];
+  await h.press('pause');
+  assert.strictEqual(h.note(), 'in the journal\'s words');
+  journal.answer();
+  await settle();
+  assert.strictEqual(h.note(), 'in the journal\'s words');
+});
+
+asyncCase('bringing days back first leaves a gate that was closed meanwhile, and the focus, alone', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const h = await openBackup(journal);
+  await h.press('teardown-open');
+  journal.mode = 'held';
+  click(h.teardownRestoreFirst);
+  await settle();
+  click(h.teardownCancel);
+  await settle();
+  h.budget = h.root.querySelector('[data-offload-budget-input]');
+  h.budget.focus();
+  let moved = 0;
+  h.teardownOpen.focus = () => { moved += 1; };
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(moved, 0);
+  assert.ok(h.teardownGate.hidden && shows('restoring')(h));
+});
+
+asyncCase('a run the journal can\'t start gives its reason, and goes again without a question', async () => {
+  const journal = backupJournal(on());
+  const h = await openBackup(journal);
+  journal.refusal = [503, { error: 'in the journal\'s words', reason_code: 'backup_unavailable' }];
+  await h.press('backup-now');
+  assert.strictEqual(h.note(), messageOf(h, 'journal.window.backup.copy.operation.reason.labels.backup.unavailable'));
+  journal.refusal = null;
+  await h.press('backup-now');
+  assert.deepStrictEqual([h.note(), h.window.SolQuestion.asked, journal.sent('backup-now')], ['', 0, 2]);
+});
+
+asyncCase('only a reason the destination check gives is a refusal, and not the one of the journal\'s own gate', async () => {
+  for (const [code, says] of [['restic_unavailable', false], ['service_busy', true]]) {
+    const journal = backupJournal(on(), movesTo);
+    const h = await openBackup(journal);
+    journal.refusal = [503, { error: 'in the journal\'s words', reason_code: code }];
+    await editTo(h, journal, 'ok');
+    assert.strictEqual(h.destinationStatus.textContent === messageOf(h, UNCONFIRMED), says, code);
+    assert.ok(h.destinationStatus.textContent);
+  }
+});
+
+asyncCase('no key and no password stays with a change that is told from the next one', async () => {
+  for (const [name, secret] of [['a key confirmed', 'made up words'], ['a first destination', 'made-up-secret'], ['a destination moved', 'made-up-secret']]) {
+    const { journal, h, press, path } = await openLocked(LOCKED[name]);
+    const input = h.root.querySelector('[data-confirm-input]');
+    if (path === 'confirm') input.value = secret;
+    const intents = [];
+    const { settle: sendOnce } = h.window.SolWrites;
+    h.window.SolWrites.settle = (page, options) => { intents.push(options.intent); return sendOnce(page, options); };
+    journal.mode = 'lost';
+    await press(h);
+    if (name === 'a destination moved') await submit(h.destinationForm);
+    await press(h);
+    if (path === 'confirm') input.value = 'other words';
+    else h.destinationForm.elements.secret_access_key.value = 'another-secret';
+    if (name === 'a destination moved') await submit(h.destinationForm);
+    await press(h);
+    assert.ok(JSON.stringify(journal.posts.find(([url]) => url.endsWith(path))).includes(secret), 'it is sent');
+    assert.ok(!intents.some((intent) => intent.includes(secret) || intent.includes(JSON.stringify(secret).slice(1, -1))), 'and not kept');
+    assert.strictEqual(intents.length, 3);
+    assert.ok(intents[0] === intents[1] && intents[1] !== intents[2], 'and still told from another');
+  }
+});
 
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();
