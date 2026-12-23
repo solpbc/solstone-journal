@@ -221,7 +221,7 @@ function harness(manifestDir, handler, opts = {}) {
     entry.fn();
     await settle();
   }
-  return { doc, root, requests, shell, timers, ready, dispatchedEvents, viewCtx: mounted.ctx, handle: { dispose: shell.dispose }, firePollTimer };
+  return { doc, root, location: win.location, requests, shell, timers, ready, dispatchedEvents, viewCtx: mounted.ctx, handle: { dispose: shell.dispose }, firePollTimer };
 }
 
 function iso(ms) { return new Date(ms).toISOString().replace('.000Z', 'Z'); }
@@ -3101,12 +3101,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   await test('needs_attention retry-sync polls across re-failure and recovery, and PUT /password polls while keeping saved receipt', async () => {
     const copy = journalContext({}).JournalI18n;
     // 1. Retryable needs_attention -> re-failure with same reason clears checking -> retry -> recovery to steady.
-    let retryPolls = 0;
     let retryPosts = 0;
     const hRetry = harness(manifestDir, async ({ url, method }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
-        retryPolls += 1;
-        if (retryPolls <= 2) {
+        if (retryPosts < 2) {
           return {
             status: 200,
             body: {
@@ -3447,7 +3445,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await hRace.shell.show(false);
     hRace.doc.visibilityState = 'visible';
     hRace.doc.fire({ type: 'visibilitychange' });
-    await flush();
+    await settle();
     assert.strictEqual(getCalls, 2);
     hRace.root.querySelector('[data-email-action="check-now"]').click();
     await settle();
@@ -3687,12 +3685,13 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     // 1. In-flight DELETE /email blocks visibilitychange poll.
     let discGets = 0;
     let resolveDelete = null;
+    let gone = null;
     const hDisc = harness(manifestDir, async ({ url, method }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
         discGets += 1;
         return {
           status: 200,
-          body: {
+          body: gone || {
             source: 'email', state: 'on', phase: 'steady',
             provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
             connected: true, syncing: false,
@@ -3705,17 +3704,15 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       }
       if (url === '/app/sources/api/email' && method === 'DELETE') {
         return new Promise((resolve) => {
-          resolveDelete = () => resolve({
-            status: 200,
-            body: {
-              status: {
-                source: 'email', state: 'off', phase: 'disconnected',
-                provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
-                connected: false, syncing: false,
-                accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
-              },
-            },
-          });
+          resolveDelete = () => {
+            gone = {
+              source: 'email', state: 'off', phase: 'disconnected',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: false, syncing: false,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+            };
+            resolve({ status: 200, body: { status: gone } });
+          };
         });
       }
       throw new Error('unexpected ' + method + ' ' + url);
@@ -3728,7 +3725,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await hDisc.shell.show(false);
     hDisc.doc.visibilityState = 'visible';
     hDisc.doc.fire({ type: 'visibilitychange' });
-    await flush();
+    await settle();
     assert.strictEqual(discGets, 1, 'visibilitychange does not fire GET while DELETE /email is in flight');
     resolveDelete();
     await settle();
@@ -3741,7 +3738,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     const hTrash = harness(manifestDir, async ({ url, method }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
         trashGets += 1;
-        if (trashGets === 1) {
+        if (trashGets !== 2) {
           return {
             status: 200,
             body: {
@@ -4152,9 +4149,11 @@ module.exports = async function emailSourceDomCases(manifestDir) {
 
 
   const UNSURE = 'journal.window.shared.write.unconfirmed';
+  const NOT_SENT = 'journal.window.shared.write.not.sent';
   const FAILED = 'journal.window.sources.email.error.action';
   const { LOST } = sourceShell;
-  const RUNS = [{ id: 'run_1', synced_at: iso(NOW - 60 * MIN), range_label: '30d', messages: 12, live_messages: 12 }];
+  const REFUSED = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+  const RUNS = [{ id: 'run_1', synced_at: iso(NOW - 60 * MIN), range_label: '30d', messages: 12, live_messages: 12, live_segments: 3 }];
   const STEADY = {
     source: 'email', state: 'on', phase: 'steady', provider: 'gmail', auth_mode: 'password', account: 'maya@example.com',
     connected: true, syncing: false,
@@ -4164,6 +4163,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     accounting: { sent_total: 12, in_journal: 12, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
     runs: RUNS,
   };
+  const CHECKED = { ...STEADY, sync: { ...STEADY.sync, last_checked_at: iso(NOW) } };
   const CHOOSE = { ...STEADY, state: 'setting_up', phase: 'awaiting_choice', choice: null, runs: [] };
   const NONE = { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false };
 
@@ -4182,11 +4182,11 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       'scan/resume': () => set({ phase: 'scanning', syncing: true }),
       disconnect: () => set({ state: 'off', phase: 'disconnected', connected: false, runs: [] }),
       trash: (body, id) => set({ runs: j.snap.runs.filter((run) => run.id !== id) }),
-      recover: () => set({ runs: [...RUNS, ...j.snap.runs] }),
+      recover: () => set({ runs: [...RUNS, ...j.snap.runs.filter((run) => run.id !== 'run_1')] }),
     };
     const replies = {
-      trash: () => ({ success: true, moved_messages: 12, moved_segments: 3, failed_segments: 0, trash_ids: ['t1'] }),
-      recover: () => ({ done: ['t1'], failed: [] }),
+      trash: () => ({ success: true, moved_messages: 12, moved_segments: 3, failed_segments: 0, trash_ids: ['t1', 't2', 't3'] }),
+      recover: () => ({ done: ['t1', 't2', 't3'], failed: [] }),
     };
     const nameOf = (method, url) => {
       if (method === 'DELETE') return url.includes('/runs/') ? 'trash' : 'disconnect';
@@ -4221,7 +4221,9 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         if (fate.made) act();
         return fate;
       }
+      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: act() }); });
       const out = act();
+      if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
       if (fate === '500') return { status: 500, body: { error: 'x', code: 'storage' } };
       if (fate === 'cut') return { cut: true };
       if (fate === 'silent') return LOST;
@@ -4247,13 +4249,15 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   const MADE = {
     choice: {
       snap: CHOOSE,
-      press: async (h) => {
+      async fill(h) {
         const box = h.root.querySelector('[data-type="forwards"]').querySelector('input');
-        if (box.checked) {
-          box.checked = false;
-          box.change();
-          await settle();
-        }
+        if (!box.checked) return;
+        box.checked = false;
+        box.change();
+        await settle();
+      },
+      async press(h) {
+        await this.fill(h);
         await act(h, 'confirm-choice');
       },
       made: (h, j) => pill(h) === 'on' && j.snap.choice.types.join() === 'replies,new_messages',
@@ -4277,8 +4281,9 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     },
     disconnect: {
       snap: STEADY,
-      press: async (h) => {
-        await act(h, 'disconnect');
+      ask: (h) => act(h, 'disconnect'),
+      async press(h) {
+        await this.ask(h);
         await press(h, '[data-modal-confirm]');
       },
       made: (h) => pill(h) === 'off' && Boolean(h.root.querySelector('[data-email-rescan-note]')),
@@ -4344,14 +4349,70 @@ module.exports = async function emailSourceDomCases(manifestDir) {
 
     await test(`${name}: refused for ended access, it gives that reason`, async () => {
       const { h, j } = await open(change.snap);
-      j.fate = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+      j.fate = REFUSED;
       await change.press(h);
+      assert.deepStrictEqual(h.shell.endings, ['denied']);
       assert.ok(h.root.textContent.includes('access has ended here'));
       assert.ok(!says(h, UNSURE));
       assert.deepStrictEqual([j.sent.length, j.made], [1, 0]);
       h.handle.dispose();
     });
   }
+
+  await sourceShell.lockCases(test, {
+    ...MADE,
+    recover: {
+      snap: STEADY,
+      trashed: true,
+      press: (h) => act(h, 'recover-run'),
+      made: (h) => says(h, 'journal.window.sources.email.runs.receipt.recovered') && Boolean(h.root.querySelector('[data-trash-run="run_1"]')),
+    },
+  }, {
+    async open(change) {
+      const box = await open(change.snap);
+      if (change.trashed) {
+        await MADE.trash.press(box.h);
+        Object.assign(box.j, { sent: [], made: 0 });
+      }
+      return box;
+    },
+    unsure: (h) => says(h, UNSURE),
+    status: '/app/sources/api/email',
+    idle: {
+      steady: {
+        change: MADE.check,
+        move(j) { j.snap = { ...j.snap, account: 'other@example.com' }; },
+        shows: (h) => h.root.textContent.includes('other@example.com'),
+      },
+      'while it polls': {
+        change: MADE.cancelScan,
+        move(j) { j.snap = { ...j.snap, scan: { ...j.snap.scan, sent_found: 4321 } }; },
+        shows: (h) => h.root.textContent.includes('4,321'),
+      },
+    },
+  });
+
+  await test('a check that a lock found still reading what is there never goes, and is said not to be sent', async () => {
+    for (const behind of [true, false]) {
+      const { h, j } = await open(STEADY);
+      let release = null;
+      j.hold = new Promise((resolve) => { release = resolve; });
+      await act(h, 'check-now');
+      j.hold = null;
+      await h.shell.lock();
+      if (behind) release();
+      await settle();
+      await h.shell.unlock();
+      release();
+      await settle();
+      assert.deepStrictEqual(j.sent, []);
+      assert.ok(says(h, NOT_SENT) && !says(h, UNSURE));
+      await act(h, 'check-now');
+      assert.strictEqual(h.shell.questions.length, 0);
+      assert.ok(MADE.check.made(h));
+      h.handle.dispose();
+    }
+  });
 
   await test('a change answered with a refusal after it was made is shown as made, and one stopped part-way isn’t', async () => {
     for (const [name, answer] of [
@@ -4456,6 +4517,48 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
+  await test('messages that aren’t in trash any more, because a first copy of the request brought them back, are called back', async () => {
+    const { h, j } = await open(STEADY);
+    await MADE.trash.press(h);
+    j.fate = { made: true, status: 200, body: { done: [], failed: ['t1', 't2', 't3'] } };
+    await act(h, 'recover-run');
+    assert.ok(says(h, 'journal.window.sources.email.runs.receipt.recovered'));
+    assert.ok(!says(h, 'journal.window.sources.email.runs.receipt.recover.failed'));
+    h.handle.dispose();
+  });
+
+  await test('messages of a sync that is still listed are called back only when they are back', async () => {
+    const { h, j } = await open(STEADY);
+    j.snap = { ...STEADY, runs: [{ ...RUNS[0], live_messages: 8, live_segments: 2 }] };
+    j.fate = { status: 200, body: { success: true, moved_messages: 4, moved_segments: 1, failed_segments: 2, trash_ids: ['t1'] } };
+    await MADE.trash.press(h);
+    j.fate = 'gone';
+    await act(h, 'recover-run');
+    assert.ok(!says(h, 'journal.window.sources.email.runs.receipt.recovered'));
+    assert.ok(says(h, UNSURE));
+    h.shell.say(true);
+    j.fate = 'cut';
+    await act(h, 'recover-run');
+    assert.ok(says(h, 'journal.window.sources.email.runs.receipt.recovered'));
+    assert.ok(!says(h, UNSURE));
+    h.handle.dispose();
+  });
+
+  await test('a sync that a newer one pushed off a full list isn’t called moved', async () => {
+    const run = (id) => ({ ...RUNS[0], id });
+    const listed = Array.from({ length: 49 }, (_, at) => run(`run_${at + 2}`)).concat(run('run_1'));
+    const { h, j } = await open({ ...STEADY, runs: listed });
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await MADE.trash.press(h);
+    j.snap = { ...j.snap, runs: [run('run_new'), ...listed.slice(0, 49)] };
+    answer(LOST);
+    await settle();
+    assert.strictEqual(h.root.querySelectorAll('.ss-notice.ok').length, 0);
+    assert.ok(says(h, UNSURE));
+    h.handle.dispose();
+  });
+
   await test('messages that could not be brought back are not called back, and another sync’s receipt is left as it is', async () => {
     const some = await open(STEADY);
     await MADE.trash.press(some.h);
@@ -4504,10 +4607,103 @@ module.exports = async function emailSourceDomCases(manifestDir) {
 
   await test('a check that is over before it could be confirmed is shown as made', async () => {
     const { h, j } = await open(STEADY);
-    j.fate = 'gone';
-    j.snap = { ...STEADY, sync: { ...STEADY.sync, last_checked_at: iso(NOW) } };
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
     await act(h, 'check-now');
+    j.snap = CHECKED;
+    answer(LOST);
+    await settle();
     assert.ok(!says(h, UNSURE) && !says(h, FAILED));
+    h.handle.dispose();
+  });
+
+  await test('a check the journal made by itself before the press doesn’t pass for this one', async () => {
+    for (const [now, fate, line] of [
+      [CHECKED, 'gone', UNSURE],
+      [CHECKED, { status: 409, body: { error: 'x', code: 'busy' } }, 'journal.window.sources.email.error.busy'],
+      [{ ...STEADY, syncing: true }, 'gone', UNSURE],
+    ]) {
+      const { h, j } = await open(STEADY);
+      j.snap = now;
+      j.fate = fate;
+      await act(h, 'check-now');
+      assert.ok(says(h, line), line);
+      assert.strictEqual(h.timers.size, now.syncing ? 1 : 0, 'what is running is followed');
+      h.handle.dispose();
+    }
+  });
+
+  await test('an owner who leaves before a check could go is told that it wasn’t sent', async () => {
+    const { h, j } = await open(STEADY);
+    let release = null;
+    j.hold = new Promise((resolve) => { release = resolve; });
+    await act(h, 'check-now');
+    h.handle.dispose();
+    release();
+    await settle();
+    assert.deepStrictEqual(j.sent, []);
+    assert.deepStrictEqual(h.shell.notices.map((notice) => notice.title), [copy.render(NOT_SENT)]);
+  });
+
+  await test('a check goes only once the journal has said what is there, and a second press is a new one', async () => {
+    const { h, j } = await open(STEADY);
+    j.readFails = LOST;
+    await act(h, 'check-now');
+    assert.ok(says(h, NOT_SENT));
+    assert.deepStrictEqual(j.sent, []);
+    assert.strictEqual(h.root.querySelectorAll('button').filter((button) => button.disabled).length, 0);
+    j.readFails = null;
+    j.fate = 'gone';
+    await act(h, 'check-now');
+    assert.ok(says(h, UNSURE));
+    assert.strictEqual(h.shell.questions.length, 0);
+    // It was made after all, and is over.
+    j.snap = CHECKED;
+    j.fate = null;
+    await act(h, 'check-now');
+    assert.deepStrictEqual([j.sent.length, j.made, h.shell.questions.length], [2, 1, 0]);
+    assert.ok(MADE.check.made(h));
+    h.handle.dispose();
+  });
+
+  await test('a press that couldn’t go leaves the check before it open, and a later read still shows that one', async () => {
+    const { h, j } = await open(STEADY);
+    j.fate = 'late';
+    await act(h, 'check-now');
+    assert.ok(says(h, UNSURE));
+    j.readFails = LOST;
+    await act(h, 'check-now');
+    assert.ok(says(h, UNSURE));
+    assert.strictEqual(j.sent.length, 1);
+    j.readFails = null;
+    j.land();
+    await h.shell.show(false);
+    await h.shell.show(true);
+    assert.ok(MADE.check.made(h) && !says(h, UNSURE));
+    h.handle.dispose();
+  });
+
+  await test('a scan of a mailbox that has been disconnected isn’t called resumed', async () => {
+    const { h, j } = await open(MADE.resumeScan.snap);
+    j.snap = { ...j.snap, state: 'off', phase: 'disconnected', connected: false };
+    j.fate = 'gone';
+    await MADE.resumeScan.press(h);
+    assert.deepStrictEqual(h.shell.endings, ['unconfirmed']);
+    h.handle.dispose();
+  });
+
+  await test('a return while a change is out is read for once that change has ended', async () => {
+    const { h, j } = await open(STEADY);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await MADE.disconnect.press(h);
+    await h.shell.show(false);
+    j.snap = { ...STEADY, state: 'needs_attention', attention_reason: 'keyring_locked' };
+    await h.shell.show(true);
+    assert.strictEqual(pill(h), 'on');
+    answer(REFUSED);
+    await settle();
+    assert.strictEqual(pill(h), 'needs_attention');
     h.handle.dispose();
   });
 
@@ -4569,7 +4765,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
-  await test('missed reads leave the page and its poll alone, a refused one says so, and content after a failed first load is reported', async () => {
+  await test('missed and refused reads leave the page and its poll alone, and content after a failed first load is reported', async () => {
     const { h, j } = await open({ ...STEADY, syncing: true });
     j.readFails = LOST;
     for (let i = 0; i < 3; i += 1) await h.shell.tick();
@@ -4589,11 +4785,23 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await MADE.trash.press(h);
     assert.ok(says(h, 'journal.window.sources.email.title') && pill(h) === 'on');
     assert.ok(!says(h, 'journal.window.sources.email.error.load'));
-    j.readFails = { status: 403, body: { error: 'Forbidden', reason_code: 'owner_required' } };
+    j.readFails = REFUSED;
     await h.shell.show(false);
     await h.shell.show(true);
     await settle();
-    assert.ok(says(h, 'journal.window.sources.email.error.load'));
+    assert.strictEqual(h.location.href, '/', 'the shell takes a page whose access has ended away');
+    assert.ok(pill(h) === 'on' && !says(h, 'journal.window.sources.email.error.load'));
+    j.readFails = null;
+    j.snap = { ...STEADY, syncing: true };
+    await h.shell.show(false);
+    await h.shell.show(true);
+    await settle();
+    j.readFails = REFUSED;
+    await h.shell.tick();
+    j.readFails = null;
+    j.snap = { ...j.snap, state: 'needs_attention', attention_reason: 'keyring_locked' };
+    await h.shell.tick();
+    assert.strictEqual(pill(h), 'needs_attention', 'the poll goes on');
     h.handle.dispose();
 
     const first = await open(STEADY, { status: 500, body: {} });

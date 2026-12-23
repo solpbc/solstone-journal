@@ -1028,7 +1028,7 @@
     async function readStatus(fromPoll) {
       state.statusSeq += 1;
       const seq = state.statusSeq;
-      const snap = await ctx.read(EMAIL_API, { fresh: true, noAuthRedirect: true });
+      const snap = await ctx.read(EMAIL_API, { fresh: true });
       if (!snap || typeof snap.phase !== 'string') throw new Error('email status');
       if (ended() || seq !== state.statusSeq) return snap;
       applyStatus(snap, fromPoll);
@@ -1043,8 +1043,8 @@
         await readStatus(fromPoll);
       } catch (error) {
         if (ended() || seq !== state.statusSeq) return;
-        // No answer says nothing about what is already on the page.
-        if (state.status && global.readOutcome(error) !== 'denied') {
+        // It says nothing about what is already on the page.
+        if (state.status) {
           repaint();
           schedulePollIfNeeded();
           return;
@@ -1059,6 +1059,9 @@
     // ---- Actions ----
 
     const changes = frame.sourceChanges(ctx, { readSaved: () => readStatus(true) });
+    // The mailbox right before a change goes. It is answered also when the owner
+    // has left, so that the press ends in words.
+    const readNow = () => global.SolWrites.page().read(EMAIL_API, { fresh: true, scope: 'shell' });
 
     function repaint() {
       if (state.activeModal) state.paintDeferred = true;
@@ -2124,7 +2127,7 @@
     }
 
     // Nothing has begun when one of these is answered with a reason of its own.
-    const notBegun = (error) => error.status < 500 && codeOf(error.payload) !== '';
+    const notBegun = (error) => error.status < 500 && ![401, 403].includes(error.status) && codeOf(error.payload) !== '';
 
     async function resumeScan() {
       if (state.busy) return;
@@ -2135,7 +2138,7 @@
         url: SCAN_RESUME_API,
         body: {},
         refused: notBegun,
-        shown: (snap) => snap.phase !== 'scan_paused',
+        shown: (snap) => snap.connected !== false && snap.phase !== 'scan_paused',
       });
     }
 
@@ -2172,8 +2175,7 @@
 
     async function triggerSync() {
       if (state.busy || isSyncing(state.status)) return;
-      const checkedAt = (snap) => snap && snap.sync && snap.sync.last_checked_at;
-      const before = checkedAt(state.status);
+      const checkedAt = (snap) => snap.sync && snap.sync.last_checked_at;
       state.noticeText = '';
       await change({
         busy: 'check',
@@ -2182,7 +2184,10 @@
         url: SYNC_API,
         body: {},
         refused: notBegun,
-        shown: (snap) => isSyncing(snap) || checkedAt(snap) !== before,
+        first: readNow,
+        again: true,
+        // One that ran already ends without saying whose it was.
+        shown: (snap, before) => !isSyncing(before) && (isSyncing(snap) || checkedAt(snap) !== checkedAt(before)),
       });
     }
 
@@ -2359,7 +2364,7 @@
             body: { erase: false, backups: false },
             refused: refusedFor(['invalid_input', 'not_found']),
             words: (error) => (error.payload.code ? t('journal.window.sources.email.error.action') : ''),
-            shown: (status) => !hasRun(status, run.id),
+            shown: (status) => !listedRun(status, run.id) && !listIsFull(status),
             async saved(answer) {
               state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
               if (answer.moved_segments !== 0) {
@@ -2372,7 +2377,9 @@
                   recoverError: false,
                 };
               }
-              await fetchStatus(false);
+              // A read showed it, and is drawn.
+              if (answer.phase) repaint();
+              else await fetchStatus(false);
             },
             failed(text) {
               state.errorMsg = text;
@@ -2384,7 +2391,9 @@
       });
     }
 
-    const hasRun = (snap, id) => Array.isArray(snap.runs) && snap.runs.some((one) => one.id === id);
+    const listedRun = (snap, id) => (snap.runs || []).find((one) => one.id === id);
+    // The journal lists the newest 50, so in a full list one can be missing only for its age.
+    const listIsFull = (snap) => (snap.runs || []).length >= 50;
 
     async function recoverRunReceipt() {
       const receipt = state.runReceipt;
@@ -2395,6 +2404,14 @@
           state.runReceipt = Object.assign({}, state.runReceipt, patch);
         }
       };
+      let before = null;
+      // A run stays listed while any of it is there.
+      const isBack = (status) => {
+        const now = listedRun(status, receipt.runId);
+        const was = listedRun(before, receipt.runId);
+        if (!now || (!was && listIsFull(before))) return false;
+        return now.live_segments >= (was ? was.live_segments : 0) + receipt.trashIds.length;
+      };
       await changes.send({
         ends: begin('recover'),
         subject: 'email run ' + receipt.runId,
@@ -2403,12 +2420,18 @@
         body: { ids: receipt.trashIds },
         refused: [],
         words: () => '',
-        shown: (status) => hasRun(status, receipt.runId),
+        async first() {
+          before = await readNow();
+          return before;
+        },
+        shown: isBack,
         async saved(answer) {
           state.errorMsg = '';
-          const missed = Array.isArray(answer.failed) && answer.failed.length > 0;
+          if (!answer.phase) await fetchStatus(false);
+          // Those it couldn't find in trash can be back already.
+          const missed = Array.isArray(answer.failed) && answer.failed.length > 0 && !isBack(state.status);
           draw(missed ? { recoverError: true } : { recovered: true, recoverError: false });
-          await fetchStatus(false);
+          repaint();
         },
         failed(text) {
           state.errorMsg = text;
@@ -5036,11 +5059,12 @@
       acknowledgeVisibleLock();
     }
 
-    // While a poll runs it reads on return by itself.
+    // One read, which starts the poll again: a poll reads on return by itself.
     ctx.onReturn(async () => {
-      if (state.busy || state.oauthWaiting || state.loadFailed || !state.status) return;
+      if (state.busy || state.oauthWaiting) return;
       acknowledgeVisibleLock();
-      if (!state.stopPoll) await fetchStatus(true);
+      clearPoll();
+      await fetchStatus(true);
     });
 
     fetchStatus(false).catch((error) => {

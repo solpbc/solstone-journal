@@ -643,12 +643,18 @@
   function sourceChanges(ctx, { readSaved, words: pageWords }) {
     // Those nothing has confirmed yet, by subject. A later read can.
     const open = new Map();
+    // Changes on their way. The page leaves its read on return to them, so the
+    // last to end makes it.
+    const out = new Set();
+    let owed = false;
+    let reads = 0;
+    ctx.onReturn(() => { owed = out.size > 0; });
 
     function confirmBy(read, change, subject) {
-      if (!change.shown(read)) return;
+      if (!change.shown(read)) return undefined;
       open.delete(subject);
       global.SolWrites.settled(ctx, subject);
-      change.saved(read);
+      return change.saved(read);
     }
 
     // `shown` tells whether what `check` read shows this change; it has to be
@@ -656,8 +662,15 @@
     // `ends` lets go of the page's controls. `saved` draws it as done, from the
     // reply or from that read, and `failed` that it isn't. `already` are refusals
     // that say it was so before.
+    //
+    // `first` is for what is done anew each time, such as a check. It reads what
+    // is there right before the change goes, for `shown` to compare with, and is
+    // answered also when the view has gone. Without that nothing goes. With
+    // `again` a press goes also when the one before it was made after all, and a
+    // refusal stands. `intent` stands for a body that mustn't be kept.
     async function send({
-      subject, kind, repeatable, url, method = 'POST', body, refused, already = () => false,
+      subject, kind, repeatable, url, method = 'POST', body, intent = JSON.stringify([method, url, body]),
+      refused, already = () => false, first = null, again = false,
       check = readSaved, shown, take, saved, failed, words = pageWords,
       limitMs, ends = () => {},
     }) {
@@ -667,9 +680,13 @@
       function end() {
         if (over) return;
         over = true;
+        out.delete(end);
         ends();
       }
 
+      let before = null;
+      let unsent = false;
+      const holds = shown && ((now) => (!first || before !== null) && shown(now, before));
       let read = null;
       const look = async () => {
         read = await check();
@@ -677,7 +694,10 @@
       };
       async function draw({ state, value, error }) {
         if (ctx.disposed || state === 'dropped') return;
-        open.delete(subject);
+        if (unsent) state = 'not_sent';
+        // Nothing of this press went, so what is open is still the one before it.
+        const older = state === 'unconfirmed' && first && before === null;
+        if (!older) open.delete(subject);
         if (state === 'saved') {
           end();
           if (value && take) take(value);
@@ -686,7 +706,7 @@
         }
         if (state === 'refused') {
           // What the owner asked for may be so already, from another window.
-          const there = already(error) || (Boolean(shown) && await look().then(shown, () => false));
+          const there = already(error) || (Boolean(shown) && !again && await look().then(holds, () => false));
           if (ctx.disposed) return;
           if (there) {
             end();
@@ -696,7 +716,7 @@
           }
         }
         end();
-        if (state === 'unconfirmed' && shown) open.set(subject, { check, shown, saved });
+        if (state === 'unconfirmed' && shown && !older) open.set(subject, { check, shown: holds, saved });
         failed(global.SolWrites.unsettledText(state) || error.serverMessage, error, state);
       }
 
@@ -705,35 +725,70 @@
         request.headers = { 'Content-Type': 'application/json' };
         request.body = JSON.stringify(body);
       }
-      await draw(await global.SolWrites.settle(ctx, {
+      const settle = () => global.SolWrites.settle(ctx, {
         subject,
-        intent: JSON.stringify([method, url, body]),
+        intent,
         kind,
         repeatable,
-        refused,
+        refused: (error) => unsent || global.writeOutcome(error, { refused }) === 'refused',
         limitMs,
-        ...(shown ? { check: look, shown } : {}),
-        send: () => ctx.read(url, request).catch((error) => {
-          const text = error && error.payload ? words(error) : '';
-          if (text) error.serverMessage = text;
-          throw error;
-        }),
+        ...(shown ? { check: look, shown: holds } : {}),
+        send: async () => {
+          if (first) {
+            unsent = true;
+            const found = await first().catch(() => null);
+            if (!found || over || ctx.disposed || global.solDashboardLock?.covered) {
+              throw new global.ApiError({
+                status: 0, url, reasonCode: 'not_sent', serverMessage: global.SolWrites.unsettledText('not_sent'),
+              });
+            }
+            before = found;
+            unsent = false;
+          }
+          return ctx.read(url, request).catch((error) => {
+            const text = error && error.payload ? words(error) : '';
+            if (text) error.serverMessage = text;
+            throw error;
+          });
+        },
         late: draw,
-      }));
+      });
+      out.add(end);
+      let result = await settle();
+      if (again && result.earlier && !ctx.disposed) result = await settle();
+      await draw(result);
+      out.delete(end);
+      // A change in doubt is remembered, but not what was sent for it.
+      delete request.body;
+      if (!owed || out.size || ctx.disposed) return;
+      owed = false;
+      if (global.solContinuity.resting()) return;
+      lookAgain().then((unread) => (unread ? readSaved() : undefined)).catch(() => {});
+    }
+
+    // For those the page's own read can't show. Answers whether that is still
+    // to be made: drawing one of them as done can have made it.
+    async function lookAgain() {
+      const before = reads;
+      await Promise.all(Array.from(open, ([subject, change]) => (change.check === readSaved
+        ? undefined
+        : change.check().then((read) => (!ctx.disposed && open.get(subject) === change
+          ? confirmBy(read, change, subject)
+          : undefined), () => {}))));
+      return reads === before;
     }
 
     return {
       send,
+      lookAgain,
       // Told what the page's own read shows.
       seen(read) {
+        owed = false;
+        reads += 1;
         open.forEach((change, subject) => {
           if (change.check === readSaved) confirmBy(read, change, subject);
         });
       },
-      // For those the page's own read can't show.
-      lookAgain: () => Promise.all(Array.from(open, ([subject, change]) => (change.check === readSaved
-        ? undefined
-        : change.check().then((read) => { if (!ctx.disposed && open.get(subject) === change) confirmBy(read, change, subject); }, () => {})))),
     };
   }
 

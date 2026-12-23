@@ -199,6 +199,7 @@ function makeHarness(manifestDir, routes, opts) {
   return {
     doc,
     root,
+    sandbox,
     shell,
     ctx: mounted.ctx,
     requests,
@@ -1398,6 +1399,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
   const PHOTO = (day, segment) => ({ day, stream: 'photos', segment, captured_at: null, thumb_url: '/t.jpg', caption: '' });
   const UNSURE = 'journal.window.shared.write.unconfirmed';
   const FAILED = 'journal.window.sources.photos.error.action';
+  const REFUSED = { status: 403, body: { error: 'Forbidden', reason_code: 'pl_revoked' } };
 
   // A journal in memory. `fate` is what becomes of the next change: carried out
   // and answered (null), carried out with its reply lost ('500', 'cut',
@@ -1445,7 +1447,9 @@ module.exports = async function photosSourceDomCases(manifestDir) {
           return sourceShell.LOST;
         }
         if (fate && typeof fate === 'object') return fate;
+        if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: make(name, body) }); });
         const out = make(name, body);
+        if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
         if (fate === '500') return { status: 500, body: { error: 'Internal Server Error', reason_code: 'photos_library_error' } };
         if (fate === 'cut') return { cut: true };
         if (fate === 'silent') return sourceShell.LOST;
@@ -1472,10 +1476,13 @@ module.exports = async function photosSourceDomCases(manifestDir) {
   const CHANGES = {
     choose: {
       snap: { state: 'setting_up', substate: 'choose' },
-      press: async (h) => {
+      fill(h) {
         const pickRange = h.root.querySelector('[data-range="6m"]').querySelector('input');
         pickRange.checked = true;
         pickRange.fire({ type: 'change', target: pickRange });
+      },
+      async press(h) {
+        this.fill(h);
         await press(h, '[data-action="choose-confirm"]');
       },
       made: (h, j) => status(h) === 'bringing_in' && j.snap.choice.range === '6m',
@@ -1483,13 +1490,15 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     },
     widen: {
       snap: STEADY,
-      press: async (h) => {
-        if (!h.root.querySelector('[data-action="widen-confirm"]')) {
-          await press(h, '[data-action="open-widen"]');
-          const pickRange = h.root.querySelector('[data-range="1y"]').querySelector('input');
-          pickRange.checked = true;
-          pickRange.fire({ type: 'change', target: pickRange });
-        }
+      async fill(h) {
+        if (h.root.querySelector('[data-action="widen-confirm"]')) return;
+        await press(h, '[data-action="open-widen"]');
+        const pickRange = h.root.querySelector('[data-range="1y"]').querySelector('input');
+        pickRange.checked = true;
+        pickRange.fire({ type: 'change', target: pickRange });
+      },
+      async press(h) {
+        await this.fill(h);
         await press(h, '[data-action="widen-confirm"]');
       },
       made: (h, j) => status(h) === 'bringing_in' && j.snap.choice.range === '1y',
@@ -1499,8 +1508,9 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     resume: { snap: { ...STEADY, state: 'paused', substate: 'paused' }, press: (h) => press(h, '[data-action="resume"]'), made: (h) => status(h) === 'steady', again: true },
     turnOff: {
       snap: STEADY,
-      press: async (h) => {
-        await press(h, '[data-action="turn-off"]');
+      ask: (h) => press(h, '[data-action="turn-off"]'),
+      async press(h) {
+        await this.ask(h);
         await press(h, '[data-modal-confirm]');
       },
       made: (h) => status(h) === 'off',
@@ -1508,11 +1518,13 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     trash: {
       snap: STEADY,
       photos: [PHOTO('20261120', 'a'), PHOTO('20261119', 'b'), PHOTO('20261118', 'c')],
-      press: async (h) => {
-        if (!h.root.querySelector('[data-picker-bar]')) {
-          pick(h, '20261120/photos/a');
-          pick(h, '20261118/photos/c');
-        }
+      fill(h) {
+        if (h.root.querySelector('[data-picker-bar]')) return;
+        pick(h, '20261120/photos/a');
+        pick(h, '20261118/photos/c');
+      },
+      async press(h) {
+        this.fill(h);
         await press(h, '[data-action="picker-trash"]');
         await press(h, '[data-modal-confirm]');
       },
@@ -1580,6 +1592,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       const { h, j } = await open(change);
       j.fate = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
       await change.press(h);
+      assert.deepStrictEqual(h.shell.endings, ['denied']);
       assert.ok(h.root.textContent.includes('access has ended here'));
       assert.ok(!says(h, UNSURE));
       j.fate = { status: 400, body: { error: 'Bad Request', reason_code: 'invalid_request', detail: 'no photo range is chosen yet' } };
@@ -1595,6 +1608,30 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       h.dispose();
     });
   }
+
+  await sourceShell.lockCases(test, CHANGES, {
+    open,
+    unsure: (h) => says(h, UNSURE),
+    status: '/app/sources/photos/api/state',
+    idle: Object.fromEntries([['steady', 'steady'], ['while it polls', 'bringing_in']].map(([name, substate]) => [name, {
+      change: { ...CHANGES.pause, snap: { ...STEADY, substate } },
+      move(j) { j.snap = { ...j.snap, progress: { ...j.snap.progress, in_journal: 4321, chosen_total: 5000 } }; },
+      shows: (h) => /4,321|5,000/.test(h.root.textContent),
+    }])),
+  });
+
+  await test('photos moved only in part, with a lock before the answer: those that are gone leave the page', async () => {
+    const { h, j } = await open(CHANGES.trash);
+    j.stuck = ['c'];
+    j.fate = 'held';
+    await CHANGES.trash.press(h);
+    await h.shell.lock();
+    await h.shell.unlock();
+    assert.ok(says(h, UNSURE));
+    assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card').map((one) => one.getAttribute('data-photo-key')), ['20261119/photos/b', '20261118/photos/c']);
+    assert.strictEqual(h.root.querySelectorAll('.ph-pick-card.picked').length, 1);
+    h.dispose();
+  });
 
   await test('a choice that another window has made already is shown as made', async () => {
     const { h, j } = await open(CHANGES.turnOff);
@@ -1690,10 +1727,51 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.ok(!says(h, FAILED));
     assert.strictEqual(h.root.querySelectorAll('.ph-pick-card').length, 1);
     h.dispose();
+
+    // Which ones they were can't be read: none is called gone.
+    const unread = await open(CHANGES.trash);
+    unread.j.stuck = ['c'];
+    CHANGES.trash.fill(unread.h);
+    unread.j.listFails = sourceShell.LOST;
+    await CHANGES.trash.press(unread.h);
+    assert.ok(says(unread.h, FAILED) && CHANGES.trash.kept(unread.h));
+    unread.h.dispose();
+
+    // So are those that a first copy of the request has moved.
+    const twice = await open(CHANGES.trash);
+    let answer = null;
+    twice.j.fate = new Promise((resolve) => { answer = resolve; });
+    await CHANGES.trash.press(twice.h);
+    twice.j.photos = twice.j.photos.filter((one) => one.segment === 'b');
+    answer({ status: 200, body: { moved: 0, failed: 2, trash_ids: [] } });
+    await settle();
+    assert.ok(CHANGES.trash.made(twice.h));
+    twice.h.dispose();
   });
 
+  for (const [what, fate, line] of [['gets no answer', 'gone', UNSURE], ['fails', null, FAILED]]) {
+    await test(`a photo from further down the list couldn’t be moved, and the next move ${what}: it isn’t called moved`, async () => {
+      const picked = (h) => Boolean(h.root.querySelector('[data-picker-bar]'));
+      const { h, j } = await open({ snap: STEADY, photos: Array.from({ length: 60 }, (_, at) => PHOTO('20261120', String(1000 - at))) });
+      await press(h, '[data-action="picker-load-more"]');
+      pick(h, '20261120/photos/945');
+      j.stuck = ['945'];
+      await press(h, '[data-action="picker-trash"]');
+      await press(h, '[data-modal-confirm]');
+      assert.ok(says(h, FAILED) && picked(h));
+      assert.ok(!h.root.querySelector('[data-photo-key="20261120/photos/945"]'), 'the list starts over');
+      j.fate = fate;
+      await press(h, '[data-action="picker-trash"]');
+      await press(h, '[data-modal-confirm]');
+      assert.strictEqual(h.root.querySelectorAll('.ss-notice.ok').length, 0, 'none is called moved');
+      assert.ok(picked(h), 'it stays picked');
+      assert.ok(says(h, line));
+      h.dispose();
+    });
+  }
+
   await test('a move whose reply was lost is looked for as far down the list as its photos go', async () => {
-    const many = Array.from({ length: 260 }, (_, at) => PHOTO('20261120', String(1000 - at)));
+    const many = Array.from({ length: 260 }, (_, at) => ({ ...PHOTO('20261120', String(1000 - at)), captured_at: '2026-11-20T09:00:00Z' }));
     const { h, j } = await open({ snap: STEADY, photos: many });
     for (let i = 0; i < 5; i += 1) await press(h, '[data-action="picker-load-more"]');
     pick(h, '20261120/photos/745');
@@ -1755,7 +1833,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h.dispose();
   });
 
-  await test('missed reads leave the page and its poll alone; a refused one says so; idle, it reads on return', async () => {
+  await test('missed and refused reads leave the page and its poll alone; idle, it reads on return', async () => {
     const { h, j } = await open({ snap: { ...STEADY, substate: 'bringing_in' } });
     j.readFails = sourceShell.LOST;
     for (let i = 0; i < 3; i += 1) await h.shell.tick();
@@ -1769,10 +1847,52 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
     await h.shell.show(true);
     assert.strictEqual(status(h), 'paused');
-    j.readFails = { status: 403, body: { error: 'Forbidden', reason_code: 'owner_required' } };
+    j.readFails = REFUSED;
     await h.shell.show(false);
     await h.shell.show(true);
-    assert.ok(!h.root.querySelector('[data-photos-substate]') && says(h, 'journal.window.sources.photos.error.load'));
+    assert.strictEqual(h.sandbox.location.href, '/', 'the shell takes a page whose access has ended away');
+    assert.strictEqual(status(h), 'paused');
+    j.readFails = null;
+    j.snap = { ...j.snap, ...STEADY, substate: 'bringing_in' };
+    await h.shell.show(false);
+    await h.shell.show(true);
+    assert.strictEqual(status(h), 'bringing_in');
+    j.readFails = REFUSED;
+    await h.shell.tick();
+    j.readFails = null;
+    j.snap = { ...j.snap, substate: 'steady' };
+    await h.shell.tick();
+    assert.strictEqual(status(h), 'steady', 'the poll goes on');
+    h.dispose();
+  });
+
+  await test('photos that couldn’t be listed are asked for again on return', async () => {
+    const { h, j } = await open({ snap: { ...STEADY, substate: 'bringing_in' }, photos: [PHOTO('20261120', 'a')] });
+    j.listFails = sourceShell.LOST;
+    j.snap = { ...j.snap, substate: 'steady' };
+    await h.shell.tick();
+    assert.ok(says(h, 'journal.window.sources.photos.error.load'));
+    j.listFails = null;
+    await h.shell.show(false);
+    await h.shell.show(true);
+    assert.ok(h.root.querySelector('[data-photo-key="20261120/photos/a"]'));
+    assert.ok(!says(h, 'journal.window.sources.photos.error.load'));
+    h.dispose();
+  });
+
+  await test('a return while a change is out is read for once that change has ended', async () => {
+    const { h, j } = await open(CHANGES.trash);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await CHANGES.trash.press(h);
+    await h.shell.show(false);
+    j.snap = { ...j.snap, substate: 'bringing_in' };
+    await h.shell.show(true);
+    assert.strictEqual(status(h), 'steady');
+    answer(sourceShell.LOST);
+    await settle();
+    assert.ok(says(h, UNSURE));
+    assert.strictEqual(status(h), 'bringing_in');
     h.dispose();
   });
 

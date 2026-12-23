@@ -1356,6 +1356,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
   });
 
   const { LOST } = sourceShell;
+  const REFUSED = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
   const UNSURE = 'journal.window.shared.write.unconfirmed';
   const ERROR = 'journal.window.sources.folders.photos.error.';
   const PHOTO = (id) => ({ candidate_id: id, item_id: id, relative_path: `${id}.jpg`, bucket: 'undated', captured_at: null });
@@ -1384,7 +1385,11 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
       }
       if (body.paused !== undefined) Object.assign(snap, body.paused ? { state: 'paused', substate: 'paused' } : { state: 'on', substate: 'steady' });
       if (body.turn_off) Object.assign(snap, { state: 'off', substate: 'off' });
-      if (body.keep_candidate_ids) j.left = j.left.filter((one) => !body.keep_candidate_ids.includes(one.candidate_id));
+      if (body.keep_candidate_ids) {
+        j.left = j.left.filter((one) => !body.keep_candidate_ids.includes(one.candidate_id));
+        const { none = 0 } = snap.dashboard.extra_kept_by_range || {};
+        snap.dashboard.extra_kept_by_range = { none: none + 1 };
+      }
       j.snap = snap;
       return snap;
     }
@@ -1401,7 +1406,9 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
           return LOST;
         }
         if (fate && typeof fate === 'object') return fate;
+        if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: make(body) }); });
         const out = make(body);
+        if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
         if (fate === '500') return { status: 500, body: { error: 'x', reason_code: 'folders_write_failed' } };
         if (fate === 'cut') return { cut: true };
         if (fate === 'silent') return LOST;
@@ -1442,9 +1449,12 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
   const CHANGES = {
     choose: {
       snap: CHOOSE,
-      press: async (h) => {
+      async fill(h) {
         await tick(h, 'input[name="folder-photos-range"][value="6m"]');
         await tick(h, '[data-keep-originals="choose"]');
+      },
+      async press(h) {
+        await this.fill(h);
         const form = h.root.querySelector('[data-folder-choose-form]');
         form.fire({ type: 'submit', target: form, preventDefault() {} });
         await settle();
@@ -1460,11 +1470,13 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     },
     widen: {
       snap: STEADY,
-      press: async (h) => {
-        if (!h.root.querySelector('[data-widen-panel]')) {
-          await press(h, '[data-action="widen-open"]');
-          await tick(h, 'input[name="folder-photos-widen-range"][value="1y"]');
-        }
+      async fill(h) {
+        if (h.root.querySelector('[data-widen-panel]')) return;
+        await press(h, '[data-action="widen-open"]');
+        await tick(h, 'input[name="folder-photos-widen-range"][value="1y"]');
+      },
+      async press(h) {
+        await this.fill(h);
         await press(h, '[data-action="widen-confirm"]');
       },
       made: (h, j) => !h.root.querySelector('[data-widen-panel]') && j.snap.dashboard.chosen_range === '1y',
@@ -1489,8 +1501,9 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     },
     turnOff: {
       snap: STEADY,
-      press: async (h) => {
-        await press(h, '[data-action="turn-off"]');
+      ask: (h) => press(h, '[data-action="turn-off"]'),
+      async press(h) {
+        await this.ask(h);
         await press(h, '[data-modal-confirm]');
       },
       made: (h) => pill(h) === 'off',
@@ -1558,11 +1571,66 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
         await change.press(h);
         assert.ok(line ? says(h, ERROR + line) : text(h).includes('access has ended here'), reason);
         assert.ok(!says(h, UNSURE) && !change.made(h, j), reason);
+        assert.deepStrictEqual(h.shell.endings, [reason === 'pl_revoked' ? 'denied' : 'refused']);
         assert.deepStrictEqual([j.sent.length, j.made], [1, 0]);
         h.dispose();
       }
     });
   }
+
+  await sourceShell.lockCases(test, CHANGES, {
+    open: (change) => open(change.snap),
+    unsure: (h) => says(h, UNSURE),
+    status: '/app/sources/api/folders/f-trips/photos/status',
+    idle: Object.fromEntries([['steady', 'steady'], ['while it polls', 'bringing_in']].map(([name, substate]) => [name, {
+      change: { ...CHANGES.pause, snap: { ...STEADY, substate } },
+      move(j) { j.snap = { ...j.snap, display_name: 'Trips since' }; },
+      shows: (h) => text(h).includes('Trips since'),
+    }])),
+  });
+
+  await test('a photo that is gone from the list for another reason, or another one that was added, doesn’t show it as added', async () => {
+    for (const [left, none] of [[['p2'], 0], [['p1'], 1]]) {
+      const { h, j } = await open(CHANGES.include.snap);
+      let answer = null;
+      j.fate = new Promise((resolve) => { answer = resolve; });
+      await CHANGES.include.press(h);
+      j.left = left.map(PHOTO);
+      j.snap.dashboard.extra_kept_by_range = { none };
+      answer(LOST);
+      await settle();
+      assert.ok(says(h, UNSURE));
+      assert.ok(!says(h, 'journal.window.sources.folders.photos.review.included.active'));
+      h.dispose();
+    }
+  });
+
+  await test('an owner who leaves before a photo could be added is told that it wasn’t', async () => {
+    const { h, j } = await open(CHANGES.include.snap);
+    let release = null;
+    j.reviewFails = new Promise((resolve) => { release = () => resolve({ status: 200, body: { candidates: j.left } }); });
+    await CHANGES.include.press(h);
+    h.dispose();
+    release();
+    await settle();
+    assert.deepStrictEqual(j.sent, []);
+    assert.deepStrictEqual(h.shell.notices.map((notice) => notice.title), [h.i18n.render('journal.window.shared.write.not.sent')]);
+  });
+
+  await test('a return while a change is out is read for once that change has ended', async () => {
+    const { h, j } = await open(STEADY);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await press(h, '[data-action="pause"]');
+    await h.shell.show(false);
+    j.snap = { ...j.snap, display_name: 'Trips since' };
+    await h.shell.show(true);
+    assert.ok(!text(h).includes('Trips since'));
+    answer(REFUSED);
+    await settle();
+    assert.ok(text(h).includes('Trips since'));
+    h.dispose();
+  });
 
   await test('a choice is confirmed only by the very one that was sent', async () => {
     for (const other of [
@@ -1570,9 +1638,8 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     ]) {
       const { h, j } = await open(CHOOSE);
       j.fate = 'gone';
-      const { press: submit } = CHANGES.choose;
       j.snap = baseSnap({ state: 'on', substate: 'steady', keep_originals: true, dashboard: { chosen_range: '6m' }, ...other });
-      await submit(h);
+      await CHANGES.choose.press(h);
       assert.ok(says(h, UNSURE), JSON.stringify(other));
       h.dispose();
     }
@@ -1700,6 +1767,10 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     await comeBack(h);
     assert.ok(h.root.querySelector('[data-review-candidate="p1"]'));
     assert.ok(!says(h, 'journal.window.sources.folders.photos.review.empty'));
+    j.reviewFails = null;
+    j.left = [PHOTO('p2')];
+    await comeBack(h);
+    assert.ok(!h.root.querySelector('[data-review-candidate="p1"]'), 'it is asked for again on return');
     h.dispose();
 
     const first = await open(CHOOSE);
@@ -1735,7 +1806,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h.dispose();
   });
 
-  await test('missed reads leave the page and its poll alone, a refused one says so, and content after a failed first load is reported', async () => {
+  await test('missed and refused reads leave the page and its poll alone, and content after a failed first load is reported', async () => {
     const { h, j } = await open({ state: 'on', substate: 'bringing_in', dashboard: { chosen_range: '30d' } });
     j.readFails = LOST;
     for (let i = 0; i < 3; i += 1) await h.shell.tick();
@@ -1753,12 +1824,26 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     j.readFails = LOST;
     await comeBack(h);
     assert.strictEqual(pill(h), 'paused');
-    j.readFails = { status: 403, body: { error: 'Forbidden', reason_code: 'owner_required' } };
+    j.readFails = REFUSED;
     await comeBack(h);
+    assert.strictEqual(h.location.href, '/', 'the shell takes a page whose access has ended away');
+    assert.ok(pill(h) === 'paused' && !says(h, `${ERROR}load`));
+    j.readFails = null;
+    j.snap = baseSnap({ state: 'on', substate: 'bringing_in', dashboard: { chosen_range: '30d' } });
+    await comeBack(h);
+    j.readFails = REFUSED;
+    await h.shell.tick();
+    j.readFails = null;
+    j.snap = baseSnap({ ...STEADY, state: 'paused', substate: 'paused' });
+    await h.shell.tick();
+    assert.strictEqual(pill(h), 'paused', 'the poll goes on');
+    // A second folder that couldn't be read is asked for again on return.
+    j.readFails = LOST;
+    await go(h, 'dev2');
     assert.ok(says(h, `${ERROR}load`));
     j.readFails = null;
-    await press(h, '[data-action="retry-load"]');
-    assert.strictEqual(pill(h), 'paused');
+    await comeBack(h);
+    assert.ok(text(h).includes('Scans') && !says(h, `${ERROR}load`));
     h.dispose();
 
     const first = await open(STEADY, { status: 500, body: {} });

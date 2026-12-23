@@ -905,7 +905,11 @@ module.exports = async function blueskySourceCases(manifestDir) {
         return LOST;
       }
       if (fate && typeof fate === 'object') return fate;
+      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ body: make(url, method, body) }); });
       const answer = make(url, method, body);
+      if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ body: answer }); });
+      // For a check that answer says that none was started.
+      if (fate === '500' && url === API + '/sync') return { status: 500, body: { error: 'x' } };
       if (fate === '500') return { status: 503, body: { error: 'storage', error_code: 'storage' } };
       if (fate === 'cut') return { cut: true };
       if (fate === 'silent') return LOST;
@@ -929,13 +933,15 @@ module.exports = async function blueskySourceCases(manifestDir) {
   };
   const says = (env, key, args) => env.root.textContent.includes(env.t(key, args));
   const unsure = (env) => says(env, 'journal.window.shared.write.unconfirmed');
+  const REFUSED = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
   const ALICE = [['account', '@alice.bsky.social']];
 
   // Each change of an account: how it is pressed, and what shows that it is made.
   const CHANGES = {
     disconnect: {
+      ask: (env) => press(env, 'disconnect'),
       async press(env) {
-        await press(env, 'disconnect');
+        await this.ask(env);
         env.root.querySelector('[data-modal-confirm="true"]').click();
         await env.settle();
       },
@@ -953,13 +959,15 @@ module.exports = async function blueskySourceCases(manifestDir) {
       made: (env) => env.root.querySelector('[data-action="pause"]') !== null,
     },
     selection: {
+      async fill(env) {
+        if (env.root.querySelector('[data-section="widen"]')) return;
+        await press(env, 'change-selection');
+        const like = env.root.querySelector('[data-section="widen"]').querySelector('[data-kind="like"]').querySelector('input');
+        like.checked = false;
+        like.fire({ type: 'change' });
+      },
       async press(env) {
-        if (!env.root.querySelector('[data-section="widen"]')) {
-          await press(env, 'change-selection');
-          const like = env.root.querySelector('[data-section="widen"]').querySelector('[data-kind="like"]').querySelector('input');
-          like.checked = false;
-          like.fire({ type: 'change' });
-        }
+        await this.fill(env);
         await press(env, 'save-selection');
       },
       made: (env) => env.root.querySelector('[data-section="widen"]') === null,
@@ -971,8 +979,9 @@ module.exports = async function blueskySourceCases(manifestDir) {
     },
     signIn: {
       accounts: [],
+      fill: (env) => type(env, 'bsky-handle-input', 'new.example'),
       async press(env) {
-        type(env, 'bsky-handle-input', 'new.example');
+        this.fill(env);
         await press(env, 'start-signin');
       },
       made: (env) => env.root.querySelector('[data-section="waiting"]') !== null,
@@ -987,6 +996,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
       },
       made: (env) => env.root.querySelector('[data-section="confirm"]') !== null,
       kept: (env) => env.root.querySelector('#bsky-redirect-paste').value === 'http://127.0.0.1:9/callback?code=1',
+      secret: true,
     },
     confirm: {
       accounts: [],
@@ -1047,13 +1057,56 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     await test(`${name}: refused for ended access, it gives that reason`, async () => {
       const { env, j } = await open(change);
-      j.fate = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+      j.fate = REFUSED;
       await change.press(env);
+      assert.deepStrictEqual(env.shell.endings, ['denied']);
       assert.ok(env.root.textContent.includes('access has ended here'));
       assert.ok(!unsure(env));
       env.shell.dispose();
     });
   }
+
+  await sourceShell.lockCases(test, CHANGES, {
+    async open(change) {
+      const { env, j } = await open(change);
+      return { h: env, j };
+    },
+    unsure,
+    status: API,
+    idle: {
+      steady: {
+        change: CHANGES.pause,
+        move(j) { j.accounts = [mkAccount({ handle: 'since.example' })]; },
+        shows: (env) => env.root.textContent.includes('since.example'),
+      },
+      'while it polls': {
+        change: { ...CHANGES.pause, accounts: [mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } })] },
+        move(j) { j.accounts = [{ ...j.accounts[0], handle: 'since.example' }]; },
+        shows: (env) => env.root.textContent.includes('since.example'),
+      },
+    },
+  });
+
+  await test('a lock leaves nothing of the address a sign-in came back to', async () => {
+    const { env, j } = await open(CHANGES.callback);
+    j.fate = 'gone';
+    await CHANGES.callback.press(env);
+    await env.shell.lock();
+    await env.shell.unlock();
+    assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, '');
+    await press(env, 'submit-callback');
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.callback'));
+    // One whose answer comes behind the lock or after it doesn't put it back.
+    j.fate = 'slow';
+    env.shell.say(true);
+    await CHANGES.callback.press(env);
+    await env.shell.lock();
+    await env.shell.unlock();
+    assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, '');
+    await press(env, 'submit-callback');
+    assert.strictEqual(j.sent.length, 2);
+    env.shell.dispose();
+  });
 
   await test('a change that lands after its own check is shown by the next read of the accounts', async () => {
     for (const name of ['disconnect', 'pause', 'selection', 'confirm', 'signIn']) {
@@ -1115,6 +1168,114 @@ module.exports = async function blueskySourceCases(manifestDir) {
     await press(env, 'confirm-account');
     assert.ok(CHANGES.confirm.made(env));
     assert.ok(!says(env, 'journal.window.sources.bluesky.err.expired'));
+    env.shell.dispose();
+  });
+
+  await test('a check the journal made by itself before the press doesn’t pass for this one', async () => {
+    const checked = mkAccount({ last_checked: '2026-12-11T15:59:00Z' });
+    const checking = mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
+    for (const [now, fate, key] of [
+      [checked, 'gone', 'journal.window.shared.write.unconfirmed'],
+      [checked, { status: 503, body: { error: 'storage', error_code: 'storage' } }, 'journal.window.sources.bluesky.err.storage'],
+      [checking, 'gone', 'journal.window.shared.write.unconfirmed'],
+    ]) {
+      const { env, j } = await open({});
+      j.accounts = [now];
+      j.fate = fate;
+      await press(env, 'check-now');
+      assert.ok(says(env, key), key);
+      assert.strictEqual(env.timers.size, now === checking ? 1 : 0, 'what is running is followed');
+      env.shell.dispose();
+    }
+  });
+
+  await test('an owner who leaves before a check could go is told that it wasn’t sent', async () => {
+    const { env, j } = await open({});
+    let release = null;
+    j.readFails = new Promise((resolve) => { release = () => resolve({ body: { accounts: j.accounts } }); });
+    await press(env, 'check-now');
+    env.shell.dispose();
+    release();
+    await env.settle();
+    assert.deepStrictEqual(j.sent, []);
+    assert.deepStrictEqual(env.shell.notices.map((notice) => notice.title), [env.t('journal.window.shared.write.not.sent')]);
+  });
+
+  await test('a check goes only once the journal has said what is there, and a second press is a new one', async () => {
+    const { env, j } = await open({});
+    j.readFails = LOST;
+    await press(env, 'check-now');
+    assert.ok(says(env, 'journal.window.shared.write.not.sent'));
+    assert.deepStrictEqual(j.sent, []);
+    assert.strictEqual(env.root.querySelectorAll('button').filter((button) => button.disabled).length, 0);
+    j.readFails = null;
+    j.fate = 'gone';
+    await press(env, 'check-now');
+    assert.ok(unsure(env));
+    assert.strictEqual(env.shell.questions.length, 0);
+    // It was made after all, and is over.
+    j.accounts = [mkAccount({ last_checked: '2026-12-11T15:59:00Z' })];
+    j.fate = null;
+    await press(env, 'check-now');
+    assert.deepStrictEqual([j.sent.length, j.made, env.shell.questions.length], [2, 1, 0]);
+    assert.ok(!unsure(env));
+    env.shell.dispose();
+  });
+
+  await test('an account that was connected this way before doesn’t show that it was connected again', async () => {
+    const { env, j } = await open({
+      accounts: [mkAccount({ did: 'did:plc:new1', handle: 'new.example', selection: { kinds: ['post', 'article', 'repost', 'like'], since: null, future_only: false } })],
+      pending: VERIFIED('att-0'),
+    });
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await press(env, 'confirm-account');
+    // Called off in another window.
+    j.pending = null;
+    answer(LOST);
+    await env.settle();
+    assert.ok(unsure(env));
+    env.shell.dispose();
+
+    // It can say that the sign-in is over because a first copy of the request
+    // finished it. The account is as the owner asked.
+    const twice = await open({
+      accounts: [mkAccount({ did: 'did:plc:new1', handle: 'new.example', selection: { kinds: ['post', 'article', 'repost', 'like'], since: null, future_only: false } })],
+    });
+    await press(twice.env, 'show-add-another');
+    await CHANGES.signIn.press(twice.env);
+    await CHANGES.callback.press(twice.env);
+    twice.j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+    await press(twice.env, 'confirm-account');
+    assert.ok(CHANGES.confirm.made(twice.env));
+    assert.ok(!says(twice.env, 'journal.window.sources.bluesky.err.expired'));
+    twice.env.shell.dispose();
+  });
+
+  await test('a sign-in that was over before isn’t called canceled, and an account it connected is shown', async () => {
+    for (const accounts of [[], [mkAccount({ did: 'did:plc:new1', handle: 'new.example' })]]) {
+      const { env, j } = await open(CHANGES.callback);
+      j.pending = null;
+      j.accounts = accounts;
+      j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+      await press(env, 'cancel-signin');
+      assert.ok(!says(env, 'journal.window.sources.bluesky.err.canceled'));
+      assert.strictEqual(env.root.querySelectorAll('.bsky-account-card').length, accounts.length);
+      env.shell.dispose();
+    }
+  });
+
+  await test('a return while a change is out is read for once that change has ended', async () => {
+    const { env, j } = await open({});
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await press(env, 'pause');
+    await env.shell.show(false);
+    j.accounts = [mkAccount({ phase: 'partial' })];
+    await env.shell.show(true);
+    answer(REFUSED);
+    await env.settle();
+    assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'partial');
     env.shell.dispose();
   });
 
@@ -1210,7 +1371,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
     env.shell.dispose();
   });
 
-  await test('missed reads leave the accounts alone and the poll running; a refused one says so', async () => {
+  await test('missed and refused reads leave the accounts alone and the poll running', async () => {
     const busy = mkAccount({ phase: 'syncing', progress: { active: true, fetched: 1, target: null, collection: null } });
     const { env, j } = await open({ accounts: [busy] });
     j.readFails = LOST;
@@ -1231,11 +1392,22 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.strictEqual(env.requests.length, before + 1);
     assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'partial');
 
-    j.readFails = { status: 403, body: { error: 'owner_required', error_code: 'owner_required' } };
+    j.readFails = REFUSED;
     await env.shell.show(false);
     await env.shell.show(true);
-    assert.ok(says(env, 'journal.window.sources.bluesky.err.load'));
-    assert.ok(env.root.querySelector('.bsky-account-card') === null);
+    assert.strictEqual(env.win.location.href, '/', 'the shell takes a page whose access has ended away');
+    assert.ok(env.root.querySelector('.bsky-account-card') !== null);
+    assert.ok(!says(env, 'journal.window.sources.bluesky.err.load'));
+    j.readFails = null;
+    j.accounts = [busy];
+    await env.shell.show(false);
+    await env.shell.show(true);
+    j.readFails = REFUSED;
+    await env.shell.tick();
+    j.readFails = null;
+    j.accounts = [{ ...busy, phase: 'steady', progress: { active: false } }];
+    await env.shell.tick();
+    assert.strictEqual(env.root.querySelector('.bsky-account-card').getAttribute('data-phase'), 'steady', 'the poll goes on');
     env.shell.dispose();
   });
 
@@ -1322,6 +1494,98 @@ module.exports = async function blueskySourceCases(manifestDir) {
     await late.env.shell.tick();
     assert.ok(says(late.env, 'journal.window.sources.bluesky.err.expired'), 'and says when a sign-in has expired');
     late.env.shell.dispose();
+  });
+
+  await test('the address a sign-in came back to in the app is sent again until the journal has it, and is kept nowhere else', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [] });
+    const url = 'app.solstone:/callback?code=once';
+    const stored = [];
+    const kept = new Map();
+    env.win.sessionStorage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem(key, value) { stored.push(value); kept.set(key, value); },
+      removeItem: (key) => { kept.delete(key); },
+    };
+    env.win.solstoneOAuthBroker = {
+      supportsNativeBroker: () => true,
+      async run({ start, finish }) {
+        await start({ redirectUri: 'app.solstone:/callback' });
+        j.fate = 'gone';
+        return { ok: true, result: await finish({ callbackUrl: url }) };
+      },
+    };
+    env.mount();
+    await env.settle();
+    await CHANGES.signIn.press(env);
+    assert.ok(unsure(env));
+    assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, '', 'it isn’t shown');
+    env.shell.say(true);
+    await press(env, 'submit-callback');
+    const handed = () => j.sent.filter((one) => one.url === API + '/callback').map((one) => one.body.callback_url);
+    assert.deepStrictEqual(handed(), [url, url]);
+    assert.ok(unsure(env));
+
+    // It goes with its sign-in, and so does the doubt about it.
+    assert.strictEqual(kept.size, 1);
+    j.fate = null;
+    await press(env, 'cancel-signin');
+    assert.strictEqual(kept.size, 0);
+    env.win.solstoneOAuthBroker = null;
+    await CHANGES.signIn.press(env);
+    assert.ok(CHANGES.signIn.made(env));
+    await press(env, 'submit-callback');
+    assert.strictEqual(handed().length, 2);
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.callback'));
+    assert.ok(!stored.concat(env.shell.notices.map((notice) => JSON.stringify(notice))).some((text) => text.includes('once')));
+    env.shell.dispose();
+  });
+
+  await test('what a read has shown leaves no doubt behind', async () => {
+    const { env, j } = await open(CHANGES.callback);
+    const kept = new Map();
+    env.win.sessionStorage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => { kept.set(key, value); },
+      removeItem: (key) => { kept.delete(key); },
+    };
+    j.fate = 'late';
+    await CHANGES.callback.press(env);
+    assert.strictEqual(kept.size, 1);
+    j.land();
+    await env.shell.tick();
+    assert.ok(CHANGES.callback.made(env));
+    assert.strictEqual(kept.size, 0);
+    env.shell.dispose();
+
+    const other = await open(CHANGES.resume);
+    other.j.fate = 'late';
+    await CHANGES.resume.press(other.env);
+    other.j.land();
+    await other.env.shell.show(false);
+    await other.env.shell.show(true);
+    assert.ok(CHANGES.resume.made(other.env));
+    // Paused again in another window.
+    other.j.accounts = CHANGES.resume.accounts;
+    await other.env.shell.show(false);
+    await other.env.shell.show(true);
+    other.j.fate = null;
+    await CHANGES.resume.press(other.env);
+    assert.ok(CHANGES.resume.made(other.env));
+    assert.strictEqual(other.env.shell.questions.length, 0);
+    other.env.shell.dispose();
+  });
+
+  await test('an address the journal wouldn’t take, or that came with no access left, isn’t sent again', async () => {
+    for (const fate of [{ status: 400, body: { error: 'callback', error_code: 'callback' } }, REFUSED]) {
+      const { env, j } = await open(CHANGES.callback);
+      j.fate = fate;
+      await CHANGES.callback.press(env);
+      type(env, 'bsky-redirect-paste', '');
+      await press(env, 'submit-callback');
+      assert.strictEqual(j.sent.length, 1);
+      env.shell.dispose();
+    }
   });
 
   await test('content after a first load that failed is reported', async () => {

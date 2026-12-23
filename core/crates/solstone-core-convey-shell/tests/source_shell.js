@@ -7,6 +7,7 @@
 // Besides that it can return `LOST` for a request nobody answered, and add
 // `cut: true` for a reply that ends part-way.
 
+const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -28,8 +29,10 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
   const timers = new Map(); // the view's own, polls included
   const limits = new Map(); // how long a change may stay open
   const questions = [];
+  const endings = []; // how each change ended, as the shell told the view
   const notices = [];
   const links = new Set();
+  const heard = new Map(); // who listens on the window, by event
   let nextId = 1;
   let lost = false;
   let reply = null;
@@ -89,7 +92,16 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
     fetch,
     setTimeout,
   };
-  if (!win.addEventListener) Object.assign(both, { addEventListener() {}, removeEventListener() {} });
+  const { addEventListener: listen, removeEventListener: unlisten } = win;
+  both.addEventListener = (type, fn) => {
+    heard.set(type, (heard.get(type) || new Set()).add(fn));
+    if (listen) listen.call(win, type, fn);
+  };
+  both.removeEventListener = (type, fn) => {
+    heard.get(type)?.delete(fn);
+    if (unlisten) unlisten.call(win, type, fn);
+  };
+  const tell = (type) => Array.from(heard.get(type) || []).forEach((fn) => fn({ type }));
   Object.assign(context, both);
   Object.assign(win, both, {
     AppServices: vm.runInContext(`(${visibleIntervalOf(read('app.js'))})`, context),
@@ -106,7 +118,11 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
         links.add(fn);
         return () => links.delete(fn);
       },
-      verify: async () => !lost,
+      // It asks the journal.
+      async verify() {
+        await flush(2);
+        return !lost;
+      },
     },
     clearInterval: clearTimeout,
     location: Object.assign(win.location || {}, {
@@ -117,6 +133,12 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
   });
   win.AppServices.notifications = { show: (notice) => notices.push(notice) };
   SHELL.forEach((name) => vm.runInContext(read(name), context, { filename: name }));
+  const { settle } = win.SolWrites;
+  win.SolWrites.settle = async (...args) => {
+    const result = await settle(...args);
+    endings.push(result.state);
+    return result;
+  };
 
   async function flush(turns = 14) {
     for (let i = 0; i < turns; i += 1) await new Promise((resolve) => setImmediate(resolve));
@@ -124,6 +146,7 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
 
   return {
     LOST,
+    endings,
     flush,
     limits,
     notices,
@@ -140,6 +163,19 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
       doc.visibilityState = visible ? 'visible' : 'hidden';
       doc.fire({ type: 'visibilitychange' });
       return flush();
+    },
+    // As dashboard-lock.js and moves.js do it: the view stays behind the cover.
+    lock() {
+      win.solDashboardLock = { covered: true };
+      tell('sol-dashboard-lock-engaged');
+      tell('sol-dashboard-pin-needed');
+      win.SolWrites.lock();
+      return flush();
+    },
+    unlock() {
+      win.solDashboardLock = { covered: false };
+      tell('sol-dashboard-unlocked');
+      return flush(40);
     },
     // Runs what is armed now, once.
     async tick(map = timers) {
@@ -170,6 +206,143 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
     dispose: () => win.SolViews.dispose(),
   };
 }
+
+// The cases of a lock that every change of a page has. `open(change)` answers
+// with the page `h` and its journal `j`, `unsure(h)` is whether the page says
+// that a change couldn't be confirmed, and `status` the address of what it
+// shows. The journal's `fate` is 'held' for a change it makes and answers at
+// `answer()`, and 'slow' for one it makes only then. In `idle`, `move(j)` is
+// something new at the journal while nothing is out, and `shows(h)` whether the
+// page has it. `ask(h)` opens a change's dialog, and `fill(h)` leaves its draft.
+sourceShell.lockCases = async function lockCases(test, changes, { open, unsure, status, idle }) {
+  const reads = (h) => h.requests.filter((one) => one.method === 'GET' && one.url.split('?')[0] === status).length;
+  const waiting = (h) => h.root.querySelectorAll('button').filter((button) => button.disabled).length;
+  for (const [state, { change, move, shows }] of Object.entries(idle)) {
+    await test(`locked with nothing out, ${state}: one read makes the page current, and its next action works`, async () => {
+      const { h, j } = await open(change);
+      const polls = h.shell.timers.size;
+      await h.shell.lock();
+      assert.strictEqual(h.shell.timers.size, 0, 'no poll behind the lock');
+      move(j);
+      const before = reads(h);
+      await h.shell.unlock();
+      assert.strictEqual(reads(h) - before, 1, 'one new read');
+      assert.ok(shows(h), h.root.textContent.slice(0, 400));
+      assert.strictEqual(h.shell.timers.size, polls, 'its poll goes on');
+      j.readFails = LOST;
+      await h.shell.show(false);
+      await h.shell.show(true);
+      assert.strictEqual(h.shell.timers.size, polls, 'also after a read that failed');
+      j.readFails = null;
+      await change.press(h);
+      assert.ok(change.made(h, j));
+      h.shell.dispose();
+    });
+  }
+
+  for (const [name, change] of Object.entries(changes)) {
+    if (change.fill || change.ask) {
+      await test(`${name}: locked with its ${change.fill ? 'draft' : 'dialog'} open: it is still there, and works`, async () => {
+        const { h, j } = await open(change);
+        await (change.fill || change.ask)(h);
+        const confirm = h.root.querySelector('[data-modal-confirm]');
+        const before = reads(h);
+        await h.shell.lock();
+        await h.shell.unlock();
+        assert.strictEqual(reads(h) - before, 1, 'one new read');
+        if (change.ask) {
+          assert.ok(Boolean(confirm) && h.root.querySelector('[data-modal-confirm]') === confirm);
+          confirm.click();
+          await h.shell.flush();
+        } else {
+          assert.ok(change.kept(h));
+          await change.press(h);
+        }
+        assert.ok(change.made(h, j), h.root.textContent.slice(0, 400));
+        assert.deepStrictEqual([j.sent.length, j.made], [1, 1]);
+        h.shell.dispose();
+      });
+    }
+
+    await test(`${name}: a return while it is out is read for once, when it has been answered`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'held';
+      await change.press(h);
+      const before = reads(h);
+      await h.shell.show(false);
+      await h.shell.show(true);
+      assert.strictEqual(reads(h), before, 'not while it is out');
+      j.answer();
+      await h.shell.flush();
+      assert.strictEqual(reads(h) - before, 1, 'one new read');
+      assert.ok(change.made(h, j));
+      h.shell.dispose();
+    });
+
+    for (const behind of [true, false]) {
+      await test(`${name}: locked while it is out, made, and answered ${behind ? 'behind the lock' : 'after the unlock'}: one read shows it`, async () => {
+        const { h, j } = await open(change);
+        j.fate = 'held';
+        await change.press(h);
+        await h.shell.lock();
+        const before = reads(h);
+        const drawn = h.root.textContent;
+        if (behind) j.answer();
+        await h.shell.flush();
+        assert.strictEqual(h.root.textContent, drawn, 'nothing is told behind the lock');
+        assert.strictEqual(reads(h), before, 'nothing is read behind the lock');
+        await h.shell.unlock();
+        assert.strictEqual(reads(h) - before, 1, 'one new read');
+        if (!behind) j.answer();
+        await h.shell.flush();
+        assert.ok(change.made(h, j), h.root.textContent.slice(0, 400));
+        assert.ok(!unsure(h));
+        assert.deepStrictEqual([j.sent.length, j.made, h.shell.notices.length], [1, 1, 0]);
+        h.shell.dispose();
+      });
+    }
+
+    await test(`${name}: locked while it is out, and made only after the unlock: said to be in doubt, until the next return shows it`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'slow';
+      await change.press(h);
+      await h.shell.lock();
+      const before = reads(h);
+      await h.shell.unlock();
+      assert.ok(unsure(h), h.root.textContent.slice(0, 400));
+      assert.strictEqual(reads(h) - before, 1, 'one new read');
+      if (change.kept && !change.secret) assert.ok(change.kept(h), 'the work stays');
+      assert.strictEqual(waiting(h), 0, 'every control works');
+      j.answer();
+      await h.shell.flush();
+      assert.ok(unsure(h), 'its late answer tells nothing');
+      const again = reads(h);
+      await h.shell.lock();
+      await h.shell.unlock();
+      assert.strictEqual(reads(h) - again, 1, 'one new read');
+      assert.ok(change.made(h, j), h.root.textContent.slice(0, 400));
+      assert.ok(!unsure(h));
+      assert.deepStrictEqual([j.sent.length, j.made, h.shell.notices.length], [1, 1, 0]);
+      h.shell.dispose();
+    });
+
+    await test(`${name}: locked while it is out, and never made: the next press asks first, and works`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'slow';
+      await change.press(h);
+      await h.shell.lock();
+      await h.shell.unlock();
+      j.fate = null;
+      h.shell.say(true);
+      await change.press(h);
+      assert.strictEqual(h.shell.questions.length, 1);
+      assert.deepStrictEqual([j.sent.length, j.made], [2, 1]);
+      assert.ok(change.made(h, j));
+      assert.ok(!unsure(h));
+      h.shell.dispose();
+    });
+  }
+};
 
 sourceShell.LOST = LOST;
 module.exports = sourceShell;

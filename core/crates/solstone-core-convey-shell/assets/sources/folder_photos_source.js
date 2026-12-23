@@ -350,7 +350,10 @@
       return params.length > 0 ? base + '?' + params.join('&') : base;
     }
 
-    const readFresh = (url) => ctx.read(url, { fresh: true, noAuthRedirect: true });
+    const readFresh = (url) => ctx.read(url, { fresh: true });
+    // What is there right before a change goes. It is answered also when the
+    // owner has left, so that the press ends in words.
+    const readNow = (url) => global.SolWrites.page().read(url, { fresh: true, scope: 'shell' });
 
     const isDisabled = (error) => error.status === 404 && error.reasonCode === 'folder_photos_disabled';
 
@@ -538,13 +541,12 @@
           enterAmbiguousState();
           return;
         }
-        // No answer says nothing about what is already on the page.
-        if (s.snap && global.readOutcome(error) !== 'denied') return;
-        clearPoll();
-        closeModal();
-        s.snap = null;
+        // It says nothing about what is already on the page.
+        if (s.snap) {
+          schedulePollIfNeeded();
+          return;
+        }
         s.loadFailed = true;
-        s.lastSnapKey = '';
         paint();
         reportReady('error');
       }
@@ -849,12 +851,21 @@
       s.reviewFeedback = '';
       const curState = s.snap && s.snap.state;
       const curSub = s.snap && s.snap.substate;
+      // It leaves this list when it is added, and also when the folder no longer
+      // has it or is turned off. The photos an owner added are counted.
+      let listed = true;
+      const look = async (review, status) => {
+        const [{ candidates }, snap] = await Promise.all([review, status]);
+        listed = candidates.some((one) => one.candidate_id === candId);
+        return snap;
+      };
+      const added = (snap) => Number((dashboardOf(snap).extra_kept_by_range || {}).none || 0);
       await configure({ keep_candidate_ids: [candId] }, {
         setting: 'photo ' + candId,
         kind: 'folder-photo-keep',
-        // It is on this list until it is taken in.
-        check: () => readFresh(reviewUrl(s, 'left_out')),
-        shown: (body) => Array.isArray(body.candidates) && !body.candidates.some((one) => one.candidate_id === candId),
+        first: () => look(readNow(reviewUrl(s, 'left_out')), readNow(statusUrl(s))),
+        check: () => look(readFresh(reviewUrl(s, 'left_out')), readStatus(s, { fromPoll: true })),
+        shown: (now, before) => !listed && added(now) > added(before),
         ends() {
           if (s.reviewBusyId === candId) s.reviewBusyId = '';
         },
@@ -2026,11 +2037,13 @@
       });
     }
 
-    // While a poll runs it reads on return by itself.
+    // One read, which starts the poll again: a poll reads on return by itself.
     ctx.onReturn(async () => {
-      if (!state.snap || state.busy || state.updatingInterpretation) return;
-      await changesOf(state).lookAgain();
-      if (!state.stopPoll) await fetchStatus(true);
+      if (!(state.snap || state.loadFailed) || state.busy || state.updatingInterpretation) return;
+      clearPoll();
+      const unread = await changesOf(state).lookAgain();
+      if (state.reviewFailed) fetchReview(state.reviewTab, false);
+      if (unread) await fetchStatus(true);
     });
 
     paint();

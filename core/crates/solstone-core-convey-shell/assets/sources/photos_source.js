@@ -201,7 +201,7 @@
       photosItems: [],
       photosNextCursor: null,
       photosMonth: 'all',
-      picked: new Map(), // key -> { day, stream, segment }
+      picked: new Map(), // key -> what the journal calls it, and where its list has it
       trashReceiptCount: 0,
       // Polling, folds & modal handles
       stopPoll: null,
@@ -309,7 +309,7 @@
       const params = ['limit=' + String(limit)];
       if (month && month !== 'all') params.push('month=' + encodeURIComponent(month));
       if (cursor) params.push('cursor=' + encodeURIComponent(cursor));
-      return ctx.read(PHOTOS_API + '?' + params.join('&'), fresh ? { fresh: true, noAuthRedirect: true } : { noAuthRedirect: true });
+      return ctx.read(PHOTOS_API + '?' + params.join('&'), { fresh });
     };
 
     function repaint() {
@@ -388,7 +388,7 @@
       const seq = state.stateSeq;
       let snap;
       try {
-        snap = await ctx.read(STATE_API, { fresh: true, noAuthRedirect: true });
+        snap = await ctx.read(STATE_API, { fresh: true });
       } catch (error) {
         if (isDisabled(error) && seq === state.stateSeq) enterDisabledState();
         throw error;
@@ -406,13 +406,12 @@
         await readState(!fromPoll);
       } catch (error) {
         if (ended() || state.disabled) return;
-        // No answer says nothing about what is already on the page.
-        if (state.snap && global.readOutcome(error) !== 'denied') return;
-        clearPoll();
-        closeModal();
-        state.snap = null;
+        // It says nothing about what is already on the page.
+        if (state.snap) {
+          schedulePollIfNeeded();
+          return;
+        }
         state.loadFailed = true;
-        state.lastSnapKey = '';
         paint();
         reportReady('error');
       }
@@ -587,13 +586,13 @@
 
     function askTrashSelected() {
       if (state.busy) return;
-      const segments = Array.from(state.picked.values());
-      if (segments.length === 0) return;
+      // The list on screen can start over without one that is still picked.
+      const items = Array.from(state.picked.values());
+      if (items.length === 0) return;
       closeModal();
-      const items = state.photosItems.filter((item) => state.picked.has(photoKey(item)));
       const month = state.photosMonth;
-      const keys = segments.map(photoKey);
-      const count = segments.length;
+      const keys = items.map(photoKey);
+      const count = items.length;
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-chosen-photos',
         title: t('journal.window.sources.photos.trash.modal.title', [
@@ -612,9 +611,16 @@
         onConfirm: async (close) => {
           if (state.busy) return;
           let left = null;
+          let told = false;
+          const dropGone = () => dropPhotos(keys.filter((key) => !left.includes(key)));
           const check = async () => {
             const read = await readChosen(items, month);
             left = read.left;
+            // It is in doubt, and a later look can show that some are gone.
+            if (told) {
+              dropGone();
+              repaint();
+            }
             return read;
           };
           await changes.send({
@@ -622,18 +628,26 @@
             subject: 'photos trash ' + keys.join(' '),
             kind: 'photos-trash',
             url: TRASH_API,
-            body: { segments: segments },
+            body: { segments: items.map(({ day, stream, segment }) => ({ day, stream, segment })) },
             // It can answer 400 for a set the journal has begun to work through.
             refused: ['photos_library_disabled'],
             check,
             shown: (read) => read.left.length === 0,
             async saved(answer) {
-              // It can have moved only some, or none.
-              const kept = Number(answer.failed || 0) > 0
-                ? await check().then((read) => read.left, () => keys)
-                : [];
+              // It can have moved only some, or none. It also counts those that
+              // were gone already as failed.
+              let gone = answer.moved === undefined ? count : Number(answer.moved || 0);
+              let kept = [];
+              if (Number(answer.failed || 0) > 0) {
+                try {
+                  kept = (await check()).left;
+                  gone = count - kept.length;
+                } catch (_) {
+                  kept = keys;
+                }
+              }
               if (ended()) return;
-              state.trashReceiptCount = answer.moved === undefined ? count : Number(answer.moved || 0);
+              state.trashReceiptCount = gone;
               state.errorMsg = kept.length > 0 ? t('journal.window.sources.photos.error.action') : '';
               dropPhotos(keys.filter((key) => !kept.includes(key)));
               repaint();
@@ -646,7 +660,8 @@
                 enterDisabledState();
                 return;
               }
-              if (left) dropPhotos(keys.filter((key) => !left.includes(key)));
+              told = true;
+              if (left) dropGone();
               state.errorMsg = text;
               repaint();
             },
@@ -926,6 +941,7 @@
                 day: item.day,
                 stream: item.stream || 'photos',
                 segment: item.segment,
+                captured_at: item.captured_at,
               });
             }
             paint();
@@ -1774,11 +1790,13 @@
       }
     }
 
-    // While a poll runs it reads on return by itself.
+    // One read, which starts the poll again: a poll reads on return by itself.
     ctx.onReturn(async () => {
-      if (state.busy || state.disabled || state.loadFailed) return;
-      await changes.lookAgain();
-      if (!state.stopPoll) await fetchState(true);
+      if (state.busy || state.disabled) return;
+      clearPoll();
+      const unread = await changes.lookAgain();
+      if (state.photosFailed) fetchPhotosPage(false);
+      if (unread) await fetchState(true);
     });
 
     fetchState(false);

@@ -264,7 +264,7 @@
       handleDraft: '',
       connectError: '',
       actionNotice: null, // { tone, text }
-      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri }
+      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri, callbackUrl, handed }
       brokerAbort: null,
       pasteDraft: '',
       pasteError: '',
@@ -358,17 +358,35 @@
       }, POLL_SIGNIN_MS);
     }
 
+    // The address a sign-in comes back to works once. While the journal may not
+    // have it, it is held here and nowhere else.
+    function forgetCallback() {
+      if (state.pendingAttempt) state.pendingAttempt.callbackUrl = '';
+      state.pasteDraft = '';
+    }
+
+    function dropCallback() {
+      forgetCallback();
+      if (state.step === 'waiting') render();
+    }
+
     // Back to the list, with why.
     function endAttempt(text) {
       stopPoll('stopSigninPoll');
       stopPoll('stopPreviewPoll');
+      forgetCallback();
+      if (state.pendingAttempt) global.SolWrites.settled(ctx, callbackOf(state.pendingAttempt));
       state.step = 'list';
       state.pendingAttempt = null;
       state.connectError = text;
       render();
     }
 
-    const readAttempt = (id) => ctx.read(API_BASE + '/signin/' + encodeURIComponent(id), { fresh: true, noAuthRedirect: true });
+    const readAttempt = (id) => ctx.read(API_BASE + '/signin/' + encodeURIComponent(id), { fresh: true, noAuthRedirect: true })
+      .catch((error) => {
+        if (global.readOutcome(error) === 'denied') dropCallback();
+        throw error;
+      });
 
     // What a read or a reply says about the accounts, kept.
     function takeAccounts(body) {
@@ -383,16 +401,22 @@
     async function readAccounts() {
       accountsSeq += 1;
       const asked = accountsSeq;
-      const body = await ctx.read(API_BASE, { fresh: true, noAuthRedirect: true });
+      const before = state.accountsSnapshot;
+      const body = await ctx.read(API_BASE, { fresh: true });
       if (!body || !Array.isArray(body.accounts)) throw new Error('bluesky accounts');
       if (asked !== accountsSeq) return body;
       takeAccounts(body);
+      scheduleSyncPollIfNeeded();
       state.pendingId = (body.pending_setup && body.pending_setup.attempt_id) || '';
+      if (state.step === 'list' && state.accountsSnapshot !== before) render();
       changes.seen(body);
       return body;
     }
 
     const changes = frame.sourceChanges(ctx, { readSaved: () => readAccounts() });
+    // The accounts right before a change goes. It is answered also when the
+    // owner has left, so that the press ends in words.
+    const readNow = () => global.SolWrites.page().read(API_BASE, { fresh: true, scope: 'shell' });
     // Sends one change. `who` is the account its reasons are about.
     function change({ path, who, ...rest }) {
       return changes.send({
@@ -406,6 +430,7 @@
 
     function enterVerifiedStep(body) {
       stopPoll('stopSigninPoll');
+      forgetCallback();
       state.verified = body;
       state.step = 'confirm';
       state.connectError = '';
@@ -422,9 +447,10 @@
 
     function handleAttemptProgress(body, attempt) {
       if (body && ['signed_in', 'failed', 'expired'].includes(body.state)) {
-        global.SolWrites.settled(ctx, callbackOf(attempt));
-        if (body.state === 'signed_in') enterVerifiedStep(body);
-        else endAttempt(errorMessageFor(body.state === 'failed' ? body.error_code || body.error : 'expired', attempt.handle));
+        if (body.state === 'signed_in') {
+          global.SolWrites.settled(ctx, callbackOf(attempt));
+          enterVerifiedStep(body);
+        } else endAttempt(errorMessageFor(body.state === 'failed' ? body.error_code || body.error : 'expired', attempt.handle));
         return;
       }
       if (!state.stopSigninPoll) scheduleSigninPoll();
@@ -446,16 +472,17 @@
     }
 
     async function fetchAccounts(isPoll) {
-      const before = state.accountsSnapshot;
       let body;
       try {
         body = await readAccounts();
       } catch (error) {
         if (ended()) return;
-        // No answer says nothing about the accounts already on the page.
-        if (state.accounts !== null && global.readOutcome(error) !== 'denied') return;
-        stopAllPolls();
-        state.accounts = null;
+        if (global.readOutcome(error) === 'denied') dropCallback();
+        // It says nothing about the accounts already on the page.
+        if (state.accounts !== null) {
+          scheduleSyncPollIfNeeded();
+          return;
+        }
         state.loadFailed = true;
         reportReady('error');
         render();
@@ -466,7 +493,6 @@
         ? body.pending_setup
         : null;
       reportReady(state.accounts.length > 0 || Boolean(pending) ? 'content' : 'empty');
-      scheduleSyncPollIfNeeded();
       if (!isPoll && state.step === 'list' && pending && pending.attempt_id) {
         if (pending.state === 'signed_in') {
           state.pendingAttempt = attemptFrom(pending, pending.handle || pending.did || '');
@@ -479,7 +505,7 @@
           return;
         }
       }
-      if (!isPoll || (state.step === 'list' && state.accountsSnapshot !== before)) render();
+      if (!isPoll) render();
     }
 
     async function cancelPendingSignIn(silent) {
@@ -496,6 +522,8 @@
       state.busy = true;
       state.actionNotice = null;
       render();
+      // One that is over can have been finished in another window.
+      let canceled = false;
       await change({
         subject: 'bluesky sign-in ' + attempt.id,
         repeatable: true,
@@ -506,6 +534,7 @@
         already: () => true,
         check: () => readAttempt(attempt.id),
         shown: (read) => read.state === 'expired',
+        take() { canceled = true; },
         saved() {
           clearConfirmDraft(attempt.id);
           if (state.pendingAttempt !== attempt) return;
@@ -513,11 +542,11 @@
           state.openFolds.delete('confirm-unsupported');
           state.openFolds.delete('waiting-fallback');
           state.verified = null;
-          state.pasteDraft = '';
           state.pasteError = '';
           state.actionNotice = null;
           frame.notifyBadgesRefresh();
-          endAttempt(silent ? '' : t('journal.window.sources.bluesky.err.canceled'));
+          endAttempt(canceled && !silent ? t('journal.window.sources.bluesky.err.canceled') : '');
+          return canceled ? undefined : fetchAccounts(true);
         },
         failed(text) {
           attempt.leaving = false;
@@ -570,26 +599,34 @@
     // the sign-in goes on being watched, since the journal may have it.
     async function sendCallback(attempt, callbackUrl, failed) {
       const waiting = () => state.pendingAttempt === attempt && state.step === 'waiting';
+      if (callbackUrl !== attempt.callbackUrl) {
+        attempt.callbackUrl = callbackUrl;
+        attempt.handed = (attempt.handed || 0) + 1;
+      }
       let answer = null;
       await change({
         subject: callbackOf(attempt),
         kind: 'finish',
         path: '/callback',
         body: { attempt_id: attempt.id, callback_url: callbackUrl },
+        intent: 'address ' + attempt.handed,
         who: attempt.handle,
         refused: [400, 410],
         check: () => readAttempt(attempt.id),
         shown: (read) => ['signed_in', 'failed'].includes(read.state),
         saved(body) {
           answer = body;
+          attempt.callbackUrl = '';
           if (!waiting()) return;
           state.busy = false;
           if (body.state === 'failed') failed(errorMessageFor(body.error_code || body.error, attempt.handle));
           else handleAttemptProgress(body, attempt);
         },
-        failed(text, error) {
+        failed(text, error, how) {
           const code = codeOf(error);
+          if (how === 'refused') attempt.callbackUrl = '';
           if (!waiting()) return;
+          if (how === 'denied') forgetCallback();
           state.busy = false;
           if (code === 'expired') endAttempt(text);
           else if (code) failed(text);
@@ -621,7 +658,6 @@
       if (broker && typeof broker.run === 'function') {
         const controller = new AbortController();
         state.brokerAbort = controller;
-        let currentAttemptId = null;
         try {
           const preferences = [{ mode: 'loopback', host: '127.0.0.1', path: '/callback' }];
           if (typeof broker.supportsNativeBroker === 'function' && broker.supportsNativeBroker()) {
@@ -699,7 +735,7 @@
     async function submitManualCallback(urlText) {
       const attempt = state.pendingAttempt;
       if (!attempt || !attempt.id) return;
-      const trimmed = String(urlText || '').trim();
+      const trimmed = String(urlText || '').trim() || attempt.callbackUrl;
       if (!trimmed) {
         state.pasteError = t('journal.window.sources.bluesky.err.callback');
         render();
@@ -741,6 +777,7 @@
       const futureOnly = state.chosenRange === 'future';
       const since = futureOnly ? null : sinceForRange(state.chosenRange, nowFn());
       const selection = { kinds, since, future_only: futureOnly };
+      const had = holds(state.accounts, did, selection);
       const leave = () => {
         clearConfirmDraft(attempt.id);
         state.openFolds.delete('confirm-unsupported');
@@ -754,9 +791,13 @@
         body: { attempt_id: attempt.id, selection },
         who: state.handleDraft,
         refused: [400, 409, 410],
-        // The setup goes in the same step that connects the account.
-        shown: (read) => (!read.pending_setup || read.pending_setup.attempt_id !== attempt.id)
-          && holds(read.accounts, did, selection),
+        // The setup goes in the same step that connects the account, and also
+        // when it is called off. An account that was connected this way before
+        // doesn't tell which, but it is as the owner asked.
+        already: (error) => error.status === 410 && had,
+        shown: had ? null
+          : (read) => (!read.pending_setup || read.pending_setup.attempt_id !== attempt.id)
+            && holds(read.accounts, did, selection),
         saved() {
           frame.notifyBadgesRefresh();
           scheduleSyncPollIfNeeded();
@@ -829,7 +870,7 @@
       render();
     }
 
-    const accountIn = (read, did) => read.accounts.find((a) => a.did === did);
+    const accountIn = (read, did) => (read.accounts || []).find((a) => a.did === did);
 
     async function checkAccountNow(acct) {
       state.busy = true;
@@ -843,9 +884,14 @@
         who: accountLabel(acct),
         // Each of these comes before the check starts, or because it couldn't.
         refused: (error) => error.status === 404 || codeOf(error) === 'storage',
-        shown(read) {
+        first: readNow,
+        again: true,
+        // One that ran already ends without saying whose it was.
+        shown(read, before) {
           const now = accountIn(read, acct.did);
-          return Boolean(now) && (now.phase === 'syncing' || now.last_checked !== acct.last_checked);
+          const was = accountIn(before, acct.did);
+          return Boolean(now && was) && was.phase !== 'syncing'
+            && (now.phase === 'syncing' || now.last_checked !== was.last_checked);
         },
         async saved(answer) {
           const paused = answer.accepted === false && answer.phase === 'paused';
@@ -911,7 +957,12 @@
         cancelLabel: t('journal.window.sources.bluesky.disc.cancel'),
         danger: true,
         onConfirm: async (close) => {
+          state.busy = true;
           await change({
+            ends() {
+              idle();
+              done(close);
+            },
             subject: 'bluesky disconnect ' + acct.did,
             kind: 'disconnect',
             path: '/disconnect',
@@ -923,7 +974,6 @@
               return !now || !now.connected;
             },
             saved() {
-              done(close);
               if (state.editingDid === acct.did) state.editingDid = null;
               state.actionNotice = {
                 tone: 'ok',
@@ -934,7 +984,6 @@
               scheduleSyncPollIfNeeded();
             },
             failed(text) {
-              done(close);
               state.actionNotice = { tone: 'err', text };
               render();
             },
@@ -1674,10 +1723,13 @@
       setRoot(shell.card);
     }
 
-    // While a poll runs it reads on return by itself.
-    ctx.onReturn(() => {
-      if (state.stopSyncPoll || state.loadFailed || state.busy) return undefined;
-      return fetchAccounts(true);
+    ctx.on(global, 'sol-dashboard-pin-needed', dropCallback);
+
+    // One read, which starts the poll again: a poll reads on return by itself.
+    ctx.onReturn(async () => {
+      if (state.busy) return;
+      stopPoll('stopSyncPoll');
+      if (await changes.lookAgain()) await fetchAccounts(true);
     });
 
     fetchAccounts(false);
