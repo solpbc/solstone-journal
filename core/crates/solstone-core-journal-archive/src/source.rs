@@ -1328,6 +1328,46 @@ mod tests {
     }
 
     #[test]
+    fn a_waiting_photo_can_change_while_open_live_lists_its_folder() {
+        for (gone, finishes) in [
+            ("original.jpg", true),
+            (".tmp_original.jpg-1", true),
+            ("audio.flac", false),
+        ] {
+            let temporary = TempDir::new("live-waiting-photo");
+            let root = temporary.path.join("journal");
+            let folder = "chronicle/20261201/photos/120000_0";
+            fs::create_dir_all(root.join(folder)).expect("create photo folder");
+            for name in [
+                "library_photo_input.json",
+                "library_photo_result.json",
+                gone,
+            ] {
+                fs::write(root.join(folder).join(name), b"{}").expect("write photo file");
+            }
+            let vanishing = root.join(folder).join(gone);
+            let (result, trace) = trace_descendants(
+                None,
+                Some(DescendantBarrier {
+                    // The photo's result is read once its folder has been listed.
+                    primitive: DescendantPrimitive::LeafOpen,
+                    member: Some(folder.to_owned()),
+                    ordinal: 1,
+                    callback: Box::new(move || {
+                        fs::remove_file(&vanishing).expect("remove photo file");
+                    }),
+                }),
+                || ArchiveSource::open_live(&root),
+            );
+            assert!(trace.barrier_fired, "{gone}");
+            assert_eq!(result.is_ok(), finishes, "{gone}");
+            if !finishes {
+                assert!(matches!(result, Err(ArchiveError::SourceChanged { .. })));
+            }
+        }
+    }
+
+    #[test]
     fn open_live_skips_vanished_excluded_temp_while_strict_and_included_refuse() {
         let temporary = TempDir::new("live-vanished-temp");
         let root = temporary.path.join("journal");

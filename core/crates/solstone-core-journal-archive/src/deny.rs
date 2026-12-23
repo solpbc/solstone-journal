@@ -2,7 +2,9 @@
 // Copyright (c) 2026 sol pbc
 
 use std::ffi::OsStr;
+use std::path::Path;
 
+use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
 use solstone_core_journal_io::copy_excludes::{copy_excluded, copy_file_excluded};
 use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::operational_log::{
@@ -86,8 +88,44 @@ pub(crate) fn library_photo_segment(member: &str) -> bool {
         (Some("chronicle"), Some(day), Some("photos"), Some(_), None) if is_day_key(day))
 }
 
-pub(crate) fn kept_library_result(bytes: &[u8]) -> bool {
-    serde_json::from_slice::<serde_json::Value>(bytes).is_ok_and(|v| v["status"] == "kept")
+/// Where the library photo in a folder stands.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum LibraryPhoto {
+    /// Not a library photo, or its private input is gone. Nothing special here.
+    Settled,
+    /// Not approved yet. Only what [`copied_while_photo_waits`] names is copied.
+    Waiting,
+    /// Approved, with the private input still there. Its public files were
+    /// written before its result, so a listing made earlier can miss some.
+    Kept,
+}
+
+/// Decide where a folder's photo stands. Each question is asked only when the
+/// answer turns on it. `result` is what the photo's result file says, if it's there.
+pub(crate) fn library_photo<E>(
+    folder: &str,
+    has_input: impl FnOnce() -> bool,
+    result: impl FnOnce() -> Result<Option<Vec<u8>>, E>,
+) -> Result<LibraryPhoto, E> {
+    if !library_photo_segment(folder) || !has_input() {
+        return Ok(LibraryPhoto::Settled);
+    }
+    let kept = result()?.is_some_and(|bytes| {
+        serde_json::from_slice::<serde_json::Value>(&bytes).is_ok_and(|v| v["status"] == "kept")
+    });
+    Ok(if kept {
+        LibraryPhoto::Kept
+    } else {
+        LibraryPhoto::Waiting
+    })
+}
+
+/// Whether a file directly in a waiting photo's folder is copied: the photo's
+/// result, or a recording that shares the folder. Decided by name alone, so a
+/// private file can come and go without being looked at. Only a regular file counts.
+pub(crate) fn copied_while_photo_waits(name: &Path) -> bool {
+    name == Path::new(LIBRARY_PHOTO_RESULT)
+        || solstone_core_processing_record::media::independent_recording(name)
 }
 
 pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {

@@ -1629,13 +1629,7 @@ fn archive_export_for_journal(
     let final_path = target.final_path().to_owned();
 
     let (omitted_members, omitted_files, omitted_bytes, offload) = if without_processed_media {
-        match evaluate_lighter_export(
-            journal,
-            source.inventory(),
-            day_window.as_ref(),
-            None,
-            |_| {},
-        ) {
+        match evaluate_lighter_export(journal, source.inventory(), day_window.as_ref(), None) {
             Ok(plan) => (
                 Some(plan.omitted_members),
                 plan.breakdown.processed_media_omitted.files,
@@ -1657,7 +1651,9 @@ fn archive_export_for_journal(
             None,
             0,
             0,
-            summarize_offload_catalog(journal, &local_members, day_window.as_ref()),
+            summarize_offload_catalog(journal, day_window.as_ref(), |member| {
+                local_members.contains(member)
+            }),
         )
     };
 
