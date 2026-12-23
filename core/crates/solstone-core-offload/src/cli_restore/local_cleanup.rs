@@ -118,6 +118,9 @@ impl Candidate {
                     .ok_or_else(|| refuse("invalid segment"))?,
             )?
             .ok_or_else(|| refuse("missing segment"))?;
+        let intent = intent
+            .read_back(root, parent.identity(), live.identity())
+            .ok_or_else(|| refuse("restore destination changed"))?;
         let health = MediaDirectory::open(Arc::clone(root), Path::new("health/offload"))?;
         let directory = health
             .open_child(OsStr::new("restore-intents"))?

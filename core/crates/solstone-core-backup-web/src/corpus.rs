@@ -34,6 +34,9 @@ use std::{
 };
 use tower::ServiceExt;
 
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
+#[path = "after_a_restart_tests.rs"]
+mod after_a_restart_tests;
 #[cfg(all(test, feature = "full-tests"))]
 #[cfg(target_os = "linux")]
 #[path = "first_restore_tests.rs"]

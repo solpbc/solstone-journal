@@ -477,6 +477,64 @@ fn a_recorded_upload_is_offered_without_a_second_upload() {
     );
 }
 
+/// The computer restarted, and gave the journal's disk another device number.
+fn restart(fixture: &CurrentFixture) {
+    use solstone_core_journal_io::saved_place::saved_before_a_restart;
+    let before = |saved: &str| saved_before_a_restart(&fixture.root, saved);
+    let ledger = fs::read_to_string(&fixture.ledger).unwrap();
+    fs::write(&fixture.ledger, before(&ledger)).unwrap();
+    let marks: Vec<Mark> = register(fixture)
+        .marks
+        .into_values()
+        .map(|mut mark| {
+            let offer = mark.offload.as_mut().unwrap();
+            let mut proof = offer.proof.clone();
+            proof.journal_id = before(&proof.journal_id);
+            *offer = solstone_core_retention::archive_proof::OffloadOffer::new(proof).unwrap();
+            mark
+        })
+        .collect();
+    fixture.save(&marks);
+}
+
+/// An offer from before a restart can't be approved any more. The next run
+/// asks again, and that one can.
+#[test]
+fn what_was_offered_before_a_restart_is_offered_again_and_can_be_approved() {
+    use solstone_core_retention::review_context::{ReviewRefusal, read_review_context};
+    let fixture = CurrentFixture::new(SegmentLayout::Direct);
+    fixture.save(&[]);
+    fs::write(&fixture.ledger, b"").unwrap();
+    budget(&fixture, json!(16));
+    let archive = Archive::new();
+    let offer = || {
+        let (plan, outside) = archive.plan(prepare_owned(&fixture.root, CURRENT_NOW), at());
+        assert!(plan.reason().is_none(), "{:?}", plan.reason());
+        settle(plan, outside);
+        let marks: Vec<Mark> = register(&fixture).marks.into_values().collect();
+        assert_eq!(marks.len(), 1);
+        marks.into_iter().map(|mark| mark.id).collect::<Vec<_>>()
+    };
+    let offered = offer();
+    assert!(read_review_context(&fixture.root, &offered).is_ok());
+    restart(&fixture);
+    assert_eq!(register(&fixture).marks.len(), 1);
+    assert!(matches!(
+        read_review_context(&fixture.root, &offered),
+        Err(ReviewRefusal::SourceRootChanged { .. })
+    ));
+
+    let again = offer();
+    // Where the approval notes what it removed. A running journal has it.
+    fs::create_dir_all(fixture.journal.path().join("chronicle/20260101/health")).unwrap();
+    let approved = archive.approve(&fixture.root, &again);
+
+    assert!(approved.refusal().is_none(), "{:?}", approved.refusal());
+    for name in ["first.webm", "second.webm"] {
+        assert!(!fixture.segment.join(name).exists(), "{name}");
+    }
+}
+
 /// The record is what says a deleted original can be had back. One that may
 /// not outlive a power cut offers nothing.
 #[test]

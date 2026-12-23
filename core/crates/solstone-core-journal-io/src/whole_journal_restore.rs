@@ -24,6 +24,7 @@ use crate::atomic::{JsonWriteOptions, serialize_json_bytes};
 #[cfg(unix)]
 use crate::flat_directory::FlatDirectory;
 use crate::journal_root::{JournalRoot, JournalRootError};
+use crate::saved_place::SavedPlace;
 
 /// Journal-relative path of the one whole-journal restore obligation.
 pub const WHOLE_JOURNAL_RESTORE_FILE: &str = "health/whole-journal-restore.json";
@@ -73,7 +74,8 @@ pub enum WholeJournalRestoreSource {
 
 /// One published obligation. `root` is the canonical journal path at publication.
 /// `attempt` identifies the writer that may retire this record. `root_identity`
-/// is the admitted journal's observation, not a path spelling.
+/// is the admitted journal's observation when the restore began, not a path
+/// spelling. See [`SavedPlace`] for how it is compared.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WholeJournalRestore {
@@ -273,6 +275,8 @@ pub fn adopt_restore_with_settings(
             &expected.subtree,
         )?;
         record.settings_lineage = settings_lineage.to_vec();
+        // The marker of a restore begun in setup is a hash that includes this.
+        record.root_identity = expected.root_identity.clone();
         let bytes = canonical_bytes(&record)?;
         let checkpoint = || {
             revalidate_health(&root, &health)
@@ -753,7 +757,7 @@ fn interpret(root: &JournalRoot, bytes: &[u8]) -> Result<WholeJournalRestore, &'
     if record.root != canonical {
         return Err("obligation is bound to a different journal");
     }
-    if record.root_identity != root.identity().observation_id() {
+    if SavedPlace::at_path(root, &record.root_identity, &record.root).is_none() {
         return Err("obligation is bound to a different journal identity");
     }
     validate_source(&record.source)?;
@@ -905,7 +909,7 @@ fn require_same_binding(
     expected: &WholeJournalRestore,
 ) -> Result<(), WholeJournalRestoreWriteError> {
     if expected.root != canonical_root(root)?
-        || expected.root_identity != root.identity().observation_id()
+        || SavedPlace::at_path(root, &expected.root_identity, &expected.root).is_none()
     {
         return Err(WholeJournalRestoreWriteError::Invalid(
             "obligation is not bound to this journal",
@@ -1861,6 +1865,74 @@ mod tests {
         assert!(clear_whole_journal_restore(journal.path(), &record).is_err());
         assert!(clear_whole_journal_restore(journal.path(), &forged).is_err());
         assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+
+    #[cfg(unix)]
+    fn restarted(journal: &Path, record: &WholeJournalRestore) -> WholeJournalRestore {
+        let root = JournalRoot::open(journal).unwrap();
+        let bytes = String::from_utf8(canonical_bytes(record).unwrap()).unwrap();
+        let before = crate::saved_place::saved_before_a_restart(&root, &bytes);
+        fs::write(journal.join(WHOLE_JOURNAL_RESTORE_FILE), &before).unwrap();
+        serde_json::from_str(&before).unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_record_from_before_a_restart_is_carried_on_and_cleared() {
+        let journal = journal();
+        let path = journal.path();
+        let first = publish_whole_journal_restore(path, &source(), SNAPSHOT, "/journal").unwrap();
+        let mut record = restarted(path, &first);
+        for _ in 0..2 {
+            assert_eq!(
+                read_whole_journal_restore(path),
+                WholeJournalRestoreReadiness::Pending(Box::new(record.clone()))
+            );
+            assert!(whole_journal_restore_matches(path, &record));
+            let adopted = adopt_whole_journal_restore(path, &record).unwrap();
+            assert_ne!(adopted.attempt, record.attempt);
+            // The setup marker's hash covers everything but the attempt.
+            record.attempt = adopted.attempt;
+            assert_eq!(adopted, record);
+        }
+        clear_whole_journal_restore(path, &record).unwrap();
+        assert_eq!(
+            read_whole_journal_restore(path),
+            WholeJournalRestoreReadiness::Absent
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_record_from_before_a_restart_is_refused_anywhere_else() {
+        let journal = journal();
+        let path = journal.path();
+        let first = publish_whole_journal_restore(path, &source(), SNAPSHOT, "/journal").unwrap();
+        let record = restarted(path, &first);
+        let (volume, _inode) = record.root_identity.rsplit_once(':').unwrap();
+        let another_folder = WholeJournalRestore {
+            root_identity: format!("{volume}:{}", "f".repeat(16)),
+            ..record.clone()
+        };
+        let another_path = WholeJournalRestore {
+            root: "/another/journal".into(),
+            ..record
+        };
+        for refused in [another_folder, another_path] {
+            let bytes = canonical_bytes(&refused).unwrap();
+            fs::write(path.join(WHOLE_JOURNAL_RESTORE_FILE), &bytes).unwrap();
+            assert_eq!(
+                read_whole_journal_restore(path),
+                WholeJournalRestoreReadiness::Unavailable
+            );
+            assert!(!whole_journal_restore_matches(path, &refused));
+            assert!(adopt_whole_journal_restore(path, &refused).is_err());
+            assert!(clear_whole_journal_restore(path, &refused).is_err());
+            assert_eq!(
+                fs::read(path.join(WHOLE_JOURNAL_RESTORE_FILE)).unwrap(),
+                bytes
+            );
+        }
     }
 
     #[cfg(unix)]
