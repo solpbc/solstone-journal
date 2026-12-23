@@ -9133,3 +9133,53 @@ test('a tab shows when it holds something, is still arriving or failed, and an e
     assert.ok(env.doc.getElementById('trTabs').classList.contains('visible'));
   }
 });
+
+// ----- A terminal entry -----
+function terminalChunk(time, content, { about = '**Category:** tmux\n\nSession north, window build', after = '' } = {}) {
+  const saved = { session: 'north', window: { id: '@1', index: 0, name: 'build' }, windows: [{ id: '@1' }],
+    panes: [].concat(content).map((text, index) => ({ id: '%' + index, index, content: text })) };
+  return {
+    type: 'screen', time, timestamp: 0, basic: false,
+    markdown: `### ${time}\n\n${about}\n\n**Tmux:**\n\n\`\`\`json\n${JSON.stringify(saved, null, 2)}\n\`\`\`\n${after}`,
+    source_ref: { frame_id: 1, filename: 'tmux_north_screen.jsonl', analysis: { primary: 'tmux' } },
+  };
+}
+
+async function openTerminal(chunks) {
+  const env = await createEnvironment(undefined, 'analyzed', false,
+    [{ key: '114500_300', stream: 'north', start: '11:45', end: '11:50', types: ['screen'], data_state: { screen: 'analyzed' } }]);
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { screen: 'analyzed' }, chunks });
+  return { env, pane: env.doc.querySelector('#tr-tabpanel-transcript') };
+}
+
+test('a terminal entry opens on its text, with how it was recorded in one closed fold at the end', async () => {
+  const { pane } = await openTerminal([
+    terminalChunk('11:45:01', ['\u001b[1;32m$ make kites\u001b[0m\r\n\u001b]0;north\u0007```json\n\n', '  \n\n']),
+    terminalChunk('11:46:02', '\u001b[2J\n'),
+    terminalChunk('11:47:03', '9 kites made', { after: '\npart of this is missing' }),
+  ]);
+  const texts = pane.querySelectorAll('.tr-entry');
+  assert.strictEqual(texts.length, 2, 'a moment with no text takes no row');
+  assert.deepStrictEqual(texts[0].querySelectorAll('pre').map((pre) => pre.textContent), ['$ make kites\n```json']);
+  assert.deepStrictEqual(texts[1].querySelectorAll('pre').map((pre) => pre.textContent), ['9 kites made']);
+  const [shown, details] = pane.innerHTML.split('<details');
+  assert.ok(shown.includes('part of this is missing'), 'a note about the saved text stays with it');
+  assert.ok(!shown.includes('Category') && !shown.includes('Session north'), shown);
+
+  const folds = pane.querySelectorAll('details');
+  assert.strictEqual(folds.length, 1, 'one fold for the whole entry');
+  assert.ok(!folds[0].hasAttribute('open'));
+  assert.ok(details.includes('Session north, window build'));
+  assert.strictEqual(folds[0].querySelectorAll('pre').length, 3, 'every moment keeps its raw data');
+  assert.strictEqual(pane.innerHTML.split('Session north, window build').length, 2, 'what each moment repeats is said once');
+  assert.strictEqual(pane.querySelector('.tr-terminal-empty'), null);
+});
+
+test('a terminal entry with no text says so and keeps its fold', async () => {
+  const { env, pane } = await openTerminal([terminalChunk('11:45:01', ['', '\u001b[K'])]);
+  assert.strictEqual(pane.querySelectorAll('.tr-entry').length, 0);
+  assert.strictEqual(pane.querySelector('.tr-terminal-empty').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.terminal.empty'));
+  assert.strictEqual(pane.querySelectorAll('details').length, 1);
+});

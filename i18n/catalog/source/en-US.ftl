@@ -16913,6 +16913,8 @@ journal.window.transcripts.stretch.removed.range.and.when = { $when ->
        *[date] it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_day } unless you recover it.
     }
 
+journal.window.transcripts.terminal.empty = this terminal entry has no text.
+
 journal.window.transcripts.timeline.day.range = day timeline ({ $start_time }–{ $end_time })
 
 journal.window.transcripts.timeline.detail.range = detail timeline ({ $start_time }–{ $end_time })

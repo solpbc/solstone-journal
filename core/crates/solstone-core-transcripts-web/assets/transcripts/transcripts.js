@@ -8573,8 +8573,17 @@
         return;
       }
 
+      // A terminal's moments show their text. How they were recorded goes in
+      // one fold after the last of them.
+      const terminalMoments = new Map();
+      for (const chunk of chunks) {
+        const moment = terminalMoment(chunk);
+        if (moment) terminalMoments.set(chunk, moment);
+      }
+      const spoken = chunks.filter(chunk => !terminalMoments.has(chunk) || terminalMoments.get(chunk).html);
+
       // Group sequential basic screen frames together
-      const displayItems = textOnlyScreen ? chunks : groupBasicScreenFrames(chunks);
+      const displayItems = textOnlyScreen ? spoken : groupBasicScreenFrames(spoken);
       groupEntriesByIdx = new Map();
       setPaneEntryCount(targetEl, displayItems.length);
       targetEl._speechBaseTimestamp = chunks[0]?.timestamp || 0;
@@ -8673,6 +8682,13 @@
           html += '</div></div>';
         } else if (item.type === 'image') {
           html += renderPhotoEntry(item, idx);
+        } else if (terminalMoments.has(item)) {
+          html += '<div class="tr-entry tr-entry-terminal" role="listitem">';
+          html += `<div class="tr-entry-time">${item.time || ''}</div>`;
+          html += '<div class="tr-entry-content">';
+          html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.screen.variant2')} </span>`;
+          html += `<div class="tr-screen-text">${terminalMoments.get(item).html}</div>`;
+          html += '</div></div>';
         } else if (item.type === 'screen' && item.screenshot) {
           html += renderScreenshotEntry(item, idx);
         } else if (item.type === 'screen') {
@@ -8694,6 +8710,12 @@
       });
 
       html += '</div>';
+      if (terminalMoments.size > 0) {
+        if (displayItems.length === 0) {
+          html += `<p class="tr-terminal-empty">${window.JournalI18n.renderHtml('journal.window.transcripts.terminal.empty')}</p>`;
+        }
+        html += renderTerminalDetails(terminalMoments);
+      }
       bodyContainer.innerHTML = html;
       if (useAudioSpeechDock) {
         const provEl = renderSpeechProvenanceElement(data);
@@ -9230,11 +9252,64 @@
 
     const TR_TRAILING_BOLD_HEADING = /(?:^|\r?\n)\s*\*\*([^*\r\n]+?):\*\*\s*$/;
 
-    function renderRawJsonDisclosure(raw, parsed, heading = '') {
+    function rawJsonLabel(parsed) {
       const summary = screenJsonSummary(parsed);
-      const base = summary
+      return summary
         ? window.JournalI18n.render('journal.window.transcripts.raw.json.summary', [['summary', String(summary)]])
         : window.JournalI18n.render('journal.window.transcripts.status.text.raw.json');
+    }
+
+    // A terminal saves the codes that color and move its text along with it.
+    const TR_TERMINAL_CODES = /(?:\x1b\]|\x9d)[^\x07\x1b\x9c]*(?:\x07|\x1b\\|\x9c)?|(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)?|(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]|\x1b[ -/]*[0-~]|[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
+
+    function terminalText(content) {
+      return String(content || '').replace(TR_TERMINAL_CODES, '')
+        .replace(/[^\S\n]+$/gm, '').replace(/^\n+|\n+$/g, '');
+    }
+
+    // The payload is one JSON value, whose own line breaks are escaped, so only
+    // the closing fence can start a line. The text itself may hold a fence.
+    const TR_TERMINAL_PAYLOAD = /```json[^\S\r\n]*\r?\n([\s\S]*?)\r?\n```(?=\s|$)/;
+
+    // One moment of a terminal: its text, and apart from it how it was
+    // recorded. Null for anything that doesn't read as one, which then shows as
+    // any other screen moment.
+    function terminalMoment(chunk) {
+      if (chunk.type !== 'screen' || chunk.source_ref?.analysis?.primary !== 'tmux') return null;
+      const source = withoutLeadingTimeHeading(chunk.markdown);
+      const payload = TR_TERMINAL_PAYLOAD.exec(source);
+      let saved = null;
+      try {
+        saved = JSON.parse(payload[1]);
+      } catch {
+        return null;
+      }
+      if (!Array.isArray(saved?.panes)) return null;
+      const texts = saved.panes.map(pane => terminalText(pane?.content)).filter(text => text.trim());
+      // Anything saved after the payload, such as a note that part of it is
+      // missing, stays with the text.
+      const after = source.slice(payload.index + payload[0].length).trim();
+      return {
+        about: source.slice(0, payload.index).replace(TR_TRAILING_BOLD_HEADING, '').trim(),
+        label: rawJsonLabel(saved),
+        raw: payload[1],
+        html: texts.map(text => `<pre>${escapeHtml(text)}</pre>`).join('') + (after ? renderScreenChunkMarkdown(after) : ''),
+      };
+    }
+
+    function renderTerminalDetails(moments) {
+      const abouts = new Set([...moments.values()].map(moment => moment.about).filter(Boolean));
+      return '<details class="tr-raw-json tr-terminal-details">'
+        + `<summary>${window.JournalI18n.renderHtml('journal.window.transcripts.damaged.details.trigger')}</summary>`
+        + '<div class="tr-entry-desc">'
+        + [...abouts].map(about => window.AppServices.renderMarkdown(about) || '').join('')
+        + [...moments].map(([chunk, moment]) => `<p>${escapeHtml([chunk.time, moment.label].filter(Boolean).join(' · '))}</p>`
+          + `<pre>${escapeHtml(moment.raw)}</pre>`).join('')
+        + '</div></details>';
+    }
+
+    function renderRawJsonDisclosure(raw, parsed, heading = '') {
+      const base = rawJsonLabel(parsed);
       const label = heading ? `${heading} · ${base}` : base;
       return '<details class="tr-raw-json">'
         + `<summary>${escapeHtml(label)}</summary>`
