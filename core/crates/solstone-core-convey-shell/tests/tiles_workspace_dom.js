@@ -1102,9 +1102,9 @@ function tileJournal() {
         journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000f', active: { ...sampleInstalledFile().active, manifest_cid: offer.manifest_cid, name: offer.name }, state: { kind: 'installed', pinned: body.pin } });
       }
     } else if (url.includes('/import/file')) {
-      journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000e', origin: { kind: 'owner_file', filename_hint: 'new.tile' } });
+      journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000e', origin: { kind: 'owner_file', filename_hint: 'new.tile' }, state: { kind: 'installed', pinned: url.endsWith('?pin=true') } });
     } else if (url.includes('/import/atproto')) {
-      journal.installed.push({ ...sampleInstalledAtproto(), tile_id: 'tl_b2000000000000000000000d' });
+      journal.installed.push({ ...sampleInstalledAtproto(), tile_id: 'tl_b2000000000000000000000d', state: { kind: 'installed', pinned: body.pin } });
     } else if (url.endsWith('/update/approve')) {
       find(id).active = find(id).pending.package;
       delete find(id).pending;
@@ -1134,8 +1134,8 @@ function tileJournal() {
     if (mode === 'held-refused') {
       return new Promise((resolve) => { journal.late.push(() => resolve(jsonResp(400, { error: 'no', reason_code: 'invalid_request' }))); });
     }
-    if (mode === 'sent-twice') {
-      commit(url, method, body);
+    if (mode === 'sent-twice' || mode === 'there') {
+      if (mode === 'sent-twice') commit(url, method, body);
       return jsonResp(409, { error: 'already present', reason_code: 'duplicate_tile', meta: { existing_tile_id: journal.installed.at(-1).tile_id } });
     }
     if (mode === 'held') {
@@ -1157,6 +1157,24 @@ function tileJournal() {
 
 const SUGGESTED = 'tl_a10000000000000000000001';
 const PENDING = 'tl_b20000000000000000000001';
+const ADDRESS = 'at://did:plc:example0000000000000001/ing.dasl.masl/3mcjwwoqjqs2v';
+const typeAddress = (env, text) => {
+  const field = () => env.modalRoot.querySelector('#tiles-at-input');
+  if (!env.modalRoot.querySelector('[data-modal-kind="add"]')) env.root.querySelector('[data-action="open-add"]').click();
+  if (!field()) env.modalRoot.querySelector('[data-add-tab="address"]').click();
+  field().value = text;
+  field().fire('input');
+};
+const submitAdd = (env) => env.modalRoot.querySelector('[data-action="submit-add"]').click();
+const typed = (env) => env.modalRoot.querySelector('#tiles-at-input')?.value;
+const lookAway = async (env) => {
+  for (const hidden of [true, false]) {
+    env.doc.hidden = hidden;
+    env.doc.fire('visibilitychange');
+    await flush();
+  }
+  await flush();
+};
 const TILE_CHANGES = {
   pin: (env) => env.root.querySelector(`[data-action="pin"][data-tile-id="${PENDING}"]`).click(),
   'add a suggestion': (env) => env.root.querySelector(`[data-action="approve"][data-tile-id="${SUGGESTED}"]`).click(),
@@ -1174,7 +1192,11 @@ const TILE_CHANGES = {
     const input = env.modalRoot.querySelector('#tiles-file-input');
     input.files = [{ name: 'new.tile', size: 10 }];
     input.fire('change');
-    env.modalRoot.querySelector('[data-action="submit-add"]').click();
+    submitAdd(env);
+  },
+  'add an address': (env) => {
+    typeAddress(env, ADDRESS);
+    submitAdd(env);
   },
 };
 
@@ -1267,14 +1289,22 @@ test('a lock with a question open: the question stays, and the library is read o
 });
 
 for (const [name, press] of Object.entries(TILE_CHANGES)) {
+  // Another file can have the same name, so the library can't show that this one is in it.
+  const shows = name !== 'add a file';
   for (const mode of ['commit-500', 'commit-503', 'commit-lost-body', 'commit-no-answer']) {
-    test(`${name}, ${mode}: told as done, from what the journal holds, and sent once`, async () => {
-      const { env, journal, band } = await tilePage();
+    test(`${name}, ${mode}: ${shows ? 'told as done, from what the journal holds' : 'said to be unconfirmed'}, and sent once`, async () => {
+      const { env, journal, band, said } = await tilePage();
       journal.mode = mode;
       press(env);
       await flush();
       assert.strictEqual(journal.commits.length, 1);
       assert.strictEqual(journal.sent.length, 1);
+      if (!shows) {
+        assert(!band(), 'nothing is told as done');
+        assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')));
+        env.leave();
+        return;
+      }
       assert(band() && band().getAttribute('role') === 'status', 'a receipt, not an alert');
       assert.ok(!env.modalRoot.querySelector('[data-modal-kind="add"]'));
       env.leave();
@@ -1307,7 +1337,8 @@ for (const [name, press] of Object.entries(TILE_CHANGES)) {
         unlock(env);
         await flush(); await flush();
       }
-      assert(band() && band().getAttribute('role') === 'status', 'a receipt, not an alert');
+      if (shows) assert(band() && band().getAttribute('role') === 'status', 'a receipt, not an alert');
+      else assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')));
       assert.notStrictEqual(env.root.textContent, drawn, 'the page shows what the journal holds');
       assert.strictEqual(journal.sent.length, 1);
       env.leave();
@@ -1383,6 +1414,107 @@ for (const [name, press] of Object.entries(TILE_CHANGES)) {
       env.leave();
     });
   }
+}
+
+for (const [name, first, own] of [
+  ['a remove', TILE_CHANGES.remove, null],
+  ['an address added', TILE_CHANGES['add an address'], ADDRESS],
+]) {
+  test(`${name} is found done while another address is being typed: it is told, and what is typed stays`, async () => {
+    const { env, journal, band } = await tilePage();
+    journal.mode = 'late';
+    first(env);
+    await flush();
+    assert.strictEqual(typed(env), own || undefined);
+    typeAddress(env, 'at://another');
+    journal.late.shift()();
+    await lookAway(env);
+    assert.strictEqual(typed(env), 'at://another');
+    assert.ok(!env.modalRoot.querySelector('[data-add-error]'), 'the doubt about the first is gone');
+    env.doc.fire('keydown', { key: 'Escape' });
+    await flush();
+    assert.strictEqual(band()?.getAttribute('role'), 'status');
+    env.leave();
+  });
+}
+
+test('a second address with no answer, sent from the dialog of a first one that was added: both endings are told', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'late';
+  TILE_CHANGES['add an address'](env);
+  await flush();
+  journal.late.shift()();
+  journal.mode = 'never';
+  const other = ADDRESS.replace('3mcjwwoqjqs2v', '3another');
+  typeAddress(env, other);
+  submitAdd(env);
+  await flush(); await flush();
+  assert.strictEqual(journal.sent.length, 2);
+  assert.strictEqual(typed(env), other);
+  assert(env.modalRoot.querySelector('[data-add-error]')?.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')));
+  assert.strictEqual(band()?.getAttribute('role'), 'status');
+  env.leave();
+});
+
+test('a suggestion added without its answer, then "add and pin" refused: it is never told as pinned', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'late';
+  TILE_CHANGES['add a suggestion'](env);
+  await flush();
+  journal.late.shift()();
+  journal.mode = 'refuse';
+  env.root.querySelector(`[data-action="approve-pin"][data-tile-id="${SUGGESTED}"]`).click();
+  await flush(); await flush();
+  assert.strictEqual(journal.installed.at(-1).state.pinned, false);
+  assert.strictEqual(band()?.getAttribute('role'), 'alert');
+  env.leave();
+});
+
+for (const name of ['add a file', 'add an address']) {
+  test(`${name}, made without its pin, then sent again with it and refused as there: it is never told as pinned`, async () => {
+    const { env, journal, band } = await tilePage();
+    env.win.SolQuestion = { ask: async () => true };
+    journal.mode = 'late';
+    TILE_CHANGES[name](env);
+    await flush();
+    journal.late.shift()();
+    const pin = env.modalRoot.querySelector('#tiles-add-pin');
+    pin.checked = true;
+    pin.fire('change');
+    journal.mode = 'there';
+    submitAdd(env);
+    await flush(); await flush();
+    assert.strictEqual(journal.installed.at(-1).state.pinned, false);
+    assert(!band()?.getAttribute('data-tiles-receipt').includes('pinned'));
+    env.leave();
+  });
+}
+
+test('another file of the same name came in elsewhere, and this one never arrives: it isn\'t told as added', async () => {
+  const { env, journal, band, said } = await tilePage();
+  journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000e', origin: { kind: 'owner_file', filename_hint: 'new.tile' } });
+  journal.mode = 'never';
+  TILE_CHANGES['add a file'](env);
+  await flush(); await flush();
+  assert(!band());
+  assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')));
+  env.leave();
+});
+
+for (const which of ['approve', 'dismiss']) {
+  test(`an update's two buttons are off while ${which} is out, and one change is sent`, async () => {
+    const { env, journal, band } = await tilePage();
+    const button = (action) => env.root.querySelector(`[data-action="update-${action}"][data-tile-id="${PENDING}"]`);
+    journal.mode = 'held';
+    button(which).click();
+    await flush();
+    assert.deepStrictEqual([button('approve').disabled, button('dismiss').disabled], [true, true]);
+    journal.late.splice(0).forEach((land) => land());
+    await flush(); await flush();
+    assert.strictEqual(journal.sent.length, 1);
+    assert.strictEqual(band()?.getAttribute('role'), 'status');
+    env.leave();
+  });
 }
 
 test('setting a pin again after a lost one is sent without a question', async () => {
@@ -1472,18 +1604,20 @@ test('an update another window already used is told as done, not as an error', a
   env.leave();
 });
 
-test('adding the same file again after an unconfirmed add finds the first instead of making a second', async () => {
+test('adding the same file again after an unconfirmed add: the journal says it has it, and it is told as added', async () => {
   const { env, journal, band } = await tilePage();
+  let asked = 0;
+  env.win.SolQuestion = { ask: async () => { asked += 1; return true; } };
   journal.mode = 'late';
   TILE_CHANGES['add a file'](env);
   await flush();
   journal.late.shift()();
-  journal.mode = 'ok';
-  env.modalRoot.querySelector('[data-action="submit-add"]').click();
-  await flush();
+  journal.mode = 'there';
+  submitAdd(env);
+  await flush(); await flush();
+  assert.strictEqual(asked, 1);
   assert.strictEqual(journal.commits.length, 1);
-  assert.strictEqual(journal.sent.length, 1);
-  assert.strictEqual(band().getAttribute('role'), 'status');
+  assert.strictEqual(band()?.getAttribute('role'), 'status');
   env.leave();
 });
 

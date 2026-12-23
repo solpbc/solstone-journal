@@ -332,7 +332,7 @@
       receipt: null,
       cardReceipts: new Map(), // { tone: 'ok'|'calm'|'err', key, text }
       copiedPrompt: -1,
-      modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, duplicateId } | { kind: 'remove', tileId, busy }
+      modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, about, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
       drawn: false, // the library has been read at least once
       unconfirmed: null, // a change nothing has settled yet: { subject, shown, receipt }
@@ -457,8 +457,9 @@
     // Sends one change and says what became of it: true once the journal
     // holds it. `what` names it for the write helper. `shown` tells whether a
     // library as read shows it, `receipt` says it is done, `failed` says it
-    // isn't, with the journal's reason.
-    async function change(what, url, options, { shown, receipt, failed }) {
+    // isn't, with the journal's reason. `already` tells whether the library shows
+    // it once the journal has refused this, where that alone can say so.
+    async function change(what, url, options, { shown, already = shown, receipt, failed }) {
       // Told by a read alone, or found to be done by an earlier press.
       async function draw(result) {
         if (!alive() || result.state === 'dropped') return false;
@@ -475,10 +476,10 @@
           }
           // What the owner asked for may already be so, from another window or
           // from a first copy of this change: a browser may send one twice.
-          if (shown && ['invalid_state', 'tile_not_found', 'duplicate_tile'].includes(result.error.reasonCode)) {
+          if (already && ['invalid_state', 'tile_not_found', 'duplicate_tile'].includes(result.error.reasonCode)) {
             await loadList();
             if (!alive()) return false;
-            if (!state.loadError && shown(state)) {
+            if (!state.loadError && already(state, result.error)) {
               receipt();
               return true;
             }
@@ -549,7 +550,8 @@
     const JSON_HEADERS = { 'Content-Type': 'application/json' };
     const CAR_HEADERS = { 'Content-Type': 'application/vnd.ipld.car' };
     const installedIn = (list, id) => list.installed.find((tile) => tile.tile_id === id);
-    const holds = (list, cid) => list.installed.some((tile) => tile.active && tile.active.manifest_cid === cid);
+    const holding = (list, cid) => list.installed.find((tile) => tile.active && tile.active.manifest_cid === cid);
+    const isPinned = (tile) => Boolean(tile && tile.state && tile.state.pinned);
 
     async function chooseSuggestion(item, isOffer, action, pin) {
       const id = isOffer ? item.id : item.tile_id;
@@ -568,7 +570,10 @@
         state.cardReceipts.delete(id);
         const what = { subject: key, kind: 'choose', intent: JSON.stringify(body) };
         await change(what, path, { method: 'POST', headers: JSON_HEADERS, body: what.intent }, {
-          shown: (list) => !stillListed(list) && holds(list, pkg.manifest_cid) === (action === 'add'),
+          shown: (list) => {
+            const held = holding(list, pkg.manifest_cid);
+            return !stillListed(list) && (action === 'add' ? Boolean(held) && (!pin || isPinned(held)) : !held);
+          },
           receipt: (answer) => {
             state.cardReceipts.delete(id);
             if (action === 'dismiss') {
@@ -576,7 +581,7 @@
                 ? 'journal.window.tiles.offers.dismissed'
                 : 'journal.window.tiles.suggested.receipt.dismissed');
             } else {
-              setReceipt('ok', pin
+              setReceipt('ok', (answer ? pin : isPinned(holding(state, pkg.manifest_cid)))
                 ? 'journal.window.tiles.suggested.receipt.added.pinned'
                 : 'journal.window.tiles.suggested.receipt.added', [['name', pkg.name]]);
             }
@@ -683,6 +688,10 @@
 
     async function handleConfirmRemove(tile) {
       const name = tileName(tile);
+      // The owner may have opened another dialog by the time this is settled.
+      const closeQuestion = () => {
+        if (state.modal && state.modal.kind === 'remove' && state.modal.tileId === tile.tile_id) state.modal = null;
+      };
       if (state.modal && state.modal.kind === 'remove') {
         state.modal.busy = true;
         renderModal();
@@ -693,19 +702,26 @@
         await change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}`, { method: 'DELETE' }, {
           shown: (list) => !installedIn(list, tile.tile_id),
           receipt: (answer) => {
-            state.modal = null;
+            closeQuestion();
             if (state.expandedId === tile.tile_id) state.expandedId = null;
             setCommittedReceipt(answer, 'calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
           },
           failed: failedReceipt,
         });
-        if (state.modal && state.modal.kind === 'remove') state.modal = null;
+        closeQuestion();
       });
     }
+
+    // What the add dialog would send as it stands.
+    const addIntent = (m) => (m.tab === 'file'
+      ? m.file ? `${fileIntent(m.file)} ${Boolean(m.pin)}` : ''
+      : JSON.stringify({ uri: String(m.address || '').trim(), pin: Boolean(m.pin) }));
 
     async function handleSubmitAdd() {
       const m = state.modal;
       if (!m || m.kind !== 'add' || m.busy) return;
+      const intent = addIntent(m);
+      const mine = () => state.modal === m && addIntent(m) === intent;
       m.error = '';
       m.errorCode = '';
       m.duplicateId = null;
@@ -713,6 +729,7 @@
         m.busy = false;
         m.error = text;
         m.errorCode = code;
+        m.about = intent;
         renderModal();
       };
 
@@ -720,9 +737,10 @@
       const pin = Boolean(m.pin);
       let url;
       let options;
-      let isIt;
-      let intent;
       let fallbackName;
+      let shown;
+      let already;
+      let found = null;
       if (m.tab === 'file') {
         if (!m.file) {
           fail('missing_file', t('journal.window.tiles.add.file.missing'));
@@ -737,8 +755,12 @@
         if (fallbackName) headers['X-Tile-Filename'] = fallbackName;
         url = pin ? `${API_IMPORT_FILE}?pin=true` : API_IMPORT_FILE;
         options = { method: 'POST', headers, body: m.file };
-        isIt = (origin) => origin.kind === 'owner_file' && (!fallbackName || origin.filename_hint === fallbackName);
-        intent = `${fileIntent(m.file)} ${pin}`;
+        // No `shown`: another file can have the same name. Only the journal can
+        // say that it holds this one, and under which id.
+        already = (list, error) => {
+          found = installedIn(list, error?.payload?.meta?.existing_tile_id);
+          return Boolean(found) && !known.has(found.tile_id) && (!pin || isPinned(found));
+        };
       } else {
         const uri = String(m.address || '').trim();
         if (!isValidAtUri(uri)) {
@@ -747,25 +769,39 @@
         }
         fallbackName = uri;
         url = API_IMPORT_ATPROTO;
-        options = { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ uri, pin }) };
-        isIt = (origin) => origin.kind === 'atproto_record' && origin.rkey === uri.split('/').pop();
-        intent = options.body;
+        options = { method: 'POST', headers: JSON_HEADERS, body: intent };
+        // The one this added: not here before, and from the same address.
+        shown = (list) => {
+          found = list.installed.find((tile) => !known.has(tile.tile_id)
+            && tile.origin?.kind === 'atproto_record' && tile.origin.rkey === uri.split('/').pop());
+          return Boolean(found) && (!pin || isPinned(found));
+        };
       }
 
-      // The one this added: not here before, and from the same place.
-      const added = (list = state) => list.installed.find((tile) => !known.has(tile.tile_id) && tile.origin && isIt(tile.origin));
       m.busy = true;
       renderModal();
       await change({ subject: `add:${intent}`, kind: 'add', intent }, url, options, {
-        shown: (list) => Boolean(added(list)),
+        shown,
+        already,
         receipt: (answer) => {
-          const name = tileName((answer && answer.tile) || answer || added()) || fallbackName;
-          if (state.modal === m) state.modal = null;
-          setReceipt('ok', pin
+          const name = tileName((answer && answer.tile) || answer || found) || fallbackName;
+          // The dialog may be gone, or hold the next one the owner is adding.
+          if (mine()) state.modal = null;
+          else if (state.modal === m && m.about === intent) {
+            m.error = '';
+            m.errorCode = '';
+            const line = modalRoot.querySelector('[data-add-error]');
+            if (line) line.parentNode.removeChild(line);
+          }
+          setReceipt('ok', (answer ? pin : isPinned(found))
             ? 'journal.window.tiles.add.receipt.pinned'
             : 'journal.window.tiles.add.receipt', [['name', name]]);
         },
         failed: (text, error) => {
+          if (!mine()) {
+            failedReceipt(text, error);
+            return;
+          }
           const existing = error && error.status === 409 && error.payload && error.payload.meta && error.payload.meta.existing_tile_id;
           if (existing) m.duplicateId = String(existing);
           fail((error && error.reasonCode) || (error && error.status ? 'import_failed' : 'network_error'), text);
@@ -1098,7 +1134,7 @@
           upd.appendChild(copy);
 
           const updBusy = state.readOnly
-            || state.busyKeys.has(`upd-apply:${tile.tile_id}`)
+            || state.busyKeys.has(`upd-approve:${tile.tile_id}`)
             || state.busyKeys.has(`upd-dismiss:${tile.tile_id}`);
           const updActions = el(doc, 'div', 'tiles-actions');
           updActions.appendChild(renderButton({
@@ -1301,10 +1337,8 @@
 
       const m = state.modal;
       drawnModal = m;
-      if (!m) {
-        if (owesRead) readAgain();
-        return;
-      }
+      if (owesRead && !inUse()) readAgain();
+      if (!m) return;
 
       const backdrop = el(doc, 'div', 'tiles-backdrop');
       backdrop.setAttribute('data-modal-backdrop', '');
