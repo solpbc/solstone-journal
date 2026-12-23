@@ -6,7 +6,6 @@
 
 #![allow(clippy::result_large_err)] // Route handlers return the exact HTTP refusal envelope on the Err path.
 
-use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -20,8 +19,8 @@ use axum::{
 };
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, HostedBinding, get_destination, get_keys, load_hosted_binding,
-    save_hosted_binding, set_enabled, set_mode,
+    Destination, HostedBinding, delete_hosted_binding_if, get_destination, get_keys,
+    load_hosted_binding, save_hosted_binding, set_enabled, set_mode,
 };
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
 use solstone_core_backup_runtime::repo::RepoError;
@@ -2417,14 +2416,9 @@ pub(crate) fn consume_hosted(
     {
         return Terminal::error(reason);
     }
-    let restore_root = if kind == "enable_hosted" {
-        None
-    } else {
-        match deps.retained_root() {
-            Ok(root) => Some(root),
-            Err(_) => return Terminal::error("destination_admission_failed"),
-        }
-    };
+    if kind != "enable_hosted" && deps.retained_root().is_err() {
+        return Terminal::error("destination_admission_failed");
+    }
     let tools = match resolve_tools(deps) {
         Ok(tools) => tools,
         Err(error) => return Terminal::tool_error(error),
@@ -2540,43 +2534,13 @@ pub(crate) fn consume_hosted(
             Err(reason) => Terminal::error(reason),
         };
     }
-    if binding.is_restore_grant() {
-        let root = restore_root.expect("restore root captured before work");
-        let services = services(deps, &runner, &tools);
-        let terminal = first_restore::run_provisional(
-            deps,
-            &services,
-            root.clone(),
-            destination,
-            &recovery_key,
-            &binding,
-        );
-        return if matches!(terminal.phase.as_str(), "done" | "degraded") {
-            first_restore::finish_hosted_mode(deps, root, terminal)
-        } else {
-            terminal
-        };
+    // Setup's marker is gone and nothing was recorded: the owner went back while
+    // the credentials were on their way. Nobody chose a backup, so none is restored.
+    if !binding.is_restore_grant() {
+        // Left behind, it would refuse the next sign-in, which says so.
+        let _ = delete_hosted_binding_if(&deps.journal_root, &binding);
     }
-    let terminal = first_restore::run(
-        deps,
-        &services(deps, &runner, &tools),
-        destination,
-        &recovery_key,
-        MobileRestoreIdentity::Hosted {
-            account_id: binding.account_id,
-            instance_id: binding.instance_id,
-            bucket: binding.bucket,
-            prefix: binding.prefix,
-        },
-    );
-    if matches!(terminal.phase.as_str(), "done" | "degraded") {
-        return first_restore::finish_hosted_mode(
-            deps,
-            restore_root.expect("restore root captured before work"),
-            terminal,
-        );
-    }
-    terminal
+    Terminal::error("cancelled")
 }
 
 #[cfg(test)]
