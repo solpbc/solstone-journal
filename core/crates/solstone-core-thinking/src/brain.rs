@@ -7,8 +7,10 @@ use std::path::Path;
 
 use jiff::Timestamp;
 use serde_json::{Map, Value, json};
-use solstone_core_brain::brain_reason_text_in;
-use solstone_core_brain::{BrainInspection, inspect_brain_state, present_brain_inspection_in};
+use solstone_core_brain::{
+    BrainInspection, brain_reason_text_in, brain_status_reply, inspect_brain_state,
+    local_setup_applies, present_brain_inspection_in,
+};
 use solstone_core_local::endpoint::{LocalEndpointResolution, resolve_local_endpoint};
 use solstone_core_window_catalog::{ENGLISH, text};
 
@@ -87,24 +89,21 @@ fn presentation_on(
 ) -> Value {
     let inspection = inspect_brain_state(journal, config, now);
     let view = present_brain_inspection_in(&inspection, now, locale);
-    let record = inspection.record.as_ref();
     let projection = &inspection.projection;
-    let reason = projection.reason_code.as_deref();
-    let components = json!({
-        "generate": component(record, "generate", locale),
-    });
-    let brain = json!({
-        "state": projection.aggregate_state,
-        "headline": view.headline,
-        "reason_code": projection.reason_code,
-        "reason_text": view.reason_text,
-        "failing_component": view.failing_component,
-        "action": action(&projection.aggregate_state, reason, projection.active_lane.as_deref(), view.failing_component.as_deref(), view.progressing, locale),
-        "identity": {"lane": projection.active_lane, "provider": projection.active_provider, "model": solstone_core_brain::owner_identity_model(config, projection.active_lane.as_deref(), projection.active_model.as_deref())},
-        "evidence": {"observed_at": view.evidence.observed_at, "age_seconds": view.evidence.age_seconds, "age_text": view.evidence.age_text},
-        "components": components,
-        "progressing": view.progressing,
-    });
+    let brain = brain_status_reply(
+        config,
+        &inspection,
+        &view,
+        action(
+            &projection.aggregate_state,
+            projection.reason_code.as_deref(),
+            projection.active_lane.as_deref(),
+            view.failing_component.as_deref(),
+            view.progressing,
+            locale,
+        ),
+        json!({"generate": component(inspection.record.as_ref(), "generate", locale)}),
+    );
     let transcription =
         applicable_transcription_verification(journal, config, projection.active_lane.as_deref());
     json!({
@@ -150,20 +149,6 @@ fn action(
     progressing: bool,
     locale: &str,
 ) -> Value {
-    let bundled_runtime = lane == Some("bundled")
-        && (matches!(
-            reason,
-            Some(
-                "gpu_unavailable"
-                    | "local_runtime_not_ready"
-                    | "local_artifact_not_ready"
-                    | "local_server_unhealthy"
-                    | "local_runtime_state_invalid"
-                    | "local_runtime_state_unavailable"
-                    | "local_runtime_state_stale"
-                    | "local_runtime_fingerprint_mismatch"
-            )
-        ) || (reason == Some("probe_internal_error") && failing == Some("lane_prerequisites")));
     if state == "ready" || state == "checking" || (state == "blocked" && progressing) {
         return Value::Null;
     }
@@ -171,7 +156,7 @@ fn action(
         return json!({"label":text(locale, "journal.window.thinking.button.label.check.again"),"refresh":true});
     }
     if matches!(state, "blocked" | "unhealthy") {
-        return if bundled_runtime {
+        return if local_setup_applies(lane, reason, failing) {
             json!({"label":text(locale, "journal.window.thinking.brain.action.local.setup"),"href":"/app/thinking/#local-setup"})
         } else {
             json!({"label":text(locale, "journal.window.thinking.brain.action.open.thinking"),"href":"/app/thinking/#main"})
