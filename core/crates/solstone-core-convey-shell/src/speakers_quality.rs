@@ -20,7 +20,7 @@ use crate::speakers_calendar::{
     admitted_speaker_ids, day_dirs, has_audio_embedding_source, iter_segments,
     label_has_admitted_speaker, live_entities,
 };
-use crate::speakers_npz::{entity_folder_voiceprints_for_read, owner_centroid_summary};
+use crate::speakers_npz::{entity_folder_voiceprints_for_read, owner_voice_for_read};
 use solstone_core_speaker_resolve::owner_provisional::{ManualOwnerMarks, manual_owner_marks};
 use solstone_core_speaker_resolve::segment_catalog::CatalogBuildError;
 
@@ -513,17 +513,17 @@ fn owner_voice_state_in(
     let manual_marks = manual_owner_marks_in(root, principal_id, owner_folder)?;
     if let Ok(path) =
         solstone_core_speaker_resolve::owner_centroid::owner_centroid_file_in(root, owner_folder)
-        && let Some(centroid) = owner_centroid_summary(&path)?
+        && let Some(centroid) = owner_voice_for_read(&path)?
     {
         return Ok(OwnerVoice {
             bootstrap_state: "bootstrapped",
             status,
             centroid_saved: true,
-            evidence_tier: Some(centroid.evidence_tier),
+            evidence_tier: centroid.evidence_tier,
             evidence_count: centroid.cluster_size,
             manual_tag_lookup_error_count: manual_marks.lookup_errors,
             built_at: centroid.created_at,
-            refreshed_at: Some(centroid.last_refreshed_at),
+            refreshed_at: centroid.last_refreshed_at,
         });
     }
     Ok(OwnerVoice {
@@ -567,8 +567,6 @@ mod tests {
     use serde_json::json;
 
     use super::{quality_status, quality_tier_for_label};
-    use crate::speakers_npz::owner_centroid_summary;
-    use std::path::Path;
 
     #[test]
     fn manual_owner_reads_report_unproved_names_instead_of_empty_counts() {
@@ -643,15 +641,6 @@ mod tests {
         .expect("owner writes");
         assert_eq!(super::principal_folder(root.path(), "b"), "a");
         assert_eq!(super::principal_folder(root.path(), "unknown"), "unknown");
-    }
-
-    #[test]
-    fn missing_centroid_is_not_loaded() {
-        assert!(
-            owner_centroid_summary(Path::new("missing-owner-centroid.npz"))
-                .expect("missing file is a proved absence")
-                .is_none()
-        );
     }
 
     #[test]

@@ -2,8 +2,6 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::File;
-use std::io::{Read, Seek};
 use std::path::Path;
 
 use jiff::Timestamp;
@@ -11,12 +9,11 @@ use serde::Serialize;
 use serde_json::Value;
 use solstone_core_convey_http::window_catalog::text;
 use solstone_core_entity::{is_admissible_person, live_journal_entities};
-use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
-use solstone_core_npy::parse_npy;
+use solstone_core_journal_io::zip2_name::Zip2NameFailure;
+use solstone_core_speaker_id::embeddings::{EmbeddingsError, load_statement_ids};
 use solstone_core_speaker_resolve::page_names::page_voice_names;
 use solstone_core_time::Precision;
 use solstone_core_transcripts::{JournalLabels, OwnerAnswer, VoiceNames, load_who_spoke};
-use zip::ZipArchive;
 
 #[derive(Clone, Serialize)]
 pub(crate) struct SpeakerLabelsState {
@@ -275,10 +272,19 @@ pub(crate) fn load(
     }
 }
 
+/// The lines a recording has voice data for. A file that isn't a zip, has
+/// untrusted member names or won't unpack is a warning on the page; any other
+/// unreadable file marks no lines.
 pub(crate) fn embedding_ids(dir: &Path, source: &str) -> Result<BTreeSet<i64>, Zip2NameFailure> {
-    match read_statement_ids(&dir.join(format!("{source}.npz")))? {
-        Some(ids) => Ok(ids.into_iter().collect()),
-        None => Ok(BTreeSet::new()),
+    match load_statement_ids(&dir.join(format!("{source}.npz"))) {
+        Ok(ids) => Ok(ids.into_iter().flatten().collect()),
+        Err(EmbeddingsError::Names(failure)) => Err(failure),
+        Err(EmbeddingsError::NotZip(detail) | EmbeddingsError::Member(detail)) => {
+            Err(Zip2NameFailure::Unreadable {
+                detail: detail.into(),
+            })
+        }
+        Err(EmbeddingsError::Io { .. } | EmbeddingsError::Invalid(_)) => Ok(BTreeSet::new()),
     }
 }
 pub(crate) fn statement_ordinals(text: &str) -> Vec<Option<i64>> {
@@ -296,74 +302,6 @@ fn warning(path: &Path, message: String, now: Timestamp) -> crate::segment::Warn
         ts: solstone_core_time::utc_z(now, Precision::Secs),
     }
 }
-fn read_statement_ids(path: &Path) -> Result<Option<Vec<i64>>, Zip2NameFailure> {
-    let Ok(file) = File::open(path) else {
-        return Ok(None);
-    };
-    let archive = ZipArchive::new(file).map_err(|error| Zip2NameFailure::Unreadable {
-        detail: error.to_string().into(),
-    })?;
-    let (mut archive, names) = prove_open_zip(archive)?;
-    // Files written before 2026-01-16 name the same ids `segment_ids`.
-    let Some(index) = ["statement_ids.npy", "segment_ids.npy"]
-        .iter()
-        .find_map(|wanted| names.iter().position(|name| name == wanted))
-    else {
-        return Ok(None);
-    };
-    let mut member = archive
-        .by_index(index)
-        .map_err(|error| Zip2NameFailure::Unreadable {
-            detail: error.to_string().into(),
-        })?;
-    let mut bytes = Vec::new();
-    member
-        .read_to_end(&mut bytes)
-        .map_err(|error| Zip2NameFailure::Unreadable {
-            detail: error.to_string().into(),
-        })?;
-    let Some(blob) = parse_npy(&bytes).ok() else {
-        return Ok(None);
-    };
-    if blob.fortran_order || blob.shape.len() != 1 {
-        return Ok(None);
-    }
-    Ok(match blob.descr.as_str() {
-        "<i4" => blob
-            .payload
-            .chunks_exact(4)
-            .map(|b| Some(i32::from_le_bytes(b.try_into().ok()?) as i64))
-            .collect(),
-        "<i8" => blob
-            .payload
-            .chunks_exact(8)
-            .map(|b| Some(i64::from_le_bytes(b.try_into().ok()?)))
-            .collect(),
-        _ => None,
-    })
-}
-
-fn prove_open_zip<R: Read + Seek>(
-    mut archive: ZipArchive<R>,
-) -> Result<(ZipArchive<R>, Vec<String>), Zip2NameFailure> {
-    let mut coords = Vec::with_capacity(archive.len());
-    for index in 0..archive.len() {
-        let entry = archive
-            .by_index(index)
-            .map_err(|error| Zip2NameFailure::Unreadable {
-                detail: error.to_string().into(),
-            })?;
-        coords.push((entry.header_start(), entry.central_header_start()));
-    }
-    let central_start = archive.central_directory_start();
-    let mut reader = archive.into_inner();
-    let names = prove_zip2_directory(&mut reader, central_start, &coords)?;
-    let archive = ZipArchive::new(reader).map_err(|error| Zip2NameFailure::Unreadable {
-        detail: error.to_string().into(),
-    })?;
-    Ok((archive, names))
-}
-
 #[cfg(test)]
 mod tests {
     use std::fs;

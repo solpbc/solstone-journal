@@ -72,7 +72,7 @@ pub fn load_owner_candidate(
         File::open(&path).map_err(|error| OwnerCandidateError::Archive(error.to_string()))?;
     let archive =
         ZipArchive::new(file).map_err(|error| OwnerCandidateError::Archive(error.to_string()))?;
-    let (mut archive, names) = crate::zip_names::prove_open_zip(archive)
+    let (mut archive, names) = solstone_core_speaker_id::zip_names::prove_open_zip(archive)
         .map_err(|failure| OwnerCandidateError::Archive(failure.to_string()))?;
     let centroid = f32_vector(
         &member(&mut archive, &names, "centroid.npy")?,

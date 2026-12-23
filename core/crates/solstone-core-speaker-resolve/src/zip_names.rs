@@ -1,33 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::io::{Read, Seek};
+//! Test zips whose member names can't be trusted.
 
-use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
-use zip::ZipArchive;
-
-pub(crate) fn prove_open_zip<R: Read + Seek>(
-    mut archive: ZipArchive<R>,
-) -> Result<(ZipArchive<R>, Vec<String>), Zip2NameFailure> {
-    let mut coords = Vec::with_capacity(archive.len());
-    for index in 0..archive.len() {
-        let entry = archive
-            .by_index(index)
-            .map_err(|error| Zip2NameFailure::Unreadable {
-                detail: error.to_string().into(),
-            })?;
-        coords.push((entry.header_start(), entry.central_header_start()));
-    }
-    let central_start = archive.central_directory_start();
-    let mut reader = archive.into_inner();
-    let names = prove_zip2_directory(&mut reader, central_start, &coords)?;
-    let archive = ZipArchive::new(reader).map_err(|error| Zip2NameFailure::Unreadable {
-        detail: error.to_string().into(),
-    })?;
-    Ok((archive, names))
-}
-
-#[cfg(test)]
 pub(crate) mod fixtures {
     use solstone_core_journal_io::zip2_name::crc32_ieee;
 

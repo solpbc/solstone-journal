@@ -21,6 +21,7 @@ use solstone_core_entity_matching::{
     EntityNameCandidate, entity_slug, find_matching_entity as match_entity_name,
 };
 use solstone_core_journal_io::SegmentLayout;
+use solstone_core_speaker_id::embeddings::{EmbeddingsFile, load_embeddings_file};
 use solstone_core_speaker_resolve::audio_sample::audio_info;
 use solstone_core_speaker_resolve::page_names::page_voice_names;
 use solstone_core_transcripts::VoiceNames;
@@ -31,7 +32,7 @@ use crate::speakers_calendar::{
     load_all_journal_entities, load_segment_speakers, parse_segment, speaker_sentence_needs_review,
     value_truthy,
 };
-use crate::speakers_npz::{SegmentEmbeddings, load_segment_embeddings};
+use crate::speakers_npz::recording_for_read;
 use crate::speakers_source::is_safe_source_component;
 use solstone_core_speaker_resolve::segment_catalog::{
     SegmentLookup, decode_stream_layout, lookup_segment,
@@ -202,7 +203,7 @@ pub async fn review(
                 .expect("review sentence is an object");
             sentence_object.insert(
                 "duration_s".to_owned(),
-                json!(duration_map.get(&sentence_id).copied().unwrap_or(0.0)),
+                json!(duration_map.get(&i64::from(sentence_id)).copied().unwrap_or(0.0)),
             );
 
             let record = sentence_object.remove("record").unwrap_or(Value::Null);
@@ -355,7 +356,7 @@ fn load_sentences(
     segment_key: &str,
     source: &str,
 ) -> Result<
-    (Vec<Value>, Option<SegmentEmbeddings>),
+    (Vec<Value>, Option<EmbeddingsFile>),
     solstone_core_journal_io::zip2_name::Zip2NameFailure,
 > {
     let Ok(contents) = fs::read_to_string(segment_dir.join(format!("{source}.jsonl"))) else {
@@ -393,15 +394,17 @@ fn load_sentences(
             "text": text,
         }));
     }
-    let embeddings = load_segment_embeddings(&segment_dir.join(format!("{source}.npz")))?;
+    let embeddings = recording_for_read(load_embeddings_file(
+        &segment_dir.join(format!("{source}.npz")),
+    ))?;
     if let Some(embeddings) = &embeddings {
         let statement_ids = embeddings
-            .statement_ids
+            .statements
             .iter()
-            .copied()
+            .map(|(id, _)| *id)
             .collect::<BTreeSet<_>>();
         for sentence in &mut sentences {
-            let id = sentence_id(sentence);
+            let id = i64::from(sentence_id(sentence));
             sentence
                 .as_object_mut()
                 .expect("review sentence is an object")
@@ -435,22 +438,12 @@ fn load_speaker_corrections(segment_dir: &Path) -> Option<Value> {
         .ok()
 }
 
-fn duration_map(embeddings: &SegmentEmbeddings) -> BTreeMap<i32, f32> {
+fn duration_map(embeddings: &EmbeddingsFile) -> BTreeMap<i64, f64> {
     embeddings
-        .statement_ids
+        .statements
         .iter()
-        .enumerate()
-        .map(|(index, statement_id)| {
-            (
-                *statement_id,
-                embeddings
-                    .durations_s
-                    .as_ref()
-                    .and_then(|durations| durations.get(index))
-                    .copied()
-                    .unwrap_or(0.0),
-            )
-        })
+        .map(|(id, _)| *id)
+        .zip(embeddings.durations_s.iter().copied())
         .collect()
 }
 

@@ -667,10 +667,12 @@ fn active_speaker_label<'a>(
 fn embedded_sentence_ids(
     path: &Path,
 ) -> Result<BTreeSet<i64>, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    Ok(match crate::speakers_npz::load_segment_embeddings(path)? {
-        Some(data) => data.statement_ids.into_iter().map(i64::from).collect(),
-        None => BTreeSet::new(),
-    })
+    let loaded = solstone_core_speaker_id::embeddings::load_embeddings_file(path);
+    Ok(crate::speakers_npz::recording_for_read(loaded)?
+        .into_iter()
+        .flat_map(|file| file.statements)
+        .map(|(id, _)| id)
+        .collect())
 }
 
 fn read_json(path: &Path) -> Option<Value> {
@@ -759,7 +761,7 @@ fn owner_section(
         owner_folder,
     ) {
         Ok(path) => {
-            crate::speakers_npz::owner_centroid_summary(&path).map_err(|error| error.to_string())?
+            crate::speakers_npz::owner_voice_for_read(&path).map_err(|error| error.to_string())?
         }
         Err(_) => None,
     };
@@ -791,11 +793,7 @@ fn speakers_section(
             continue;
         };
         let entity = &filed.value;
-        let metadata = archive
-            .metadata
-            .iter()
-            .filter_map(|row| serde_json::from_str::<Value>(row).ok())
-            .collect::<Vec<_>>();
+        let metadata = crate::speakers_npz::sample_rows(&archive);
         let streams = metadata
             .iter()
             .filter_map(|row| row.get("stream").and_then(Value::as_str))

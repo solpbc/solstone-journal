@@ -18,7 +18,7 @@ use solstone_core_convey_http::envelope::error_envelope;
 
 use crate::JournalRoot;
 use crate::speakers_calendar::live_entities;
-use crate::speakers_npz::load_voiceprints;
+use crate::speakers_npz::{entity_folder_voiceprints_for_read, sample_rows, sample_vectors};
 use crate::speakers_review::is_admissible_speaker_entity;
 use solstone_core_speaker_resolve::owner_detection::intra_cosine_p25;
 
@@ -166,17 +166,15 @@ fn known_speakers(
             {
                 return None;
             }
-            let voiceprints = match load_voiceprints(
-                &solstone_core_entity::entity_voiceprints_path(root, &dir).ok()?,
-            ) {
-                Ok(Some(voiceprints)) => voiceprints,
+            let samples = match entity_folder_voiceprints_for_read(root, &dir) {
+                Ok(Some(samples)) => samples,
                 Ok(None) => return None,
                 Err(error) => return Some(Err(error)),
             };
             let mut streams = BTreeSet::new();
             let mut segments = BTreeSet::new();
             let mut last_seen = None;
-            for metadata in &voiceprints.metadata {
+            for metadata in &sample_rows(&samples) {
                 if let Some(stream) = metadata.get("stream").and_then(Value::as_str)
                     && !stream.is_empty()
                 {
@@ -203,11 +201,11 @@ fn known_speakers(
                 usable: usable(&entity_id),
                 entity_id,
                 name,
-                embedding_count: voiceprints.embeddings.len(),
+                embedding_count: samples.rows,
                 segment_count: segments.len(),
                 streams: streams.into_iter().collect(),
                 last_seen_ts: last_seen,
-                intra_cosine_p25: intra_cosine_p25(&voiceprints.embeddings),
+                intra_cosine_p25: intra_cosine_p25(&sample_vectors(&samples)),
             }))
         })
         .collect()

@@ -27,7 +27,7 @@ const SEGMENT: &str = "100000_300";
 const WIDTH: usize = 256;
 
 #[derive(Clone, Copy, PartialEq)]
-enum Model {
+pub(super) enum Model {
     Retired,
     Current,
 }
@@ -117,7 +117,7 @@ fn line(model: Model, speaker: &str, salt: &str) -> Vec<f32> {
     }
 }
 
-fn write_recording(root: &Path, day: &str, speaker: &str, count: usize, model: Model) {
+pub(super) fn write_recording(root: &Path, day: &str, speaker: &str, count: usize, model: Model) {
     write_recording_on(root, day, STREAM, SEGMENT, speaker, count, model);
 }
 
@@ -217,7 +217,7 @@ async fn get(root: &Path, path: &str) -> Value {
 
 /// Marks one line as the owner on the page, retrying while a background relabel
 /// holds the journal.
-async fn mark(root: &Path, day: &str, sentence_id: usize) -> Value {
+pub(super) async fn mark(root: &Path, day: &str, sentence_id: usize) -> Value {
     mark_on(root, day, STREAM, SEGMENT, sentence_id).await
 }
 
@@ -242,7 +242,7 @@ async fn tag(root: &Path, day: &str, sentence_id: usize) -> Value {
     .await
 }
 
-async fn mark_through(root: &Path, path: &str, body: Value) -> Value {
+pub(super) async fn mark_through(root: &Path, path: &str, body: Value) -> Value {
     let mut last = Value::Null;
     for _ in 0..400 {
         let (status, answer) = post(root, path, body.clone()).await;

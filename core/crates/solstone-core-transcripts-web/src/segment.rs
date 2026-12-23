@@ -4984,6 +4984,13 @@ mod tests {
             let mut zip = ZipWriter::new(fs::File::create(path).unwrap());
             let options = zip::write::SimpleFileOptions::default()
                 .compression_method(zip::CompressionMethod::Stored);
+            zip.start_file("embeddings.npy", options).unwrap();
+            zip.write_all(&solstone_core_npy::write_npy(
+                "<f4",
+                &format!("({}, 256)", ids.len()),
+                &vec![0; ids.len() * 256 * 4],
+            ))
+            .unwrap();
             zip.start_file("statement_ids.npy", options).unwrap();
             let payload = ids
                 .iter()

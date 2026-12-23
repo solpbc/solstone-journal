@@ -15,9 +15,12 @@ use solstone_core_convey_http::envelope::error_envelope;
 use crate::JournalRoot;
 use crate::speakers_calendar::audio_embedding_sources;
 use crate::speakers_npz::{
-    OwnerCentroidSummary, load_voiceprints, npz_row_count, owner_centroid_summary,
+    entity_folder_voiceprints_for_read, owner_voice_for_read, recording_for_read, sample_rows,
+    sample_vectors,
 };
 use crate::speakers_quality::{manual_owner_marks_of, principal_folder};
+use solstone_core_speaker_id::embeddings::count_embedding_rows;
+use solstone_core_speaker_resolve::owner_centroid::OwnerCentroid;
 use solstone_core_speaker_resolve::owner_detection::{
     CANDIDATE_EXPANSION_MAX_EMBEDDINGS, intra_cosine_p25, segment_overlap_fraction,
 };
@@ -127,7 +130,7 @@ fn owner_setup_status(root: &Path) -> Result<Value, OwnerStatusError> {
             root,
             &principal_id,
         ) {
-            Ok(path) => owner_centroid_summary(&path)
+            Ok(path) => owner_voice_for_read(&path)
                 .map_err(|error| OwnerStatusError::Failed(error.to_string()))?,
             Err(_) => None,
         }
@@ -262,28 +265,24 @@ fn confirmed_status(
     root: &Path,
     principal_id: &str,
     manual_tags_count: usize,
-    centroid: Option<OwnerCentroidSummary>,
+    centroid: Option<OwnerCentroid>,
 ) -> Result<Value, OwnerStatusError> {
     let folder = principal_folder(root, principal_id);
     let (streams, intra_cosine_p25) = if centroid.is_some() {
-        match solstone_core_entity::entity_voiceprints_path(root, &folder) {
-            Ok(path) => match load_voiceprints(&path) {
-                Ok(Some(voiceprints)) => {
-                    let mut streams = voiceprints
-                        .metadata
-                        .iter()
-                        .filter_map(|row| row.get("stream").and_then(Value::as_str))
-                        .filter(|stream| !stream.is_empty())
-                        .map(str::to_owned)
-                        .collect::<Vec<_>>();
-                    streams.sort();
-                    streams.dedup();
-                    (streams, intra_cosine_p25(&voiceprints.embeddings))
-                }
-                Ok(None) => (Vec::new(), None),
-                Err(error) => return Err(OwnerStatusError::Failed(error.to_string())),
-            },
-            Err(_) => (Vec::new(), None),
+        match entity_folder_voiceprints_for_read(root, &folder) {
+            Ok(Some(samples)) => {
+                let mut streams = sample_rows(&samples)
+                    .iter()
+                    .filter_map(|row| row.get("stream").and_then(Value::as_str))
+                    .filter(|stream| !stream.is_empty())
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>();
+                streams.sort();
+                streams.dedup();
+                (streams, intra_cosine_p25(&sample_vectors(&samples)))
+            }
+            Ok(None) => (Vec::new(), None),
+            Err(error) => return Err(OwnerStatusError::Failed(error.to_string())),
         }
     } else {
         (Vec::new(), None)
@@ -298,13 +297,13 @@ fn confirmed_status(
             }),
             "streams": streams,
             "created_at": centroid.as_ref().and_then(|centroid| centroid.created_at.clone()),
-            "last_refreshed_at": centroid.as_ref().map_or("", |centroid| &centroid.last_refreshed_at),
+            "last_refreshed_at": centroid.as_ref().map_or("", |centroid| centroid.last_refreshed_at.as_deref().unwrap_or_default()),
             "threshold": centroid.as_ref().map(|centroid| centroid.threshold),
             "margin": centroid.as_ref().and_then(|centroid| centroid.margin),
             "intra_cosine_p25": intra_cosine_p25,
             "evidence_hash": centroid.as_ref().and_then(|centroid| centroid.evidence_hash.clone()),
             "evidence_intra_cosine_p25": centroid.as_ref().and_then(|centroid| centroid.evidence_intra_cosine_p25),
-            "evidence_tier": centroid.as_ref().map(|centroid| centroid.evidence_tier.clone()),
+            "evidence_tier": centroid.as_ref().and_then(|centroid| centroid.evidence_tier.clone()),
         },
         "manual_tags_count": manual_tags_count,
     }))
@@ -383,11 +382,12 @@ fn owner_embedding_inventory(root: &Path) -> Result<(usize, usize), OwnerStatusE
             if segment_overlap_fraction(&segment.path.join(format!("{source}.jsonl"))) > 0.10 {
                 continue;
             }
-            embeddings_available +=
-                match npz_row_count(&segment.path.join(format!("{source}.npz")), "embeddings") {
-                    Ok(count) => count.unwrap_or_default(),
-                    Err(error) => return Err(OwnerStatusError::Failed(error.to_string())),
-                };
+            embeddings_available += match recording_for_read(count_embedding_rows(
+                &segment.path.join(format!("{source}.npz")),
+            )) {
+                Ok(count) => count.unwrap_or_default(),
+                Err(error) => return Err(OwnerStatusError::Failed(error.to_string())),
+            };
         }
     }
     Ok((segments_available, embeddings_available))
@@ -497,20 +497,23 @@ mod tests {
         )
         .unwrap();
 
-        let centroid_summary = OwnerCentroidSummary {
-            cluster_size: 2,
-            threshold: 0.5,
-            margin: Some(0.1),
-            last_refreshed_at: "2026-10-15T12:00:00Z".to_owned(),
-            created_at: Some("2026-10-15T12:00:00Z".to_owned()),
-            evidence_tier: "standard".to_owned(),
-            evidence_hash: Some("abc".to_owned()),
-            evidence_intra_cosine_p25: Some(0.4),
+        let centroid = || {
+            Some(OwnerCentroid {
+                centroid: vec![1.0 / 16.0; 256],
+                cluster_size: 2,
+                threshold: 0.5,
+                margin: Some(0.1),
+                last_refreshed_at: Some("2026-10-15T12:00:00Z".to_owned()),
+                created_at: Some("2026-10-15T12:00:00Z".to_owned()),
+                evidence_tier: Some("standard".to_owned()),
+                evidence_hash: Some("abc".to_owned()),
+                evidence_intra_cosine_p25: Some(0.4),
+            })
         };
 
         // 2. centroid: Some(...) with real voiceprint -> number and streams from file
-        let res_with_centroid = confirmed_status(root, principal_id, 5, Some(centroid_summary))
-            .expect("readable voiceprints");
+        let res_with_centroid =
+            confirmed_status(root, principal_id, 5, centroid()).expect("readable voiceprints");
         assert_eq!(res_with_centroid["status"], "confirmed");
         assert!(res_with_centroid["centroid_metadata"]["intra_cosine_p25"].is_number());
         assert_eq!(
@@ -520,35 +523,23 @@ mod tests {
 
         // 3. Corrupt voiceprint file -> null p25 and empty streams
         fs::write(entity_dir.join("voiceprints.npz"), b"corrupted bytes").unwrap();
-        let centroid_summary2 = OwnerCentroidSummary {
-            cluster_size: 2,
-            threshold: 0.5,
-            margin: Some(0.1),
-            last_refreshed_at: "2026-10-15T12:00:00Z".to_owned(),
-            created_at: Some("2026-10-15T12:00:00Z".to_owned()),
-            evidence_tier: "standard".to_owned(),
-            evidence_hash: Some("abc".to_owned()),
-            evidence_intra_cosine_p25: Some(0.4),
-        };
-        let res_corrupted = confirmed_status(root, principal_id, 5, Some(centroid_summary2))
-            .expect("readable voiceprints");
+        let res_corrupted =
+            confirmed_status(root, principal_id, 5, centroid()).expect("readable voiceprints");
         assert!(res_corrupted["centroid_metadata"]["intra_cosine_p25"].is_null());
         assert_eq!(res_corrupted["centroid_metadata"]["streams"], json!([]));
 
+        // Untrusted member names fail the read instead.
+        fs::write(
+            entity_dir.join("voiceprints.npz"),
+            crate::speakers_npz::tests::colliding("embeddings.npy", b"x"),
+        )
+        .unwrap();
+        assert!(confirmed_status(root, principal_id, 5, centroid()).is_err());
+
         // 4. Delete voiceprint file -> null p25 and empty streams
         fs::remove_file(entity_dir.join("voiceprints.npz")).unwrap();
-        let centroid_summary3 = OwnerCentroidSummary {
-            cluster_size: 2,
-            threshold: 0.5,
-            margin: Some(0.1),
-            last_refreshed_at: "2026-10-15T12:00:00Z".to_owned(),
-            created_at: Some("2026-10-15T12:00:00Z".to_owned()),
-            evidence_tier: "standard".to_owned(),
-            evidence_hash: Some("abc".to_owned()),
-            evidence_intra_cosine_p25: Some(0.4),
-        };
-        let res_deleted = confirmed_status(root, principal_id, 5, Some(centroid_summary3))
-            .expect("readable voiceprints");
+        let res_deleted =
+            confirmed_status(root, principal_id, 5, centroid()).expect("readable voiceprints");
         assert!(res_deleted["centroid_metadata"]["intra_cosine_p25"].is_null());
         assert_eq!(res_deleted["centroid_metadata"]["streams"], json!([]));
     }

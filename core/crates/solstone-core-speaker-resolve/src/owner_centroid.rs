@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use solstone_core_entity::{entity_memory_path, normalize_embedding};
+use solstone_core_journal_io::zip2_name::Zip2NameFailure;
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, LockError, LockOptions, atomic_replace, hold_lock,
 };
@@ -23,6 +24,7 @@ use solstone_core_speaker_id::calibration::{
     OWNER_MARGIN_MIN, OWNER_REBUILD_MAX_COHESION_DROP, OWNER_REBUILD_MIN_CENTROID_AGREEMENT,
     OWNER_REBUILD_MIN_CLUSTER_SIZE_RATIO, OWNER_THRESHOLD,
 };
+use solstone_core_speaker_id::zip_names::prove_open_zip;
 
 use crate::owner_admission::{OwnerAdmissionFailure, require_admitted_owner_target};
 
@@ -53,7 +55,10 @@ pub enum OwnerCentroidError {
         path: PathBuf,
         detail: String,
     },
+    /// The file is not a zip, or a member won't unpack.
     Archive(String),
+    /// The zip's member names can't be trusted.
+    Names(Zip2NameFailure),
     MissingRequiredMember(String),
     Invalid(String),
 }
@@ -73,6 +78,7 @@ impl fmt::Display for OwnerCentroidError {
             ),
             Self::EntityPath(error) => error.fmt(formatter),
             Self::Io { path, detail } => write!(formatter, "{}: {detail}", path.display()),
+            Self::Names(failure) => failure.fmt(formatter),
             Self::Archive(detail) | Self::MissingRequiredMember(detail) | Self::Invalid(detail) => {
                 formatter.write_str(detail)
             }
@@ -221,7 +227,7 @@ pub fn load_centroid_of_admitted_owner(
         .map_err(OwnerCentroidError::EntityPath)?;
     Ok(crate::glow::with_glows(
         journal_root,
-        load_centroid_at(path)?,
+        load_owner_centroid_file(&path)?,
     ))
 }
 
@@ -256,22 +262,23 @@ pub fn load_centroid_of_admitted_owner_in(
         .map_err(OwnerCentroidError::EntityPath)?;
     Ok(crate::glow::with_glows(
         journal_root,
-        load_centroid_at(path)?,
+        load_owner_centroid_file(&path)?,
     ))
 }
 
-fn load_centroid_at(path: PathBuf) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
+/// Load one saved owner voice as the file holds it: no admission check, and
+/// without the glow clips the other loads add for matching.
+pub fn load_owner_centroid_file(path: &Path) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
     if !path.exists() {
         return Ok(None);
     }
-    let file = File::open(&path).map_err(|error| OwnerCentroidError::Io {
-        path: path.clone(),
+    let file = File::open(path).map_err(|error| OwnerCentroidError::Io {
+        path: path.to_path_buf(),
         detail: error.to_string(),
     })?;
     let archive =
         ZipArchive::new(file).map_err(|error| OwnerCentroidError::Archive(error.to_string()))?;
-    let (mut archive, names) = crate::zip_names::prove_open_zip(archive)
-        .map_err(|failure| OwnerCentroidError::Archive(failure.to_string()))?;
+    let (mut archive, names) = prove_open_zip(archive).map_err(OwnerCentroidError::Names)?;
     let centroid_bytes = read_member_bytes(&mut archive, &names, "centroid.npy")?;
     let threshold_bytes = read_member_bytes(&mut archive, &names, "threshold.npy")?;
     let cluster_size_bytes = read_member_bytes(&mut archive, &names, "cluster_size.npy")?;
@@ -395,7 +402,7 @@ pub fn rebuild_owner_centroid(
         });
     }
     let _lock = hold_lock(&path, LockOptions::default())?;
-    let Some(incumbent) = load_centroid_at(path.clone())? else {
+    let Some(incumbent) = load_owner_centroid_file(&path)? else {
         return Ok(OwnerCentroidRebuildOutcome::Refused {
             reason: "no_owner_centroid".to_owned(),
         });
@@ -574,7 +581,7 @@ fn write_and_verify(
     atomic_replace(path, &bytes, AtomicWriteOptions::default())?;
     require_admitted_owner_target(journal_root, principal_entity_id)
         .map_err(write_admission_failure)?;
-    load_centroid_at(path.to_owned())?.ok_or_else(|| {
+    load_owner_centroid_file(path)?.ok_or_else(|| {
         OwnerCentroidWriteError::Invalid("owner centroid disappeared after write".to_owned())
     })?;
     Ok(())
@@ -763,7 +770,7 @@ mod zip2_name_tests {
         )
         .unwrap();
         let error = load_owner_centroid(root.path(), "owner").expect_err("collision");
-        assert!(matches!(error, OwnerCentroidError::Archive(_)), "{error:?}");
+        assert!(matches!(error, OwnerCentroidError::Names(_)), "{error:?}");
         assert!(!matches!(
             error,
             OwnerCentroidError::MissingRequiredMember(_)

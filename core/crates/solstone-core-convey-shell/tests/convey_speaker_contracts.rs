@@ -19,3 +19,5 @@ mod speakers_discovery_write_routes;
 mod speakers_line_names;
 #[path = "speakers_retired_voice_model.rs"]
 mod speakers_retired_voice_model;
+#[path = "speakers_unreadable_voice_files.rs"]
+mod speakers_unreadable_voice_files;

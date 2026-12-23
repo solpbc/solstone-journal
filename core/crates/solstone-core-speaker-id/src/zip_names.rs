@@ -6,7 +6,9 @@ use std::io::{Read, Seek};
 use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
 use zip::ZipArchive;
 
-pub(crate) fn prove_open_zip<R: Read + Seek>(
+/// Prove the names of an open zip's members, in index order, before any is read
+/// by name.
+pub fn prove_open_zip<R: Read + Seek>(
     mut archive: ZipArchive<R>,
 ) -> Result<(ZipArchive<R>, Vec<String>), Zip2NameFailure> {
     let mut coords = Vec::with_capacity(archive.len());

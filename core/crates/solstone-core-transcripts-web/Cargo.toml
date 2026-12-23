@@ -49,7 +49,6 @@ solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-journal-stats-cli.workspace = true
 solstone-core-location.workspace = true
-solstone-core-npy.workspace = true
 solstone-core-observe-audio.workspace = true
 solstone-core-possible-names.workspace = true
 solstone-core-processing-record.workspace = true
@@ -66,12 +65,13 @@ solstone-core-talent-runtime.workspace = true
 solstone-core-time.workspace = true
 solstone-core-transcripts.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "time"] }
-zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 
 [build-dependencies]
 serde_json.workspace = true
 
 [dev-dependencies]
+solstone-core-npy.workspace = true
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 filetime = "0.2.29"
 solstone-core-import-sources.workspace = true
 solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }

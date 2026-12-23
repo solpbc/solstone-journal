@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 
 use zip::ZipArchive;
 
-use solstone_core_npy::{NpyBlob, parse_npy};
+use solstone_core_journal_io::zip2_name::Zip2NameFailure;
+use solstone_core_npy::{NpyBlob, parse_npy, read_npy_header};
 
 /// Embeddings paired with their statement IDs and durations in on-disk order.
 #[derive(Debug, Clone, PartialEq)]
@@ -23,8 +24,17 @@ pub struct EmbeddingsFile {
 /// Failure while reading a present embeddings sidecar.
 #[derive(Debug)]
 pub enum EmbeddingsError {
-    Io { path: PathBuf, detail: String },
-    Archive(String),
+    Io {
+        path: PathBuf,
+        detail: String,
+    },
+    /// The file is not a zip.
+    NotZip(String),
+    /// The zip's member names can't be trusted.
+    Names(Zip2NameFailure),
+    /// A member is there but won't unpack.
+    Member(String),
+    /// A member unpacks but doesn't hold the array it should.
     Invalid(String),
 }
 
@@ -32,15 +42,21 @@ impl fmt::Display for EmbeddingsError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io { path, detail } => write!(formatter, "{}: {detail}", path.display()),
-            Self::Archive(detail) | Self::Invalid(detail) => formatter.write_str(detail),
+            Self::Names(failure) => failure.fmt(formatter),
+            Self::NotZip(detail) | Self::Member(detail) | Self::Invalid(detail) => {
+                formatter.write_str(detail)
+            }
         }
     }
 }
 
 impl Error for EmbeddingsError {}
 
+const EMBEDDINGS_MEMBER: &str = "embeddings.npy";
+const STATEMENT_IDS: &str = "statement_ids.npy";
+
 /// The statement-ids member's name in embeddings files written before 2026-01-16.
-pub const LEGACY_STATEMENT_IDS: &str = "segment_ids.npy";
+const LEGACY_STATEMENT_IDS: &str = "segment_ids.npy";
 
 /// The member every embeddings file has carried since the speaker model changed on 2026-04-24.
 const ENCODER_MEMBER: &str = "encoder.npy";
@@ -103,27 +119,14 @@ pub fn from_retired_model(path: &Path) -> bool {
 
 /// Load one embeddings sidecar, treating an absent file or required member as absent data.
 pub fn load_embeddings_file(path: &Path) -> Result<Option<EmbeddingsFile>, EmbeddingsError> {
-    if !path.exists() {
-        return Ok(None);
-    }
-    let file = File::open(path).map_err(|error| EmbeddingsError::Io {
-        path: path.to_path_buf(),
-        detail: error.to_string(),
-    })?;
-    let archive =
-        ZipArchive::new(file).map_err(|error| EmbeddingsError::Archive(error.to_string()))?;
-    let (mut archive, names) = crate::zip_names::prove_open_zip(archive)
-        .map_err(|failure| EmbeddingsError::Archive(failure.to_string()))?;
-    let Some(embedding_bytes) = optional_member(&mut archive, &names, "embeddings.npy")? else {
+    let Some((mut archive, names)) = open_sidecar(path)? else {
         return Ok(None);
     };
-    // Files written before 2026-01-16 name the same ids `segment_ids`.
-    let statement_id_bytes = match optional_member(&mut archive, &names, "statement_ids.npy")? {
-        Some(bytes) => bytes,
-        None => match optional_member(&mut archive, &names, LEGACY_STATEMENT_IDS)? {
-            Some(bytes) => bytes,
-            None => return Ok(None),
-        },
+    let Some(embedding_bytes) = optional_member(&mut archive, &names, EMBEDDINGS_MEMBER)? else {
+        return Ok(None);
+    };
+    let Some(statement_id_bytes) = statement_ids_member(&mut archive, &names)? else {
+        return Ok(None);
     };
     let embeddings =
         parse_npy(&embedding_bytes).map_err(|error| EmbeddingsError::Invalid(error.to_string()))?;
@@ -172,30 +175,128 @@ pub fn load_embeddings_file(path: &Path) -> Result<Option<EmbeddingsFile>, Embed
     }))
 }
 
+/// The statement IDs [`load_embeddings_file`] would pair with embeddings,
+/// without unpacking the embeddings.
+pub fn load_statement_ids(path: &Path) -> Result<Option<Vec<i64>>, EmbeddingsError> {
+    let Some((mut archive, names)) = open_sidecar(path)? else {
+        return Ok(None);
+    };
+    if member_index(&names, EMBEDDINGS_MEMBER).is_none() {
+        return Ok(None);
+    }
+    let Some(bytes) = statement_ids_member(&mut archive, &names)? else {
+        return Ok(None);
+    };
+    let blob = parse_npy(&bytes).map_err(|error| EmbeddingsError::Invalid(error.to_string()))?;
+    Ok(Some(
+        i32_vector(&blob)?.into_iter().map(i64::from).collect(),
+    ))
+}
+
+/// How many embeddings a sidecar holds, read from the member's header alone, so
+/// counting every recording's never unpacks a payload.
+pub fn count_embedding_rows(path: &Path) -> Result<Option<usize>, EmbeddingsError> {
+    let Some((mut archive, names)) = open_sidecar(path)? else {
+        return Ok(None);
+    };
+    let Some(index) = member_index(&names, EMBEDDINGS_MEMBER) else {
+        return Ok(None);
+    };
+    if statement_ids_index(&names).is_none() {
+        return Ok(None);
+    }
+    let mut member = archive
+        .by_index(index)
+        .map_err(|error| EmbeddingsError::Member(error.to_string()))?;
+    let size = member.size();
+    let header = read_npy_header(&mut member)
+        .map_err(|error| EmbeddingsError::Invalid(error.to_string()))?;
+    check_embeddings(&header.descr, header.fortran_order, &header.shape)?;
+    let whole = header
+        .header_end
+        .checked_add(header.payload_len)
+        .and_then(|len| u64::try_from(len).ok());
+    if whole != Some(size) {
+        return Err(EmbeddingsError::Invalid(
+            "embeddings.npy is not the length its header gives".to_owned(),
+        ));
+    }
+    Ok(Some(header.shape[0]))
+}
+
+/// An open sidecar and its members' proved names, in index order.
+type Sidecar = (ZipArchive<File>, Vec<String>);
+
+/// Open a sidecar and prove its member names. An absent file is absent data.
+fn open_sidecar(path: &Path) -> Result<Option<Sidecar>, EmbeddingsError> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    let file = File::open(path).map_err(|error| EmbeddingsError::Io {
+        path: path.to_path_buf(),
+        detail: error.to_string(),
+    })?;
+    let archive =
+        ZipArchive::new(file).map_err(|error| EmbeddingsError::NotZip(error.to_string()))?;
+    crate::zip_names::prove_open_zip(archive)
+        .map(Some)
+        .map_err(EmbeddingsError::Names)
+}
+
+fn member_index(names: &[String], name: &str) -> Option<usize> {
+    names.iter().position(|proved| proved == name)
+}
+
+/// Files written before 2026-01-16 name the same ids `segment_ids`.
+fn statement_ids_index(names: &[String]) -> Option<usize> {
+    member_index(names, STATEMENT_IDS).or_else(|| member_index(names, LEGACY_STATEMENT_IDS))
+}
+
+fn statement_ids_member(
+    archive: &mut ZipArchive<File>,
+    names: &[String],
+) -> Result<Option<Vec<u8>>, EmbeddingsError> {
+    statement_ids_index(names)
+        .map(|index| unpack(archive, index))
+        .transpose()
+}
+
 fn optional_member(
     archive: &mut ZipArchive<File>,
     names: &[String],
     name: &str,
 ) -> Result<Option<Vec<u8>>, EmbeddingsError> {
-    let Some(index) = names.iter().position(|proved| proved == name) else {
-        return Ok(None);
-    };
+    member_index(names, name)
+        .map(|index| unpack(archive, index))
+        .transpose()
+}
+
+fn unpack(archive: &mut ZipArchive<File>, index: usize) -> Result<Vec<u8>, EmbeddingsError> {
     let mut member = archive
         .by_index(index)
-        .map_err(|error| EmbeddingsError::Archive(error.to_string()))?;
+        .map_err(|error| EmbeddingsError::Member(error.to_string()))?;
     let mut bytes = Vec::new();
     member
         .read_to_end(&mut bytes)
-        .map_err(|error| EmbeddingsError::Archive(error.to_string()))?;
-    Ok(Some(bytes))
+        .map_err(|error| EmbeddingsError::Member(error.to_string()))?;
+    Ok(bytes)
 }
 
-fn f32_rows(blob: &NpyBlob<'_>) -> Result<Vec<Vec<f32>>, EmbeddingsError> {
-    if blob.descr != "<f4" || blob.fortran_order || blob.shape.len() != 2 || blob.shape[1] != 256 {
+fn check_embeddings(
+    descr: &str,
+    fortran_order: bool,
+    shape: &[usize],
+) -> Result<(), EmbeddingsError> {
+    if descr != "<f4" || fortran_order || shape.len() != 2 || shape[1] != 256 {
         return Err(EmbeddingsError::Invalid(
             "embeddings.npy must be a C-order (rows, 256) <f4 array".to_owned(),
         ));
     }
+    Ok(())
+}
+
+fn f32_rows(blob: &NpyBlob<'_>) -> Result<Vec<Vec<f32>>, EmbeddingsError> {
+    check_embeddings(&blob.descr, blob.fortran_order, &blob.shape)?;
     Ok(blob
         .payload
         .chunks_exact(4 * 256)
@@ -510,7 +611,124 @@ mod tests {
         .unwrap();
         assert!(matches!(
             load_embeddings_file(&collision),
-            Err(EmbeddingsError::Archive(_))
+            Err(EmbeddingsError::Names(_))
         ));
+    }
+
+    /// A sidecar of two embeddings, as stored members, with one replaced or removed.
+    fn members(change: Option<(&'static str, Option<Vec<u8>>)>) -> Vec<(&'static str, Vec<u8>)> {
+        let npy = solstone_core_npy::write_npy;
+        let mut members = vec![
+            (EMBEDDINGS_MEMBER, npy("<f4", "(2, 256)", &[0; 2 * 256 * 4])),
+            (STATEMENT_IDS, npy("<i4", "(2,)", &[7, 0, 0, 0, 9, 0, 0, 0])),
+            ("durations_s.npy", npy("<f4", "(2,)", &[0; 8])),
+        ];
+        if let Some((name, bytes)) = change {
+            members.retain(|member| member.0 != name);
+            members.extend(bytes.map(|bytes| (name, bytes)));
+        }
+        members
+    }
+
+    fn write_members(path: &Path, members: &[(&'static str, Vec<u8>)]) {
+        let mut writer = ZipWriter::new(File::create(path).unwrap());
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        for (name, bytes) in members {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(bytes).unwrap();
+        }
+        writer.finish().unwrap();
+    }
+
+    fn change_last_byte_of(path: &Path, name: &str) {
+        let last = {
+            let mut archive = ZipArchive::new(File::open(path).unwrap()).unwrap();
+            let member = archive.by_name(name).unwrap();
+            member.data_start().unwrap() + member.compressed_size() - 1
+        };
+        let mut bytes = fs::read(path).unwrap();
+        bytes[usize::try_from(last).unwrap()] ^= 1;
+        fs::write(path, bytes).unwrap();
+    }
+
+    /// What each reader makes of the file, in a word.
+    fn read_three_ways(path: &Path) -> [String; 3] {
+        fn word<T>(read: Result<Option<T>, EmbeddingsError>, value: fn(T) -> String) -> String {
+            match read {
+                Ok(Some(read)) => value(read),
+                Ok(None) => "none".to_owned(),
+                Err(EmbeddingsError::Io { .. }) => "io".to_owned(),
+                Err(EmbeddingsError::NotZip(_)) => "not a zip".to_owned(),
+                Err(EmbeddingsError::Names(_)) => "names".to_owned(),
+                Err(EmbeddingsError::Member(_)) => "member".to_owned(),
+                Err(EmbeddingsError::Invalid(_)) => "invalid".to_owned(),
+            }
+        }
+        [
+            word(load_embeddings_file(path), |file| {
+                format!(
+                    "{:?}",
+                    file.statements.iter().map(|row| row.0).collect::<Vec<_>>()
+                )
+            }),
+            word(load_statement_ids(path), |ids| format!("{ids:?}")),
+            word(count_embedding_rows(path), |rows| rows.to_string()),
+        ]
+    }
+
+    #[test]
+    fn the_ids_and_the_count_agree_with_the_full_reader_or_never_unpacked_the_damage() {
+        let dir = TempTestDir::new();
+        let path = dir.path().join("audio.npz");
+        assert_eq!(read_three_ways(&path), ["none", "none", "none"]);
+
+        let npy = solstone_core_npy::write_npy;
+        for (change, expected) in [
+            (None, ["[7, 9]", "[7, 9]", "2"]),
+            (Some((EMBEDDINGS_MEMBER, None)), ["none", "none", "none"]),
+            (Some((STATEMENT_IDS, None)), ["none", "none", "none"]),
+            (
+                Some((STATEMENT_IDS, Some(npy("<i8", "(2,)", &[0; 16])))),
+                ["invalid", "invalid", "2"],
+            ),
+            (
+                Some((EMBEDDINGS_MEMBER, Some(npy("<f4", "(2, 128)", &[0; 1024])))),
+                ["invalid", "[7, 9]", "invalid"],
+            ),
+            (
+                Some((EMBEDDINGS_MEMBER, Some(npy("<f8", "(2, 256)", &[0; 4096])))),
+                ["invalid", "[7, 9]", "invalid"],
+            ),
+            // Three vectors by the header, two in the member.
+            (
+                Some((EMBEDDINGS_MEMBER, Some(npy("<f4", "(3, 256)", &[0; 2048])))),
+                ["invalid", "[7, 9]", "invalid"],
+            ),
+        ] {
+            let shown = format!("{:?}", change.as_ref().map(|(name, _)| name));
+            write_members(&path, &members(change));
+            assert_eq!(read_three_ways(&path), expected, "{shown}");
+        }
+
+        let mut legacy = members(None);
+        legacy[1].0 = LEGACY_STATEMENT_IDS;
+        write_members(&path, &legacy);
+        assert_eq!(read_three_ways(&path), ["[7, 9]", "[7, 9]", "2"]);
+
+        for (name, expected) in [
+            (EMBEDDINGS_MEMBER, ["member", "[7, 9]", "2"]),
+            (STATEMENT_IDS, ["member", "member", "2"]),
+            ("durations_s.npy", ["member", "[7, 9]", "2"]),
+        ] {
+            write_members(&path, &members(None));
+            change_last_byte_of(&path, name);
+            assert_eq!(read_three_ways(&path), expected, "{name}");
+        }
+
+        fs::write(&path, b"not a zip").unwrap();
+        assert_eq!(read_three_ways(&path), ["not a zip"; 3]);
+        let untrusted = crate::zip_names::fixtures::colliding(EMBEDDINGS_MEMBER, b"x");
+        fs::write(&path, untrusted).unwrap();
+        assert_eq!(read_three_ways(&path), ["names"; 3]);
     }
 }
