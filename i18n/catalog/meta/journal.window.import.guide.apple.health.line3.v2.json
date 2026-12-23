@@ -1,0 +1,16 @@
+{
+  "description": "apple_health guide step 1: open the Health app.",
+  "context": "Journal window, import view, Apple Health guide, step 1. The name in bold is the Health app's name on the iPhone: use the name an iPhone set to your language shows for it, and keep the bold marks. Burmese has no iPhone system language, so it keeps Apple's English name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2027e4a1e9dd1bbb04eb9c761289039c2a2033568b4530e72e6d0b6401fc8f60",
+  "max_length": 58,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

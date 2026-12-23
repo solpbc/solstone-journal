@@ -2235,11 +2235,11 @@ journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训
 
 journal.window.import.guide.apple.health.line15 = 再次导入同一份导出只会带回你删除的内容，更新的导出还会添加新内容。你在身体视图中隐藏过的日期会保持隐藏。
 
-journal.window.import.guide.apple.health.line3 = 在你的 iphone 上，打开 { $slot1 } 应用
+journal.window.import.guide.apple.health.line3.v2 = 在你的 iphone 上，打开**健康**应用
 
-journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻点右上角的头像或姓名首字母
+journal.window.import.guide.apple.health.line4.v2 = 轻点**摘要**，然后轻点右上角的头像或姓名首字母
 
-journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
+journal.window.import.guide.apple.health.line5.v2 = 轻点**导出所有健康数据**，然后轻点**导出**。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
 journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你要用来上传的设备。用 { $slot2 } 发到 mac，或保存到“文件”再复制过来，两种都可以
 
@@ -2251,9 +2251,9 @@ journal.window.import.guide.apple.journal.line1 = 获取你的 { $slot1 } 导出
 
 journal.window.import.guide.apple.journal.line11 = 再次导入同一份导出会跳过已经在这里的条目、照片和录音，较新的导出会添加新的或有变化的内容。导出文件本身不会在导入后保留。
 
-journal.window.import.guide.apple.journal.line3 = 在你的 iphone 或 ipad 上，打开 { $slot1 }，轻点 { $slot2 }，轻点 { $slot3 }，再轻点 { $slot4 }，然后将 { $slot5 } 文件夹保存到 { $slot6 }。
+journal.window.import.guide.apple.journal.line3.v2 = 在你的 iphone 或 ipad 上，打开**设置**，轻点 **App**，轻点**手记**，再轻点**导出所有手记**，然后将 { $slot1 } 文件夹保存到**文件**应用中。
 
-journal.window.import.guide.apple.journal.line4 = 在你的 mac 上，打开 { $slot1 }，选择 { $slot2 }，并保存 { $slot3 } 文件夹。
+journal.window.import.guide.apple.journal.line4.v2 = 在你的 mac 上，打开**手记**，选择**文件 > 导出**，并保存 { $slot1 } 文件夹。
 
 journal.window.import.guide.apple.journal.line5 = 将 { $slot1 } 文件夹压缩为 .zip 以在此上传，或通过 iphone、ipad 或 mac 上的 solstone 应用导入该文件夹。
 

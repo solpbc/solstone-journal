@@ -2244,11 +2244,11 @@ journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ
 
 journal.window.import.guide.apple.health.line15 = တူညီသည့် ထုတ်ယူဖိုင်ကို ထပ်ထည့်သွင်းပါက ဖျက်ထားသည်များကိုသာ ပြန်ပါလာမည်။ အသစ်ထွက်သည့် ထုတ်ယူဖိုင်သည် အသစ်များကိုပါ ထပ်ထည့်သည်။ ခန္ဓာကိုယ် စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ဆက်လက် ဖျောက်ထားမည်။
 
-journal.window.import.guide.apple.health.line3 = iphone တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ
+journal.window.import.guide.apple.health.line3.v2 = iphone တွင် **Health** အက်ပ်ကို ဖွင့်ပါ
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိပ်ပြီး ညာဘက်အပေါ်ရှိ ပုံ သို့မဟုတ် အမည်အတိုကို နှိပ်ပါ
+journal.window.import.guide.apple.health.line4.v2 = **Summary** ကို နှိပ်ပြီး ညာဘက်အပေါ်ရှိ ပုံ သို့မဟုတ် အမည်အတိုကို နှိပ်ပါ
 
-journal.window.import.guide.apple.health.line5 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
+journal.window.import.guide.apple.health.line5.v2 = **Export All Health Data** ကို နှိပ်ပြီး **Export** ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
 journal.window.import.guide.apple.health.line6 = { $slot1 } ကို သင်အပ်လုဒ်တင်နေသည့် စက်သို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
 
@@ -2260,9 +2260,9 @@ journal.window.import.guide.apple.journal.line1 = { $slot1 } ထုတ်ယူ�
 
 journal.window.import.guide.apple.journal.line11 = တူညီသည့် ထုတ်ယူဖိုင်ကို ထပ်မံ ထည့်သွင်းပါက ဤနေရာတွင် ရှိပြီးသား မှတ်တမ်းများ၊ ဓာတ်ပုံများနှင့် အသံဖမ်းချက်များကို ကျော်သွားပြီး ပိုသစ်သည့် ထုတ်ယူဖိုင်က ပြောင်းလဲထားသည်များ သို့မဟုတ် အသစ်များကို ထည့်ပေးသည်။ ထည့်သွင်းပြီးနောက် ထုတ်ယူဖိုင် ကိုယ်တိုင်ကို မသိမ်းထားပါ။
 
-journal.window.import.guide.apple.journal.line3 = iphone သို့မဟုတ် ipad တွင် { $slot1 } ဖွင့်ပါ၊ { $slot2 }၊ { $slot3 }၊ ထို့နောက် { $slot4 } ကို နှိပ်ပြီး { $slot5 } ဖိုင်တွဲကို { $slot6 } တွင် သိမ်းပါ။
+journal.window.import.guide.apple.journal.line3.v2 = iphone သို့မဟုတ် ipad တွင် **Settings** ဖွင့်ပါ၊ **Apps**၊ **Journal**၊ ထို့နောက် **Export All Journal Entries** ကို နှိပ်ပြီး { $slot1 } ဖိုင်တွဲကို **Files** တွင် သိမ်းပါ။
 
-journal.window.import.guide.apple.journal.line4 = mac တွင် { $slot1 } ကို ဖွင့်ပါ၊ { $slot2 } ကို ရွေးပြီး { $slot3 } ဖိုင်တွဲကို သိမ်းပါ။
+journal.window.import.guide.apple.journal.line4.v2 = mac တွင် **Journal** ကို ဖွင့်ပါ၊ **File > Export** ကို ရွေးပြီး { $slot1 } ဖိုင်တွဲကို သိမ်းပါ။
 
 journal.window.import.guide.apple.journal.line5 = ဤနေရာတွင် အပ်လုဒ်လုပ်ရန် { $slot1 } ဖိုင်တွဲကို .zip အဖြစ် ချုံ့ပါ၊ သို့မဟုတ် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။
 

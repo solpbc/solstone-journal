@@ -2235,11 +2235,11 @@ journal.window.import.guide.apple.health.line13 = การนำเข้าน
 
 journal.window.import.guide.apple.health.line15 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะนำกลับมาเฉพาะสิ่งที่คุณลบ ส่วนไฟล์ส่งออกที่ใหม่กว่าจะเพิ่มข้อมูลใหม่ด้วย วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนอยู่
 
-journal.window.import.guide.apple.health.line3 = เปิดแอป { $slot1 } บน iphone ของคุณ
+journal.window.import.guide.apple.health.line3.v2 = เปิดแอป **สุขภาพ** บน iphone ของคุณ
 
-journal.window.import.guide.apple.health.line4 = แตะ { $slot1 } แล้วแตะรูปของคุณหรืออักษรย่อที่มุมขวาบน
+journal.window.import.guide.apple.health.line4.v2 = แตะ **สรุป** แล้วแตะรูปของคุณหรืออักษรย่อที่มุมขวาบน
 
-journal.window.import.guide.apple.health.line5 = แตะ { $slot1 } แล้วแตะ { $slot2 } ประวัติที่ยาวอาจใช้เวลาสักพัก เปิดแอปไว้จนกว่าจะเสร็จ
+journal.window.import.guide.apple.health.line5.v2 = แตะ **ส่งออกข้อมูลสุขภาพทั้งหมด** แล้วแตะ **ส่งออก** ประวัติที่ยาวอาจใช้เวลาสักพัก เปิดแอปไว้จนกว่าจะเสร็จ
 
 journal.window.import.guide.apple.health.line6 = ส่ง { $slot1 } ไปยังอุปกรณ์ที่คุณกำลังอัปโหลด ใช้ { $slot2 } ส่งไปยัง mac หรือบันทึกลงแอปไฟล์แล้วคัดลอกข้ามมาก็ได้
 
@@ -2251,9 +2251,9 @@ journal.window.import.guide.apple.journal.line1 = รับไฟล์ส่ง
 
 journal.window.import.guide.apple.journal.line11 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะข้ามรายการ รูปภาพ และเสียงบันทึก ที่มีอยู่ที่นี่แล้ว ส่วนไฟล์ส่งออกใหม่จะเพิ่มสิ่งที่เปลี่ยนไปหรือสิ่งใหม่ จะไม่เก็บไฟล์ส่งออกไว้หลังนำเข้าเสร็จ
 
-journal.window.import.guide.apple.journal.line3 = บน iphone หรือ ipad เปิด { $slot1 } แตะ { $slot2 } แตะ { $slot3 } จากนั้นแตะ { $slot4 } แล้วบันทึกโฟลเดอร์ { $slot5 } ลงใน { $slot6 }
+journal.window.import.guide.apple.journal.line3.v2 = บน iphone หรือ ipad เปิด **การตั้งค่า** แตะ **แอป** แตะแอป **บันทึก** จากนั้นแตะ **ส่งออกรายการบันทึกทั้งหมด** แล้วบันทึกโฟลเดอร์ { $slot1 } ลงในแอป **ไฟล์**
 
-journal.window.import.guide.apple.journal.line4 = บน mac เปิด { $slot1 } เลือก { $slot2 } แล้วบันทึกโฟลเดอร์ { $slot3 }
+journal.window.import.guide.apple.journal.line4.v2 = บน mac เปิดแอป **บันทึก** เลือก **ไฟล์ > ส่งออก** แล้วบันทึกโฟลเดอร์ { $slot1 }
 
 journal.window.import.guide.apple.journal.line5 = บีบอัดโฟลเดอร์ { $slot1 } เป็น .zip เพื่ออัปโหลดที่นี่ หรือนำเข้าโฟลเดอร์ผ่านแอป solstone บน iphone ipad หรือ mac ของคุณ
 

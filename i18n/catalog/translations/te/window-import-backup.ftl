@@ -2394,13 +2394,13 @@ journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ�
 
 journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగి ఉంటుంది.
 
-journal.window.import.guide.apple.health.line3 = మీ iphoneలో { $slot1 } యాప్ తెరవండి
+journal.window.import.guide.apple.health.line3.v2 = మీ iphoneలో **ఆరోగ్యం** యాప్ తెరవండి
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కండి. తర్వాత పైన కుడివైపు మీ ఫోటో లేదా పేరులోని మొదటి అక్షరాలను నొక్కండి
+journal.window.import.guide.apple.health.line4.v2 = **సారాంశం** నొక్కండి. తర్వాత పైన కుడివైపు మీ ఫోటో లేదా పేరులోని మొదటి అక్షరాలను నొక్కండి
 
-journal.window.import.guide.apple.health.line5 = { $slot1 } నొక్కండి, తర్వాత { $slot2 }. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
+journal.window.import.guide.apple.health.line5.v2 = **ఆరోగ్య డేటా మొత్తాన్ని ఎక్స్‌పోర్ట్ చేయండి** అనే ఎంపికను నొక్కండి, తర్వాత **ఎక్స్‌పోర్ట్**. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
 
-journal.window.import.guide.apple.health.line6 = { $slot1 }ను మీరు అప్‌లోడ్ చేస్తున్న పరికరానికి పంపండి. macకు { $slot2 } ద్వారా పంపవచ్చు లేదా Filesలో సేవ్ చేసి కాపీ చేయవచ్చు
+journal.window.import.guide.apple.health.line6 = { $slot1 }ను మీరు అప్‌లోడ్ చేస్తున్న పరికరానికి పంపండి. macకు { $slot2 } ద్వారా పంపవచ్చు లేదా ఫైల్స్ యాప్‌లో సేవ్ చేసి కాపీ చేయవచ్చు
 
 journal.window.import.guide.apple.health.line7 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 
@@ -2410,9 +2410,9 @@ journal.window.import.guide.apple.journal.line1 = మీ { $slot1 } ఎగుమ
 
 journal.window.import.guide.apple.journal.line11 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే ఇప్పటికే ఉన్న ఎంట్రీలు, ఫోటోలు, రికార్డింగ్‌లు దాటవేస్తుంది; కొత్త ఎగుమతి మారినవి, కొత్తవి చేరుస్తుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
 
-journal.window.import.guide.apple.journal.line3 = మీ iphone లేదా ipad లో { $slot1 } తెరిచి, { $slot2 }, ఆపై { $slot3 }, తర్వాత { $slot4 } నొక్కి, { $slot5 } ఫోల్డర్‌ను { $slot6 } లో సేవ్ చేయండి.
+journal.window.import.guide.apple.journal.line3.v2 = మీ iphone లేదా ipad లో **సెట్టింగ్స్** తెరిచి, **యాప్‌లు**, ఆపై **జర్నల్**, తర్వాత **అన్ని జర్నల్ ఎంట్రీలను ఎక్స్‌పోర్ట్ చేయండి** అనే ఎంపికను నొక్కి, { $slot1 } ఫోల్డర్‌ను **ఫైల్స్** యాప్‌లో సేవ్ చేయండి.
 
-journal.window.import.guide.apple.journal.line4 = మీ mac లో { $slot1 } తెరిచి, { $slot2 } ఎంచుకొని, { $slot3 } ఫోల్డర్‌ను సేవ్ చేయండి.
+journal.window.import.guide.apple.journal.line4.v2 = మీ mac లో **Journal** తెరిచి, **File > Export** ఎంచుకొని, { $slot1 } ఫోల్డర్‌ను సేవ్ చేయండి.
 
 journal.window.import.guide.apple.journal.line5 = ఇక్కడ అప్‌లోడ్ చేయడానికి { $slot1 } ఫోల్డర్‌ను .zipగా కంప్రెస్ చేయండి, లేదా మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
 

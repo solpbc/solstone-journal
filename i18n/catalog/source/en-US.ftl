@@ -20370,11 +20370,11 @@ journal.window.import.guide.apple.health.line13 = this import reads workouts, sl
 
 journal.window.import.guide.apple.health.line15 = importing the same export again brings back only what you deleted, and a newer export also adds what's new. a day you hid on the body view stays hidden.
 
-journal.window.import.guide.apple.health.line3 = on your iphone, open the { $slot1 } app
+journal.window.import.guide.apple.health.line3.v2 = on your iphone, open the **Health** app
 
-journal.window.import.guide.apple.health.line4 = tap { $slot1 }, then your picture or initials at the top right
+journal.window.import.guide.apple.health.line4.v2 = tap **Summary**, then your picture or initials at the top right
 
-journal.window.import.guide.apple.health.line5 = tap { $slot1 }, then { $slot2 }. a long history can take a while, so leave the app open until it finishes
+journal.window.import.guide.apple.health.line5.v2 = tap **Export All Health Data**, then **Export**. a long history can take a while, so leave the app open until it finishes
 
 journal.window.import.guide.apple.health.line6 = send { $slot1 } to the device you're uploading from. { $slot2 } to a mac, or saving it to Files and copying it across, both work
 
@@ -28978,9 +28978,9 @@ journal.window.import.source.apple.journal.upload.prompt = upload { $slot1 } fro
 
 journal.window.import.guide.apple.journal.line1 = get your { $slot1 } export
 
-journal.window.import.guide.apple.journal.line3 = on your iphone or ipad, open { $slot1 }, tap { $slot2 }, tap { $slot3 }, then tap { $slot4 } and save the { $slot5 } folder to { $slot6 }.
+journal.window.import.guide.apple.journal.line3.v2 = on your iphone or ipad, open **Settings**, tap **Apps**, tap **Journal**, then tap **Export All Journal Entries** and save the { $slot1 } folder to **Files**.
 
-journal.window.import.guide.apple.journal.line4 = on your mac, open { $slot1 }, choose { $slot2 }, and save the { $slot3 } folder.
+journal.window.import.guide.apple.journal.line4.v2 = on your mac, open **Journal**, choose **File > Export**, and save the { $slot1 } folder.
 
 journal.window.import.guide.apple.journal.line5 = compress the { $slot1 } folder to a .zip to upload here, or import the folder through the solstone app on your iphone, ipad or mac.
 

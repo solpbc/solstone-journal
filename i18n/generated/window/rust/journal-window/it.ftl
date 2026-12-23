@@ -14741,11 +14741,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653135 = se importi di nuovo la stessa esportazione ritrovi solo ciò che hai eliminato, e un'esportazione più recente aggiunge anche le novità. un giorno nascosto nella vista del corpo resta nascosto.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6533 = sul tuo iphone, apri l'app { "**Health**" }
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65332e7632 = sul tuo iphone, apri l'app **Salute**
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6534 = tocca { "**Summary**" }, poi la tua foto o le iniziali in alto a destra
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65342e7632 = tocca **Riepilogo**, poi la tua foto o le iniziali in alto a destra
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = tocca { "**Export All Health Data**" }, poi { "**Export**" }. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65352e7632 = tocca **Esporta tutti i dati sanitari**, poi **Esporta**. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = invia { "**export.zip**" } al dispositivo da cui stai caricando. puoi usare { "AirDrop" } verso un mac oppure salvare il file nell'app File e copiarlo
 
@@ -14757,9 +14757,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e653131 = importare di nuovo la stessa esportazione salta voci, foto e registrazioni già presenti, mentre un'esportazione più recente aggiunge ciò che è nuovo o cambiato. l'esportazione non viene conservata dopo l'importazione.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6533 = su iphone o ipad, apri { "Settings" }, tocca { "Apps" }, tocca { "Journal" }, poi tocca { "Export All Journal Entries" } e salva la cartella { "AppleJournalEntries" } in { "Files" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e65332e7632 = su iphone o ipad, apri **Impostazioni**, tocca **App**, tocca **Diario**, poi tocca **Esporta tutte le annotazioni del diario** e salva la cartella { "AppleJournalEntries" } in **File**.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534 = sul tuo mac, apri { "Journal" }, scegli { "File > Export" } e salva la cartella { "AppleJournalEntries" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e65342e7632 = sul tuo mac, apri **Diario**, scegli **File > Esporta** e salva la cartella { "AppleJournalEntries" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = comprimi la cartella { "AppleJournalEntries" } in un file .zip da caricare qui, oppure importa la cartella tramite l'app di solstone su iphone, ipad o mac.
 

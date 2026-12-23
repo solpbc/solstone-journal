@@ -1,0 +1,23 @@
+{
+  "description": "apple_journal guide step 2: the Mac export route.",
+  "context": "Journal window, import view, Apple Journal guide, step 2 on a Mac. The names in bold are on-screen names: the Journal app and the File menu's Export item, written as File > Export in English. Use the names a Mac in your language shows; where macOS has no version in your language (Telugu, Burmese) keep Apple's English names. The folder name is a fixed file name and stays as it is.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b70b46d91400418cea8b1334fd8c60972555f0ae055ddd75e4ab216670efcfc",
+  "max_length": 132,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "AppleJournalEntries"
+    }
+  ]
+}

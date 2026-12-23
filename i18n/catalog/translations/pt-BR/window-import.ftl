@@ -1659,12 +1659,6 @@ journal.window.import.guide.apple.health.line13 = esta importação lê treinos,
 
 journal.window.import.guide.apple.health.line15 = importar a mesma exportação de novo traz de volta apenas o que você excluiu, e uma exportação mais nova também adiciona o que há de novo. um dia que você ocultou na visualização do corpo continua oculto.
 
-journal.window.import.guide.apple.health.line3 = no seu iphone, abra o app { $slot1 }
-
-journal.window.import.guide.apple.health.line4 = toque em { $slot1 } e depois na sua foto ou nas suas iniciais, no canto superior direito
-
-journal.window.import.guide.apple.health.line5 = toque em { $slot1 } e depois em { $slot2 }. um histórico longo pode demorar, então deixe o app aberto até terminar
-
 journal.window.import.guide.apple.health.line6 = envie o { $slot1 } para o dispositivo que você vai usar no envio. { $slot2 } para um mac, ou salvar em Arquivos e copiar, os dois funcionam
 
 journal.window.import.guide.apple.health.line7 = envie aqui
@@ -1674,10 +1668,6 @@ journal.window.import.guide.apple.health.line9 = se a exportação terminar quas
 journal.window.import.guide.apple.journal.line1 = obtenha sua exportação do { $slot1 }
 
 journal.window.import.guide.apple.journal.line11 = importar a mesma exportação de novo ignora as entradas, fotos e gravações que já estão aqui, e uma exportação mais nova adiciona o que mudou ou é novo. a exportação em si não é guardada depois da importação.
-
-journal.window.import.guide.apple.journal.line3 = no seu iphone ou ipad, abra { $slot1 }, toque em { $slot2 }, toque em { $slot3 }, depois toque em { $slot4 } e salve a pasta { $slot5 } em { $slot6 }.
-
-journal.window.import.guide.apple.journal.line4 = no seu mac, abra o { $slot1 }, escolha { $slot2 } e salve a pasta { $slot3 }.
 
 journal.window.import.guide.apple.journal.line5 = compacte a pasta { $slot1 } em um .zip para enviar aqui, ou importe a pasta pelo app solstone no seu iphone, ipad ou mac.
 

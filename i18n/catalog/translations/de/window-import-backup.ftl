@@ -2326,11 +2326,11 @@ journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings,
 
 journal.window.import.guide.apple.health.line15 = denselben Export erneut zu importieren bringt nur zurück, was du gelöscht hast, und ein neuerer Export fügt auch hinzu, was neu ist. ein Tag, den du in der Ansicht Körper verborgen hast, bleibt verborgen.
 
-journal.window.import.guide.apple.health.line3 = auf deinem iPhone öffne die { $slot1 }-App
+journal.window.import.guide.apple.health.line3.v2 = auf deinem iPhone öffne die **Health**-App
 
-journal.window.import.guide.apple.health.line4 = tippe auf { $slot1 }, dann auf dein Foto oder deine Initialen oben rechts
+journal.window.import.guide.apple.health.line4.v2 = tippe auf **Übersicht**, dann auf dein Foto oder deine Initialen oben rechts
 
-journal.window.import.guide.apple.health.line5 = tippe auf { $slot1 }, dann auf { $slot2 }. ein langer Verlauf kann eine Weile dauern, lass die App also offen, bis sie fertig ist
+journal.window.import.guide.apple.health.line5.v2 = tippe auf **Alle Gesundheitsdaten exportieren**, dann auf **Exportieren**. ein langer Verlauf kann eine Weile dauern, lass die App also offen, bis sie fertig ist
 
 journal.window.import.guide.apple.health.line6 = sende { $slot1 } an das Gerät, von dem du hochlädst. du kannst { $slot2 } für einen Mac nutzen oder die Datei in "Dateien" sichern und dorthin kopieren
 
@@ -2342,9 +2342,9 @@ journal.window.import.guide.apple.journal.line1 = hol dir deinen { $slot1 }-Expo
 
 journal.window.import.guide.apple.journal.line11 = denselben Export erneut zu importieren überspringt Einträge, Fotos und Aufnahmen, die schon da sind, und ein neuerer Export fügt hinzu, was neu ist oder sich geändert hat. der Export selbst bleibt nach dem Import nicht erhalten.
 
-journal.window.import.guide.apple.journal.line3 = öffne auf deinem iPhone oder iPad { $slot1 }, tippe auf { $slot2 }, tippe auf { $slot3 }, dann auf { $slot4 } und speichere den Ordner { $slot5 } in { $slot6 }.
+journal.window.import.guide.apple.journal.line3.v2 = öffne auf deinem iPhone oder iPad **Einstellungen**, tippe auf **Apps**, tippe auf **Journal**, dann auf **Alle Journaleinträge exportieren** und speichere den Ordner { $slot1 } in **Dateien**.
 
-journal.window.import.guide.apple.journal.line4 = öffne auf deinem Mac { $slot1 }, wähle { $slot2 } und speichere den Ordner { $slot3 }.
+journal.window.import.guide.apple.journal.line4.v2 = öffne auf deinem Mac **Journal**, wähle **Ablage > Exportieren** und speichere den Ordner { $slot1 }.
 
 journal.window.import.guide.apple.journal.line5 = komprimiere den Ordner { $slot1 } zu einer .zip-Datei, um ihn hier hochzuladen, oder importiere den Ordner über die solstone-App auf deinem iPhone, iPad oder Mac.
 

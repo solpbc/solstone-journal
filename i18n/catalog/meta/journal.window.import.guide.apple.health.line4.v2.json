@@ -1,0 +1,16 @@
+{
+  "description": "apple_health guide step 2: tap the Summary tab.",
+  "context": "Journal window, import view, Apple Health guide, step 2. The name in bold is the Summary tab in the Health app: use the name an iPhone in your language shows, and keep the bold marks. Burmese keeps Apple's English name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bed07dede972f5668075f2bf0304130c59ceb721411245a8e309568ef3bf1362",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

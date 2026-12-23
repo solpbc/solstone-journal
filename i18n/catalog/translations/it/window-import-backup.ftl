@@ -1774,11 +1774,11 @@ journal.window.import.guide.apple.health.line13 = questa importazione legge alle
 
 journal.window.import.guide.apple.health.line15 = se importi di nuovo la stessa esportazione ritrovi solo ciò che hai eliminato, e un'esportazione più recente aggiunge anche le novità. un giorno nascosto nella vista del corpo resta nascosto.
 
-journal.window.import.guide.apple.health.line3 = sul tuo iphone, apri l'app { $slot1 }
+journal.window.import.guide.apple.health.line3.v2 = sul tuo iphone, apri l'app **Salute**
 
-journal.window.import.guide.apple.health.line4 = tocca { $slot1 }, poi la tua foto o le iniziali in alto a destra
+journal.window.import.guide.apple.health.line4.v2 = tocca **Riepilogo**, poi la tua foto o le iniziali in alto a destra
 
-journal.window.import.guide.apple.health.line5 = tocca { $slot1 }, poi { $slot2 }. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
+journal.window.import.guide.apple.health.line5.v2 = tocca **Esporta tutti i dati sanitari**, poi **Esporta**. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
 
 journal.window.import.guide.apple.health.line6 = invia { $slot1 } al dispositivo da cui stai caricando. puoi usare { $slot2 } verso un mac oppure salvare il file nell'app File e copiarlo
 
@@ -4789,9 +4789,9 @@ journal.window.import.guide.apple.journal.line1 = ottieni la tua esportazione di
 
 journal.window.import.guide.apple.journal.line11 = importare di nuovo la stessa esportazione salta voci, foto e registrazioni già presenti, mentre un'esportazione più recente aggiunge ciò che è nuovo o cambiato. l'esportazione non viene conservata dopo l'importazione.
 
-journal.window.import.guide.apple.journal.line3 = su iphone o ipad, apri { $slot1 }, tocca { $slot2 }, tocca { $slot3 }, poi tocca { $slot4 } e salva la cartella { $slot5 } in { $slot6 }.
+journal.window.import.guide.apple.journal.line3.v2 = su iphone o ipad, apri **Impostazioni**, tocca **App**, tocca **Diario**, poi tocca **Esporta tutte le annotazioni del diario** e salva la cartella { $slot1 } in **File**.
 
-journal.window.import.guide.apple.journal.line4 = sul tuo mac, apri { $slot1 }, scegli { $slot2 } e salva la cartella { $slot3 }.
+journal.window.import.guide.apple.journal.line4.v2 = sul tuo mac, apri **Diario**, scegli **File > Esporta** e salva la cartella { $slot1 }.
 
 journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in un file .zip da caricare qui, oppure importa la cartella tramite l'app di solstone su iphone, ipad o mac.
 

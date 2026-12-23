@@ -1,0 +1,23 @@
+{
+  "description": "apple_journal guide step 1: the iPhone or iPad export route, from Settings to the saved folder.",
+  "context": "Journal window, import view, Apple Journal guide, step 1 on an iPhone or iPad. The names in bold are on-screen names, in order: the Settings app, its Apps row, the Journal row, the Export All Journal Entries row, and the Files app. Use the names an iPhone in your language shows, and keep the bold marks. The folder name is a fixed file name and stays as it is. Burmese keeps Apple's English names.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec1d49dabd36fa73f1cd1eabd4e1ffe69bd83eac899569635e414791b4048d72",
+  "max_length": 237,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "AppleJournalEntries"
+    }
+  ]
+}

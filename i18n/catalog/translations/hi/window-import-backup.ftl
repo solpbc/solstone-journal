@@ -2325,13 +2325,13 @@ journal.window.import.guide.apple.health.line13 = यह इंपोर्ट �
 
 journal.window.import.guide.apple.health.line15 = वही एक्सपोर्ट फिर इंपोर्ट करने से सिर्फ़ वही वापस आता है जिसे आपने मिटाया था, और नए एक्सपोर्ट से नया डेटा भी जुड़ता है। शरीर व्यू पर छिपाया गया दिन छिपा रहता है।
 
-journal.window.import.guide.apple.health.line3 = अपने iPhone पर { $slot1 } ऐप खोलें
+journal.window.import.guide.apple.health.line3.v2 = अपने iPhone पर **सेहत** ऐप खोलें
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } पर टैप करें, फिर ऊपर दाईं ओर अपनी तस्वीर या नाम के शुरुआती अक्षरों पर टैप करें
+journal.window.import.guide.apple.health.line4.v2 = **सारांश** पर टैप करें, फिर ऊपर दाईं ओर अपनी तस्वीर या नाम के शुरुआती अक्षरों पर टैप करें
 
-journal.window.import.guide.apple.health.line5 = { $slot1 } पर टैप करें, फिर { $slot2 } पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
+journal.window.import.guide.apple.health.line5.v2 = **सभी सेहत डेटा एक्सपोर्ट करें** पर टैप करें, फिर **एक्सपोर्ट करें** पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } उस डिवाइस पर भेजें जिससे आप अपलोड कर रहे हैं। Mac पर { $slot2 } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
+journal.window.import.guide.apple.health.line6 = { $slot1 } उस डिवाइस पर भेजें जिससे आप अपलोड कर रहे हैं। Mac पर { $slot2 } से भेज सकते हैं या फ़ाइल ऐप में सहेजकर कॉपी कर सकते हैं
 
 journal.window.import.guide.apple.health.line7 = इसे यहाँ अपलोड करें
 
@@ -2341,9 +2341,9 @@ journal.window.import.guide.apple.journal.line1 = अपना { $slot1 } एक
 
 journal.window.import.guide.apple.journal.line11 = वही एक्सपोर्ट फिर इंपोर्ट करने पर यहाँ पहले से मौजूद प्रविष्टियाँ, फ़ोटो और रिकॉर्डिंग छूट जाती हैं, और नए एक्सपोर्ट से बदला हुआ या नया डेटा जुड़ता है। इंपोर्ट के बाद यह एक्सपोर्ट खुद नहीं रखा जाता।
 
-journal.window.import.guide.apple.journal.line3 = अपने iPhone या iPad पर { $slot1 } खोलें, { $slot2 } पर टैप करें, { $slot3 } पर टैप करें, फिर { $slot4 } पर टैप करें और { $slot5 } फ़ोल्डर को { $slot6 } में सहेजें।
+journal.window.import.guide.apple.journal.line3.v2 = अपने iPhone या iPad पर **सेटिंग** खोलें, **ऐप्स** पर टैप करें, **जर्नल** पर टैप करें, फिर **सभी जर्नल एंट्री एक्सपोर्ट करें** पर टैप करें और { $slot1 } फ़ोल्डर को **फ़ाइल** ऐप में सहेजें।
 
-journal.window.import.guide.apple.journal.line4 = अपने Mac पर { $slot1 } खोलें, { $slot2 } चुनें और { $slot3 } फ़ोल्डर सहेजें।
+journal.window.import.guide.apple.journal.line4.v2 = अपने Mac पर **जर्नल** खोलें, **फ़ाइल > एक्सपोर्ट करें** चुनें और { $slot1 } फ़ोल्डर सहेजें।
 
 journal.window.import.guide.apple.journal.line5 = यहाँ अपलोड करने के लिए { $slot1 } फ़ोल्डर को .zip में कंप्रेस करें, या अपने iPhone, iPad या Mac पर solstone ऐप से फ़ोल्डर इंपोर्ट करें।
 

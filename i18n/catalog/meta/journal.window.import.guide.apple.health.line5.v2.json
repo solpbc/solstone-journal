@@ -1,0 +1,16 @@
+{
+  "description": "apple_health guide step 3: tap the export row, then the Export button.",
+  "context": "Journal window, import view, Apple Health guide, step 3. Two names in bold: the Health app's row for exporting all data, then the Export button on the sheet that follows. Use the names an iPhone in your language shows, and keep the bold marks. Burmese keeps Apple's English names.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "166599c1d5a4f934f355af98d62c707708f84916cfd27e38817b458f6f22556e",
+  "max_length": 182,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

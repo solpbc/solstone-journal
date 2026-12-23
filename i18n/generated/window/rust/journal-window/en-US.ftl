@@ -13833,11 +13833,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653135 = importing the same export again brings back only what you deleted, and a newer export also adds what's new. a day you hid on the body view stays hidden.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6533 = on your iphone, open the { "**Health**" } app
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65332e7632 = on your iphone, open the **Health** app
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6534 = tap { "**Summary**" }, then your picture or initials at the top right
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65342e7632 = tap **Summary**, then your picture or initials at the top right
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = tap { "**Export All Health Data**" }, then { "**Export**" }. a long history can take a while, so leave the app open until it finishes
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e65352e7632 = tap **Export All Health Data**, then **Export**. a long history can take a while, so leave the app open until it finishes
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
 
@@ -13849,9 +13849,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e653131 = importing the same export again skips entries, photos and recordings that are already here, and a newer export adds what changed or is new. the export itself isn't kept after the import.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6533 = on your iphone or ipad, open { "Settings" }, tap { "Apps" }, tap { "Journal" }, then tap { "Export All Journal Entries" } and save the { "AppleJournalEntries" } folder to { "Files" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e65332e7632 = on your iphone or ipad, open **Settings**, tap **Apps**, tap **Journal**, then tap **Export All Journal Entries** and save the { "AppleJournalEntries" } folder to **Files**.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534 = on your mac, open { "Journal" }, choose { "File > Export" }, and save the { "AppleJournalEntries" } folder.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e65342e7632 = on your mac, open **Journal**, choose **File > Export**, and save the { "AppleJournalEntries" } folder.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = compress the { "AppleJournalEntries" } folder to a .zip to upload here, or import the folder through the solstone app on your iphone, ipad or mac.
 
