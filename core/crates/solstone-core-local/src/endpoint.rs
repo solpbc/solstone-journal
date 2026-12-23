@@ -108,7 +108,7 @@ pub fn served_window_from_models_response(data: &Value, served_model_id: &str) -
         .and_then(|window| u32::try_from(window).ok())
 }
 
-fn normalize_endpoint_url(value: &str) -> String {
+pub fn normalize_endpoint_url(value: &str) -> String {
     let trimmed = value.trim_end_matches('/');
     trimmed
         .strip_suffix("/v1")
