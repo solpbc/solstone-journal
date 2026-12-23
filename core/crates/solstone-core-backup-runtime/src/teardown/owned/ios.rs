@@ -79,13 +79,7 @@ impl TeardownOperation {
         Ok(IosOperatedPreparation {
             config_sha256: admission.configuration().sha256().to_owned(),
             destination,
-            credentials: crate::s3_wipe::S3Credentials {
-                endpoint: credentials.endpoint,
-                access_key_id: credentials.access_key_id,
-                secret_access_key: credentials.secret_access_key,
-                session_token: credentials.session_token,
-                region: "auto".into(),
-            },
+            credentials: super::s3_credentials(credentials),
         })
     }
 

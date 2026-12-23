@@ -64,6 +64,14 @@ pub(crate) fn teardown_restic_for(repository: &str) -> Option<TeardownRestic> {
     TEARDOWN_RESTIC.lock().unwrap().get(repository).cloned()
 }
 
+/// Whether a stand-in answers for a repository on this server.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn teardown_restic_at(host: &str, port: u16) -> bool {
+    let server = format!("s3:http://{host}:{port}/");
+    let stand_ins = TEARDOWN_RESTIC.lock().unwrap();
+    stand_ins.keys().any(|key| key.starts_with(&server))
+}
+
 /// Install the actual packaged closure for a native libtest process. This uses
 /// the same immutable pin, manifest, receipt and load-closure checks as startup.
 #[cfg(target_os = "android")]

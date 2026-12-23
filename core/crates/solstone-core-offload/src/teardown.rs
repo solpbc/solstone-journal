@@ -164,6 +164,36 @@ pub fn read_teardown_coverage(
     configuration: &TeardownConfiguration,
     carrier: Option<RootCarrierObservation<'_>>,
 ) -> Result<(), TeardownReaderRefusal> {
+    read_coverage(root, configuration, carrier, false)
+}
+
+/// The settings say that offload ran, or is on, and the record of what it moved
+/// is empty.
+#[cfg(not(target_os = "ios"))]
+fn record_missing(root: &Arc<JournalRoot>, configuration: &TeardownConfiguration) -> bool {
+    offload_recorded(configuration.backup())
+        && read_complete_catalog(root).is_ok_and(|catalog| catalog.days.is_empty())
+}
+
+/// `read_teardown_coverage` for one turn-off. `only_backups` is that its backup
+/// was seen to hold nothing offload put there.
+#[cfg(not(target_os = "ios"))]
+fn coverage_reader(
+    only_backups: bool,
+) -> impl FnMut(
+    &Arc<JournalRoot>,
+    &TeardownConfiguration,
+    Option<RootCarrierObservation<'_>>,
+) -> Result<(), TeardownReaderRefusal> {
+    move |root, configuration, carrier| read_coverage(root, configuration, carrier, only_backups)
+}
+
+fn read_coverage(
+    root: &Arc<JournalRoot>,
+    configuration: &TeardownConfiguration,
+    carrier: Option<RootCarrierObservation<'_>>,
+    only_backups: bool,
+) -> Result<(), TeardownReaderRefusal> {
     let catalog =
         read_complete_catalog(root).map_err(|_| TeardownReaderRefusal::CatalogUnavailable)?;
     let held = match carrier {
@@ -182,7 +212,8 @@ pub fn read_teardown_coverage(
     }
     // A missing ledger reads as an empty catalog. Once offload has been on, an
     // empty catalog may mean the record was lost rather than that nothing moved.
-    if catalog.days.is_empty() && offload_recorded(configuration.backup()) {
+    // Offload has always tagged what it uploads, so a backup without that is proof.
+    if catalog.days.is_empty() && offload_recorded(configuration.backup()) && !only_backups {
         return Err(TeardownReaderRefusal::CatalogUnavailable);
     }
     let observed = observe_catalog_media(&catalog, &measure_local_media(root.canonical_path()));

@@ -10,6 +10,9 @@ use crate::teardown::owned::{
 };
 use crate::teardown_admission::{CarrierTeardownAdmission, TeardownReader};
 
+#[cfg(not(target_os = "ios"))]
+use solstone_core_backup::HostedBinding;
+
 use super::{DELETE_OBJECT_BATCH_SIZE, S3Credentials, Signer, base64, strict};
 
 impl From<strict::ProtocolError> for TeardownRemoteRefusal {
@@ -23,6 +26,13 @@ impl From<strict::ProtocolError> for TeardownRemoteRefusal {
             Error::Acknowledgment => TeardownProtocolRefusal::Acknowledgment,
         })
     }
+}
+
+fn binding_prefix(admission: &CarrierTeardownAdmission) -> Result<&str, TeardownRemoteRefusal> {
+    let binding = admission.configuration().binding();
+    Ok(&binding
+        .ok_or(TeardownRemoteRefusal::BindingUnavailable)?
+        .prefix)
 }
 
 struct OwnedClient<'a, 'reader> {
@@ -72,19 +82,14 @@ impl OwnedClient<'_, '_> {
     }
 
     fn objects(&mut self) -> Result<Vec<String>, TeardownRemoteRefusal> {
-        let prefix = &self
-            .admission
-            .configuration()
-            .binding()
-            .ok_or(TeardownRemoteRefusal::BindingUnavailable)?
-            .prefix;
+        let prefix = binding_prefix(self.admission)?;
         let mut keys = BTreeSet::new();
         let mut tokens = BTreeSet::new();
         let mut continuation: Option<String> = None;
         loop {
             let mut query = vec![
                 ("list-type".into(), "2".into()),
-                ("prefix".into(), prefix.clone()),
+                ("prefix".into(), prefix.to_owned()),
             ];
             if let Some(token) = &continuation {
                 query.push(("continuation-token".into(), token.clone()));
@@ -111,19 +116,14 @@ impl OwnedClient<'_, '_> {
     }
 
     fn uploads(&mut self) -> Result<Vec<(String, String)>, TeardownRemoteRefusal> {
-        let prefix = &self
-            .admission
-            .configuration()
-            .binding()
-            .ok_or(TeardownRemoteRefusal::BindingUnavailable)?
-            .prefix;
+        let prefix = binding_prefix(self.admission)?;
         let mut uploads = BTreeSet::new();
         let mut markers = BTreeSet::new();
         let mut current: Option<(String, String)> = None;
         loop {
             let mut query = vec![
                 ("uploads".into(), "".into()),
-                ("prefix".into(), prefix.clone()),
+                ("prefix".into(), prefix.to_owned()),
             ];
             if let Some((key, id)) = &current {
                 query.push(("key-marker".into(), key.clone()));
@@ -164,12 +164,7 @@ impl OwnedClient<'_, '_> {
     }
 }
 
-pub(crate) fn wipe(
-    operation: &mut TeardownOperation,
-    admission: &CarrierTeardownAdmission,
-    reader: &mut TeardownReader<'_>,
-    credentials: &S3Credentials,
-) -> Result<(), TeardownRemoteRefusal> {
+fn check_endpoint(credentials: &S3Credentials) -> Result<(), TeardownRemoteRefusal> {
     let uri = credentials
         .endpoint
         .parse::<ureq::http::Uri>()
@@ -185,6 +180,43 @@ pub(crate) fn wipe(
             TeardownProtocolRefusal::Namespace,
         ));
     }
+    Ok(())
+}
+
+/// Whether the storage lists nothing where this backup keeps its snapshots. A
+/// wipe that was cut short can leave too little for restic to open and say so.
+#[cfg(not(target_os = "ios"))]
+pub(crate) fn no_snapshots(
+    operation: &TeardownOperation,
+    binding: &HostedBinding,
+    credentials: &S3Credentials,
+) -> Result<bool, TeardownRemoteRefusal> {
+    check_endpoint(credentials)?;
+    let prefix = format!("{}/snapshots/", binding.prefix.trim_end_matches('/'));
+    let query = vec![
+        ("list-type".into(), "2".into()),
+        ("prefix".into(), prefix.clone()),
+    ];
+    let signer = Signer {
+        credentials,
+        amz_date: &operation.date()?,
+    };
+    let request = signer.signed_request("GET", &binding.bucket, None, query, vec![], vec![]);
+    let response = operation.request(request)?;
+    if !(200..300).contains(&response.status) {
+        return Err(TeardownRemoteRefusal::HttpStatus(response.status));
+    }
+    let page = strict::objects(&response.body, &prefix)?;
+    Ok(page.keys.is_empty() && page.next.is_none())
+}
+
+pub(crate) fn wipe(
+    operation: &mut TeardownOperation,
+    admission: &CarrierTeardownAdmission,
+    reader: &mut TeardownReader<'_>,
+    credentials: &S3Credentials,
+) -> Result<(), TeardownRemoteRefusal> {
+    check_endpoint(credentials)?;
     let mut client = OwnedClient {
         operation,
         admission,
@@ -193,8 +225,18 @@ pub(crate) fn wipe(
         limit: strict::InventoryLimit::default(),
     };
     client.operation.report_mut().phase = RemoteTeardownPhase::Inventory;
-    let keys = client.objects()?;
-    for batch in keys.chunks(DELETE_OBJECT_BATCH_SIZE) {
+    let prefix = binding_prefix(admission)?;
+    // What opens the repository goes last, once all the rest is gone, so that
+    // what a wipe left when it was cut short can still be looked in.
+    let (opens, rest): (Vec<_>, Vec<_>) = client.objects()?.into_iter().partition(|key| {
+        key.strip_prefix(prefix)
+            .map(|name| name.trim_start_matches('/'))
+            .is_some_and(|name| name == "config" || name.starts_with("keys/"))
+    });
+    let batches = rest
+        .chunks(DELETE_OBJECT_BATCH_SIZE)
+        .chain(opens.chunks(DELETE_OBJECT_BATCH_SIZE));
+    for batch in batches {
         let body = strict::delete_body(batch)?;
         let md5 = base64(&md5::compute(&body).0);
         client.before_delete()?;

@@ -526,7 +526,6 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
         ActivityCarrierRetirementEffect, Confirmation, Durability,
     };
     use std::panic::{AssertUnwindSafe, catch_unwind};
-    let mut reader = super::read_teardown_coverage;
     outside.operation =
         match TeardownOperation::new(outside._clock.clone(), outside.cancellation.clone()) {
             Ok(operation) => Some(operation),
@@ -612,6 +611,16 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
             }
         }
     };
+    // Up to 2.0.41 the nightly job left a time in the settings even with offload
+    // off, so what is in the backup decides. No job of this journal's adds to it
+    // while this turn-off has the storage.
+    let only_backups = super::record_missing(admitted.journal_root(), admitted.configuration())
+        && outside
+            .operation
+            .as_ref()
+            .expect("original operation")
+            .holds_only_backups(admitted.configuration(), version);
+    let mut reader = super::coverage_reader(only_backups);
     if let Err(refusal) = outside.remaining() {
         return held(
             outside,

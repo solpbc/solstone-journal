@@ -163,6 +163,25 @@ pub struct TeardownOperation {
     report: RemoteTeardownReport,
 }
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "android",
+    target_os = "ios",
+    windows
+))]
+fn s3_credentials(
+    credentials: crate::hosted_runtime::HostedCredentials,
+) -> crate::s3_wipe::S3Credentials {
+    crate::s3_wipe::S3Credentials {
+        endpoint: credentials.endpoint,
+        access_key_id: credentials.access_key_id,
+        secret_access_key: credentials.secret_access_key,
+        session_token: credentials.session_token,
+        region: "auto".into(),
+    }
+}
+
 impl TeardownOperation {
     pub fn new(
         clock: Arc<dyn Clock + Send + Sync>,
@@ -415,14 +434,7 @@ impl TeardownOperation {
             admission
                 .check(reader)
                 .map_err(TeardownRemoteRefusal::Admission)?;
-            let s3 = crate::s3_wipe::S3Credentials {
-                endpoint: credentials.endpoint,
-                access_key_id: credentials.access_key_id,
-                secret_access_key: credentials.secret_access_key,
-                session_token: credentials.session_token,
-                region: "auto".into(),
-            };
-            crate::s3_wipe::owned::wipe(self, admission, reader, &s3)?;
+            crate::s3_wipe::owned::wipe(self, admission, reader, &s3_credentials(credentials))?;
             self.report.phase = RemoteTeardownPhase::Wiped;
             Ok(RemoteTeardownDisposition::Wiped)
         }

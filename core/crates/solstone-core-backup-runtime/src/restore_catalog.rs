@@ -46,6 +46,19 @@ pub(crate) fn journal_snapshots(
     Ok(found)
 }
 
+/// Whether `catalog` lists every one of `ids`, and nothing but journal backups.
+/// An archive, a tag this doesn't know or an entry it can't read all say no.
+#[cfg(not(target_os = "ios"))]
+pub(crate) fn only_journal_backups(catalog: Option<&Value>, ids: &[String]) -> bool {
+    let entries = catalog.and_then(Value::as_array).map_or(0, Vec::len);
+    journal_snapshots(catalog).is_ok_and(|backups| {
+        backups.len() == entries
+            && ids
+                .iter()
+                .all(|id| backups.iter().any(|backup| backup.id == *id))
+    })
+}
+
 pub(crate) fn select_journal_snapshot(
     catalog: Option<&Value>,
 ) -> Result<JournalSnapshot, CatalogError> {

@@ -155,6 +155,13 @@ fn resolve_host(
     end: Instant,
     cancellation: &ArchiveCancellation,
 ) -> io::Result<Vec<SocketAddr>> {
+    // A test that stands in for the package's restic has no package to resolve with.
+    #[cfg(feature = "test-support")]
+    if crate::test_support::teardown_restic_at(host, port)
+        && let Ok(address) = host.parse::<std::net::IpAddr>()
+    {
+        return Ok(vec![SocketAddr::new(address, port)]);
+    }
     let family = match family {
         ureq::config::IpFamily::Any => OwnedDnsFamily::Any,
         ureq::config::IpFamily::Ipv4Only => OwnedDnsFamily::Ipv4,

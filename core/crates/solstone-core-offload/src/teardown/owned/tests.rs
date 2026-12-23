@@ -4,11 +4,15 @@
 use super::*;
 #[cfg(feature = "full-tests")]
 use serde_json::json;
+#[cfg(feature = "full-tests")]
+use std::collections::BTreeSet;
 use std::fs;
 #[cfg(any(feature = "full-tests", target_os = "android"))]
 use std::io::{Read, Write};
 #[cfg(any(feature = "full-tests", target_os = "android"))]
 use std::net::{TcpListener, TcpStream};
+#[cfg(feature = "full-tests")]
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicI64, Ordering};
 #[cfg(any(feature = "full-tests", target_os = "android"))]
 use std::time::{Duration, Instant};
@@ -292,6 +296,266 @@ fn fully_local_catalog_passes_coverage_to_the_remote_phase() {
     assert!(!result.attempts().clear());
     assert_eq!(journal.effects(), before);
     assert_eq!(fs::read(local).unwrap(), b"abc");
+}
+
+/// A hosted backup of an ordinary journal, with the service that hands out its
+/// credentials, its storage, and a restic that finds what that storage holds.
+#[cfg(feature = "full-tests")]
+struct HostedBackup {
+    journal: OperatedJournal,
+    storage: Arc<Mutex<HostedStorage>>,
+    _restic: solstone_core_backup_runtime::test_support::TeardownResticFixture,
+    server: Option<std::thread::JoinHandle<()>>,
+}
+
+#[cfg(feature = "full-tests")]
+#[derive(Default)]
+struct HostedStorage {
+    keys: BTreeSet<String>,
+    archive: bool,
+    /// The delete that names this file removes only it, and then fails, once.
+    cut_after: Option<&'static str>,
+    /// What the next listing of the snapshots alone answers, or that it fails.
+    odd_listing: Option<Option<&'static str>>,
+    closed: bool,
+}
+
+#[cfg(feature = "full-tests")]
+struct Opens(Arc<Mutex<HostedStorage>>);
+
+#[cfg(feature = "full-tests")]
+impl solstone_core_backup_runtime::runner::ToolRunner for Opens {
+    fn run(
+        &self,
+        request: &solstone_core_backup_runtime::runner::ToolRequest<'_>,
+    ) -> std::io::Result<solstone_core_backup_runtime::runner::ToolOutput> {
+        let storage = self.0.lock().unwrap();
+        let ids = storage.named("snapshots/");
+        let (returncode, stdout) = match request.argv[0].to_str().unwrap() {
+            _ if storage.named("keys/").is_empty() => (12, String::new()),
+            _ if !storage.keys.contains("owner/config") => (10, String::new()),
+            "list" => (0, ids.join("\n")),
+            "snapshots" => {
+                let backups = ids.iter().map(|id| {
+                    let mut backup =
+                        json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
+                    if storage.archive {
+                        backup["tags"] = json!(["solstone-archive"]);
+                    }
+                    backup
+                });
+                (0, serde_json::Value::from_iter(backups).to_string())
+            }
+            other => panic!("unexpected call: {other}"),
+        };
+        Ok(solstone_core_backup_runtime::runner::ToolOutput {
+            returncode,
+            stdout: stdout.into_bytes(),
+            stderr: Vec::new(),
+        })
+    }
+}
+
+#[cfg(feature = "full-tests")]
+impl HostedStorage {
+    fn named(&self, folder: &str) -> Vec<String> {
+        let folder = format!("owner/{folder}");
+        let names = self.keys.iter().filter_map(|key| key.strip_prefix(&folder));
+        names.map(str::to_owned).collect()
+    }
+
+    /// The answer to one request, or `None` for one that fails.
+    fn answer(&mut self, endpoint: &str, asked: &str, body: &str) -> Option<String> {
+        if asked == "POST /backup/credentials HTTP/1.1" {
+            return Some(
+                json!({"access_key_id":"fixture-key", "secret_access_key":"fixture-secret",
+                    "session_token":"fixture-session", "endpoint":endpoint,
+                    "expires_at":"2023-11-14T22:23:20Z"})
+                .to_string(),
+            );
+        }
+        if asked == "POST /bucket?delete= HTTP/1.1" {
+            let named: Vec<_> = body
+                .split("<Key>")
+                .skip(1)
+                .map(|rest| rest.split_once("</Key>").unwrap().0.to_owned())
+                .collect();
+            if let Some(cut) = self
+                .cut_after
+                .take_if(|cut| named.iter().any(|key| key == cut))
+            {
+                self.keys.remove(cut);
+                return None;
+            }
+            let deleted = named.iter().map(|key| {
+                self.keys.remove(key);
+                format!("<Deleted><Key>{key}</Key></Deleted>")
+            });
+            let deleted: String = deleted.collect();
+            return Some(format!("<DeleteResult>{deleted}</DeleteResult>"));
+        }
+        if asked.contains("&uploads=") {
+            return Some("<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>".into());
+        }
+        let prefix = asked
+            .strip_prefix("GET /bucket?list-type=2&prefix=")
+            .and_then(|rest| rest.strip_suffix(" HTTP/1.1"))
+            .unwrap_or_else(|| panic!("unexpected request: {asked}"))
+            .replace("%2F", "/");
+        if prefix == "owner/snapshots/"
+            && let Some(odd) = self.odd_listing.take()
+        {
+            return odd.map(str::to_owned);
+        }
+        let listed: String = self
+            .keys
+            .iter()
+            .filter(|key| key.starts_with(&prefix))
+            .map(|key| format!("<Contents><Key>{key}</Key></Contents>"))
+            .collect();
+        Some(format!(
+            "<ListBucketResult><Prefix>{prefix}</Prefix>{listed}<IsTruncated>false</IsTruncated></ListBucketResult>"
+        ))
+    }
+}
+
+#[cfg(feature = "full-tests")]
+impl HostedBackup {
+    /// The journal's settings are as a nightly job up to 2.0.41 left them with
+    /// offload off, so they say it ran.
+    fn never_offloaded() -> Self {
+        let mut journal = OperatedJournal::new();
+        fs::write(
+            journal.temp.path().join("config/journal.json"),
+            br#"{"backup":{"enabled":true,"mode":"operated",
+                "last_offload":{"status":"skipped","time":1690000000}}}"#,
+        )
+        .unwrap();
+        solstone_core_backup::generate_and_store_keys(journal.temp.path()).unwrap();
+        let storage = Arc::new(Mutex::new(HostedStorage::default()));
+        for key in ["config", "data/aa/1", "index/1", "keys/1"] {
+            storage.lock().unwrap().keys.insert(format!("owner/{key}"));
+        }
+        for id in ["a", "b"] {
+            let id = id.repeat(64);
+            let key = format!("owner/snapshots/{id}");
+            storage.lock().unwrap().keys.insert(key);
+        }
+        let listener = journal.listener.take().unwrap();
+        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        let restic = solstone_core_backup_runtime::test_support::teardown_restic(
+            &format!("s3:{endpoint}/bucket/owner/"),
+            Opens(storage.clone()),
+        );
+        let answers = storage.clone();
+        let server = std::thread::spawn(move || {
+            while !answers.lock().unwrap().closed {
+                let Ok((mut peer, _)) = listener.accept() else {
+                    std::thread::sleep(Duration::from_millis(2));
+                    continue;
+                };
+                let (head, body) = request(&mut peer);
+                let asked = head.lines().next().unwrap();
+                let body = String::from_utf8(body).unwrap();
+                let answer = answers.lock().unwrap().answer(&endpoint, asked, &body);
+                match answer {
+                    Some(answer) => respond(&mut peer, answer.as_bytes()),
+                    None => peer
+                        .write_all(
+                            b"HTTP/1.1 503 Slow Down\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        )
+                        .unwrap(),
+                }
+            }
+        });
+        Self {
+            journal,
+            storage,
+            _restic: restic,
+            server: Some(server),
+        }
+    }
+
+    fn storage(&self) -> std::sync::MutexGuard<'_, HostedStorage> {
+        self.storage.lock().unwrap()
+    }
+
+    /// Turn it off, refused before anything changed.
+    fn refused(&self) {
+        let (before, held) = (self.journal.effects(), self.storage().keys.clone());
+        let result = self.journal.run();
+        assert_eq!(
+            super::super::held_reason(&result),
+            Some("offload_record_unavailable")
+        );
+        assert!(result.refused_before_effects());
+        assert_eq!(self.journal.effects(), before);
+        assert_eq!(self.storage().keys, held);
+    }
+
+    fn finished(&self) {
+        let result = self.journal.run();
+        assert!(
+            matches!(result, OwnedTeardownOutcome::Finished(_)),
+            "{:?} {:?}",
+            result.phase(),
+            super::super::held_reason(&result)
+        );
+        assert!(self.storage().keys.is_empty());
+    }
+}
+
+#[cfg(feature = "full-tests")]
+impl Drop for HostedBackup {
+    fn drop(&mut self) {
+        // A failed check may have poisoned it; the server must still stop.
+        let storage = self.storage.lock();
+        storage.unwrap_or_else(|held| held.into_inner()).closed = true;
+        let served = self.server.take().unwrap().join();
+        assert!(served.is_ok() || std::thread::panicking());
+    }
+}
+
+/// Hosted storage is looked in with the credentials that would delete it.
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_missing_offload_record_is_checked_against_the_hosted_backup() {
+    let backup = HostedBackup::never_offloaded();
+    backup.storage().archive = true;
+    backup.refused();
+    backup.storage().archive = false;
+    backup.finished();
+    // Snapshots nothing can open any more may be archives.
+    let backup = HostedBackup::never_offloaded();
+    backup.storage().keys.remove("owner/config");
+    backup.refused();
+    // Nor is a listing that fails, or that says there is more, an empty one.
+    let more = "<ListBucketResult><IsTruncated>true</IsTruncated><NextContinuationToken>more</NextContinuationToken></ListBucketResult>";
+    for odd in [None, Some(more)] {
+        backup.storage().odd_listing = Some(odd);
+        backup.refused();
+        assert!(backup.storage().odd_listing.is_none(), "it was asked");
+    }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_delete_that_was_cut_short_can_be_finished() {
+    for last in ["owner/data/aa/1", "owner/config", "owner/keys/1"] {
+        let backup = HostedBackup::never_offloaded();
+        backup.storage().cut_after = Some(last);
+        let result = backup.journal.run();
+        assert_eq!(result.phase(), TeardownRunPhase::Remote, "{last}");
+        assert_eq!(
+            super::super::held_reason(&result),
+            Some("teardown_partial"),
+            "{last}"
+        );
+        assert!(!backup.storage().keys.contains(last));
+        assert!(!result.attempts().clear(), "{last}");
+        drop(result);
+        backup.finished();
+    }
 }
 
 #[test]

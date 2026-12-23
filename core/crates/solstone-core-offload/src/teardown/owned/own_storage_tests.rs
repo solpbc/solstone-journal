@@ -60,6 +60,8 @@ type Step = Box<dyn Fn(&[String]) -> Option<io::Result<ToolOutput>> + Send + Syn
 struct Storage {
     snapshots: Mutex<Vec<String>>,
     data: Mutex<bool>,
+    /// What `restic snapshots` says is there.
+    catalog: Mutex<serde_json::Value>,
     /// Whether a delete that was killed left its lock behind.
     left_locked: Mutex<bool>,
     calls: Mutex<Vec<Vec<String>>>,
@@ -72,6 +74,8 @@ impl Storage {
         Arc::new(Self {
             snapshots: Mutex::new((0..snapshots).map(|n| format!("{n:064x}")).collect()),
             data: Mutex::new(true),
+            // As restic answers it when the listing itself fails.
+            catalog: Mutex::new(json!([])),
             ..Self::default()
         })
     }
@@ -139,8 +143,7 @@ impl ToolRunner for StandIn {
                 assert_eq!(call[1], "snapshots");
                 answer(0, &self.0.snapshots.lock().unwrap().join("\n"))
             }
-            // As restic answers it when the listing itself fails.
-            "snapshots" => answer(0, "[]"),
+            "snapshots" => answer(0, &self.0.catalog.lock().unwrap().to_string()),
             "forget" => {
                 self.0
                     .snapshots
@@ -316,6 +319,154 @@ fn a_turn_off_during_a_first_upload_is_refused_and_works_once_it_ends() {
         assert_eq!(backup.join().unwrap().status, "error");
     });
     journal.assert_off(journal.turn_off());
+}
+
+/// The settings as every nightly job up to 2.0.41 left them with offload off,
+/// and a backup of three snapshots, the last one tagged `tags`.
+fn never_offloaded(tags: &serde_json::Value) -> OwnStorage {
+    let journal = OwnStorage::new(Storage::holding(3));
+    solstone_core_backup::record_offload_result(
+        journal.path(),
+        "skipped",
+        json!(NOW),
+        json!("disabled"),
+        json!(0),
+        json!(0),
+        json!(false),
+        None,
+    )
+    .unwrap();
+    let mut settings: serde_json::Value = serde_json::from_slice(&journal.settings()).unwrap();
+    // It wrote the time of every run, and never when it last listed files.
+    settings["backup"]["last_offload"]
+        .as_object_mut()
+        .unwrap()
+        .remove("last_marked_time");
+    fs::write(
+        journal.path().join("config/journal.json"),
+        settings.to_string(),
+    )
+    .unwrap();
+    let mut catalog = json!([]);
+    for id in journal.storage.snapshots.lock().unwrap().iter() {
+        let backup = json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
+        catalog.as_array_mut().unwrap().push(backup);
+    }
+    if !tags.is_null() {
+        catalog[2]["tags"] = tags.clone();
+    }
+    *journal.storage.catalog.lock().unwrap() = catalog;
+    journal
+}
+
+#[test]
+fn an_old_offload_record_does_not_keep_a_backup_that_holds_no_archive() {
+    for tags in [json!(null), json!(["solstone-kept-before-restore"])] {
+        let journal = never_offloaded(&tags);
+        journal.assert_off(journal.turn_off());
+        assert_eq!(
+            journal.storage.asked()[..3],
+            ["list", "snapshots", "list"],
+            "looked once, then deleted"
+        );
+    }
+    // Offload that is on asks the same of the list, and has the same answer.
+    let journal = OwnStorage::new(Storage::holding(1));
+    let on = json!({"enabled":true, "budget_bytes":1, "floor_bytes":null});
+    solstone_core_backup::set_offload(journal.path(), on.as_object().unwrap()).unwrap();
+    let id = journal.storage.snapshots.lock().unwrap()[0].clone();
+    *journal.storage.catalog.lock().unwrap() =
+        json!([{"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]}]);
+    journal.assert_off(journal.turn_off());
+    // Nor does storage a first upload never finished to.
+    let journal = never_offloaded(&json!(null));
+    journal.storage.snapshots.lock().unwrap().clear();
+    *journal.storage.catalog.lock().unwrap() = json!([]);
+    journal.assert_off(journal.turn_off());
+}
+
+#[test]
+fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
+    type Change = Box<dyn Fn(&Storage)>;
+    let no_change = || -> Change { Box::new(|_| ()) };
+    let cases: [(&str, serde_json::Value, Change); 10] = [
+        ("an archive", json!(["solstone-archive"]), no_change()),
+        (
+            "an older archive",
+            json!(["spb-offload-archive"]),
+            no_change(),
+        ),
+        ("a tag of someone else's", json!(["theirs"]), no_change()),
+        (
+            "a snapshot restic couldn't read",
+            json!(null),
+            Box::new(|storage| {
+                storage
+                    .catalog
+                    .lock()
+                    .unwrap()
+                    .as_array_mut()
+                    .unwrap()
+                    .pop();
+            }),
+        ),
+        (
+            "a listing that failed and said nothing",
+            json!(null),
+            Box::new(|storage| *storage.catalog.lock().unwrap() = json!([])),
+        ),
+        (
+            "an archive only the second listing has",
+            json!(["solstone-archive"]),
+            Box::new(|storage| {
+                storage.snapshots.lock().unwrap().pop();
+            }),
+        ),
+        (
+            "something that isn't a listing",
+            json!(null),
+            Box::new(|storage| *storage.catalog.lock().unwrap() = json!({})),
+        ),
+        (
+            "ids that couldn't be listed",
+            json!(null),
+            Box::new(|storage| storage.fail("list", 1)),
+        ),
+        (
+            "snapshots that couldn't be listed",
+            json!(null),
+            Box::new(|storage| storage.fail("snapshots", 1)),
+        ),
+        (
+            "storage that couldn't be reached in time",
+            json!(null),
+            Box::new(|storage| storage.fail("list", 124)),
+        ),
+    ];
+    for (case, tags, change) in cases {
+        let journal = never_offloaded(&tags);
+        change(&journal.storage);
+        let settings = journal.settings();
+        let outcome = journal.turn_off();
+        assert_eq!(
+            held_reason(&outcome),
+            Some("offload_record_unavailable"),
+            "{case}"
+        );
+        journal.assert_kept(&outcome, "offload_record_unavailable", &settings);
+        assert!(outcome.refused_before_effects(), "{case}");
+        assert!(*journal.storage.data.lock().unwrap(), "{case}");
+        assert!(
+            journal
+                .storage
+                .asked()
+                .iter()
+                .all(|asked| asked == "list" || asked == "snapshots"),
+            "{case}"
+        );
+        drop(outcome);
+        journal.assert_free();
+    }
 }
 
 #[test]
