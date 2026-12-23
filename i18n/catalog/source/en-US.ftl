@@ -1015,7 +1015,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this dele
 
 journal.window.backup.copy.management.teardown.hosted.done = backup is off and deleted. manage encrypted backup in the services portal.
 
-journal.window.backup.copy.offload.stakes.v2 = once a backup spot-check has passed, media offload lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
+journal.window.backup.copy.offload.stakes.v2 = media offload then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
         [one] 1 erased thing waits to be removed from your backups until you resume.
