@@ -1125,8 +1125,6 @@ journal.window.backup.status.fact.latest.attempt = सबसे हाल की
 
 journal.window.backup.status.fact.name = बैकअप
 
-journal.window.backup.status.fact.none.reported = कोई जानकारी नहीं मिली
-
 journal.window.backup.status.fact.off = बंद
 
 journal.window.backup.status.fact.on = चालू
@@ -1272,8 +1270,6 @@ journal.window.export.breakdown.unprocessed.title = बिना प्रोस
 
 journal.window.export.browser.hint = जहाँ यह कॉपी सहेजेंगे, वहाँ लगभग { $size } जगह खाली चाहिए।
 
-journal.window.export.browser.hint.measuring = जहाँ कॉपी सहेजेंगे, वहाँ उसके आकार जितनी जगह खाली चाहिए।
-
 journal.window.export.browser.started.body = फ़ाइल कहाँ सहेजी जाती है और डाउनलोड कब पूरा होता है, यह आपका ब्राउज़र या ऐप संभालता है। डाउनलोड रुके तो वहीं से फिर शुरू करें, या कॉपी तैयार रहने तक "कॉपी डाउनलोड करें" फिर चुनें।
 
 journal.window.export.browser.started.title = डाउनलोड शुरू हुआ
@@ -1376,8 +1372,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = आपके जर्नल का आकार मापा जा रहा है…
 
-journal.window.export.measuring.partial = आपके जर्नल का आकार मापा जा रहा है: { $days } में अब तक { $size } की गिनती हुई…
-
 journal.window.export.mode.full.label = पूरी कॉपी
 
 journal.window.export.mode.full.restore = इस कॉपी को रीस्टोर करने पर आपका जर्नल अपनी मौजूदा स्थिति में वापस आता है। इस जर्नल की रिकॉर्डिंग फिर चला सकते हैं और उनकी दोबारा प्रोसेसिंग कर सकते हैं।
@@ -1391,10 +1385,6 @@ journal.window.export.mode.light.label = प्रोसेस किए गए 
 journal.window.export.mode.light.restore = छोड़े गए ऑडियो और वीडियो तब तक चला या दोबारा प्रोसेस नहीं कर सकते जब तक वे आपके बैकअप में भी न हों।
 
 journal.window.export.mode.light.summary = बातचीत के सभी टेक्स्ट, सार, पहचानी गई इकाइयाँ, पहलू, फ़ोटो, इंपोर्ट की रखी गई मूल प्रतियाँ, मीडिया के अलावा इंपोर्ट, बिना प्रोसेस हुई या विफल रिकॉर्डिंग, सेटिंग्स और क्रेडेंशियल रखता है।
-
-journal.window.export.mode.measuring = आकार मापा जा रहा है…
-
-journal.window.export.mode.measuring.plus = अब तक { $size } गिना गया…
 
 journal.window.export.mode.needs.space = और जगह चाहिए
 
@@ -1481,10 +1471,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · तैयार ह
 journal.window.export.ready.save = कॉपी सहेजें…
 
 journal.window.export.ready.title = कॉपी तैयार है
-
-journal.window.export.sized.ago = आकार { $minutes } मिनट पहले मापा गया · { $days } · { $files }
-
-journal.window.export.sized.just.now = आकार अभी-अभी मापा गया · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } पर { $free } खाली है। छोटी कॉपी तैयार करने के लिए भी लगभग { $light } चाहिए। { $drive } पर जगह खाली करें, या Mac पर जर्नल ऐप के एडमिन टर्मिनल से सीधे बाहरी ड्राइव पर एक्सपोर्ट करें।
 

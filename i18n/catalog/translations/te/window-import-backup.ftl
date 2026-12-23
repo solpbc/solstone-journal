@@ -1167,8 +1167,6 @@ journal.window.backup.status.fact.latest.attempt = ఇటీవలి ప్ర�
 
 journal.window.backup.status.fact.name = బ్యాకప్
 
-journal.window.backup.status.fact.none.reported = ఏదీ నివేదించబడలేదు
-
 journal.window.backup.status.fact.off = ఆఫ్
 
 journal.window.backup.status.fact.on = ఆన్
@@ -1316,8 +1314,6 @@ journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ క
 
 journal.window.export.browser.hint = ఈ కాపీని ఎక్కడ సేవ్ చేసినా సుమారు { $size } ఖాళీ కావాలి.
 
-journal.window.export.browser.hint.measuring = ఈ కాపీని ఎక్కడ సేవ్ చేసినా దాని పరిమాణమంత ఖాళీ కావాలి.
-
 journal.window.export.browser.started.body = ఫైల్ ఎక్కడ సేవ్ అవుతుంది, ఎప్పుడు పూర్తవుతుంది అనేది మీ బ్రౌజర్ లేదా యాప్ చూసుకుంటుంది. ఆగిపోతే అక్కడే కొనసాగించండి లేదా ఈ కాపీ సిద్ధంగా ఉన్నప్పుడే "కాపీని డౌన్‌లోడ్ చేయండి" మళ్ళీ ఎంచుకోండి.
 
 journal.window.export.browser.started.title = డౌన్‌లోడ్ స్టార్ట్ అయింది
@@ -1422,8 +1418,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
 
-journal.window.export.measuring.partial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది: ఇప్పటివరకు { $days }లో { $size } లెక్కించింది…
-
 journal.window.export.mode.full.label = పూర్తి కాపీ
 
 journal.window.export.mode.full.restore = ఈ కాపీని రీస్టోర్ చేస్తే మీ జర్నల్ ప్రస్తుతం ఉన్నట్టే తిరిగి వస్తుంది. ఈ జర్నల్‌లోని రికార్డింగ్‌ల ప్లేబ్యాక్, మళ్ళీ ప్రాసెస్ చేసే సదుపాయం కూడా వస్తాయి.
@@ -1437,10 +1431,6 @@ journal.window.export.mode.light.label = ప్రాసెస్ అయిన �
 journal.window.export.mode.light.restore = మినహాయించిన ఆడియో, వీడియో మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప వాటిని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
 
 journal.window.export.mode.light.summary = ప్రతి ట్రాన్స్క్రిప్ట్, సారాంశం, ఎంటిటీ, ఫాసెట్, ఫోటో, ఉంచిన దిగుమతి అసలు ప్రతి, మీడియా కాని దిగుమతి, ప్రాసెస్ కాని లేదా విఫలమైన రికార్డింగ్, మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంచుతుంది.
-
-journal.window.export.mode.measuring = కొలుస్తోంది…
-
-journal.window.export.mode.measuring.plus = ఇప్పటివరకు { $size } లెక్కించింది…
 
 journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
 
@@ -1527,10 +1517,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · సిద్ధం 
 journal.window.export.ready.save = కాపీని సేవ్ చేయండి…
 
 journal.window.export.ready.title = కాపీ సిద్ధంగా ఉంది
-
-journal.window.export.sized.ago = { $minutes } ని క్రితం పరిమాణం లెక్కించింది · { $days } · { $files }
-
-journal.window.export.sized.just.now = ఇప్పుడే పరిమాణం లెక్కించింది · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలో journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎగుమతి చేయండి.
 

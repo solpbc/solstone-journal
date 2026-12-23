@@ -4100,10 +4100,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = अभी 
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = कोई सूचना रोकी नहीं गई है और कोई नई सूचना नहीं है
 
-journal.window.shared.status.pane.visible.text.notifications = सूचनाएँ
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = बिना अलर्ट की सूचनाएँ
-
 journal.window.shared.status.pane.visible.text.show.details = विवरण दिखाएँ
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages

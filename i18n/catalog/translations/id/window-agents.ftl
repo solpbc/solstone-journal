@@ -2805,8 +2805,6 @@ journal.window.backup.status.fact.latest.attempt = upaya terbaru
 
 journal.window.backup.status.fact.name = cadangan
 
-journal.window.backup.status.fact.none.reported = tidak ada yang dilaporkan
-
 journal.window.backup.status.fact.off = nonaktif
 
 journal.window.backup.status.fact.on = aktif

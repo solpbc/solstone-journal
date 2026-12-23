@@ -2839,8 +2839,6 @@ journal.window.backup.status.fact.latest.attempt = última tentativa
 
 journal.window.backup.status.fact.name = backup
 
-journal.window.backup.status.fact.none.reported = nada informado
-
 journal.window.backup.status.fact.off = desativado
 
 journal.window.backup.status.fact.on = ativado

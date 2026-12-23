@@ -3838,10 +3838,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = ยัง�
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = ไม่มีรายการที่พักไว้ และไม่มีรายการใหม่
 
-journal.window.shared.status.pane.visible.text.notifications = การแจ้งเตือน
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = การแจ้งเตือนแบบเงียบ
-
 journal.window.shared.status.pane.visible.text.show.details = แสดงรายละเอียด
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages

@@ -3841,10 +3841,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = အသိ�
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = ချန်ထားမှု မရှိပါ၊ အသစ်လည်း မရှိပါ
 
-journal.window.shared.status.pane.visible.text.notifications = အသိပေးချက်များ
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = အသံတိတ် အသိပေးချက်များ
-
 journal.window.shared.status.pane.visible.text.show.details = အသေးစိတ်ပြ
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages

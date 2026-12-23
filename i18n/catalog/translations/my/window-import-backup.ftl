@@ -1091,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = နောက်ဆုံး �
 
 journal.window.backup.status.fact.name = အရန်မိတ္တူ
 
-journal.window.backup.status.fact.none.reported = ဖော်ပြထားသည် မရှိပါ
-
 journal.window.backup.status.fact.off = ပိတ်ထားသည်
 
 journal.window.backup.status.fact.on = ဖွင့်ထားသည်
@@ -1237,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = မစီမံရသေး�
 
 journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် { $size } ခန့် လွတ်ရန် လိုသည်။
 
-journal.window.export.browser.hint.measuring = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် မိတ္တူပမာဏခန့် နေရာလွတ်ရန် လိုသည်။
-
 journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာတွင် ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
 
 journal.window.export.browser.started.title = ဒေါင်းလုဒ် စတင်ပြီး
@@ -1337,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
 
-journal.window.export.measuring.partial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်။ { $days } အတွက် ယခုထိ { $size } ရှိသည်…
-
 journal.window.export.mode.full.label = မိတ္တူအပြည့်
 
 journal.window.export.mode.full.restore = ဤမိတ္တူမှ ပြန်ယူလျှင် ဂျာနယ်ကို ယခုအတိုင်း ပြန်ရမည်။ ဤဂျာနယ်ထဲရှိ အသံဖိုင်များကို ဖွင့်ခြင်းနှင့် ပြန်စီမံလုပ်ဆောင်ခြင်းလည်း ပါသည်။
@@ -1352,10 +1346,6 @@ journal.window.export.mode.light.label = စီမံပြီး မီဒီ�
 journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူတွင်ပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
 
 journal.window.export.mode.light.summary = အသံမှ ကူးထားသည့်စာ၊ အနှစ်ချုပ်၊ မှတ်သားထားသည့် အရာ၊ ကဏ္ဍ၊ ဓာတ်ပုံ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်း၊ မီဒီယာမဟုတ်သည့် ထည့်သွင်းမှု၊ မစီမံရသေးသည့် သို့မဟုတ် မအောင်မြင်သည့် အသံဖိုင်၊ ဆက်တင်နှင့် အထောက်အထား အားလုံး ပါသည်။
-
-journal.window.export.mode.measuring = ပမာဏ တိုင်းနေသည်…
-
-journal.window.export.mode.measuring.plus = ယခုအထိ { $size } ရေတွက်ပြီး…
 
 journal.window.export.mode.needs.space = နေရာ ပိုလိုသည်
 
@@ -1442,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · { $when } တွင
 journal.window.export.ready.save = မိတ္တူ သိမ်း…
 
 journal.window.export.ready.title = မိတ္တူ အသင့်ဖြစ်ပြီ
-
-journal.window.export.sized.ago = { $minutes } မိနစ်က တိုင်းထားသည် · { $days } · { $files }
-
-journal.window.export.sized.just.now = ခုနက တိုင်းထားသည် · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } တွင် { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 

@@ -126,8 +126,6 @@ journal.window.export.breakdown.unprocessed.title = media belum diproses, gagal,
 
 journal.window.export.browser.hint = Anda perlu sekitar { $size } ruang kosong di mana pun Anda menyimpan salinan ini.
 
-journal.window.export.browser.hint.measuring = Anda perlu ruang kosong sekitar ukuran salinan di mana pun Anda menyimpan salinan ini.
-
 journal.window.export.browser.started.body = browser atau aplikasi Anda menangani tempat file disimpan dan kapan selesainya. jika berhenti, lanjutkan di sana atau pilih unduh salinan lagi selama salinan ini masih siap.
 
 journal.window.export.browser.started.title = unduhan dimulai
@@ -226,8 +224,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = mengukur jurnal Anda…
 
-journal.window.export.measuring.partial = mengukur jurnal Anda: { $size } terhitung sejauh ini di { $days }…
-
 journal.window.export.mode.full.label = salinan lengkap
 
 journal.window.export.mode.full.restore = memulihkan salinan ini mengembalikan jurnal Anda seperti sekarang, termasuk pemutaran dan pemrosesan ulang untuk rekaman di jurnal ini.
@@ -241,10 +237,6 @@ journal.window.export.mode.light.label = tanpa media yang diproses
 journal.window.export.mode.light.restore = Anda tidak dapat memutar atau memproses ulang audio dan video yang tidak disertakan kecuali Anda juga menyimpannya di cadangan.
 
 journal.window.export.mode.light.summary = menyimpan setiap transkrip, ringkasan, entitas, faset, foto, file asli impor yang disimpan, impor nonmedia, rekaman yang belum diproses atau gagal, serta pengaturan dan kredensial Anda.
-
-journal.window.export.mode.measuring = mengukur…
-
-journal.window.export.mode.measuring.plus = { $size } terhitung sejauh ini…
 
 journal.window.export.mode.needs.space = perlu ruang lebih
 
@@ -333,10 +325,6 @@ journal.window.export.ready.meta.dated = { $mode } · { $size } · disiapkan { $
 journal.window.export.ready.save = simpan salinan…
 
 journal.window.export.ready.title = salinan siap
-
-journal.window.export.sized.ago = diukur { $minutes } mnt lalu · { $days } · { $files }
-
-journal.window.export.sized.just.now = diukur baru saja · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } memiliki { $free } ruang kosong. menyiapkan salinan yang lebih kecil pun perlu sekitar { $light }. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
 
@@ -807,12 +795,6 @@ journal.window.health.heading.status.state.couldn.t.be.loaded = status tidak dap
 journal.window.health.history.caught.up.since = riwayat sudah terkini sejak { $day }
 
 journal.window.health.history.cost.consent = menyelesaikan { $recordings } segmen lama, { $day_outputs } output harian, dan { $activities } aktivitas menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
-
-journal.window.health.history.counts = { $recording_quantity ->
-   *[other] { $recordings } segmen dan { $output_quantity ->
-       *[other] { $outputs } output harian tersisa (tidak termasuk item yang disisihkan dan impor)
-    }
-}
 
 journal.window.health.history.rate.hourly = sekitar { $rate } per jam
 
@@ -1332,20 +1314,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 
 journal.window.health.schedule.summary.next = { $quantity ->
    *[other] { $count } terjadwal · berikutnya { $when }
-}
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-   *[other] pemeriksaan pencarian terakhir { $hours } jam yang lalu: { $updated_quantity ->
-       *[other] { $updated } diperbarui
-    }, { $removed_quantity ->
-       *[other] { $removed } dikeluarkan
-    }
-}
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-   *[other] pemeriksaan pencarian terakhir kurang dari satu jam yang lalu: { $updated } diperbarui, { $removed_quantity ->
-       *[other] { $removed } dikeluarkan
-    }
 }
 
 journal.window.health.search.queued = { $quantity ->

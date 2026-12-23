@@ -129,8 +129,6 @@ journal.window.export.breakdown.unprocessed.title = mídia não processada, com 
 
 journal.window.export.browser.hint = você vai precisar de cerca de { $size } livres onde quer que salve esta cópia.
 
-journal.window.export.browser.hint.measuring = você vai precisar de um espaço livre mais ou menos do tamanho da cópia onde quer que salve esta cópia.
-
 journal.window.export.browser.started.body = seu navegador ou app define onde o arquivo é salvo e quando termina. se parar, retome por lá ou selecione baixar cópia de novo enquanto esta cópia continuar pronta.
 
 journal.window.export.browser.started.title = download iniciado
@@ -241,8 +239,6 @@ journal.window.export.files.formatted =
 
 journal.window.export.measuring.initial = medindo seu diário…
 
-journal.window.export.measuring.partial = medindo seu diário: { $size } contados até agora em { $days }…
-
 journal.window.export.mode.full.label = cópia completa
 
 journal.window.export.mode.full.restore = restaurar esta cópia traz de volta seu diário como ele está agora, incluindo a reprodução e o reprocessamento das gravações deste diário.
@@ -256,10 +252,6 @@ journal.window.export.mode.light.label = sem mídia processada
 journal.window.export.mode.light.restore = você não vai poder reproduzir nem reprocessar o áudio e o vídeo omitidos, a menos que também os tenha no seu backup.
 
 journal.window.export.mode.light.summary = mantém cada transcrição, resumo, entidade, faceta, foto, arquivo original de importação guardado, importação que não é mídia, gravação não processada ou com falha, além das suas configurações e credenciais.
-
-journal.window.export.mode.measuring = medindo…
-
-journal.window.export.mode.measuring.plus = { $size } contados até agora…
 
 journal.window.export.mode.needs.space = precisa de mais espaço
 
@@ -346,10 +338,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · preparada às { $wh
 journal.window.export.ready.save = salvar cópia…
 
 journal.window.export.ready.title = cópia pronta
-
-journal.window.export.sized.ago = medido há { $minutes } min · { $days } · { $files }
-
-journal.window.export.sized.just.now = medido agora há pouco · { $days } · { $files }
 
 journal.window.export.space.both.macos = o { $drive } tem { $free } livres. preparar até a cópia menor exige cerca de { $light }. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app do diário no seu mac.
 
@@ -922,25 +910,6 @@ journal.window.health.heading.status.state.couldn.t.be.loaded = não foi possív
 journal.window.health.history.caught.up.since = histórico processado a partir de { $day }
 
 journal.window.health.history.cost.consent = concluir { $recordings } segmentos mais antigos, { $day_outputs } resultados diários e { $activities } atividades usa o modelo que você escolheu e pode gerar cobranças do seu provedor. o trabalho de hoje vem primeiro.
-
-journal.window.health.history.counts =
-    { $recording_quantity ->
-        [one] { $recordings } segmento e { $output_quantity ->
-            [one] { $outputs } resultado diário pendentes (sem contar itens separados e importações)
-            [many] { $outputs } de resultados diários pendentes (sem contar itens separados e importações)
-           *[other] { $outputs } resultados diários pendentes (sem contar itens separados e importações)
-        }
-        [many] { $recordings } de segmentos e { $output_quantity ->
-            [one] { $outputs } resultado diário pendentes (sem contar itens separados e importações)
-            [many] { $outputs } de resultados diários pendentes (sem contar itens separados e importações)
-           *[other] { $outputs } resultados diários pendentes (sem contar itens separados e importações)
-        }
-       *[other] { $recordings } segmentos e { $output_quantity ->
-            [one] { $outputs } resultado diário pendentes (sem contar itens separados e importações)
-            [many] { $outputs } de resultados diários pendentes (sem contar itens separados e importações)
-           *[other] { $outputs } resultados diários pendentes (sem contar itens separados e importações)
-        }
-    }
 
 journal.window.health.history.rate.hourly = cerca de { $rate } por hora
 
@@ -1636,56 +1605,6 @@ journal.window.health.schedule.summary.next =
         [one] { $count } programada · próxima { $when }
         [many] { $count } programadas · próxima { $when }
        *[other] { $count } programadas · próxima { $when }
-    }
-
-journal.window.health.search.last.check.elapsed =
-    { $hour_quantity ->
-        [one] última verificação da busca há { $hours } hora: { $updated_quantity ->
-            [one] { $updated } atualizado
-            [many] { $updated } atualizados
-           *[other] { $updated } atualizados
-        }, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
-        [many] última verificação da busca há { $hours } de horas: { $updated_quantity ->
-            [one] { $updated } atualizado
-            [many] { $updated } atualizados
-           *[other] { $updated } atualizados
-        }, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
-       *[other] última verificação da busca há { $hours } horas: { $updated_quantity ->
-            [one] { $updated } atualizado
-            [many] { $updated } atualizados
-           *[other] { $updated } atualizados
-        }, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
-    }
-
-journal.window.health.search.last.check.recent =
-    { $updated_quantity ->
-        [one] última verificação da busca há menos de uma hora: { $updated } atualizado, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
-        [many] última verificação da busca há menos de uma hora: { $updated } atualizados, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
-       *[other] última verificação da busca há menos de uma hora: { $updated } atualizados, { $removed_quantity ->
-            [one] { $removed } removido
-            [many] { $removed } removidos
-           *[other] { $removed } removidos
-        }
     }
 
 journal.window.health.search.queued =

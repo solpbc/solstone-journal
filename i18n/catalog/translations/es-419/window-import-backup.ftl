@@ -2024,8 +2024,6 @@ journal.window.backup.status.fact.latest.attempt = último intento
 
 journal.window.backup.status.fact.name = copia de seguridad
 
-journal.window.backup.status.fact.none.reported = ninguna informada
-
 journal.window.backup.status.fact.off = desactivada
 
 journal.window.backup.status.fact.on = activada
@@ -4429,12 +4427,6 @@ journal.window.export.disambig.merge = fusión: combina los días, entidades, fa
 
 journal.window.export.measuring.initial = midiendo tu diario…
 
-journal.window.export.measuring.partial = midiendo tu diario: { $size } hasta ahora en { $days }…
-
-journal.window.export.sized.just.now = medido justo ahora · { $days } · { $files }
-
-journal.window.export.sized.ago = medido hace { $minutes } min · { $days } · { $files }
-
 journal.window.export.check.again = revisar de nuevo
 
 journal.window.export.days.count = { $count ->
@@ -4462,10 +4454,6 @@ journal.window.export.mode.light.label = sin contenido multimedia procesado
 journal.window.export.mode.light.summary = conserva todas las transcripciones, resúmenes, entidades, facetas, fotos, originales de importaciones que guardaste, importaciones que no son multimedia y grabaciones que no se procesaron o cuyo procesamiento falló, además de tu configuración y tus credenciales.
 
 journal.window.export.mode.light.restore = no podrás reproducir ni volver a procesar el audio y el video que queden fuera, a menos que también estén en tu copia de seguridad.
-
-journal.window.export.mode.measuring = midiendo…
-
-journal.window.export.mode.measuring.plus = { $size } contados hasta ahora…
 
 journal.window.export.mode.savings = deja fuera { $size } de audio y video procesados
 
@@ -4570,8 +4558,6 @@ journal.window.export.space.device.desktop.body = esta copia ocupa { $needed } y
 journal.window.export.space.choose.another = elegir otra ubicación
 
 journal.window.export.browser.hint = necesitas aprox. { $size } libres donde guardes esta copia.
-
-journal.window.export.browser.hint.measuring = necesitas un espacio libre de aproximadamente el tamaño de la copia donde la guardes.
 
 journal.window.export.action.prepare.full = preparar copia completa
 

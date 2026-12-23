@@ -2752,7 +2752,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e64657374696e6174696f6e = enregistrer la destination
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e726574656e74696f6e = enregistrer la conservation
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e726574656e74696f6e = save these numbers
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e7374617274 = commencer
 
@@ -2936,7 +2936,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e7469746c65 = sauvegarde en pause
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e68696e74 = nombre de copies récentes à garder pour chaque intervalle.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e68696e74 = your journal keeps the newest copy from each hour, day, week and month, up to these numbers. cleanup can remove the rest.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e6c6162656c732e6461696c79 = chaque jour
 
@@ -2976,13 +2976,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7375636365737366756c2e6261636b7570 = dernière sauvegarde réussie
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e766572696669636174696f6e = dernière vérification
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e766572696669636174696f6e = last spot-check
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6e6f742e617661696c61626c65 = pas encore disponible
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6e6f742e796574 = pas encore
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e726574656e74696f6e = conservation
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e726574656e74696f6e = how many copies to keep
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e7365747570 = configurer ta clé de récupération
 
@@ -3024,7 +3024,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = les anciens fichiers d’origine ne sont plus proposés au retrait. ceux qui existent déjà uniquement dans ta sauvegarde y restent chiffrés et peuvent être restaurés à tout moment.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = choisis quelle quantité d’anciens médias peut quitter l’ordinateur de ton journal après vérification de la sauvegarde.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = choose how much older media can leave your journal's computer once a backup spot-check has passed.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = espace maximal sur l’ordinateur de ton journal pour les médias d’origine (audio, vidéo et images de l’écran) avant que des fichiers d’origine sauvegardés plus anciens figurent dans la liste pour être retirés.
 
@@ -3056,7 +3056,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e726573746f7265 = dernière restauration
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = dernière vérification
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = last spot-check
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = sur l’ordinateur de ton journal après le retrait
 
@@ -3162,7 +3162,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6573 = ta sauvegarde contiendra la seule copie de tes journées plus anciennes. si tu perds ta clé de récupération, personne ne pourra les récupérer, pas même { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = pour libérer de l’espace, le journal vérifie ta sauvegarde, puis liste les anciens fichiers d’origine dans la vue des fichiers d’origine. rien n’est supprimé de l’ordinateur de ton journal tant que tu n’as pas donné ton accord dans cette vue. ensuite, seule ta sauvegarde chiffrée garde une copie, et seule ta clé de récupération peut l’ouvrir.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = media offload then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = impossible d’ajouter les anciens médias à la sauvegarde chiffrée.
 
@@ -3178,11 +3178,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = la libération d’espace s’est arrêtée de façon inattendue. réessaie après la maintenance de la sauvegarde.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = la vérification de la sauvegarde a échoué. la libération d’espace attendra une vérification réussie.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = the last backup spot-check failed. media offload will wait for one that passes.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6d697373696e67 = la sauvegarde doit être vérifiée avant de libérer de l’espace.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6d697373696e67 = a backup spot-check needs to pass before media offload can start.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6f766572647565 = la vérification de la sauvegarde est en retard. la libération d’espace attend une nouvelle vérification.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6f766572647565 = a backup spot-check is overdue. media offload will wait for a new one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c65642e6c656164 = impossible de terminer la libération d’espace.
 
@@ -3786,15 +3786,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6c617465737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6e616d65 = sauvegarde
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6e6f6e652e7265706f72746564 = rien de signalé
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6666 = désactivé
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6e = activé
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f7065726174696f6e = opération
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = la dernière tentative de sauvegarde s’est terminée le { $completed_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = your last backup finished { $completed_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = your last backup finished { $completed_at }. the next one was due { $due_at } and hasn't finished yet.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = your last backup finished { $completed_at }. the next one is due { $due_at }.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6f7574636f6d652e756e6b6e6f776e = inconnu
 
@@ -3807,6 +3809,10 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v6f6666 = aucune sauvegarde automatique n’est planifiée.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v756e6b6e6f776e = la planification des sauvegardes automatiques est inconnue.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v706173736564 = the next backup was due { $due_at } and hasn't finished yet.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = the next backup is due { $due_at }.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e76697369626c652e746578742e746563686e6963616c2e64657461696c73 = détails techniques
 
@@ -3850,7 +3856,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e7265706f7369746f72792e696e2e796f75722e6261636b75702e73657474696e6773 = le dépôt configuré ne commence pas par { "s3:" } ou { "b2:" } comme l’exige le type de stockage. la sauvegarde s’est arrêtée. choisis un dépôt commençant par { "s3:" } ou { "b2:." }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = ces résultats enregistrés ne confirment ni le contenu à ta destination actuelle ni sa vérification.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = this is what your journal recorded, not a new check of your backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = cet ordinateur ne peut ni configurer ni restaurer la sauvegarde chiffrée.
 
@@ -7892,8 +7898,6 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f63657
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e62726f777365722e68696e74 = prévois environ { $size } d’espace libre là où tu enregistres cette copie.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e62726f777365722e68696e742e6d6561737572696e67 = prévois un espace libre d’environ la taille de la copie là où tu l’enregistres.
-
 m6a6f75726e616c2e77696e646f772e6578706f72742e62726f777365722e737461727465642e626f6479 = ton navigateur ou ton app gère où le fichier est enregistré et quand c’est terminé. si le téléchargement s’interrompt, reprends-le là ou choisis à nouveau de télécharger la copie tant que cette copie reste prête.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e62726f777365722e737461727465642e7469746c65 = téléchargement démarré
@@ -7998,9 +8002,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e66696c65732e666f726d6174746564 = { 
    *[other] { $count } fichiers
 }
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = calcul de la taille de ton journal…
-
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e7061727469616c = calcul de la taille de ton journal : { $size } déjà comptés sur { $days }…
+m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = counting your journal. a large one can take a while.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e66756c6c2e6c6162656c = copie complète
 
@@ -8015,10 +8017,6 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6c696768742e6c6162656c = 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6c696768742e726573746f7265 = tu ne pourras ni lire ni retraiter l’audio et la vidéo exclus à moins de les avoir aussi dans ta sauvegarde.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6c696768742e73756d6d617279 = garde toutes les transcriptions, les résumés, les entités, les facettes, les photos, les originaux importés et conservés, les importations sans médias, les enregistrements non traités ou en échec, ainsi que tes paramètres et identifiants.
-
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6d6561737572696e67 = calcul de la taille…
-
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6d6561737572696e672e706c7573 = { $size } déjà comptés…
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e6e656564732e7370616365 = espace insuffisant
 
@@ -8108,9 +8106,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e73617665 = enregistrer 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e7469746c65 = copie prête
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e61676f = taille calculée il y a { $minutes } min · { $days } · { $files }
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e636f756e74696e672e616761696e = counted { $measured_at } · { $days } · { $files }. counting again now.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6a7573742e6e6f77 = taille calculée à l’instant · { $days } · { $files }
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6f6e2e64617465 = counted { $measured_at } · { $days } · { $files }
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e73706163652e626f74682e6d61636f73 = il reste { $free } sur { $drive }. même la petite copie demande environ { $light }. libère de l’espace sur { $drive } ou exporte directement sur un disque externe depuis le terminal d’administration de l’app journal sur ton mac.
 
@@ -10608,9 +10606,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e69646
    *[other] inactif depuis { $seconds } s
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } ajoute des données à ton journal. le détail en direct n’est pas signalé pour l’instant.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } is adding to your journal.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } a ajouté des données à ton journal { $age }. le détail en direct n’est pas signalé pour l’instant.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } last added to your journal { $age }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e64656c69766572792e6c6173742e6b6e6f776e = dernier état connu : { $status }
 
@@ -10698,7 +10696,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e646576696365732e726563656e746c792e7
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e696e7370656374696f6e2e64657461696c73 = détails de l’inspection
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e7265766965772e6974656d732e6f6e2e686f6c64 = vérifier les éléments suspendus
+m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e7265766965772e6974656d732e6f6e2e686f6c64 = review set-aside items
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6572726f72732e6164766963652e696d706f7274 = échec de l’importation. vérifie le fichier source et réessaie, ou { $log_link_start }consulte les logs de l’importateur de fichiers{ $log_link_end }.
 
@@ -10836,29 +10834,23 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = terminer le traitement de { $recordings } segments anciens, { $day_outputs } résultats quotidiens et { $activities } activités utilise le modèle que tu as choisi. ton fournisseur pourrait te facturer des frais. les tâches du jour passent en premier.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] il reste { $recordings } segment et { $i18nCategory-output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
-    [many] il reste { $recordings } de segments et { $i18nCategory-output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
-   *[other] il reste { $recordings } segments et { $i18nCategory-output_quantity ->
-        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
-        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
-       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
-    }
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = imports, set-aside items and the last week aren't counted.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6f757470757473 = { $i18nCategory ->
+    [one] { $count } daily output left
+   *[other] { $count } daily outputs left
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e7365676d656e7473 = { $i18nCategory ->
+    [one] { $count } segment left
+   *[other] { $count } segments left
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e726174652e686f75726c79 = environ { $rate } par heure
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e63757272656e74 = { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e63757272656e74 = days up to { $through_day }: { $metrics }.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e7374616c65 = dernière vérification : { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e7374616c65 = when last checked, days up to { $through_day }: { $metrics }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696d706f727465722e6f70656e2e696d706f7274 = ouvrir l’importation
 
@@ -10900,12 +10892,31 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e636f76657261676
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e64657461696c732e74726967676572 = détails
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e61637469766974696573 = { $i18nCategory ->
+    [one] { $count } activity
+   *[other] { $count } activities
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e626f6479 = ajouter une facette la ramène dans tes vues. la déplacer vers la corbeille y déplace aussi tout ce qui est enregistré dans la facette, et tu peux la récupérer là jusqu’à sa date d’effacement.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e66696c6573 = { $i18nCategory ->
     [one] { $count } fichier
     [many] { $count } de fichiers
    *[other] { $count } fichiers
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e626f6479 = { $i18nCategory ->
+    [one] your journal made this when it couldn't file an activity under one of your facets. you can leave it as it is. moving it to the trash takes everything in it too, and you can recover it there until its erase date.
+   *[other] your journal made these when it couldn't file an activity under one of your facets. you can leave them as they are. moving one to the trash takes everything in it too, and you can recover it there until its erase date.
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e636f6e6669726d2e626f6479 = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6e616d65 = folder "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e7469746c65 = { $i18nCategory ->
+    [one] your journal has { $count } leftover folder
+   *[other] your journal has { $count } leftover folders
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6d6f7265 = { $i18nCategory ->
@@ -11460,7 +11471,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d616
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e72756e2e6261636b7570 = sauvegarde
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e7665726966792e6261636b75702e636865636b = vérification de la sauvegarde
+m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e7665726966792e6261636b75702e636865636b = backup spot-check
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6865616c74682e6d61726b2e7261772e6f726967696e616c2e6d656469612e726576696577 = vérification des médias d’origine
 
@@ -11518,52 +11529,21 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e73756d6d6172792e6
    *[other] { $count } tâches planifiées · prochaine { $when }
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e6c6173742e636865636b2e656c6170736564 = { $i18nCategory ->
-    [one] dernière vérification de la recherche il y a { $hours } heure : { $i18nCategory-updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-    [many] dernière vérification de la recherche il y a { $hours } d’heures : { $i18nCategory-updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-   *[other] dernière vérification de la recherche il y a { $hours } heures : { $i18nCategory-updated_quantity ->
-        [one] { $updated } mis à jour
-        [many] { $updated } mis à jour
-       *[other] { $updated } mis à jour
-    }, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
+m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e656c6170736564 = { $i18nCategory ->
+    [one] last checked { $count } hour ago
+   *[other] last checked { $count } hours ago
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e6c6173742e636865636b2e726563656e74 = { $i18nCategory ->
-    [one] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-    [many] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
-   *[other] dernière vérification de la recherche il y a moins d’une heure : { $updated } mis à jour, { $i18nCategory-removed_quantity ->
-        [one] { $removed } supprimé
-        [many] { $removed } supprimés
-       *[other] { $removed } supprimés
-    }
+m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e726563656e74 = last checked less than an hour ago
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e72656d6f766564 = { $i18nCategory ->
+    [one] { $count } removed from search
+   *[other] { $count } removed from search
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e75706461746564 = { $i18nCategory ->
+    [one] { $count } updated in search
+   *[other] { $count } updated in search
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e717565756564 = { $i18nCategory ->
@@ -12378,6 +12358,14 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6461792e7374657
    *[other] { $day } : { $count } étapes ne se sont pas terminées ({ $steps }).
 }
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e66696c65732e6173696465 = { $i18nCategory ->
+    [one] { $count } file can't be processed, and trying again won't help.
+   *[other] { $i18nCategory-days_quantity ->
+        [one] { $count } files from { $days } day can't be processed, and trying again won't help.
+       *[other] { $count } files over { $days } days can't be processed, and trying again won't help.
+    }
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6f70656e2e7472616e73637269707473 = ouvrir dans les transcriptions
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e70616765 = page { $page } sur { $pages }
@@ -12452,10 +12440,14 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792
    *[other] { $total } éléments mis en attente dans tout ton journal.
 }
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e6173696465 = { $i18nCategory ->
+    [one] { $total } item set aside across your journal.
+   *[other] { $total } items set aside across your journal.
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
-    [one] { $total } élément mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-    [many] { $total } d’éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-   *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+    [one] { $total } item set aside across your journal · { $retryable } can be tried again.
+   *[other] { $total } items set aside across your journal · { $retryable } can be tried again.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
@@ -26471,10 +26463,6 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e6e6f7468696e672e68656c642e6261636b2e6e6f7468696e672e6e6577 = rien n’est mis de côté, rien de nouveau
 
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e6e6f74696669636174696f6e73 = notifications
-
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e71756965742e6e6f74696669636174696f6e73 = notifications silencieuses
-
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e73686f772e64657461696c73 = afficher les détails
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e736f6c73746f6e652e6170702e696e7374616c6c2e6c696e75782e7061636b61676573 = solstone.app/install#linux-packages
@@ -26483,7 +26471,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e756e6b6e6f776e = inconnu
 
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e7570646174652e7374617475732e756e6b6e6f776e = état des mises à jour inconnu
+m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e7570646174652e7374617475732e756e6b6e6f776e = can't tell if there's an update
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e766965772e6465766963652e6865616c7468 = voir l’état des appareils →
 
@@ -26582,6 +26570,8 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e62616467652e726576696577 = ({ $count 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e62616467652e756e6365727461696e = (état non confirmé)
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e636f6e6e656374696e67 = connexion en cours…
+
+m6a6f75726e616c2e77696e646f772e7368656c6c2e636f6e6e656374696f6e2e64657461696c73 = connection details
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e6572726f722e70696e6e65642e6d7573742e62652e612e626f6f6c65616e = pinned doit être un booléen
 
