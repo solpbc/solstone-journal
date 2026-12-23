@@ -649,7 +649,11 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.relativeTime = (ms) => `${Math.round(ms / 60000)} min`;
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.ConveyModalLayer = { reconcile() {} };
-  window.appEvents = { buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {} };
+  window.appEvents = {
+    buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {},
+    linkLost: () => false, onLink: () => () => {}, verify: () => Promise.resolve(true),
+  };
+  window.writeOutcome = (error, { refused = [] } = {}) => (refused.includes(error.reasonCode) ? 'refused' : 'unknown');
   window.__SOL_ENTRY_TABLE__ = { views: { stats: { contract: true, fragment: '/app/stats/workspace', scripts: [], styles: [] } } };
   window.solShellData = { apps: [{ name: 'stats', label: 'stats', workspace_url: '/app/stats/workspace' }] };
 
@@ -672,6 +676,7 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
           const error = new Error(`HTTP ${status}`);
           error.status = status;
           error.serverMessage = body?.error;
+          error.reasonCode = body?.reason_code;
           reject(error);
         } else resolve(body);
       },
@@ -759,10 +764,11 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.confirm = () => { throw new Error("browser confirm is forbidden"); };
   loadWindowCatalog(context);
   const shell = env.shellDir;
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
+  window.solContinuity = { onReturn: (fn) => { page.back = fn; return () => {}; }, resting: () => false };
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'writes.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
@@ -1114,7 +1120,7 @@ module.exports = async function statsContractCases(crateDir) {
     for (const [answer, status, after] of [
       [{ status: 'queued' }, 200, 'queued'],
       [{ status: 'already_complete', message: 'already done' }, 200, 'again'],
-      [{ error: 'no' }, 503, 'again'],
+      [{ error: 'no', reason_code: 'reprocess_past_only' }, 400, 'again'],
     ]) {
       const p = await boot(env);
       p.holds.push(isWrite);
@@ -1145,6 +1151,49 @@ module.exports = async function statsContractCases(crateDir) {
         assert.ok(status_ === (status === 200 ? 'already done' : 'no'), `the line says what happened (${status_})`);
       }
     }
+  });
+
+  await test('a request nobody confirmed says so, and a second one asks the owner first', async () => {
+    for (const lose of [(call) => call.answer({ error: 'no' }, 500), (call) => call.fail(new TypeError('no answer')), (call) => call.answer({ odd: true })]) {
+      const p = await boot(env);
+      p.holds.push(isWrite);
+      const button = p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+      p.press(button);
+      await settle();
+      lose(p.writes()[0]);
+      await settle();
+      assert.ok(button.getAttribute('aria-disabled') === null, 'it can be pressed again');
+      assert.ok(p.q('[data-backlog-status="20261110"]').textContent === p.window.SolWrites.unsettledText('unconfirmed'));
+    }
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const button = p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    p.press(button);
+    await settle();
+    p.writes()[0].fail(new TypeError('no answer'));
+    await settle();
+    p.press(button);
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the answer');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    assert.ok(button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === null, 'queued');
+  });
+
+  await test('coming back reads the statistics again and keeps the page when that read is missed', async () => {
+    const p = await boot(env);
+    const card = p.q('.stat-card');
+    p.holds.push(isStats);
+    p.back();
+    await settle();
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === 2);
+    p.held().forEach((call) => call.fail(new TypeError('no answer')));
+    await settle();
+    assert.ok(p.q('.stat-card') === card, 'what was drawn stays');
+    assert.ok(p.byId('stats-read-error'));
   });
 
   await test('"redo from scratch" keeps focus; a declined confirm leaves it as it was', async () => {

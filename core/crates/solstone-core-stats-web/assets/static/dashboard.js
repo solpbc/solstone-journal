@@ -1194,6 +1194,12 @@
     return null;
   }
 
+  // Answered before a day is queued or anything of it is written.
+  const REPROCESS_REFUSED = [
+    'missing_required_field', 'invalid_request_value', 'invalid_day',
+    'reprocess_past_only', 'reprocess_no_thinking_engine'
+  ];
+
   function mountStats(ctx) {
     const root = document.querySelector('.dashboard[data-stats-url]');
     if (!root) throw new Error('stats markup is missing');
@@ -1292,33 +1298,43 @@
       if (ctx.disposed) return;
       writes.set(day, {state: 'busy', text: ''});
       applyWrite(day);
-      ctx.read('/app/health/api/reprocess', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({day, flavor})
-      })
-        .then(result => {
-          if (ctx.disposed) return;
-          if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff' || result.status === 'saved')) {
-            const fallbackText = result.status === 'saved'
-              ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
-              : '';
-            writes.set(day, {state: null, text: (typeof result.message === 'string' && result.message.trim()) || fallbackText});
-          } else if (result && result.ok !== false && result.status === 'queued') {
-            writes.set(day, {state: 'queued', text: C.QUEUED_FEEDBACK});
-          } else {
-            writes.set(day, {state: null, text: window.JournalI18n.render('journal.window.stats.reprocess.unconfirmed')});
-          }
-          applyWrite(day);
-        })
-        .catch(err => {
-          if (ctx.disposed) return;
-          if (window.logError) {
-            window.logError(err, {context: 'stats: reprocess failed'});
-          }
-          writes.set(day, {state: null, text: err && err.serverMessage ? err.serverMessage : window.JournalI18n.render('journal.window.stats.try.again')});
-          applyWrite(day);
-        });
+      const tell = result => {
+        if (ctx.disposed || result.state === 'dropped') return;
+        writes.set(day, reprocessed(result));
+        applyWrite(day);
+      };
+      tell(await window.SolWrites.settle(ctx, {
+        subject: `reprocess:${day}`,
+        kind: 'reprocess',
+        intent: flavor,
+        refused: REPROCESS_REFUSED,
+        send: () => ctx.read('/app/health/api/reprocess', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({day, flavor}),
+          noAuthRedirect: true
+        }),
+        late: tell
+      }));
+    }
+
+    // What the day's row says and does after a press.
+    function reprocessed({state, value, error}) {
+      if (error && window.logError) {
+        window.logError(error, {context: 'stats: reprocess failed'});
+      }
+      if (state === 'refused' || state === 'denied') {
+        return {state: null, text: error?.serverMessage || window.JournalI18n.render('journal.window.stats.try.again')};
+      }
+      if (state !== 'saved') return {state: null, text: window.SolWrites.unsettledText(state)};
+      if (value?.ok !== false && value?.status === 'queued') return {state: 'queued', text: C.QUEUED_FEEDBACK};
+      if (['already_complete', 'current_degraded', 'held_by_backoff', 'saved'].includes(value?.status)) {
+        const fallbackText = value.status === 'saved'
+          ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
+          : '';
+        return {state: null, text: (typeof value.message === 'string' && value.message.trim()) || fallbackText};
+      }
+      return {state: null, text: window.SolWrites.unsettledText('unconfirmed')};
     }
 
     // Draws an answer. One that draws what is already drawn leaves the page
@@ -1426,6 +1442,7 @@
       }
     });
 
+    ctx.onReturn(() => { load(null); });
     load(null);
   }
 
