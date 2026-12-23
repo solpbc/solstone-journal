@@ -28536,6 +28536,149 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
     assert_eq!(healed["notes_total"], 3);
 }
 
+/// Two weeks at one spot: what was reported on arriving, and what was reported
+/// on leaving 14 days later, 120 m away, are one stay wherever an agent asks.
+#[test]
+fn a_stay_over_many_nights_is_the_same_in_every_answer() {
+    use solstone_core_location::places::{Place, PlaceStore};
+
+    const DAY: &str = "20260303";
+    let journal = body_record_journal(true);
+    let root = journal.path();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    for day in 3..=15 {
+        let folder = format!("chronicle/202603{day:02}/laptop/090000_300");
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let (gate, cabin) = (51.5150, 51.51608);
+    let report = |day: &str, segment: &str, ends: (&str, Option<&str>), at: (u32, f64)| {
+        let dir = root.join(format!("chronicle/{day}/phone_location/{segment}"));
+        fs::create_dir_all(&dir).unwrap();
+        let line = json!({"arrival": ends.0, "departure": ends.1, "h_acc": at.0, "lat": at.1,
+            "lon": -0.0815, "schema": "solstone.location.visit/1"});
+        let header = json!({"accuracy": "full", "fix_count": 0, "gap": false, "kind": "location",
+            "platform": "ios", "schema": "solstone.location.segment/1", "source": "location",
+            "tier": "balanced"});
+        fs::write(dir.join("location.jsonl"), format!("{header}\n{line}\n")).unwrap();
+        dir
+    };
+    let arrived = report(
+        "20260302",
+        "180000_300",
+        ("2026-03-02T18:00:00Z", None),
+        (25, gate),
+    );
+    let left = report(
+        "20260316",
+        "080000_300",
+        ("2026-03-02T18:01:00Z", Some("2026-03-16T08:00:00Z")),
+        (40, cabin),
+    );
+    report(
+        "20260317",
+        "110000_300",
+        ("2026-03-17T10:00:00Z", Some("2026-03-17T11:00:00Z")),
+        (40, 51.6),
+    );
+    let place = |name: &str, latitude: f64| Place {
+        id: name.to_owned(),
+        latitude,
+        longitude: -0.0815,
+        name: Some(name.to_owned()),
+        alias: None,
+        hidden: false,
+        days: Vec::new(),
+        dormant: false,
+    };
+    PlaceStore {
+        version: 1,
+        places: vec![place("Front Gate", gate), place("Cabin", cabin)],
+    }
+    .write(root)
+    .unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let categories = ["transcripts", "facets", "places", "places_full"];
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: categories.map(str::to_owned).into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let week = |day: &str| {
+        let args = json!({"day_from": day, "day_to": day, "include": ["places"]});
+        probe(&journal, "get_week", args).unwrap()
+    };
+    let search = |day: &str| {
+        let args = json!({"query": "arrived", "kind": "places", "day_from": day, "day_to": day});
+        let found = probe(&journal, "search", args).unwrap();
+        found["results"].as_array().unwrap().clone()
+    };
+
+    let answer = week(DAY);
+    let listed = &answer["days"][0]["summary"]["places"];
+    let fetched = probe(&journal, "fetch", json!({"reference": listed["reference"]})).unwrap();
+    for items in [&listed["items"], &fetched["items"]] {
+        let items = items.as_array().unwrap();
+        assert_eq!(items.len(), 1, "{items:?}");
+        assert_eq!(items[0]["place"], "Front Gate");
+        assert_eq!(items[0]["start"], "18:01");
+        assert_eq!(items[0]["start_day"], "20260302");
+        assert_eq!(items[0]["end"], "08:00");
+        assert_eq!(items[0]["end_day"], "20260316");
+    }
+    let found = search(DAY);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].to_string().contains("Front Gate"), "{found:?}");
+    // The roster beside those days says the same: one stay, at that one place,
+    // for all of the day, though its last report is 13 recorded days on.
+    let roster = answer["places"].as_array().unwrap();
+    assert_eq!(roster.len(), 1, "{roster:?}");
+    assert_eq!(roster[0]["id"], "Front Gate");
+    assert_eq!(roster[0]["visits"], 1);
+    assert_eq!(roster[0]["duration_sec"], 86_400);
+    // A visit within its day needs no date.
+    let within = week("20260317");
+    let item = &within["days"][0]["summary"]["places"]["items"][0];
+    assert_eq!(item["start"], "10:00");
+    assert!(item.get("start_day").is_none() && item.get("end_day").is_none());
+
+    // Neither report is served once its recording is being deleted, though no
+    // day has been built again.
+    let hold = |segment: &Path| {
+        let name = segment.file_name().unwrap().to_str().unwrap();
+        let held = segment.with_file_name(format!(".removing_{name}"));
+        fs::rename(segment, &held).unwrap();
+        held
+    };
+    let held = hold(&arrived);
+    let answer = week(DAY);
+    assert!(!answer.to_string().contains("Front Gate"), "{answer}");
+    assert_eq!(
+        answer["days"][0]["summary"]["places"]["items"][0]["place"],
+        "Cabin"
+    );
+    assert_eq!(search(DAY), Vec::<Value>::new());
+    fs::rename(&held, &arrived).unwrap();
+    assert_eq!(search(DAY).len(), 1);
+    hold(&left);
+    let answer = week(DAY).to_string();
+    assert!(!answer.contains("Front Gate") && !answer.contains("Cabin"));
+    assert_eq!(search(DAY), Vec::<Value>::new());
+}
+
 #[test]
 fn an_overnight_stay_counts_on_each_day_in_the_range_and_on_no_other() {
     use solstone_core_location::places::{Place, PlaceStore};

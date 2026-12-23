@@ -11,7 +11,7 @@ use jiff::civil::{Date, Time};
 
 use crate::day::{DayLocation, Entry, LocalTime, Point};
 use crate::places::PlaceStore;
-use crate::record::Precision;
+use crate::record::{Platform, Precision};
 
 const DAY_SECONDS: u32 = 24 * 60 * 60;
 
@@ -52,7 +52,7 @@ impl DayBeside {
             };
         };
         let located = crate::projection::read_build_record(journal, day)
-            .and_then(|_| crate::read_journal_day(journal, day).ok());
+            .and_then(|_| crate::read_journal_day(journal, day, &store).ok());
         Self {
             day: located,
             store,
@@ -74,9 +74,11 @@ impl DayBeside {
         let (entry, length) = day
             .entries
             .iter()
+            .filter(|entry| !left_behind(day, entry))
             .filter_map(|entry| {
                 let (start, end) = covered_instants(entry, &day.day)?;
-                (start <= instant && instant <= end).then_some((entry, end - start))
+                (start <= instant && instant <= end && speaks_for(entry, &day.day, instant))
+                    .then_some((entry, end - start))
             })
             .max_by_key(|(entry, length)| (rank(entry), std::cmp::Reverse(*length)))?;
         // The covering entry wins even when it says nothing, so an entry at a
@@ -145,9 +147,57 @@ fn covered_instants(entry: &Entry, day: &str) -> Option<(i64, i64)> {
     (start <= end).then_some((start, end))
 }
 
+/// Whether a stay says where its device was and not where the owner may have
+/// been: the device sent nothing on this day and another one did. An iPad left at
+/// home for a week is there on every day of a trip. A photo or a check-in is a
+/// moment, not a device that went along.
+pub fn left_behind(day: &DayLocation, entry: &Entry) -> bool {
+    let moment = |entry: &Entry| {
+        let platform = day.devices[entry.device()].platform;
+        matches!(platform, Platform::Photo | Platform::CheckIn)
+    };
+    if moment(entry) {
+        return false;
+    }
+    let sent = |entry: &&Entry| {
+        !moment(entry) && entry.sources().iter().any(|source| source.day == day.day)
+    };
+    let device = entry.device();
+    let mut others = false;
+    for sent in day.entries.iter().filter(sent) {
+        if sent.device() == device {
+            return false;
+        }
+        others = true;
+    }
+    others
+}
+
+/// Whether a day's entry answers for `instant`. A stay over several midnights is
+/// on every day it covers, and each of those answers for itself.
+fn speaks_for(entry: &Entry, day: &str, instant: i64) -> bool {
+    let Entry::Visit {
+        arrival: Some(arrival),
+        departure: Some(departure),
+        ..
+    } = entry
+    else {
+        return true;
+    };
+    let on = |time: &LocalTime| time.offset.to_datetime(time.utc).date();
+    if (on(departure) - on(arrival)).get_days() <= 1 {
+        return true;
+    }
+    jiff::Timestamp::new(instant, 0).is_ok_and(|utc| {
+        let offset = arrival.offset;
+        LocalTime { utc, offset }.day() == day
+    })
+}
+
 /// The entry covering the middle of `span`. The device that recorded the
 /// activity wins over another, a visit or stay over loose readings, precise
-/// readings over approximate ones, and a shorter entry over a longer one.
+/// readings over approximate ones, and a shorter entry over a longer one. A
+/// device that may have been left somewhere says nothing of another's activity.
 pub fn location_beside(
     day: &DayLocation,
     store: &PlaceStore,
@@ -155,17 +205,17 @@ pub fn location_beside(
     stream: Option<&str>,
 ) -> Option<Beside> {
     let middle = span.0 + span.1.saturating_sub(span.0) / 2;
+    let same_stream = |entry: &Entry| {
+        stream.is_some_and(|stream| entry.sources().iter().any(|source| source.stream == stream))
+    };
     day.entries
         .iter()
+        .filter(|entry| same_stream(entry) || !left_behind(day, entry))
         .filter_map(|entry| {
             let (start, end) = covered(entry, &day.day)?;
             (start <= middle && middle <= end).then_some((entry, end - start))
         })
-        .max_by_key(|(entry, length)| {
-            let same_stream = stream
-                .is_some_and(|stream| entry.sources().iter().any(|source| source.stream == stream));
-            (same_stream, rank(entry), std::cmp::Reverse(*length))
-        })
+        .max_by_key(|(entry, length)| (same_stream(entry), rank(entry), std::cmp::Reverse(*length)))
         .and_then(|(entry, _)| describe(day, store, entry, None, Some(middle)))
 }
 

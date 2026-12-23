@@ -518,6 +518,73 @@ fn wake_day_keeps_source_sleep_stages_and_visit() {
     });
 }
 
+/// A stay is a row on each day it covers and one visit, though a page of seven
+/// days ends inside it.
+#[test]
+fn a_stay_over_several_nights_is_one_visit() {
+    use std::fs;
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        for (segment, ends) in [
+            (
+                "20261009/phone_mobile-segment/120000_300",
+                ("2026-10-05T18:00:00Z", "2026-10-09T18:00:00Z"),
+            ),
+            (
+                "20261010/phone_mobile-segment/120000_300",
+                ("2026-10-10T17:00:00Z", "2026-10-10T18:00:00Z"),
+            ),
+        ] {
+            let dir = root.join("chronicle").join(segment);
+            fs::create_dir_all(&dir).unwrap();
+            let line = json!({"arrival":ends.0,"departure":ends.1,"h_acc":40,"lat":39.7527,"lon":-105.0001,"schema":"solstone.location.visit/1"});
+            fs::write(dir.join("location.jsonl"), format!(
+                "{}\n{line}\n",
+                r#"{"accuracy":"full","fix_count":0,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"full"}"#
+            )).unwrap();
+        }
+        solstone_core_location::reconcile_journal(
+            root,
+            &mut solstone_core_location::Reconciler::default(),
+        )
+        .unwrap();
+        let params = json!({"from":"2026-10-01","to":"2026-10-10"});
+        let result = get(ctx, "places", params.clone());
+        let ends: Vec<_> = (result["items"].as_array().unwrap().iter())
+            .map(|row| {
+                let text = |field: &str| row[field].as_str().unwrap_or_default().to_owned();
+                (text("day"), text("start_day"), text("end_day"))
+            })
+            .collect();
+        let row =
+            |day: &str, start: &str, end: &str| (day.to_owned(), start.to_owned(), end.to_owned());
+        let mut expected = vec![
+            row("2026-10-05", "", "2026-10-09"),
+            row("2026-10-06", "2026-10-05", "2026-10-09"),
+            row("2026-10-07", "2026-10-05", "2026-10-09"),
+            row("2026-10-08", "2026-10-05", "2026-10-09"),
+            row("2026-10-09", "2026-10-05", ""),
+            row("2026-10-10", "", ""),
+        ];
+        let mut ends = ends;
+        ends.sort();
+        expected.sort();
+        assert_eq!(ends, expected);
+        let places = result["places"].as_array().unwrap();
+        assert_eq!(places.len(), 1, "{result}");
+        assert_eq!(places[0]["visits"], 2);
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../../../contracts/tiles/journal-v1/places.schema.json"
+        ))
+        .unwrap();
+        let actual = json!({"op":"journal.v1.places","params":params,"result":result});
+        jsonschema::validator_for(&schema)
+            .unwrap()
+            .validate(&actual)
+            .unwrap();
+    });
+}
+
 #[test]
 fn reader_cancellation_and_paired_truncation() {
     with_journal(|ctx| {

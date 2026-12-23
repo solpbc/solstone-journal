@@ -225,6 +225,15 @@ impl Entry {
         }
     }
 
+    pub(crate) fn device(&self) -> usize {
+        match self {
+            Self::Readings { device, .. }
+            | Self::Visit { device, .. }
+            | Self::Stay { device, .. }
+            | Self::Unreadable { device, .. } => *device,
+        }
+    }
+
     pub fn sources(&self) -> &[SourceRef] {
         match self {
             Self::Readings { sources, .. }
@@ -420,7 +429,7 @@ fn add_line(sources: &mut Vec<SourceRef>, located: &[LocatedSegment], source: us
 
 /// Assemble one day from its segments' location files, naming it from the
 /// area tier and, when the owner downloaded them, the location-accuracy packs.
-pub fn read_day(
+pub(crate) fn read_day(
     journal: &Path,
     day: &str,
     tier: &AreaTier,
@@ -529,7 +538,7 @@ pub(crate) fn name_stop(
 /// Assemble several days, each read once. A day still holding an arrival-only
 /// visit is completed from the day after it: the one listed next when it is
 /// the following day, else that day read on its own.
-pub fn read_days(
+pub(crate) fn read_days(
     journal: &Path,
     days: &[String],
     tier: &AreaTier,
@@ -2278,8 +2287,12 @@ pub(crate) mod tests {
 
         // Public entry point `read_journal_days_with_unnamed_readings` must also pass
         // `name_readings: false` (falsifies a `false -> true` flip in lib.rs).
-        let public_unnamed =
-            crate::read_journal_days_with_unnamed_readings(root.path(), &days).unwrap();
+        let public_unnamed = crate::read_journal_days_with_unnamed_readings(
+            root.path(),
+            &days,
+            &crate::places::PlaceStore::default(),
+        )
+        .unwrap();
         let public_reading = public_unnamed[0]
             .entries
             .iter()

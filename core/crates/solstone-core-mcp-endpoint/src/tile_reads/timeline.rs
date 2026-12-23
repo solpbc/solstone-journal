@@ -97,6 +97,8 @@ pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
 fn places(ctx: &Context<'_>, q: &Query, b: &mut Batch) -> Read<()> {
     let root = ctx.journal_root;
     let mut counts = BTreeMap::<String, (String, usize)>::new();
+    // A stay is listed on every day it covers, and is one visit.
+    let mut counted = std::collections::BTreeSet::new();
     'dates: for dates in q.days()?.chunks(7) {
         check(ctx)?;
         let (store, days) =
@@ -128,13 +130,29 @@ fn places(ctx: &Context<'_>, q: &Query, b: &mut Batch) -> Read<()> {
                 ) else {
                     continue;
                 };
-                if let Some(id) = v["place_id"].as_str() {
+                let ends = match entry {
+                    Entry::Visit {
+                        device,
+                        arrival: Some(arrival),
+                        departure: Some(departure),
+                        ..
+                    } => Some((
+                        day.devices[*device].key.clone(),
+                        arrival.utc.as_second(),
+                        departure.utc.as_second(),
+                    )),
+                    _ => None,
+                };
+                if let Some(id) = v["place_id"].as_str()
+                    && ends.is_none_or(|ends| counted.insert(ends))
+                {
                     counts
                         .entry(id.into())
                         .or_insert_with(|| (v["place"].as_str().unwrap_or_default().into(), 0))
                         .1 += 1;
                 }
-                b.push(Row::new(json!({"day":iso(&day.day)?,"start":v["start"],"end":v["end"],"place_id":v["place_id"],"name":v["place"],"area":v["area"],"lat":v["lat"],"lon":v["lon"]})).day(&day.day));
+                let date = |end: &str| v[end].as_str().map(iso).transpose();
+                b.push(Row::new(json!({"day":iso(&day.day)?,"start":v["start"],"start_day":date("start_day")?,"end":v["end"],"end_day":date("end_day")?,"place_id":v["place_id"],"name":v["place"],"area":v["area"],"lat":v["lat"],"lon":v["lon"]})).day(&day.day));
             }
         }
     }

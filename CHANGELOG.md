@@ -27,6 +27,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- once you've left, a stay over several nights now shows on every day it covers in search, beside your activities and to connected agents that can see your places. before, the first day had you arriving and never leaving, and the days between had nothing.
+- when a stay began or ended on another day, your connected agents now see which day. before, they saw only the time.
+- on a tile that lists your places, a visit past midnight now counts as one after you've left, not one for each day.
 - on the settings view, if your journal can't check which programs have reached it without a browser, closing local access now says so. before, it said none had.
 - in languages other than English, the headings and statuses in the list of runs on the thinking view are now in your language, and so is the card you see after confirming a voice your journal found.
 - when your journal couldn't open one of a day's folders, the map view could show that day as having no location. your journal could also forget the name you'd given a place, or that you'd hidden it, for example when the drive your recordings are on wasn't connected. now the map view says when it couldn't read part of a day, and your journal keeps those names and hidden places. any it already forgot need naming or hiding again.

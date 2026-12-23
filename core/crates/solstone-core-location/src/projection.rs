@@ -14,11 +14,18 @@
 //! Rebuilding is deterministic. An unchanged day writes nothing; a day whose
 //! segments changed is rebuilt from the segments that survive, and a day left
 //! with no location loses both files and its rows in the index.
+//!
+//! A stay over several nights is on every day it covers, days that sent nothing
+//! of their own included. Its whole report is kept under the day it ended, so
+//! each pass looks a second time once the days' stays are known, and writes
+//! again the days such a stay has reached, changed on or left ([`across`]).
 
+use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
@@ -32,10 +39,12 @@ use solstone_core_journal_io::{
 };
 
 use crate::accuracy::{Packs, StopWords};
+use crate::across;
 use crate::area::{AreaName, AreaTier};
 use crate::asset::AREA_TIER_SHA256;
 use crate::day::{
-    DayLocation, DeviceDirectory, Entry, LOCATION_FILE, LocalTime, Point, list_day, read_day,
+    DayLocation, DeviceDirectory, Entry, LOCATION_FILE, LocalTime, Point, list_day, name_stop,
+    read_day, read_day_visits,
 };
 use crate::places::{Place, PlaceStore, StayRecord};
 use crate::record::Platform;
@@ -45,9 +54,9 @@ pub const DAY_DOCUMENT: &str = "location.md";
 /// The build record, under `chronicle/<day>/health/`.
 pub const BUILD_RECORD: &str = "location.json";
 const RECORD_VERSION: u32 = 1;
-/// Bumped whenever [`render_day_document`] changes what it writes, so every
-/// day's document is rewritten once by the next pass.
-const DOCUMENT_VERSION: u32 = 4;
+/// Bumped whenever a day's document changes what it says of the same records, so
+/// each is rewritten once by the next pass.
+const DOCUMENT_VERSION: u32 = 5;
 /// Ends a record's `source` when some of the day couldn't be read. No marker
 /// token ends this way, so the record is never current: the day is built again,
 /// and until then it holds its places.
@@ -70,9 +79,14 @@ pub struct BuildRecord {
     pub visits: u64,
     pub devices: u64,
     /// The day's stays and visits that are precise enough to make a place,
-    /// for the places pass. This file is never indexed or shown to agents.
+    /// for the places pass and for the other days a stay covers. They are what
+    /// the day's own segments and the next day's tell, never a stay another
+    /// record put on this day. This file is never indexed or shown to agents.
     #[serde(default)]
     pub stays: Vec<StayRecord>,
+    /// What other days' records added to the document ([`across::told`]).
+    #[serde(default)]
+    pub across: String,
     /// The owner's place names the document was written with.
     #[serde(default)]
     pub names: String,
@@ -83,6 +97,7 @@ pub struct BuildRecord {
 pub fn stay_records(view: &DayLocation) -> Vec<StayRecord> {
     let mut records = Vec::new();
     for entry in &view.entries {
+        let mut offsets = None;
         let (device, start, end, point, kind) = match entry {
             Entry::Visit { sources, .. } if sources.iter().any(|source| source.day > view.day) => {
                 continue;
@@ -93,17 +108,21 @@ pub fn stay_records(view: &DayLocation) -> Vec<StayRecord> {
                 departure,
                 point,
                 ..
-            } => (
-                *device,
-                arrival.map(|time| time.utc.as_second()),
-                departure.map(|time| time.utc.as_second()),
-                point,
-                match view.devices[*device].platform {
-                    Platform::Photo => "photo",
-                    Platform::CheckIn => "check_in",
-                    _ => "reported",
-                },
-            ),
+            } => {
+                offsets = (arrival.zip(*departure))
+                    .map(|(from, to)| [from.offset.seconds(), to.offset.seconds()]);
+                (
+                    *device,
+                    arrival.map(|time| time.utc.as_second()),
+                    departure.map(|time| time.utc.as_second()),
+                    point,
+                    match view.devices[*device].platform {
+                        Platform::Photo => "photo",
+                        Platform::CheckIn => "check_in",
+                        _ => "reported",
+                    },
+                )
+            }
             Entry::Stay {
                 device,
                 first,
@@ -131,6 +150,7 @@ pub fn stay_records(view: &DayLocation) -> Vec<StayRecord> {
             margin_m,
             device: view.devices[device].key.clone(),
             kind: kind.to_owned(),
+            offsets,
         });
     }
     records
@@ -329,6 +349,30 @@ pub(crate) fn build_token_cached(
         })
         .unwrap_or("");
     format!("{current}+{next}")
+}
+
+/// The days' build records, each read once and only when asked for.
+pub(crate) struct Records<'a> {
+    journal: &'a Path,
+    read: RefCell<HashMap<String, Option<Rc<BuildRecord>>>>,
+}
+
+impl<'a> Records<'a> {
+    pub(crate) fn new(journal: &'a Path) -> Self {
+        Self {
+            journal,
+            read: RefCell::default(),
+        }
+    }
+
+    pub(crate) fn on(&self, day: &str) -> Option<Rc<BuildRecord>> {
+        if let Some(record) = self.read.borrow().get(day) {
+            return record.clone();
+        }
+        let record = read_build_record(self.journal, day).map(Rc::new);
+        (self.read.borrow_mut()).insert(day.to_owned(), record.clone());
+        record
+    }
 }
 
 /// Read a day's build record, if it has a current one.
@@ -756,7 +800,22 @@ fn rebuild_day_inner(
     // Read the marker before the segments: a removal that lands while this
     // build reads advances it, and the next pass rebuilds again.
     let mut source = build_token(journal, day);
-    let view = read_day(journal, day, tier, packs, directory, owner);
+    let mut view = read_day(journal, day, tier, packs, directory, owner);
+    // Before a stay kept under another day is put on this one: a record that
+    // held it would be read back as a report of its own.
+    let stays = stay_records(&view);
+    let records = Records::new(journal);
+    let across = across::told(day, &stays, &records, store, owner);
+    across::show_on_every_day(
+        std::slice::from_mut(&mut view),
+        &across::Journal {
+            store,
+            owner,
+            records: &records,
+            visits: &|day| read_day_visits(journal, day, tier, packs, directory, owner),
+            name: &|point| name_stop(tier, packs, point),
+        },
+    );
     let document = document_path(journal, day);
     let record = record_path(journal, day);
     // A deletion and a hide win over a folder that can't be read, so the page
@@ -806,7 +865,8 @@ fn rebuild_day_inner(
         readings: view.readings() as u64,
         visits: view.visits() as u64,
         devices: view.devices.len() as u64,
-        stays: stay_records(&view),
+        stays,
+        across,
         names: store.names_fingerprint(),
     };
     let changed = crate::day_display::publish(journal, &document, Some(&text), || {
@@ -890,6 +950,10 @@ pub struct Reconciler {
     places_current: bool,
     /// What the trash held when places were last worked out.
     trash: String,
+    /// The days the last pass found.
+    days: Vec<String>,
+    /// Whether every day's document has the stays other days' records put on it.
+    across_current: bool,
     /// The day's body documents, which share this pass.
     pub(crate) body: crate::body_day::BodyDays,
 }
@@ -959,6 +1023,11 @@ impl Reconciler {
         days.sort_unstable();
         self.seen.retain(|day, _| days.binary_search(day).is_ok());
         self.waiting.keep(&days);
+        if self.days != days {
+            // A stay may cover the new one, or have been kept under one that went.
+            self.across_current = false;
+            self.days.clone_from(&days);
+        }
         for day in &days {
             report.checked += 1;
             let token = build_token_cached(journal, day, cache);
@@ -1023,8 +1092,15 @@ impl Reconciler {
                         Rebuilt::Removed => report.removed += 1,
                         Rebuilt::Unchanged | Rebuilt::Nothing => {}
                     }
+                    let built = saved_record(journal, day);
                     // Written over one that didn't read, so its stays are new.
-                    self.places_current &= saved.is_ok() || saved_record(journal, day).is_err();
+                    self.places_current &= saved.is_ok() || built.is_err();
+                    // A stay at a hidden place moves without the document.
+                    let stays = |record: &std::io::Result<Option<BuildRecord>>| {
+                        (record.as_ref().ok().and_then(Option::as_ref))
+                            .map(|record| record.stays.clone())
+                    };
+                    self.across_current &= stays(&saved) == stays(&built);
                     if !unread.is_empty() {
                         wait(unread);
                         continue;
@@ -1059,8 +1135,78 @@ impl Reconciler {
                 }
                 Err(error) => report.failures.push(format!("places: {error}")),
             }
+            // A stay's spot can depend on the places.
+            self.across_current = false;
+        }
+        if !self.across_current {
+            self.show_long_stays(journal, tier, packs, directory, owner, cache, &mut report);
         }
         report
+    }
+
+    /// Write again each day that other days' records now tell something else of.
+    /// The main loop can't: it reaches a stay's first day before the day its
+    /// whole report is kept under, and never builds a day that sent nothing.
+    #[allow(clippy::too_many_arguments)]
+    fn show_long_stays(
+        &mut self,
+        journal: &Path,
+        tier: &AreaTier,
+        packs: Option<&Packs>,
+        directory: &dyn DeviceDirectory,
+        owner: &TimeZone,
+        cache: &mut StreamTokenCache,
+        report: &mut ReconcileReport,
+    ) {
+        // Read again: working out the places may have moved them.
+        let store = match PlaceStore::read_strict(journal) {
+            Ok(store) => store,
+            Err(error) => {
+                (report.failures).push(format!("places unreadable, long stays wait: {error}"));
+                return;
+            }
+        };
+        self.across_current = true;
+        // A build here changes no day's own stays, so one reading serves all.
+        let records = Records::new(journal);
+        for day in &self.days {
+            let kept = records.on(day);
+            let (own, shown) = kept.as_ref().map_or((&[][..], ""), |record| {
+                (record.stays.as_slice(), record.across.as_str())
+            });
+            let across = across::told(day, own, &records, &store, owner);
+            if across == shown {
+                continue;
+            }
+            let waited = self.waiting.end(day);
+            let unread = match build_day(journal, day, tier, packs, &store, directory, owner) {
+                Ok((rebuilt, unread)) => {
+                    match rebuilt {
+                        Rebuilt::Written => report.written += 1,
+                        Rebuilt::Removed => report.removed += 1,
+                        Rebuilt::Unchanged | Rebuilt::Nothing => {}
+                    }
+                    unread
+                }
+                Err(error) => {
+                    report.failures.push(format!("{day}: {error}"));
+                    self.across_current = false;
+                    if !waited.is_empty() {
+                        self.waiting.add(day, "", waited);
+                    }
+                    continue;
+                }
+            };
+            if !unread.is_empty() {
+                self.seen.remove(day);
+                let token = build_token_cached(journal, day, cache);
+                (report.unread).extend(
+                    (unread.iter().filter(|path| !waited.contains(path)))
+                        .map(|path| format!("{day}: couldn't read {}", path.display())),
+                );
+                self.waiting.add(day, &token, unread);
+            }
+        }
     }
 }
 
@@ -1069,20 +1215,17 @@ pub fn all_stays(journal: &Path) -> Vec<StayRecord> {
     stays_on(journal, &recorded_days(journal))
 }
 
-/// How many recorded days after a range [`stays_through`] reads.
-const DAYS_PAST: usize = 7;
-
-/// [`all_stays`] for the days from `from` to `to` and the seven recorded days
-/// after: a stay that was still going at the end of `to` is kept under the day
-/// it ended. One that ended later than those isn't found, except by a report
-/// of arriving. No other day's build record is opened.
+/// [`all_stays`] for the days from `from` to `to`, and for as many on either
+/// side as a stay shown on every day it covers can reach: its whole report is
+/// kept under the day it ended, and its arrival under the day it began. No other
+/// day's build record is opened.
 ///
 /// What it returns can lie outside the range: count it by
 /// [`crate::places::stay_dates`], cut to the range.
 pub fn stays_through(journal: &Path, from: &str, to: &str) -> Vec<StayRecord> {
     let days = recorded_days(journal);
-    let (first, past) = day_range(&days, from, to);
-    let past = (past + DAYS_PAST).min(days.len());
+    let (from, to) = across::reach(from, to);
+    let (first, past) = day_range(&days, &from, &to);
     stays_on(journal, days.get(first..past).unwrap_or_default())
 }
 
@@ -1318,7 +1461,7 @@ mod tests {
         for word in ["visit", "phone", "photo", "arrived", "left"] {
             assert!(!text.contains(word), "{word} in {text}");
         }
-        let day = crate::read_day(
+        let day = crate::day::read_day(
             root.path(),
             DAY,
             tier(),

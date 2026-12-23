@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_format::content::kinds::PlacesPrecision;
 use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments};
 use solstone_core_location::accuracy::StopWords;
-use solstone_core_location::day::{DayLocation, Entry, Point};
+use solstone_core_location::day::{DayLocation, Entry, LocalTime, Point};
 use solstone_core_location::h3_cell::{ApproxCell, res8_cell};
 use solstone_core_location::lately::Since;
 use solstone_core_location::places::{
@@ -117,6 +117,16 @@ fn approx_cell_json(cell: &ApproxCell) -> Value {
     })
 }
 
+/// A stay's first or last time: its clock, and its date when that isn't the
+/// day it is listed under, so "18:01 to 08:00" says how many nights it was.
+fn put_end(obj: &mut Map<String, Value>, end: &str, time: &LocalTime, listed: &str) {
+    obj.insert(end.to_owned(), json!(time.clock()));
+    let on = time.day();
+    if on != listed {
+        obj.insert(format!("{end}_day"), json!(on));
+    }
+}
+
 pub(crate) fn build_entry_item(
     store: &PlaceStore,
     day: &DayLocation,
@@ -165,10 +175,10 @@ pub(crate) fn build_entry_item(
                 obj.insert("area".to_owned(), json!(area_label));
             }
             if let Some(start) = arrival {
-                obj.insert("start".to_owned(), json!(start.clock()));
+                put_end(&mut obj, "start", start, &day.day);
             }
             if let Some(end) = departure {
-                obj.insert("end".to_owned(), json!(end.clock()));
+                put_end(&mut obj, "end", end, &day.day);
             }
             if for_fetch {
                 obj.insert("device".to_owned(), json!(day.device_phrase(*device)));
@@ -210,9 +220,9 @@ pub(crate) fn build_entry_item(
             if let Some(area_label) = area_label {
                 obj.insert("area".to_owned(), json!(area_label));
             }
-            obj.insert("start".to_owned(), json!(first.clock()));
+            put_end(&mut obj, "start", first, &day.day);
             if first.utc != last.utc {
-                obj.insert("end".to_owned(), json!(last.clock()));
+                put_end(&mut obj, "end", last, &day.day);
             }
             obj.insert("count".to_owned(), json!(*count));
             if for_fetch {
@@ -240,9 +250,9 @@ pub(crate) fn build_entry_item(
             if reach == Reach::Part {
                 let mut obj = Map::new();
                 obj.insert("kind".to_owned(), json!("readings"));
-                obj.insert("start".to_owned(), json!(first.clock()));
+                put_end(&mut obj, "start", first, &day.day);
                 if first.utc != last.utc {
-                    obj.insert("end".to_owned(), json!(last.clock()));
+                    put_end(&mut obj, "end", last, &day.day);
                 }
                 obj.insert("count".to_owned(), json!(points.len()));
                 if for_fetch {
@@ -254,9 +264,9 @@ pub(crate) fn build_entry_item(
             let mut obj = Map::new();
             obj.insert("kind".to_owned(), json!("readings"));
             obj.insert("area".to_owned(), json!(area_label));
-            obj.insert("start".to_owned(), json!(first.clock()));
+            put_end(&mut obj, "start", first, &day.day);
             if first.utc != last.utc {
-                obj.insert("end".to_owned(), json!(last.clock()));
+                put_end(&mut obj, "end", last, &day.day);
             }
             obj.insert("count".to_owned(), json!(points.len()));
             if for_fetch {
@@ -715,7 +725,9 @@ fn build_places_roster_inner(
     let mut live_days: BTreeMap<String, bool> = BTreeMap::new();
     let mut stays: Vec<StayRecord> = Vec::new();
     for stay in solstone_core_location::projection::stays_through(journal, eff_from, eff_to) {
-        if stay.day.as_str() > today || dates_in_range(&stay).is_empty() {
+        // An arrival from before the range may say where a stay in it was.
+        let arrival = stay.kind == "reported" && stay.end.is_none();
+        if stay.day.as_str() > today || !(arrival || !dates_in_range(&stay).is_empty()) {
             continue;
         }
         let live = *live_days.entry(stay.day.clone()).or_insert_with(|| {
@@ -723,15 +735,26 @@ fn build_places_roster_inner(
             crate::activity_admit::read_contained_source(journal, &record_rel).is_some()
                 && day_has_live_location_segment(journal, &stay.day)
         });
+        if live {
+            stays.push(stay);
+        }
+    }
+    // The days of the range that told of a stay in it.
+    let mut days_read: BTreeSet<String> = (stays.iter())
+        .filter(|stay| eff_from <= stay.day.as_str() && stay.day.as_str() <= eff_to)
+        .filter(|stay| !dates_in_range(stay).is_empty())
+        .map(|stay| stay.day.clone())
+        .collect();
+    // An arrival and its whole report are at one spot, the one the days show.
+    let mut stays = solstone_core_location::settled_stays(stays, &store);
+    stays.retain(|stay| {
         // Nor is anything at a place the owner hid, even to say a device left.
         let shown = match store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
             Some(place) => !place.hidden && !place.dormant,
             None => !store.hides(stay.latitude, stay.longitude),
         };
-        if live && shown {
-            stays.push(stay);
-        }
-    }
+        shown && !dates_in_range(stay).is_empty()
+    });
     let mut stays_by_place: BTreeMap<&str, Vec<StayRecord>> = BTreeMap::new();
     for stay in &stays {
         if let Some(place) = store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
@@ -783,17 +806,12 @@ fn build_places_roster_inner(
         }
     }
 
-    // The days in the range whose location this read: those with a record of
-    // their own, and those a later record told of.
-    let days_read: BTreeSet<String> = live_days
-        .into_iter()
-        .filter_map(|(day, live)| (live && day.as_str() <= eff_to).then_some(day))
-        .chain(
-            tallies_by_place
-                .values()
-                .flat_map(|tally| tally.days.iter().cloned()),
-        )
-        .collect();
+    // And those a later record told of.
+    days_read.extend(
+        tallies_by_place
+            .values()
+            .flat_map(|tally| tally.days.iter().cloned()),
+    );
 
     let mut rows: Vec<(&Place, Option<String>, PlaceTally)> = store
         .places

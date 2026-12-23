@@ -38,6 +38,8 @@ pub mod segment_format;
 pub mod stay;
 pub mod stops;
 
+#[cfg(test)]
+mod long_stay_tests;
 #[cfg(all(test, unix))]
 mod unreadable_tests;
 
@@ -47,12 +49,11 @@ use solstone_core_window_catalog::{ENGLISH, strings, text};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+pub use across::settled as settled_stays;
 pub use area::{AreaName, AreaTier, Boundary, Bounds, TownPoint};
 pub use asset::area_tier;
-pub use beside::{Beside, DayBeside, location_beside, place_at};
-pub use day::{
-    DayLocation, DeviceDirectory, Entry, SegmentContext, SourceRef, read_day, read_days,
-};
+pub use beside::{Beside, DayBeside, left_behind, location_beside, place_at};
+pub use day::{DayLocation, DeviceDirectory, Entry, SegmentContext, SourceRef};
 pub use projection::{Reconciler, rebuild_day};
 
 /// Device names from the journal itself: each segment's upload record, and the
@@ -127,37 +128,24 @@ impl DeviceDirectory for JournalDirectory {
     }
 }
 
-/// Read one day with the journal's own device names and the owner's zone.
-pub fn read_journal_day(journal: &Path, day: &str) -> Result<DayLocation, area::AreaTierError> {
-    let tier = area_tier()?;
-    let packs = accuracy::installed_packs(journal);
-    Ok(read_day(
-        journal,
-        day,
-        tier,
-        packs.as_deref(),
-        &JournalDirectory::read(journal),
-        &solstone_core_journal_config::owner_zone(journal),
-    ))
+/// Read one day with the journal's own device names and the owner's zone. A
+/// stay that runs over midnight is on every day it covers ([`across`]).
+pub fn read_journal_day(
+    journal: &Path,
+    day: &str,
+    store: &places::PlaceStore,
+) -> Result<DayLocation, area::AreaTierError> {
+    let views = read_views(journal, &[day.to_owned()], Some(store), true)?;
+    Ok(views.into_iter().next().unwrap_or_default())
 }
 
-/// Read several days with the journal's own device names and the owner's zone,
-/// each day read once.
+/// [`read_journal_day`] for several days, each read once.
 pub fn read_journal_days(
     journal: &Path,
     days: &[String],
+    store: &places::PlaceStore,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    let tier = area_tier()?;
-    let packs = accuracy::installed_packs(journal);
-    Ok(day::read_days_parallel(
-        journal,
-        days,
-        tier,
-        packs.as_deref(),
-        &JournalDirectory::read(journal),
-        &solstone_core_journal_config::owner_zone(journal),
-        true,
-    ))
+    read_views(journal, days, Some(store), true)
 }
 
 /// Read several days like [`read_journal_days`], skipping area and containment
@@ -178,46 +166,25 @@ pub fn read_journal_days(
 pub fn read_journal_days_with_unnamed_readings(
     journal: &Path,
     days: &[String],
-) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    let tier = area_tier()?;
-    let packs = accuracy::installed_packs(journal);
-    Ok(day::read_days_parallel(
-        journal,
-        days,
-        tier,
-        packs.as_deref(),
-        &JournalDirectory::read(journal),
-        &solstone_core_journal_config::owner_zone(journal),
-        false,
-    ))
-}
-
-/// Read one day as the map shows it: [`read_journal_day`], with every stay that
-/// runs over midnight on each day it covers ([`across`]).
-pub fn read_map_day(
-    journal: &Path,
-    day: &str,
-    store: &places::PlaceStore,
-) -> Result<DayLocation, area::AreaTierError> {
-    let views = read_map_views(journal, &[day.to_owned()], store, true)?;
-    Ok(views.into_iter().next().unwrap_or_default())
-}
-
-/// Read days in a row, in order, as the map shows them:
-/// [`read_journal_days_with_unnamed_readings`], with every stay that runs over
-/// midnight on each day it covers ([`across`]).
-pub fn read_map_days(
-    journal: &Path,
-    days: &[String],
     store: &places::PlaceStore,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    read_map_views(journal, days, store, false)
+    read_views(journal, days, Some(store), false)
 }
 
-fn read_map_views(
+/// What the devices sent on each day and no more: a stay is only on the days
+/// that hold a report of it, and readings are unnamed. For asking what a device
+/// recorded last, never for showing a day.
+pub(crate) fn read_days_as_reported(
     journal: &Path,
     days: &[String],
-    store: &places::PlaceStore,
+) -> Result<Vec<DayLocation>, area::AreaTierError> {
+    read_views(journal, days, None, false)
+}
+
+fn read_views(
+    journal: &Path,
+    days: &[String],
+    store: Option<&places::PlaceStore>,
     name_readings: bool,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
     let tier = area_tier()?;
@@ -234,20 +201,18 @@ fn read_map_views(
         &owner,
         name_readings,
     );
-    across::show_on_every_day(
-        &mut views,
-        &across::Journal {
-            store,
-            owner: &owner,
-            recorded: &|day| {
-                projection::read_build_record(journal, day)
-                    .map(|record| record.stays)
-                    .unwrap_or_default()
+    if let Some(store) = store {
+        across::show_on_every_day(
+            &mut views,
+            &across::Journal {
+                store,
+                owner: &owner,
+                records: &projection::Records::new(journal),
+                visits: &|day| day::read_day_visits(journal, day, tier, packs, &directory, &owner),
+                name: &|point| day::name_stop(tier, packs, point),
             },
-            visits: &|day| day::read_day_visits(journal, day, tier, packs, &directory, &owner),
-            name: &|point| day::name_stop(tier, packs, point),
-        },
-    );
+        );
+    }
     Ok(views)
 }
 
@@ -505,9 +470,9 @@ pub struct PlaceDays {
 }
 
 /// The places [`read_places`] shows that have a stay on a day from `from` to
-/// `to`, with those days and the same label, in no set order. Only those
-/// days' build records are opened, and the next few, which hold a stay that
-/// was still going at the end of `to` ([`projection::stays_through`]). With the
+/// `to`, with those days and the same label, in no set order. Only the build
+/// records that can hold a stay of those days are opened
+/// ([`projection::stays_through`]). With the
 /// location-accuracy download installed, the words for a spot weigh every stay
 /// it rests on, so every day's are read.
 pub fn read_place_days_between(

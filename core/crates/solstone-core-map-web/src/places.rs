@@ -253,7 +253,11 @@ pub(crate) async fn week(
             return invalid_day(locale);
         };
         let store = PlaceStore::read(&journal_root);
-        let views = match solstone_core_location::read_map_days(&journal_root, &keys, &store) {
+        let views = match solstone_core_location::read_journal_days_with_unnamed_readings(
+            &journal_root,
+            &keys,
+            &store,
+        ) {
             Ok(views) => views,
             Err(error) => return names_unavailable(locale, error.to_string()),
         };
@@ -408,7 +412,11 @@ pub(crate) async fn month(
                 .map(day_key),
         );
         keys.push(after_day);
-        let views = match solstone_core_location::read_map_days(&journal_root, &keys, &store) {
+        let views = match solstone_core_location::read_journal_days_with_unnamed_readings(
+            &journal_root,
+            &keys,
+            &store,
+        ) {
             Ok(views) => views,
             Err(e) => return names_unavailable(locale, e.to_string()),
         };

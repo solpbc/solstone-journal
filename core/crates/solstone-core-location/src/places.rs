@@ -97,6 +97,10 @@ pub struct StayRecord {
     /// `reported` (a visit the phone reported) or `worked` (worked out from
     /// readings).
     pub kind: String,
+    /// Seconds east of UTC on the device's clock at each end, when both are
+    /// known: a stay is on the days its device's clock says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offsets: Option<[i32; 2]>,
 }
 
 impl StayRecord {
@@ -744,6 +748,7 @@ mod tests {
             margin_m,
             device: "phone".to_owned(),
             kind: "reported".to_owned(),
+            offsets: None,
         }
     }
 

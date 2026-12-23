@@ -2281,7 +2281,7 @@ pub(crate) fn admitted_locations(
 )> {
     use solstone_core_location::{day::Layout, places::PlaceStore};
     let store = PlaceStore::read_strict(journal).ok()?;
-    let mut days = solstone_core_location::read_journal_days(journal, dates).ok()?;
+    let mut days = solstone_core_location::read_journal_days(journal, dates, &store).ok()?;
     let mut admitted = BTreeMap::new();
     for day in &mut days {
         day.entries.retain(|entry| {

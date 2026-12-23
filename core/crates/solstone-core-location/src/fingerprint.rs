@@ -37,7 +37,7 @@ fn fingerprint_with_area_identity(
     write_len_bytes(&mut hasher, area_identity.as_bytes());
     // Pin effective wording too: the canonical reader consumes device
     // attribution, zone metadata and place association, not names alone.
-    let view = crate::read_journal_day(journal, day).map_err(io::Error::other)?;
+    let view = crate::read_journal_day(journal, day, &store).map_err(io::Error::other)?;
     write_len_bytes(
         &mut hasher,
         crate::projection::render_day_document(&view, &store).as_bytes(),

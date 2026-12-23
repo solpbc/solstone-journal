@@ -32,7 +32,7 @@ Use inclusive dates in the journal's time zone, from one to 366 days through `to
 | transcriptLines | dates, optional facet | Spoken text with separate fields for time, speaker and screen_ref. A candidate is a suggestion only. |
 | glows | dates | The owner's typed or transcribed words, with `day` and `text` only. No camera descriptions, media or handles. |
 | bodyDays | dates | Movement, readings and nights by source and recorder. Sleep belongs to the morning of waking. A missing value differs from zero. |
-| places | dates | Stays and visits, plus ranked places |
+| places | dates | Stays and visits, plus ranked places. Once the phone has reported leaving, a visit past midnight is a row on each day it covers and counts as one visit. `start_day` is there when it began on another day, `end_day` when it ended on one. |
 | photos | dates, optional facet, q, entity | Photos with thumbnail availability |
 | activities | dates, optional facet, entity | Activity records by facet. Match people by participant_ids and display names from participants. |
 | activityRollup | dates, group_by, optional facet, entity | groups with key and count, plus total. Group by month, day, hour, facet, activity or person ID. |

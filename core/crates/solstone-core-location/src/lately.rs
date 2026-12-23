@@ -146,11 +146,10 @@ impl<'a> Lately<'a> {
         let since = solstone_core_time::day_key(since.to_zoned_datetime(zone).date());
         let mut days = recorded_days(self.journal);
         days.retain(|day| *day >= since);
-        let views = crate::read_journal_days_with_unnamed_readings(self.journal, &days)
-            .unwrap_or_else(|error| {
-                log::warn!("map: the last day's records were not read: {error}");
-                Vec::new()
-            });
+        let views = crate::read_days_as_reported(self.journal, &days).unwrap_or_else(|error| {
+            log::warn!("map: the last day's records were not read: {error}");
+            Vec::new()
+        });
         Records::of(&views, all_stays(self.journal))
     }
 

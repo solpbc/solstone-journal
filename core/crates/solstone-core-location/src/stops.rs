@@ -817,6 +817,7 @@ mod tests {
             margin_m: 25.0,
             device: device.to_owned(),
             kind: "reported".to_owned(),
+            offsets: None,
         }
     }
 

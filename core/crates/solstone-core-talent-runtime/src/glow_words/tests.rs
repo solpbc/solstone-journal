@@ -3379,6 +3379,64 @@ fn stale_runner_failure_and_corrupt_deferral_do_not_clobber_published_day_or_new
 }
 
 #[test]
+fn fallback_location_places_leave_out_a_device_that_stayed_at_home() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let header = r#"{"accuracy":"full","fix_count":0,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"full"}"#;
+    let photo = header
+        .replace("ios", "photo")
+        .replace(r#""source":"location""#, r#""source":"photo_exif""#);
+    let visit = |segment: &str, from: &str, to: &str, at: (f64, f64)| {
+        let dir = root.join("chronicle").join(segment);
+        fs::create_dir_all(&dir).unwrap();
+        let header = if segment.contains("photos") {
+            &photo
+        } else {
+            header
+        };
+        let line = json!({"arrival": from, "departure": to, "h_acc": 20, "lat": at.0,
+            "lon": at.1, "schema": "solstone.location.visit/1"});
+        fs::write(
+            dir.join(solstone_core_location::day::LOCATION_FILE),
+            format!("{header}\n{line}\n"),
+        )
+        .unwrap();
+    };
+    // A tablet in Denver from December 8 to 12. On the 10th a phone was in
+    // Golden, and a photo was taken in Boulder.
+    visit(
+        "20261212/tablet_location/110000_300",
+        "2026-12-08T17:00:00Z",
+        "2026-12-12T18:00:00Z",
+        (39.7527, -105.0001),
+    );
+    visit(
+        "20261210/phone_location/110000_300",
+        "2026-12-10T17:00:00Z",
+        "2026-12-10T18:00:00Z",
+        (39.7555, -105.2211),
+    );
+    visit(
+        "20261210/photos/130000_1",
+        "2026-12-10T20:00:00Z",
+        "2026-12-10T20:00:00Z",
+        (40.0150, -105.2705),
+    );
+    fs::create_dir_all(root.join("chronicle/20261211/laptop/090000_300")).unwrap();
+    let mut passes = solstone_core_location::Reconciler::default();
+    solstone_core_location::reconcile_journal(root, &mut passes).unwrap();
+    let on = |day: &str| gather_fallback_location_places(root, day, &BTreeSet::new());
+    let (out, home) = (on("20261210"), on("20261211"));
+    assert_eq!(
+        (out, home),
+        (
+            vec!["Golden".to_owned(), "Boulder".to_owned()],
+            vec!["Denver".to_owned()]
+        )
+    );
+}
+
+#[test]
 fn fallback_location_places_honors_owner_names_hidden_places_work_alias_and_damaged_store() {
     let dir = init_journal("Samantha Lee", json!({}));
     let root = dir.path();

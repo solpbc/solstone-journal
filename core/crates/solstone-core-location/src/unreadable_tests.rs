@@ -559,7 +559,7 @@ fn a_recording_whose_upload_record_cant_be_read_is_left_out_until_it_can() {
         .join(SEGMENT)
         .join("events.jsonl");
     fs::write(&events, "").unwrap();
-    let read = || crate::read_journal_day(root, day).unwrap();
+    let read = || crate::read_journal_day(root, day, &PlaceStore::read(root)).unwrap();
     let whole = read();
     assert_eq!((whole.visits(), whole.unread.len()), (1, 0));
     let hold = Locked::new([events.clone()]);

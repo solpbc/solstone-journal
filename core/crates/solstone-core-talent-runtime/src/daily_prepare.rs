@@ -455,9 +455,9 @@ fn attach_daily_location(
 }
 
 fn render_location_part(journal: &std::path::Path, day: &str) -> Result<String, String> {
-    let view = solstone_core_location::read_journal_day(journal, day)
-        .map_err(|error| error.to_string())?;
     let store = solstone_core_location::places::PlaceStore::read_strict(journal)
+        .map_err(|error| error.to_string())?;
+    let view = solstone_core_location::read_journal_day(journal, day, &store)
         .map_err(|error| error.to_string())?;
     Ok(solstone_core_location::projection::render_day_document(
         &view, &store,
@@ -1056,8 +1056,8 @@ mod tests {
     }
 
     fn rendered_observations(root: &std::path::Path) -> Vec<String> {
-        let view = solstone_core_location::read_journal_day(root, LOCATION_DAY).unwrap();
         let store = solstone_core_location::places::PlaceStore::read_strict(root).unwrap();
+        let view = solstone_core_location::read_journal_day(root, LOCATION_DAY, &store).unwrap();
         solstone_core_location::projection::render_day_document(&view, &store)
             .lines()
             .filter(|line| line.starts_with("- "))

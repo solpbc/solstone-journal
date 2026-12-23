@@ -1077,14 +1077,19 @@ pub(crate) fn gather_fallback_location_places(
             return Vec::new();
         }
     };
-    let day_loc = match solstone_core_location::read_journal_day(journal, day) {
+    let day_loc = match solstone_core_location::read_journal_day(journal, day, &store) {
         Ok(loc) => loc,
         Err(_) => {
             log::warn!("glow words: location records unreadable");
             return Vec::new();
         }
     };
-    extract_fallback_location_places(&day_loc.entries, &store, blocked)
+    // Three places at most, and none for a device that didn't come along.
+    let entries: Vec<LocationEntry> = (day_loc.entries.iter())
+        .filter(|entry| !solstone_core_location::left_behind(&day_loc, entry))
+        .cloned()
+        .collect();
+    extract_fallback_location_places(&entries, &store, blocked)
 }
 
 pub(crate) fn extract_fallback_location_places(

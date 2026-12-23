@@ -7,19 +7,25 @@
 //! leaves. Each report is kept under the day it was made on. After two nights
 //! somewhere, the first day holds an arrival with no end, the days between
 //! hold nothing and the last day holds the whole stay. [`crate::day`] looks
-//! for the complete report on the next day only, because a day's document is
-//! written again whenever a day it was read from changes.
+//! for the complete report on the next day only; this looks further, in the
+//! stays the days' build records hold.
 //!
-//! The map isn't kept, so it looks further. Each day a stay covers gets one
-//! entry for it: the ends its complete report gives, at the spot of whichever
-//! of its reports puts it closest. Only a complete report does this. An
-//! arrival none of them matches keeps no end, and adds nothing to later days.
+//! Each day a stay covers gets one entry for it: the ends its complete report
+//! gives, at the spot of whichever of its reports puts it closest. Only a
+//! complete report does this. An arrival none of them matches keeps no end,
+//! and adds nothing to later days.
+//!
+//! A day's kept document says the same, so it depends on records of other
+//! days. [`told`] is that dependence as a value: when it differs from the one
+//! the document was written with, the document is written again. The stays a
+//! record holds are the day's own reports, never what another day put there.
 
-use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::cmp::{Ordering, Reverse};
+use std::collections::{BTreeMap, BTreeSet};
 
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
+use sha2::{Digest, Sha256};
 use solstone_core_time::{day_key, parse_day};
 
 use crate::accuracy::StopWords;
@@ -30,7 +36,7 @@ use crate::day::{
 };
 use crate::pack::distance_m;
 use crate::places::{PlaceStore, StayRecord};
-use crate::projection::stay_records;
+use crate::projection::{Records, stay_records};
 
 /// The longest stay shown on every day it covers: how many days after the one
 /// it began on its complete report may be kept. It is how many days' build
@@ -44,8 +50,8 @@ const DAYS_AHEAD: i32 = 31;
 pub(crate) struct Journal<'a> {
     pub store: &'a PlaceStore,
     pub owner: &'a TimeZone,
-    /// The stays a day's build record holds.
-    pub recorded: &'a dyn Fn(&str) -> Vec<StayRecord>,
+    /// The days' build records, for the stays they hold.
+    pub records: &'a Records<'a>,
     /// The visits kept under a day, as its own segments tell them.
     pub visits: &'a dyn Fn(&str) -> DayLocation,
     /// The words for a spot.
@@ -75,20 +81,23 @@ fn is_whole(stay: &StayRecord) -> bool {
     stay.kind == "reported" && stay.start.zip(stay.end).is_some_and(|(from, to)| from < to)
 }
 
+/// What the owner's places say of a stay's spot: that it is hidden, at a place
+/// they named, or at any place.
+fn rank(stay: &StayRecord, store: &PlaceStore) -> [bool; 3] {
+    let place = store.place_for(stay.latitude, stay.longitude, stay.margin_m);
+    [
+        store.hides(stay.latitude, stay.longitude),
+        place.is_some_and(|place| place.owner_name().is_some()),
+        place.is_some(),
+    ]
+}
+
 /// Whether `a` says where a stay was better than `b` does. A spot the owner hid
 /// comes first, so putting two reports together can't show it. Then one of
 /// their named places, any place, and the closer margin.
 fn closer(a: &StayRecord, b: &StayRecord, store: &PlaceStore) -> bool {
-    let rank = |stay: &StayRecord| {
-        let place = store.place_for(stay.latitude, stay.longitude, stay.margin_m);
-        [
-            store.hides(stay.latitude, stay.longitude),
-            place.is_some_and(|place| place.owner_name().is_some()),
-            place.is_some(),
-        ]
-    };
-    rank(a)
-        .cmp(&rank(b))
+    rank(a, store)
+        .cmp(&rank(b, store))
         .then_with(|| b.margin_m.total_cmp(&a.margin_m))
         == Ordering::Greater
 }
@@ -96,7 +105,7 @@ fn closer(a: &StayRecord, b: &StayRecord, store: &PlaceStore) -> bool {
 /// Every stay once: an arrival whose complete report is here too gives way to
 /// it, at the spot of whichever of them puts it closest. Kept apart they could
 /// count at two places.
-pub(crate) fn settled(stays: Vec<StayRecord>, store: &PlaceStore) -> Vec<StayRecord> {
+pub fn settled(stays: Vec<StayRecord>, store: &PlaceStore) -> Vec<StayRecord> {
     let mut whole: BTreeMap<String, Vec<(i64, usize)>> = BTreeMap::new();
     for (index, stay) in stays.iter().enumerate() {
         if let Some(start) = stay.start.filter(|_| is_whole(stay)) {
@@ -218,24 +227,155 @@ fn days_of(entry: &Entry) -> Option<(Date, Date)> {
     parse_day(&arrival.day()).zip(parse_day(&last.day()))
 }
 
-/// Put every stay that runs over midnight on each of `views` it covers. The
-/// views are of days in a row, in order.
-pub(crate) fn show_on_every_day(views: &mut [DayLocation], journal: &Journal<'_>) {
-    let Some(last) = views.last().and_then(|view| parse_day(&view.day)) else {
-        return;
-    };
-    let dates: Vec<Option<Date>> = views.iter().map(|view| parse_day(&view.day)).collect();
-    let held: Vec<Vec<StayRecord>> = views.iter().map(stay_records).collect();
-    let ahead = last
-        .series(jiff::Span::new().days(1))
+/// The days after `date` whose records may hold the complete report of a stay
+/// that covers it.
+fn days_ahead(date: Date) -> impl Iterator<Item = Date> {
+    date.series(jiff::Span::new().days(1))
         .skip(1)
         .take(usize::try_from(DAYS_AHEAD).unwrap_or_default())
-        .flat_map(|date| (journal.recorded)(&day_key(date)));
+}
+
+/// The date a bound of a range stands for. It may name none: `20260000` and
+/// `20269999` hold a year, `20260200` and `20260299` a month.
+fn bound(day: &str) -> Option<Date> {
+    let number = |at: std::ops::Range<usize>| day.get(at)?.parse::<i16>().ok();
+    let within = |value: i16, last: i8| i8::try_from(value.clamp(1, last.into())).ok();
+    let month = Date::new(number(0..4)?, within(number(4..6)?, 12)?, 1).ok()?;
+    let day = within(number(6..8)?, month.days_in_month())?;
+    Date::new(month.year(), month.month(), day).ok()
+}
+
+/// The days from `from` to `to`, widened to every day that may hold a report of
+/// a stay on one of them.
+pub(crate) fn reach(from: &str, to: &str) -> (String, String) {
+    let moved = |day: &str, days: i32| {
+        bound(day)
+            .and_then(|date| date.checked_add(jiff::Span::new().days(days)).ok())
+            .map_or_else(|| day.to_owned(), day_key)
+    };
+    (moved(from, -DAYS_AHEAD), moved(to, DAYS_AHEAD))
+}
+
+/// Every date a complete report's stay may be shown on: those it ran on by its
+/// device's clock or the owner's. Without the device's, a day more either side.
+fn dates_of(stay: &StayRecord, owner: &TimeZone) -> Option<(Date, Date)> {
+    let (start, end) = (stay.start?, stay.end? - 1);
+    let (first, last) = (date_of(start, owner)?, date_of(end, owner)?);
+    let device = |instant: i64, offset: i32| {
+        let offset = jiff::tz::Offset::from_seconds(offset).ok()?;
+        date_of(instant, &offset.to_time_zone())
+    };
+    let by_device = (stay.offsets)
+        .and_then(|[from, to]| device(start, from).zip(device(end, to)))
+        .or_else(|| first.yesterday().ok().zip(last.tomorrow().ok()));
+    Some(by_device.map_or((first, last), |(from, to)| (first.min(from), last.max(to))))
+}
+
+/// The arrivals `stay` completes, from the records of every day that may hold
+/// one, `here` aside. One made late in the evening is often kept under the next
+/// day. Those of the last two days are left out: the whole report has already
+/// taken their place, spot and all.
+fn arrivals(
+    stay: &StayRecord,
+    records: &Records<'_>,
+    owner: &TimeZone,
+    here: impl Fn(Date) -> bool,
+) -> Vec<StayRecord> {
+    let Some(((first, _), kept)) = dates_of(stay, owner).zip(parse_day(&stay.day)) else {
+        return Vec::new();
+    };
+    first
+        .yesterday()
+        .unwrap_or(first)
+        .series(jiff::Span::new().days(1))
+        .take_while(|date| (kept - *date).get_days() > 1)
+        .filter(|date| !here(*date))
+        .filter_map(|date| records.on(&day_key(date)))
+        .flat_map(|record| record.stays.clone())
+        .filter(|open| completes(stay, open))
+        .collect()
+}
+
+/// What the build records of other days add to `day`'s document, as a value
+/// that differs when the document would: empty when they add nothing. `own` are
+/// the stays of the day's own reports.
+pub(crate) fn told(
+    day: &str,
+    own: &[StayRecord],
+    records: &Records<'_>,
+    store: &PlaceStore,
+    owner: &TimeZone,
+) -> String {
+    let Some(date) = parse_day(day) else {
+        return String::new();
+    };
+    let mut lines: Vec<Vec<u8>> = Vec::new();
+    let mut add = |stay: &StayRecord, kept_here: bool| {
+        let elsewhere = arrivals(stay, records, owner, |other| other == date);
+        // One whose reports are all here changes only with the day itself.
+        if kept_here && elsewhere.is_empty() {
+            return;
+        }
+        let here = own.iter().filter(|open| completes(stay, open));
+        lines.extend(
+            std::iter::once(stay)
+                .chain(here)
+                .chain(&elsewhere)
+                .filter_map(|report| serde_json::to_vec(&(report, rank(report, store))).ok()),
+        );
+    };
+    for stay in whole_stays(own.iter().cloned(), owner) {
+        add(&stay, true);
+    }
+    for later in days_ahead(date) {
+        let Some(record) = records.on(&day_key(later)) else {
+            continue;
+        };
+        for stay in whole_stays(record.stays.iter().cloned(), owner) {
+            let covers =
+                dates_of(&stay, owner).is_some_and(|(first, last)| first <= date && date <= last);
+            if covers || own.iter().any(|other| is_same_visit(other, &stay)) {
+                add(&stay, false);
+            }
+        }
+    }
+    if lines.is_empty() {
+        return String::new();
+    }
+    format!("{:x}", Sha256::digest(lines.join(&0u8)))
+}
+
+/// Where a day's own segments tell of an arrival its record holds.
+fn arrival_of<'a>(view: &'a DayLocation, open: &StayRecord) -> Option<&'a Entry> {
+    view.entries.iter().find(|entry| {
+        matches!(entry, Entry::Visit { device, arrival: Some(arrival), departure: None, point, .. }
+            if view.devices[*device].key == open.device
+                && open.start == Some(arrival.utc.as_second())
+                && (point.latitude, point.longitude) == (open.latitude, open.longitude))
+    })
+}
+
+/// Put every stay that runs over midnight on each of `views` it covers.
+pub(crate) fn show_on_every_day(views: &mut [DayLocation], journal: &Journal<'_>) {
+    let recorded =
+        |day: &str| (journal.records.on(day)).map_or_else(Vec::new, |record| record.stays.clone());
+    let dates: Vec<Option<Date>> = views.iter().map(|view| parse_day(&view.day)).collect();
+    let held: Vec<Vec<StayRecord>> = views.iter().map(stay_records).collect();
+    let mut later: BTreeSet<Date> = dates
+        .iter()
+        .flatten()
+        .copied()
+        .flat_map(days_ahead)
+        .collect();
+    for date in dates.iter().flatten() {
+        later.remove(date);
+    }
+    let ahead = later.into_iter().flat_map(|date| recorded(&day_key(date)));
     // A stay in what couldn't be read of a day here is known from its record.
     let unread = (views.iter())
         .filter(|view| !view.unread.is_empty())
         .flat_map(|view| {
-            let mut stays = (journal.recorded)(&view.day);
+            let mut stays = recorded(&view.day);
             stays.retain(|stay| entry_of(view, stay).is_none());
             stays
         });
@@ -255,13 +395,13 @@ pub(crate) fn show_on_every_day(views: &mut [DayLocation], journal: &Journal<'_>
             })
             .collect();
         // The days that should show it and don't have it from their own reports.
-        let began = stay.start.and_then(|start| date_of(start, journal.owner));
-        let ended = stay.end.and_then(|end| date_of(end - 1, journal.owner));
+        let covers = |date: Date| {
+            dates_of(&stay, journal.owner).is_some_and(|(from, to)| from <= date && date <= to)
+        };
         let lacking: Vec<usize> = (0..views.len())
             .filter(|&index| {
                 told[index]
-                    || (began <= dates[index]
-                        && dates[index] <= ended
+                    || (dates[index].is_some_and(covers)
                         && entry_of(&views[index], &stay).is_none())
             })
             .collect();
@@ -295,44 +435,66 @@ pub(crate) fn show_on_every_day(views: &mut [DayLocation], journal: &Journal<'_>
                     || (Some(first) <= dates[index] && dates[index] <= Some(last))
             })
             .collect();
-        // Over one midnight, the next day's report has already replaced the
-        // arrival, spot and all.
-        let long = (last - first).get_days() > 1;
-        if !long
+        let mut opens: Vec<StayRecord> = (held.iter().flatten())
+            .filter(|open| completes(&stay, open))
+            .cloned()
+            .collect();
+        opens.extend(arrivals(&stay, journal.records, journal.owner, |date| {
+            dates.contains(&Some(date))
+        }));
+        opens.retain(|open| closer(open, &stay, journal.store));
+        if opens.is_empty()
+            && (last - first).get_days() <= 1
             && shown
                 .iter()
                 .all(|&index| !told[index] && entry_of(&views[index], &stay).is_some())
         {
             continue;
         }
+        // The one that says best where it was comes first.
+        opens.sort_by_key(|open| (Reverse(rank(open, journal.store)), open.margin_m.to_bits()));
         let (mut entry, device) = (entry.clone(), device.clone());
-        if long {
-            let earlier = if dates.contains(&Some(first)) {
-                Vec::new()
-            } else {
-                (journal.recorded)(&day_key(first))
+        for open in opens {
+            // Like the whole report, it counts only while its segment is there.
+            // The entry then rests on both: who may see it is asked of each.
+            let on = match views.iter().find(|view| view.day == open.day) {
+                Some(view) => view,
+                None => read
+                    .entry(open.day.clone())
+                    .or_insert_with(|| (journal.visits)(&open.day)),
             };
-            let spot = (held.iter().flatten().chain(&earlier))
-                .filter(|open| completes(&stay, open))
-                .fold(&stay, |best, open| {
-                    if closer(open, best, journal.store) {
-                        open
-                    } else {
-                        best
+            let told_by = arrival_of(on, &open).map(|entry| entry.sources().to_vec());
+            if told_by.is_none() {
+                let unread = on.unread.clone();
+                // What can't be read may still put it where the owner hid.
+                let hidden = journal.store.hides(open.latitude, open.longitude);
+                let unsure = !unread.is_empty();
+                for &index in &shown {
+                    if views[index].day != open.day {
+                        views[index].unread.extend(unread.iter().cloned());
                     }
-                });
-            if spot != &stay
-                && let Entry::Visit {
-                    area, place, point, ..
-                } = &mut entry
+                }
+                if !(unsure && hidden) {
+                    continue;
+                }
+            }
+            if let Entry::Visit {
+                area,
+                place,
+                point,
+                sources,
+                ..
+            } = &mut entry
             {
                 *point = Point {
-                    latitude: spot.latitude,
-                    longitude: spot.longitude,
-                    accuracy_m: Some(spot.margin_m),
+                    latitude: open.latitude,
+                    longitude: open.longitude,
+                    accuracy_m: Some(open.margin_m),
                 };
                 (*area, *place) = (journal.name)(point);
+                add_sources(sources, told_by.as_deref().unwrap_or_default());
             }
+            break;
         }
         for index in shown {
             put(&mut views[index], &entry, &device, &stay);
@@ -445,6 +607,7 @@ mod tests {
             margin_m: 20.0,
             device: "phone".to_owned(),
             kind: "reported".to_owned(),
+            offsets: None,
         }
     }
 
@@ -514,5 +677,16 @@ mod tests {
             ..stay("20261005", ARRIVED, Some(ARRIVED + 200_000), 39.75)
         };
         assert_eq!(settled(vec![open, whole], &store)[0].latitude, 39.751);
+    }
+
+    #[test]
+    fn a_range_reaches_a_month_either_side_of_the_dates_it_stands_for() {
+        let reached = |from: &str, to: &str| {
+            let (from, to) = reach(from, to);
+            format!("{from}-{to}")
+        };
+        assert_eq!(reached("20250000", "20259999"), "20241201-20260131");
+        assert_eq!(reached("20240200", "20240299"), "20240101-20240331");
+        assert_eq!(reached("20241231", "20250101"), "20241130-20250201");
     }
 }

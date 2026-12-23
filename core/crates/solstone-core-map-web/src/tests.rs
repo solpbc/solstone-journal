@@ -940,8 +940,9 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
     let lately = Lately::new(root, now);
     let store = PlaceStore::read(root);
     let tier = solstone_core_location::area_tier().unwrap();
-    let views =
-        |keys: &[String]| solstone_core_location::read_map_days(root, keys, &store).unwrap();
+    let views = |keys: &[String]| {
+        solstone_core_location::read_journal_days_with_unnamed_readings(root, keys, &store).unwrap()
+    };
     let only = |items: &Value| {
         assert_eq!(departures(items).len(), 1, "{items}");
         let visit = items.as_array().unwrap().iter();
@@ -953,7 +954,7 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
         ))
     };
 
-    let view = solstone_core_location::read_map_day(root, "20261001", &store).unwrap();
+    let view = solstone_core_location::read_journal_day(root, "20261001", &store).unwrap();
     let day = day_payload(&view, tier, &[], &store, &lately, ENGLISH);
 
     let monday = solstone_core_time::parse_day("20260928").unwrap();
@@ -1089,7 +1090,7 @@ fn a_stop_ends_when_the_phone_said_days_later_that_it_left() {
     // The phone's own line says so too, by its complete report.
     let phone_line = |root: &Path| {
         let store = PlaceStore::read(root);
-        let view = solstone_core_location::read_map_day(root, "20261001", &store).unwrap();
+        let view = solstone_core_location::read_journal_day(root, "20261001", &store).unwrap();
         let lately = Lately::new(root, "2026-12-01T00:00:00Z".parse().unwrap());
         let line = line_json(&day_lines(&view, &store, &lately)[0], &store, ENGLISH);
         line["reports"][0].clone()
@@ -1419,9 +1420,10 @@ async fn a_stay_reported_in_two_places_counts_at_the_one_the_days_show() {
 #[test]
 fn a_visit_placed_by_another_device_s_readings_says_so() {
     let root = arrived_with_a_tablet(&[]);
-    let view = solstone_core_location::read_journal_day(root.path(), "20261001").unwrap();
+    let store = PlaceStore::read(root.path());
+    let view = solstone_core_location::read_journal_day(root.path(), "20261001", &store).unwrap();
     let lately = Lately::new(root.path(), jiff::Timestamp::now());
-    let lines = day_lines(&view, &PlaceStore::read(root.path()), &lately);
+    let lines = day_lines(&view, &store, &lately);
     let line = line_json(&lines[0], &PlaceStore::default(), ENGLISH);
     assert_eq!(line["kind"], "visit");
     assert_eq!(line["placed_by"], "stay");
@@ -1664,10 +1666,14 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         oct_keys.push(format!("202610{d:02}"));
     }
     oct_keys.push("20261101".to_owned());
-    let named_oct = solstone_core_location::read_journal_days(root.path(), &oct_keys).unwrap();
-    let unnamed_oct =
-        solstone_core_location::read_journal_days_with_unnamed_readings(root.path(), &oct_keys)
-            .unwrap();
+    let named_oct =
+        solstone_core_location::read_journal_days(root.path(), &oct_keys, &store).unwrap();
+    let unnamed_oct = solstone_core_location::read_journal_days_with_unnamed_readings(
+        root.path(),
+        &oct_keys,
+        &store,
+    )
+    .unwrap();
 
     // Falsify `read_journal_days_with_unnamed_readings` directly: on 20261001 (index 1), the
     // named path splits cross-town readings into >= 2 named `Entry::Readings`, whereas the
@@ -1796,10 +1802,14 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         "20261003".to_owned(),
         "20261004".to_owned(),
     ];
-    let named_week = solstone_core_location::read_journal_days(root.path(), &week_keys).unwrap();
-    let unnamed_week =
-        solstone_core_location::read_journal_days_with_unnamed_readings(root.path(), &week_keys)
-            .unwrap();
+    let named_week =
+        solstone_core_location::read_journal_days(root.path(), &week_keys, &store).unwrap();
+    let unnamed_week = solstone_core_location::read_journal_days_with_unnamed_readings(
+        root.path(),
+        &week_keys,
+        &store,
+    )
+    .unwrap();
     let monday = solstone_core_time::parse_day("20260928").unwrap();
     let expected_week = places::build_week_json(
         monday,
