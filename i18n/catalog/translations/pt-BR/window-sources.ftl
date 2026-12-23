@@ -58,7 +58,7 @@ journal.window.handoff.sme.outcome.guidance.network.error = não foi possível c
 
 journal.window.handoff.sme.outcome.guidance.revoked = tente novamente quando quiser.
 
-journal.window.handoff.spl.outcome.guidance.expired = Este link de ativação não está mais ativo. Comece um novo processo de ativação.
+journal.window.handoff.spl.outcome.guidance.expired = Este link de ativação não está mais ativo. Comece um novo percurso de ativação.
 
 journal.window.handoff.spl.outcome.guidance.local.error = Não foi possível gravar o estado do serviço local. Verifique as permissões do diário e tente novamente.
 
@@ -70,7 +70,7 @@ journal.window.handoff.spl.outcome.guidance.pending = mantenha a página de apro
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = este diário já está configurado com uma identidade diferente. fale com o suporte para redefinir e tente novamente.
 
-journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = a chave de segurança deste diário mudou e ainda não pode ser registrada de novo automaticamente. fale com o suporte.
+journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = a chave de segurança deste diário foi alterada e ainda não pode ser registrada de novo automaticamente. fale com o suporte.
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = o serviço de rede privada não está disponível agora. tente novamente daqui a pouco.
 
@@ -280,7 +280,7 @@ journal.window.sources.bluesky.confirm.group.reactions = suas reações
 
 journal.window.sources.bluesky.confirm.group.writing = sua escrita
 
-journal.window.sources.bluesky.confirm.host.limit = o servidor da sua conta só guarda o que existe agora. publicações excluídas antes da primeira leitura, itens descurtidos e mudanças anteriores entre uma verificação e outra não podem ser recuperados.
+journal.window.sources.bluesky.confirm.host.limit = o servidor da sua conta só guarda o que existe agora. publicações excluídas antes da primeira leitura, itens descurtidos e alterações anteriores entre uma verificação e outra não podem ser recuperados.
 
 journal.window.sources.bluesky.confirm.kinds.err = escolha pelo menos um tipo para importar.
 
@@ -478,7 +478,7 @@ journal.window.sources.bluesky.trust.b1 = seu diário pede só o acesso de ident
 
 journal.window.sources.bluesky.trust.b2 = não se pede permissão para publicar, enviar arquivos, mandar mensagens diretas nem compartilhar vivências. o compartilhamento de vivências é separado, e desconectar um deles deixa o outro funcionando.
 
-journal.window.sources.bluesky.trust.b3 = depois da verificação, seu diário lê os registros públicos direto no servidor da sua conta usando o identificador permanente, por isso mudar de nome de usuário ou de servidor mantém seu histórico junto.
+journal.window.sources.bluesky.trust.b3 = depois da verificação, seu diário lê os registros públicos direto no servidor da sua conta usando o identificador permanente, por isso alterar o nome de usuário ou mudar de servidor mantém seu histórico junto.
 
 journal.window.sources.bluesky.trust.b4 = o servidor da sua conta vê os pedidos públicos que seu diário faz a ele. tudo que é importado fica no seu diário, e seu diário resume esse conteúdo usando o modelo que você escolheu.
 
@@ -734,7 +734,7 @@ journal.window.sources.email.choose.range.delta = { $quantity ->
        *[other] +{ $count } mensagens a mais
     }
 
-journal.window.sources.email.choose.range.helper = as mensagens enviadas depois, dos tipos que você escolher, entram sozinhas depois que você começar. você pode mudar isso mais tarde.
+journal.window.sources.email.choose.range.helper = as mensagens enviadas depois, dos tipos que você escolher, entram sozinhas depois que você começar. você pode alterar isso mais tarde.
 
 journal.window.sources.email.choose.range.none.count = 0 mensagem mais antiga
 
@@ -812,7 +812,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = seu diário usa comand
 
 journal.window.sources.email.connect.imap.trust.bullet2 = ele pula automaticamente as pastas de rascunhos, lixeira e spam. ele guarda as palavras que você escreveu, a mensagem a que uma resposta respondeu, o texto de uma mensagem que você encaminhou (cada um até um limite de tamanho) e os nomes dos anexos, além do que lê dos arquivos anexados que você escolher importar (e os arquivos originais só se você ativar isso).
 
-journal.window.sources.email.connect.imap.trust.bullet3 = seu diário guarda um índice local de cabeçalhos para as análises continuarem rápidas. desconectar para a sincronização e remove a senha salva e o índice de cabeçalhos; as mensagens que já estão no seu diário continuam lá.
+journal.window.sources.email.connect.imap.trust.bullet3 = seu diário guarda um índice local de cabeçalhos para as análises continuarem rápidas. desconectar faz a sincronização parar e remove a senha salva e o índice de cabeçalhos; as mensagens que já estão no seu diário continuam lá.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = se o seu provedor aceitar senhas de app, crie uma dedicada ao seu diário para poder revogar quando quiser nas configurações da conta no provedor de e-mail.
 
@@ -840,7 +840,7 @@ journal.window.sources.email.connect.trust.bullet1 = seu diário usa comandos IM
 
 journal.window.sources.email.connect.trust.bullet2 = ele guarda as palavras que você escreveu, a mensagem a que uma resposta respondeu, o texto de uma mensagem que você encaminhou (cada um até um limite de tamanho) e os nomes dos anexos, além do que lê dos arquivos anexados que você escolher importar (e os arquivos originais só se você ativar isso). ele não guarda mensagens brutas, cabeçalhos completos nem HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = seu diário guarda um índice local de cabeçalhos para as análises continuarem rápidas. desconectar para a sincronização e remove sua senha de app e o índice de cabeçalhos; as mensagens que já estão no seu diário continuam lá.
+journal.window.sources.email.connect.trust.bullet3 = seu diário guarda um índice local de cabeçalhos para as análises continuarem rápidas. desconectar faz a sincronização parar e remove sua senha de app e o índice de cabeçalhos; as mensagens que já estão no seu diário continuam lá.
 
 journal.window.sources.email.connect.trust.bullet4 = você pode revogar esta senha de app quando quiser na sua Conta do Google. alterar sua senha do Google revoga todas as senhas de app automaticamente.
 
@@ -872,7 +872,7 @@ journal.window.sources.email.discover.checking = verificando...
 
 journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
 
-journal.window.sources.email.discover.error = não foi possível consultar as configurações desse endereço agora. você pode digitar os dados do seu servidor IMAP abaixo.
+journal.window.sources.email.discover.error = não foi possível consultar as configurações desse endereço agora. você pode digitar os detalhes do seu servidor IMAP abaixo.
 
 journal.window.sources.email.discover.forwarder = { $provider } encaminha o e-mail para outra caixa e não guarda mensagens por IMAP. em vez disso, digite o endereço de e-mail onde suas mensagens são entregues.
 
@@ -934,7 +934,7 @@ journal.window.sources.email.discover.hint.yandex = ative as duas opções de IM
 
 journal.window.sources.email.discover.hint.zoho = o IMAP do Zoho Mail exige o Mail Lite ou outra caixa Zoho paga, com o IMAP ativado nas configurações da Zoho. se quiser os e-mails arquivados mais antigos, ative lá "Include Archived emails", e use uma senha de app da Zoho se o 2FA estiver ativado.
 
-journal.window.sources.email.discover.manual = não foi possível encontrar configurações IMAP automáticas para { $domain }. digite os dados do seu servidor de e-mail abaixo.
+journal.window.sources.email.discover.manual = não foi possível encontrar configurações IMAP automáticas para { $domain }. digite os detalhes do seu servidor de e-mail abaixo.
 
 journal.window.sources.email.discover.microsoft.notice = { $provider } usa a configuração de acesso do Outlook.
 
@@ -962,7 +962,7 @@ journal.window.sources.email.error.app.password.required = este provedor exige u
 
 journal.window.sources.email.error.auth = o Gmail não aceitou este e-mail e esta senha de app. verifique se você usou uma senha de app de 16 caracteres, e não sua senha normal do Google, e tente novamente.
 
-journal.window.sources.email.error.busy = uma análise ou sincronização de e-mail já está em andamento. aguarde um momento e tente novamente.
+journal.window.sources.email.error.busy = uma análise ou sincronização de e-mail já está em execução. aguarde um momento e tente novamente.
 
 journal.window.sources.email.error.imap = não foi possível ler Todos os e-mails por IMAP. nas configurações do Gmail, em Marcadores, ative "Mostrar no IMAP" para Todos os e-mails ou, se o IMAP estiver desativado, fale com o administrador do Google Workspace. depois, tente novamente.
 
@@ -990,7 +990,7 @@ journal.window.sources.email.error.oauth.required = este servidor de e-mail só 
 
 journal.window.sources.email.error.password.expired = a senha do seu e-mail expirou. atualize no seu provedor de e-mail e depois digite a nova senha aqui.
 
-journal.window.sources.email.error.preview = não foi possível atualizar a contagem de mensagens. tente novamente.
+journal.window.sources.email.error.preview = não foi possível atualizar o número de mensagens. tente novamente.
 
 journal.window.sources.email.error.rate.limited = seu servidor de e-mail pediu que seu diário fosse mais devagar. aguarde alguns minutos e tente novamente.
 
@@ -1060,7 +1060,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ~{ $count } arquivos
     }
 
-journal.window.sources.email.files.estimate.gloss = os arquivos são salvos durante a sincronização e lidos em segundo plano. fotos e outras imagens podem usar um pensamento cada, à parte das mensagens acima. o texto em capturas de tela e em páginas de PDF digitalizadas fica pesquisável no seu diário sem usar pensamentos.
+journal.window.sources.email.files.estimate.gloss = os arquivos são salvos durante a sincronização e lidos em segundo plano. fotos e outras imagens podem usar um pensamento cada, à parte das mensagens acima. o texto em capturas de tela e em páginas de PDF digitalizadas pode ser buscado no seu diário sem usar pensamentos.
 
 journal.window.sources.email.files.estimate.heading = o que os arquivos vão acrescentar
 
@@ -1072,7 +1072,7 @@ journal.window.sources.email.files.found = { $quantity ->
        *[other] { $count } arquivos anexados, até { $size }
     }
 
-journal.window.sources.email.files.found.note = um arquivo na própria mensagem, ou grande demais para importar automaticamente, pode ser importado pela mensagem dele. um arquivo grande demais para seu diário ler fica só como nome. a contagem vem dos cabeçalhos das mensagens antes de qualquer leitura, por isso o que entra pode ser diferente.
+journal.window.sources.email.files.found.note = um arquivo na própria mensagem, ou grande demais para importar automaticamente, pode ser importado pela mensagem dele. um arquivo grande demais para seu diário ler fica só como nome. o número vem dos cabeçalhos das mensagens antes de qualquer leitura, por isso o que entra pode ser diferente.
 
 journal.window.sources.email.files.heading = arquivos anexados
 
@@ -1108,7 +1108,7 @@ journal.window.sources.email.files.originals.label = guardar também os arquivos
 
 journal.window.sources.email.files.originals.later = os arquivos que já estão no seu diário guardam só o que foi lido deles.
 
-journal.window.sources.email.gmail.disconnect.modal.body = as mensagens que já estão no seu diário continuam lá. desconectar interrompe aqui a sincronização de e-mail e remove seu acesso do Google salvo. seu diário também remove o índice de cabeçalhos e sua escolha salva, por isso reconectar mais tarde significa analisar sua caixa de e-mail de novo e escolher o que entra.
+journal.window.sources.email.gmail.disconnect.modal.body = as mensagens que já estão no seu diário continuam lá. desconectar faz a sincronização de e-mail parar aqui e remove seu acesso do Google salvo. seu diário também remove o índice de cabeçalhos e sua escolha salva, por isso reconectar mais tarde significa analisar sua caixa de e-mail de novo e escolher o que entra.
 
 journal.window.sources.email.gmail.error.denied = não foi possível concluir o acesso com o Google.
 
@@ -1126,7 +1126,7 @@ journal.window.sources.email.gmail.fold.index = seu diário guarda um índice lo
 
 journal.window.sources.email.gmail.fold.provider = se você escolheu um provedor de modelo externo para o seu diário, os termos desse provedor valem para o que seu diário envia a ele.
 
-journal.window.sources.email.gmail.fold.revoke = desconectar interrompe a sincronização de e-mail e remove seu acesso do Google salvo. quando consegue, seu diário pede ao Google que remova o acesso aos seus e-mails. você também pode remover o acesso do solstone na sua Conta do Google.
+journal.window.sources.email.gmail.fold.revoke = desconectar faz a sincronização parar de e-mail e remove seu acesso do Google salvo. quando consegue, seu diário pede ao Google que remova o acesso aos seus e-mails. você também pode remover o acesso do solstone na sua Conta do Google.
 
 journal.window.sources.email.gmail.fold.scan = seu diário consulta sua caixa de e-mail pela interface de e-mail do Google para indexar primeiro os cabeçalhos, e salva só as mensagens que você escolher. nada chega ao seu diário até você escolher.
 
@@ -1148,7 +1148,7 @@ journal.window.sources.email.gmail.needed.row.nooffer = conecte com uma senha de
 
 journal.window.sources.email.gmail.password.fold.index = seu diário guarda um índice local de cabeçalhos para as análises continuarem rápidas. excluir um e-mail no Gmail também o remove do seu diário conforme sua caixa sincroniza; se você desconectar ou a senha de app parar de funcionar, as mensagens que já estão no seu diário continuam lá. desconectar também remove o índice de cabeçalhos.
 
-journal.window.sources.email.gmail.password.fold.revoke = desconectar remove sua senha de app e interrompe a sincronização. você também pode revogar esta senha de app quando quiser na sua Conta do Google; alterar sua senha do Google revoga todas as senhas de app automaticamente.
+journal.window.sources.email.gmail.password.fold.revoke = desconectar remove sua senha de app e faz a sincronização parar. você também pode revogar esta senha de app quando quiser na sua Conta do Google; alterar sua senha do Google revoga todas as senhas de app automaticamente.
 
 journal.window.sources.email.gmail.password.fold.scan = seu diário usa comandos IMAP somente de leitura para analisar primeiro os cabeçalhos e depois lê só as mensagens que você escolher.
 
@@ -1245,9 +1245,9 @@ journal.window.sources.email.imap.row.attention.password = seu servidor de e-mai
 journal.window.sources.email.imap.row.attention.unreachable = não foi possível conectar ao seu servidor de e-mail agora. nada novo está chegando.
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.imap.steady.boundary1 = excluir no seu servidor de e-mail uma mensagem que já está no diário a remove conforme sua caixa sincroniza, sem passar pela lixeira do diário. para trazer a mensagem de volta, restaure no servidor enquanto ele ainda a tiver.
@@ -1330,7 +1330,7 @@ journal.window.sources.email.microsoft.fold.index = seu diário guarda um índic
 
 journal.window.sources.email.microsoft.fold.provider = se você escolheu um provedor de modelo externo para o seu diário, os termos desse provedor valem para o que seu diário envia a ele.
 
-journal.window.sources.email.microsoft.fold.revoke = desconectar remove seu acesso da Microsoft salvo e interrompe a sincronização. você também pode remover o solstone quando quiser nas permissões de apps da sua conta da Microsoft (account.live.com/consent/Manage).
+journal.window.sources.email.microsoft.fold.revoke = desconectar remove seu acesso da Microsoft salvo e faz a sincronização parar. você também pode remover o solstone quando quiser nas permissões de apps da sua conta da Microsoft (account.live.com/consent/Manage).
 
 journal.window.sources.email.microsoft.fold.scan = seu diário lê primeiro os cabeçalhos pela interface de e-mail da Microsoft, depois lê e salva só as mensagens que você escolher. nada chega ao seu diário até você escolher.
 
@@ -1359,9 +1359,9 @@ journal.window.sources.email.microsoft.row.attention.general = o Outlook precisa
 journal.window.sources.email.microsoft.row.attention.unreachable = não foi possível conectar ao Outlook agora. nada novo está chegando.
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.microsoft.sign.in = entrar com a Microsoft
@@ -1386,7 +1386,7 @@ journal.window.sources.email.microsoft.stopped.signin = entrar com a Microsoft d
 
 journal.window.sources.email.microsoft.switch.disconnected.note = as mensagens que já estão no seu diário continuam lá. se você reconectar { $account } mais tarde, seu diário analisa essa caixa de novo e você escolhe o que entra.
 
-journal.window.sources.email.microsoft.switch.modal.change = seu diário acompanha uma caixa de e-mail por vez. conectar o Outlook interrompe a sincronização de { $current } e descarta o acesso salvo, o índice de cabeçalhos e a escolha salva dessa caixa.
+journal.window.sources.email.microsoft.switch.modal.change = seu diário acompanha uma caixa de e-mail por vez. conectar o Outlook faz a sincronização de { $current } parar e descarta o acesso salvo, o índice de cabeçalhos e a escolha salva dessa caixa.
 
 journal.window.sources.email.microsoft.switch.modal.confirm = continuar para o acesso da Microsoft
 
@@ -1519,9 +1519,9 @@ journal.window.sources.email.row.scanning = analisando cabeçalhos: { $checked }
 journal.window.sources.email.row.scanning.empty = analisando cabeçalhos. nenhum corpo de mensagem foi lido ainda.
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
@@ -1686,7 +1686,7 @@ journal.window.sources.email.widen.confirm = { $quantity ->
 
 journal.window.sources.email.widen.heading = alterar o que entra
 
-journal.window.sources.email.widen.intro = você pode voltar mais no tempo ou mudar quais tipos entram. as mensagens que já estão no seu diário não são importadas de novo.
+journal.window.sources.email.widen.intro = você pode voltar mais no tempo ou alterar quais tipos entram. as mensagens que já estão no seu diário não são importadas de novo.
 
 journal.window.sources.email.widen.untick.note = desmarcar um tipo impede que novas mensagens desse tipo entrem. as mensagens que já estão no seu diário continuam lá.
 
@@ -1760,7 +1760,7 @@ journal.window.sources.folders.photos.avail.cloud.only = { $count } só na nuvem
 
 journal.window.sources.folders.photos.avail.cloud.waiting = { $count } aguardando download da nuvem
 
-journal.window.sources.folders.photos.avail.offline = { $count } em unidade desconectada
+journal.window.sources.folders.photos.avail.offline = { $count } em unidade offline
 
 journal.window.sources.folders.photos.avail.unavailable = { $count } sem leitura no dispositivo
 
@@ -1830,7 +1830,7 @@ journal.window.sources.folders.photos.error.readonly = seu diário está aberto 
 
 journal.window.sources.folders.photos.error.restore = há uma restauração do diário em andamento. tente novamente quando ela terminar.
 
-journal.window.sources.folders.photos.estimate.gloss.one = cada foto é descrita uma vez para que você possa pesquisar. os originais ficam na sua pasta.
+journal.window.sources.folders.photos.estimate.gloss.one = cada foto é descrita uma vez para que você possa buscá-la. os originais ficam na sua pasta.
 
 journal.window.sources.folders.photos.estimate.gloss.two = os dias mais antigos são processados dos mais recentes para os mais antigos, depois dos dias recentes. você pode pausar ou retomar o histórico mais antigo quando quiser no estado.
 
@@ -1872,7 +1872,7 @@ journal.window.sources.folders.photos.fact.device = dispositivo
 
 journal.window.sources.folders.photos.fact.duplicates = já estão no seu diário
 
-journal.window.sources.folders.photos.fact.duplicates.sub = vinculadas sem adicionar outra cópia.
+journal.window.sources.folders.photos.fact.duplicates.sub = ligadas sem adicionar outra cópia.
 
 journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
         [one] { $count } foto correspondeu a uma foto existente
@@ -1928,21 +1928,21 @@ journal.window.sources.folders.photos.kind.mixed.title = pasta mista
 
 journal.window.sources.folders.photos.kind.modal.cancel = manter o tipo atual
 
-journal.window.sources.folders.photos.kind.modal.confirm = mudar o tipo de pasta
+journal.window.sources.folders.photos.kind.modal.confirm = alterar o tipo de pasta
 
-journal.window.sources.folders.photos.kind.modal.title = mudar o tipo de pasta?
+journal.window.sources.folders.photos.kind.modal.title = alterar o tipo de pasta?
 
 journal.window.sources.folders.photos.kind.modal.to.mixed = mudar para pasta mista usa regras mais rígidas para fotos que ainda não estão no seu diário. as fotos que já estão no seu diário continuam lá.
 
-journal.window.sources.folders.photos.kind.modal.to.personal = mudar para coleção de fotos pessoais vai incluir mais fotos com data no intervalo escolhido e pode trazer fotos adicionais de { $device }. as fotos que já estão no seu diário continuam lá.
+journal.window.sources.folders.photos.kind.modal.to.personal = mudar para coleção de fotos pessoais vai incluir mais fotos com data no intervalo escolhido e pode importar fotos adicionais de { $device }. as fotos que já estão no seu diário continuam lá.
 
-journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = mudar para coleção de fotos pessoais vai incluir mais fotos com data no intervalo escolhido e pode trazer fotos adicionais do seu dispositivo. as fotos que já estão no seu diário continuam lá.
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = mudar para coleção de fotos pessoais vai incluir mais fotos com data no intervalo escolhido e pode importar fotos adicionais do seu dispositivo. as fotos que já estão no seu diário continuam lá.
 
 journal.window.sources.folders.photos.kind.personal.desc = principalmente fotos suas, como um backup da câmera ou uma pasta de viagem. fotos com data entram, enquanto capturas de tela, vídeos e quase duplicatas ficam de fora.
 
 journal.window.sources.folders.photos.kind.personal.title = coleção de fotos pessoais
 
-journal.window.sources.folders.photos.kind.updating = atualizando contagens…
+journal.window.sources.folders.photos.kind.updating = atualizando os números…
 
 journal.window.sources.folders.photos.leftout.note = nenhum conteúdo das fotos deixadas de fora é guardado. fotos separadas para revisão podem ser incluídas abaixo quando aparecerem na lista.
 
@@ -2052,7 +2052,7 @@ journal.window.sources.folders.photos.review.meta.marked = marcada por você
 
 journal.window.sources.folders.photos.review.meta.nodate = sem data de captura
 
-journal.window.sources.folders.photos.review.meta.offline = unidade desconectada
+journal.window.sources.folders.photos.review.meta.offline = unidade offline
 
 journal.window.sources.folders.photos.review.meta.unavailable = indisponível
 
@@ -2088,9 +2088,9 @@ journal.window.sources.folders.photos.row.attn.grant.lost = acesso à pasta perd
 
 journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = acesso à pasta perdido
 
-journal.window.sources.folders.photos.row.attn.volume.offline = unidade desconectada em { $device }
+journal.window.sources.folders.photos.row.attn.volume.offline = unidade offline em { $device }
 
-journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = unidade desconectada
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = unidade offline
 
 journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
         [one] importando { $done } de { $total } foto
@@ -2222,7 +2222,7 @@ journal.window.sources.garmin.row.ready = conecte com uma chave de API pessoal d
 
 journal.window.sources.garmin.runs.preview.failed = não foi possível carregar o que esta sincronização adicionou. tente novamente.
 
-journal.window.sources.granola.disconnect.modal.body = isto remove sua chave de API do { $granola } e interrompe as próximas verificações. as reuniões que já estão no seu diário continuam lá.
+journal.window.sources.granola.disconnect.modal.body = isto remove sua chave de API do { $granola } e faz parar as próximas verificações. as reuniões que já estão no seu diário continuam lá.
 
 journal.window.sources.granola.disconnect.modal.title = desconectar o { $granola }?
 
@@ -2256,27 +2256,27 @@ journal.window.sources.ha.connect = entrar no Home Assistant
 
 journal.window.sources.ha.date = data de início (opcional)
 
-journal.window.sources.ha.description = traga para o seu diário chegadas, saídas, mudanças em portas e fechaduras, toques de campainha, alarmes e mudanças de energia.
+journal.window.sources.ha.description = traga para o seu diário chegadas, saídas, alterações em portas e fechaduras, toques de campainha, alarmes e alterações de energia.
 
 journal.window.sources.ha.disconnect = desconectar
 
-journal.window.sources.ha.earliest = primeira mudança encontrada
+journal.window.sources.ha.earliest = primeira alteração encontrada
 
 journal.window.sources.ha.edit = alterar endereço ou pessoa
 
 journal.window.sources.ha.empty = ainda não há momentos.
 
-journal.window.sources.ha.error.address = digite o endereço do Home Assistant na rede doméstica, sem nome de página nem dados de acesso.
+journal.window.sources.ha.error.address = digite o endereço do Home Assistant na rede doméstica, sem nome de página nem detalhes de acesso.
 
 journal.window.sources.ha.error.busy = há outra verificação ou acesso em andamento. tente novamente em instantes.
 
 journal.window.sources.ha.error.cancelled = este acesso terminou. comece de novo para conectar.
 
-journal.window.sources.ha.error.changed = o endereço ou a conta mudou. confira o endereço e entre de novo.
+journal.window.sources.ha.error.changed = houve alteração no endereço ou na conta. confira o endereço e entre de novo.
 
 journal.window.sources.ha.error.date = escolha hoje ou uma data anterior.
 
-journal.window.sources.ha.error.gap = falta no Histórico uma mudança do Home Assistant. verifique quais dispositivos o Home Assistant registra.
+journal.window.sources.ha.error.gap = falta no Histórico uma alteração do Home Assistant. verifique quais dispositivos o Home Assistant registra.
 
 journal.window.sources.ha.error.history = verifique se o Histórico está ativado no Home Assistant.
 
@@ -2290,7 +2290,7 @@ journal.window.sources.ha.error.selection = escolha de novo a sua pessoa. seu di
 
 journal.window.sources.ha.error.storage = seu diário não conseguiu ler nem salvar a conexão. verifique o espaço e as permissões na unidade do diário.
 
-journal.window.sources.ha.error.tracker = esta pessoa não tem rastreador. vincule um no Home Assistant para salvar chegadas e saídas.
+journal.window.sources.ha.error.tracker = esta pessoa não tem rastreador. ligue um a ela no Home Assistant para salvar chegadas e saídas.
 
 journal.window.sources.ha.error.trust = escolha HTTPS ou confirme que você confia nesta rede doméstica.
 
@@ -2320,13 +2320,13 @@ journal.window.sources.ha.pause = pausar
 
 journal.window.sources.ha.paused = em pausa
 
-journal.window.sources.ha.person = seu diário salva as mudanças de localização desta pessoa, incluindo zonas com nome. ele ignora o histórico de localização de todas as outras pessoas.
+journal.window.sources.ha.person = seu diário salva as alterações de localização desta pessoa, incluindo zonas com nome. ele ignora o histórico de localização de todas as outras pessoas.
 
 journal.window.sources.ha.range = deixe em branco para começar pelos últimos dez dias. ele verifica a cada cinco minutos enquanto está em execução. o Home Assistant pode guardar menos histórico.
 
 journal.window.sources.ha.recent = momentos recentes
 
-journal.window.sources.ha.remove = desconectar interrompe novas verificações e mantém os momentos salvos. para remover um momento, abra o dia dele e mova o momento para a lixeira.
+journal.window.sources.ha.remove = desconectar faz as novas verificações pararem e mantém os momentos salvos. para remover um momento, abra o dia dele e mova o momento para a lixeira.
 
 journal.window.sources.ha.resume = retomar
 
@@ -2356,7 +2356,7 @@ journal.window.sources.linkedin.activity.reaction = reagiu a algo no { $slot1 }.
 
 journal.window.sources.lunchmoney.add = conectar outro orçamento
 
-journal.window.sources.lunchmoney.back = mudar as contas
+journal.window.sources.lunchmoney.back = alterar as contas
 
 journal.window.sources.lunchmoney.backfill.incomplete = o histórico mais antigo ainda está esperando para entrar. seu diário vai continuar de onde parou na próxima verificação, ou você pode verificar agora.
 
@@ -2364,7 +2364,7 @@ journal.window.sources.lunchmoney.cash = dinheiro
 
 journal.window.sources.lunchmoney.choose = escolher contas
 
-journal.window.sources.lunchmoney.description = traga para o seu diário as transações das contas que você escolher.
+journal.window.sources.lunchmoney.description = traga para o seu diário os lançamentos das contas que você escolher.
 
 journal.window.sources.lunchmoney.developers.link = abrir a página de desenvolvedores no Lunch Money
 
@@ -2387,19 +2387,19 @@ journal.window.sources.lunchmoney.estimate = revisar estimativa
 journal.window.sources.lunchmoney.estimate.approx = estimativa aproximada, baseada em uma amostra de um orçamento grande.
 
 journal.window.sources.lunchmoney.estimate.count = { $quantity ->
-        [one] { $count } transação
-        [many] { $count } de transações
-       *[other] { $count } transações
+        [one] { $count } lançamento
+        [many] { $count } de lançamentos
+       *[other] { $count } lançamentos
     }
 
-journal.window.sources.lunchmoney.estimate.gloss = as transações mais antigas são processadas das mais recentes para as mais antigas, depois da atividade de hoje. você pode pausar ou retomar o histórico mais antigo quando quiser no
+journal.window.sources.lunchmoney.estimate.gloss = os lançamentos mais antigos são processados dos mais recentes para os mais antigos, depois da atividade de hoje. você pode pausar ou retomar o histórico mais antigo quando quiser no
 
-journal.window.sources.lunchmoney.estimate.gloss.plain = as transações mais antigas são processadas das mais recentes para as mais antigas, depois da atividade de hoje. você pode pausar ou retomar o histórico mais antigo quando quiser no estado.
+journal.window.sources.lunchmoney.estimate.gloss.plain = os lançamentos mais antigos são processados dos mais recentes para os mais antigos, depois da atividade de hoje. você pode pausar ou retomar o histórico mais antigo quando quiser no estado.
 
 journal.window.sources.lunchmoney.estimate.span = { $quantity ->
-        [one] { $count } transação (de { $oldest } a { $newest })
-        [many] { $count } de transações (de { $oldest } a { $newest })
-       *[other] { $count } transações (de { $oldest } a { $newest })
+        [one] { $count } lançamento (de { $oldest } a { $newest })
+        [many] { $count } de lançamentos (de { $oldest } a { $newest })
+       *[other] { $count } lançamentos (de { $oldest } a { $newest })
     }
 
 journal.window.sources.lunchmoney.estimate.unknown = este orçamento é tão grande que seu diário não conseguiu estimar esta escolha a partir de uma amostra. você ainda pode iniciar a sincronização, e seu diário vai importar o histórico do mais recente para o mais antigo.
@@ -2409,12 +2409,12 @@ journal.window.sources.lunchmoney.estimate.zero = não há nada novo para import
 journal.window.sources.lunchmoney.estimating = verificando as contas que você selecionou...
 
 journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
-        [one] verificando { $year }... { $count } transação encontrada até agora
-        [many] verificando { $year }... { $count } de transações encontradas até agora
-       *[other] verificando { $year }... { $count } transações encontradas até agora
+        [one] verificando { $year }... { $count } lançamento encontrado até agora
+        [many] verificando { $year }... { $count } de lançamentos encontrados até agora
+       *[other] verificando { $year }... { $count } lançamentos encontrados até agora
     }
 
-journal.window.sources.lunchmoney.history = todo o seu histórico de transações das contas que você escolher entra no seu diário, do mais recente para o mais antigo. depois disso, seu diário verifica de hora em hora. as transações que você excluir no Lunch Money podem continuar no seu diário.
+journal.window.sources.lunchmoney.history = todo o seu histórico de lançamentos das contas que você escolher entra no seu diário, do mais recente para o mais antigo. depois disso, seu diário verifica de hora em hora. os lançamentos que você excluir no Lunch Money podem continuar no seu diário.
 
 journal.window.sources.lunchmoney.inactive = inativa
 
@@ -2422,25 +2422,25 @@ journal.window.sources.lunchmoney.manual = manual
 
 journal.window.sources.lunchmoney.name = Lunch Money
 
-journal.window.sources.lunchmoney.remove = desconectar remove o token salvo. as transações que já estão no seu diário continuam lá.
+journal.window.sources.lunchmoney.remove = desconectar remove o token salvo. os lançamentos que já estão no seu diário continuam lá.
 
 journal.window.sources.lunchmoney.start = iniciar sincronização
 
 journal.window.sources.lunchmoney.synced = sincronizado
 
-journal.window.sources.lunchmoney.syncing = importando transações...
+journal.window.sources.lunchmoney.syncing = importando lançamentos...
 
-journal.window.sources.lunchmoney.syncing.checking = verificando mudanças recentes...
+journal.window.sources.lunchmoney.syncing.checking = verificando alterações recentes...
 
 journal.window.sources.lunchmoney.syncing.year = { $quantity ->
-        [one] importando { $year } ({ $count } transação até agora)...
-        [many] importando { $year } ({ $count } de transações até agora)...
-       *[other] importando { $year } ({ $count } transações até agora)...
+        [one] importando { $year } ({ $count } lançamento até agora)...
+        [many] importando { $year } ({ $count } de lançamentos até agora)...
+       *[other] importando { $year } ({ $count } lançamentos até agora)...
     }
 
 journal.window.sources.lunchmoney.token = token de API pessoal da página de desenvolvedores no Lunch Money
 
-journal.window.sources.lunchmoney.trust = seu banco e o Lunch Money veem as transações bancárias antes do seu diário. este token pode alterar ou excluir transações. seu diário só as lê.
+journal.window.sources.lunchmoney.trust = seu banco e o Lunch Money veem os lançamentos bancários antes do seu diário. este token pode alterar ou excluir lançamentos. seu diário só os lê.
 
 journal.window.sources.months.label.april = abril
 
@@ -2480,11 +2480,11 @@ journal.window.sources.oura.declined = a Oura não concluiu o acesso. tente nova
 
 journal.window.sources.oura.description = conecte sua conta da Oura ao seu diário.
 
-journal.window.sources.oura.disconnect = desconectar a Oura? seu diário vai esquecer o acesso e as informações do app. os dados que já estão no seu diário continuam lá.
+journal.window.sources.oura.disconnect = desconectar a Oura? seu diário vai esquecer o acesso e os detalhes do app. os dados que já estão no seu diário continuam lá.
 
 journal.window.sources.oura.expired = este acesso terminou. entre de novo para recomeçar.
 
-journal.window.sources.oura.failed = seu diário não conseguiu conectar à Oura. verifique as informações do seu app e tente novamente.
+journal.window.sources.oura.failed = seu diário não conseguiu conectar à Oura. verifique os detalhes do seu app e tente novamente.
 
 journal.window.sources.oura.invalid = esse endereço não corresponde a este acesso. copie o endereço completo do seu navegador e tente novamente.
 
@@ -2608,7 +2608,7 @@ journal.window.sources.photos.choose.range.helper.mac = novas fotos corresponden
 
 journal.window.sources.photos.choose.range.none.count = 0 foto mais antiga
 
-journal.window.sources.photos.choose.rules = seu diário escolhe as fotos que você tirou, as fotos que você marcou (como favoritas, editadas ou dos seus próprios álbuns) e, quando as sugestões de foto de perfil estão ativadas, fotos que outras pessoas tiraram perto dos seus momentos e que mostram pessoas que seu diário reconhece de reuniões. os originais ficam na sua fototeca; seu diário pede só cópias pequenas do intervalo que você escolher.
+journal.window.sources.photos.choose.rules = seu diário escolhe as fotos que você tirou, as fotos que você marcou (como favoritas, editadas ou dos seus próprios álbuns) e, quando as sugestões de foto de perfil estão ativadas, fotos que outras pessoas tiraram perto dos seus momentos e que mostram pessoas que seu diário reconhece de reuniões. os originais ficam na sua biblioteca de fotos; seu diário pede só cópias pequenas do intervalo que você escolher.
 
 journal.window.sources.photos.choose.rules.imports = fotos importadas de uma câmera ou de um cartão de memória entram depois que você as marca (como favorita, editada ou em um dos seus próprios álbuns).
 
@@ -2626,7 +2626,7 @@ journal.window.sources.photos.error.action = isso não deu certo. tente novament
 
 journal.window.sources.photos.error.load = isto não carregou.
 
-journal.window.sources.photos.estimate.gloss1 = cada foto é descrita uma vez para que você possa pesquisar.
+journal.window.sources.photos.estimate.gloss1 = cada foto é descrita uma vez para que você possa buscá-la.
 
 journal.window.sources.photos.estimate.gloss2 = os dias mais antigos são processados dos mais recentes para os mais antigos, depois dos dias recentes. você pode pausar ou retomar o histórico mais antigo quando quiser no estado.
 
@@ -2670,7 +2670,7 @@ journal.window.sources.photos.fact.in.journal.value = { $quantity ->
 
 journal.window.sources.photos.fact.last.added = última foto adicionada
 
-journal.window.sources.photos.fact.last.scan = última análise da fototeca
+journal.window.sources.photos.fact.last.scan = última análise da biblioteca de fotos
 
 journal.window.sources.photos.fact.range = intervalo
 
@@ -2687,9 +2687,9 @@ journal.window.sources.photos.leftout.choose.summary = { $quantity ->
     }
 
 journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
-        [one] { $count } item de fora em toda a sua fototeca
-        [many] { $count } de itens de fora em toda a sua fototeca
-       *[other] { $count } itens de fora em toda a sua fototeca
+        [one] { $count } item de fora em toda a sua biblioteca de fotos
+        [many] { $count } de itens de fora em toda a sua biblioteca de fotos
+       *[other] { $count } itens de fora em toda a sua biblioteca de fotos
     }
 
 journal.window.sources.photos.leftout.none.body.faces = estes ficam de fora automaticamente: vídeos, capturas de tela, quase duplicatas, fotos extras em momentos agitados e imagens salvas ou compartilhadas que você não marcou e que não mostram, perto dos seus momentos, pessoas que seu diário reconhece de reuniões.
@@ -2714,12 +2714,12 @@ journal.window.sources.photos.leftout.steady.summary = { $quantity ->
        *[other] { $count } itens de fora
     }
 
-journal.window.sources.photos.off.note.none = as fotos estão desativadas, e os detalhes analisados da sua fototeca foram removidos.
+journal.window.sources.photos.off.note.none = as fotos estão desativadas, e os detalhes analisados da sua biblioteca de fotos foram removidos.
 
 journal.window.sources.photos.off.note.stay = { $quantity ->
-        [one] as fotos estão desativadas, e os detalhes analisados da sua fototeca foram removidos. { $count } foto que já está no seu diário continua lá.
-        [many] as fotos estão desativadas, e os detalhes analisados da sua fototeca foram removidos. { $count } de fotos que já estão no seu diário continuam lá.
-       *[other] as fotos estão desativadas, e os detalhes analisados da sua fototeca foram removidos. { $count } fotos que já estão no seu diário continuam lá.
+        [one] as fotos estão desativadas, e os detalhes analisados da sua biblioteca de fotos foram removidos. { $count } foto que já está no seu diário continua lá.
+        [many] as fotos estão desativadas, e os detalhes analisados da sua biblioteca de fotos foram removidos. { $count } de fotos que já estão no seu diário continuam lá.
+       *[other] as fotos estão desativadas, e os detalhes analisados da sua biblioteca de fotos foram removidos. { $count } fotos que já estão no seu diário continuam lá.
     }
 
 journal.window.sources.photos.off.reentry = para ativar de novo, abra as fotos no app solstone em { $device }.
@@ -2734,7 +2734,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = a sincronização de fotos está em pausa
 
-journal.window.sources.photos.paused.steady = nenhuma foto entra da sua fototeca enquanto a sincronização estiver em pausa. as fotos que já estão no seu diário continuam lá.
+journal.window.sources.photos.paused.steady = nenhuma foto entra da sua biblioteca de fotos enquanto a sincronização estiver em pausa. as fotos que já estão no seu diário continuam lá.
 
 journal.window.sources.photos.picker.bar.clear = limpar
 
@@ -2764,11 +2764,11 @@ journal.window.sources.photos.picker.open.day = abrir o dia
 
 journal.window.sources.photos.picker.select.aria = selecionar foto de { $when }
 
-journal.window.sources.photos.ready.lede = ative as fotos no app solstone em um iphone, ipad ou mac para analisar sua fototeca. nenhuma foto da sua fototeca entra até você voltar aqui e escolher até onde voltar no tempo.
+journal.window.sources.photos.ready.lede = ative as fotos no app solstone em um iphone, ipad ou mac para analisar sua biblioteca de fotos. nenhuma foto da sua biblioteca de fotos entra até você voltar aqui e escolher até onde voltar no tempo.
 
-journal.window.sources.photos.ready.lede.device = ative as fotos no app solstone no seu { $device_kind } para analisar sua fototeca. nenhuma foto da sua fototeca entra até você voltar aqui e escolher até onde voltar no tempo.
+journal.window.sources.photos.ready.lede.device = ative as fotos no app solstone no seu { $device_kind } para analisar sua biblioteca de fotos. nenhuma foto da sua biblioteca de fotos entra até você voltar aqui e escolher até onde voltar no tempo.
 
-journal.window.sources.photos.ready.note = os originais ficam na sua fototeca, e as fotos ocultas nunca são lidas.
+journal.window.sources.photos.ready.note = os originais ficam na sua biblioteca de fotos, e as fotos ocultas nunca são lidas.
 
 journal.window.sources.photos.reason.busy.moments = fotos extras em momentos agitados
 
@@ -2830,11 +2830,11 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] em pausa em { $done } de { $total } fotos verificadas. nenhuma outra foto está entrando.
     }
 
-journal.window.sources.photos.row.paused.steady = em pausa. nenhuma foto está entrando da sua fototeca.
+journal.window.sources.photos.row.paused.steady = em pausa. nenhuma foto está entrando da sua biblioteca de fotos.
 
-journal.window.sources.photos.row.ready = ative as fotos no app solstone em um iphone, ipad ou mac para analisar sua fototeca.
+journal.window.sources.photos.row.ready = ative as fotos no app solstone em um iphone, ipad ou mac para analisar sua biblioteca de fotos.
 
-journal.window.sources.photos.row.ready.device = ative as fotos no app solstone no seu { $device_kind } para analisar sua fototeca.
+journal.window.sources.photos.row.ready.device = ative as fotos no app solstone no seu { $device_kind } para analisar sua biblioteca de fotos.
 
 journal.window.sources.photos.row.scan.done = { $quantity ->
         [one] análise concluída. { $count } foto pronta no último ano. escolha o que entra.
@@ -2844,37 +2844,37 @@ journal.window.sources.photos.row.scan.done = { $quantity ->
 
 journal.window.sources.photos.row.scan.done.generic = análise concluída. escolha o que entra.
 
-journal.window.sources.photos.row.scan.paused = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone em { $device } para analisar sua fototeca outra vez.
+journal.window.sources.photos.row.scan.paused = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone em { $device } para analisar sua biblioteca de fotos outra vez.
 
-journal.window.sources.photos.row.scan.paused.nodevice = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone para analisar sua fototeca outra vez.
+journal.window.sources.photos.row.scan.paused.nodevice = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone para analisar sua biblioteca de fotos outra vez.
 
-journal.window.sources.photos.row.scanning = analisando sua fototeca: { $checked } de { $total } itens verificados. nenhuma foto importada da sua fototeca ainda.
+journal.window.sources.photos.row.scanning = analisando sua biblioteca de fotos: { $checked } de { $total } itens verificados. nenhuma foto importada da sua biblioteca de fotos ainda.
 
-journal.window.sources.photos.row.scanning.empty = analisando sua fototeca. nenhuma foto importada da sua fototeca ainda.
+journal.window.sources.photos.row.scanning.empty = analisando sua biblioteca de fotos. nenhuma foto importada da sua biblioteca de fotos ainda.
 
-journal.window.sources.photos.row.scanning.rescan = analisando sua fototeca: { $checked } de { $total } itens verificados.
+journal.window.sources.photos.row.scanning.rescan = analisando sua biblioteca de fotos: { $checked } de { $total } itens verificados.
 
-journal.window.sources.photos.row.scanning.rescan.empty = analisando sua fototeca.
+journal.window.sources.photos.row.scanning.rescan.empty = analisando sua biblioteca de fotos.
 
-journal.window.sources.photos.scan.heading = analisando sua fototeca
+journal.window.sources.photos.scan.heading = analisando sua biblioteca de fotos
 
-journal.window.sources.photos.scan.note = fotos ocultas nunca são lidas. você pode sair desta página enquanto a análise está em andamento. nenhuma foto da sua fototeca entra até você voltar e escolher.
+journal.window.sources.photos.scan.note = fotos ocultas nunca são lidas. você pode sair desta página enquanto a análise está em andamento. nenhuma foto da sua biblioteca de fotos entra até você voltar e escolher.
 
 journal.window.sources.photos.scan.note.rescan = fotos ocultas nunca são lidas. você pode sair desta página enquanto a análise está em andamento.
 
-journal.window.sources.photos.scan.paused = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone em { $device } para analisar sua fototeca outra vez.
+journal.window.sources.photos.scan.paused = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone em { $device } para analisar sua biblioteca de fotos outra vez.
 
-journal.window.sources.photos.scan.paused.empty = análise em pausa. abra novamente o app solstone em { $device } para analisar sua fototeca outra vez.
+journal.window.sources.photos.scan.paused.empty = análise em pausa. abra novamente o app solstone em { $device } para analisar sua biblioteca de fotos outra vez.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = análise em pausa. abra novamente o app solstone para analisar sua fototeca outra vez.
+journal.window.sources.photos.scan.paused.empty.nodevice = análise em pausa. abra novamente o app solstone para analisar sua biblioteca de fotos outra vez.
 
-journal.window.sources.photos.scan.paused.nodevice = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone para analisar sua fototeca outra vez.
+journal.window.sources.photos.scan.paused.nodevice = a análise está em pausa em { $checked } de { $total } itens. abra novamente o app solstone para analisar sua biblioteca de fotos outra vez.
 
 journal.window.sources.photos.scan.progress = { $checked } de { $total } itens verificados em { $device }
 
-journal.window.sources.photos.scan.progress.empty = analisando sua fototeca em { $device }
+journal.window.sources.photos.scan.progress.empty = analisando sua biblioteca de fotos em { $device }
 
-journal.window.sources.photos.scan.progress.empty.nodevice = analisando sua fototeca
+journal.window.sources.photos.scan.progress.empty.nodevice = analisando sua biblioteca de fotos
 
 journal.window.sources.photos.scan.progress.nodevice = { $checked } de { $total } itens verificados
 
@@ -2895,9 +2895,9 @@ journal.window.sources.photos.transfer.pending = aguardando a decisão do seu di
 journal.window.sources.photos.transfer.received = cópias que seu diário recebeu das datas escolhidas
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] esta foto sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da pesquisa. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada muda na sua fototeca. uma foto excluída não volta numa sincronização futura.
-        [many] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da pesquisa. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada muda na sua fototeca. fotos excluídas não voltam numa sincronização futura.
-       *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da pesquisa. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada muda na sua fototeca. fotos excluídas não voltam numa sincronização futura.
+        [one] esta foto sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada é alterado na sua biblioteca de fotos. uma foto excluída não volta numa sincronização futura.
+        [many] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
+       *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.photos.trash.modal.confirm = mover para a lixeira
@@ -2916,9 +2916,9 @@ journal.window.sources.photos.trash.receipt = { $quantity ->
 
 journal.window.sources.photos.trash.receipt.open = abrir a lixeira
 
-journal.window.sources.photos.turnoff.modal.body = isto interrompe a sincronização de { $device } e remove os detalhes analisados da fototeca (horários e lugares das fotos e contagens do que ficou de fora). as fotos que já estão no seu diário continuam lá, e nada muda na sua fototeca.
+journal.window.sources.photos.turnoff.modal.body = isto faz parar a sincronização de { $device } e remove os detalhes analisados da biblioteca de fotos (horários e lugares das fotos e números do que ficou de fora). as fotos que já estão no seu diário continuam lá, e nada é alterado na sua biblioteca de fotos.
 
-journal.window.sources.photos.turnoff.modal.body.nodevice = isto interrompe a sincronização de fotos e remove os detalhes analisados da fototeca (horários e lugares das fotos e contagens do que ficou de fora). as fotos que já estão no seu diário continuam lá, e nada muda na sua fototeca.
+journal.window.sources.photos.turnoff.modal.body.nodevice = isto faz parar a sincronização de fotos e remove os detalhes analisados da biblioteca de fotos (horários e lugares das fotos e números do que ficou de fora). as fotos que já estão no seu diário continuam lá, e nada é alterado na sua biblioteca de fotos.
 
 journal.window.sources.photos.turnoff.modal.title = desativar as fotos?
 
@@ -2936,17 +2936,17 @@ journal.window.sources.photos.widen.delta = { $quantity ->
        *[other] +{ $count } fotos a mais
     }
 
-journal.window.sources.photos.widen.estimate.gloss = cada foto é descrita uma vez para que você possa pesquisar. os dias mais antigos são processados dos mais recentes para os mais antigos, depois dos dias recentes.
+journal.window.sources.photos.widen.estimate.gloss = cada foto é descrita uma vez para que você possa buscá-la. os dias mais antigos são processados dos mais recentes para os mais antigos, depois dos dias recentes.
 
 journal.window.sources.photos.widen.estimate.heading = o que o intervalo adicionado vai processar
 
 journal.window.sources.photos.widen.heading = voltar mais no tempo
 
-journal.window.sources.photos.widen.intro = volte mais no tempo na sua fototeca. as fotos que já estão no seu diário não são importadas de novo.
+journal.window.sources.photos.widen.intro = volte mais no tempo na sua biblioteca de fotos. as fotos que já estão no seu diário não são importadas de novo.
 
 journal.window.sources.photos.widen.total = { $count } no total
 
-journal.window.sources.plaud.disconnect.modal.body = isto remove seu acesso do { $plaud } e interrompe as próximas verificações. as gravações que já estão no seu diário continuam lá.
+journal.window.sources.plaud.disconnect.modal.body = isto remove seu acesso do { $plaud } e faz parar as próximas verificações. as gravações que já estão no seu diário continuam lá.
 
 journal.window.sources.plaud.disconnect.modal.title = desconectar o { $plaud }?
 
@@ -2960,7 +2960,7 @@ journal.window.sources.plaud.row.off = { $quantity ->
 
 journal.window.sources.plaud.row.ready = entre com o { $plaud } para trazer gravações para o seu diário.
 
-journal.window.sources.plaud.settings.load.failed = não foi possível carregar as preferências de sincronização. tente novamente antes de alterar estas opções.
+journal.window.sources.plaud.settings.load.failed = não foi possível carregar as preferências de sincronização. tente novamente antes de alterar estes interruptores.
 
 journal.window.sources.plaud.toggle.failed = não foi possível salvar essa alteração. tente novamente.
 
@@ -3266,7 +3266,7 @@ journal.window.tiles.err.assetcorrupt = um arquivo salvo deste tile não corresp
 
 journal.window.tiles.err.assettoolarge = um arquivo dentro deste tile é grande demais para ser adicionado.
 
-journal.window.tiles.err.blobsizemismatch = um arquivo dentro deste tile tinha um tamanho diferente do informado, por isso o tile não foi adicionado.
+journal.window.tiles.err.blobsizemismatch = um arquivo dentro deste tile tinha um tamanho diferente do que está na lista, por isso o tile não foi adicionado.
 
 journal.window.tiles.err.cidmismatch = este tile não corresponde ao checksum, por isso não foi adicionado.
 
@@ -3386,7 +3386,7 @@ journal.window.tiles.receipt.unpinned = { $name } desafixado do início.
 
 journal.window.tiles.receipt.up.to.date = { $name } já está na versão mais recente.
 
-journal.window.tiles.receipt.update.found = há uma versão mais nova de { $name }. nada mudou ainda.
+journal.window.tiles.receipt.update.found = há uma versão mais nova de { $name }. nada foi alterado ainda.
 
 journal.window.tiles.remove.body = suas lembranças continuam intactas. remover { $name } tira o tile do início do app solstone e apaga as configurações salvas dele.
 
@@ -3436,7 +3436,7 @@ journal.window.tiles.update.action.apply = atualizar
 
 journal.window.tiles.update.action.dismiss = dispensar
 
-journal.window.tiles.update.banner = há uma versão mais nova disponível. nada muda até você atualizar. suas configurações salvas continuam.
+journal.window.tiles.update.banner = há uma versão mais nova disponível. nada é alterado até você atualizar. suas configurações salvas continuam.
 
 journal.window.tiles.update.file.loaded = uma versão mais nova de { $name } foi carregada. escolha atualizar quando quiser.
 
