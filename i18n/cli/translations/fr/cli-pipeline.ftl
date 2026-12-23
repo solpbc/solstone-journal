@@ -1258,7 +1258,7 @@ journal.cli.importer.facebook.html = cet export est au format HTML. exporte à n
 
 journal.cli.importer.facebook.media = photos, vidéos et fichiers audio, non importés : { $value }
 
-journal.cli.importer.facebook.mediaonly = cette partie de l’export ne contient que des photos et des vidéos. choisis une autre partie.
+journal.cli.importer.facebook.mediaonly = ce ZIP ne contient que des photos et des vidéos. dans la vue d’importation, commence par le ZIP qui contient tes publications ou tes discussions, puis ajoute le ZIP de photos et de vidéos avant de lancer l’importation.
 
 journal.cli.importer.facebook.messages = messages à ajouter : { $value }
 
@@ -1290,11 +1290,13 @@ journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $
 
 journal.cli.importer.facebook.picturesadded = photos incluses avec tes publications : { $value }
 
+journal.cli.importer.facebook.pictureselsewhere = photos non trouvées, mais peut-être dans un autre ZIP de cet export : { $value }
+
 journal.cli.importer.facebook.picturesheld = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
 
 journal.cli.importer.facebook.picturesinchats = importer de petites copies des photos de tes publications et des discussions que tu importes
 
-journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles ne sont pas dans ce ZIP : { $value }
+journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles n’ont pas été trouvées : { $value }
 
 journal.cli.importer.facebook.picturesnone = ne pas les importer
 

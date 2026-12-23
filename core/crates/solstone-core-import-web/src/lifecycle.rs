@@ -284,6 +284,7 @@ pub(crate) fn maybe_sweep_abandoned_uploads(root: &Path) {
         crate::add_zip::finish_replaced(root);
         crate::uploads::sweep_expired_uploads(root);
         crate::uploads::sweep_orphaned_save_temps(root);
+        crate::uploads::sweep_orphaned_stages(root);
     }
 }
 
@@ -305,7 +306,7 @@ pub(crate) async fn discard(
     let route = state.route.clone();
     match tokio::task::spawn_blocking(move || {
         let _guard = guard;
-        discard_sync(&root, route.as_deref(), &timestamp)
+        discard_sync(&root, route.as_deref(), &timestamp, None)
     })
     .await
     {
@@ -343,10 +344,13 @@ fn has_run(root: &Path, id: &str) -> bool {
             == solstone_core_import::metadata::AttemptHolder::Held
 }
 
+/// `uploaded` is when the import meant was brought in, when the caller knows: an
+/// id is free to be used again. The caller holds the import's start lock.
 pub(crate) fn discard_sync(
     root: &Path,
     route: Option<&crate::ImportRouteSlot>,
     timestamp: &str,
+    uploaded: Option<&Value>,
 ) -> Response {
     if contained_import_file(root, timestamp, "import.json").is_err() {
         return import_not_found("Import not found");
@@ -390,6 +394,9 @@ pub(crate) fn discard_sync(
             "journal.window.import.ox.discard.metadata.unverified",
         );
     };
+    if uploaded.is_some_and(|at| metadata.get("upload_timestamp") != Some(at)) {
+        return import_not_found("Import not found");
+    }
     if solstone_core_import::saved_start::saved_start_state(&metadata, timestamp)
         != solstone_core_import::saved_start::SavedStartState::Eligible
     {
@@ -884,6 +891,8 @@ pub(crate) fn staged_by_client_item(root: &Path, client_item_id: &str) -> Option
         .ok()?
         .flatten()
         .filter_map(|entry| entry.file_name().into_string().ok())
+        // A stop can leave the hidden folder an import was staged in.
+        .filter(|name| !name.starts_with('.'))
         .find_map(|timestamp| {
             let metadata = read_import_metadata(root, &timestamp).ok()?;
             (metadata.get("client_item_id").and_then(Value::as_str) == Some(client_item_id))
@@ -900,6 +909,8 @@ pub(crate) fn staged_by_source_hash(
         .ok()?
         .flatten()
         .filter_map(|entry| entry.file_name().into_string().ok())
+        // A stop can leave the hidden folder an import was staged in.
+        .filter(|name| !name.starts_with('.'))
         .find_map(|timestamp| {
             let metadata = read_import_metadata(root, &timestamp).ok()?;
             let previous = metadata.get("source_hint").and_then(Value::as_str);
@@ -1678,6 +1689,7 @@ pub(crate) fn stage_verified_upload_file(
         // Before its first check, which reads these.
         if let Some(replaces) = replaces.as_ref() {
             metadata.insert("replaces".to_owned(), json!(replaces.id));
+            metadata.insert("replaces_uploaded".to_owned(), replaces.uploaded.clone());
             for (key, value) in &replaces.choices {
                 metadata.insert((*key).to_owned(), value.clone());
             }

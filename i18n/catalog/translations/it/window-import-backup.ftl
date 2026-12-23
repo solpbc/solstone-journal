@@ -1806,7 +1806,7 @@ journal.window.import.guide.facebook.left = il tuo diario conserva copie piccole
 
 journal.window.import.guide.facebook.open = su { $slot1 }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 
-journal.window.import.guide.facebook.several = se ricevi più di un file { $slot1 }, importali uno alla volta.
+journal.window.import.guide.facebook.several = se ricevi più di un file { $slot1 }, inizia da quello che contiene i tuoi post o le tue chat. puoi aggiungergli quelli che contengono solo foto e video prima di avviare l'importazione.
 
 journal.window.import.guide.facebook.sign.in = il tuo diario non conserva il file { $slot1 } dopo l'importazione. quello che hai scaricato può contenere un accesso a { $slot2 } salvato, quindi eliminalo quando hai finito.
 
@@ -2181,6 +2181,14 @@ journal.window.import.owner.heading.no.imports.yet = ancora nessuna importazione
 journal.window.import.owner.message.check.your.import.history.before.trying = controlla la cronologia delle importazioni prima di riprovare.
 
 journal.window.import.owner.title.upload.interrupted = caricamento interrotto
+
+journal.window.import.ox.detail.add.zip.adding = aggiunta delle foto di quello { $slot1 } in corso…
+
+journal.window.import.ox.detail.add.zip.button = aggiungi un altro { $slot1 }
+
+journal.window.import.ox.detail.add.zip.done = hai aggiunto uno { $slot1 } di foto a questa importazione.
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } può dividere un'esportazione in più { $slot1 }. aggiungi qui quelli che contengono solo foto e video prima di avviare l'importazione.
 
 journal.window.import.ox.detail.back.to.imports = indietro alle importazioni
 
@@ -2706,6 +2714,24 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = servono circa{ $slot1 }{ $need }{ $slot2 }liberi e il disco ha{ $slot3 }{ $free }{ $slot4 }liberi, come riporta il sistema. libera circa{ $slot5 }{ $difference }, poi avvia l'importazione.
 
 journal.window.import.response.error.a.required.field.is.missing = manca un campo obbligatorio.
+
+journal.window.import.response.error.add.already.there = le foto di quello { $slot1 } sono già state aggiunte.
+
+journal.window.import.response.error.add.encrypted.chats = quello { $slot1 } è il download separato delle tue chat crittografate, che non si possono ancora importare.
+
+journal.window.import.response.error.add.holds.records = quello { $slot1 } contiene post, chat o altre attività, quindi deve essere importato a parte. se contiene foto associate a questa importazione, non è possibile aggiungerle.
+
+journal.window.import.response.error.add.no.space = sul computer su cui gira il tuo diario non c'è abbastanza spazio per aggiungere quello { $slot1 }. libera spazio, poi aggiungilo di nuovo.
+
+journal.window.import.response.error.add.none.wanted = nessuna delle foto di quello { $slot1 } corrisponde ai post e alle chat che hai scelto di importare.
+
+journal.window.import.response.error.add.not.waiting = quello { $slot1 } non è stato aggiunto, perché questa importazione è stata avviata, scartata o modificata altrove. torna alle tue importazioni per vedere la situazione attuale.
+
+journal.window.import.response.error.add.several.folders = quello { $slot1 } contiene più di un download, quindi non è stato aggiunto nulla. aggiungi ogni { $slot1 } così come te lo ha dato { $slot2 }.
+
+journal.window.import.response.error.add.too.large = con quello { $slot1 } questa importazione sarebbe troppo grande. scegli qui un periodo più breve e aggiungi di nuovo quello { $slot1 }, oppure avvia l'importazione con quello che c'è già.
+
+journal.window.import.response.error.add.unreadable = non è stato possibile leggere quello { $slot1 } o le foto necessarie al suo interno. scaricalo di nuovo, poi aggiungilo qui.
 
 journal.window.import.response.error.could.not.read.progress = non è stato possibile leggere l'avanzamento dell'importazione
 

@@ -10,6 +10,16 @@ use std::path::Path;
 use crate::errors::PathError;
 use crate::paths::{contained_path, realpath_non_strict};
 
+/// What the record of a discarded import is renamed to, in one step, before the
+/// rest of its folder goes. A folder with it and no record is what a stop left.
+pub const DISCARDED_IMPORT_RECORD: &str = ".import.json.discarded";
+
+/// Whether a folder under `imports/` is what a stop left of a discarded import.
+#[must_use]
+pub fn is_discarded_import(import_dir: &Path) -> bool {
+    import_dir.join(DISCARDED_IMPORT_RECORD).is_file() && !import_dir.join("import.json").exists()
+}
+
 /// Recursively remove `rel` below `root`, treating an absent target as removed.
 ///
 /// The target is resolved through [`contained_path`] immediately before removal,

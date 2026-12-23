@@ -512,7 +512,7 @@ module.exports = async function savedStartCases(crateDir) {
     const after = richHarness(async () => ready);
     after.render(next, { addZip });
     assert.ok(!after.q('data-add-zip'));
-    assert.match(after.q('data-saved-start-preview').innerHTML, /you added pictures from another ZIP/);
+    assert.match(after.q('data-saved-start-preview').innerHTML, /you added a ZIP of pictures to this import/);
 
     // No other source offers it.
     const other = file();

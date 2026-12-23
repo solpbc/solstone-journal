@@ -6965,8 +6965,10 @@ async function uploadBrowserFileResumable(file, options = {}) {
   };
   localBrowserUploads.set(clientItemId, ctlRecord);
 
-  const statusNode = document.getElementById(options.statusId || 'importUploadStatus')
-    || document.getElementById('importDropStatus');
+  // A caller that takes the progress shows it itself.
+  const statusNode = options.onProgress ? null
+    : document.getElementById(options.statusId || 'importUploadStatus')
+      || document.getElementById('importDropStatus');
   pendingFileUploads += 1;
   if (statusNode) {
     statusNode.textContent = window.JournalI18n.render('journal.window.import.visible.text.uploading.your.file.keep.this.page');
@@ -9118,7 +9120,6 @@ async function addZipToWaitingImport(file, importId, onProgress) {
   const { data } = await uploadBrowserFileResumable(file, {
     addsTo: importId,
     sourceHint: 'facebook',
-    statusId: 'importAddZipUpload',
     onProgress: (phase, sent, total) => onProgress(phase === 'checking' ? '' : transferCopy('detail.progress', [
       ['filename', file.name], ['sent', formatTransferSize(sent)], ['total', formatTransferSize(total)],
       ['percent', String(total > 0 ? Math.min(100, Math.floor((sent / total) * 100)) : 0)],

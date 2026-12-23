@@ -14063,7 +14063,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = öffne auf { "Facebook" } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = wenn du mehr als ein { "ZIP" } bekommst, importiere sie nacheinander.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = wenn du mehr als ein { "ZIP" } bekommst, beginne mit dem, das deine Beiträge oder Chats enthält. die, die nur Bilder und Videos enthalten, kannst du dazu hinzufügen, bevor du den Import startest.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7369676e2e696e = dein Journal behält das { "ZIP" } nach dem Import nicht. das heruntergeladene kann eine gespeicherte { "Facebook" }-Anmeldung enthalten, also lösche es, wenn du fertig bist.
 
@@ -14486,6 +14486,14 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e68656164696e672e6e6f2e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e6d6573736167652e636865636b2e796f75722e696d706f72742e686973746f72792e6265666f72652e747279696e67 = prüfe deinen Importverlauf, bevor du es noch einmal versuchst.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e7469746c652e75706c6f61642e696e746572727570746564 = Hochladen unterbrochen
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e616464696e67 = Bilder aus diesem { "ZIP" } werden hinzugefügt…
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e627574746f6e = weiteres { "ZIP" } hinzufügen
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e646f6e65 = du hast diesem Import ein { "ZIP" } mit Bildern hinzugefügt.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e68696e74 = { "Facebook" } kann einen Export auf mehrere { "ZIP" }s aufteilen. füge die, die nur Bilder und Videos enthalten, hier hinzu, bevor du den Import startest.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6261636b2e746f2e696d706f727473 = zurück zu den Importen
 
@@ -14955,6 +14963,24 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f7
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = ein erforderliches Feld fehlt.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e616c72656164792e7468657265 = die Bilder in diesem { "ZIP" } sind bereits hinzugefügt.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e656e637279707465642e6368617473 = dieses { "ZIP" } ist der separate Download deiner verschlüsselten Chats. diese können noch nicht übernommen werden.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e686f6c64732e7265636f726473 = dieses { "ZIP" } enthält Beiträge, Chats oder andere Aktivitäten und muss deshalb separat importiert werden. Bilder darin, die zu diesem Import gehören, können nicht hinzugefügt werden.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f2e7370616365 = auf dem Computer, auf dem dein Journal läuft, ist nicht genug Speicherplatz frei, um dieses { "ZIP" } hinzuzufügen. gib Speicherplatz frei und füge es dann noch einmal hinzu.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f6e652e77616e746564 = keines der Bilder in diesem { "ZIP" } gehört zu den Beiträgen und Chats, die du für den Import ausgewählt hast.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f742e77616974696e67 = dieses { "ZIP" } wurde nicht hinzugefügt, weil dieser Import woanders gestartet, verworfen oder geändert wurde. geh zurück zu deinen Importen, um den aktuellen Stand zu sehen.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e7365766572616c2e666f6c64657273 = dieses { "ZIP" } enthält mehr als einen Download, deshalb wurde nichts hinzugefügt. füge jedes { "ZIP" } so hinzu, wie du es von { "Facebook" } bekommen hast.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e746f6f2e6c61726765 = mit diesem { "ZIP" } wäre dieser Import zu groß. wähle hier einen kürzeren Zeitraum und füge das { "ZIP" } noch einmal hinzu, oder starte mit dem, was schon da ist.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e756e7265616461626c65 = dieses { "ZIP" } oder die daraus benötigten Bilder konnten nicht gelesen werden. lade es noch einmal herunter und füge es dann hier hinzu.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e636f756c642e6e6f742e726561642e70726f6772657373 = das Lesen des Importfortschritts ist nicht gelungen
 

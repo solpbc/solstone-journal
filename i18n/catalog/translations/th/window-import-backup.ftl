@@ -2295,7 +2295,7 @@ journal.window.import.guide.facebook.left = journal ของคุณเก็�
 
 journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
 
-journal.window.import.guide.facebook.several = หากได้รับ { $slot1 } มากกว่าหนึ่งไฟล์ ให้นำเข้าทีละไฟล์
+journal.window.import.guide.facebook.several = หากได้รับ { $slot1 } มากกว่าหนึ่งไฟล์ ให้เริ่มจากไฟล์ที่มีโพสต์หรือแชทของคุณ คุณเพิ่มไฟล์ที่มีแค่รูปภาพและวิดีโอเข้าไปได้ก่อนเริ่มนำเข้า
 
 journal.window.import.guide.facebook.sign.in = journal ของคุณไม่เก็บ { $slot1 } ไว้หลังนำเข้า ไฟล์ที่คุณดาวน์โหลดอาจมีข้อมูลการลงชื่อเข้าใช้ { $slot2 } ที่บันทึกไว้ จึงควรลบเมื่อเสร็จแล้ว
 
@@ -2697,6 +2697,14 @@ journal.window.import.owner.message.check.your.import.history.before.trying = �
 
 journal.window.import.owner.title.upload.interrupted = การอัปโหลดถูกขัดจังหวะ
 
+journal.window.import.ox.detail.add.zip.adding = กำลังเพิ่มรูปภาพจาก { $slot1 } นั้น…
+
+journal.window.import.ox.detail.add.zip.button = เพิ่ม { $slot1 } อีกไฟล์
+
+journal.window.import.ox.detail.add.zip.done = คุณเพิ่ม { $slot1 } รูปภาพในการนำเข้านี้แล้ว
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } อาจแบ่งไฟล์ส่งออกหนึ่งชุดเป็นหลาย { $slot1 } เพิ่มไฟล์ที่มีแค่รูปภาพและวิดีโอที่นี่ก่อนเริ่มนำเข้า
+
 journal.window.import.ox.detail.back.to.imports = กลับไปยังการนำเข้า
 
 journal.window.import.ox.detail.checking = กำลังตรวจสอบข้อมูลใน { $name }…
@@ -3080,6 +3088,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = ขาดช่องที่จำเป็น
+
+journal.window.import.response.error.add.already.there = รูปภาพใน { $slot1 } นั้นถูกเพิ่มไว้แล้ว
+
+journal.window.import.response.error.add.encrypted.chats = { $slot1 } นั้นคือไฟล์ดาวน์โหลดแยกของแชทที่เข้ารหัสของคุณ ซึ่งยังนำเข้าไม่ได้
+
+journal.window.import.response.error.add.holds.records = { $slot1 } นั้นมีโพสต์ แชท หรือกิจกรรมอื่นอยู่ จึงต้องนำเข้าแยกต่างหาก หากในนั้นมีรูปภาพที่เกี่ยวข้องกับการนำเข้าครั้งนี้ ก็จะเพิ่มรูปภาพเหล่านั้นไม่ได้
+
+journal.window.import.response.error.add.no.space = คอมพิวเตอร์ที่ใช้รันเจอร์นัลของคุณมีพื้นที่ว่างไม่พอสำหรับเพิ่ม { $slot1 } นั้น เพิ่มพื้นที่ว่างก่อน แล้วเพิ่มไฟล์นั้นอีกครั้ง
+
+journal.window.import.response.error.add.none.wanted = ไม่มีรูปภาพใดใน { $slot1 } นั้นที่เป็นของโพสต์และแชทที่คุณเลือกนำเข้า
+
+journal.window.import.response.error.add.not.waiting = ไม่ได้เพิ่ม { $slot1 } นั้น เพราะมีการเริ่ม ลบ หรือแก้ไขการนำเข้านี้จากที่อื่นแล้ว กลับไปที่รายการนำเข้าของคุณเพื่อดูสถานะล่าสุด
+
+journal.window.import.response.error.add.several.folders = { $slot1 } นั้นมีไฟล์ดาวน์โหลดมากกว่าหนึ่งชุด จึงไม่ได้เพิ่มอะไร เพิ่ม { $slot1 } แต่ละไฟล์ตามที่ได้รับจาก { $slot2 }
+
+journal.window.import.response.error.add.too.large = หากเพิ่ม { $slot1 } นั้น ข้อมูลที่จะนำเข้าครั้งนี้จะมีขนาดใหญ่เกินไป เลือกช่วงวันที่ให้สั้นลงที่นี่แล้วเพิ่ม { $slot1 } นั้นอีกครั้ง หรือเริ่มนำเข้าด้วยข้อมูลที่มีอยู่ที่นี่
+
+journal.window.import.response.error.add.unreadable = อ่าน { $slot1 } นั้นหรือรูปภาพที่ต้องใช้จากไฟล์นั้นไม่ได้ ดาวน์โหลดใหม่อีกครั้ง แล้วเพิ่มที่นี่
 
 journal.window.import.response.error.could.not.read.progress = อ่านความคืบหน้าการนำเข้าไม่ได้
 

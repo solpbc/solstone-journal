@@ -120370,6 +120370,83 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.ox.detail.add.zip.adding",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e616464696e67",
+      "namespace": "journal.window.import.ox.detail.add.zip",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.ox.detail.add.zip.button",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e627574746f6e",
+      "namespace": "journal.window.import.ox.detail.add.zip",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.ox.detail.add.zip.done",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e646f6e65",
+      "namespace": "journal.window.import.ox.detail.add.zip",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.ox.detail.add.zip.hint",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e68696e74",
+      "namespace": "journal.window.import.ox.detail.add.zip",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "Facebook"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.ox.detail.back.to.imports",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6261636b2e746f2e696d706f727473",
       "namespace": "journal.window.import.ox.detail.back.to",
@@ -123555,6 +123632,173 @@
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.already.there",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e616c72656164792e7468657265",
+      "namespace": "journal.window.import.response.error.add.already",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.encrypted.chats",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e656e637279707465642e6368617473",
+      "namespace": "journal.window.import.response.error.add.encrypted",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.holds.records",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e686f6c64732e7265636f726473",
+      "namespace": "journal.window.import.response.error.add.holds",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.no.space",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f2e7370616365",
+      "namespace": "journal.window.import.response.error.add.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.none.wanted",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f6e652e77616e746564",
+      "namespace": "journal.window.import.response.error.add.none",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.not.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f742e77616974696e67",
+      "namespace": "journal.window.import.response.error.add.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.several.folders",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e7365766572616c2e666f6c64657273",
+      "namespace": "journal.window.import.response.error.add.several",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "Facebook"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.too.large",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e746f6f2e6c61726765",
+      "namespace": "journal.window.import.response.error.add.too",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.response.error.add.unreadable",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e756e7265616461626c65",
+      "namespace": "journal.window.import.response.error.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
       "selector": null
     },
     {

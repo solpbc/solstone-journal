@@ -72,6 +72,10 @@ const MAX_CLIENT_BAG_BYTES: usize = 16 * 1024;
 pub const MAX_JSON_CONTROL_BYTES: usize = 64 * 1024;
 /// Minimum mtime age before `.save-tmp/` files not held by this process are swept as orphans.
 pub const SAVE_TMP_ORPHAN_MIN_AGE: Duration = Duration::from_secs(60 * 60);
+/// How long a folder an import is staged in must be untouched to be left over.
+const STAGE_ORPHAN_MIN_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+/// The same for the folder of an import being discarded, which takes moments.
+const DISCARD_ORPHAN_MIN_AGE: Duration = Duration::from_secs(60 * 60);
 const PROGRESS_EVENT_THROTTLE: Duration = Duration::from_millis(500);
 const RECENT_COMMIT_RETENTION: Duration = Duration::from_secs(15 * 60);
 
@@ -486,7 +490,8 @@ fn lookup_recent_commit(root: &Path, upload_id: &str) -> Option<RecentCommit> {
 }
 
 #[cfg(test)]
-static TEST_FREE_SPACE_OVERRIDES: OnceLock<Mutex<HashMap<PathBuf, u64>>> = OnceLock::new();
+pub(crate) static TEST_FREE_SPACE_OVERRIDES: OnceLock<Mutex<HashMap<PathBuf, u64>>> =
+    OnceLock::new();
 
 fn query_available_disk_bytes(path: &Path) -> std::io::Result<u64> {
     #[cfg(test)]
@@ -625,6 +630,33 @@ pub(crate) fn sweep_startup_once(root: &Path) {
 pub fn sweep_uploads_and_save_temps(root: &Path) {
     sweep_expired_uploads_with_grace(root, Duration::ZERO);
     sweep_orphaned_save_temps(root);
+    sweep_orphaned_stages(root);
+}
+
+/// A stop while an import is staged leaves its private folder, with the file in
+/// it. A stop while one is discarded leaves its folder without a record.
+pub(crate) fn sweep_orphaned_stages(root: &Path) {
+    let Ok(entries) = fs::read_dir(root.join("imports")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let (path, name) = (entry.path(), entry.file_name());
+        if solstone_core_journal_io::is_discarded_import(&path) {
+            // A discard still running removes its own.
+            if dir_older_than_grace(&path, DISCARD_ORPHAN_MIN_AGE)
+                && let Some(id) = name.to_str()
+            {
+                let _ = solstone_core_import::discard_abandoned_import_records(root, id);
+            }
+        } else if solstone_core_journal_io::atomic::is_publication_candidate_name(&name)
+            && dir_older_than_grace(&path, STAGE_ORPHAN_MIN_AGE)
+        {
+            let _ = remove_contained_tree(root, &path);
+        }
+    }
 }
 
 /// Sweeps expired or stale unreadable partial upload directories under `imports/.uploads/`.
@@ -1197,9 +1229,7 @@ fn create_sync(
     let mut combining = 0;
     if let Some(id) = adds_to.as_deref() {
         // An add whose answer was lost has already taken that import's place.
-        if let Some(existing) = staged_by_client_item(root, &client_item_id)
-            && existing.get("replaces").and_then(Value::as_str) == Some(id)
-        {
+        if let Some(existing) = add_zip::made_from(root, id, &client_item_id) {
             return CreateSyncOutcome::Done(json_response(
                 StatusCode::OK,
                 json!({
@@ -2940,6 +2970,26 @@ mod tests {
             uploads_root(journal.path()).join("550e8400-e29b-41d4-a716-446655440099");
         fs::create_dir_all(&in_creation_dir).unwrap();
 
+        // A folder an import was staged in goes once it is a day old.
+        let stage = |name: &str, hours: i64| {
+            let dir = journal.path().join("imports").join(name);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("facebook.zip"), b"export").unwrap();
+            let at = filetime::FileTime::from_unix_time(now_ms() / 1_000 - hours * 3600, 0);
+            filetime::set_file_mtime(&dir, at).unwrap();
+            dir
+        };
+        let left = stage(".stage_1_2.tmp", 25);
+        let recent = stage(".stage_1_3.tmp", 2);
+        let import = stage("20260101_000000", 25);
+        let discarded = stage("20260101_000001", 25);
+        fs::write(
+            discarded.join(solstone_core_journal_io::DISCARDED_IMPORT_RECORD),
+            b"{}",
+        )
+        .unwrap();
+        filetime::set_file_mtime(&discarded, filetime::FileTime::from_unix_time(0, 0)).unwrap();
+
         // Live 5-min opportunistic sweep gives a 60s grace window to directories mid-creation,
         // while immediately removing expired uploads.
         sweep_expired_uploads(journal.path());
@@ -2965,6 +3015,8 @@ mod tests {
             live_in_flight.exists(),
             "live in-flight .save-tmp file must never be deleted"
         );
+        assert!(!left.exists() && !discarded.exists());
+        assert!(recent.exists() && import.exists());
     }
 
     #[tokio::test]

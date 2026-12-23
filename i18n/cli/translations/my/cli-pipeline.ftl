@@ -1049,7 +1049,7 @@ journal.cli.importer.facebook.html = ဤထုတ်ယူဖိုင်သည�
 
 journal.cli.importer.facebook.media = မထည့်သွင်းထားသည့် ပုံ၊ ဗီဒီယိုနှင့် အသံဖိုင်များ: { $value }
 
-journal.cli.importer.facebook.mediaonly = ထုတ်ယူဖိုင်၏ ဤအပိုင်းတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ အခြားအပိုင်းကို ရွေးပါ။
+journal.cli.importer.facebook.mediaonly = ဤ ZIP ထဲတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် သင့်ပို့စ်များ သို့မဟုတ် ချတ်များ ပါသည့် ZIP ဖြင့် စတင်ပါ။ ထို့နောက် ထည့်သွင်းမှုကို မစတင်မီ ဤ ZIP ကို ထိုထည့်သွင်းမှုတွင် ထပ်ထည့်ပါ။
 
 journal.cli.importer.facebook.messages = ထည့်မည့် မက်ဆေ့ချ်များ: { $value }
 
@@ -1081,11 +1081,13 @@ journal.cli.importer.facebook.pictures = မထည့်သွင်းထား
 
 journal.cli.importer.facebook.picturesadded = သင့်ပို့စ်များနှင့်အတူ ပါဝင်သည့် ပုံများ: { $value }
 
+journal.cli.importer.facebook.pictureselsewhere = ရှာမတွေ့သည့် ပုံများ (ဤထုတ်ယူမှုမှ အခြား ZIP တစ်ခုထဲတွင် ရှိနိုင်သည်): { $value }
+
 journal.cli.importer.facebook.picturesheld = ပို့စ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ပုံများ: { $value }
 
 journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
-journal.cli.importer.facebook.picturesmissing = ဤ ZIP ထဲတွင် မပါ၍ ချန်ထားသည့် ပုံများ: { $value }
+journal.cli.importer.facebook.picturesmissing = ရှာမတွေ့၍ ချန်ထားသည့် ပုံများ: { $value }
 
 journal.cli.importer.facebook.picturesnone = ချန်ထားပါ
 

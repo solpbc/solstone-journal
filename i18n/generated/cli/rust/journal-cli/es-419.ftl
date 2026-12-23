@@ -5638,7 +5638,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = esta exp
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = fotos, videos y archivos de audio que no se trajeron: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = esta parte de la exportación solo tiene fotos y videos. elige otra parte.
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = este ZIP solo tiene fotos y videos. en la vista de importaciones, empieza con el ZIP que tiene tus publicaciones o chats y agrégale este antes de iniciar la importación.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573 = mensajes para agregar: { $value }
 
@@ -5670,11 +5670,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573 = 
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736164646564 = fotos incluidas con tus publicaciones: { $value }
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656c73657768657265 = fotos que no se encontraron, pero podrían estar en otro ZIP de esta exportación: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = fotos que no se agregaron porque sus publicaciones ya se habían traído: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = traer copias pequeñas de las fotos de tus publicaciones y de los chats que traigas
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = fotos omitidas porque no están en este ZIP: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = fotos omitidas porque no se encontraron: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f6e65 = dejarlas fuera
 

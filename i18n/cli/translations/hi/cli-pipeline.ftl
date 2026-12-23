@@ -1220,7 +1220,7 @@ journal.cli.importer.facebook.html = यह एक्सपोर्ट HTML फ
 
 journal.cli.importer.facebook.media = तस्वीरें, वीडियो और ऑडियो फ़ाइलें, जो नहीं लाई गईं: { $value }
 
-journal.cli.importer.facebook.mediaonly = एक्सपोर्ट के इस हिस्से में सिर्फ़ तस्वीरें और वीडियो हैं। कोई दूसरा हिस्सा चुनें।
+journal.cli.importer.facebook.mediaonly = इस ZIP में सिर्फ़ तस्वीरें और वीडियो हैं। इंपोर्ट व्यू पर पहले वह ZIP चुनें जिसमें आपकी पोस्ट या चैट हैं। फिर इंपोर्ट शुरू करने से पहले उसमें तस्वीरों और वीडियो वाला यह ZIP जोड़ें।
 
 journal.cli.importer.facebook.messages = जोड़े जाने वाले संदेश: { $value }
 
@@ -1252,11 +1252,13 @@ journal.cli.importer.facebook.pictures = तस्वीरें और वी�
 
 journal.cli.importer.facebook.picturesadded = आपकी पोस्ट के साथ शामिल तस्वीरें: { $value }
 
+journal.cli.importer.facebook.pictureselsewhere = ऐसी तस्वीरें जो नहीं मिलीं, लेकिन इस एक्सपोर्ट की किसी दूसरी ZIP में हो सकती हैं: { $value }
+
 journal.cli.importer.facebook.picturesheld = तस्वीरें, जो नहीं जोड़ी गईं क्योंकि उनकी पोस्ट पहले लाई जा चुकी थीं: { $value }
 
 journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और लाई जा रही चैट की तस्वीरों की छोटी कॉपी लाएँ
 
-journal.cli.importer.facebook.picturesmissing = छोड़ी गई तस्वीरें, क्योंकि वे इस ZIP में नहीं हैं: { $value }
+journal.cli.importer.facebook.picturesmissing = न मिलने की वजह से छोड़ी गई तस्वीरें: { $value }
 
 journal.cli.importer.facebook.picturesnone = इन्हें छोड़ दें
 

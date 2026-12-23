@@ -596,7 +596,7 @@ async function runRefusedFileRetry() {
 // import it is for. Saved in one request, it would become an import of its own.
 async function runAddZipToWaitingImport() {
   const importId = '20261029_120000';
-  const refusal = { error: 'nothing in it matches', reason_code: 'add_none_wanted', brought_nothing: true };
+  const refusal = { error: 'nothing in it matches', reason_code: 'add_none_wanted' };
   for (const [at, reply] of [
     ['commit', () => Response.json({ timestamp: '20261029_120500' })],
     ['commit', () => Response.json(refusal, { status: 409 })],
@@ -609,6 +609,7 @@ async function runAddZipToWaitingImport() {
     const storage = new Map();
     const context = makeContext({
       AbortController, Uint8Array, file, importId, onProgress: line => progress.push(line),
+      crypto: { randomUUID: () => 'added-item' },
       window: { crypto: require('node:crypto').webcrypto, localStorage: {
         getItem: key => storage.get(key) ?? null,
         setItem: (key, value) => storage.set(key, value),
@@ -630,7 +631,7 @@ async function runAddZipToWaitingImport() {
     });
     vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
     for (const name of ['addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
-      'transferCopy', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
       'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
       'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
       vm.runInContext(functionSource(workspace, name), context);
@@ -648,7 +649,7 @@ async function runAddZipToWaitingImport() {
       assert.match(progress[0], /two\.zip/);
       assert.strictEqual(progress.at(-1), '', 'after the upload the journal is adding the pictures');
     } else {
-      await assert.rejects(added, answer.status === 409 ? /nothing in it matches/ : Error);
+      await assert.rejects(added, answer.status === 409 ? /nothing in it matches/ : /Failed to save import/);
       assert.strictEqual(vm.runInContext('transferStripItems.size', context), 0, 'nothing is left to resume');
     }
     assert.deepStrictEqual(Object.keys(JSON.parse(storage.get('index') || '{}')), []);

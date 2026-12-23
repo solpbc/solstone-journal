@@ -14,18 +14,21 @@ use solstone_core_import::{ImportMetadata, SourceHash, read_import_metadata};
 use solstone_core_import_sources::facebook::{NotCombined, SOURCE, combine};
 
 use crate::AppState;
-use crate::http::refusal;
+use crate::http::{json as json_response, refusal};
 use crate::lifecycle::{
     StagedCommitOutcome, VerifiedFileStageInput, VerifiedSourceFile, contained_import_file,
-    discard_sync, metadata_failed, stage_verified_upload_file, staged_by_source_hash,
-    still_waiting,
+    discard_sync, metadata_failed, replay_summary, stage_verified_upload_file,
+    staged_by_client_item, staged_by_source_hash, still_waiting,
 };
+use crate::start_lock;
 
 const COMBINED_FILE: &str = "combined.zip";
 
 /// What a combined import takes over from the one it replaces.
 pub(crate) struct Replaces {
     pub id: String,
+    /// When that one was brought in. Its id is free to be used again.
+    pub uploaded: Value,
     /// The choices already made, by their name in `import.json`.
     pub choices: Vec<(&'static str, Value)>,
 }
@@ -39,14 +42,6 @@ pub(crate) enum NotAdded {
 }
 
 impl NotAdded {
-    /// The ZIP was fine and brought nothing, so the page can ask for another.
-    fn brought_nothing(self) -> bool {
-        matches!(
-            self,
-            Self::Not(NotCombined::AlreadyThere | NotCombined::NoneWanted)
-        )
-    }
-
     pub(crate) fn response(self) -> Response {
         let (code, message) = match self {
             Self::NotWaiting => (
@@ -91,11 +86,7 @@ impl NotAdded {
         } else {
             StatusCode::CONFLICT
         };
-        refusal(
-            status,
-            json!({"error": "", "reason_code": code, "brought_nothing": self.brought_nothing()}),
-            message,
-        )
+        refusal(status, json!({"error": "", "reason_code": code}), message)
     }
 }
 
@@ -105,6 +96,12 @@ pub(crate) fn waiting(root: &Path, id: &str) -> Option<ImportMetadata> {
     (metadata.get("source_hint").and_then(Value::as_str) == Some(SOURCE)
         && still_waiting(root, id, &metadata))
     .then_some(metadata)
+}
+
+/// The import already made by adding the upload `item` to `old`.
+pub(crate) fn made_from(root: &Path, old: &str, item: &str) -> Option<ImportMetadata> {
+    staged_by_client_item(root, item)
+        .filter(|made| made.get("replaces").and_then(Value::as_str) == Some(old))
 }
 
 /// Room for the combined file and the copy its review makes, beside the upload.
@@ -135,6 +132,17 @@ pub(crate) fn add(
         response: metadata_failed(detail),
         import_id: None,
     };
+    // The answer was lost, or a stop came after the new import was there.
+    if let Some(made) = made_from(root, addition.to, &addition.client_item_id) {
+        discard_replaced(state, &made, &addition, made.get("replaces_uploaded"));
+        return Ok(StagedCommitOutcome {
+            response: json_response(StatusCode::OK, replay_summary(&made)),
+            import_id: made
+                .get("import_id")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+        });
+    }
     let old = waiting(root, addition.to).ok_or(NotAdded::NotWaiting)?;
     let text = |key: &str| old.get(key).and_then(Value::as_str).map(str::to_owned);
     let held = text("file_path")
@@ -185,6 +193,7 @@ pub(crate) fn add(
             data[key] = value;
         }
     }
+    let uploaded = old.get("upload_timestamp").cloned().unwrap_or_default();
     let outcome = stage_verified_upload_file(
         state,
         VerifiedFileStageInput {
@@ -194,11 +203,12 @@ pub(crate) fn add(
             file_size,
             precomputed_hash: None,
             source_file: VerifiedSourceFile::UploadPart(combined),
-            client_item_id: addition.client_item_id,
+            client_item_id: addition.client_item_id.clone(),
             data,
             context: None,
             replaces: Some(Replaces {
                 id: addition.to.to_owned(),
+                uploaded: uploaded.clone(),
                 choices: ["bulk_selection", "bulk_keep_original"]
                     .into_iter()
                     .filter_map(kept)
@@ -206,23 +216,45 @@ pub(crate) fn add(
             }),
         },
     );
-    let Some(new) = outcome.import_id.as_deref() else {
-        return Ok(outcome);
-    };
-    // Everything the old one held is in the new one. If this fails, the next
-    // sweep finishes it.
-    if new != addition.to {
-        discard_sync(root, state.route.as_deref(), addition.to);
-    }
-    // The ZIP may also be waiting by itself, refused for having no posts.
-    if let Some(alone) = staged_by_source_hash(root, addition.hash, Some(SOURCE))
-        && let Some(id) = alone.get("import_id").and_then(Value::as_str)
-        && id != new
-        && id != addition.to
+    // Read back from where it was published before anything it holds goes. The
+    // same two ZIPs may have been combined before; then this is that import, and
+    // the old one stays if other choices were made in it.
+    if let Some(id) = outcome.import_id.as_deref()
+        && let Ok(made) = read_import_metadata(root, id)
+        && ["bulk_selection", "bulk_keep_original", "setting"]
+            .iter()
+            .all(|key| {
+                let chosen = |import: &ImportMetadata| {
+                    import.get(*key).filter(|value| !value.is_null()).cloned()
+                };
+                chosen(&made) == chosen(&old)
+            })
     {
-        discard_sync(root, state.route.as_deref(), id);
+        discard_replaced(state, &made, &addition, Some(&uploaded));
     }
     Ok(outcome)
+}
+
+/// Everything the replaced import held is in `made`, and so is the added ZIP,
+/// which may also be waiting by itself, refused for having no posts.
+fn discard_replaced(
+    state: &AppState,
+    made: &ImportMetadata,
+    addition: &Addition<'_>,
+    uploaded: Option<&Value>,
+) {
+    let (root, route) = (&state.root, state.route.as_deref());
+    let made = made.get("import_id").and_then(Value::as_str);
+    if uploaded.is_some() && made != Some(addition.to) {
+        discard_sync(root, route, addition.to, uploaded);
+    }
+    if let Some(alone) = staged_by_source_hash(root, addition.hash, Some(SOURCE))
+        && let Some(id) = alone.get("import_id").and_then(Value::as_str)
+        && Some(id) != made
+        && let Some(_held) = start_lock::try_acquire(root, id)
+    {
+        discard_sync(root, route, id, alone.get("upload_timestamp"));
+    }
 }
 
 /// Discard an import whose combined one is there. A stop can leave both.
@@ -237,10 +269,13 @@ pub(crate) fn finish_replaced(root: &Path) {
         }
         if let Ok(metadata) = read_import_metadata(root, &id)
             && let Some(old) = metadata.get("replaces").and_then(Value::as_str)
+            && let Some(uploaded) = metadata.get("replaces_uploaded")
             && old != id
-            && waiting(root, old).is_some()
+            && waiting(root, old).is_some_and(|old| old.get("upload_timestamp") == Some(uploaded))
+            // An add in progress discards it itself.
+            && let Some(_held) = start_lock::try_acquire(root, old)
         {
-            discard_sync(root, None, old);
+            discard_sync(root, None, old, Some(uploaded));
         }
     }
 }
@@ -259,7 +294,7 @@ mod tests {
     use tower::ServiceExt;
     use zip::write::SimpleFileOptions;
 
-    use super::finish_replaced;
+    use super::{discard_sync, finish_replaced};
     use crate::uploads::UPLOAD_COLLECTION_PATH as UPLOADS;
 
     const POSTS: &str =
@@ -407,7 +442,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK, "{second}");
         let new = id(&second);
         assert_ne!(new, old);
-        assert_eq!(waiting_imports(root), [new.clone()]);
+        assert_eq!(waiting_imports(root), std::slice::from_ref(&new));
         assert_eq!(names(&second), [A, POSTS]);
         let kept = read_import_metadata(root, &new).unwrap();
         assert_eq!(kept["bulk_selection"], choices);
@@ -430,7 +465,29 @@ mod tests {
         let (_, status, third) = bring(root, "last", &zipped(&[(B, JPEG)]), Some(&new)).await;
         assert_eq!(status, StatusCode::OK, "{third}");
         assert_eq!(names(&third), [A, B, POSTS]);
+        finish_replaced(root);
         assert_eq!(waiting_imports(root), [id(&third)]);
+
+        // Nothing brought in stays once it is discarded.
+        let discard = format!("/app/import/api/{}/discard", id(&third));
+        assert_eq!(
+            ask(root, "POST", discard, Vec::new()).await.0,
+            StatusCode::OK
+        );
+        assert_eq!(zips_left(root.join("imports")), Vec::<PathBuf>::new());
+    }
+
+    fn zips_left(dir: PathBuf) -> Vec<PathBuf> {
+        let mut left = Vec::new();
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                left.extend(zips_left(path));
+            } else if std::fs::read(&path).unwrap().starts_with(b"PK") {
+                left.push(path);
+            }
+        }
+        left
     }
 
     #[tokio::test]
@@ -441,15 +498,14 @@ mod tests {
         let old = id(&first);
         let before = std::fs::read(first["path"].as_str().unwrap()).unwrap();
         let other = "your_facebook_activity/posts/media/other.jpg";
-        for (item, zip, code, nothing) in [
-            ("other", zipped(&[(other, JPEG)]), "add_none_wanted", true),
-            ("records", words(), "add_holds_records", false),
-            ("junk", b"not a zip".to_vec(), "add_unreadable", false),
+        for (item, zip, code) in [
+            ("other", zipped(&[(other, JPEG)]), "add_none_wanted"),
+            ("records", words(), "add_holds_records"),
+            ("junk", b"not a zip".to_vec(), "add_unreadable"),
         ] {
             let (upload, status, answer) = bring(root, item, &zip, Some(&old)).await;
             assert_eq!(status, StatusCode::CONFLICT, "{answer}");
             assert_eq!(answer["reason_code"], code);
-            assert_eq!(answer["brought_nothing"], nothing);
             assert!(
                 answer["error"]
                     .as_str()
@@ -458,6 +514,8 @@ mod tests {
             // Asked again after a lost answer, it says the same.
             let (status, again) = commit(root, &upload).await;
             assert_eq!((status, &again), (StatusCode::CONFLICT, &answer));
+            let sent = root.join("imports/.uploads").join(&upload);
+            assert!(!sent.exists(), "a refused ZIP isn't kept");
         }
         assert_eq!(waiting_imports(root), [old]);
         assert_eq!(
@@ -478,6 +536,24 @@ mod tests {
         let (_, status, both) = bring(root, "more", &pictures, Some(&id(&first))).await;
         assert_eq!(status, StatusCode::OK, "{both}");
         assert_eq!(waiting_imports(root), [id(&both)]);
+
+        // The same when the page knows the hash only once the ZIP is sent.
+        let pictures = zipped(&[(B, JPEG)]);
+        let (_, status, alone) = bring(root, "alone too", &pictures, None).await;
+        assert_eq!(status, StatusCode::OK, "{alone}");
+        let body = json!({"client_item_id": "more too", "filename": "facebook.zip",
+            "total_bytes": pictures.len(), "source_hint": "facebook", "adds_to": id(&both)});
+        let body = body.to_string().into_bytes();
+        let (status, made) = ask(root, "POST", UPLOADS.to_owned(), body).await;
+        assert_eq!(status, StatusCode::CREATED, "{made}");
+        let upload = made["upload_id"].as_str().unwrap();
+        send(root, upload, &pictures).await;
+        let hash = json!({"sha256": format!("{:x}", Sha256::digest(&pictures))});
+        let to = format!("{UPLOADS}/{upload}/commit");
+        let (status, all) = ask(root, "POST", to, hash.to_string().into_bytes()).await;
+        assert_eq!(status, StatusCode::OK, "{all}");
+        assert_eq!(names(&all), [A, B, POSTS]);
+        assert_eq!(waiting_imports(root), [id(&all)]);
     }
 
     #[tokio::test]
@@ -506,6 +582,174 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_second_of_two_pages_is_told_and_loses_nothing_added() {
+        let journal = journal();
+        let root = journal.path();
+        let (_, _, first) = bring(root, "words", &words(), None).await;
+        let old = id(&first);
+        let (one, two) = (zipped(&[(A, JPEG)]), zipped(&[(B, JPEG)]));
+        let (_, made) = create(root, "slow", &two, Some(&old)).await;
+        let slow = made["upload_id"].as_str().unwrap().to_owned();
+        let (_, status, added) = bring(root, "quick", &one, Some(&old)).await;
+        assert_eq!(status, StatusCode::OK, "{added}");
+        send(root, &slow, &two).await;
+        let (status, answer) = commit(root, &slow).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(answer["reason_code"], "add_not_waiting");
+        assert_eq!(waiting_imports(root), [id(&added)]);
+        assert_eq!(names(&added), [A, POSTS]);
+    }
+
+    /// Copy a folder, so a test can put back what a stop would have left.
+    fn copy(from: &Path, to: &Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap().flatten() {
+            let to = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy(&entry.path(), &to);
+            } else {
+                std::fs::copy(entry.path(), to).unwrap();
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn an_add_stopped_anywhere_ends_as_one_import_when_asked_again() {
+        for stopped in ["staging", "published", "replaced"] {
+            let journal = journal();
+            let root = journal.path();
+            let imports = root.join("imports");
+            let (_, _, first) = bring(root, "words", &words(), None).await;
+            let old = id(&first);
+            let zip = zipped(&[(A, JPEG)]);
+            let (_, made) = create(root, "more", &zip, Some(&old)).await;
+            let upload = made["upload_id"].as_str().unwrap().to_owned();
+            send(root, &upload, &zip).await;
+            let before = TempDir::new().unwrap();
+            copy(&imports, before.path());
+            let (status, answer) = commit(root, &upload).await;
+            assert_eq!(status, StatusCode::OK, "{answer}");
+            let new = id(&answer);
+
+            let sent = format!(".uploads/{upload}");
+            copy(&before.path().join(&sent), &imports.join(&sent));
+            if stopped != "replaced" {
+                copy(&before.path().join(&old), &imports.join(&old));
+            }
+            if stopped == "staging" {
+                let hidden = imports.join(".stage_1_2.tmp");
+                std::fs::rename(imports.join(&new), hidden).unwrap();
+            }
+            let (status, again) = commit(root, &upload).await;
+            assert_eq!(status, StatusCode::OK, "{stopped}: {again}");
+            assert_eq!(waiting_imports(root), [id(&again)], "{stopped}");
+            assert_eq!(names(&again), [A, POSTS], "{stopped}");
+            assert!(!imports.join(sent).exists(), "{stopped}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_same_two_zips_combined_again_are_one_import() {
+        let journal = journal();
+        let root = journal.path();
+        let zip = zipped(&[(A, JPEG)]);
+        let (_, _, first) = bring(root, "words", &words(), None).await;
+        let (_, _, made) = bring(root, "more", &zip, Some(&id(&first))).await;
+        let (_, _, again) = bring(root, "words again", &words(), None).await;
+        assert_eq!(waiting_imports(root).len(), 2);
+        let (_, status, answer) = bring(root, "more again", &zip, Some(&id(&again))).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        assert_eq!(id(&answer), id(&made));
+        assert_eq!(waiting_imports(root), [id(&made)]);
+
+        // Unless the owner chose or wrote something else in the second one.
+        for (key, value) in [
+            ("bulk_selection", json!({"chats": "none"})),
+            ("setting", json!("from my old account")),
+        ] {
+            let (_, _, other) = bring(root, &format!("words {key}"), &words(), None).await;
+            let mut metadata = read_import_metadata(root, &id(&other)).unwrap();
+            metadata.insert(key.into(), value);
+            write_import_metadata(root, &id(&other), &metadata).unwrap();
+            bring(root, &format!("more {key}"), &zip, Some(&id(&other))).await;
+            assert_eq!(waiting_imports(root).len(), 2, "{key}");
+            std::fs::remove_dir_all(root.join("imports").join(id(&other))).unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn what_a_stopped_discard_leaves_is_no_import() {
+        let journal = journal();
+        let root = journal.path();
+        let (_, _, first) = bring(root, "words", &words(), None).await;
+        let folder = root.join("imports").join(id(&first));
+        std::fs::rename(
+            folder.join("import.json"),
+            folder.join(solstone_core_journal_io::DISCARDED_IMPORT_RECORD),
+        )
+        .unwrap();
+        let list = "/app/import/api/list".to_owned();
+        let (status, listed) = ask(root, "GET", list, Vec::new()).await;
+        assert_eq!((status, &listed["total"]), (StatusCode::OK, &json!(0)));
+        let detail = format!("/app/import/api/{}", id(&first));
+        assert_eq!(
+            ask(root, "GET", detail, Vec::new()).await.0,
+            StatusCode::NOT_FOUND
+        );
+        // The same file can be brought in again.
+        let (_, status, again) = bring(root, "words again", &words(), None).await;
+        assert_eq!(status, StatusCode::OK, "{again}");
+        assert_ne!(id(&again), id(&first));
+    }
+
+    #[tokio::test]
+    async fn an_import_started_while_its_zip_waits_takes_nothing() {
+        let journal = journal();
+        let root = journal.path();
+        let (_, _, first) = bring(root, "words", &words(), None).await;
+        let old = id(&first);
+        let zip = zipped(&[(A, JPEG)]);
+        let (_, made) = create(root, "more", &zip, Some(&old)).await;
+        let upload = made["upload_id"].as_str().unwrap().to_owned();
+        send(root, &upload, &zip).await;
+        let starting = crate::start_lock::acquire(root, &old).await;
+        let add = tokio::spawn({
+            let (root, upload) = (root.to_owned(), upload.clone());
+            async move { commit(&root, &upload).await }
+        });
+        crate::start_lock::wait_for_start_lock_waiters(root, &old, 1).await;
+        solstone_core_import::saved_start::consume_saved_start(root, &old, true).unwrap();
+        drop(starting);
+        let (status, answer) = add.await.unwrap();
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(answer["reason_code"], "add_not_waiting");
+        let ids: Vec<_> = std::fs::read_dir(root.join("imports"))
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| !name.starts_with('.'))
+            .collect();
+        assert_eq!(ids, [old]);
+    }
+
+    #[tokio::test]
+    async fn too_little_space_is_said_before_the_upload() {
+        let journal = journal();
+        let root = journal.path();
+        let (_, _, first) = bring(root, "words", &words(), None).await;
+        crate::uploads::TEST_FREE_SPACE_OVERRIDES
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap()
+            .insert(root.to_path_buf(), 0);
+        let (status, answer) = create(root, "more", &zipped(&[(A, JPEG)]), Some(&id(&first))).await;
+        assert_eq!(status, StatusCode::INSUFFICIENT_STORAGE, "{answer}");
+        assert_eq!(waiting_imports(root), [id(&first)]);
+        let left = std::fs::read_dir(root.join("imports/.uploads"));
+        assert_eq!(left.map_or(0, Iterator::count), 0);
+    }
+
+    #[tokio::test]
     async fn a_stop_before_the_old_import_goes_is_finished_later() {
         let journal = journal();
         let root = journal.path();
@@ -521,7 +765,20 @@ mod tests {
         let new = id(&second);
         let mut metadata = read_import_metadata(root, &new).unwrap();
         metadata.insert("replaces".into(), json!(id(&first)));
+        // Another import has taken that id since.
+        metadata.insert("replaces_uploaded".into(), json!(1));
         write_import_metadata(root, &new, &metadata).unwrap();
+        finish_replaced(root);
+        assert_eq!(waiting_imports(root).len(), 2);
+        let old = read_import_metadata(root, &id(&first)).unwrap();
+        let gone = discard_sync(root, None, &id(&first), Some(&json!(1)));
+        assert_eq!(gone.status(), StatusCode::NOT_FOUND);
+        metadata.insert("replaces_uploaded".into(), old["upload_timestamp"].clone());
+        write_import_metadata(root, &new, &metadata).unwrap();
+        let starting = crate::start_lock::acquire(root, &id(&first)).await;
+        finish_replaced(root);
+        assert_eq!(waiting_imports(root).len(), 2, "one being started stays");
+        drop(starting);
         finish_replaced(root);
         assert_eq!(waiting_imports(root), [new]);
         finish_replaced(root);

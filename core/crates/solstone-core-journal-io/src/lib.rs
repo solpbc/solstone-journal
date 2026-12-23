@@ -295,7 +295,9 @@ pub use readers::{
     read_jsonl_log, read_jsonl_with_report, read_optional_text, read_regular_file_capped,
     read_relative_file_bounded, read_text, visit_health_log_with_report,
 };
-pub use removal::{remove_contained_tree, remove_dir_all};
+pub use removal::{
+    DISCARDED_IMPORT_RECORD, is_discarded_import, remove_contained_tree, remove_dir_all,
+};
 pub use snapshot::{
     JournalSnapshot, SnapshotDirectory, SnapshotFile, capture_snapshot, restore_snapshot,
 };

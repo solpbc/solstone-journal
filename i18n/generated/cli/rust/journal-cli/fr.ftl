@@ -5638,7 +5638,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = cet expo
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = photos, vidéos et fichiers audio, non importés : { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = cette partie de l’export ne contient que des photos et des vidéos. choisis une autre partie.
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = ce ZIP ne contient que des photos et des vidéos. dans la vue d’importation, commence par le ZIP qui contient tes publications ou tes discussions, puis ajoute le ZIP de photos et de vidéos avant de lancer l’importation.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573 = messages à ajouter : { $value }
 
@@ -5670,11 +5670,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573 = 
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736164646564 = photos incluses avec tes publications : { $value }
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656c73657768657265 = photos non trouvées, mais peut-être dans un autre ZIP de cet export : { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = importer de petites copies des photos de tes publications et des discussions que tu importes
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = photos ignorées, car elles ne sont pas dans ce ZIP : { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = photos ignorées, car elles n’ont pas été trouvées : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f6e65 = ne pas les importer
 

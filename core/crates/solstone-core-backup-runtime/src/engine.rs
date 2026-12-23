@@ -841,6 +841,7 @@ fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBack
 /// The card says the download isn't kept: its import reads it and removes it when the
 /// run ends, and one never started is swept. No snapshot holds it meanwhile, whether
 /// the import has started or not. Metadata that can't be read names nothing.
+/// What a stop left of a discarded import is left out whole.
 fn body_card_downloads(root: &Path) -> std::io::Result<Vec<String>> {
     const BODY_CARD_SOURCES: &[&str] = &["strava", "apple_health"];
     let imports = root.join("imports");
@@ -856,6 +857,10 @@ fn body_card_downloads(root: &Path) -> std::io::Result<Vec<String>> {
             continue;
         };
         if id.starts_with('.') || !entry.file_type()?.is_dir() {
+            continue;
+        }
+        if solstone_core_journal_io::is_discarded_import(&entry.path()) {
+            members.push(format!("imports/{}", literal_glob(&id)));
             continue;
         }
         let Ok(bytes) = fs::read(entry.path().join("import.json")) else {

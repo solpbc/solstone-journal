@@ -663,6 +663,9 @@ fn load_projected_import(
     locale: &str,
 ) -> Result<(ImportInfo, solstone_core_import::ImportProjection), std::io::Error> {
     let directory = root.join("imports").join(timestamp);
+    if solstone_core_journal_io::is_discarded_import(&directory) {
+        return Err(std::io::ErrorKind::NotFound.into());
+    }
     let created_at = ctime(&directory)?;
     let mut values = Map::new();
     values.insert("timestamp".into(), json!(timestamp));

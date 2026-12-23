@@ -130,6 +130,18 @@ fn parts_added_in_either_order_give_what_one_zip_would() {
 }
 
 #[test]
+fn a_picture_with_no_extension_comes_from_another_zip() {
+    const PLAIN: &str = "your_facebook_activity/posts/media/1234567890";
+    let posts = words(&[post(T, &[PLAIN])]);
+    let (one, two) = (zipped(&[(POSTS, &posts)]), zipped(&[(PLAIN, b"picture d")]));
+    let mut desk = Desk::new();
+    let (all, added) = desk.add(one.path(), &two, &[]).unwrap();
+    assert_eq!(added, 1);
+    let whole = zipped(&[(POSTS, &posts), (PLAIN, b"picture d")]);
+    assert_eq!(members(&all), members(whole.path()));
+}
+
+#[test]
 fn a_zip_that_brings_nothing_says_which_kind_it_is() {
     let posts = words(&[post(T, &[A])]);
     let one = zipped(&[(POSTS, &posts)]);
@@ -167,6 +179,11 @@ fn an_unusable_zip_is_refused_with_its_reason() {
         let zip = zipped(&[(A, b"picture a"), (records, b"[]")]);
         assert_eq!(why(&zip), NotCombined::HoldsRecords, "{records}");
     }
+    let huge = NamedTempFile::new().unwrap();
+    huge.as_file()
+        .set_len(super::archive::MAX_ARCHIVE + 1)
+        .unwrap();
+    assert_eq!(why(&huge), NotCombined::TooLarge);
     let encrypted = br#"{"participants": ["Ada", "Me"], "threadName": "Ada", "messages": []}"#;
     for name in ["messages/Ada Example_3.json", "Ada Example_3.json"] {
         let zip = zipped(&[(name, encrypted), ("media/a.jpg", b"picture a")]);
@@ -269,7 +286,8 @@ fn a_zip_with_only_a_profile_and_pictures_can_be_added() {
     let one = zipped(&[(POSTS, &posts)]);
     let profile = "personal_information/profile_information/profile_information.json";
     let two = zipped(&[(A, b"picture a"), (profile, b"{}")]);
-    let (both, added) = Desk::new().add(one.path(), &two, &[]).unwrap();
+    let mut desk = Desk::new();
+    let (both, added) = desk.add(one.path(), &two, &[]).unwrap();
     assert_eq!(added, 1);
     assert_eq!(members(&both).into_keys().collect::<Vec<_>>(), [A, POSTS]);
 }

@@ -2295,7 +2295,7 @@ journal.window.import.guide.facebook.left = 你的 journal 会保留帖子中照
 
 journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
 
-journal.window.import.guide.facebook.several = 如果你收到不止一个 { $slot1 }，逐个导入。
+journal.window.import.guide.facebook.several = 如果你收到不止一个 { $slot1 }，先从包含你的帖子或聊天的那个开始。开始导入前，你可以把只有照片和视频的那些添加进去。
 
 journal.window.import.guide.facebook.sign.in = 导入后，你的 journal 不会保留这个 { $slot1 }。你下载的那份可能含有已保存的 { $slot2 } 登录信息，所以完成后把它删除。
 
@@ -2697,6 +2697,14 @@ journal.window.import.owner.message.check.your.import.history.before.trying = �
 
 journal.window.import.owner.title.upload.interrupted = 上传已中断
 
+journal.window.import.ox.detail.add.zip.adding = 正在添加那个 { $slot1 } 中的照片…
+
+journal.window.import.ox.detail.add.zip.button = 添加另一个 { $slot1 }
+
+journal.window.import.ox.detail.add.zip.done = 你已为此次导入添加了一个包含照片的 { $slot1 }。
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } 可能会把一次导出拆分成多个 { $slot1 }。开始导入前，请在这里添加其中只包含照片和视频的文件。
+
 journal.window.import.ox.detail.back.to.imports = 返回导入
 
 journal.window.import.ox.detail.checking = 正在检查 { $name } 里有什么…
@@ -3080,6 +3088,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = 缺少必填字段。
+
+journal.window.import.response.error.add.already.there = 那个 { $slot1 } 中的照片已经添加过了。
+
+journal.window.import.response.error.add.encrypted.chats = 那个 { $slot1 } 是单独下载的文件，里面是你的加密聊天，目前还无法导入。
+
+journal.window.import.response.error.add.holds.records = 那个 { $slot1 } 含有帖子、聊天或其他活动记录，因此必须单独导入。其中属于此次导入的照片无法添加。
+
+journal.window.import.response.error.add.no.space = 运行你的 journal 的电脑没有足够的可用空间来添加那个 { $slot1 }。腾出一些空间，然后重新添加。
+
+journal.window.import.response.error.add.none.wanted = 那个 { $slot1 } 中没有与你选择导入的帖子和聊天相关的照片。
+
+journal.window.import.response.error.add.not.waiting = 没有添加那个 { $slot1 }，因为此次导入已在别处启动、放弃或更改。返回你的导入列表查看当前情况。
+
+journal.window.import.response.error.add.several.folders = 那个 { $slot1 } 中包含多次下载的内容，因此没有添加任何内容。请按 { $slot2 } 提供的原样添加每个 { $slot1 }。
+
+journal.window.import.response.error.add.too.large = 加上那个 { $slot1 }，这次要导入的数据量就太大了。在这里缩短日期范围后重新添加那个 { $slot1 }，或用现有内容开始导入。
+
+journal.window.import.response.error.add.unreadable = 无法读取那个 { $slot1 } 或其中所需的照片。重新下载，然后在这里添加。
 
 journal.window.import.response.error.could.not.read.progress = 无法读取导入进度
 

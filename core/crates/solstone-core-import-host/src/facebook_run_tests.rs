@@ -268,7 +268,7 @@ fn pictures_land_with_their_posts_once_and_go_with_the_import() {
     let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
     assert!(
         finish.contains("pictures included with your posts: 2")
-            && finish.contains("aren't in this ZIP: 1"),
+            && finish.contains("because they weren't found: 1"),
         "{finish}"
     );
     // No path from the export is kept.
@@ -316,6 +316,12 @@ fn posts_brought_in_without_pictures_do_not_gain_them_later() {
             .contains("their posts were brought in before: 3"),
         "{size}"
     );
+    // One of them is in neither file. No other ZIP is offered for it now, though
+    // one is where the post is new.
+    assert_eq!(size["bulk_elsewhere"], Value::Null, "{size}");
+    let fresh = tempfile::tempdir().unwrap();
+    let new = review(fresh.path(), &again, SECOND, &[]);
+    assert_eq!(new["bulk_elsewhere"], 1, "{new}");
 }
 
 #[test]

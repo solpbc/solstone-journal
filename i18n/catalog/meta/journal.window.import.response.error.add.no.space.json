@@ -1,0 +1,23 @@
+{
+  "description": "Adding one more ZIP of a split Facebook export to an import waiting for review.",
+  "context": "Shown when the ZIP the owner just chose was not added. The waiting import is unchanged.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0cbe0e9b78d14029c666fbb65fa56dea0ff69c58dfe33f3d5a89797b6dba8bb1",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "ZIP"
+    }
+  ]
+}
