@@ -555,6 +555,25 @@ test('search index line renders when present and hides when absent', async () =>
   assert.strictEqual(searchLine.hidden, true);
 });
 
+test('the last search check lists only what it changed', () => {
+  const { doc, context } = createEnvironment();
+  const { render, cardinalQuantity } = context.window.JournalI18n;
+  const counted = (id, count) => render('journal.window.health.search.' + id, [['count', String(count)], ['quantity', cardinalQuantity(count)]]);
+  const searchLine = doc.querySelector('#backlogVerdict .backlog-search-line');
+  const draw = (index) => {
+    context.searchIndex = { state: 'ok', text: 'search status.', index: { queued: 0, failed_deletions: 0, check_indexed: 0, check_removed: 0, ...index } };
+    vm.runInContext('renderBacklogState({}, searchIndex);', context);
+    return searchLine.textContent;
+  };
+  const quiet = draw({ last_finished_check_at_ms: Date.now() - 60000 });
+  assert.ok(quiet.includes(render('journal.window.health.search.checked.recent')), quiet);
+  assert.ok(!quiet.includes(counted('checked.updated', 0)) && !quiet.includes(counted('checked.removed', 0)), quiet);
+  const busy = draw({ last_finished_check_at_ms: Date.now() - 2.5 * 3600000, check_indexed: 1, check_removed: 4 });
+  for (const part of [counted('checked.elapsed', 2), counted('checked.updated', 1), counted('checked.removed', 4)]) {
+    assert.ok(busy.includes(part), `${part} in ${busy}`);
+  }
+});
+
 function extractGlanceFunction(source) {
   const start = source.indexOf('function queuedWorkHolds(');
   const end = source.indexOf('function formatGlanceSentence(');
@@ -1502,11 +1521,32 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   context.work.inventory.next_pass_ms = now + 600000;
   vm.runInContext('renderWorkProgress(work)', context);
   assert(history.textContent.includes((0.25).toLocaleString()));
-  assert(!history.textContent.startsWith('last checked: '));
+  // Which sentence it is, by the words before its numbers.
+  const throughDay = new Date(2026, 9, 11).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const reads = (id) => history.textContent.startsWith(context.window.JournalI18n.render(
+    'journal.window.health.history.summary.' + id, [['metrics', '@'], ['through_day', throughDay]]).split('@')[0]);
+  assert(reads('current') && !reads('stale'));
   context.work.inventory.next_pass_ms = now - 180000;
   vm.runInContext('renderWorkProgress(work)', context);
-  assert(history.textContent.startsWith('last checked: '));
+  assert(reads('stale') && !reads('current'));
   assert(!history.textContent.includes((0.25).toLocaleString()));
+  // A number is listed only when there is some, and nothing at all to say is no line.
+  const { render: say, cardinalQuantity } = context.window.JournalI18n;
+  const excluded = say('journal.window.health.history.left.excluded');
+  assert(history.textContent.includes(excluded));
+  Object.assign(context.work.inventory.history, { segments_owed: 0, daily_units_owed: 1, net_per_hour: null });
+  vm.runInContext('renderWorkProgress(work)', context);
+  assert(history.textContent.includes(say('journal.window.health.history.left.outputs', [['count', '1'], ['quantity', cardinalQuantity(1)]])));
+  assert(!history.textContent.includes(say('journal.window.health.history.left.segments', [['count', '0'], ['quantity', cardinalQuantity(0)]])));
+  context.work.inventory.history.daily_units_owed = 0;
+  vm.runInContext('renderWorkProgress(work)', context);
+  assert.strictEqual(history.hidden, false, 'how far back it is caught up is still news');
+  assert(!history.textContent.includes(excluded));
+  Object.assign(context.work.inventory.history, { caught_up_since: null, through_day: '20000101' });
+  vm.runInContext('renderWorkProgress(work)', context);
+  assert.strictEqual(history.hidden, true);
+  Object.assign(context.work.inventory.history, { caught_up_since: '20260918', through_day: '20261011',
+    segments_owed: 223701, daily_units_owed: 10161, net_per_hour: 0.25 });
   // Nothing left: one sentence says how far back, and names the day that
   // couldn't be checked without showing the raw error.
   context.window.JournalFormat.day = (key) => `day-${key}`;
@@ -2408,6 +2448,7 @@ test('initHealth fires health:initial-ready while speech setup read is still pen
   env.context.loadBackupStatus = () => Promise.resolve();
   env.context.applyHealthCopy = () => {};
   env.context.focusBackupDetails = () => {};
+  env.context.focusTechnicalDetails = () => {};
   env.context.focusRecentErrors = () => {};
   env.context.runRecentErrorsFocus = () => {};
   env.context.initHealthRealtime = () => {};
@@ -2544,6 +2585,122 @@ test('empty speech details disappear and resolved setup keeps focus in processin
   assert.strictEqual(env.doc.activeElement, env.doc.getElementById('brainHealthStatus'));
 });
 
+
+// The closed fold as the page's markup has it, with the status pane still
+// outside it, as it is until the page has mounted.
+function addTechnicalDetails(doc) {
+  const fold = doc.createElement('details'); fold.id = 'technicalDetails';
+  const parts = {};
+  for (const id of ['localPrograms', 'systemVitals', 'serviceLogs', 'healthSystemDetails']) {
+    parts[id] = doc.createElement('section'); parts[id].id = id; fold.appendChild(parts[id]);
+  }
+  const pane = doc.createElement('section'); pane.id = 'status-pane';
+  parts['quiet-notifs-section'] = doc.createElement('div'); parts['quiet-notifs-section'].id = 'quiet-notifs-section';
+  pane.appendChild(parts['quiet-notifs-section']);
+  const outside = doc.createElement('section'); outside.id = 'workProgress';
+  doc.body.append(outside, fold, pane);
+  return { fold, parts, outside };
+}
+
+test('the technical parts of the page are inside one closed fold', () => {
+  const markup = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8');
+  const [before, fold] = markup.split('<details class="technical-details" id="technicalDetails">');
+  assert.ok(fold, 'the fold is there, and closed');
+  for (const id of ['localPrograms', 'systemVitals', 'serviceLogs', 'healthSystemDetails']) {
+    assert.ok(fold.includes(`id="${id}"`) && !before.includes(`id="${id}"`), id);
+  }
+  const summary = fold.slice(0, fold.indexOf('</summary>'));
+  assert.ok(summary.includes('id="logErrorBadge"'), 'log errors show on the closed fold');
+  assert.ok(before.includes('id="healthVersionNotice"'), 'a version that needs you shows above it');
+});
+
+function createTechnicalDetailsEnvironment() {
+  const env = createSpeechEnvironment();
+  const listeners = {};
+  env.context.window.location = { hash: '' };
+  env.context.window.addEventListener = (type, listener) => { (listeners[type] ||= []).push(listener); };
+  env.context.getJson = () => new Promise(() => {});
+  env.context.requestAnimationFrame = (fn) => fn();
+  env.context.healthInfoReady = Promise.resolve();
+  env.context.registeredClientsReady = Promise.resolve();
+  env.context.loadHealthState = () => Promise.resolve();
+  env.context.loadBackupStatus = () => Promise.resolve();
+  for (const name of ['applyHealthCopy', 'focusBackupDetails', 'focusRecentErrors', 'runRecentErrorsFocus', 'initHealthRealtime']) env.context[name] = () => {};
+  vm.runInContext(sourceBlock(env.source, 'function openTechnicalDetails()', 'const SPEECH_SETUP_COPY ='), env.context);
+  vm.runInContext(sourceBlock(env.source, 'function initHealth()', "document.addEventListener('workspace:mounted'"), env.context);
+  const { fold, parts, outside } = addTechnicalDetails(env.doc);
+  const open = async (hash) => {
+    fold.open = false;
+    for (const part of [...Object.values(parts), outside, fold]) part.scrolledIntoView = false;
+    env.context.window.location.hash = hash;
+    env.context.healthInitialized = false;
+    vm.runInContext('initHealth()', env.context);
+  };
+  return { env, listeners, fold, parts, outside, open };
+}
+
+test('a link to anything under technical details opens the fold and scrolls to it', async () => {
+  const { env, listeners, fold, parts, open } = createTechnicalDetailsEnvironment();
+  for (const [id, part] of Object.entries(parts)) {
+    await open('#' + id);
+    assert.strictEqual(fold.open, true, `${id} opens as the page starts`);
+    assert.strictEqual(part.scrolledIntoView, true, `${id} is scrolled to`);
+    // What loads above it moves it, so it is scrolled to again.
+    part.scrolledIntoView = false;
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(part.scrolledIntoView, true, `${id} is scrolled to once the page has loaded`);
+  }
+  for (const hash of ['', '#workProgress', '#focus=recent-errors&day=today', '#nothing']) {
+    await open(hash);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(fold.open, false, `${hash || 'no link'} leaves it closed`);
+  }
+  env.context.window.location.hash = '#serviceLogs';
+  listeners.hashchange.forEach(listener => listener());
+  assert.strictEqual(fold.open, true, 'a link followed on the page opens it too');
+});
+
+test('a link to the version lands on it above the fold, and opens the fold only when it is inside', async () => {
+  for (const needsYou of [true, false]) {
+    const { env, fold, parts, open } = createTechnicalDetailsEnvironment();
+    const usual = parts.healthSystemDetails;
+    const notice = env.doc.createElement('section'); notice.id = 'healthVersionNotice'; notice.hidden = true;
+    env.doc.body.appendChild(notice);
+    const landed = () => [notice, usual].map(part => Boolean(part.scrolledIntoView));
+    await open('#healthSystemDetails');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepStrictEqual([fold.open, ...landed()], [false, false, false], 'it waits until the shell says where the version is');
+    notice.hidden = !needsYou;
+    notice.dataset.placed = 'true';
+    env.doc.dispatchEvent({ type: 'health:version-placed' });
+    assert.deepStrictEqual([fold.open, ...landed()], [!needsYou, needsYou, !needsYou]);
+    notice.scrolledIntoView = false;
+    await open('#healthSystemDetails');
+    assert.deepStrictEqual([fold.open, ...landed()], [!needsYou, needsYou, !needsYou], 'and the same once it is known');
+    await open('#serviceLogs');
+    assert.strictEqual(fold.open, true, 'other links still open the fold');
+  }
+});
+
+test('programs that load late are scrolled to once, when they arrive', async () => {
+  const { doc, context } = createEnvironment();
+  const { fold, parts } = addTechnicalDetails(doc);
+  const rows = doc.createElement('div'); rows.setAttribute('data-local-programs', '');
+  parts.localPrograms.appendChild(rows);
+  parts.localPrograms.hidden = true;
+  context.window.location = { hash: '#localPrograms' };
+  context.healthInfoReady = Promise.resolve(); context.state.localProgramsAvailable = true;
+  context.window.apiJson = async () => ({ items: [] });
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function openTechnicalDetails()', 'const SPEECH_SETUP_COPY ='), context);
+  vm.runInContext(sourceBlock(loadHealthSource(), 'async function loadLocalPrograms()', 'function refreshStatusReads()'), context);
+  await vm.runInContext('loadLocalPrograms()', context);
+  assert.strictEqual(fold.open, true);
+  assert.strictEqual(parts.localPrograms.scrolledIntoView, true);
+  fold.open = false; parts.localPrograms.scrolledIntoView = false;
+  await vm.runInContext('loadLocalPrograms()', context);
+  assert.strictEqual(fold.open, false, 'a refresh never opens it again');
+  assert.strictEqual(parts.localPrograms.scrolledIntoView, false);
+});
 
 test('local TCP programs render untrusted product names as text and replace stale rows', async () => {
   const { doc, context } = createEnvironment();

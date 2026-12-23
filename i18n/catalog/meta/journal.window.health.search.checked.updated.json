@@ -1,0 +1,30 @@
+{
+  "description": "How many search entries the last search check updated. Listed only when there are some. The English is the same for every count.",
+  "context": "Journal window, status view. How many search entries the last search check updated. Listed only when there are some. The English is the same for every count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "4dbe1d41fc14d59e41cc4d4acf7cd8d5ae9914ae798c74d51e6d346131116bd4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

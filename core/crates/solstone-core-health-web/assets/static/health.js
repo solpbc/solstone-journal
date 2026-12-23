@@ -484,6 +484,28 @@
     }
   }
 
+  // A link to anything under "technical details" opens it first: a closed fold
+  // has nothing to scroll to. The status pane joins it once the page mounts.
+  function openTechnicalDetails() {
+    const fold = document.getElementById('technicalDetails');
+    if (fold) fold.open = true;
+  }
+
+  function focusTechnicalDetails() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    // The shell shows a version that needs you above the fold, so a link to
+    // where it usually is waits for the shell to say which.
+    const notice = target?.id === 'healthSystemDetails' ? document.getElementById('healthVersionNotice') : null;
+    if (notice && !notice.dataset.placed) return;
+    if (notice && !notice.hidden) {
+      notice.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (!target?.closest('#technicalDetails, #status-pane')) return;
+    openTechnicalDetails();
+    target.scrollIntoView({ block: 'start' });
+  }
+
   const SPEECH_SETUP_COPY = {
     waiting: {
       state: window.JournalI18n.render('journal.window.health.speech.setup.copy.state.waiting.for.setup'),
@@ -802,6 +824,7 @@
   drawnBy('local-programs', (data) => {
     const section = document.getElementById('localPrograms');
     const host = section.querySelector('[data-local-programs]');
+    const arriving = section.hidden;
     if (data) {
       host.replaceChildren();
       for (const item of data.items) {
@@ -819,6 +842,7 @@
       host.appendChild(note);
     }
     section.hidden = false;
+    if (arriving && window.location?.hash === '#localPrograms') focusTechnicalDetails();
   });
 
   function formatSpeechPacksBytes(bytes) {
@@ -1743,11 +1767,10 @@
           if (index.failed_deletions > 0) details.push(renderCount('journal.window.health.search.removals', index.failed_deletions));
           if (Number.isFinite(index.last_finished_check_at_ms)) {
             const hours = Math.max(0, Math.floor((Date.now() - index.last_finished_check_at_ms) / 3600000));
-            const args = [['updated', String(index.check_indexed)], ['removed', String(index.check_removed)],
-              ['updated_quantity', window.JournalI18n.cardinalQuantity(index.check_indexed)], ['removed_quantity', window.JournalI18n.cardinalQuantity(index.check_removed)]];
-            if (hours >= 1) args.push(['hours', String(hours)], ['hour_quantity', window.JournalI18n.cardinalQuantity(hours)]);
-            details.push(window.JournalI18n.render(hours < 1 ? 'journal.window.health.search.last.check.recent'
-              : 'journal.window.health.search.last.check.elapsed', args));
+            details.push(hours < 1 ? window.JournalI18n.render('journal.window.health.search.checked.recent')
+              : renderCount('journal.window.health.search.checked.elapsed', hours));
+            if (index.check_indexed > 0) details.push(renderCount('journal.window.health.search.checked.updated', index.check_indexed));
+            if (index.check_removed > 0) details.push(renderCount('journal.window.health.search.checked.removed', index.check_removed));
           } else {
             details.push(window.JournalI18n.render('journal.window.health.window.explanation.no.finished.search.check.yet'));
           }
@@ -1953,15 +1976,16 @@
         ? window.JournalI18n.render('journal.window.health.history.caught.up.since', [['day', String(day(progress.caught_up_since))]])
         : inventory.oldest_day && inventory.oldest_day <= progress.through_day
           ? window.JournalI18n.render('journal.window.health.window.explanation.older.history.is.still.catching.up') : window.JournalI18n.render('journal.window.health.window.explanation.no.older.history.to.check');
-      const counts = window.JournalI18n.render('journal.window.health.history.counts', [
-        ['recordings', count(progress.segments_owed)], ['outputs', count(progress.daily_units_owed)],
-        ['recording_quantity', window.JournalI18n.cardinalQuantity(progress.segments_owed)],
-        ['output_quantity', window.JournalI18n.cardinalQuantity(progress.daily_units_owed)]
-      ]);
-      const parts = [range, counts];
+      const left = [['segments', progress.segments_owed], ['outputs', progress.daily_units_owed]].filter(([, owed]) => owed > 0)
+        .map(([kind, owed]) => window.JournalI18n.render(`journal.window.health.history.left.${kind}`,
+          [['count', count(owed)], ['quantity', window.JournalI18n.cardinalQuantity(owed)]]));
+      const parts = [range, ...left];
       if (fresh && progress.net_per_hour > 0) parts.push(window.JournalI18n.render('journal.window.health.history.rate.hourly', [['rate', String(progress.net_per_hour.toLocaleString(undefined, { maximumSignificantDigits: 3 }))]]));
       history.textContent = window.JournalI18n.render(fresh ? 'journal.window.health.history.summary.current'
         : 'journal.window.health.history.summary.stale', [['metrics', parts.join(' · ')], ['through_day', day(progress.through_day)]]);
+      if (left.length) history.textContent += ' ' + window.JournalI18n.render('journal.window.health.history.left.excluded');
+      // No older history and none left: there is nothing to say.
+      history.hidden = parts.length === 1 && !progress.caught_up_since && !(inventory.oldest_day && inventory.oldest_day <= progress.through_day);
     }
     const cost = section.querySelector('[data-work-cost]');
     const older = inventory?.bands?.slice(4);
@@ -5443,6 +5467,7 @@
       document.querySelector('.logs-header').setAttribute('aria-expanded', 'true');
     }
     renderLogs();
+    openTechnicalDetails();
     document.querySelector('.logs-card').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -7343,6 +7368,10 @@
     elements.logsCollapseIndicator.textContent = state.logsCollapsed ? window.JournalI18n.render('journal.window.health.visible.text.show') : window.JournalI18n.render('journal.window.health.visible.text.hide');
     if (!state.logsCollapsed) renderLogs();
   }
+  // Lines that arrived while the fold was closed had no height to follow.
+  document.getElementById('technicalDetails')?.addEventListener('toggle', () => {
+    if (!state.logsCollapsed) renderLogs();
+  });
   document.querySelector('.logs-header').addEventListener('click', (e) => {
     if (state.deepLinkMode || e.target.closest('.logs-controls')) return;
     toggleLogsCollapse();
@@ -7466,6 +7495,7 @@
     });
 
 	    // Scroll logs card into view
+	    openTechnicalDetails();
 	    logsCard.scrollIntoView({behavior: 'smooth'});
 	  }
 
@@ -7579,12 +7609,18 @@
     requestAnimationFrame(() => loadSpeechPacks());
     requestAnimationFrame(() => loadLocalPrograms());
     window.addEventListener('hashchange', focusBackupDetails);
+    window.addEventListener('hashchange', focusTechnicalDetails);
+    document.addEventListener('health:version-placed', () => {
+      if (window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
+    });
+    focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
       window.addEventListener('hashchange', focusIntegrityCard);
     }
     const initialReady = Promise.all([healthInfoReady, registeredClientsReady, loadHealthState()]);
     initialReady.then(() => {
       document.dispatchEvent(new CustomEvent('health:initial-ready'));
+      requestAnimationFrame(focusTechnicalDetails);
       if (typeof focusIntegrityCard === 'function') requestAnimationFrame(focusIntegrityCard);
     });
     Promise.all([initialReady, backupReady]).then(() => requestAnimationFrame(focusBackupDetails));

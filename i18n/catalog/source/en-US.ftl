@@ -2753,9 +2753,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] idle: { $seconds }s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } is adding to your journal. live detail isn't being reported right now.
+journal.window.health.device.capture.offline.adding = { $device } is adding to your journal.
 
-journal.window.health.device.capture.offline.last.added = { $device } added to your journal { $age }. live detail isn't being reported right now.
+journal.window.health.device.capture.offline.last.added = { $device } last added to your journal { $age }.
 
 journal.window.health.device.delivery.last.known = last known: { $status }
 
@@ -2885,22 +2885,23 @@ journal.window.health.history.caught.up.since = history caught up back to { $day
 
 journal.window.health.history.cost.consent = finishing { $recordings } older segments, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
 
-journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } segment and { $output_quantity ->
-            [one] { $outputs } daily output left (excluding set-aside items and imports)
-           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
-        }
-       *[other] { $recordings } segments and { $output_quantity ->
-            [one] { $outputs } daily output left (excluding set-aside items and imports)
-           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
-        }
+journal.window.health.history.left.excluded = imports, set-aside items and the last week aren't counted.
+
+journal.window.health.history.left.outputs = { $quantity ->
+        [one] { $count } daily output left
+       *[other] { $count } daily outputs left
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+        [one] { $count } segment left
+       *[other] { $count } segments left
     }
 
 journal.window.health.history.rate.hourly = about { $rate } an hour
 
-journal.window.health.history.summary.current = { $metrics }. through { $through_day }; today and yesterday are separate.
+journal.window.health.history.summary.current = days up to { $through_day }: { $metrics }.
 
-journal.window.health.history.summary.stale = last checked: { $metrics }. through { $through_day }; today and yesterday are separate.
+journal.window.health.history.summary.stale = when last checked, days up to { $through_day }: { $metrics }.
 
 journal.window.health.local.program.requests = { $quantity ->
         [one] { $program } · { $count } request · { $last_seen }
@@ -2959,37 +2960,26 @@ journal.window.health.schedule.summary.next = { $quantity ->
        *[other] { $count } scheduled · next { $when }
     }
 
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] last search check { $hours } hour ago: { $updated_quantity ->
-            [one] { $updated } updated
-           *[other] { $updated } updated
-        }, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-       *[other] last search check { $hours } hours ago: { $updated_quantity ->
-            [one] { $updated } updated
-           *[other] { $updated } updated
-        }, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] last search check less than an hour ago: { $updated } updated, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-       *[other] last search check less than an hour ago: { $updated } updated, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-    }
-
 journal.window.health.search.queued = { $quantity ->
         [one] { $count } update queued
        *[other] { $count } updates queued
+    }
+
+journal.window.health.search.checked.recent = last checked less than an hour ago
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+        [one] last checked { $count } hour ago
+       *[other] last checked { $count } hours ago
+    }
+
+journal.window.health.search.checked.removed = { $quantity ->
+        [one] { $count } removed from search
+       *[other] { $count } removed from search
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+        [one] { $count } updated in search
+       *[other] { $count } updated in search
     }
 
 journal.window.health.search.removals = { $quantity ->
@@ -7222,6 +7212,8 @@ journal.window.shell.status = status
 journal.window.shell.status.details = journal status details
 
 journal.window.shell.technical.details = technical details
+
+journal.window.shell.connection.details = connection details
 
 journal.window.shell.title = journal
 
@@ -13533,10 +13525,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = no notific
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = nothing held back, nothing new
 
-journal.window.shared.status.pane.visible.text.notifications = notifications
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = quiet notifications
-
 journal.window.shared.status.pane.visible.text.show.details = show details
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
@@ -13545,7 +13533,7 @@ journal.window.shared.status.pane.visible.text.under.a.minute = under a minute
 
 journal.window.shared.status.pane.visible.text.unknown = unknown
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = update status unknown
+journal.window.shared.status.pane.visible.text.update.status.unknown = can't tell if there's an update
 
 journal.window.shared.status.pane.visible.text.view.device.health = view device health →
 

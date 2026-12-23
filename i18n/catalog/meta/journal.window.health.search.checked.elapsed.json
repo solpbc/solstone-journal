@@ -1,0 +1,30 @@
+{
+  "description": "How many hours ago search last finished checking for changes. One part of a line about search.",
+  "context": "Journal window, status view. How many hours ago search last finished checking for changes. One part of a line about search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "9caadd7e663be113ebe04bd1a1a54dc9f1848c35c47e42a264e67e186e433fd7",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}
