@@ -1091,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = การดำเนิน�
 
 journal.window.backup.status.fact.name = การสำรองข้อมูล
 
-journal.window.backup.status.fact.none.reported = ไม่มีรายงาน
-
 journal.window.backup.status.fact.off = ปิด
 
 journal.window.backup.status.fact.on = เปิด

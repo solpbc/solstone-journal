@@ -7,7 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use jiff::tz::TimeZone;
 use serde_json::json;
-use solstone_core_system::schedule::{ScheduleNow, build_schedule_report};
+use solstone_core_system::schedule::{ScheduleNow, build_schedule_report, read_next_due};
 
 #[derive(Debug, PartialEq, Eq)]
 struct TreeEntry {
@@ -354,6 +354,43 @@ fn permission_denied_paths_are_loud_when_metadata_is_denied() {
     assert_eq!(report.exit_code, 1);
     assert!(report.rows.is_empty());
     assert_eq!(report.diagnostics.len(), 1);
+}
+
+#[test]
+fn the_next_due_time_is_given_only_when_the_schedule_can_say() {
+    let bed = Bed::new("next-due");
+    let entry = |enabled: bool| {
+        json!({
+            "backup": {"cmd": ["journal", "backup"], "every": "hourly", "enabled": enabled}
+        })
+    };
+    let seconds = |at: &ScheduleNow| at.unix_millis as f64 / 1_000.0;
+    let at = now(2026, 3, 22, 10, 20);
+    let read = || {
+        let before = snapshot_tree(&bed.root);
+        let due = read_next_due(bed.config(), bed.state(), "backup", &at);
+        assert_eq!(snapshot_tree(&bed.root), before, "reading changed a file");
+        due
+    };
+
+    assert_eq!(read(), None, "no schedule");
+    bed.write_config(entry(true));
+    bed.write_state(json!({"backup": {"last_run": seconds(&now(2026, 3, 22, 10, 5))}}));
+    assert_eq!(read(), Some(now(2026, 3, 22, 11, 0).unix_millis), "ahead");
+    bed.write_state(json!({"backup": {"last_run": seconds(&now(2026, 3, 22, 9, 5))}}));
+    assert_eq!(
+        read(),
+        Some(now(2026, 3, 22, 10, 0).unix_millis),
+        "outstanding since the hour it was due at"
+    );
+
+    fs::write(bed.state(), b"{broken").expect("state");
+    assert_eq!(read(), None, "state that can't be read");
+    bed.write_state(json!({}));
+    bed.write_config(entry(false));
+    assert_eq!(read(), None, "off");
+    fs::write(bed.config(), b"{broken").expect("config");
+    assert_eq!(read(), None, "config that can't be read");
 }
 
 #[test]

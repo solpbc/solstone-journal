@@ -1091,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = နောက်ဆုံး �
 
 journal.window.backup.status.fact.name = အရန်မိတ္တူ
 
-journal.window.backup.status.fact.none.reported = ဖော်ပြထားသည် မရှိပါ
-
 journal.window.backup.status.fact.off = ပိတ်ထားသည်
 
 journal.window.backup.status.fact.on = ဖွင့်ထားသည်

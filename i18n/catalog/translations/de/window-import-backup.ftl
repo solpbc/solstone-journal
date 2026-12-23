@@ -1124,8 +1124,6 @@ journal.window.backup.status.fact.latest.attempt = letzter Versuch
 
 journal.window.backup.status.fact.name = Sicherung
 
-journal.window.backup.status.fact.none.reported = nichts gemeldet
-
 journal.window.backup.status.fact.off = aus
 
 journal.window.backup.status.fact.on = an

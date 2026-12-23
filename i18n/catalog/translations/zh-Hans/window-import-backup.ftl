@@ -1091,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = 最近一次尝试
 
 journal.window.backup.status.fact.name = 备份
 
-journal.window.backup.status.fact.none.reported = 未报告
-
 journal.window.backup.status.fact.off = 关
 
 journal.window.backup.status.fact.on = 开

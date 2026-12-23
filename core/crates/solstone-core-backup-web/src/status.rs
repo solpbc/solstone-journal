@@ -61,6 +61,27 @@ fn result_matches_setup(result: &Value, current: Option<&str>) -> Option<bool> {
         .then_some(stored == current)
 }
 
+/// The effective schedule. `next_due`, in epoch seconds, is there only when the
+/// scheduler can say when the next backup is due. A time that has passed is a
+/// run that is outstanding.
+fn schedule(root: &Path) -> Value {
+    let mut schedule = solstone_core_backup_runtime::effective_backup_schedule(root);
+    if schedule["enabled"] == true
+        && let Some(due) = solstone_core_system::schedule::read_next_due(
+            root.join("config/schedules.json"),
+            root.join("health/scheduler.json"),
+            "maintenance:backup:run",
+            &solstone_core_system::schedule::ScheduleNow::in_zone(
+                jiff::Timestamp::now(),
+                solstone_core_journal_config::owner_zone(root),
+            ),
+        )
+    {
+        schedule["next_due"] = json!(due.div_euclid(1_000));
+    }
+    schedule
+}
+
 pub(crate) fn status_with_operation(
     root: &Path,
     operation: Option<&Operation>,
@@ -92,7 +113,7 @@ pub(crate) fn status_with_operation(
         "destination": {"repository": destination.and_then(|d| d.get("repository")).cloned().unwrap_or(Value::Null), "backend": destination.and_then(|d| d.get("backend")).cloned().unwrap_or(Value::Null), "credentials_set": destination.and_then(|d| d.get("credentials")).is_some_and(|value| value.as_object().is_some_and(|value| !value.is_empty()))},
         "daily_key_set": backup.get("daily_key").is_some_and(|value| !value.is_null()), "recovery_key_set": backup.get("recovery_key").is_some_and(|value| !value.is_null()), "recovery_key_confirmed": backup.get("confirmed_recovery_key").and_then(Value::as_bool).unwrap_or(false),
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
-        "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": solstone_core_backup_runtime::effective_backup_schedule(root),
+        "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root),
         "last_backup": attempt, "last_backup_current_setup": result_matches_setup(attempt, current_setup.as_deref()), "last_success_current_setup": success_matches_setup,
         "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": backup.get("last_verification").cloned().unwrap_or(Value::Null), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
     })))
@@ -285,6 +306,54 @@ mod tests {
             );
         }
         let _ = begin;
+    }
+
+    #[test]
+    fn status_gives_the_next_backup_only_when_the_schedule_can_say() {
+        let root = crate::test_support::root("healthy");
+        for directory in ["config", "health"] {
+            std::fs::create_dir_all(root.path().join(directory)).unwrap();
+        }
+        let config = root.path().join("config/schedules.json");
+        let state = root.path().join("health/scheduler.json");
+        let entry = |enabled: bool| {
+            json!({"maintenance:backup:run": {
+                "cmd": ["journal", "maintenance", "run", "backup:run"],
+                "every": "hourly", "enabled": enabled,
+            }})
+            .to_string()
+        };
+        let slot = crate::operation::new_slot();
+        let read = || super::status(root.path(), &slot).unwrap()["schedule"].clone();
+        let now = jiff::Timestamp::now().as_second();
+
+        assert_eq!(read(), json!({"enabled": false, "every": null}));
+        std::fs::write(&config, entry(true)).unwrap();
+        // A run finished this second, so the next hourly one is ahead.
+        std::fs::write(
+            &state,
+            json!({"maintenance:backup:run": {"last_run": now}}).to_string(),
+        )
+        .unwrap();
+        let ahead = read();
+        assert_eq!(ahead["enabled"], true);
+        let due = ahead["next_due"].as_i64().expect("a known time");
+        assert!(
+            due > now && due <= now + 2 * 3_600 + 60,
+            "{due} after {now}"
+        );
+        // Nothing has finished since the day before, so one is outstanding.
+        std::fs::write(
+            &state,
+            json!({"maintenance:backup:run": {"last_run": now - 86_400}}).to_string(),
+        )
+        .unwrap();
+        assert!(read()["next_due"].as_i64().expect("a known time") <= now + 60);
+
+        std::fs::write(&state, "broken").unwrap();
+        assert_eq!(read(), json!({"enabled": true, "every": "hourly"}));
+        std::fs::write(&config, entry(false)).unwrap();
+        assert_eq!(read(), json!({"enabled": false, "every": null}));
     }
 
     use super::{backup_setup_fingerprint, home_backup_observation, hosted_view};

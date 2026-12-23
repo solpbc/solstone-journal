@@ -122,8 +122,23 @@
     return window.JournalI18n.render('journal.window.backup.status.copy.setup', [['state', state]]);
   }
 
+  // When the next backup is due, or was due if none has finished since. Null when
+  // the schedule gives no time, when its time is one the recorded attempt already
+  // met, and while other backup work is running.
+  function nextBackup(snapshot) {
+    const schedule = snapshot.schedule;
+    const due = schedule?.enabled === true ? schedule.next_due : null;
+    if (!date(due) || due <= snapshot.last_backup?.time || operationActive(snapshot.operation)) return null;
+    return [['due_at', date(due)], ['state', due * 1000 > Date.now() ? 'ahead' : 'passed']];
+  }
+
+  // The summary says when the next backup is due beside a finished one. Every
+  // other state keeps its own line here.
   function scheduleNote(snapshot) {
     if (!snapshot.enabled || Number.isInteger(snapshot.paused_at)) return '';
+    if (select(snapshot).saysNext) return '';
+    const next = nextBackup(snapshot);
+    if (next) return window.JournalI18n.render('journal.window.backup.status.schedule.next.due', next);
     const enabled = snapshot.schedule?.enabled;
     const state = enabled === true ? 'scheduled' : enabled === false ? 'off' : 'unknown';
     return window.JournalI18n.render('journal.window.backup.status.schedule.configuration', [['state', state]]);
@@ -144,7 +159,7 @@
     const attempt = snapshot.last_backup;
     const verification = snapshot.last_verification;
     const earlierAttempt = snapshot.last_backup_current_setup === false;
-    let text, tone = 'neutral';
+    let text, tone = 'neutral', saysFinished = false, saysNext = false;
     // A pause is the owner's choice: neutral, and never read as failing or stale.
     const paused = snapshot.enabled && Number.isInteger(snapshot.paused_at);
     if (!snapshot.enabled && attempt?.status === 'cleared_superseded') {
@@ -167,7 +182,13 @@
     } else if (earlierAttempt) {
       text = window.JournalI18n.render('journal.window.backup.status.attempt.earlier.setup');
     } else if (attempt?.status === 'ok' && date(attempt.time)) {
-      text = window.JournalI18n.render('journal.window.backup.status.last.attempt.completed.date', [['completed_at', date(attempt.time)]]);
+      const next = nextBackup(snapshot);
+      const finished = [['completed_at', date(attempt.time)]];
+      text = next
+        ? window.JournalI18n.render('journal.window.backup.status.last.attempt.completed.next.due', [...finished, ...next])
+        : window.JournalI18n.render('journal.window.backup.status.last.attempt.completed.date', finished);
+      saysFinished = true;
+      saysNext = Boolean(next);
     } else {
       text = window.JournalI18n.render('journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt');
       tone = 'unavailable';
@@ -180,7 +201,7 @@
       if (operation.phase === 'cleanup_pending'
           || (!cancelled && ['error', 'degraded', 'refused'].includes(operation.phase))) tone = 'attention';
     }
-    return { text, tone, snapshot };
+    return { text, tone, snapshot, saysFinished, saysNext };
   }
 
   function renderSummary(element, snapshot) {
@@ -214,8 +235,8 @@
       [window.JournalI18n.render('journal.window.backup.status.fact.name'), !snapshot.enabled ? window.JournalI18n.render('journal.window.backup.status.fact.off') : Number.isInteger(snapshot.paused_at)
         ? (date(snapshot.paused_at) ? window.JournalI18n.render('journal.window.backup.status.paused.label.date', [['paused_at', date(snapshot.paused_at)]]) : window.JournalI18n.render('journal.window.backup.status.window.explanation.paused.by.you.date.isn.t'))
         : window.JournalI18n.render('journal.window.backup.status.fact.on')],
-      [window.JournalI18n.render('journal.window.backup.status.fact.operation'), operation
-        ? operationText(operation, 'label') : window.JournalI18n.render('journal.window.backup.status.fact.none.reported')],
+      ...(operation
+        ? [[window.JournalI18n.render('journal.window.backup.status.fact.operation'), operationText(operation, 'label')]] : []),
       [window.JournalI18n.render('journal.window.backup.status.fact.latest.attempt'), resultText(attempt)],
       [window.JournalI18n.render('journal.window.backup.status.fact.last.success'), success
         ? resultText(success, false, copySetupNote(snapshot.last_success_current_setup))

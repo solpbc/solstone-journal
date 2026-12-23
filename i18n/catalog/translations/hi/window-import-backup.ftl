@@ -1125,8 +1125,6 @@ journal.window.backup.status.fact.latest.attempt = सबसे हाल की
 
 journal.window.backup.status.fact.name = बैकअप
 
-journal.window.backup.status.fact.none.reported = कोई जानकारी नहीं मिली
-
 journal.window.backup.status.fact.off = बंद
 
 journal.window.backup.status.fact.on = चालू

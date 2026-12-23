@@ -1167,8 +1167,6 @@ journal.window.backup.status.fact.latest.attempt = ఇటీవలి ప్ర�
 
 journal.window.backup.status.fact.name = బ్యాకప్
 
-journal.window.backup.status.fact.none.reported = ఏదీ నివేదించబడలేదు
-
 journal.window.backup.status.fact.off = ఆఫ్
 
 journal.window.backup.status.fact.on = ఆన్

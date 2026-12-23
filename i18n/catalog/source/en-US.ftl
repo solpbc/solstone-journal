@@ -1015,7 +1015,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this dele
 
 journal.window.backup.copy.management.teardown.hosted.done = backup is off and deleted. manage encrypted backup in the services portal.
 
-journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
+journal.window.backup.copy.offload.stakes.v2 = once a backup spot-check has passed, media offload lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
         [one] 1 erased thing waits to be removed from your backups until you resume.
@@ -1232,7 +1232,12 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
        *[could-not-run] couldn't run, date isn't known.
     }
 
-journal.window.backup.status.last.attempt.completed.date = the latest backup attempt completed, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = your last backup finished { $completed_at }.
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] your last backup finished { $completed_at }. the next one was due { $due_at } and hasn't finished yet.
+   *[ahead] your last backup finished { $completed_at }. the next one is due { $due_at }.
+    }
 
 journal.window.backup.status.paused.label.date = paused by you, { $paused_at }
 
@@ -8290,7 +8295,7 @@ journal.window.backup.copy.action.labels.rotate.key = replace recovery key
 
 journal.window.backup.copy.action.labels.save.destination = save destination
 
-journal.window.backup.copy.action.labels.save.retention = save retention
+journal.window.backup.copy.action.labels.save.retention = save these numbers
 
 journal.window.backup.copy.action.labels.start = get started
 
@@ -8448,7 +8453,7 @@ journal.window.backup.copy.management.paused.hosted.note = pausing doesn't turn 
 
 journal.window.backup.copy.management.paused.title = backup is paused
 
-journal.window.backup.copy.management.retention.hint = how many recent copies to keep at each interval.
+journal.window.backup.copy.management.retention.hint = your journal keeps the newest copy from each hour, day, week and month, up to these numbers. cleanup can remove the rest.
 
 journal.window.backup.copy.management.retention.labels.daily = daily
 
@@ -8480,13 +8485,13 @@ journal.window.backup.copy.management.status.labels.last.prune = last cleanup
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = last successful backup
 
-journal.window.backup.copy.management.status.labels.last.verification = last verification
+journal.window.backup.copy.management.status.labels.last.verification = last spot-check
 
 journal.window.backup.copy.management.status.labels.not.available = not yet available
 
 journal.window.backup.copy.management.status.labels.not.yet = not yet
 
-journal.window.backup.copy.management.status.labels.retention = retention
+journal.window.backup.copy.management.status.labels.retention = how many copies to keep
 
 journal.window.backup.copy.management.status.labels.setup = set up your recovery key
 
@@ -8518,7 +8523,7 @@ journal.window.backup.copy.offload.backup.only.label = kept only in backup
 
 journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already kept only in your backup stay there, encrypted and ready to restore anytime.
 
-journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer after backup verification.
+journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer once a backup spot-check has passed.
 
 journal.window.backup.copy.offload.invalid.limits = enter a positive number for each limit, then save again.
 
@@ -8546,7 +8551,7 @@ journal.window.backup.copy.offload.labels.last.offload = last offload
 
 journal.window.backup.copy.offload.labels.last.restore = last restore
 
-journal.window.backup.copy.offload.labels.last.verify = last verification
+journal.window.backup.copy.offload.labels.last.verify = last spot-check
 
 journal.window.backup.copy.offload.labels.projected = on your journal's computer after removal
 
@@ -8664,11 +8669,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = media offload is
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = media offload stopped unexpectedly. try again after backup maintenance runs.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = backup verification failed. media offload will wait for a verification that passes.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = the last backup spot-check failed. media offload will wait for one that passes.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = backup verification needs to run before media offload can start.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = a backup spot-check needs to pass before media offload can start.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = backup verification is overdue. media offload will wait for a fresh verification.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = a backup spot-check is overdue. media offload will wait for a new one.
 
 journal.window.backup.copy.offload.stalled.lead = offload couldn't finish.
 
@@ -8946,8 +8951,6 @@ journal.window.backup.status.fact.latest.attempt = latest attempt
 
 journal.window.backup.status.fact.name = backup
 
-journal.window.backup.status.fact.none.reported = none reported
-
 journal.window.backup.status.fact.off = off
 
 journal.window.backup.status.fact.on = on
@@ -8998,7 +9001,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = the
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = the repository in your backup settings doesn't start with { $slot1 } or { $slot2 } to match its backend, so backup stopped. change the destination to a repository that starts with { $slot3 } or { $slot4 }
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = these are recorded results. they don't confirm what's at your current destination or whether it has been verified.
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = this is what your journal recorded, not a new check of your backup.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = this computer can't set up or restore encrypted backup.
 
@@ -11329,7 +11332,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = b
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = backup
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = backup check
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = backup spot-check
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = original media review
 
@@ -25712,6 +25715,11 @@ journal.window.backup.status.schedule.configuration = { $state ->
     [scheduled] automatic backups are scheduled.
     [off] no automatic backups are scheduled.
    *[unknown] the automatic backup schedule isn't known.
+    }
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] the next backup was due { $due_at } and hasn't finished yet.
+   *[ahead] the next backup is due { $due_at }.
     }
 
 journal.window.facets.activities.experiences.open = open experience

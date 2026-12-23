@@ -1694,10 +1694,10 @@ test('backup producer facts survive failed refresh and recover without a mislead
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_BACKUP');
   const rows = env.facts.querySelectorAll('dd');
   const fmtBackupDate = (t) => env.context.window.JournalFormat.relativeTimestamp(t * 1000);
-  assert.ok(rows[2].textContent.includes(fmtBackupDate(failed.time)));
-  assert.ok(rows[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
-  assert.ok(rows[4].textContent.includes('1 of 52 parts'));
-  assert.ok(!rows[4].textContent.includes('1/52'), 'the raw part selector never reaches the owner');
+  assert.ok(rows.at(-3).textContent.includes(fmtBackupDate(failed.time)));
+  assert.ok(rows.at(-2).textContent.includes(fmtBackupDate(successfulBackup.time)));
+  assert.ok(rows.at(-1).textContent.includes('1 of 52 parts'));
+  assert.ok(!rows.at(-1).textContent.includes('1/52'), 'the raw part selector never reaches the owner');
   assert.strictEqual(env.facts.querySelector('details').hasAttribute('open'), false);
   env.facts.querySelector('details').open = true;
   env.facts.querySelector('summary').focus();
@@ -1892,7 +1892,7 @@ test('Health backup verification describes one checked part and rejects invalid 
     const snapshot = backupSnapshot(successfulBackup);
     snapshot.last_verification.checked_subset = checked_subset;
     await env.read(snapshot);
-    return env.facts.querySelectorAll('dd')[4].textContent;
+    return env.facts.querySelectorAll('dd').at(-1).textContent;
   };
   const first = await readSubset('1/52');
   assert.strictEqual(await readSubset('42/52'), first);
@@ -1924,7 +1924,7 @@ test('backup off, unknown, incomplete, active and changed-destination history st
   assert.strictEqual(env.state.backupView.snapshot.last_backup.last_success.error_reason, 'incomplete');
   const fmtBackupDate = (t) => env.context.window.JournalFormat.relativeTimestamp(t * 1000);
   await env.read(backupSnapshot({ ...successfulBackup, last_success: null }));
-  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
+  assert.ok(!env.facts.querySelectorAll('dd').at(-2).textContent.includes(fmtBackupDate(successfulBackup.time)));
   await env.read({ ...backupSnapshot(successfulBackup), enabled: 'false' });
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
   await env.read({ ...backupSnapshot(successfulBackup), operation: { kind: 'restore', phase: 'future-phase' } });
@@ -1934,7 +1934,7 @@ test('backup off, unknown, incomplete, active and changed-destination history st
   await env.read({ ...backupSnapshot(successfulBackup), operation: { kind: 'restore', phase: 'error', reason_code: 'cancelled' } });
   assert.strictEqual(env.state.backupView.tone, 'neutral');
   await env.read(backupSnapshot({ ...successfulBackup, last_success: { ...successfulBackup, time: 'yesterday' } }));
-  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
+  assert.ok(!env.facts.querySelectorAll('dd').at(-2).textContent.includes(fmtBackupDate(successfulBackup.time)));
   await env.read(backupSnapshot({ status: 'toString', time: 1770000000 }));
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
 });
@@ -1949,7 +1949,7 @@ test('backup history qualifies the saved copy independently of the latest attemp
       schedule,
     });
     return {
-      copy: env.facts.querySelectorAll('dd')[3].textContent,
+      copy: env.facts.querySelectorAll('dd').at(-2).textContent,
       schedule: env.facts.querySelector('p').textContent,
     };
   };
@@ -1968,7 +1968,28 @@ test('backup history qualifies the saved copy independently of the latest attemp
     last_success_current_setup: false,
   });
   assert.strictEqual(env.state.backupView.tone, 'neutral');
-  assert.strictEqual(env.facts.querySelectorAll('dd')[3].textContent, earlier.copy);
+  assert.strictEqual(env.facts.querySelectorAll('dd').at(-2).textContent, earlier.copy);
+});
+
+test('backup facts name an operation only while there is one, and give the next backup once', async () => {
+  const env = createBackupEnvironment();
+  const now = Math.floor(Date.now() / 1000);
+  const copy = { ...successfulBackup, time: now - 600 };
+  const snapshot = { ...backupSnapshot({ ...copy, last_success: copy }),
+    last_success_current_setup: true, schedule: { enabled: true, every: 'hourly', next_due: now + 1800 } };
+  const due = env.context.window.JournalFormat.relativeTimestamp(snapshot.schedule.next_due * 1000);
+  const given = element => element.textContent.split(due).length - 1;
+  await env.read(snapshot);
+  const rows = env.facts.querySelectorAll('dd').length;
+  assert.strictEqual(given(env.summary), 1);
+  assert.strictEqual(given(env.facts), 0, 'the line above already says it');
+  await env.read({ ...snapshot, operation: { kind: 'restore', phase: 'restoring' } });
+  assert.strictEqual(env.facts.querySelectorAll('dd').length, rows + 1);
+  assert.strictEqual(given(env.summary) + given(env.facts), 0);
+  await env.read({ ...snapshot,
+    last_backup: { status: 'error', time: now - 60, error_reason: 'timeout', last_success: copy } });
+  assert.strictEqual(given(env.summary), 0);
+  assert.strictEqual(given(env.facts), 1);
 });
 
 test('backup read cannot repaint a replacement workspace and the deep link reaches detail', async () => {
@@ -2011,7 +2032,7 @@ if (process.env.BACKUP_STATUS_FIXTURES) {
       await env.read(fixture.payload);
       assert.strictEqual(env.state.backupView.tone, fixture.tone);
       if (fixture.success_time) {
-        assert.ok(env.facts.querySelectorAll('dd')[3].textContent.includes(env.context.window.JournalFormat.relativeTimestamp(fixture.success_time * 1000)));
+        assert.ok(env.facts.querySelectorAll('dd').at(-2).textContent.includes(env.context.window.JournalFormat.relativeTimestamp(fixture.success_time * 1000)));
       }
     }
   });
