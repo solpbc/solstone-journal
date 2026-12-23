@@ -1536,6 +1536,25 @@ test('a listed refusal after a cut can be the answer to a second copy: only a re
   assert.strictEqual(press.state, 'refused');
 });
 
+test('a page hidden on the way, as by the tab a sign-in opens, leaves the journal\'s refusal a refusal, and not one of the phone\'s proxy', async () => {
+  for (const [answer, options, state] of [
+    ['refuse', { refused: ['taken'] }, 'refused'],
+    ['proxy-refused', { refused: [403] }, 'unconfirmed']
+  ]) {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    const press = page.add('one', options);
+    await page.clock.advance(100);
+    page.setHidden(true);
+    page.journal.waiting.shift()(answer);
+    await page.clock.advance(1000);
+    page.setHidden(false);
+    await page.clock.advance(1000);
+    assert.strictEqual(press.state, state, answer);
+    assert.strictEqual(page.journal.writes, 1);
+  }
+});
+
 test('a cut before the press says nothing about it: turned away, it is not_sent', async () => {
   const page = await makePage();
   page.press('old');
