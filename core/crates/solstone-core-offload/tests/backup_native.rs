@@ -25,8 +25,8 @@ use solstone_core_backup::{
 use solstone_core_backup_runtime::{
     BackupServices, Clock, HostedCredentials, NativeJournalMaintenance, NativeRestoreRecorder,
     SystemToolRunner, UreqHttpTransport, hosted_append_only_session, init_repository,
-    restore_journal, rotate_recovery_key, run_backup, run_prune, run_restic, run_verification,
-    validate_destination,
+    restore::restore_during_setup, rotate_recovery_key, run_backup, run_prune, run_restic,
+    run_verification, validate_destination,
 };
 #[cfg(windows)]
 use solstone_core_backup_runtime::{ToolOutput, ToolRequest, ToolRunner};
@@ -346,7 +346,7 @@ fn backup_native_round_trip() {
     #[cfg(unix)]
     fs::create_dir(&fresh).unwrap();
     // The old snapshot can be opened but cannot supply the active key.
-    let stale = restore_journal(
+    let stale = restore_during_setup(
         &fresh,
         &services,
         &NativeRestoreRecorder,
@@ -358,7 +358,7 @@ fn backup_native_round_trip() {
     assert!(!fresh.join(raw.strip_prefix(&journal).unwrap()).exists());
     let current = run_backup(&journal, &services);
     assert_eq!(current.status, "ok", "{current:?}");
-    let restored = restore_journal(
+    let restored = restore_during_setup(
         &fresh,
         &services,
         &NativeRestoreRecorder,

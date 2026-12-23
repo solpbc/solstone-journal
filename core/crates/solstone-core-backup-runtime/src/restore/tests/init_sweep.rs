@@ -40,7 +40,6 @@ impl ToolRunner for RefusesRestore {
 #[test]
 fn no_room_refuses_before_anything_changes() {
     let journal = tempfile::tempdir().unwrap();
-    restore_sweep::mark_init_restore(journal.path()).unwrap();
     let key = solstone_core_backup::generate_recovery_key().unwrap();
     write(journal.path(), "notes/untouched.md", "untouched");
     let runner = RefusesRestore {
@@ -54,7 +53,7 @@ fn no_room_refuses_before_anything_changes() {
     };
     let clock = TestClock;
     let maintenance = Maintenance;
-    let outcome = restore_journal(
+    let outcome = restore_during_setup(
         journal.path(),
         &services(&runner, &clock, &maintenance),
         &Recorder::new(),
@@ -78,31 +77,37 @@ impl ToolRunner for NoReports {
         }
         assert!(
             !is_dry_run(request),
-            "a restore outside setup reports nothing"
+            "a restore without setup's marker reports nothing"
         );
         self.0.run(request)
     }
 }
 
+/// The one way left to restore without setup's marker: carrying on a recorded
+/// restore after the marker is gone. What the snapshot doesn't hold stays.
 #[test]
-fn a_restore_outside_setup_asks_restic_for_no_report() {
+fn a_restore_without_setups_marker_asks_restic_for_no_report_and_removes_nothing() {
     let journal = tempfile::tempdir().unwrap();
     let stored = solstone_core_backup::generate_and_store_keys(journal.path()).unwrap();
+    write(journal.path(), "notes/untouched.md", "untouched");
+    publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
     let runner = NoReports(Script::new(vec![
         output(0, &catalog()),
-        output(0, ""),
+        output(0, RESTORE_SUMMARY),
         output(0, ""),
     ]));
-    let clock = TestClock;
-    let maintenance = Maintenance;
-    let outcome = restore_journal(
+    let outcome = mobile_with(
         journal.path(),
-        &services(&runner, &clock, &maintenance),
+        &runner,
         &Recorder::new(),
-        destination(),
+        &Maintenance,
         &stored.recovery_key,
+        SNAPSHOT_ID,
+        "/journal",
+        &mut || Ok(()),
     );
-    assert_ne!(outcome.reason_code.as_deref(), Some("restore_failed"));
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    assert_eq!(read(journal.path(), "notes/untouched.md"), "untouched");
 }
 
 const NEWER_ID: &str = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
@@ -385,6 +390,109 @@ fn from_the_terminal(
         destination,
         key,
     )
+}
+
+/// Each is refused before a command runs, and nothing is written.
+#[test]
+fn a_terminal_restore_refuses_a_journal_that_is_already_set_up() {
+    for (state, reason) in [
+        ("finished", RESTORE_REASON_JOURNAL_ALREADY_SET_UP),
+        ("key", RESTORE_REASON_RESTORE_IO_FAILED),
+        ("server", RESTORE_REASON_RESTORE_IO_FAILED),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        match state {
+            "finished" => write(
+                journal,
+                "config/journal.json",
+                r#"{"setup":{"completed_at":1}}"#,
+            ),
+            "key" => {
+                solstone_core_backup::generate_and_store_keys(journal).unwrap();
+            }
+            _ => write(journal, "pds/live/control.json", "{}"),
+        }
+        let config = fs::read(journal.join("config/journal.json")).ok();
+        let runner = Script::new(vec![]);
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        let result = from_the_terminal(journal, &runner, destination(), &key);
+        assert_eq!(result.status, "error", "{state}");
+        assert_eq!(result.reason_code.as_deref(), Some(reason), "{state}");
+        assert!(runner.calls.borrow().is_empty(), "{state}");
+        assert!(!restore_sweep::is_init_restore(journal), "{state}");
+        assert_eq!(
+            fs::read(journal.join("config/journal.json")).ok(),
+            config,
+            "{state}"
+        );
+    }
+}
+
+#[test]
+fn a_terminal_restore_makes_a_missing_journal_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
+    let journal = dir.path().join("new").join("journal");
+    let result = from_the_terminal(&journal, &success_script(&catalog()), destination(), &key);
+    assert_eq!(result.status, "ok", "{result:?}");
+    assert!(journal.is_dir());
+
+    // A file is in the way, so the folder can't be made.
+    write(dir.path(), "file", "kept");
+    for journal in [dir.path().join("file/journal"), dir.path().join("file")] {
+        let runner = Script::new(vec![]);
+        let result = from_the_terminal(&journal, &runner, destination(), &key);
+        assert_eq!(
+            result.reason_code.as_deref(),
+            Some(RESTORE_REASON_RESTORE_IO_FAILED)
+        );
+        assert!(runner.calls.borrow().is_empty());
+        assert_eq!(read(dir.path(), "file"), "kept");
+    }
+}
+
+/// Nothing is written until the journal's folder has been opened.
+#[cfg(unix)]
+#[test]
+fn a_terminal_restore_that_cannot_open_the_folder_writes_nothing() {
+    use solstone_core_journal_io::{AcquisitionPrimitive, run_with_acquisition_fault};
+    const EACCES: i32 = 13;
+    let dir = tempfile::tempdir().unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
+    let runner = Script::new(vec![]);
+    let (result, refused) =
+        run_with_acquisition_fault(AcquisitionPrimitive::RequestedRootOpen, 1, EACCES, || {
+            from_the_terminal(dir.path(), &runner, destination(), &key)
+        });
+    assert!(refused);
+    assert_eq!(
+        result.reason_code.as_deref(),
+        Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED)
+    );
+    assert!(runner.calls.borrow().is_empty());
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_terminal_restore_follows_a_link_to_the_folder_or_above_a_missing_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let real = dir.path().join("real");
+    let link = dir.path().join("link");
+    fs::create_dir(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
+    let result = from_the_terminal(&link, &cut_off(&catalog()), destination(), &key);
+    assert_eq!(result.status, "error");
+    assert!(restore_sweep::is_init_restore(&real));
+    assert!(obligation_path(&real).exists());
+    assert!(link.symlink_metadata().unwrap().is_symlink());
+
+    let missing = link.join("new/journal");
+    let result = from_the_terminal(&missing, &success_script(&catalog()), destination(), &key);
+    assert_eq!(result.status, "ok", "{result:?}");
+    assert!(real.join("new/journal").is_dir());
 }
 
 /// Copying stops short, as when the connection drops.

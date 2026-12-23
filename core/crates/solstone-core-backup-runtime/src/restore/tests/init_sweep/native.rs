@@ -133,7 +133,8 @@ fn custody_round_trip_after_off_with_and_without_server() {
                 .unwrap()
                 .unwrap();
             assert_ne!(current, key.recovery_key);
-            let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest.clone(), &current);
+            let outcome =
+                restore_during_setup(&fresh, &tools, &Recorder::new(), dest.clone(), &current);
             assert_eq!(outcome.reason_code.as_deref(), Some("restore_retired_key"));
             assert!(!fresh.join("config/journal.json").exists());
             assert!(!fresh.join("notes/example.txt").exists());
@@ -194,7 +195,7 @@ fn custody_round_trip_after_off_with_and_without_server() {
             let pruned = crate::run_prune(&older, &tools);
             assert_eq!(pruned.status, "ok", "{pruned:?}");
         }
-        let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest, &active);
+        let outcome = restore_during_setup(&fresh, &tools, &Recorder::new(), dest, &active);
         assert_eq!(outcome.status, "ok", "{outcome:?}");
         let backup = get_backup_config(&fresh).unwrap();
         assert_eq!(backup["recovery_key"], active);
