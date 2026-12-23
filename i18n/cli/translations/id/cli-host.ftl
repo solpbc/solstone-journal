@@ -28,7 +28,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA terdeteksi tetapi memorinya ti
 
 journal.cli.check.gpu.readiness.unknown = kesiapan GPU tidak dapat ditentukan: { $error }
 
-journal.cli.check.gpu.render.permission = node render GPU ada di bawah { $path } tetapi akun ini tidak dapat membukanya — tambahkan diri Anda ke grup render dengan `{ $repair }`, lalu keluar dari sesi lalu masuk lagi dan jalankan `{ $command }` lagi
+journal.cli.check.gpu.render.permission = node render GPU ada di bawah { $path } tetapi akun ini tidak dapat membukanya — tambahkan diri Anda ke grup render dengan `{ $repair }`, keluar dari sesi lalu masuk lagi, kemudian jalankan `{ $command }` lagi
 
 journal.cli.check.gpu.unified = GPU NVIDIA dengan { $gb } GB (memori terpadu)
 
@@ -40,7 +40,7 @@ journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } dengan { $gb } GB
 
 journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } dengan { $gb } GB; model berjalan di GPU Anda; transkripsi berjalan di CPU Anda di komputer ini
 
-journal.cli.check.gpu.vulkan.incomplete = tidak ada GPU NVIDIA ditemukan dan uji koneksi Vulkan tidak selesai — kesiapan GPU tidak diketahui
+journal.cli.check.gpu.vulkan.incomplete = GPU NVIDIA tidak ditemukan dan probe Vulkan tidak selesai — kesiapan GPU tidak diketahui
 
 journal.cli.check.label.ced = ced
 
@@ -74,13 +74,13 @@ journal.cli.check.memory.unknown = memori yang tersedia tidak dapat diverifikasi
 
 journal.cli.check.overall.blocked = Belum siap — komputer ini belum dapat menjalankan model lokal bawaan.
 
-journal.cli.check.overall.ready = Siap — instal jurnal berikutnya:  lihat { $file }
+journal.cli.check.overall.ready = Siap — selanjutnya, instal jurnal:  lihat { $file }
 
-journal.cli.check.overall.warning = Hampir siap (lihat peringatan di atas) — Anda dapat menginstal jurnal:  lihat { $file }
+journal.cli.check.overall.warning = Sebagian besar sudah siap (lihat peringatan di atas) — Anda dapat menginstal jurnal:  lihat { $file }
 
 journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
 
-journal.cli.check.platform.intel = Mac Intel tidak didukung — gunakan Apple Silicon Mac, atau jalankan jurnal di Linux yang didukung.
+journal.cli.check.platform.intel = Mac Intel tidak didukung — gunakan Mac Apple Silicon, atau jalankan jurnal di Linux yang didukung.
 
 journal.cli.check.platform.linux = Linux ({ $arch })
 
@@ -100,9 +100,9 @@ journal.cli.depict.admission = admisi proses jurnal gagal: { $detail }
 
 journal.cli.depict.admission.binding.mismatch = ikatan instalasi peluncuran tidak cocok
 
-journal.cli.depict.admission.birth.invalid = data mulai proses { $linux } memiliki { $boot } dengan format salah
+journal.cli.depict.admission.birth.invalid = waktu mulai proses { $linux } memiliki { $boot } dengan format salah
 
-journal.cli.depict.admission.birth.position = data mulai proses { $linux } memiliki { $boot } dengan format salah di baris { $line } kolom { $column }
+journal.cli.depict.admission.birth.position = waktu mulai proses { $linux } memiliki { $boot } dengan format salah di baris { $line } kolom { $column }
 
 journal.cli.depict.admission.byte.count = pipe peluncuran mengembalikan jumlah byte yang tidak valid
 
@@ -134,45 +134,45 @@ journal.cli.depict.admission.grant.duplicate = handle peluncuran atau jenis izin
 
 journal.cli.depict.admission.grant.ordinary = izin akses peluncuran bukan file disk biasa
 
-journal.cli.depict.admission.guard.duplicate = pengaman instalasi: pengaman identitas duplikat { $field }
+journal.cli.depict.admission.guard.duplicate = pengaman instalasi: pengaman identitas { $field } duplikat
 
 journal.cli.depict.admission.guard.encoding = pengaman instalasi bukan { $unicode }
 
-journal.cli.depict.admission.guard.invalid = pengaman instalasi: pengaman identitas tidak valid { $field }
+journal.cli.depict.admission.guard.invalid = pengaman instalasi: pengaman identitas { $field } tidak valid
 
 journal.cli.depict.admission.guard.mismatch = tuple pengaman peluncuran berbeda dari pengaman yang diwariskan
 
-journal.cli.depict.admission.guard.missing = pengaman instalasi: kolom identitas pengaman tidak lengkap
+journal.cli.depict.admission.guard.missing = pengaman instalasi: kolom pengaman identitas tidak lengkap
 
 journal.cli.depict.admission.handle.invalid = handle yang ditransfer tidak valid
 
-journal.cli.depict.admission.identity.io.local.folder = me-resolve folder standar { $local_data }: { $error }
+journal.cli.depict.admission.identity.io.local.folder = resolusi folder standar { $local_data }: { $error }
 
-journal.cli.depict.admission.identity.io.marker.clone = klon penanda adopsi: { $error }
+journal.cli.depict.admission.identity.io.marker.clone = pengklonan penanda adopsi: { $error }
 
-journal.cli.depict.admission.identity.io.marker.read = baca penanda adopsi: { $error }
+journal.cli.depict.admission.identity.io.marker.read = pembacaan penanda adopsi: { $error }
 
-journal.cli.depict.admission.identity.io.marker.stat = periksa status penanda adopsi: { $error }
+journal.cli.depict.admission.identity.io.marker.stat = pemeriksaan status penanda adopsi: { $error }
 
-journal.cli.depict.admission.identity.io.namespace.read = baca direktori namespace: { $error }
+journal.cli.depict.admission.identity.io.namespace.read = pembacaan direktori namespace: { $error }
 
-journal.cli.depict.admission.identity.io.owner.open = buka direktori pemilik: { $error }
+journal.cli.depict.admission.identity.io.owner.open = pembukaan direktori pemilik: { $error }
 
-journal.cli.depict.admission.identity.io.record.read = baca item identitas: { $error }
+journal.cli.depict.admission.identity.io.record.read = pembacaan item identitas: { $error }
 
-journal.cli.depict.admission.identity.io.record.stat = periksa status item identitas: { $error }
+journal.cli.depict.admission.identity.io.record.stat = pemeriksaan status item identitas: { $error }
 
 journal.cli.depict.admission.identity.io.root = kanonisasi root: { $error }
 
 journal.cli.depict.admission.identity.io.storage.attrs = kueri atribut penyimpanan: { $error }
 
-journal.cli.depict.admission.identity.io.storage.file = buka file penyimpanan: { $error }
+journal.cli.depict.admission.identity.io.storage.file = pembukaan file penyimpanan: { $error }
 
 journal.cli.depict.admission.identity.io.storage.identity = kueri identitas penyimpanan: { $error }
 
-journal.cli.depict.admission.identity.io.storage.lock = kunci penyimpanan identitas: { $error }
+journal.cli.depict.admission.identity.io.storage.lock = penguncian penyimpanan identitas: { $error }
 
-journal.cli.depict.admission.identity.io.storage.open = buka direktori penyimpanan: { $error }
+journal.cli.depict.admission.identity.io.storage.open = pembukaan direktori penyimpanan: { $error }
 
 journal.cli.depict.admission.identity.local.encoding = folder standar { $local_data } bukan { $utf } yang valid
 
@@ -192,7 +192,7 @@ journal.cli.depict.admission.identity.path.device = jalur verbatim dan jalur per
 
 journal.cli.depict.admission.identity.path.encoding = jalur { $windows } bukan { $utf } yang valid
 
-journal.cli.depict.admission.identity.path.escape = jalur { $windows } keluar dari root absolutnya
+journal.cli.depict.admission.identity.path.escape = jalur { $windows } berada di luar root absolutnya
 
 journal.cli.depict.admission.identity.path.nul = jalur { $windows } memuat { $nul } di dalamnya
 
@@ -300,7 +300,7 @@ journal.cli.describe.pipeline.flat.normal = nama harus berupa satu komponen bias
 
 journal.cli.describe.pipeline.flat.read.flat.directory.identity = pembacaan identitas direktori datar gagal untuk { $path }: { $detail }
 
-journal.cli.describe.pipeline.flat.relative = jalur harus berupa urutan tidak kosong dari komponen portabel biasa
+journal.cli.describe.pipeline.flat.relative = jalur harus berupa rangkaian komponen portabel biasa yang tidak kosong
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = validasi ulang direktori datar gagal untuk { $path }: { $detail }
 
@@ -312,7 +312,7 @@ journal.cli.describe.pipeline.flat.utf8 = nama bukan teks { $encoding } yang val
 
 journal.cli.describe.pipeline.frames.failed = semua permintaan frame describe gagal
 
-journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: periksa tujuan yang terinstal setelah pemindahan: { $detail }
+journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: pemeriksaan tujuan yang terinstal setelah pemindahan: { $detail }
 
 journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: rekonsiliasi instalasi setelah pemindahan gagal: { $detail }
 
@@ -324,17 +324,17 @@ journal.cli.describe.pipeline.merge.frame = frame penggabungan tidak ada
 
 journal.cli.describe.pipeline.metadata.object = { $segment_meta } harus berupa objek
 
-journal.cli.describe.pipeline.ocr.coverage = cakupan { $ocr } layar belum lengkap; diagnostik frame pribadi mencatat bagian yang kosong
+journal.cli.describe.pipeline.ocr.coverage = cakupan { $ocr } layar tidak lengkap; diagnostik frame pribadi mencatat bagian yang kosong
 
 journal.cli.describe.pipeline.ocr.publication = publikasi { $ocr } layar gagal: { $kind }
 
-journal.cli.describe.pipeline.ocr.retire = agregat usang { $ocr } layar tidak dapat dihentikan: { $kind }
+journal.cli.describe.pipeline.ocr.retire = agregat usang { $ocr } layar tidak dapat dihapus: { $kind }
 
 journal.cli.describe.pipeline.parent = video tidak memiliki direktori induk
 
 journal.cli.describe.pipeline.progress = jendela frame describe tidak mengalami progres
 
-journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = penanda jangkar bukan jalur { $guid } volume { $manager }
+journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = jangkar bukan jalur { $guid } volume { $manager }
 
 journal.cli.describe.pipeline.publish.changed = publikasi yang disiapkan berubah
 
@@ -358,7 +358,7 @@ journal.cli.describe.pipeline.publish.identity = identitas publikasi yang disiap
 
 journal.cli.describe.pipeline.publish.identity.value.out.of.range = nilai identitas di luar rentang
 
-journal.cli.describe.pipeline.publish.install.publication.exhausted = publikasi instalasi habis
+journal.cli.describe.pipeline.publish.install.publication.exhausted = upaya publikasi instalasi habis
 
 journal.cli.describe.pipeline.publish.leaf = komponen akhir publikasi tidak ada
 
@@ -424,7 +424,7 @@ journal.cli.describe.pipeline.retry.input.changed = input percobaan ulang beruba
 
 journal.cli.describe.pipeline.retry.input.regular = input percobaan ulang bukan file biasa
 
-journal.cli.describe.pipeline.retry.io.allocate = tidak dapat mengalokasikan tahap
+journal.cli.describe.pipeline.retry.io.allocate = tidak dapat mengalokasikan file penyiapan
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = namespace tujuan berubah sebelum publikasi
 
@@ -432,21 +432,21 @@ journal.cli.describe.pipeline.retry.io.file.kind = entri bukan file biasa
 
 journal.cli.describe.pipeline.retry.io.file.reparse = entri adalah reparse point
 
-journal.cli.describe.pipeline.retry.io.fsync = fsync direktori induk kinerjanya menurun untuk { $path }: { $error }
+journal.cli.describe.pipeline.retry.io.fsync = fsync direktori induk terganggu untuk { $path }: { $error }
 
 journal.cli.describe.pipeline.retry.io.parent.identity = identitas direktori induk terikat berubah sebelum publikasi
 
-journal.cli.describe.pipeline.retry.io.parent.kind = direktori induk bukan direktori nyata
+journal.cli.describe.pipeline.retry.io.parent.kind = direktori induk bukan direktori asli
 
 journal.cli.describe.pipeline.retry.io.parent.rename = nama jalur direktori induk berubah sebelum publikasi
 
 journal.cli.describe.pipeline.retry.io.parent.reparse = direktori induk adalah reparse point
 
-journal.cli.describe.pipeline.retry.io.prepare = identitas tahap berubah saat penyiapan
+journal.cli.describe.pipeline.retry.io.prepare = identitas file penyiapan berubah saat disiapkan
 
-journal.cli.describe.pipeline.retry.io.stage.identity = identitas tahap berubah sebelum publikasi
+journal.cli.describe.pipeline.retry.io.stage.identity = identitas file penyiapan berubah sebelum publikasi
 
-journal.cli.describe.pipeline.retry.io.stage.namespace = namespace tahap berubah sebelum publikasi
+journal.cli.describe.pipeline.retry.io.stage.namespace = namespace file penyiapan berubah sebelum publikasi
 
 journal.cli.describe.pipeline.retry.io.tmp = tidak dapat mengalokasikan file sementara unik
 
@@ -488,19 +488,19 @@ journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive
 
 journal.cli.describe.pipeline.root.journal.root.volume.type.is.unknown = jenis volume direktori root jurnal tidak diketahui
 
-journal.cli.describe.pipeline.root.open.filesystem.root = buka root sistem file: { $detail }
+journal.cli.describe.pipeline.root.open.filesystem.root = pembukaan root sistem file: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.directory = buka direktori jurnal: { $detail }
+journal.cli.describe.pipeline.root.open.journal.directory = pembukaan direktori jurnal: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root = buka direktori root jurnal: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root = pembukaan direktori root jurnal: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.ancestor = buka direktori di atas direktori root jurnal: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.ancestor = pembukaan direktori di atas direktori root jurnal: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = buka deteksi perubahan namespace direktori root jurnal: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = pembukaan deteksi perubahan namespace direktori root jurnal: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.drive.root = buka root drive yang diverifikasi: { $detail }
+journal.cli.describe.pipeline.root.open.verified.drive.root = pembukaan root drive yang diverifikasi: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.journal.root = buka direktori root jurnal yang diverifikasi: { $detail }
+journal.cli.describe.pipeline.root.open.verified.journal.root = pembukaan direktori root jurnal yang diverifikasi: { $detail }
 
 journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = kueri atribut direktori di atas direktori root jurnal: { $detail }
 
@@ -526,17 +526,17 @@ journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = kuer
 
 journal.cli.describe.pipeline.root.query.verified.journal.root.identity = kueri identitas direktori root jurnal yang diverifikasi: { $detail }
 
-journal.cli.describe.pipeline.root.read.source.file.identity = baca identitas file sumber: { $detail }
+journal.cli.describe.pipeline.root.read.source.file.identity = pembacaan identitas file sumber: { $detail }
 
-journal.cli.describe.pipeline.root.restat.acquired.journal.root = periksa ulang status direktori root jurnal yang diperoleh: { $detail }
+journal.cli.describe.pipeline.root.restat.acquired.journal.root = pemeriksaan ulang status direktori root jurnal yang diperoleh: { $detail }
 
-journal.cli.describe.pipeline.root.stat.acquired.journal.root = periksa status direktori root jurnal yang diperoleh: { $detail }
+journal.cli.describe.pipeline.root.stat.acquired.journal.root = pemeriksaan status direktori root jurnal yang diperoleh: { $detail }
 
-journal.cli.describe.pipeline.root.stat.canonical.root.component = periksa status komponen root kanonis: { $detail }
+journal.cli.describe.pipeline.root.stat.canonical.root.component = pemeriksaan status komponen root kanonis: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = periksa status komponen root kanonis yang dibuka: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = pemeriksaan status komponen root kanonis yang dibuka: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.filesystem.root = periksa status root sistem file yang dibuka: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.filesystem.root = pemeriksaan status root sistem file yang dibuka: { $detail }
 
 journal.cli.describe.pipeline.row.frame = baris describe tidak menyertakan { $frame_key }
 
@@ -554,7 +554,7 @@ journal.cli.describe.pipeline.temp = tidak dapat mengalokasikan file sementara d
 
 journal.cli.describe.pipeline.timestamp = frame describe { $frame } tidak menyertakan stempel waktu
 
-journal.cli.describe.pipeline.windows.cleanup = { $detail }; tidak dapat menghapus tahap { $stage }: { $error }
+journal.cli.describe.pipeline.windows.cleanup = { $detail }; tidak dapat menghapus file penyiapan { $stage }: { $error }
 
 journal.cli.describe.pipeline.windows.name.alternate.data.stream = nama memuat tanda titik dua
 
@@ -576,13 +576,13 @@ journal.cli.describe.pipeline.windows.name.too.long = nama lebih panjang dari { 
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = nama diakhiri titik atau spasi
 
-journal.cli.describe.pipeline.windows.path.already.exists = direktori di atas jalur publikasi '{ $component }' muncul saat pembuatan saja
+journal.cli.describe.pipeline.windows.path.already.exists = direktori di atas jalur publikasi '{ $component }' muncul selama operasi create-only
 
-journal.cli.describe.pipeline.windows.path.classify.install.source = klasifikasikan sumber instalasi: { $detail }
+journal.cli.describe.pipeline.windows.path.classify.install.source = klasifikasi sumber instalasi: { $detail }
 
 journal.cli.describe.pipeline.windows.path.component = komponen jalur publikasi tidak portabel: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = buat direktori di atas jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = pembuatan direktori di atas jalur publikasi: { $detail }
 
 journal.cli.describe.pipeline.windows.path.dot.component = jalur publikasi memuat '.' atau '..'
 
@@ -604,13 +604,13 @@ journal.cli.describe.pipeline.windows.path.not.directory = direktori di atas jal
 
 journal.cli.describe.pipeline.windows.path.not.regular.file = komponen akhir jalur publikasi '{ $component }' bukan file biasa
 
-journal.cli.describe.pipeline.windows.path.open.install.source = buka sumber instalasi: { $detail }
+journal.cli.describe.pipeline.windows.path.open.install.source = pembukaan sumber instalasi: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = buka direktori di atas jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = pembukaan direktori di atas jalur publikasi: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = buka penanda jangkar jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = pembukaan jangkar jalur publikasi: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = buka ejaan pemindahan jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = pembukaan ejaan pemindahan jalur publikasi: { $detail }
 
 journal.cli.describe.pipeline.windows.path.path.too.long = jalur publikasi melebihi batas panjang yang diperluas
 
@@ -622,11 +622,11 @@ journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = k
 
 journal.cli.describe.pipeline.windows.path.query.publication.path.identity = kueri identitas jalur publikasi: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = buka ulang direktori di atas jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = pembukaan ulang direktori di atas jalur publikasi: { $detail }
 
 journal.cli.describe.pipeline.windows.path.reparse.point = direktori di atas jalur publikasi '{ $component }' adalah reparse point
 
-journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = me-resolve direktori saat ini jalur publikasi: { $detail }
+journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = resolusi direktori saat ini jalur publikasi: { $detail }
 
 journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = validasi ulang sumber instalasi setelah klasifikasi: { $detail }
 
@@ -640,7 +640,7 @@ journal.cli.describe.pipeline.windows.path.unstable = jalur publikasi tidak memi
 
 journal.cli.describe.pipeline.withdraw = pencabutan { $ocr } layar tidak dapat disiapkan: { $detail }
 
-journal.cli.describe.settings.finite = { $setting } harus berupa bilangan hingga
+journal.cli.describe.settings.finite = { $setting } harus berupa bilangan berhingga
 
 journal.cli.describe.settings.importance = { $setting } harus { $ignore }, { $low }, { $normal }, atau { $high }
 
@@ -670,7 +670,7 @@ journal.cli.describe.stored.error.truncated = Respons Markdown terpotong untuk {
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: output ekstraksi dibatasi sebelum masuk jurnal - panjang tidak wajar disanitasi/dipotong]
 
-journal.cli.describe.stored.note.ocr = teks yang dikenali dari layar Anda. teks ini dapat memuat kesalahan pengenalan. ini menunjukkan apa yang terlihat, bukan apa yang Anda baca, ketik, atau lakukan. penyamaran kata sandi dan rahasia lain bersifat upaya terbaik; hal yang Anda kecualikan dari deskripsi layar tidak dihapus dari teks ini.
+journal.cli.describe.stored.note.ocr = teks yang dikenali dari layar Anda. teks ini dapat memuat kesalahan pengenalan. ini menunjukkan apa yang terlihat, bukan apa yang Anda baca, ketik, atau lakukan. penyamaran kata sandi dan rahasia lain dilakukan sebisa mungkin; hal yang Anda kecualikan dari deskripsi layar tidak dihapus dari teks ini.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -714,7 +714,7 @@ journal.cli.describe.usage.version.extra = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.host.arguments.invalid = { $command }: kesalahan: argumen tidak valid
 
-journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }Isi pengenal { $term } yang tertinggal di semua deklarasi faset.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }Tulis ID faset yang diisi ke disk (default: simulasi){ $line_break }
+journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }Isi pengenal { $term } yang kosong di semua deklarasi faset.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }Tulis ID faset yang diisi ke disk (default: simulasi){ $line_break }
 
 journal.cli.host.backfill.facet.ids.solstone.journal.backfill.facet.ids.error = { $command_solstone_journal_backfill_facet_ids }: kesalahan: { $error }
 
@@ -722,13 +722,13 @@ journal.cli.host.backfill.facet.ids.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.backfill.facets.applied = { $scanned_quantity ->
     *[other] { $backfilled_quantity ->
-        *[other] Diperiksa { $scanned } faset; diisi ID untuk { $backfilled } faset.
+        *[other] { $scanned } faset diperiksa; ID diisi untuk { $backfilled } faset.
     }
 }
 
 journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
     *[other] { $backfilled_quantity ->
-        *[other] Simulasi: diperiksa { $scanned } faset; { $backfilled } faset memerlukan ID (berikan { $literal_commit } untuk menerapkan).
+        *[other] Simulasi: { $scanned } faset diperiksa; { $backfilled } faset memerlukan ID (berikan { $literal_commit } untuk menerapkan).
     }
 }
 
@@ -746,9 +746,9 @@ journal.cli.host.config.admit.rewrite.path = solstone journal config: jalur jurn
 
 journal.cli.host.config.corrupt.settings.file.at.path.couldn = file pengaturan Anda di { $path } tidak dapat dibaca. pengaturan Anda tidak diubah. perbaiki file tersebut atau pulihkan { $literal_1 } dari cadangan, lalu coba lagi.
 
-journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: ditolak: tidak dapat memindahkan lintas sistem file (id sistem file { $source_device } dan { $target_device }); hentikan jurnal Anda dengan '{ $literal_1 }', salin folder jurnal ke jalur baru, gunakan { $literal_3 }, lalu mulai lagi dengan '{ $literal_2 }'
+journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: ditolak: tidak dapat memindahkan lintas sistem file (ID sistem file { $source_device } dan { $target_device }); hentikan jurnal Anda dengan '{ $literal_1 }', salin folder jurnal ke jalur baru, gunakan { $literal_3 }, lalu mulai lagi dengan '{ $literal_2 }'
 
-journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: ditolak: { $literal_3 } memerlukan target yang tidak aktif; saat ini { $current_state } dan target { $target_state }; flag valid: { $literal_1 }, { $literal_2 }
+journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: ditolak: { $literal_3 } memerlukan target yang tidak aktif; jurnal saat ini { $current_state } dan target { $target_state }; flag valid: { $literal_1 }, { $literal_2 }
 
 journal.cli.host.config.execute.already.set.path = solstone journal config: jurnal sudah diatur ke { $path }
 
@@ -762,7 +762,7 @@ journal.cli.host.config.help = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $
 
 journal.cli.host.config.identity.root.from.current.executable = solstone journal config: { $error }
 
-journal.cli.host.config.journal.path.contains.shell.active.character = solstone journal config: ditolak: jalur jurnal memuat karakter aktif shell: { $path }
+journal.cli.host.config.journal.path.contains.shell.active.character = solstone journal config: ditolak: jalur jurnal memuat karakter khusus shell: { $path }
 
 journal.cli.host.config.journal.path.source.tree.fallback.path = solstone journal config: ditolak: { $path } adalah jalur fallback pohon sumber tetapi ini bukan checkout sumber
 
@@ -808,7 +808,7 @@ journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journ
 
 journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = lokasi jurnal berubah saat perintah ini menunggu; coba ubah folder lagi
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: ditolak: saat ini { $current_state } dan target { $target_state }; flag valid: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: ditolak: jurnal saat ini { $current_state } dan target { $target_state }; flag valid: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = jalur jurnal bukan { $literal_1 }
 
@@ -856,15 +856,15 @@ journal.cli.host.config.run.switch.wrapper.updated.service.restarted = wrapper d
 
 journal.cli.host.config.run.unsupported.folder.service.action = tindakan layanan folder jurnal tidak didukung
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = layanan: terinstal dan berjalan; akan dihentikan, dipindahkan, wrapper ditulis ulang, dimulai ulang
+journal.cli.host.config.service.summary.service.installed.and.running.will = layanan: terinstal dan berjalan; akan dihentikan, jurnal dipindahkan, wrapper ditulis ulang, layanan dimulai ulang
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = layanan: terinstal dan berjalan; akan menulis ulang wrapper, dimulai ulang
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = layanan: terinstal dan berjalan; wrapper akan ditulis ulang, layanan dimulai ulang
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = layanan: terinstal tetapi tidak berjalan; akan memindahkan dan menulis ulang wrapper
+journal.cli.host.config.service.summary.service.installed.but.not.running = layanan: terinstal tetapi tidak berjalan; akan memindahkan jurnal dan menulis ulang wrapper
 
 journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = layanan: terinstal tetapi tidak berjalan; akan menulis ulang wrapper
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = layanan: tidak terinstal; akan memindahkan dan menulis ulang wrapper
+journal.cli.host.config.service.summary.service.not.installed.will.move = layanan: tidak terinstal; akan memindahkan jurnal dan menulis ulang wrapper
 
 journal.cli.host.config.service.summary.service.not.installed.will.rewrite = layanan: tidak terinstal; akan menulis ulang wrapper
 
@@ -882,7 +882,7 @@ journal.cli.host.config.state.not.active = tidak aktif
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = pindahkan { $path } ke samping, lalu jalankan '{ $literal_1 }'
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = sisihkan { $path }, lalu jalankan '{ $literal_1 }'
 
 journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: ditolak: { $wrapper } bukan wrapper yang dikelola (jalankan '{ $literal_1 }' untuk menginstal wrapper terlebih dahulu)
 
@@ -890,11 +890,11 @@ journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = kont
 
 journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = kontrak: tidak dapat membaca skema browser { $path }: { $error }
 
-journal.cli.host.contract.build.bundle.invalid.json.schema.path = kontrak: { $literal_1 } Schema tidak valid { $path }: { $error }
+journal.cli.host.contract.build.bundle.invalid.json.schema.path = kontrak: { $literal_1 } Schema { $path } tidak valid: { $error }
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = kontrak: sumber skema wajib tidak ada: { $sources }
 
-journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = kontrak: { $path }: id format kontrak jurnal duplikat '{ $format_id }'
+journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = kontrak: { $path }: ID format kontrak jurnal '{ $format_id }' duplikat
 
 journal.cli.host.contract.build.bundle.path.format.id.must.be = kontrak: { $path }: { $literal_1 } harus berupa string
 
@@ -908,7 +908,7 @@ journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.classify.breaking.changes.bundle.malformed = bundel kontrak solstone journal memiliki format salah
+journal.cli.host.contract.classify.breaking.changes.bundle.malformed = bundel kontrak solstone journal formatnya salah
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format }: format dihapus
 
@@ -944,11 +944,11 @@ journal.cli.host.contract.run.build.cannot.write.path = kontrak: tidak dapat men
 
 journal.cli.host.contract.run.build.path.stale.run.build = { $path } sudah usang; jalankan `{ $literal_1 }`
 
-journal.cli.host.contract.run.build.wrote.path = menulis { $path }
+journal.cli.host.contract.run.build.wrote.path = { $path } telah ditulis
 
 journal.cli.host.contract.run.check.bundle.artifact.missing.path = kontrak: artefak bundel tidak ada: { $path }
 
-journal.cli.host.contract.run.check.no.covered.files.found.under = kontrak: tidak ada file yang tercakup kontrak ditemukan di bawah { $path }
+journal.cli.host.contract.run.check.no.covered.files.found.under = kontrak: tidak ditemukan file yang tercakup kontrak di bawah { $path }
 
 journal.cli.host.contract.run.check.tree.not.found.path.expected = kontrak: pohon direktori jurnal tidak ditemukan: { $path } (diharapkan { $expected })
 
@@ -967,7 +967,7 @@ journal.cli.host.contract.validate.headered.jsonl.missing.schema.definition = de
 journal.cli.host.contract.validate.json.invalid.json = { $literal_1 } tidak valid: { $error }
 
 journal.cli.host.contract.validated = { $quantity ->
-    *[other] memvalidasi { $display_count } file yang tercakup kontrak di bawah { $root }
+    *[other] { $display_count } file yang tercakup kontrak di bawah { $root } telah divalidasi
 }
 
 journal.cli.host.contract.walk.four.levels.cannot.read.entry = kontrak: tidak dapat membaca entri jurnal: { $error }
@@ -976,7 +976,7 @@ journal.cli.host.contract.walk.schema.files.cannot.read.path = kontrak: tidak da
 
 journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = kontrak: tidak dapat membaca entri skema: { $error }
 
-journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }Antarmuka web { $term }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Port untuk melayani{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Aktifkan log debug{ $line_break }
+journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }Antarmuka web { $term }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Port yang dipakai server{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.convey.usage = usage: { $syntax }{ $line_break }
 
@@ -991,7 +991,7 @@ journal.cli.host.down.help = usage: { $syntax }{ $line_break }{ $line_break }Hen
 journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Catat kandidat tinjauan faset yang berulang.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
-    *[other] Mencatat/memperbarui { $display_count } kandidat faset.
+    *[other] { $display_count } kandidat faset dicatat/diperbarui.
 }
 
 journal.cli.host.facet.candidates.run.facet.candidates = solstone journal facet-candidates: kesalahan: { $error }
@@ -1000,7 +1000,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }Telusuri gambar layar yang terdeteksi dan tulis gambar frame secara opsional.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Token jalur: { $path_tokens }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Tulis gambar frame yang dipilih di sini ({ $extension }, { $extension_12 }, { $extension_13 }, atau{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Ganti jalur output yang sudah ada.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Keluarkan { $term } alih-alih tabel atau output biasa.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Aktifkan log debug{ $line_break }
+journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }Telusuri frame layar yang terdeteksi dan tulis gambar frame secara opsional.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Token jalur: { $path_tokens }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Tulis gambar frame yang dipilih di sini ({ $extension }, { $extension_12 }, { $extension_13 }, atau{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Ganti jalur output yang sudah ada.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Keluarkan { $term } alih-alih tabel atau output biasa.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.grab.usage = usage: { $syntax }{ $line_break }
 
@@ -1008,7 +1008,7 @@ journal.cli.host.health.callosum.clients = { $quantity ->
     *[other] Callosum: { $clients } klien
 }
 
-journal.cli.host.health.ced.ready = mesin penanda suara dan model ced.cpp siap
+journal.cli.host.health.ced.ready = mesin dan model penanda suara ced.cpp siap
 
 journal.cli.host.health.ced.unsupported = instalasi ced: platform { $os }/{ $arch } tidak didukung; melewati aset penanda suara ced
 
@@ -1036,11 +1036,11 @@ journal.cli.host.health.logs.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.health.media.absent = Pemroses media: tidak melaporkan
 
-journal.cli.host.health.media.depth.stale = Pemroses media: { $depth } tertunda (usang, { $seconds } dtk sejak beacon)
+journal.cli.host.health.media.depth.stale = Pemroses media: { $depth } menunggu (usang, { $seconds } dtk sejak beacon)
 
 journal.cli.host.health.media.idle = Pemroses media: tidak ada aktivitas
 
-journal.cli.host.health.media.pending = Pemroses media: { $depth } tertunda
+journal.cli.host.health.media.pending = Pemroses media: { $depth } menunggu
 
 journal.cli.host.health.media.stale = Pemroses media: usang ({ $seconds } dtk sejak beacon)
 
@@ -1050,11 +1050,11 @@ journal.cli.host.health.queue = { $space_2 }dalam antrean { $name } { $count }
 
 journal.cli.host.health.queue.hold = { $space_2 }penangguhan antrean { $reason } { $details }
 
-journal.cli.host.health.rfdetr.assets = Kinerja deteksi objek menurun karena aset RF-DETR tidak tersedia. Deskripsi layar akan tetap berlanjut. Gunakan `{ $command }` untuk memeriksa atau memperbaiki aset RF-DETR.
+journal.cli.host.health.rfdetr.assets = Deteksi objek terganggu karena aset RF-DETR tidak tersedia. Deskripsi layar akan tetap berlanjut. Gunakan `{ $command }` untuk memeriksa atau memperbaiki aset RF-DETR.
 
 journal.cli.host.health.rfdetr.package = deteksi objek tidak tersedia. perbaiki atau instal ulang jurnal Anda.
 
-journal.cli.host.health.rfdetr.ready = mesin deteksi objek dan model rf-detr.cpp siap
+journal.cli.host.health.rfdetr.ready = mesin dan model deteksi objek rf-detr.cpp siap
 
 journal.cli.host.health.rfdetr.unsupported = instalasi rf-detr: platform { $os }/{ $arch } tidak didukung; melewati aset deteksi objek rf-detr
 
@@ -1110,7 +1110,7 @@ journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }Jalankan putaran perbaikan kesehatan sistem deterministik{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Jalankan pemeriksaan lengkap tanpa memandang keterkinian{ $line_break }
+journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }Jalankan putaran perbaikan kesehatan sistem deterministik{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Jalankan pemeriksaan lengkap tanpa melihat kapan terakhir dijalankan{ $line_break }
 
 journal.cli.host.heartbeat.oplog = gagal membuat oplog sinyal berkala: { $detail }
 
@@ -1124,7 +1124,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = tida
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = aset parakeet: mengunduh model { $literal_4 } { $model } ({ $literal_3 }) dari { $literal_2 }. lihat { $literal_1 }.
 
-journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }instal dan verifikasi model { $argument } bawaan { $term } (aset { $argument_8 } lokal plus{ $line_break }{ $term_9 }{ $path } bawaan). tindakan default memeriksa artefak { $argument_8 } lokal dan{ $line_break }mengambilnya jika tidak ada; { $flag } mengambil ulang; { $flag_12 } hanya memverifikasi dan keluar{ $line_break }bukan nol jika ada masalah.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifikasi aset bawaan dan artefak { $argument_8 } lokal tanpa{ $line_break }{ $spaces_24 }mengambil.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }abaikan kesiapan dan ambil ulang/verifikasi{ $line_break }{ $spaces_24 }artefak { $argument_8 } lokal.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }instal atau verifikasi hanya model bawaan yang diperlukan untuk{ $line_break }{ $spaces_24 }kesiapan jurnal; jangan ambil penyedia opsional.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }varian jurnal untuk diinstal atau diverifikasi. { $literal } mengikuti{ $line_break }{ $spaces_24 }{ $argument_26 } pada { $literal_27 }{ $path_28 }, lalu deteksi otomatis ({ $literal }).{ $line_break }
+journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }instal dan verifikasi model { $argument } bawaan { $term } (aset { $argument_8 } lokal plus{ $line_break }{ $term_9 }{ $path } bawaan). tindakan default memeriksa artefak { $argument_8 } lokal dan{ $line_break }mengambilnya jika tidak ada; { $flag } mengambil ulang; { $flag_12 } hanya memverifikasi dan keluar{ $line_break }dengan kode bukan nol jika ada masalah.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifikasi aset bawaan dan artefak { $argument_8 } lokal tanpa{ $line_break }{ $spaces_24 }mengambilnya.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }abaikan kesiapan dan ambil ulang/verifikasi{ $line_break }{ $spaces_24 }artefak { $argument_8 } lokal.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }instal atau verifikasi hanya model bawaan yang diperlukan untuk{ $line_break }{ $spaces_24 }kesiapan jurnal; jangan ambil penyedia opsional.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }varian jurnal untuk diinstal atau diverifikasi. { $literal } mengikuti{ $line_break }{ $spaces_24 }{ $argument_26 } pada { $literal_27 }{ $path_28 }, lalu deteksi otomatis ({ $literal }).{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = instalasi { $literal_1 }: platform { $os }/{ $arch } tidak didukung; melewati aset deteksi objek { $literal_1 }
 
@@ -1198,11 +1198,11 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } dan model ucapannya disertakan bersama jurnal di windows, jadi tidak ada yang perlu diinstal. lihat { $literal_1 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } tidak dapat berjalan di mac. mac mentranskripsikan dengan model { $literal_2 } miliknya.
+journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } tidak dapat berjalan di mac. sebagai gantinya, mac melakukan transkripsi dengan model { $literal_2 } miliknya.
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } disertakan bersama jurnal. sebelum dapat berjalan, jurnal Anda mengambil model ucapan ({ $literal_4 }) dari { $literal_2 } ke cache penyedia jurnal ini. lihat { $literal_1 }.
 
-journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Instal atau coba lagi runtime penyedia.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Penyedia yang diinstal: '{ $literal }' atau '{ $literal_7 }'.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
+journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Instal atau coba lagi runtime penyedia.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Penyedia yang akan diinstal: '{ $literal }' atau '{ $literal_7 }'.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = pengiriman sidik jari lokal tidak menyertakan target_fingerprint_sha256
 
@@ -1214,7 +1214,7 @@ journal.cli.host.install.provider.progress.line.observing.provider.install.state
 
 journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet sudah terinstal
 
-journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = penyedia tidak didukung { $provider }; yang didukung: { $literal_1 }
+journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = penyedia { $provider } tidak didukung; yang didukung: { $literal_1 }
 
 journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = lokal sudah terinstal
 
@@ -1234,7 +1234,7 @@ journal.cli.host.logs.count = jumlah tidak valid: { $detail }
 
 journal.cli.host.logs.follow.descriptor = katalog gagal untuk { $path }: deskriptor oplog berubah saat diikuti
 
-journal.cli.host.logs.follow.empty = Tidak ada file log ditemukan.
+journal.cli.host.logs.follow.empty = Tidak ditemukan file log.
 
 journal.cli.host.logs.follow.failed = { $operation } gagal untuk { $path }
 
@@ -1252,7 +1252,7 @@ journal.cli.host.logs.health.error = log kesehatan sistem: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: kesalahan: { $detail }
 
-journal.cli.host.logs.service.empty = === log layanan === (tidak ada file akhir oplog)
+journal.cli.host.logs.service.empty = === log layanan === (tidak ada file oplog)
 
 journal.cli.host.logs.service.error = log layanan: { $detail }
 
@@ -1274,15 +1274,15 @@ journal.cli.host.mcp.activity.activity = { $command_solstone_journal_mcp_activit
 
 journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: hasil tidak diketahui { $value }
+journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: hasil { $value } tidak diketahui
 
-journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: alat tidak diketahui { $value }
+journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: alat { $value } tidak diketahui
 
 journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }{ $byte_count }
 
 journal.cli.host.mcp.activity.created = { $space_4 }dibuat: { $created }
 
-journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Tampilkan apa yang diminta koneksi dan bagaimana tiap permintaan berakhir.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }hanya koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }hanya koneksi { $term }, berdasarkan id kliennya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu id klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }hanya permintaan ke alat ini{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }hanya permintaan yang berakhir seperti ini{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }dari tanggal ini{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }hingga dan termasuk tanggal ini{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }maksimal N permintaan, 1 hingga 1000 (default: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }cetak { $term_25 }{ $line_break }
+journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Tampilkan apa yang diminta koneksi dan bagaimana tiap permintaan berakhir.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }hanya koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }hanya koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }hanya permintaan ke alat ini{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }hanya permintaan yang berakhir seperti ini{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }dari tanggal ini{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }hingga dan termasuk tanggal ini{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }maksimal N permintaan, 1 hingga 1000 (default: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }cetak { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
     *[other] Tidak ada yang cocok dari { $examined } item yang diperiksa; mungkin masih ada yang lebih lama.
@@ -1300,7 +1300,7 @@ journal.cli.host.mcp.activity.record = { $space_4 }item:{ $space_2 }{ $day }/{ $
 
 journal.cli.host.mcp.activity.request = { $space_4 }permintaan: { $rendered }
 
-journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }permintaan: (argumen melebihi batas item dan tidak disimpan)
+journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }permintaan: (argumen melebihi batas ukuran item dan tidak disimpan)
 
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }permintaan: (skema 1: tidak tercatat)
 
@@ -1422,7 +1422,7 @@ journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $l
 
 journal.cli.host.mcp.permission.categories = Kategori: { $categories }
 
-journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }bersihkan izin satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }koneksi { $term }, berdasarkan id kliennya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu id klien memiliki beberapa{ $line_break }
+journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }bersihkan izin satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = Izin untuk koneksi { $connection } dibersihkan.
 
@@ -1494,7 +1494,7 @@ journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $opti
 
 journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }terapkan { $val_everyday } atau { $val_everything } (termasuk petak saat tersedia){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }izinkan membaca file petak dan menyarankan petak (nonaktif kecuali Anda memberikan { $flag_preset } atau { $opt_tiles }; setiap { $sub_set } mengganti izin yang ada){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }nonaktifkan petak saat menggunakan { $flag_preset } atau { $flag_category } (gunakan { $sub_clear } untuk menghapus semua izin){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }tetapkan izin satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }koneksi { $term }, berdasarkan id kliennya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu id klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }jenis yang boleh dibaca koneksi ini (ulangi untuk tiap jenis){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }untuk pembacaan jurnal, hanya faset ini, berdasarkan nama; ulangi untuk lebih banyak (default: seluruh jurnal){ $line_break }
+journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }tetapkan izin satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }jenis yang boleh dibaca koneksi ini (ulangi untuk tiap jenis){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }untuk pembacaan jurnal, hanya faset ini, berdasarkan nama; ulangi untuk lebih banyak (default: seluruh jurnal){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = Izin baca { $literal_mcp } ditetapkan untuk koneksi { $connection } (generasi { $generation }).
 
@@ -1506,7 +1506,7 @@ journal.cli.host.mcp.permission.set.tiles.only = izin petak { $literal_mcp } dit
 
 journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: izin petak tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }tampilkan izin, untuk semua koneksi atau untuk satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }koneksi { $term }, berdasarkan id kliennya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu id klien memiliki beberapa{ $line_break }
+journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }tampilkan izin, untuk semua koneksi atau untuk satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }
 
 journal.cli.host.mcp.permission.status = { $state ->
     [paused] Status: dijeda
@@ -1520,7 +1520,7 @@ journal.cli.host.mcp.permission.tiles.on = Petak: aktif (baca dan sarankan)
 
 journal.cli.host.mcp.permission.tiles.unreadable = Petak: tidak dapat dibaca (diperlakukan sebagai nonaktif)
 
-journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Jalankan satu pembacaan { $term_8 } sebagai sebuah koneksi, tanpa membuka port.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }koneksi { $term_16 }, berdasarkan id kliennya{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }dengan { $flag_18 }, izin akses mana, jika satu id klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }alat yang dipanggil{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }argumen alat, sebagai objek { $term }{ $line_break }
+journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Jalankan satu pembacaan { $term_8 } sebagai koneksi, tanpa membuka port.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }koneksi { $term_16 }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }dengan { $flag_18 }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }alat yang dipanggil{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }argumen alat, sebagai objek { $term }{ $line_break }
 
 journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }Jalankan endpoint { $term }.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
 
@@ -1528,7 +1528,7 @@ journal.cli.host.mcp.service.mcp.service.failed = layanan mcp gagal: { $class }
 
 journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.status.capability.compiled.in.true = kemampuan dikompilasi di dalamnya: true
+journal.cli.host.mcp.status.capability.compiled.in.true = kemampuan disertakan dalam build: true
 
 journal.cli.host.mcp.status.capability.disabled = kemampuan: nonaktif
 
@@ -1548,7 +1548,7 @@ journal.cli.host.mcp.status.local.enabled = koneksi lokal: aktif di { $resource 
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = Hanya status kemampuan/konfigurasi { $literal_mcp }; ini tidak melaporkan apakah layanan berjalan.
 
-journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: tidak dapat membaca buku besar token Bearer: { $error }
+journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: tidak dapat membaca catatan token Bearer: { $error }
 
 journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: tidak dapat membaca konfigurasi kemampuan { $literal_mcp }: { $error }
 
@@ -1560,7 +1560,7 @@ journal.cli.host.mcp.status.token.count = jumlah token: { $count }
 
 journal.cli.host.mcp.status.token.unavailable = jumlah token: tidak tersedia
 
-journal.cli.host.mcp.token.create.help = usage: { $syntax }{ $line_break }{ $line_break }Buat token Bearer untuk sebuah koneksi. Token hanya ditampilkan sekali.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nama untuk koneksi tujuan token tersebut{ $line_break }
+journal.cli.host.mcp.token.create.help = usage: { $syntax }{ $line_break }{ $line_break }Buat token Bearer untuk satu koneksi. Token hanya ditampilkan sekali.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nama untuk koneksi tujuan token tersebut{ $line_break }
 
 journal.cli.host.mcp.token.created.bearer.token.for.label = Token Bearer dibuat untuk label { $label }.
 
@@ -1570,7 +1570,7 @@ journal.cli.host.mcp.token.help = usage: { $syntax }{ $line_break }{ $line_break
 
 journal.cli.host.mcp.token.list.help = usage: { $syntax }{ $line_break }{ $line_break }Tampilkan label tiap token dan waktu pembuatannya.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }Cabut token Bearer untuk sebuah label.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }label token yang dicabut{ $line_break }
+journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }Cabut token Bearer untuk satu label.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }label token yang dicabut{ $line_break }
 
 journal.cli.host.mcp.token.revoked.bearer.token.for.label = Token Bearer untuk label { $label } dicabut.
 
@@ -1612,15 +1612,15 @@ journal.cli.host.open.run.open.url.path = buka jurnal Anda: { $url }{ $path }
 
 journal.cli.host.open.socket.linux.down.isn.t.running.for.this = jurnal Anda tidak berjalan untuk akun ini di komputer ini, jadi tidak ada yang dapat dibuka. mulai dengan { $literal_1 }.
 
-journal.cli.host.open.socket.linux.old.running.older.than.this.command = jurnal Anda yang berjalan lebih lama dari perintah ini. mulai ulang dengan { $literal_1 }, lalu { $literal_2 }, dan coba lagi.
+journal.cli.host.open.socket.linux.old.running.older.than.this.command = jurnal Anda yang sedang berjalan adalah versi yang lebih lama daripada perintah ini. mulai ulang dengan { $literal_1 }, lalu { $literal_2 }, dan coba lagi.
 
 journal.cli.host.open.socket.mac.down.isn.t.running.for.this = jurnal Anda tidak berjalan untuk akun ini di komputer ini, jadi tidak ada yang dapat dibuka. buka aplikasi jurnal untuk memulainya.
 
-journal.cli.host.open.socket.mac.old.running.older.than.this.command = jurnal Anda yang berjalan lebih lama dari perintah ini. tutup aplikasi jurnal, buka lagi, dan coba lagi.
+journal.cli.host.open.socket.mac.old.running.older.than.this.command = jurnal Anda yang sedang berjalan adalah versi yang lebih lama daripada perintah ini. tutup aplikasi jurnal, buka lagi, dan coba lagi.
 
 journal.cli.host.open.socket.windows.down.isn.t.running.for.this = jurnal Anda tidak berjalan untuk akun ini di komputer ini, jadi tidak ada yang dapat dibuka. mulai dari aplikasi jurnal, lalu coba lagi.
 
-journal.cli.host.open.socket.windows.old.running.older.than.this.command = jurnal Anda yang berjalan lebih lama dari perintah ini. mulai ulang dari aplikasi jurnal, lalu coba lagi.
+journal.cli.host.open.socket.windows.old.running.older.than.this.command = jurnal Anda yang sedang berjalan adalah versi yang lebih lama daripada perintah ini. mulai ulang dari aplikasi jurnal, lalu coba lagi.
 
 journal.cli.host.open.usage = usage: { $syntax }{ $line_break }
 
@@ -1656,7 +1656,7 @@ journal.cli.host.parser.mcp.activity.limit.must.be.between.n1.and.n1000 = { $com
 
 journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: kesalahan: { $name } tidak boleh kosong
 
-journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: kesalahan: opsi tidak diketahui { $other }; yang diterima: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
+journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: kesalahan: opsi { $other } tidak diketahui; yang diterima: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
 journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: kesalahan: argumen tidak dikenali untuk { $subcommand }: { $value }
 
@@ -1780,7 +1780,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: kesalahan: argumen { $flag }: nilai int tidak valid
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: kesalahan: hari harus delapan digit ({ $argument }), diterima { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: kesalahan: tanggal harus delapan digit ({ $argument }), diterima { $value }
 
 journal.cli.host.process.admission = admisi proses jurnal gagal: { $error }
 
@@ -1792,7 +1792,7 @@ journal.cli.host.render.oauth.store.error.no.such.oauth.client = { $command_sols
 
 journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = supervisor gagal melakukan boot: { $reason }
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = penonaktifan siklus hidup supervisor gagal: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
+journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = penghentian siklus hidup supervisor gagal: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
@@ -1816,7 +1816,7 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Pemroses file observasi terpadu{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Proses file dari hari tertentu (format { $argument }) alih-alih menunggu file baru{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Maksimal tugas deskripsi layar bersamaan saat menggunakan { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Hapus output layar atau audio yang ada lalu proses ulang (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter ke segmen tertentu (format { $argument_19 }, memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter ke aliran tertentu (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Tampilkan apa yang akan diproses (atau dihapus dengan { $flag_14 }) tanpa membuat perubahan{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Aktifkan log debug{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Pemroses file observasi terpadu{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Proses file dari tanggal tertentu (format { $argument }) alih-alih menunggu file baru{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Maksimal tugas deskripsi layar bersamaan saat menggunakan { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Hapus output layar atau audio yang ada lalu proses ulang (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter ke segmen tertentu (format { $argument_19 }, memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter ke aliran tertentu (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Tampilkan apa yang akan diproses (atau dihapus dengan { $flag_14 }) tanpa membuat perubahan{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.sense.sense.batch.failed = batch sense gagal: { $error }
 
@@ -1826,13 +1826,13 @@ journal.cli.host.sense.service.sense.service.failed = layanan sense gagal: { $cl
 
 journal.cli.host.sense.usage = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
-journal.cli.host.service.argument.port = kesalahan: argumen tidak terduga '{ $text }'; berikan port sebagai { $flag } { $port }
+journal.cli.host.service.argument.port = kesalahan: argumen '{ $text }' tidak terduga; berikan port sebagai { $flag } { $port }
 
-journal.cli.host.service.argument.range = kesalahan: argumen tidak terduga '{ $text }'; berikan port antara 1 dan 65535 sebagai { $flag } { $argument }
+journal.cli.host.service.argument.range = kesalahan: argumen '{ $text }' tidak terduga; berikan port antara 1 dan 65535 sebagai { $flag } { $argument }
 
-journal.cli.host.service.argument.unexpected = kesalahan: argumen tidak terduga '{ $text }'; berikan port sebagai { $flag } { $argument }
+journal.cli.host.service.argument.unexpected = kesalahan: argumen '{ $text }' tidak terduga; berikan port sebagai { $flag } { $argument }
 
-journal.cli.host.service.conflicting.absent.systemd.state = status { $systemd } tidak ada saling bertentangan
+journal.cli.host.service.conflicting.absent.systemd.state = status { $systemd } untuk layanan yang tidak ada saling bertentangan
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = tidak dapat membersihkan status siap layanan: { $error }
 
@@ -1850,9 +1850,9 @@ journal.cli.host.service.could.not.verify.the.solstone.setup.storage = tidak dap
 
 journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = tidak dapat memastikan bahwa layanan ini menggunakan jurnal ini. jalankan '{ $setup }' untuk memperbarui lokasi tersimpannya.
 
-journal.cli.host.service.create.service.directory = buat direktori layanan: { $source }
+journal.cli.host.service.create.service.directory = pembuatan direktori layanan: { $source }
 
-journal.cli.host.service.create.service.health.directory = buat direktori kesehatan sistem layanan: { $source }
+journal.cli.host.service.create.service.health.directory = pembuatan direktori kesehatan sistem layanan: { $source }
 
 journal.cli.host.service.duplicate.systemd.property = properti { $systemd } duplikat: { $key }
 
@@ -1864,19 +1864,19 @@ journal.cli.host.service.executable.parent = file executable layanan tidak memil
 
 journal.cli.host.service.incomplete.systemd.property.set = set properti { $systemd } tidak lengkap
 
-journal.cli.host.service.inspect.launchd.directory = periksa direktori { $launchd }: { $error }
+journal.cli.host.service.inspect.launchd.directory = pemeriksaan direktori { $launchd }: { $error }
 
-journal.cli.host.service.inspect.service.directory = periksa direktori layanan: { $error }
+journal.cli.host.service.inspect.service.directory = pemeriksaan direktori layanan: { $error }
 
-journal.cli.host.service.inspect.service.health.directory = periksa direktori kesehatan sistem layanan: { $error }
+journal.cli.host.service.inspect.service.health.directory = pemeriksaan direktori kesehatan sistem layanan: { $error }
 
-journal.cli.host.service.inspect.service.journal.root = periksa direktori root jurnal layanan: { $error }
+journal.cli.host.service.inspect.service.journal.root = pemeriksaan direktori root jurnal layanan: { $error }
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = instalasi berubah saat menunggu folder jurnal baru
 
-journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } menerima permintaan pembongkaran, tetapi layanan masih ada
+journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } menerima permintaan pelepasan, tetapi layanan masih ada
 
-journal.cli.host.service.launchd.directory.is.not.a.real.directory = direktori { $launchd } bukan direktori nyata
+journal.cli.host.service.launchd.directory.is.not.a.real.directory = direktori { $launchd } bukan direktori asli
 
 journal.cli.host.service.launchd.observation.was.not.utf = observasi { $launchd } bukan UTF-8
 
@@ -1886,45 +1886,45 @@ journal.cli.host.service.launchd.omitted.the.runtime.state = status runtime { $l
 
 journal.cli.host.service.malformed.systemd.property = properti { $systemd } berformat salah
 
-journal.cli.host.service.manager.disable.service = nonaktifkan layanan gagal: { $result }
+journal.cli.host.service.manager.disable.service = penonaktifan layanan gagal: { $result }
 
-journal.cli.host.service.manager.disable.stale.service = nonaktifkan layanan usang gagal: { $result }
+journal.cli.host.service.manager.disable.stale.service = penonaktifan layanan usang gagal: { $result }
 
-journal.cli.host.service.manager.enable.service = aktifkan layanan gagal: { $result }
+journal.cli.host.service.manager.enable.service = pengaktifan layanan gagal: { $result }
 
-journal.cli.host.service.manager.load.installed.service = muat layanan terinstal gagal: { $result }
+journal.cli.host.service.manager.load.installed.service = pemuatan layanan terinstal gagal: { $result }
 
-journal.cli.host.service.manager.load.service = muat layanan gagal: { $result }
+journal.cli.host.service.manager.load.service = pemuatan layanan gagal: { $result }
 
-journal.cli.host.service.manager.load.service.after.changing.journal.folder = muat layanan setelah mengubah folder jurnal gagal: { $result }
+journal.cli.host.service.manager.load.service.after.changing.journal.folder = pemuatan layanan setelah mengubah folder jurnal gagal: { $result }
 
-journal.cli.host.service.manager.reload.service.after.changing.journal.folder = muat ulang layanan setelah mengubah folder jurnal gagal: { $result }
+journal.cli.host.service.manager.reload.service.after.changing.journal.folder = pemuatan ulang layanan setelah mengubah folder jurnal gagal: { $result }
 
-journal.cli.host.service.manager.reload.systemd = muat ulang systemd gagal: { $result }
+journal.cli.host.service.manager.reload.systemd = pemuatan ulang systemd gagal: { $result }
 
-journal.cli.host.service.manager.reload.systemd.for.route.repair = muat ulang systemd untuk perbaikan rute gagal: { $result }
+journal.cli.host.service.manager.reload.systemd.for.route.repair = pemuatan ulang systemd untuk perbaikan rute gagal: { $result }
 
-journal.cli.host.service.manager.request.launchd.unload = permintaan pembongkaran launchd gagal: { $result }
+journal.cli.host.service.manager.request.launchd.unload = permintaan pelepasan launchd gagal: { $result }
 
-journal.cli.host.service.manager.restart.service = mulai ulang layanan gagal: { $result }
+journal.cli.host.service.manager.restart.service = proses mulai ulang layanan gagal: { $result }
 
-journal.cli.host.service.manager.restart.service.for.route.repair = mulai ulang layanan untuk perbaikan rute gagal: { $result }
+journal.cli.host.service.manager.restart.service.for.route.repair = proses mulai ulang layanan untuk perbaikan rute gagal: { $result }
 
-journal.cli.host.service.manager.start.after.changing.journal.folder = mulai setelah mengubah folder jurnal gagal: { $result }
+journal.cli.host.service.manager.start.after.changing.journal.folder = proses mulai setelah mengubah folder jurnal gagal: { $result }
 
-journal.cli.host.service.manager.start.service = mulai layanan gagal: { $result }
+journal.cli.host.service.manager.start.service = proses mulai layanan gagal: { $result }
 
-journal.cli.host.service.manager.stop.service = hentikan layanan gagal: { $result }
+journal.cli.host.service.manager.stop.service = penghentian layanan gagal: { $result }
 
-journal.cli.host.service.manager.stop.service.before.changing.journal.folder = hentikan layanan sebelum mengubah folder jurnal gagal: { $result }
+journal.cli.host.service.manager.stop.service.before.changing.journal.folder = penghentian layanan sebelum mengubah folder jurnal gagal: { $result }
 
-journal.cli.host.service.manager.stop.service.before.restart = hentikan layanan sebelum mulai ulang gagal: { $result }
+journal.cli.host.service.manager.stop.service.before.restart = penghentian layanan sebelum mulai ulang gagal: { $result }
 
-journal.cli.host.service.manager.stop.stale.service = hentikan layanan usang gagal: { $result }
+journal.cli.host.service.manager.stop.stale.service = penghentian layanan usang gagal: { $result }
 
-journal.cli.host.service.manager.unload.stale.launchd.service = bongkar layanan launchd usang gagal: { $result }
+journal.cli.host.service.manager.unload.stale.launchd.service = pelepasan layanan launchd usang gagal: { $result }
 
-journal.cli.host.service.manager.unload.stale.service = bongkar layanan usang gagal: { $result }
+journal.cli.host.service.manager.unload.stale.service = pelepasan layanan usang gagal: { $result }
 
 journal.cli.host.service.metadata = metadata: { $error }
 
@@ -1932,15 +1932,15 @@ journal.cli.host.service.open.your.journal = buka jurnal Anda: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = buka jurnal Anda: { $open }
 
-journal.cli.host.service.port.invalid = kesalahan: port tidak valid '{ $value }'
+journal.cli.host.service.port.invalid = kesalahan: port '{ $value }' tidak valid
 
 journal.cli.host.service.preserved.service.unit = unit layanan { $path } dipertahankan
 
-journal.cli.host.service.read = baca: { $error }
+journal.cli.host.service.read = pembacaan: { $error }
 
-journal.cli.host.service.ready.timeout = layanan tidak menjadi siap dalam 120 detik
+journal.cli.host.service.ready.timeout = layanan tidak siap dalam 120 detik
 
-journal.cli.host.service.recheck.stale.launchd.unit = periksa ulang unit { $launchd } usang: { $error }
+journal.cli.host.service.recheck.stale.launchd.unit = pemeriksaan ulang unit { $launchd } usang: { $error }
 
 journal.cli.host.service.refused.agent.other = `{ $command }` tidak dijalankan: launch agent bukan yang dikelola jurnal Anda. jurnal Anda membiarkannya apa adanya.
 
@@ -1948,11 +1948,11 @@ journal.cli.host.service.refused.agent.program = `{ $command }` tidak dijalankan
 
 journal.cli.host.service.refused.file = `{ $command }` tidak dijalankan: { $path } bukan file layanan yang dibuat jurnal Anda. jurnal Anda membiarkannya apa adanya.
 
-journal.cli.host.service.refused.restart.agent = jika hal itu disengaja, mulai ulang layanan sendiri dengan `{ $step }`.
+journal.cli.host.service.refused.restart.agent = jika hal itu disengaja, mulai ulang sendiri layanan dengan `{ $step }`.
 
-journal.cli.host.service.refused.restart.unit = jika hal itu disengaja, mulai ulang layanan sendiri dengan `{ $step }`, lalu konfirmasi build yang berjalan dengan `{ $check }`.
+journal.cli.host.service.refused.restart.unit = jika hal itu disengaja, mulai ulang sendiri layanan dengan `{ $step }`, lalu konfirmasi build yang berjalan dengan `{ $check }`.
 
-journal.cli.host.service.refused.run = jika hal itu disengaja, jalankan `{ $step }` sendiri.
+journal.cli.host.service.refused.run = jika hal itu disengaja, jalankan sendiri `{ $step }`.
 
 journal.cli.host.service.refused.unit.dropin = `{ $command }` tidak dijalankan: unit memuat drop-in yang tidak ditulis jurnal Anda. jurnal Anda membiarkannya apa adanya.
 
@@ -1960,13 +1960,13 @@ journal.cli.host.service.refused.unit.file = `{ $command }` tidak dijalankan: fi
 
 journal.cli.host.service.refused.unit.launcher = `{ $command }` tidak dijalankan: { $exec_start } milik unit bukan peluncur jurnal. jurnal Anda membiarkannya apa adanya.
 
-journal.cli.host.service.refused.unit.name = `{ $command }` tidak dijalankan: unit lain menjawab dengan nama ini. jurnal Anda membiarkannya apa adanya.
+journal.cli.host.service.refused.unit.name = `{ $command }` tidak dijalankan: ada unit lain yang memakai nama ini. jurnal Anda membiarkannya apa adanya.
 
 journal.cli.host.service.refused.unit.state = `{ $command }` tidak dijalankan: unit berada dalam status yang tidak terduga. jurnal Anda membiarkannya apa adanya.
 
-journal.cli.host.service.remove.service.unit = hapus unit layanan: { $error }
+journal.cli.host.service.remove.service.unit = penghapusan unit layanan: { $error }
 
-journal.cli.host.service.remove.stale.launchd.unit = hapus unit { $launchd } usang: { $error }
+journal.cli.host.service.remove.stale.launchd.unit = penghapusan unit { $launchd } usang: { $error }
 
 journal.cli.host.service.removed = { $path } dihapus
 
@@ -1988,9 +1988,9 @@ journal.cli.host.service.route.repair.service.unit.is.not.utf = unit layanan per
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = jalankan '{ $setup }' atau '{ $install }' untuk menginstalnya.
 
-journal.cli.host.service.scan.launchd.directory = pindai direktori { $launchd }: { $error }
+journal.cli.host.service.scan.launchd.directory = pemindaian direktori { $launchd }: { $error }
 
-journal.cli.host.service.scan.launchd.entry = pindai entri { $launchd }: { $error }
+journal.cli.host.service.scan.launchd.entry = pemindaian entri { $launchd }: { $error }
 
 journal.cli.host.service.service.became.active.during.the.journal.folder.change = layanan menjadi aktif saat perubahan folder jurnal
 
@@ -2006,11 +2006,11 @@ journal.cli.host.service.service.command.wait.failed = penungguan perintah layan
 
 journal.cli.host.service.service.directory.contains.unsafe.component = direktori layanan memuat komponen tidak aman
 
-journal.cli.host.service.service.directory.escaped.home = direktori layanan keluar dari direktori home
+journal.cli.host.service.service.directory.escaped.home = direktori layanan berada di luar direktori home
 
 journal.cli.host.service.service.enabled = layanan diaktifkan
 
-journal.cli.host.service.service.health.path.is.not.a.real.directory = jalur kesehatan sistem layanan bukan direktori nyata
+journal.cli.host.service.service.health.path.is.not.a.real.directory = jalur kesehatan sistem layanan bukan direktori asli
 
 journal.cli.host.service.service.home = direktori home layanan: { $error }
 
@@ -2024,7 +2024,7 @@ journal.cli.host.service.service.install.requires.installation.identity.argument
 
 journal.cli.host.service.service.installed = layanan: terinstal
 
-journal.cli.host.service.service.journal.root.is.not.a.real.directory = direktori root jurnal layanan bukan direktori nyata
+journal.cli.host.service.service.journal.root.is.not.a.real.directory = direktori root jurnal layanan bukan direktori asli
 
 journal.cli.host.service.service.launcher.is.not.an.executable.regular.file = peluncur layanan bukan file biasa yang dapat dieksekusi
 
@@ -2032,7 +2032,7 @@ journal.cli.host.service.service.launcher.is.unavailable = peluncur layanan tida
 
 journal.cli.host.service.service.loaded.into.launchd = layanan dimuat ke { $launchd }
 
-journal.cli.host.service.service.lock = kunci layanan: { $error }
+journal.cli.host.service.service.lock = penguncian layanan: { $error }
 
 journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac = pengelolaan layanan hanya didukung di linux dan mac
 
@@ -2068,7 +2068,7 @@ journal.cli.host.service.service.unit.changed.during.operation.preserved.replace
 
 journal.cli.host.service.service.unit.has.no.parent = unit layanan tidak memiliki direktori induk
 
-journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = unit layanan tidak memiliki direktori di atasnya di home yang tepercaya
+journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = unit layanan tidak berada di bawah direktori home yang tepercaya
 
 journal.cli.host.service.service.unit.publication.failed = publikasi unit layanan gagal: { $error }
 
@@ -2098,7 +2098,7 @@ journal.cli.host.service.unchecked.registration = `{ $command }` tidak dapat mem
 
 journal.cli.host.service.unit.exceeds.mib = unit melebihi 1 MiB
 
-journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = jalur unit tidak memiliki direktori di atasnya di home yang tepercaya
+journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = jalur unit tidak berada di bawah direktori home yang tepercaya
 
 journal.cli.host.service.unrecognized.systemd.active.substate.pair = pasangan active/substate { $systemd } tidak dikenali
 
@@ -2108,7 +2108,7 @@ journal.cli.host.service.usage = Penggunaan: { $syntax }{ $line_break }{ $spaces
 
 journal.cli.host.service.windows.only = perintah layanan ini hanya tersedia di Windows
 
-journal.cli.host.service.wrote = menulis { $path }
+journal.cli.host.service.wrote = { $path } telah ditulis
 
 journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }alamat binding:{ $space_14 }{ $address }
 
@@ -2130,7 +2130,7 @@ journal.cli.host.settings.port.read = Kesalahan: { $path }: { $detail }
 
 journal.cli.host.settings.status.help = usage: { $syntax }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }Cetak status yang dapat dibaca mesin.{ $line_break }
 
-journal.cli.host.settings.url = url dasbor:{ $space_5 }{ $url }
+journal.cli.host.settings.url = URL dasbor:{ $space_5 }{ $url }
 
 journal.cli.host.settings.usage = usage: { $syntax }{ $line_break }
 
@@ -2144,11 +2144,11 @@ journal.cli.host.spl.service.spl.service.failed = layanan spl gagal: { $class }
 
 journal.cli.host.spl.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Periksa kesehatan sistem jurnal{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Port { $term } (0 = pilih otomatis port yang tersedia){ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Nonaktifkan pemrosesan harian pada tengah malam{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Jangan mulai server { $term_17 } (jalankan secara manual untuk{ $line_break }{ $spaces_21 }debug){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Jangan mulai relai jaringan pribadi{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Jangan mulai aplikasi web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Jangan inisialisasi atau jalankan mesin penjadwal{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Wajibkan proses induk langsung tetap aktif{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Gunakan jalur ini sebagai direktori root jurnal alih-alih{ $line_break }{ $spaces_21 }resolusi jurnal biasa.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Port koneksi perangkat yang dipasangkan (default: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Aktifkan log debug{ $line_break }
+journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Monitor kesehatan sistem jurnal{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Port { $term } (0 = pilih otomatis port yang tersedia){ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Nonaktifkan pemrosesan harian pada tengah malam{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Jangan mulai server { $term_17 } (jalankan secara manual untuk{ $line_break }{ $spaces_21 }debug){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Jangan mulai relai jaringan pribadi{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Jangan mulai aplikasi web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Jangan inisialisasi atau jalankan mesin penjadwal{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Wajibkan proses induk langsung tetap aktif{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Gunakan jalur ini sebagai direktori root jurnal alih-alih{ $line_break }{ $spaces_21 }resolusi jurnal biasa.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Port koneksi perangkat yang dipasangkan (default: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.start.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
-journal.cli.host.supervisor.admission.wait.active = upaya mulai { $brand } lain sedang menunggu setelah menemukan aktivitas jurnal terbaru.{ $break_line }upaya mulai ini tidak dilanjutkan selama penantian tersebut aktif.{ $break_line }tunggu sebentar, lalu coba lagi.
+journal.cli.host.supervisor.admission.wait.active = upaya mulai { $brand } lain sedang menunggu setelah menemukan aktivitas jurnal terbaru.{ $break_line }upaya mulai ini tidak dilanjutkan selama penantian itu masih berlangsung.{ $break_line }tunggu sebentar, lalu coba lagi.
 
 journal.cli.host.supervisor.admission.wait.terminal = sinyal berkala terbaru dari proses lain masih ada.{ $break_line }aplikasi solstone tidak dimulai selama sinyal berkala tersebut masih ada.{ $break_line }tunggu sebentar, lalu coba lagi.
 
@@ -2170,11 +2170,11 @@ journal.cli.host.supervisor.binding.saved.binding = ikatan tersimpan: { $error }
 
 journal.cli.host.supervisor.binding.unreadable = ikatan instalasi tersimpan tidak dapat dimuat
 
-journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Periksa kesehatan sistem jurnal{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Port { $term } (0 = pilih otomatis port yang tersedia){ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Nonaktifkan pemrosesan harian pada tengah malam{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Jangan mulai server { $term_17 } (jalankan secara manual untuk{ $line_break }{ $spaces_21 }debug){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Jangan mulai relai jaringan pribadi{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Jangan mulai aplikasi web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Jangan inisialisasi atau jalankan mesin penjadwal{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Gunakan jalur ini sebagai direktori root jurnal alih-alih{ $line_break }{ $spaces_21 }resolusi jurnal biasa.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Port koneksi perangkat yang dipasangkan (default: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Aktifkan log debug{ $line_break }
+journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Monitor kesehatan sistem jurnal{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Port { $term } (0 = pilih otomatis port yang tersedia){ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Nonaktifkan pemrosesan harian pada tengah malam{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Jangan mulai server { $term_17 } (jalankan secara manual untuk{ $line_break }{ $spaces_21 }debug){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Jangan mulai relai jaringan pribadi{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Jangan mulai aplikasi web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Jangan inisialisasi atau jalankan mesin penjadwal{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Gunakan jalur ini sebagai direktori root jurnal alih-alih{ $line_break }{ $spaces_21 }resolusi jurnal biasa.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Port koneksi perangkat yang dipasangkan (default: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Aktifkan log debug{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = Menginstal ulang atau mencopot akan menghapus folder program ini. Pilih lokasi jurnal di luar folder ini. Jika jurnal Anda sudah ada di sana, tutup aplikasi jurnal. Jika penyiapan selesai, jalankan `{ $stop }`, lalu `{ $uninstall }` dan tunggu sampai berhasil. Pindahkan seluruh folder jurnal ke luar folder program sebelum menginstal ulang atau mencopot, lalu pilih lokasi barunya dengan `{ $setup }`, dengan mengganti { $path } dengan lokasi barunya.
 
-journal.cli.host.supervisor.journal.token.mismatch = instalasi ini tidak dapat diverifikasi.{ $line_break }jalankan `{ $setup }` untuk memeriksanya. jika penyiapan selesai dengan baik, coba lagi.{ $line_break }detail: ikatan instalasi tersimpan adalah untuk jurnal lain
+journal.cli.host.supervisor.journal.token.mismatch = instalasi ini tidak dapat diverifikasi.{ $line_break }jalankan `{ $setup }` untuk memeriksanya. jika penyiapan selesai dengan baik, coba lagi.{ $line_break }detail: ikatan instalasi tersimpan ditujukan untuk jurnal lain
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } adalah perintah peluncuran server (memerlukan port). Untuk siklus hidup, gunakan: { $service_verb }. Apakah yang Anda maksud: { $requested } ?
 
@@ -2194,7 +2194,7 @@ journal.cli.host.supervisor.recovery.retry = upaya mulai ini tidak dapat dilanju
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = runtime supervisor tidak tersedia: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = penangkapan layanan supervisor tidak tersedia: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = pencatatan output layanan supervisor tidak tersedia: { $error }
 
 journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2230,7 +2230,7 @@ journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = permintaan { 
 
 journal.cli.host.thinking.credential.chatgpt.request.was.code = permintaan { $literal_1 } ditolak: { $code }
 
-journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload = server { $literal_1 } mengembalikan muatan berformat salah (tidak ada atau tidak valid { $field })
+journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload = server { $literal_1 } mengembalikan muatan berformat salah ({ $field } tidak ada atau tidak valid)
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = server { $literal_1 } mengembalikan muatan berformat salah
 
@@ -2254,9 +2254,9 @@ journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = pro
 
 journal.cli.host.thinking.run.chatgpt.sign.in.signed.in.chatgpt.successfully = berhasil masuk ke { $literal_1 }.
 
-journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = keluar dari { $literal_1 }.
+journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = telah keluar dari { $literal_1 }.
 
-journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = keluar dari { $literal_1 }.{ $line_break }Untuk menyelesaikan proses keluar, putuskan koneksi solstone di pengaturan akun { $literal_1 } Anda.
+journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = telah keluar dari { $literal_1 }.{ $line_break }Untuk menyelesaikan proses keluar, putuskan koneksi solstone di pengaturan akun { $literal_1 } Anda.
 
 journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = penggunaan paket: ditolak
 
@@ -2280,23 +2280,23 @@ journal.cli.host.up.help = usage: { $syntax }{ $line_break }{ $line_break }Mulai
 
 journal.cli.host.usage.commands = Penggunaan:{ $line_break }{ $commands }
 
-journal.cli.host.warm.development = GAP adalah direktori sejajar tata letak pengembangan yang tidak dibangun dan oleh karena itu tidak dijalankan; item ini dilaporkan berdasarkan nama tetapi tidak menggagalkan warm.
+journal.cli.host.warm.development = GAP adalah direktori sejajar tata letak pengembangan yang tidak dibangun dan oleh karena itu tidak dijalankan; item ini dilaporkan dengan namanya tetapi tidak menggagalkan warm.
 
-journal.cli.host.warm.inventory = Warm memeriksa { $count } biner native yang dinyatakan oleh file akhir pengemasan maturin { $bindings } host.
+journal.cli.host.warm.inventory = Warm memeriksa { $count } biner native yang dinyatakan oleh file pengemasan maturin { $bindings } di host.
 
-journal.cli.host.warm.linux.dynamic = Di Linux, { $solstone_core_speakers_analyze } dan { $solstone_core_vad_analyze } memuat { $onnx } bawaan secara dinamis, dan { $solstone_core_vulkan_probe } memuat pemuat { $vulkan } host secara dinamis. Warm membuktikan resolusi pemuatnya sekaligus pengaktifannya. { $solstone_core_describe } tidak dinyatakan statis maupun dinamis di sini; validasi wheel hanya melarang { $ffmpeg } yang ditautkan secara dinamis.
+journal.cli.host.warm.linux.dynamic = Di Linux, { $solstone_core_speakers_analyze } dan { $solstone_core_vad_analyze } memuat { $onnx } bawaan secara dinamis, dan { $solstone_core_vulkan_probe } memuat pemuat { $vulkan } host secara dinamis. Warm membuktikan resolusi pemuatnya sekaligus proses mulainya. { $solstone_core_describe } tidak dinyatakan statis maupun dinamis di sini; validasi wheel hanya melarang { $ffmpeg } yang ditautkan secara dinamis.
 
 journal.cli.host.warm.linux.static = Di Linux, { $solstone_core }, { $solstone_core_journal }, { $solstone_retention }, { $solstone_core_sol }, dan { $solstone_core_depict } ditautkan secara statis dengan musl. Warm membuktikan bahwa semuanya dimulai dan mencapai kodenya sendiri; tidak ada resolusi pemuat dinamis yang perlu dibuktikan.
 
 journal.cli.host.warm.mac = Di macOS setiap Mach-O menautkan { $library }. Properti ini tidak kosong tetapi berbeda dari Linux: warm memperlihatkan kegagalan penandatanganan, karantina, dan { $dyld } di sana.
 
-journal.cli.host.warm.platforms = Baris warm yang dibatasi platform: { $rows }. Semuanya melaporkan TIDAK BERLAKU saat penerapannya tidak mencakup host ini dan tidak menggagalkan warm.
+journal.cli.host.warm.platforms = Baris warm yang dibatasi platform: { $rows }. Semuanya melaporkan TIDAK BERLAKU jika cakupan berlakunya tidak meliputi host ini dan tidak menggagalkan warm.
 
 journal.cli.host.warm.repair.development = { $space_2 }perbaikan: Bangun crate ini di lingkungan pengembangan yang dikonfigurasi.
 
-journal.cli.host.warm.repair.execution = { $space_2 }perbaikan: Perbaiki kegagalan eksekusi host yang dilaporkan, lalu instal ulang alat host pemilik jika perlu.
+journal.cli.host.warm.repair.execution = { $space_2 }perbaikan: Perbaiki kegagalan eksekusi host yang dilaporkan, lalu instal ulang alat host yang memilikinya jika perlu.
 
-journal.cli.host.warm.repair.missing = { $space_2 }perbaikan: Instal ulang atau tingkatkan versi alat host pemilik dengan jenis penginstal yang membuat lingkungan ini.
+journal.cli.host.warm.repair.missing = { $space_2 }perbaikan: Instal ulang atau tingkatkan versi alat host yang memilikinya dengan jenis penginstal yang membuat lingkungan ini.
 
 journal.cli.host.warm.repair.platform = { $space_2 }perbaikan: Tidak perlu perbaikan di platform ini.
 
@@ -2304,7 +2304,7 @@ journal.cli.host.warm.row.development = GAP { $binary }: { $path } tidak ada di 
 
 journal.cli.host.warm.row.executable = TIDAK DAPAT DIMUAT { $binary }: tidak dapat me-resolve file executable saat ini: { $error }
 
-journal.cli.host.warm.row.exit = BERJALAN { $binary }: mengembalikan kode keluar { $code }
+journal.cli.host.warm.row.exit = DIJALANKAN { $binary }: mengembalikan kode keluar { $code }
 
 journal.cli.host.warm.row.library = TIDAK DAPAT DIMUAT { $binary }: pustaka bersama { $library } tidak dapat dimuat
 
@@ -2319,10 +2319,10 @@ journal.cli.host.warm.row.signal = TIDAK DAPAT DIMUAT { $binary }: dihentikan ol
 journal.cli.host.warm.row.spawn = TIDAK DAPAT DIMUAT { $binary }: gagal membuat proses { $path }: { $error }
 
 journal.cli.host.warm.summary = { $quantity ->
-    *[other] Ringkasan: { $ran } berjalan, { $missing } hilang, { $cannot_load } tidak dapat dimuat, { $gaps } gap, { $not_applicable } tidak berlaku.
+    *[other] Ringkasan: { $ran } dijalankan, { $missing } hilang, { $cannot_load } tidak dapat dimuat, { $gaps } gap, { $not_applicable } tidak berlaku.
 }
 
-journal.cli.host.warm.unresolved = { $space_2 }pustaka belum di-resolve: { $library }
+journal.cli.host.warm.unresolved = { $space_2 }pustaka tidak ter-resolve: { $library }
 
 journal.cli.host.windows.service.adopted.installation.has.no.journal.path = instalasi yang diadopsi tidak memiliki jalur jurnal
 
@@ -2340,11 +2340,11 @@ journal.cli.host.windows.service.cannot.identify.one.running.service.task = tida
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = tidak dapat me-resolve direktori artefak tugas
 
-journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = copot bersih memerlukan identitas instalasi yang diadopsi
+journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = pencopotan bersih memerlukan identitas instalasi yang diadopsi
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = tidak dapat membersihkan permintaan pembaruan sebelumnya: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = tidak dapat membersihkan pemulihan masuk { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = tidak dapat membersihkan kelanjutan saat masuk { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = tidak dapat memproses permintaan pembaruan: { $error }
 
@@ -2354,7 +2354,7 @@ journal.cli.host.windows.service.could.not.load.installation.binding = tidak dap
 
 journal.cli.host.windows.service.could.not.locate.owner.base = tidak dapat menemukan direktori home Anda: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = tidak dapat menyiapkan pemulihan masuk { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = tidak dapat menyiapkan kelanjutan saat masuk { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = tidak dapat membaca catatan permintaan pembaruan: { $error }
 
@@ -2370,7 +2370,7 @@ journal.cli.host.windows.service.could.not.write.update.intent.record = tidak da
 
 journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = permintaan penghentian proses pekerja langsung: { $termination }; observasi proses pekerja langsung: { $observed }
 
-journal.cli.host.windows.service.error.invalid.port = kesalahan: port tidak valid '{ $port }'
+journal.cli.host.windows.service.error.invalid.port = kesalahan: port '{ $port }' tidak valid
 
 journal.cli.host.windows.service.installation.identity.census.is.unreadable = inventaris identitas instalasi tidak dapat dibaca
 
@@ -2392,9 +2392,9 @@ journal.cli.host.windows.service.journal = jurnal: { $error }
 
 journal.cli.host.windows.service.journal.path.contains.invalid.text = jalur jurnal memuat teks tidak valid
 
-journal.cli.host.windows.service.native.process.birth.changed = data mulai proses native berubah
+journal.cli.host.windows.service.native.process.birth.changed = waktu mulai proses native berubah
 
-journal.cli.host.windows.service.native.process.birth.is.missing = data mulai proses native tidak ada
+journal.cli.host.windows.service.native.process.birth.is.missing = waktu mulai proses native tidak ada
 
 journal.cli.host.windows.service.native.process.pid.is.invalid = PID proses native tidak valid
 
@@ -2468,11 +2468,11 @@ journal.cli.host.windows.service.switch.folder.unwritable = windows tidak mengiz
 
 journal.cli.host.windows.service.switch.restart = jurnal di { $target } belum berhenti. mulai ulang komputer Anda sebelum beralih folder.
 
-journal.cli.host.windows.service.switch.returned.not.started = jurnal di { $target } tidak dimulai, sehingga Anda kembali ke jurnal di { $previous }, tetapi jurnal tersebut juga tidak dimulai. tunggu sebentar, lalu mulai jurnal Anda.
+journal.cli.host.windows.service.switch.returned.not.started = jurnal di { $target } gagal dimulai, sehingga Anda kembali ke jurnal di { $previous }, tetapi jurnal tersebut juga gagal dimulai. tunggu sebentar, lalu mulai jurnal Anda.
 
-journal.cli.host.windows.service.switch.returned.running = jurnal di { $target } tidak dimulai, sehingga Anda kembali ke jurnal di { $previous }, dan jurnal tersebut berjalan.
+journal.cli.host.windows.service.switch.returned.running = jurnal di { $target } gagal dimulai, sehingga Anda kembali ke jurnal di { $previous }, dan jurnal tersebut berjalan.
 
-journal.cli.host.windows.service.switch.returned.stopped = jurnal di { $target } tidak dimulai, sehingga Anda kembali ke jurnal di { $previous }. jurnal tersebut masih berhenti, seperti sebelum Anda beralih.
+journal.cli.host.windows.service.switch.returned.stopped = jurnal di { $target } gagal dimulai, sehingga Anda kembali ke jurnal di { $previous }. jurnal tersebut masih berhenti, seperti sebelum Anda beralih.
 
 journal.cli.host.windows.service.switch.rollback.failed = tidak dapat memastikan folder mana yang digunakan jurnal Anda ({ $error })
 
@@ -2524,13 +2524,13 @@ journal.cli.host.windows.service.windows.service.action.differs.from.the.complet
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = ikatan layanan windows tidak tersedia
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = perintah pemulihan masuk { $literal_windows } melebihi batas kunci Run atau memiliki jalur tidak valid
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = perintah kelanjutan saat masuk { $literal_windows } melebihi batas kunci Run atau memiliki jalur tidak valid
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = pemulihan masuk { $literal_windows } { $action } gagal (kesalahan { $literal_windows } { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = kelanjutan saat masuk { $literal_windows } { $action } gagal (kesalahan { $literal_windows } { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = pembacaan balik registri pemulihan masuk { $literal_windows } berbeda
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = pembacaan balik registri kelanjutan saat masuk { $literal_windows } berbeda
 
-journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = jurnal Anda tidak melaporkan siap, sehingga pengaktifan tidak dapat dipastikan. jalankan `{ $command_solstone_journal_service } logs` untuk melihat alasannya
+journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = jurnal Anda tidak melaporkan siap, sehingga proses mulai tidak dapat dipastikan. jalankan `{ $command_solstone_journal_service } logs` untuk melihat alasannya
 
 journal.cli.host.windows.service.your.journal.is.ready = jurnal Anda siap
 
@@ -2544,13 +2544,13 @@ journal.cli.share.facets = tidak dapat menampilkan daftar faset: { $detail }
 
 journal.cli.share.failure = { $command }: { $detail }
 
-journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entitas, atau nama atau alias unik seseorang{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }hari yang dibaca{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }hanya faset ini (default: semua faset)
+journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }ID entitas, atau nama atau alias unik seseorang{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }tanggal yang dibaca{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }hanya faset ini (default: semua faset)
 
-journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entitas, atau nama atau alias unik seseorang{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }hari aktivitas{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }faset aktivitas{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }id aktivitas
+journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }ID entitas, atau nama atau alias unik seseorang{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }tanggal aktivitas{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }faset aktivitas{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }ID aktivitas
 
-journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }Temukan aktivitas yang dibagikan dengan orang tertaut dan lihat pratinjau apa yang akan dibagikan.{ $line_break }Kedua subperintah hanya membaca jurnal.{ $line_break }{ $line_break }perintah:{ $line_break }{ $match_command }Tampilkan aktivitas hari itu yang cocok dengan seseorang, satu baris { $json } per aktivitas{ $line_break }{ $package_command }Cetak paket ringkasan terbatas untuk satu aktivitas yang cocok
+journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }Temukan aktivitas bersama orang tertaut dan lihat pratinjau apa yang akan dibagikan.{ $line_break }Kedua subperintah hanya membaca jurnal.{ $line_break }{ $line_break }perintah:{ $line_break }{ $match_command }Tampilkan aktivitas hari itu yang cocok dengan seseorang, satu baris { $json } per aktivitas{ $line_break }{ $package_command }Cetak paket ringkasan terbatas untuk satu aktivitas yang cocok
 
-journal.cli.share.parse.argument = { $command }: kesalahan: argumen tidak dikenali '{ $argument }'
+journal.cli.share.parse.argument = { $command }: kesalahan: argumen '{ $argument }' tidak dikenali
 
 journal.cli.share.parse.duplicate = { $command }: kesalahan: { $flag } diberikan lebih dari sekali
 
@@ -2560,7 +2560,7 @@ journal.cli.share.parse.missing = { $command }: kesalahan: subperintah wajib dii
 
 journal.cli.share.parse.required = { $command }: kesalahan: { $option } wajib diisi
 
-journal.cli.share.parse.unknown = { $command }: kesalahan: subperintah tidak diketahui '{ $argument }'
+journal.cli.share.parse.unknown = { $command }: kesalahan: subperintah '{ $argument }' tidak diketahui
 
 journal.cli.share.parse.value = { $command }: kesalahan: { $flag } memerlukan nilai
 
@@ -2600,7 +2600,7 @@ journal.cli.share.provider.model.unconfigured = Belum ada model yang dipilih. Pi
 
 journal.cli.share.provider.person.absent = tidak ada orang di jurnal ini bernama '{ $query }'
 
-journal.cli.share.provider.person.ambiguous = '{ $query }' merujuk ke lebih dari satu orang ({ $people }); gunakan id entitas
+journal.cli.share.provider.person.ambiguous = '{ $query }' merujuk ke lebih dari satu orang ({ $people }); gunakan ID entitas
 
 journal.cli.share.provider.presence.unavailable = pemeriksaan kehadiran tidak tersedia: { $detail }
 
@@ -2632,13 +2632,13 @@ journal.cli.share.startup.sibling.missing = { $command } gagal: file executable 
 
 journal.cli.share.startup.sibling.parent = { $command } gagal: file executable saat ini tidak memiliki direktori induk
 
-journal.cli.share.transport.child.inspect = periksa proses anak sebelum dihentikan: { $detail }
+journal.cli.share.transport.child.inspect = pemeriksaan proses anak sebelum penghentian: { $detail }
 
-journal.cli.share.transport.child.reap = bersihkan proses anak: { $detail }
+journal.cli.share.transport.child.reap = pembersihan proses anak: { $detail }
 
-journal.cli.share.transport.child.retry = coba lagi membersihkan proses anak: { $detail }
+journal.cli.share.transport.child.retry = percobaan ulang pembersihan proses anak: { $detail }
 
-journal.cli.share.transport.child.terminate = hentikan proses anak: { $detail }
+journal.cli.share.transport.child.terminate = penghentian proses anak: { $detail }
 
 journal.cli.share.transport.collector = pengumpul { $pipe }: { $detail }
 
@@ -2672,9 +2672,9 @@ journal.cli.share.transport.usage = { $usage } wajib diisi
 
 journal.cli.share.transport.worker.channel = kanal penyelesaian proses pekerja pipe: { $detail }
 
-journal.cli.share.transport.worker.join = penggabungan proses pekerja { $pipe }: thread mengalami kegagalan internal
+journal.cli.share.transport.worker.join = penungguan proses pekerja { $pipe }: thread mengalami kegagalan internal
 
-journal.cli.share.transport.worker.start = mulai proses pekerja { $pipe }: { $detail }
+journal.cli.share.transport.worker.start = proses mulai pekerja { $pipe }: { $detail }
 
 journal.cli.share.transport.writer = proses penulis { $stdin }: { $detail }
 
@@ -2688,9 +2688,9 @@ journal.cli.share.usage.root = usage: { $syntax }
 
 journal.cli.streams.arguments = usage: { $syntax }{ $break }{ $command }: kesalahan: argumen tidak dikenali: { $arguments }
 
-journal.cli.streams.empty = Tidak ada aliran ditemukan
+journal.cli.streams.empty = Tidak ditemukan aliran
 
-journal.cli.streams.header.day = Hari Terakhir
+journal.cli.streams.header.day = Tanggal Terakhir
 
 journal.cli.streams.header.name = Nama
 
@@ -2708,12 +2708,12 @@ journal.cli.streams.inspect.not.found = Aliran tidak ditemukan: { $name }
 
 journal.cli.streams.list.error = Tidak dapat menampilkan daftar aliran: { $error }
 
-journal.cli.streams.marker.sequence = penanda tidak dapat dibaca { $path }: urutan tidak valid
+journal.cli.streams.marker.sequence = penanda { $path } tidak dapat dibaca: urutan tidak valid
 
-journal.cli.streams.marker.unreadable = penanda tidak dapat dibaca { $path }: tidak dapat membaca penanda
+journal.cli.streams.marker.unreadable = penanda { $path } tidak dapat dibaca: tidak dapat membaca penanda
 
 journal.cli.streams.rebuild.empty = { $segment_quantity ->
-    *[other] Tidak ada aliran ditemukan ({ $segments } segmen dipindai)
+    *[other] Tidak ditemukan aliran ({ $segments } segmen dipindai)
 }
 
 journal.cli.streams.rebuild.result = { $stream_quantity ->
@@ -2758,7 +2758,7 @@ journal.cli.talent.compose.schema.file.not.found.path = modul pemrosesan { $tale
 
 journal.cli.talent.compose.schema.must.be.a.string.got = modul pemrosesan { $talent }: skema harus berupa string, diterima { $type_name }: { $value }
 
-journal.cli.talent.compose.schema.path.escapes.talent.directory = modul pemrosesan { $talent }: jalur skema keluar dari direktori modul pemrosesan: { $path }
+journal.cli.talent.compose.schema.path.escapes.talent.directory = modul pemrosesan { $talent }: jalur skema berada di luar direktori modul pemrosesan: { $path }
 
 journal.cli.talent.compose.schema.path.must.be.relative = modul pemrosesan { $talent }: jalur skema harus relatif: { $path }
 
@@ -2790,7 +2790,7 @@ journal.cli.talent.config.stat = gagal memeriksa status { $path }: { $error }
 
 journal.cli.talent.config.stem = nama file modul pemrosesan tidak memiliki nama dasar { $encoding }: { $path }
 
-journal.cli.talent.config.type.invalid = Prompt '{ $talent }' memiliki jenis tidak valid { $value }. Diharapkan { $generate }.
+journal.cli.talent.config.type.invalid = Prompt '{ $talent }' memiliki jenis yang tidak valid: { $value }. Diharapkan { $generate }.
 
 journal.cli.talent.config.type.required = Prompt '{ $talent }' memiliki output tetapi tidak memiliki kolom { $type } yang wajib.
 
@@ -2806,13 +2806,13 @@ journal.cli.talent.daily.artifact.snapshot = snapshot artefak wajib yang dibekuk
 
 journal.cli.talent.daily.artifact.snapshot.invalid = snapshot artefak yang dibekukan tidak valid: { $error }
 
-journal.cli.talent.daily.attempt.day = hari percobaan harian tidak ada
+journal.cli.talent.daily.attempt.day = tanggal upaya harian tidak ada
 
-journal.cli.talent.daily.attempt.day.invalid = hari percobaan harian tidak valid
+journal.cli.talent.daily.attempt.day.invalid = tanggal upaya harian tidak valid
 
 journal.cli.talent.daily.attempt.mismatch = { $key } harian tidak cocok
 
-journal.cli.talent.daily.attempt.token = token percobaan harian tidak ada
+journal.cli.talent.daily.attempt.token = token upaya harian tidak ada
 
 journal.cli.talent.daily.commit.observer = diharapkan status fakta entitas
 
@@ -2820,7 +2820,7 @@ journal.cli.talent.daily.commit.suggest = diharapkan status saran entitas
 
 journal.cli.talent.daily.commit.text = diharapkan output teks
 
-journal.cli.talent.daily.facet.changed = konflik: faset pemilik berubah setelah penyiapan prompt
+journal.cli.talent.daily.facet.changed = konflik: faset yang memilikinya berubah setelah penyiapan prompt
 
 journal.cli.talent.daily.facet.identity = identitas faset yang dibekukan tidak ada
 
@@ -2868,19 +2868,19 @@ journal.cli.talent.daily.owner.identity.merged = konflik: identitas yang dipromo
 
 journal.cli.talent.daily.owner.identity.moved = konflik: identitas yang dipromosikan dipindahkan setelah penyiapan
 
-journal.cli.talent.daily.owner.identity.unreadable = konflik: promosi { $name } menurunkan id entitas { $slug }, yang identitasnya di { $directory } tidak dapat dibaca
+journal.cli.talent.daily.owner.identity.unreadable = konflik: promosi { $name } menurunkan ID entitas { $slug }, yang identitasnya di { $directory } tidak dapat dibaca
 
 journal.cli.talent.daily.owner.merge.proposals.changed = konflik: usulan penggabungan berubah setelah penyiapan
 
 journal.cli.talent.daily.owner.name.matches.multiple = konflik: promosi { $name } cocok dengan { $count } identitas berdasarkan nama
 
-journal.cli.talent.daily.owner.no.usable.entity.id = konflik: promosi { $name } tidak memiliki id entitas yang dapat digunakan
+journal.cli.talent.daily.owner.no.usable.entity.id = konflik: promosi { $name } tidak memiliki ID entitas yang dapat digunakan
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = konflik: faset pemilik tidak ada lagi
+journal.cli.talent.daily.owner.owning.facet.changed.absent = konflik: faset yang memilikinya tidak ada lagi
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = konflik: faset pemilik tidak memiliki identitas tetap yang valid
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = konflik: faset yang memilikinya tidak memiliki identitas tetap yang valid
 
-journal.cli.talent.daily.owner.owning.facet.changed.replaced = konflik: faset pemilik diganti setelah penyiapan
+journal.cli.talent.daily.owner.owning.facet.changed.replaced = konflik: faset yang memilikinya diganti setelah penyiapan
 
 journal.cli.talent.daily.owner.principal.grant.refused.exists = konflik: pemilik jurnal sudah ada, jadi orang ini tidak ditandai
 
@@ -2908,11 +2908,11 @@ journal.cli.talent.daily.parse.entities = entitas harus berupa array
 
 journal.cli.talent.daily.parse.output = tidak dapat mengurai output sebagai JSON: { $error }
 
-journal.cli.talent.daily.publication.plan = publikasi memerlukan hasil yang disimpan dan rencana yang disiapkan dengan tepat
+journal.cli.talent.daily.publication.plan = publikasi memerlukan hasil yang sudah dibuat dan disimpan, serta rencana yang persis seperti saat disiapkan
 
 journal.cli.talent.daily.publication.record = item publikasi tidak ada
 
-journal.cli.talent.daily.response.malformed = respons harian yang disimpan memiliki format salah
+journal.cli.talent.daily.response.malformed = format respons harian yang disimpan salah
 
 journal.cli.talent.daily.retry.scope = cakupan percobaan ulang harian berubah
 
@@ -2928,11 +2928,11 @@ journal.cli.talent.daily.review.merges = output tinjauan tidak memiliki penggabu
 
 journal.cli.talent.daily.review.name = kandidat yang dibekukan tidak memiliki nama
 
-journal.cli.talent.daily.review.owner = status pemilik tinjauan yang dibekukan tidak ada
+journal.cli.talent.daily.review.owner = status keputusan pemilik untuk tinjauan yang dibekukan tidak ada
 
-journal.cli.talent.daily.review.promotion = status pemilik promosi yang dibekukan tidak ada
+journal.cli.talent.daily.review.promotion = status keputusan pemilik untuk promosi yang dibekukan tidak ada
 
-journal.cli.talent.daily.review.promotion.changed = konflik: status pemilik promosi berubah setelah penyiapan prompt
+journal.cli.talent.daily.review.promotion.changed = konflik: keputusan pemilik tentang promosi berubah setelah penyiapan prompt
 
 journal.cli.talent.daily.review.promotions = output tinjauan tidak memiliki promosi
 
@@ -3010,13 +3010,13 @@ journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_contin
 
 journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $id }ID agen{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }Output { $jsonl } mentah{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }Perluas detail peristiwa
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $agent }Filter ke agen tertentu{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        Jumlah proses yang ditampilkan (default: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Tampilkan hanya proses dari tanggal ini{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }Tampilkan hanya proses terjadwal harian{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }Tampilkan hanya proses kesalahan{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }Tampilkan ringkasan berkelompok
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $agent }Filter ke agen tertentu{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        Jumlah proses yang ditampilkan (default: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Tampilkan hanya proses dari tanggal ini{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }Tampilkan hanya proses terjadwal harian{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }Tampilkan hanya proses yang mengalami kesalahan{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }Tampilkan ringkasan berkelompok
 
-journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }Salin kutipan persis dari sumber yang dibaca modul pemrosesan aktivitas.{ $line_break }Unit sumber yang pendek disimpan utuh tanpa memanggil model; unit yang{ $line_break }lebih panjang memerlukan satu respons model untuk memilih apa yang disalin.{ $line_break }Tidak ada kutipan yang ditulis ke jurnal; penggunaan respons model dicatat seperti biasa.{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $name }Nama modul pemrosesan aktivitas, seperti work atau conversation{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Output dokumen kutipan dalam { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Hari aktivitas{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faset aktivitas{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID aktivitas
+journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }Salin kutipan persis dari sumber yang dibaca modul pemrosesan aktivitas.{ $line_break }Unit sumber yang pendek disimpan utuh tanpa memanggil model; unit yang{ $line_break }lebih panjang memerlukan satu respons model untuk memilih apa yang disalin.{ $line_break }Tidak ada kutipan yang ditulis ke jurnal; penggunaan respons model dicatat seperti biasa.{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $name }Nama modul pemrosesan aktivitas, seperti work atau conversation{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Output dokumen kutipan dalam { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Tanggal aktivitas{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faset aktivitas{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID aktivitas
 
 journal.cli.talent.help.root = usage: { $syntax }{ $line_break }{ $line_break }Periksa konfigurasi prompt modul pemrosesan{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }Tampilkan daftar prompt menurut jadwal{ $line_break }{ $show }Tampilkan detail untuk prompt tertentu{ $line_break }{ $passages }Salin kutipan sumber dari sumber aktivitas{ $line_break }{ $logs }Tampilkan log proses modul pemrosesan terbaru{ $line_break }{ $log }Tampilkan peristiwa untuk proses agen{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Aktifkan output mendetail{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Aktifkan log debug
 
-journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $name }Nama prompt{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Output dalam { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }Tampilkan konteks prompt lengkap (mode simulasi){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Hari untuk konteks prompt{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }Segmen untuk prompt terjadwal segmen{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faset untuk prompt multifaset{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID aktivitas untuk prompt terjadwal aktivitas{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }Contoh kueri untuk agen alat{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }Tampilkan konten lengkap tanpa pemotongan
+journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }argumen posisional:{ $line_break }  { $name }Nama prompt{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Output dalam { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }Tampilkan konteks prompt lengkap (mode simulasi){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Tanggal untuk konteks prompt{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }Segmen untuk prompt terjadwal segmen{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faset untuk prompt multifaset{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID aktivitas untuk prompt terjadwal aktivitas{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }Contoh kueri untuk agen alat{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }Tampilkan konten lengkap tanpa pemotongan
 
 journal.cli.talent.hook.briefing.date.overflow = tanggal ringkasan mengalami overflow
 
@@ -3024,11 +3024,11 @@ journal.cli.talent.hook.briefing.failed = hook awal ringkasan pagi gagal: { $err
 
 journal.cli.talent.hook.budget = permintaan yang disiapkan tidak muat dalam batas bawah input
 
-journal.cli.talent.hook.daily.lookback = rentang hari ke belakang jadwal harian di luar { $range }
+journal.cli.talent.hook.daily.lookback = jumlah hari ke belakang untuk jadwal harian di luar { $range }
 
-journal.cli.talent.hook.day.invalid = hari tidak valid atau tidak dapat diurai: '{ $day }'
+journal.cli.talent.hook.day.invalid = tanggal tidak valid atau tidak dapat diurai: '{ $day }'
 
-journal.cli.talent.hook.day.missing = hari tidak ada
+journal.cli.talent.hook.day.missing = tanggal tidak ada
 
 journal.cli.talent.hook.document.stream = bukan segmen impor dokumen
 
@@ -3036,7 +3036,7 @@ journal.cli.talent.hook.entity.minimum = paket entitas untuk { $entity } minimal
 
 journal.cli.talent.hook.entity.name = nama entitas tidak ada
 
-journal.cli.talent.hook.entity.size = paket entitas untuk { $entity } adalah { $count } karakter; maksimum { $maximum }
+journal.cli.talent.hook.entity.size = paket entitas untuk { $entity } berisi { $count } karakter; maksimum { $maximum }
 
 journal.cli.talent.hook.facet.missing = faset tidak ada
 
@@ -3044,7 +3044,7 @@ journal.cli.talent.hook.facet.read = faset { $facet } tidak dapat dibaca: { $err
 
 journal.cli.talent.hook.facets.list = faset tidak dapat ditampilkan: { $error }
 
-journal.cli.talent.hook.facts.size = konteks fakta entitas adalah { $count } karakter; maksimum { $maximum }
+journal.cli.talent.hook.facts.size = konteks fakta entitas berisi { $count } karakter; maksimum { $maximum }
 
 journal.cli.talent.hook.failure = hook { $phase } '{ $stage }' untuk modul pemrosesan '{ $talent }': { $detail }
 
@@ -3052,19 +3052,19 @@ journal.cli.talent.hook.identities.read = identitas entitas tidak dapat dibaca: 
 
 journal.cli.talent.hook.identity.object = identitas entitas bukan objek: { $path }
 
-journal.cli.talent.hook.lookup.control = komponen jalur tidak valid '{ $candidate }': nama memuat karakter kontrol
+journal.cli.talent.hook.lookup.control = komponen jalur '{ $candidate }' tidak valid: nama memuat karakter kontrol
 
-journal.cli.talent.hook.lookup.dotcomponent = komponen jalur tidak valid '{ $candidate }': { $dot } dan { $parent } bukan nama yang valid
+journal.cli.talent.hook.lookup.dotcomponent = komponen jalur '{ $candidate }' tidak valid: { $dot } dan { $parent } bukan nama yang valid
 
-journal.cli.talent.hook.lookup.empty = komponen jalur tidak valid '{ $candidate }': nama kosong
+journal.cli.talent.hook.lookup.empty = komponen jalur '{ $candidate }' tidak valid: nama kosong
 
 journal.cli.talent.hook.lookup.kind = { $path } bukan direktori ({ $kind })
 
 journal.cli.talent.hook.lookup.layout = tata letak langsung memerlukan aliran "{ $default_stream }", diterima { $stream }
 
-journal.cli.talent.hook.lookup.rootorprefix = komponen jalur tidak valid '{ $candidate }': nama harus berupa satu komponen relatif
+journal.cli.talent.hook.lookup.rootorprefix = komponen jalur '{ $candidate }' tidak valid: nama harus berupa satu komponen relatif
 
-journal.cli.talent.hook.lookup.separator = komponen jalur tidak valid '{ $candidate }': nama memuat pemisah jalur
+journal.cli.talent.hook.lookup.separator = komponen jalur '{ $candidate }' tidak valid: nama memuat pemisah jalur
 
 journal.cli.talent.hook.possible.no.prompt = modul pemrosesan tidak memiliki prompt
 
@@ -3076,7 +3076,7 @@ journal.cli.talent.hook.review.changed = input tinjauan berubah saat penyiapan
 
 journal.cli.talent.hook.stream.layout = tata letak langsung memerlukan aliran "{ $default_stream }", diterima "{ $stream }"
 
-journal.cli.talent.hook.suggest.size = konteks saran entitas adalah { $count } karakter; maksimum { $maximum }
+journal.cli.talent.hook.suggest.size = konteks saran entitas berisi { $count } karakter; maksimum { $maximum }
 
 journal.cli.talent.hook.suggestions.array = JSON saran tidak memiliki array { $entities }
 
@@ -3084,7 +3084,7 @@ journal.cli.talent.hook.suggestions.json = JSON saran tidak valid di { $path }: 
 
 journal.cli.talent.hook.suggestions.missing = artefak saran tidak ada: { $path }
 
-journal.cli.talent.hook.sunday = hari permintaan { $day } bukan hari Minggu
+journal.cli.talent.hook.sunday = tanggal permintaan { $day } bukan hari Minggu
 
 journal.cli.talent.hook.transcript.bytes = byte transkrip bukan UTF-8 yang valid
 
@@ -3128,7 +3128,7 @@ journal.cli.talent.list.visible = { $count ->
     *[other] { $count } prompt ({ $hidden } nonaktif tersembunyi, gunakan { $disabled_flag })
 }
 
-journal.cli.talent.log.event.thinking = pikir
+journal.cli.talent.log.event.thinking = pemikiran
 
 journal.cli.talent.log.event.tool = alat
 
@@ -3192,11 +3192,11 @@ journal.cli.talent.path.backslash = jalur jurnal harus menggunakan garis miring
 
 journal.cli.talent.path.component = jalur jurnal memuat komponen tidak valid
 
-journal.cli.talent.path.day = hari harus { $day_format }
+journal.cli.talent.path.day = tanggal harus { $day_format }
 
 journal.cli.talent.path.empty = jalur jurnal tidak boleh kosong
 
-journal.cli.talent.path.escape = { $relative } keluar dari direktori root jurnal (di-resolve ke { $path })
+journal.cli.talent.path.escape = { $relative } berada di luar direktori root jurnal (di-resolve ke { $path })
 
 journal.cli.talent.path.unreadable = jalur jurnal tidak dapat dibaca
 
@@ -3206,9 +3206,9 @@ journal.cli.talent.prepare.invalid.config.must.have.type.day.or.prompt = Konfigu
 
 journal.cli.talent.prepare.invalid.config.segment.or.span.requires.day = Konfigurasi tidak valid: { $segment } atau { $span } memerlukan { $day }
 
-journal.cli.talent.prepare.invalid.talent.type.kind = jenis modul pemrosesan tidak valid '{ $kind }'
+journal.cli.talent.prepare.invalid.talent.type.kind = jenis modul pemrosesan '{ $kind }' tidak valid
 
-journal.cli.talent.prepare.memory.incomplete = konteks ingatan pribadi belum lengkap
+journal.cli.talent.prepare.memory.incomplete = konteks ingatan pribadi tidak lengkap
 
 journal.cli.talent.prepare.request.field.field.is.retired = kolom permintaan '{ $field }' sudah dihentikan
 
@@ -3216,7 +3216,7 @@ journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allow
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = penimpaan permintaan untuk '{ $field }' tidak diizinkan; penyedia dan model pemikiran hanya diatur di Pemikiran
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = penimpaan permintaan untuk '{ $field }' tidak diizinkan; batas tiap modul pemrosesan adalah miliknya sendiri
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = penimpaan permintaan untuk '{ $field }' tidak diizinkan; setiap modul pemrosesan memiliki batasnya sendiri
 
 journal.cli.talent.prepare.segment.missing = { $count ->
     *[other] Direktori segmen tidak ditemukan: { $segments }
@@ -3232,7 +3232,7 @@ journal.cli.talent.prepare.talent.request.missing.name = permintaan modul pemros
 
 journal.cli.talent.preview.all.lines = (gunakan { $full_flag } untuk melihat semua { $count } baris)
 
-journal.cli.talent.preview.banner = Pratinjau apa yang akan dikirim modul pemrosesan ini. Perakitan yang sama dengan proses asli; model tidak dipanggil.
+journal.cli.talent.preview.banner = Pratinjau apa yang akan dikirim modul pemrosesan ini. Perakitan yang sama dengan proses sebenarnya; model tidak dipanggil.
 
 journal.cli.talent.preview.effective = Prompt efektif untuk: { $talent }
 
@@ -3240,7 +3240,7 @@ journal.cli.talent.preview.empty = (kosong)
 
 journal.cli.talent.preview.instruction = INSTRUKSI
 
-journal.cli.talent.preview.no.day = Tidak ada hari yang diberikan, sehingga pratinjau ini tidak memuat segmen hari. Berikan { $day_flag } { $day_format } untuk menyertakannya.
+journal.cli.talent.preview.no.day = Tidak ada tanggal yang diberikan, sehingga pratinjau ini tidak memuat segmen dari tanggal mana pun. Berikan { $day_flag } { $day_format } untuk menyertakannya.
 
 journal.cli.talent.preview.omitted = { $count ->
     *[other] ... ({ $count } baris tidak ditampilkan)
@@ -3262,7 +3262,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.required.pre.step.is.a
 
 journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = Pilih modul pemrosesan dengan jadwal { $schedule }
 
-journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Pilih ID aktivitas yang tersimpan di hari dan faset yang diminta.
+journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Pilih ID aktivitas yang tersimpan pada tanggal dan faset yang diminta.
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Pilih aktivitas dengan setidaknya satu segmen.
 
@@ -3272,9 +3272,9 @@ journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retr
 
 journal.cli.talent.preview.recovery.correct.the.talent.configuration.detail = Perbaiki konfigurasi modul pemrosesan: { $detail }
 
-journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = Buat aktivitas dan modul pemrosesan yang dipilih memenuhi syarat, lalu coba lagi.
+journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = Jadikan aktivitas dan modul pemrosesan yang dipilih memenuhi syarat, lalu coba lagi.
 
-journal.cli.talent.preview.recovery.make.the.selected.talent.eligible.then.retry = Buat modul pemrosesan yang dipilih memenuhi syarat, lalu coba lagi.
+journal.cli.talent.preview.recovery.make.the.selected.talent.eligible.then.retry = Jadikan modul pemrosesan yang dipilih memenuhi syarat, lalu coba lagi.
 
 journal.cli.talent.preview.recovery.pass.day.yyyymmdd.facet.name.and.activity.id = Berikan { $day_flag } { $yyyymmdd }, { $facet_flag } { $name } dan { $activity_flag } ID.
 
@@ -3282,7 +3282,7 @@ journal.cli.talent.preview.recovery.pass.day.yyyymmdd.with.activity = Berikan { 
 
 journal.cli.talent.preview.recovery.pass.facet.name.with.activity = Berikan { $facet_flag } { $name } dengan { $activity_flag }.
 
-journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = Hapus item duplikat dengan ID ini di hari dan faset yang diminta.
+journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = Hapus item duplikat dengan ID ini pada tanggal dan faset yang diminta.
 
 journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = Perbaiki rentang aktivitas agar setiap segmen berupa string tidak kosong.
 
