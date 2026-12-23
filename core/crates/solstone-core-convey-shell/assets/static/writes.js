@@ -56,6 +56,13 @@
 //   dropped      a newer act took over, or the view went: draw nothing. What
 //                becomes of it after that reaches the owner as a notice
 //
+// A lock covers the view and leaves it there, with whatever waits for an answer.
+// Nothing is told behind it. At the unlock, before the view's own return, every
+// change that was open gets the answer it still can: `not_sent` if it never was,
+// `saved` without a `value` if the journal said so meanwhile and there is a
+// `check`, or else `unconfirmed`. What the change was is gone by then, so the
+// next press of its kind asks.
+//
 // `page()` is the context of a page that isn't a view, and of a change that has
 // to outlive the view it was made in.
 (function () {
@@ -95,16 +102,17 @@
   // answer never speaks for another change.
   const vouched = new Set();
 
-  // Changes from before a lock that have no answer yet, without what they were.
+  // Changes from before a lock that may still land, or that the owner was told
+  // may have been made, without what they were.
   const sealed = new Set();
-  // Whether what is open was taken out of storage by a lock.
-  let hushed = false;
+  // From a lock until the unlock. Nothing is stored, told or sent meanwhile.
+  let locked = false;
 
   const marksOf = (list) => Array.from(list).filter((sent) => !sent.done).map((sent) => sent.mark);
   const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
 
   function store() {
-    if (hushed) return;
+    if (locked) return;
     const open = new Set([...carried, ...marksOf(sealed), ...marksOf(unsettled.values())]);
     try {
       if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(Array.from(open)));
@@ -134,8 +142,35 @@
   window.addEventListener('sol-host-state', followScreen);
   const onScreenMs = () => (hiddenAt ?? Date.now()) - hiddenMs;
 
+  // Ends what is open on a page that goes, or that nobody may hear from again.
   function drop(page) {
     Array.from(page.acts.values()).forEach((act) => act.end({ state: 'dropped' }));
+    page.owed.splice(0).forEach(({ finish }) => finish({ state: 'dropped' }));
+  }
+
+  // Closes what is open on a page that stays. Each act still gets its answer,
+  // from `tell`, and until then only that is kept.
+  function close(page) {
+    Array.from(page.acts.values()).forEach((act) => page.owed.push(act.close()));
+  }
+
+  function tell(page) {
+    page.owed.splice(0).forEach(({ finish, sent, checked }) => {
+      let state = 'unconfirmed';
+      if (!sent || sent.answered === 'not_sent') state = 'not_sent';
+      else if (sent.answered === 'saved' && checked) state = 'saved';
+      else sent.doubted = true;
+      finish({ state });
+    });
+  }
+
+  // Lets go of a change from before a lock once it can't land any more, unless
+  // the owner was told it may have been made: the same press again would make a
+  // second one.
+  function unseal(sent) {
+    if (!sent.answered || sent.loose) return;
+    if (sent.answered === 'saved' && sent.doubted && !sent.repeatable) return;
+    if (sealed.delete(sent)) store();
   }
 
   function pageOf(ctx) {
@@ -143,6 +178,7 @@
     if (page) return page;
     page = {
       acts: new Map(),
+      owed: [], // the answers a lock holds back
       waiting: new Set() // reads to make on the next return
     };
     pages.set(ctx, page);
@@ -182,12 +218,9 @@
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
     if (!repeatable && !kind) throw new TypeError(`no kind for ${subject}`);
     if (ctx.disposed) return Promise.resolve({ state: 'dropped' });
-    // The page is in use again, so the lock is over.
-    if (hushed) {
-      hushed = false;
-      store();
-    }
     const page = pageOf(ctx);
+    // A press from just before the lock, which got here behind it.
+    if (locked) return new Promise((finish) => page.owed.push({ finish, sent: null }));
     const before = page.acts.get(subject);
     if (before && before.intent === intent) return before.result;
 
@@ -220,13 +253,19 @@
 
     act.end = (result) => {
       if (!open) return;
+      act.close();
+      finish(result);
+    };
+
+    // Stops everything about it but its answer.
+    act.close = () => {
       open = false;
       timers.forEach((id) => ctx.clearTimeout(id));
       page.waiting.delete(look);
       asked?.asking.delete(act);
       if (page.acts.get(subject) === act) page.acts.delete(subject);
       ended.abort();
-      finish(result);
+      return { finish, sent: change, checked: Boolean(check) };
     };
 
     function unconfirmed() {
@@ -302,7 +341,7 @@
     function dispatch(loose) {
       const sent = {
         mark, intent, shown, repeatable, loose, page, late,
-        lostAt: null, doubted: false, done: null, asking: new Set()
+        lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
       };
       unsettled.set(key, sent);
       store();
@@ -315,7 +354,8 @@
         }
       })().then((answer) => {
         if (answer.state === 'denied') checkAccess();
-        if (answer.state !== 'unknown' && !sent.loose && sealed.delete(sent)) store();
+        if (answer.state !== 'unknown') sent.answered = answer.state;
+        if (!locked) unseal(sent);
         const untold = !sent.asking.size;
         if (answer.state === 'unknown') {
           sent.lostAt = Date.now();
@@ -500,6 +540,22 @@
     return whole;
   }
 
+  function forgetAll() {
+    [unsettled, sealed, carried, vouched].forEach((held) => held.clear());
+    forget();
+  }
+
+  // The first to hear of an unlock (continuity.js asks the journal before a view
+  // returns), so a control is free by the time its view reads again. A cover that
+  // was no lock changes nothing.
+  window.addEventListener('sol-dashboard-unlocked', () => {
+    if (!locked) return;
+    locked = false;
+    pages.forEach(tell);
+    sealed.forEach(unseal);
+    store();
+  });
+
   window.SolWrites = {
     settle,
     unsettledText,
@@ -515,22 +571,29 @@
     // may draw any more and nothing keeps what the changes were, here or in
     // storage. In this document it still knows where one is open.
     lock() {
-      Array.from(pages.values()).forEach(drop);
+      locked = true;
+      pages.forEach(close);
       unsettled.forEach((sent) => {
-        if (sent.done) return;
         sealed.add(sent);
-        sent.intent = sent.shown = sent.page = sent.late = null;
+        sent.intent = sent.shown = sent.page = sent.late = sent.answer = sent.done = null;
       });
       unsettled.clear();
+      vouched.clear();
       forget();
-      hushed = true;
     },
 
-    // Access has ended, or it may be another owner's from here on.
+    // Access has ended, and the page is on its way out.
     dropAll() {
-      Array.from(pages.values()).forEach(drop);
-      [unsettled, sealed, carried, vouched].forEach((held) => held.clear());
-      forget();
+      pages.forEach(drop);
+      forgetAll();
+    },
+
+    // Another journal answers at this address, and the page stays: nothing it
+    // knows of a change holds there.
+    otherJournal() {
+      pages.forEach(close);
+      forgetAll();
+      if (!locked) pages.forEach(tell);
     }
   };
 })();

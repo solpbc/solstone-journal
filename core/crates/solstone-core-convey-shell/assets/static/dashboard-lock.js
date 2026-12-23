@@ -458,7 +458,7 @@
       node('forgot').open = false;
     }
     // Another journal answers here now. writes.js comes with the dashboard.
-    if (policy?.journal_id && next.journal_id && policy.journal_id !== next.journal_id) window.SolWrites?.dropAll();
+    if (policy?.journal_id && next.journal_id && policy.journal_id !== next.journal_id) window.SolWrites?.otherJournal();
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;

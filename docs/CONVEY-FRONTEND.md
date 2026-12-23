@@ -253,6 +253,9 @@ move ends.
 - One move is out at a time. A newer one ends it, and so do cancel, Escape while
   its progress shows, Back, and the owner's lock coming up. The cover a move puts
   up while it reads the lock's policy doesn't.
+- A view or script file that is gone fails the move. It never reloads a page that
+  has drawn a view or that the owner has typed in. Only a page that has shown
+  nothing yet loads again, once.
 - A lost link holds the move. When the link returns, everything in `needs` is read
   again. In a move of the view's own, only the read that was out is.
 - A read that gets no answer on a link thought to work asks about the link first.
@@ -446,9 +449,16 @@ goes, so a read that doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
 it, reads the saved state when the reply is lost, and says what became of it. Its
-answers are listed at the top of that file. On a lock the page forgets what was
-typed and keeps only which kind of change is in doubt; when access ends it forgets
-that too. Views don't call `lock` or `dropAll`.
+answers are listed at the top of that file. Only the shell calls `lock`, `dropAll`
+and `otherJournal`.
+
+**A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
+does a PIN grant that runs out. Behind it nothing is sent, read or told, and the
+page forgets what each open change was, except its kind. At the unlock every open
+change gets an answer first, and then `ctx.onReturn` runs. So a control that waits
+for `settle` is free by the time its view reads again, and needs no case of its
+own for a lock. `dropped` always means that the view went, or that a newer press
+took over. The next change of a kind that is still in doubt asks first.
 
 **A change pressed while the link is known lost isn't sent, then or later.** It
 rejects at once as `not_sent`, and the shell tells the owner that it wasn't saved.
@@ -456,7 +466,8 @@ rejects at once as `not_sent`, and the shell tells the owner that it wasn't save
 notices' seen marks.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
-is hidden, while its link is lost, and while the dashboard is locked. It has
+is hidden or its app has it off screen, while its link is lost, and while the
+dashboard is locked. It has
 returned when none of those holds and the journal has answered since. Several
 that end together are one return.
 - Hiding the page or losing the link again ends a return that is still being

@@ -6,6 +6,7 @@ use std::process::Command;
 #[test]
 fn writes_dom_contract() {
     let output = Command::new("node")
+        .arg("--expose-gc")
         .arg(format!(
             "{}/tests/writes_dom.js",
             env!("CARGO_MANIFEST_DIR")
