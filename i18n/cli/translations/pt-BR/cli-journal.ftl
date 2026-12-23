@@ -992,7 +992,7 @@ journal.cli.journal.archive.import.hidden.archive = não é possível ler os dia
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
-journal.cli.journal.archive.import.hidden.target = este diário não consegue ler os dias de dados do corpo que você ocultou, então este arquivo compactado não pode ser importado
+journal.cli.journal.archive.import.hidden.target = este diário não consegue ler quais dias de dados do corpo você ocultou, então não pode importar este arquivo compactado
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
     [one] { $days } dia de dados do corpo estava oculto no arquivo compactado, por isso também fica oculto neste diário; você pode mostrá-lo de novo na página do corpo.
@@ -2536,7 +2536,7 @@ journal.cli.journal.recovery.status.snapshot = Instantâneo: { $snapshot }
 
 journal.cli.journal.recovery.status.source.byo = Fonte: seu próprio armazenamento ({ $backend }, { $repository })
 
-journal.cli.journal.recovery.status.source.hosted = Fonte: backup criptografado (operado pela { $company })
+journal.cli.journal.recovery.status.source.hosted = Fonte: backup criptografado (operado por { $company })
 
 journal.cli.journal.recovery.status.state = Recuperação: { $state }
 
@@ -2686,7 +2686,7 @@ journal.cli.stats.enumerate = Erro ao enumerar os dias do diário: { $error }
 
 journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }Analisar um diário { $brand } e gerar estatísticas{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }exibir esta mensagem de ajuda e sair{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }Desativar o cache por dia (forçar uma nova análise de todos os dias){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }Ativar a saída detalhada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Ativar o registro de depuração
 
-journal.cli.stats.overrides = falha na validação das estatísticas: não foi possível ler as substituições de tarefas de processamento em { $path }
+journal.cli.stats.overrides = falha ao validar as estatísticas: não foi possível ler substituições de tarefas de processamento em { $path }
 
 journal.cli.stats.publication.durable = publicado; durabilidade incerta: { $source }
 
