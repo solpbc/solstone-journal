@@ -1137,6 +1137,48 @@ async function main() {
     }
   });
 
+  await runner.test('a change that never left the page is told as not sent, and not as in doubt', async () => {
+    const lost = new Error('stopped');
+    const page = withPage([]);
+    page.extra.writeOutcome = (error) => (error === lost ? 'not_sent' : 'unknown');
+    for (const [actions, kind] of [[['read'], 'write'], [['remove-ask', 'remove'], 'write'], [['mark-shown'], 'batch'], [['mark-shown', 'undo'], 'batch']]) {
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+      let stopped = false;
+      let tried = 0;
+      const env = await openFirst({
+        fetch: async (url, init) => {
+          if (!stopped || init.method === 'GET') return journal.fetch(url, init);
+          tried += 1;
+          throw lost;
+        },
+      }, page);
+      for (const action of actions) {
+        stopped = action === actions[actions.length - 1];
+        await press(env, action);
+      }
+      assert.strictEqual(noteOf(env, kind), 'unsent', actions.join());
+      assert.strictEqual(tried, 1, 'the rest are not tried');
+      stopped = false;
+      await press(env, actions[actions.length - 1]);
+      assert.strictEqual(noteOf(env, kind), '', actions.join());
+    }
+    // One that was sent before stays in doubt.
+    const journal = noticeJournal([makeItem(ID1)], 'never');
+    let stopped = false;
+    const env = await openFirst({
+      fetch: async (url, init) => {
+        if (stopped && init.method !== 'GET') throw lost;
+        return journal.fetch(url, init);
+      },
+    }, page);
+    await press(env, 'read');
+    stopped = true;
+    await press(env, 'read');
+    assert.strictEqual(noteOf(env, 'write'), 'unconfirmed');
+    await press(env, 'mark-shown');
+    assert.strictEqual(noteOf(env, 'batch'), 'unsent');
+  });
+
   await runner.test('a lost reply says nothing about another notice once the list shows the change', async () => {
     const said = [];
     const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'lost');

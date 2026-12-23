@@ -1159,6 +1159,12 @@
           if (await landed(item.id, op, readFlag) !== 'unknown') paint();
           return;
         }
+        if (result.notSent) {
+          // The same one sent before may still have been made.
+          if (row.operation_id) noticeStore.setPending(pending);
+          say(row.operation_id ? 'unconfirmed' : 'unsent', item, pending);
+          return;
+        }
         let status = result.status;
         if (unknown(result, op)) {
           if (!closed) noticeStore.setPending(pending);
@@ -1376,6 +1382,7 @@
     }
 
     function recordBatchResponse(result, row, prevRev) {
+      if (result.notSent) return 'unsent';
       const rowId = row.id;
       forget(rowId);
       if (unknown(result, 'read')) {
@@ -1486,6 +1493,10 @@
           releaseLocal(row.id);
         }
         const outcome = recordBatchResponse(result, row, prevRev);
+        if (outcome === 'unsent') {
+          unsent = snapshot.slice(snapshot.indexOf(row));
+          break;
+        }
         if (closed || outcome === 'silent') {
           unsent = snapshot.slice(snapshot.indexOf(row) + 1);
           break;
@@ -1528,6 +1539,10 @@
           releaseLocal(row.id);
         }
         const outcome = recordBatchResponse(result, row, prevRev);
+        if (outcome === 'unsent') {
+          undoRows = unsent = rows.slice(rows.indexOf(row));
+          break;
+        }
         if (closed) {
           unsent = rows.slice(rows.indexOf(row) + 1);
           break;
