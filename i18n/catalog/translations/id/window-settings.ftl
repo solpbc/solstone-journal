@@ -1040,7 +1040,7 @@ journal.window.settings.field.label.or.paste.any.emoji = atau tempel emoji apa s
 
 journal.window.settings.field.label.original.media = media asli
 
-journal.window.settings.field.label.personal.api.key = kunci Personal API
+journal.window.settings.field.label.personal.api.key = kunci API pribadi
 
 journal.window.settings.field.label.preferred.name = nama panggilan
 
@@ -1320,7 +1320,7 @@ journal.window.settings.granola.response.access = { $slot1 } menolak kunci ini. 
 
 journal.window.settings.granola.response.busy = jurnal Anda sedang memeriksa { $slot1 }. coba lagi setelah selesai.
 
-journal.window.settings.granola.response.invalidkey = itu bukan kunci Personal API { $slot1 } yang lengkap. kuncinya diawali dengan { $slot2 }.
+journal.window.settings.granola.response.invalidkey = itu bukan kunci API pribadi { $slot1 } yang lengkap. kuncinya diawali dengan { $slot2 }.
 
 journal.window.settings.granola.response.key = { $slot1 } tidak lagi menerima kunci ini. kunci mungkin sudah dicabut atau mencapai tanggal kedaluwarsanya. tambahkan kunci baru untuk melanjutkan.
 
@@ -3060,7 +3060,7 @@ journal.window.settings.settings.feedback.maximum.of.rules.allowed = maksimal 50
 
 journal.window.settings.settings.feedback.name.is.required = nama wajib diisi
 
-journal.window.settings.settings.feedback.new.personal.api.key = kunci Personal API baru
+journal.window.settings.settings.feedback.new.personal.api.key = kunci API pribadi baru
 
 journal.window.settings.settings.feedback.no.emoji.available = tidak ada emoji yang tersedia
 
@@ -3074,9 +3074,9 @@ journal.window.settings.settings.feedback.not.one.emoji = itu bukan satu emoji, 
 
 journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = tidak ada yang diubah di jurnal Anda.
 
-journal.window.settings.settings.feedback.paste.your.personal.api.key.from = tempel kunci Personal API dari { $slot1 } terlebih dahulu.
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = tempel kunci API pribadi dari { $slot1 } terlebih dahulu.
 
-journal.window.settings.settings.feedback.personal.api.key = kunci Personal API
+journal.window.settings.settings.feedback.personal.api.key = kunci API pribadi
 
 journal.window.settings.settings.feedback.remove.failed = gagal mengeluarkan
 
