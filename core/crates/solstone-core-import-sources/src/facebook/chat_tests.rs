@@ -1523,7 +1523,9 @@ mod with_pictures {
     /// Every picture named is either brought in or counted as left out.
     fn all_counted(review: &Review, named: usize) {
         let p = &review.pictures;
-        let left_out = p.already + p.left + p.found.over + p.found.missing + p.found.unusable;
+        let found = &p.found;
+        let left_out =
+            p.already + p.left + found.over + found.missing + found.elsewhere + found.unusable;
         assert_eq!(p.found.added + left_out, named);
     }
 
@@ -1623,7 +1625,7 @@ mod with_pictures {
             &export("1", &album, &["b", "c"]),
             &[CHATS],
         );
-        assert_eq!((added(&part), part.pictures.found.missing), (2, 1));
+        assert_eq!((added(&part), part.pictures.found.elsewhere), (2, 1));
         all_counted(&part, 3);
         // The other download can hold it as three messages.
         let apart: Vec<Sent> = vec![
@@ -1641,7 +1643,7 @@ mod with_pictures {
         // With none of them there, a later copy brings them in.
         let mut held = Held::default();
         let none = held.bring("20260101_000000", &export("1", &album, &[]), &[CHATS]);
-        assert_eq!((added(&none), none.pictures.found.missing), (0, 3));
+        assert_eq!((added(&none), none.pictures.found.elsewhere), (0, 3));
         assert_eq!(none.lines().len(), 1);
         let whole = held.review(
             "20260102_000000",
@@ -1695,6 +1697,30 @@ mod with_pictures {
         all_counted(&review, 9);
     }
 
+    #[test]
+    fn another_zip_is_offered_only_for_a_picture_that_would_land() {
+        let mut held = Held::default();
+        let some = ["before", "with"];
+        let first = held.bring("20260101_000000", &export("1", &trip(), &some), &[CHATS]);
+        assert_eq!((added(&first), first.pictures.found.elsewhere), (2, 2));
+        all_counted(&first, 4);
+        // Those moments with a picture are settled, and the others still wait.
+        let again = held.review("20260102_000000", &export("1", &trip(), &[]), &[CHATS]);
+        let found = again.pictures.found;
+        assert_eq!((found.missing, found.elsewhere), (1, 2));
+        // No other ZIP can hold what an encrypted chat names.
+        let files = encrypted("your_activity_across_facebook/", &trip(), &[]);
+        let review = Held::default().review("20260103_000000", &files, &[CHATS]);
+        let found = review.pictures.found;
+        assert_eq!((found.missing, found.elsewhere), (4, 0));
+        // Nor can one bring a picture to a chat no words tell apart.
+        let bare: Vec<Sent> = vec![(T, "Sam Reyes", "", &["a"]), (T + MINUTE, ME, "", &["b"])];
+        let files = export("2", &bare, &[]);
+        let review = Held::default().review("20260104_000000", &files, &[CHATS]);
+        let found = review.pictures.found;
+        assert_eq!((found.missing, found.elsewhere), (2, 0));
+    }
+
     /// The same chat in the folder it moved to once it was encrypted.
     fn moved(said: &[Sent]) -> File {
         let (path, bytes) = sent("1", said);
@@ -1717,7 +1743,7 @@ mod with_pictures {
             files.push(moved(cutover));
             let review = Held::default().review("20260101_000000", &files, &[CHATS]);
             assert_eq!(review.streams().len(), 1);
-            assert_eq!((added(&review), review.pictures.found.missing), (2, 0));
+            assert_eq!((added(&review), review.pictures.found.elsewhere), (2, 0));
         }
         // One copy has words at the moment of the other's picture.
         let plain: Vec<Sent> = vec![

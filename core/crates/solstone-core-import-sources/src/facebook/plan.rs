@@ -651,6 +651,9 @@ pub fn plan(
     let in_chats = chats.pictures;
 
     let held_pictures = if chosen { in_range - in_new } else { 0 };
+    let mut missing = counts;
+    missing.add(in_chats.found);
+    posts.elsewhere = missing.elsewhere;
     if let Some((first, last)) = span {
         posts
             .lines
@@ -672,7 +675,7 @@ pub fn plan(
         ("chatpicturesheld", in_chats.already),
         ("chatpicturesover", in_chats.found.over),
         ("chatpicturesleft", in_chats.left),
-        ("picturesmissing", counts.missing + in_chats.found.missing),
+        ("picturesmissing", missing.missing + missing.elsewhere),
         (
             "picturesunusable",
             counts.unusable + in_chats.found.unusable,

@@ -1019,6 +1019,32 @@ mod with_pictures {
     }
 
     #[test]
+    fn only_a_picture_another_zip_could_hold_counts_as_elsewhere() {
+        let (here, there) = (
+            "your_facebook_activity/posts/media/here.jpg",
+            "your_facebook_activity/posts/media/there.jpg",
+        );
+        let named = [
+            here,
+            there,
+            "your_facebook_activity/posts/media/film.mp4",
+            "https://example.com/web.jpg",
+            "Failed to download media",
+            "../outside.jpg",
+        ];
+        let file = export(
+            &[pictured(T, "Six files.", &named)],
+            &[(here, image(image::ImageFormat::Jpeg, 4))],
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!((plan.pictures.len(), plan.elsewhere), (1, 1));
+        let line = super::super::plan::detail("picturesmissing", "4");
+        assert!(plan.lines.contains(&line), "{:?}", plan.lines);
+        let off = planned(&file, "20261222_010000", Some("no"));
+        assert_eq!(off.elsewhere, 0);
+    }
+
+    #[test]
     fn a_picture_with_no_extension_is_known_by_its_bytes() {
         let (named, plain) = (
             "your_facebook_activity/posts/media/1234567890",

@@ -297,6 +297,10 @@ fn review(
     let mut value: Value = serde_json::from_str(&size.render(true)).map_err(message)?;
     value["entries"] = json!(entries);
     value["bulk_choices"] = json!(choices);
+    let elsewhere: usize = plans.iter().map(|plan| plan.elsewhere).sum();
+    if elsewhere > 0 {
+        value["bulk_elsewhere"] = json!(elsewhere);
+    }
     value["review_lines"] = json!(lines);
     if available {
         value["estimated_thoughts"] = json!(work.estimated_thoughts());

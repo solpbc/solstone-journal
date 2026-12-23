@@ -52,17 +52,26 @@ pub(crate) struct Counts {
     pub added: usize,
     /// More than one segment takes.
     pub over: usize,
-    /// Named by a post or message, and not in this ZIP.
+    /// Named by a post or message, and not to be had.
     pub missing: usize,
+    /// Not in this ZIP, and would come in from another one of the same export.
+    pub elsewhere: usize,
     /// Too large, moving, damaged or not a picture.
     pub unusable: usize,
 }
 
 impl Counts {
+    /// The same counts for pictures that no other ZIP could bring in.
+    pub fn settled(mut self) -> Self {
+        self.missing += std::mem::take(&mut self.elsewhere);
+        self
+    }
+
     pub fn add(&mut self, other: Self) {
         self.added += other.added;
         self.over += other.over;
         self.missing += other.missing;
+        self.elsewhere += other.elsewhere;
         self.unusable += other.unusable;
     }
 }
@@ -143,7 +152,11 @@ pub(crate) fn usable(export: &mut Export, media: &[String]) -> (Vec<Usable>, Cou
             continue;
         }
         let Some(member) = export.member(uri) else {
-            counts.missing += 1;
+            if elsewhere(uri).is_some() {
+                counts.elsewhere += 1;
+            } else {
+                counts.missing += 1;
+            }
             continue;
         };
         let kind = (member.size > 0 && member.size <= MAX_FILE_BYTES as u64)
