@@ -137,9 +137,11 @@
       return now;
     }
 
+    // What always comes before a change, and leaves the page as it is.
+    const turnedAway = ['host_required','not_sent','busy'];
     // One change, sent once. The journal answers every error with a 409,
     // before a change or after it, so few codes say that nothing was done:
-    // these two, which leave the page as it is, and what `early` lists. The
+    // those, and what `early` lists unless the change is there all the same. The
     // saved state tells the rest: `read` asks for it, `from` names it, and
     // `shown` says whether it holds the change. What was there already is no
     // proof, so `first` reads that right before the change goes, for `shown` to
@@ -155,15 +157,22 @@
         window.AppServices.notifications.show({icon:'triangle-alert',title:window.SolWrites.unsettledText('not_sent'),action:'/app/atmosphere/'});
         throw {dropped:true, untouched:true};
       }
-      let now, was = null, began = false, went = false, over = false, reason = null;
+      let now, was = null, began = false, went = false, over = false, reason = null, undone = false;
       // Never behind a lock, nor once the press has ended, as it does when the
       // owner leaves.
       const tooLate = () => over || window.solDashboardLock?.covered === true;
-      // What the journal said was wrong. The browser can send a request twice,
-      // and the second copy finds the journal busy with the first. So that is no
-      // refusal, and nothing is wrong with a change that is there.
+      // What the journal said was wrong. A busy one hadn't begun, so nothing is
+      // wrong with a change that is there.
       const gave = () => reason?.reasonCode && reason.reasonCode !== 'busy' ? reason : null;
       const holds = found => (!first || was !== null) && shown(found, was, gave()) === true;
+      // The journal saves something the state shows before it does what can't be
+      // taken back. So an error that leaves the state as it was came before that.
+      // Whether the server runs isn't saved, and can change by itself.
+      const saves = found => JSON.stringify({...found, running:null});
+      const unmade = async err => early.includes(err?.reasonCode) ? !shown || !holds(await read())
+        : was !== null && err?.status === 409 && saves(await first()) === saves(was);
+      // A read of the page's goes with it, and is never answered then.
+      const left = new Promise(leave => ctx.onDispose(() => leave(false)));
       const send = async () => {
         began = true;
         if (first) {
@@ -174,13 +183,21 @@
         }
         went = true;
         doubts.delete(subject);
-        return ctx.read(url, {...posted(body), noAuthRedirect:true}).catch(err => { reason = err; throw err; });
+        const sending = posted(body);
+        body = null; // It can hold a password, and this act can be kept for long.
+        return ctx.read(url, {...sending, noAuthRedirect:true}).catch(async err => {
+          reason = err;
+          if (!turnedAway.includes(err?.reasonCode) && !ctx.disposed && window.solDashboardLock?.covered !== true) {
+            undone = await Promise.race([left, unmade(err).catch(() => false)]);
+          }
+          throw err;
+        });
       };
       const settle = () => window.SolWrites.settle(ctx, {
         ...act,
         subject,
         intent,
-        refused: ['host_required','not_sent',...early],
+        refused: err => undone || turnedAway.includes(err.reasonCode),
         ...(shown ? {shown:holds, check: async () => { now = await read(); return now; }} : {}),
         late,
         send,
@@ -192,7 +209,7 @@
       if (ended === 'dropped') throw {dropped:true, untouched:true};
       if (ended === 'saved') return {reply: value ?? made(now), reason: gave(), earlier};
       if (began && !went) throw unsent({untouched:!was || !stop(was), was});
-      if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!early.includes(error.reasonCode)});
+      if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!undone});
       if (ended === 'unconfirmed' && went && shown) {
         doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen),reason:gave()},saved,outcome,known)});
       }
@@ -216,7 +233,7 @@
         const draw = () => saved({reply:ended.value, reason:ended.reason});
         if (done && !(view.contains(held) && held.tagName === 'INPUT')) { known = read; return draw(); }
         const step = note;
-        await recheck().catch(() => {});
+        await (done ? status() : recheck()).catch(() => {});
         if (!done) throw ended.error;
         if (note !== step) return;
         note.replaceChildren();
@@ -245,7 +262,7 @@
         outside_wrong_listener:'reach.tunnel.unreachable',outside_unreachable:'reach.tunnel.unreachable',
         dns_pending:'dns.status.not_found',dns_conflict:'dns.conflict',different_pds:'moved',
         stale:'expired',attempt_expired:'expired', review_unavailable:'handle.state.review_unavailable',
-        confirm_journal_recovery_key:'verify.key',rate_limited:'wait',start_pending:'wait',busy:'wait',
+        confirm_journal_recovery_key:'verify.key',rate_limited:'wait',start_pending:'wait',busy:'wait',service_busy:'wait',
         endpoint_pending:'wait',endpoint_unavailable:'wait',host_required:'entry.remote.notice'
       })[err?.reasonCode || err?.reason_code];
     function problem(err) {
@@ -369,7 +386,7 @@
         const saved = ({reply}) => waiting(reply.operation);
         saved(await commit({
           subject:'approval', kind:'approve', url:base+'enable', body:{},
-          read:approval, from:'enable', shown:open, made:now => now, saved,
+          read:approval, from:'enable', shown:open, made:now => now, early:['service_busy'], saved,
           outcome:() => text('reach.sme.waiting.title',{},note),
         }));
       }
@@ -516,6 +533,7 @@
         body:{...approval,...agreed,password,action:'confirm'},
         // It is kept for as long as the change is open, so without the password.
         intent:JSON.stringify({...approval,...agreed}),
+        early:named?['stale']:gone?['stale','pause_first','stop_pds_first']:[],
         shown:shows[plan.purpose](plan), saved,
         ...(gone?{}:{first:before}),
         ...(named?{read:()=>request('names'),from:'names',made:now=>({state:namedRow(now,plan.handle)?.state==='retiring'?'cleanup_pending':'withdrawn'}),outcome:reply=>gaveUp(reply,plan.handle)}:{}),
@@ -645,7 +663,7 @@
     function serve(action,saved){
       const verify=action==='verify';
       return commit({
-        subject:verify?'reach':'server', kind:verify?'verify':'serving', repeatable:true, body:{host:state.host,action}, saved,
+        subject:verify?'reach':'server', kind:verify?'verify':'serving', repeatable:true, body:{host:state.host,action}, early:['stale'], saved,
         // An earlier check that was made after all isn't the one asked for now.
         ...(verify?{first:before,again:true}:{}),
         shown:{
@@ -678,9 +696,9 @@
       button('confirm.cta.back',home);
     }
 
-    // Whether the server runs. The journal says `null` when it couldn't tell,
-    // and what no read has said yet isn't known here.
-    const runs=parent=>text({undefined:'wait',null:'failed',true:'running'}[state.running]||'stopped',{},parent);
+    // Whether the server runs. Neither `null`, when the journal couldn't tell,
+    // nor a state that no read has given yet says that it doesn't.
+    const runs=parent=>text(state.running==null?'wait':state.running?'running':'stopped',{},parent);
     const serving=()=>{runs(note);if(state.identity)el('code','@'+state.identity.handle,note);};
     function overview(){
       const {host,identity,plan,running,verified}=state;

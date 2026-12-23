@@ -2906,17 +2906,11 @@ async function main() {
     assert.strictEqual(body.forget, true);
     return Promise.reject(Object.assign(new Error('Sign out failed'), { status: 409, reasonCode: 'busy' }));
   });
-  // A busy journal may be busy with this very change, so the status is asked.
-  chatgptResponses.push((url) => {
-    assert.strictEqual(url, '/app/thinking/api/chatgpt/status');
-    return Promise.resolve({ signed_in: true });
-  });
   await thinking.startChatGptSignIn({ startOver: true });
   assert.strictEqual(openedWindows.length, 1, 'window opened for start over');
   assert.strictEqual(openedWindows[0].closed, true, 'window closed when forget sign-out failed');
   assert.strictEqual(thinking.state.chatgpt.screen, 'card', 'screen is card after forget failure');
-  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, window.SolWrites.unsettledText('unconfirmed'), 'nobody knows whether it was forgotten');
-  window.SolWrites.settled(ctx, 'chatgpt-forget');
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_SIGN_OUT_FAILED', 'a busy journal hasn\'t forgotten anything');
 
   // 16. Start over with revoked: false: pending notice is SENTINEL_REVOKE_UNCONFIRMED
   // What is there to forget is read right before.
