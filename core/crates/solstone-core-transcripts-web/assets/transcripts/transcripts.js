@@ -3673,6 +3673,25 @@
         });
     }
 
+    // A tab has something to show: entries of its own, or word that they are
+    // still on their way, failed, or were removed.
+    function tabHolds(data, modality) {
+      const state = data.data_state?.[modality];
+      return Boolean(state) && (!['analyzed', 'empty'].includes(state)
+        || (data.chunks || []).some(chunk => chunk.type === modality));
+    }
+
+    // The transcript tab gathers every kind of entry, so it is worth its place
+    // only when it says more than the photos tab beside it.
+    function transcriptTabHolds(data) {
+      if (isBodySummarySegment() || data.folder_activity || data.granola || data.social_items?.length > 0
+        || hasAudioSpeechSources(data) || isLegacyAudioPlayable(data)) return true;
+      const chunks = data.chunks || [];
+      return chunks.length > 0
+        ? chunks.some(chunk => chunk.type !== 'image' || !data.data_state?.image)
+        : Object.values(data.data_state || {}).some(state => state && state !== 'analyzed');
+    }
+
     function buildTabBar(data) {
       tabsContainer.innerHTML = '';
       tabsContainer.setAttribute('role', 'tablist');
@@ -3747,29 +3766,36 @@
       const itemTabLabel = readsAsItem ? importItemLabel(selectedSegment) : '';
       addTab('transcript', itemTabLabel || window.JournalI18n.render('journal.window.transcripts.tab.transcript'));
       // A Granola meeting brings words, not sound: there is no audio to show.
-      if ((dataState.audio || hasSpeechAudio) && !data.granola) {
+      if ((hasSpeechAudio || isLegacyAudioPlayable(data) || tabHolds(data, 'audio')) && !data.granola) {
         addTab('audio', window.JournalI18n.render('journal.window.transcripts.visible.text.audio'));
       }
-      if (dataState.screen) {
+      if (tabHolds(data, 'screen')) {
         addTab('screen', window.JournalI18n.render('journal.window.transcripts.visible.text.screen'));
       }
-      if (dataState.image) {
+      if (tabHolds(data, 'image')) {
         addTab('image', window.JournalI18n.render('journal.window.transcripts.kind.photos'));
       }
-      if (dataState.browser) {
+      if (tabHolds(data, 'browser')) {
         addTab('browser', window.JournalI18n.render('journal.window.transcripts.kind.pages'));
       }
       if ((data.signals?.events || []).length > 0) {
         addTab('signals', window.JournalI18n.render('journal.window.transcripts.tab.signals'));
       }
 
-      const mdStems = Object.keys(data.md_files || {}).sort((a, b) => a.localeCompare(b));
+      const mdStems = Object.keys(data.md_files || {})
+        .filter(stem => String((stem === 'sense' && data.sense_display) || data.md_files[stem] || '').trim())
+        .sort((a, b) => a.localeCompare(b));
       mdStems.forEach(stem => {
         const label = stem === 'sense' && data.sense_display
           ? window.JournalI18n.render('journal.window.transcripts.tab.names')
           : stem === 'screen_text' ? window.JournalI18n.render('journal.window.transcripts.tab.screen.text') : stem;
         addTab(`md-${stem}`, label);
       });
+
+      // An entry always keeps one tab, even with nothing in it.
+      if (!readsAsItem && !transcriptTabHolds(data) && tabsContainer.children.length > 1) {
+        tabsContainer.querySelector('.tr-tab').remove();
+      }
 
       if (!readsAsItem || tabsContainer.children.length > 1) {
         tabsContainer.classList.add('visible');
@@ -4100,6 +4126,14 @@
 
     function tabExists(tabId) {
       return [...tabsContainer.querySelectorAll('.tr-tab')].some(tab => tab.dataset.tab === tabId);
+    }
+
+    // The tab an entry opens on: the one asked for, else its usual one, else
+    // the first it has.
+    function tabToOpen(requestedTabId, data) {
+      const usual = defaultTabForSegment(selectedSegment, data);
+      return [requestedTabId, usual].find(tabId => tabId && tabExists(tabId))
+        || tabsContainer.querySelector('.tr-tab')?.dataset.tab || usual;
     }
 
     function isLocationOnlySegment(data) {
@@ -5737,9 +5771,7 @@
         }
       }
       buildTabBar(data);
-      const fallbackTab = defaultTabForSegment(selectedSegment, data);
-      const nextTab = requestedTabId && tabExists(requestedTabId) ? requestedTabId : fallbackTab;
-      activateTab(nextTab);
+      activateTab(tabToOpen(requestedTabId, data));
       renderDamagedNotice(data);
       renderWarningNotice(data);
     }
@@ -10707,7 +10739,7 @@
           restoreLocationLink();
           return;
         }
-        const wantedTab = tabIdFromHash || defaultTabForSegment(seg);
+        let wantedTab = tabIdFromHash || defaultTabForSegment(seg);
         const samePair = selectedSegment
           && selectedSegment.key === seg.key
           && selectedSegment.stream === seg.stream;

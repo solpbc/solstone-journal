@@ -1905,12 +1905,15 @@ test('a screenshot says where its text stands in each state', async () => {
   assert.strictEqual(retry.getAttribute('aria-label'), null, 'try again names itself');
 });
 
+// An entry with something in its audio tab.
+const HEARD = { chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, text: 'hello' }] };
+
 test('case 2: back navigation preserves previously active tab', async () => {
   const env = await createEnvironment();
   const pills = getZoomPills(env.doc);
 
   pills[0].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
   assert.ok(audioTabBtn);
@@ -1918,14 +1921,14 @@ test('case 2: back navigation preserves previously active tab', async () => {
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 
   pills[1].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const getCountBeforeBack = env.segmentGetRequests.length;
   env.history.back();
   await env.flushHashchanges();
 
   assert.strictEqual(env.segmentGetRequests.length, getCountBeforeBack + 1);
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 });
 
@@ -1936,9 +1939,9 @@ test('case 3: tab switches replace history and do not add entries', async () => 
   const pills = getZoomPills(env.doc);
 
   pills[0].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   pills[1].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const lengthBeforeTab = env.history.length;
   const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
@@ -1948,7 +1951,7 @@ test('case 3: tab switches replace history and do not add entries', async () => 
 
   env.history.back();
   await env.flushHashchanges();
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.ok(env.window.location.hash.startsWith('#114500_300'));
 });
 
@@ -1998,7 +2001,7 @@ test('case 5: deep link boot selects segment without adding history entry', asyn
     'https://journal.example/app/transcripts/20200115?ref=keep&stream=room#114500_300/audio'
   );
 
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.strictEqual(isDeleteBtnVisible(env.doc), true);
   assert.ok(env.window.location.search.includes('stream=room'));
   assert.strictEqual(env.window.location.hash, '#114500_300/audio');
@@ -9075,4 +9078,58 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     i18n.render('journal.window.transcripts.glow.delete.erase.learning.note.voice'),
   );
   r$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+});
+
+// ----- What an entry opens on -----
+const MEMORIES = 'https://journal.example/app/memories/20200115';
+const tabNames = (doc) => doc.querySelectorAll('#trTabs .tr-tab').map((tab) => tab.dataset.tab);
+
+const PHOTO_SEGMENT = {
+  key: '114500_0', stream: 'camera', start: '11:45', end: '11:45', timing: 'moment', start_sec: 42300, end_sec: 42300,
+  types: ['image'], data_state: { image: 'analyzed' },
+  visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/20200115/camera/114500_0/a.jpg' },
+};
+const PHOTO_PAYLOAD = {
+  data_state: { image: 'analyzed' },
+  md_files: { notes: 'a pier at dusk', blank: '  \n' },
+  image_files: { 'a.jpg': '/app/transcripts/api/media/a.jpg' },
+  chunks: [{ type: 'image', time: '11:45:00', markdown: 'a pier', source_ref: { raw: 'a.jpg' }, photo: { description: 'a pier', description_state: 'described' } }],
+};
+
+test('a photo opens on its photos from the list and from the strip', async () => {
+  for (const tile of ['.tr-b-row', '.tr-b-thumb']) {
+    const env = await createEnvironment(MEMORIES + '?view=list&from=660', 'analyzed', false, [PHOTO_SEGMENT]);
+    env.doc.querySelector('#trBrowse ' + tile).dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets('analyzed', PHOTO_PAYLOAD);
+    assert.strictEqual(getActiveTab(env.doc), 'image', tile);
+    assert.ok(env.doc.querySelector('#tr-tabpanel-image .tr-entry-photo'), tile);
+    assert.deepStrictEqual(tabNames(env.doc), ['image', 'md-notes'], 'only what the photo has');
+    // The same address again finds the entry open, and doesn't read it twice.
+    const reads = env.segmentGetRequests.length;
+    env.window.location.hash = '#114500_0';
+    await env.flushHashchanges();
+    assert.strictEqual(env.segmentGetRequests.length, reads, tile);
+    assert.strictEqual(getActiveTab(env.doc), 'image');
+  }
+});
+
+test('a tab shows when it holds something, is still arriving or failed, and an entry always has one', async () => {
+  const speech = { type: 'audio', time: '11:45:00', timestamp: 0, text: 'hello' };
+  const screen = { type: 'screen', time: '11:45:00', timestamp: 0, markdown: 'a window' };
+  for (const [payload, tabs] of [
+    [{ data_state: { audio: 'analyzed', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'screen']],
+    [{ data_state: { audio: 'empty', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'screen']],
+    [{ data_state: { audio: 'analyzing', screen: 'failed' }, chunks: [] }, ['transcript', 'audio', 'screen']],
+    [{ data_state: { audio: 'pending', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'audio', 'screen']],
+    [{ data_state: { audio: 'analyzed', image: 'failed_final' }, chunks: [speech] }, ['transcript', 'audio', 'image']],
+    [{ data_state: { audio: 'analyzed' }, chunks: [], audio_file: '/a.wav' }, ['transcript', 'audio']],
+    [{ data_state: { audio: 'analyzed', screen: 'analyzed' }, chunks: [] }, ['transcript']],
+  ]) {
+    const env = await createEnvironment();
+    getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets('analyzed', payload);
+    assert.deepStrictEqual(tabNames(env.doc), tabs, JSON.stringify(payload));
+    assert.strictEqual(getActiveTab(env.doc), tabs[0]);
+    assert.ok(env.doc.getElementById('trTabs').classList.contains('visible'));
+  }
 });

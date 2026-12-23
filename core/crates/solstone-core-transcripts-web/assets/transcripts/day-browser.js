@@ -314,7 +314,8 @@
     }
     function open(r, keepMinute = false, thumbnail = false) {
       if (r.event) return host.openBody(r.event);
-      const photo = thumbnail && r.seg.types?.includes('image');
+      // A photo opens on its photos, from the strip and the list alike.
+      const photo = r.seg.types?.includes('image') && (thumbnail || ['image', 'screenshots'].includes(r.kind));
       const cue = photo ? null : cueFor(r);
       const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
       if (!current && inWindow(r, at, at + span) && cue?.clock && (minute < at || minute >= at + span)) {
