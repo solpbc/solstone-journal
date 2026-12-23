@@ -1,12 +1,12 @@
 {
-  "description": "Aged estimate timestamp line.",
-  "context": "journal-window. Aged estimate timestamp line.",
+  "description": "When the size shown was counted, and what it covered.",
+  "context": "journal-window. measured_at is a date with a time; days and files are counts with their noun.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [
     {
-      "name": "minutes",
+      "name": "measured_at",
       "type": "string"
     },
     {
@@ -19,7 +19,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "3b63b8a80aa09360e9ce3e33aa5b5cda03d6a9b060b2a7754b92eab130725fe5",
+  "source_revision": "064645d2be33f11fe03276f2d874b05d97bf4d0ff43802a06ba8881feaf7ba2a",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

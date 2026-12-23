@@ -91,11 +91,22 @@
       : { dated: true, args: [['day', global.JournalI18n.dateInSentence(global.JournalFormat.dayFull(key))], ['time', time]] };
   }
 
-  function minutesSince(isoString, nowMs) {
-    if (!isoString) return 0;
-    const ms = Date.parse(isoString);
-    if (!Number.isFinite(ms)) return 0;
-    return Math.max(0, Math.floor((nowMs - ms) / 60000));
+  // A finished size with the day and time it was counted, so a page left open
+  // never calls an old one new. While a new count runs it is the last one, and
+  // says so.
+  function sizedText(estimate) {
+    const date = new Date(estimate.measured_at);
+    return t(estimate.status === 'measuring' ? 'journal.window.export.sized.counting.again' : 'journal.window.export.sized.on.date', [
+      ['measured_at', global.JournalFormat ? global.JournalFormat.timestamp(date) : date.toLocaleString()],
+      ['days', formatDays(estimate.days_counted || 0)],
+      ['files', formatFiles(estimate.breakdown.full_files || 0)],
+    ]);
+  }
+
+  // After a restart the journal sends the last size it saved beside the new
+  // count. It stands in, with its own date, until that count finishes.
+  function withSavedSize(estimate) {
+    return estimate.breakdown || !estimate.saved_size ? estimate : Object.assign({}, estimate, estimate.saved_size);
   }
 
   function getExportContract() {
@@ -272,7 +283,6 @@
   }
 
   function renderBreakdown(doc, estimate, selectedMode, openMap) {
-    const isMeasuring = !estimate || estimate.status === 'measuring';
     const breakdown = estimate && estimate.breakdown;
     const off = breakdown && breakdown.already_offloaded;
     const hasOffloaded = Boolean(off && off.days > 0);
@@ -319,14 +329,14 @@
         addRow(
           t('journal.window.export.breakdown.processed.title'),
           proc ? t('journal.window.export.breakdown.processed.note', [['files', formatFiles(proc.files)]]) : '',
-          isMeasuring || !proc ? counting : formatBytes(proc.bytes),
+          !proc ? counting : formatBytes(proc.bytes),
           selectedMode === 'without_processed_media' ? 'is-omit' : 'is-keep',
           selectedMode === 'without_processed_media'
             ? t('journal.window.export.breakdown.status.omitted')
             : t('journal.window.export.breakdown.status.included')
         );
 
-        const backupAmount = isMeasuring || !off
+        const backupAmount = !off
           ? counting
           : off.degraded
             ? t('journal.window.export.breakdown.unknown')
@@ -353,7 +363,7 @@
         addRow(
           t('journal.window.export.breakdown.unprocessed.title'),
           unproc ? t('journal.window.export.breakdown.unprocessed.note', [['files', formatFiles(unproc.files)]]) : '',
-          isMeasuring || !unproc ? counting : formatBytes(unproc.bytes),
+          !unproc ? counting : formatBytes(unproc.bytes),
           'is-keep',
           t('journal.window.export.breakdown.status.included')
         );
@@ -361,7 +371,7 @@
         addRow(
           t('journal.window.export.breakdown.rest.title'),
           rest ? t('journal.window.export.breakdown.rest.note', [['files', formatFiles(rest.files)]]) : '',
-          isMeasuring || !rest ? counting : formatBytes(rest.bytes),
+          !rest ? counting : formatBytes(rest.bytes),
           'is-keep',
           t('journal.window.export.breakdown.status.included')
         );
@@ -1352,13 +1362,9 @@
       const fresh = el(doc, 'div', 'export-fresh-row');
       fresh.setAttribute('role', 'status');
       fresh.setAttribute('aria-live', 'polite');
-      const partialText = progress && progress.full_bytes_so_far > 0
-        ? t('journal.window.export.measuring.partial', [
-            ['size', formatBytes(progress.full_bytes_so_far)],
-            ['days', formatDays(estimate.days_counted || 0)],
-          ])
-        : t('journal.window.export.measuring.initial');
-      fresh.appendChild(el(doc, 'span', null, partialText));
+      fresh.appendChild(el(doc, 'span', null, breakdown
+        ? sizedText(estimate)
+        : t('journal.window.export.measuring.initial')));
       root.appendChild(fresh);
 
       let pct = 12;
@@ -1378,13 +1384,7 @@
       root.appendChild(track);
     } else if (breakdown) {
       const fresh = el(doc, 'div', 'export-fresh-row');
-      const mins = minutesSince(estimate.measured_at, actions.nowMs());
-      const daysLabel = formatDays(estimate.days_counted || 0);
-      const filesLabel = formatFiles(breakdown.full_files || 0);
-      const freshText = mins < 1
-        ? t('journal.window.export.sized.just.now', [['days', daysLabel], ['files', filesLabel]])
-        : t('journal.window.export.sized.ago', [['minutes', String(mins)], ['days', daysLabel], ['files', filesLabel]]);
-      fresh.appendChild(el(doc, 'span', null, freshText));
+      fresh.appendChild(el(doc, 'span', null, sizedText(estimate)));
       const recheck = el(doc, 'button', 'export-link-btn', t('journal.window.export.check.again'));
       recheck.setAttribute('type', 'button');
       recheck.setAttribute('id', 'exportRecheckBtn');
@@ -1433,20 +1433,14 @@
       radioList.appendChild(label);
     }
 
-    const progress = estimate && estimate.progress;
-    const fullSizeText = isMeasuring
-      ? (progress && progress.full_bytes_so_far > 0
-          ? t('journal.window.export.mode.measuring.plus', [['size', formatBytes(progress.full_bytes_so_far)]])
-          : t('journal.window.export.mode.measuring'))
-      : (breakdown ? formatBytes(breakdown.full_bytes) : '—');
-    const lightSizeText = isMeasuring
-      ? t('journal.window.export.mode.measuring')
-      : (breakdown ? formatBytes(breakdown.light_bytes) : '—');
+    const noSizeText = isMeasuring ? t('journal.window.export.breakdown.counting') : '—';
+    const fullSizeText = breakdown ? formatBytes(breakdown.full_bytes) : noSizeText;
+    const lightSizeText = breakdown ? formatBytes(breakdown.light_bytes) : noSizeText;
 
     const fullTag = !isMeasuring && !fullFits ? t('journal.window.export.mode.needs.space') : '';
     const lightTag = !isMeasuring && !lightFits
       ? t('journal.window.export.mode.needs.space')
-      : (!isMeasuring && breakdown && breakdown.processed_media_omitted && breakdown.processed_media_omitted.bytes > 0
+      : (breakdown && breakdown.processed_media_omitted && breakdown.processed_media_omitted.bytes > 0
           ? t('journal.window.export.mode.savings', [['size', formatBytes(breakdown.processed_media_omitted.bytes)]])
           : '');
 
@@ -1544,17 +1538,10 @@
     );
     root.appendChild(actRow);
 
-    if (!actions.hasNativeExportHost()) {
-      const selectedBytes = breakdown ? (ui.mode === 'full' ? breakdown.full_bytes : breakdown.light_bytes) : null;
+    if (!actions.hasNativeExportHost() && breakdown) {
+      const selectedBytes = ui.mode === 'full' ? breakdown.full_bytes : breakdown.light_bytes;
       root.appendChild(
-        el(
-          doc,
-          'p',
-          'export-hint',
-          selectedBytes != null
-            ? t('journal.window.export.browser.hint', [['size', formatBytes(selectedBytes)]])
-            : t('journal.window.export.browser.hint.measuring')
-        )
+        el(doc, 'p', 'export-hint', t('journal.window.export.browser.hint', [['size', formatBytes(selectedBytes)]]))
       );
     }
 
@@ -1750,7 +1737,7 @@
           if (!data || ctx.disposed) return false;
           if (seq < latestAppliedEstimateSeq || seq < minAcceptedEstimateSeq) return false;
           latestAppliedEstimateSeq = seq;
-          ui.estimate = data;
+          ui.estimate = withSavedSize(data);
           ui.estimateUnread = false;
           lookFor('estimate', data);
           return true;
@@ -1875,7 +1862,6 @@
     }
 
     const actions = {
-      nowMs: () => nowFn(),
       hasNativeExportHost: () => getNativeExportHost() !== null,
       isOlderPairedHost: () => isOlderPairedHost(),
       isSavedCleanupDismissed: () => ui.dismissedSavedCleanup,
@@ -1907,13 +1893,13 @@
             if (result.state === 'dropped') return;
             ui.notice = '';
             if (result.state !== 'saved') {
-              ui.estimate = was || before;
+              ui.estimate = was ? withSavedSize(was) : before;
               ui.notice = unsaved(result);
             } else if (!result.value) {
               await loadEstimate({ authoritative: true });
             } else if (seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
               latestAppliedEstimateSeq = seq;
-              ui.estimate = result.value;
+              ui.estimate = withSavedSize(result.value);
             }
             await reload();
           },

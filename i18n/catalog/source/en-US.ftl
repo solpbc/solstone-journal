@@ -27954,13 +27954,11 @@ journal.window.export.disambig.backup = backup: ongoing encrypted copies on a sc
 
 journal.window.export.disambig.merge = merge: combine days, entities, facets and imports from another journal into this one without changing this journal's settings and connections. start on the imports view.
 
-journal.window.export.measuring.initial = measuring your journal…
+journal.window.export.measuring.initial = counting your journal. a large one can take a while.
 
-journal.window.export.measuring.partial = measuring your journal: { $size } counted so far across { $days }…
+journal.window.export.sized.on.date = counted { $measured_at } · { $days } · { $files }
 
-journal.window.export.sized.just.now = sized just now · { $days } · { $files }
-
-journal.window.export.sized.ago = sized { $minutes } min ago · { $days } · { $files }
+journal.window.export.sized.counting.again = counted { $measured_at } · { $days } · { $files }. counting again now.
 
 journal.window.export.check.again = check again
 
@@ -27989,10 +27987,6 @@ journal.window.export.mode.light.label = without processed media
 journal.window.export.mode.light.summary = keeps every transcript, summary, entity, facet, photo, kept import original, non-media import, unprocessed or failed recording, and your settings and credentials.
 
 journal.window.export.mode.light.restore = you won't be able to play back or reprocess the omitted audio and video unless you also have them in your backup.
-
-journal.window.export.mode.measuring = measuring…
-
-journal.window.export.mode.measuring.plus = { $size } counted so far…
 
 journal.window.export.mode.savings = leaves out { $size } of processed audio and video
 
@@ -28097,8 +28091,6 @@ journal.window.export.space.device.desktop.body = this copy is { $needed }, and 
 journal.window.export.space.choose.another = choose another location
 
 journal.window.export.browser.hint = you'll need about { $size } free wherever you save this copy.
-
-journal.window.export.browser.hint.measuring = you'll need about the copy size free wherever you save this copy.
 
 journal.window.export.action.prepare.full = prepare full copy
 
