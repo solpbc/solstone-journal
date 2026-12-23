@@ -1417,6 +1417,114 @@ for (const lands of ['before the lock', 'only after the unlock']) {
   });
 }
 
+// Two pins out at once. `order` says which of the held answers comes when.
+const pressPin = (root, name) => root.querySelector(`[data-pin-view="${name}"]`).dispatchEvent(event('click', { bubbles: true }));
+const drawnPins = (harness, root) => ['map', 'body'].filter((name) => {
+  const pressed = root.querySelector(`[data-pin-view="${name}"]`).getAttribute('aria-pressed') === 'true';
+  assert.strictEqual(namedApps(harness.document.querySelector('#app-rail')).includes(name), pressed, `${name} in the rail`);
+  return pressed;
+});
+
+asyncCase('two pins answered in the other order: both stay shown', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'home');
+  const journal = pinJournal(harness, 'ok');
+  const { apiJson } = harness.window;
+  const give = [];
+  harness.window.apiJson = async (url, options) => {
+    const answer = await apiJson(url, options);
+    if (url === '/api/shell/pins') await new Promise((resolve) => { give.push(resolve); });
+    return answer;
+  };
+  const root = await paintMore(harness);
+  for (const name of ['map', 'body']) {
+    pressPin(root, name);
+    await settle();
+  }
+  give[1]();
+  await settle();
+  give[0]();
+  await settle();
+  await settle();
+  assert.deepStrictEqual(journal.pinned, ['search', 'map', 'body']);
+  assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+  assert.ok(!root.querySelector('.more-pin-error'));
+});
+
+asyncCase('the look for one pin is answered after another was saved: both stay shown', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'home');
+  const journal = pinJournal(harness, 'lost');
+  const { apiJson } = harness.window;
+  let give;
+  harness.window.apiJson = async (url, options) => {
+    const answer = await apiJson(url, options);
+    if (url === '/api/shell' && !give) await new Promise((resolve) => { give = resolve; });
+    return answer;
+  };
+  const root = await paintMore(harness);
+  pressPin(root, 'map');
+  await settle();
+  journal.answer = 'ok';
+  pressPin(root, 'body');
+  await settle();
+  give();
+  await settle();
+  await settle();
+  assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+  assert.ok(!root.querySelector('.more-pin-error'));
+});
+
+asyncCase('one of two pins is settled before the owner leaves: the page they return to shows the other', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  pinJournal(harness, 'ok');
+  const { apiJson } = harness.window;
+  const give = {};
+  harness.window.apiJson = async (url, options) => {
+    if (url === '/api/shell/pins') await new Promise((resolve) => { give[JSON.parse(options.body).view] = resolve; });
+    return apiJson(url, options);
+  };
+  const root = await paintMore(harness);
+  pressPin(root, 'map');
+  await settle();
+  pressPin(root, 'body');
+  await settle();
+  give.map();
+  await settle();
+  await settle();
+  harness.window.SolViews.dispose();
+  const painted = paintMore(harness, { timeout: 30 });
+  await settle();
+  give.body();
+  await painted;
+  assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+});
+
+asyncCase('a pin nothing has answered yet doesn\'t hold the page back, and is shown once it is', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  pinJournal(harness, 'ok');
+  const { apiJson } = harness.window;
+  let give;
+  harness.window.apiJson = async (url, options) => {
+    if (url === '/api/shell/pins') await new Promise((resolve) => { give = resolve; });
+    return apiJson(url, options);
+  };
+  const root = await paintMore(harness);
+  pressPin(root, 'map');
+  await settle();
+  harness.window.SolViews.dispose();
+  root.innerHTML = '';
+  await paintMore(harness, { timeout: 30 });
+  assert.ok(root.querySelectorAll('.more-card').length > 1);
+  assert.deepStrictEqual(drawnPins(harness, root), []);
+  give();
+  await settle();
+  await settle();
+  assert.deepStrictEqual(drawnPins(harness, root), ['map']);
+});
+
 asyncCase('coming back reads each card again, and a missed read keeps what it said', async () => {
   const harness = createHarness({ pinned: [] });
   let reads = 0;

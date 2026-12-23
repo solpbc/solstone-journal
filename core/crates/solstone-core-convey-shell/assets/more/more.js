@@ -26,6 +26,10 @@ const MORE_STATE_FIELDS = [
   // the owner can leave while it is in flight. The next mount reads the shell
   // and paints that when this view did not.
   let pinWrite = null;
+  // Counts every change of a pin that goes out or is answered.
+  let pinMoves = 0;
+  // How long the page waits for that last pin before it draws the cards.
+  const PIN_WAIT_MS = 1000;
   const STATE_CACHE_TTL_MS = 30000;
   const STATE_CONCURRENCY = 3;
   const stateCache = new Map();
@@ -242,6 +246,18 @@ const MORE_STATE_FIELDS = [
     if (root) syncPins(root, shell);
   }
 
+  // Draws a list of pins, asked for when the count above was `since`. Answers can
+  // come in any order: with a change since then, the list says only what became of
+  // `view`, the pin it was asked about.
+  function drawPins(root, shell, pinned, since, view) {
+    if (since !== pinMoves) {
+      const now = Array.from(shell.pinned || []);
+      if (!view || now.includes(view) === pinned.includes(view)) return;
+      pinned = pinned.includes(view) ? now.concat(view) : now.filter((name) => name !== view);
+    }
+    applyPinned(root, shell, pinned);
+  }
+
   // On the card whose pin was pressed: the page can be scrolled far from its
   // top. Added with its words, so a screen reader announces it.
   function showSaveError(button, text) {
@@ -301,11 +317,12 @@ const MORE_STATE_FIELDS = [
     // The pins the owner was told couldn't be confirmed, and what they asked for.
     const unsure = new Map();
     // Drawn as the pins the journal names, wherever the owner is by then.
-    const show = (pinned) => applyPinned(here(ctx, root) ? root : null, shell, pinned);
-    const readPins = async () => {
+    const show = (pinned, since, view) => drawPins(here(ctx, root) ? root : null, shell, pinned, since, view);
+    const readPins = async (view) => {
+      const since = pinMoves;
       const fresh = await ctx.read('/api/shell', { fresh: true, noAuthRedirect: true });
       if (!Array.isArray(fresh?.pinned)) throw new Error('shell response');
-      show(fresh.pinned);
+      show(fresh.pinned, since, view);
       return fresh.pinned;
     };
     ctx.onReturn(async () => {
@@ -328,6 +345,7 @@ const MORE_STATE_FIELDS = [
         button.setAttribute('aria-disabled', 'true');
         clearSaveError(button);
         const want = button.getAttribute('aria-pressed') !== 'true';
+        let write = null;
         const tell = (result) => {
           const text = result.state === 'refused' || result.state === 'denied'
             ? window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again')
@@ -343,6 +361,7 @@ const MORE_STATE_FIELDS = [
           repeatable: true,
           refused: ['invalid_config_value'],
           send: () => {
+            const since = pinMoves += 1;
             const request = ctx.read('/api/shell/pins', {
               method: 'PUT',
               headers: { 'content-type': 'application/json' },
@@ -350,21 +369,22 @@ const MORE_STATE_FIELDS = [
               noAuthRedirect: true
             }).then((response) => {
               if (!response || !Array.isArray(response.pinned)) throw new Error('pins response');
-              show(response.pinned);
+              show(response.pinned, since, name);
+              pinMoves += 1;
               return response;
             });
             // For the next mount, if the owner leaves before the answer.
-            const settled = request.then(() => { if (pinWrite === settled) pinWrite = null; }, () => {});
-            pinWrite = settled;
+            write = request.then(() => { if (pinWrite === write) pinWrite = null; }, () => {});
+            pinWrite = write;
             return request;
           },
-          check: readPins,
+          check: () => readPins(name),
           shown: (pinned) => pinned.includes(name) === want,
           late: tell
         });
         busy.delete(name);
         if (!here(ctx, root)) return;
-        pinWrite = null;
+        if (pinWrite === write) pinWrite = null;
         button.removeAttribute('aria-disabled');
         tell(result);
       });
@@ -442,28 +462,26 @@ const MORE_STATE_FIELDS = [
     const shell = await shellFromPage();
     if (!shell || ctx.disposed) return;
 
+    let painted = false;
     if (pinWrite) {
       const pending = pinWrite;
       pinWrite = null;
-      await pending;
-      if (ctx.disposed) return;
-      try {
-        const fresh = await window.apiJson('/api/shell', { scope: 'shell', noAuthRedirect: true, signal: ctx.signal });
+      const corrected = pending.then(async () => {
         if (ctx.disposed) return;
-        if (fresh && Array.isArray(fresh.pinned)) {
-          if (window.solShellChrome && typeof window.solShellChrome.updatePinnedViews === 'function') {
-            window.solShellChrome.updatePinnedViews(shell, fresh.pinned);
-          } else {
-            shell.pinned = fresh.pinned.slice();
-          }
-        }
-      } catch (_) {
+        const since = pinMoves;
+        const fresh = await window.apiJson('/api/shell', { scope: 'shell', noAuthRedirect: true, signal: ctx.signal });
+        if (!ctx.disposed && Array.isArray(fresh?.pinned)) drawPins(painted ? root : null, shell, fresh.pinned, since);
+      }).catch(() => {
         // The shell already in hand still paints. The write was not shown as failed.
-      }
+      });
+      let timer;
+      await Promise.race([corrected, new Promise((resolve) => { timer = ctx.setTimeout(resolve, PIN_WAIT_MS); })]);
+      ctx.clearTimeout(timer);
     }
     if (ctx.disposed) return;
 
     paint(root, shell, PIN_ICON);
+    painted = true;
     rememberApps(root, shell);
     const input = root.querySelector('#more-filter');
     if (input) ctx.on(input, 'input', () => applyFilter(root));
