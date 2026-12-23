@@ -7,7 +7,6 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 use serde_json::Value;
 use solstone_core_format::segment::activity_segment_bounds as segment_bounds;
-pub use solstone_core_format::segment::estimate_duration_minutes;
 
 use crate::{
     error::JournalStatsError,
@@ -20,6 +19,34 @@ pub(crate) struct ActivityAccumulation {
     pub(crate) heatmap_data: HeatmapData,
 }
 
+/// The day's activities under one name, with the clock time each covers.
+#[derive(Default)]
+struct Covered {
+    count: u64,
+    ranges: Vec<(u64, u64)>,
+}
+
+impl Covered {
+    fn add(&mut self, ranges: &[(u64, u64)]) {
+        self.count += 1;
+        self.ranges.extend_from_slice(ranges);
+    }
+
+    /// Whole minutes of the clock covered, with a one-minute minimum.
+    fn totals(self) -> ActivityTotals {
+        let seconds: u64 = merge_ranges(self.ranges)
+            .iter()
+            .map(|(start, end)| end - start)
+            .sum();
+        ActivityTotals {
+            count: self.count,
+            minutes: (seconds / 60).max(1) as f64,
+        }
+    }
+}
+
+/// Totals for one day. Time counts once however many activities, facets or
+/// devices cover it, so an hour never holds more than an hour.
 pub(crate) fn accumulate_activities(
     journal_root: &Path,
     day: &str,
@@ -30,14 +57,9 @@ pub(crate) fn accumulate_activities(
         .to_monday_zero_offset()
         .try_into()
         .unwrap_or(0);
-    let mut accumulation = ActivityAccumulation {
-        agent_data: BTreeMap::new(),
-        facet_data: BTreeMap::new(),
-        heatmap_data: HeatmapData {
-            weekday,
-            hours: BTreeMap::new(),
-        },
-    };
+    let mut agents = BTreeMap::<String, Covered>::new();
+    let mut facets = BTreeMap::<String, Covered>::new();
+    let mut active = Vec::new();
 
     for facet in facet_names(journal_root)? {
         let Some(contents) = solstone_core_facets::read_activity_file(
@@ -70,41 +92,51 @@ pub(crate) fn accumulate_activities(
                 .filter(|activity| !activity.is_empty())
                 .unwrap_or("unknown")
                 .to_owned();
-            let segments: Vec<String> = record
+            let segments: Vec<&str> = record
                 .get("segments")
                 .and_then(Value::as_array)
-                .map(|segments| {
-                    segments
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .map(ToOwned::to_owned)
-                        .collect()
-                })
+                .map(|segments| segments.iter().filter_map(Value::as_str).collect())
                 .unwrap_or_default();
             // A body record has no segments; say so rather than lean on it.
             if segments.is_empty() || solstone_core_format::content::is_body_record(record) {
                 continue;
             }
 
-            let minutes = estimate_duration_minutes(&segments);
-            let agent = accumulation.agent_data.entry(activity).or_default();
-            agent.count += 1;
-            agent.minutes += minutes as f64;
-
-            let facet_total = accumulation.facet_data.entry(facet.clone()).or_default();
-            facet_total.count += 1;
-            facet_total.minutes += minutes as f64;
-
-            for segment in &segments {
-                let Some((start, end)) = segment_bounds(segment) else {
-                    continue;
-                };
-                add_heatmap_range(&mut accumulation.heatmap_data.hours, start, end);
-            }
+            let ranges: Vec<(u64, u64)> = segments.into_iter().filter_map(segment_bounds).collect();
+            agents.entry(activity).or_default().add(&ranges);
+            facets.entry(facet.clone()).or_default().add(&ranges);
+            active.extend(ranges);
         }
     }
 
-    Ok(accumulation)
+    let mut hours = BTreeMap::new();
+    for (start, end) in merge_ranges(active) {
+        add_heatmap_range(&mut hours, start, end);
+    }
+    let totals = |covered: BTreeMap<String, Covered>| {
+        covered
+            .into_iter()
+            .map(|(name, covered)| (name, covered.totals()))
+            .collect()
+    };
+    Ok(ActivityAccumulation {
+        agent_data: totals(agents),
+        facet_data: totals(facets),
+        heatmap_data: HeatmapData { weekday, hours },
+    })
+}
+
+/// The same clock time as ranges that don't overlap.
+fn merge_ranges(mut ranges: Vec<(u64, u64)>) -> Vec<(u64, u64)> {
+    ranges.sort_unstable();
+    let mut merged = Vec::<(u64, u64)>::new();
+    for (start, end) in ranges {
+        match merged.last_mut() {
+            Some(last) if start <= last.1 => last.1 = last.1.max(end),
+            _ => merged.push((start, end)),
+        }
+    }
+    merged
 }
 
 pub(crate) fn facet_names(journal_root: &Path) -> Result<Vec<String>, JournalStatsError> {

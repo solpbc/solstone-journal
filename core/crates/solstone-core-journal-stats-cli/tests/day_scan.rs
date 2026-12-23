@@ -352,16 +352,17 @@ fn ac6_activities_accumulate_across_facets_and_split_the_heatmap() {
 
     let outcome = scan_filesystem(root, &system, &apps);
     let meeting = &outcome.scan.agent_data["meeting"];
+    // Both facets hold the same two minutes.
     assert_eq!(meeting.count, 2);
-    assert_eq!(meeting.minutes, 4.0);
+    assert_eq!(meeting.minutes, 2.0);
     assert_eq!(outcome.scan.facet_data["one"].count, 2);
-    assert_eq!(outcome.scan.facet_data["one"].minutes, 3.0);
+    assert_eq!(outcome.scan.facet_data["one"].minutes, 2.0);
     assert_eq!(outcome.scan.facet_data["two"].count, 2);
-    assert_eq!(outcome.scan.facet_data["two"].minutes, 3.0);
+    assert_eq!(outcome.scan.facet_data["two"].minutes, 2.0);
     assert_eq!(outcome.scan.agent_data["fallback"].minutes, 1.0);
     assert_eq!(outcome.scan.heatmap_data.weekday, 0);
-    assert_eq!(outcome.scan.heatmap_data.hours[&10], 2.0);
-    assert_eq!(outcome.scan.heatmap_data.hours[&11], 2.0);
+    assert_eq!(outcome.scan.heatmap_data.hours[&10], 1.0);
+    assert_eq!(outcome.scan.heatmap_data.hours[&11], 1.0);
     assert!((outcome.scan.heatmap_data.hours[&23] - (59.0 / 60.0)).abs() < f64::EPSILON);
     assert!(!outcome.scan.heatmap_data.hours.contains_key(&0));
 }
