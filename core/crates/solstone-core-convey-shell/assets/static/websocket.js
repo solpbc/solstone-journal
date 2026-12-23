@@ -60,9 +60,10 @@
   // it is offline only prompts the question, because either can happen while
   // the journal still answers. This is what stops changes and holds moves.
   let unanswered = false;
-  // Counts what the journal has answered, so a question that got nothing can
-  // tell that another one got through meanwhile.
-  let answers = 0;
+  // Counts the parts of answers that arrived in this visit, so a question that
+  // got nothing can tell that others got through meanwhile. That keeps the link
+  // from being called lost. It never brings a lost one back.
+  let arrivals = 0;
   // Counts the times the page was hidden or shown. A question belongs to the
   // visit it was asked in: a late answer to an older one, a refusal included,
   // may be from before the phone app restored the page's access.
@@ -814,12 +815,19 @@
     linkHandlers.forEach((fn) => fn(next));
   }
 
-  // The journal answered something, whatever the answer was. api.js says so for
-  // every read, the questions asked here included. A gateway that couldn't
-  // reach the journal and the phone app's proxy don't count.
+  // The link works: the stream opened or spoke, or a question asked here in
+  // this visit was answered as it should be. Nothing else says so. Another
+  // read's answer can come from the browser's cache, from before the page was
+  // hidden, or be a refusal.
   function answered() {
-    answers += 1;
+    arrivals += 1;
     setUnanswered(false);
+  }
+
+  // Nothing came from the journal: no answer, or a gateway's that it couldn't
+  // reach it. Any other bad answer decides nothing.
+  function silent(response) {
+    return !response || [502, 503, 504].includes(response.status);
   }
 
   // Whether the journal answers now, for a page that was out of use. A frame
@@ -967,7 +975,7 @@
   async function askWhileOffline() {
     if (offlineAsking || offlineTimer !== null) return;
     offlineAsking = true;
-    const before = answers;
+    const before = arrivals;
     const visit = visits;
     let response = null;
     try {
@@ -978,13 +986,14 @@
     offlineAsking = false;
     if (stoppedForExit || connectionState === 'connected' || !isBrowserOffline()) return;
     if (visit === visits && response?.ok) {
+      answered();
       stopAskingOffline();
       manualProbeConnecting = true;
       connect();
       return;
     }
     if (visit === visits && response && leaveIfRefused(response)) return;
-    if (visit === visits && answers === before) setUnanswered(true);
+    if (visit === visits && silent(response) && arrivals === before) setUnanswered(true);
     const delay = PROBE_DELAYS_MS[Math.min(offlineAttempt, PROBE_DELAYS_MS.length - 1)];
     offlineAttempt += 1;
     offlineTimer = window.setTimeout(() => {
@@ -1038,7 +1047,7 @@
     reconnectNextProbeAt = 0;
     reconnectAttemptCount += 1;
     renderReconnectModal();
-    const before = answers;
+    const before = arrivals;
     const visit = visits;
     let request = null;
     try {
@@ -1052,9 +1061,9 @@
     // Hidden or shown since: this question is over, and a page on screen asks
     // a new one.
     const current = visit === visits;
-    if (current && !stoppedForExit && answers === before
-        && !window.isLoopbackRefusal?.(request?.response)) {
-      setUnanswered(true);
+    if (current && !stoppedForExit) {
+      if (request?.response.ok) answered();
+      else if (silent(request?.response) && arrivals === before) setUnanswered(true);
     }
     if (
       stoppedForExit
@@ -1473,8 +1482,12 @@
       return unanswered;
     },
 
-    // The journal answered a request made elsewhere on the page.
-    answered,
+    // For api.js: which visit a read belongs to, and that part of its answer
+    // arrived.
+    visit: () => visits,
+    arriving(visit) {
+      if (visit === visits) arrivals += 1;
+    },
 
     onLink(fn) {
       linkHandlers.add(fn);

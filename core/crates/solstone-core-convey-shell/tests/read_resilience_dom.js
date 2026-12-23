@@ -2215,9 +2215,12 @@ asyncCase('return: a page hidden again before its reads start keeps the return f
   page.window.solContinuity.onReturn(() => {});
   await drop(page);
   // The link is back and gone from sight in the same breath.
-  page.window.appEvents.answered();
-  hide(page, true);
+  page.window.dispatchEvent({ type: 'online' });
   await flush();
+  const stop = page.window.appEvents.onLink(() => hide(page, true));
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.respond(200, '{}'));
+  await flush();
+  stop();
   assert.strictEqual(heard.runs, 0, 'nothing is read out of sight');
   hide(page, false);
   await flush();
@@ -2226,37 +2229,115 @@ asyncCase('return: a page hidden again before its reads start keeps the return f
   assert.strictEqual(heard.runs, 1, 'and it isn\'t lost');
 });
 
-asyncCase('link: only a question with no answer loses it, and any answer brings it back', async () => {
+asyncCase('link: only a question with no answer loses it', async () => {
   const page = appPage();
   const { appEvents } = page.window;
+  // Waits for the next question and answers it.
+  const answerNext = async (status, body = '') => {
+    for (let i = 0; i < 20 && aboutCalls(page).every((call) => call.settled); i += 1) await page.clock.advance(1000);
+    const asked = aboutCalls(page).filter((call) => !call.settled);
+    assert.ok(asked.length > 0, 'asked again');
+    asked.forEach((call) => call.respond(status, body));
+    await flush();
+  };
   page.eventSources[0].error(true);
   await flush();
   assert.strictEqual(appEvents.linkLost(), false, 'a dropped stream alone is not a lost link');
-  aboutCalls(page).forEach((call) => call.respond(500, ''));
-  await flush();
+  await answerNext(500);
   assert.strictEqual(appEvents.linkLost(), false, 'nor is a journal that answers badly');
-  await page.clock.advance(2100);
-  for (const call of aboutCalls(page)) if (!call.settled) call.respond(502, '');
-  // A gateway's answer is asked about again before it is believed.
-  await flush();
+  // A gateway's failure is asked about again before the question ends.
+  for (let i = 0; i < 4 && !appEvents.linkLost(); i += 1) await answerNext(502);
   assert.strictEqual(appEvents.linkLost(), true, 'a gateway that can\'t reach it is');
-  const read = settledState(page.window.apiJson('/app/x/api/state'));
-  await flush();
-  page.server.last().respond(404, '');
-  await flush();
-  assert.strictEqual(appEvents.linkLost(), false, 'an answer to anything else on the page counts');
-  assert.ok(read.error);
+  await answerNext(500);
+  assert.strictEqual(appEvents.linkLost(), true, 'a bad answer doesn\'t bring it back');
+  await answerNext(200, '{}');
+  assert.strictEqual(appEvents.linkLost(), false, 'a good one does');
 });
 
-asyncCase('link: an empty answer to a plain fetch brings it back too', async () => {
+asyncCase('link: a question the phone\'s own proxy refused doesn\'t lose it', async () => {
   const page = appPage();
-  await drop(page);
-  assert.strictEqual(page.window.appEvents.linkLost(), true);
-  page.window.fetch('/app/x/api/state');
+  page.eventSources[0].error(true);
   await flush();
-  page.server.last().respond(200, '');
+  aboutCalls(page).forEach((call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' }));
   await flush();
   assert.strictEqual(page.window.appEvents.linkLost(), false);
+  assert.strictEqual(page.reloads.length, 1);
+  assert.deepStrictEqual(page.assigned, []);
+});
+
+asyncCase('link: nothing but its own question or the stream brings a lost one back', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  const { appEvents } = page.window;
+  // Asked in an earlier visit, and still arriving.
+  const old = settledState(page.window.apiJson('/app/x/api/big'));
+  await flush();
+  const body = page.server.last().respondStreaming(200, JSON_TYPE);
+  hide(page, true);
+  hide(page, false);
+  await answerReturn(page);
+  assert.strictEqual(heard.runs, 1);
+  await drop(page);
+  const still = (why) => {
+    assert.strictEqual(appEvents.linkLost(), true, why);
+    assert.strictEqual(heard.runs, 1, why);
+  };
+  still('lost');
+  body.push('{"a":');
+  await flush();
+  still('a late part of an old answer');
+  body.push('1}');
+  body.end();
+  await flush();
+  assert.deepStrictEqual(old.value, { a: 1 });
+  still('an old answer complete');
+  const ends = {
+    'a file the browser kept': ['/static/0123456789abcdef/app.js', 200],
+    'an answer to another read': ['/app/x/api/state', 200],
+    'an error': ['/app/x/api/state', 500],
+    'a denial': ['/app/x/api/state', 401],
+    'a refusal by the phone\'s proxy': ['/app/x/api/state', 403],
+  };
+  for (const [name, [url, status]] of Object.entries(ends)) {
+    for (const read of [() => page.window.fetch(url), () => page.window.apiJson(url, { noAuthRedirect: true })]) {
+      settledState(read());
+      await flush();
+      page.server.last().respond(status, '{}', status === 403 ? { 'X-SPL-Loopback-Refused': '1' } : JSON_TYPE);
+      await flush();
+      still(name);
+    }
+  }
+  await restore(page);
+  assert.strictEqual(appEvents.linkLost(), false);
+  assert.strictEqual(heard.runs, 2, 'one return');
+});
+
+asyncCase('link: only this visit\'s own reads keep a link from being called lost', async () => {
+  const reads = {
+    'an old read': [(page) => page.window.apiJson('/app/x/api/big'), true, true],
+    'a file': [(page) => page.window.fetch('/static/0123456789abcdef/app.js'), false, true],
+    'a read of this visit': [(page) => page.window.apiJson('/app/x/api/big'), false, false],
+  };
+  for (const [name, [read, older, lost]] of Object.entries(reads)) {
+    const page = appPage();
+    settledState(read(page));
+    await flush();
+    const call = page.server.last();
+    if (older) {
+      hide(page, true);
+      hide(page, false);
+      await answerReturn(page);
+    }
+    page.eventSources[0].error(true);
+    await flush();
+    const body = call.respondStreaming(200, JSON_TYPE);
+    await flush();
+    body.push('{');
+    await flush();
+    aboutCalls(page).forEach((asked) => asked.failTransport());
+    await flush();
+    assert.strictEqual(page.window.appEvents.linkLost(), lost, name);
+  }
 });
 
 asyncCase('link: a question that fails while an answer is still arriving finds nothing', async () => {

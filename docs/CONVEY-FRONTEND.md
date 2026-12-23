@@ -403,9 +403,10 @@ that end together are one return.
   Don't use both for the same read. `AppServices.visibleInterval` takes
   `{ local: true }` for something drawn from what the page already has.
 - `appEvents.linkLost()` is the one test for a lost link: something was asked,
-  nothing answered, and nothing has since. Any answer from the journal ends it. A
-  dropped stream, or a browser that says it is offline, only prompts the
-  question. `onConnectionState` also reports the event bus, which can be down
+  nothing answered, and nothing has since. Only the stream, or a good answer to
+  that same question, ends it: another read's answer can be a cached file, old, or
+  a refusal. A dropped stream, or a browser that says it is offline, only prompts
+  the question. `onConnectionState` also reports the event bus, which can be down
   while the journal still answers.
 
 **`/sse/events` wire contract.** Changes to it are additive only: the phone

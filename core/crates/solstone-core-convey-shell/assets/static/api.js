@@ -397,11 +397,28 @@
     return GATEWAY_STATUSES.has(response?.status) && !isLoopbackRefusal(response);
   }
 
-  // Any answer from the journal shows its link works, so nothing on the page
-  // has to wait for the stream to find that out.
-  function heard(response) {
-    if (isGatewayFailure(response) || isLoopbackRefusal(response)) return;
-    window.appEvents?.answered?.();
+  // Says when part of a read's answer arrives, for the question in websocket.js
+  // of whether the link is lost. Slow reads can hold every connection, and that
+  // question then waits out its time on a link that works. Only the journal's
+  // own answers count, not files the browser can have kept.
+  const API_PATH = /^\/(?:app\/[^/]+\/)?api\//;
+
+  function isApiUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      return url.origin === window.location.origin && API_PATH.test(url.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function arrivalsOf(value) {
+    const visit = window.appEvents?.visit?.();
+    const own = isApiUrl(value);
+    return (response) => {
+      if (!own || isGatewayFailure(response) || isLoopbackRefusal(response)) return;
+      window.appEvents?.arriving?.(visit);
+    };
   }
 
   function isTransportFailure(error) {
@@ -531,6 +548,7 @@
   // the stall clock. Any signal in `signals` aborts it.
   function boundedAttempt(url, fetchOptions, bounds, signals) {
     const controller = new Abort();
+    const arrived = arrivalsOf(url);
     let failure = null;
     let timer = null;
     const live = signals.filter(Boolean);
@@ -571,7 +589,7 @@
     }
     return started.then(
       (response) => {
-        heard(response);
+        arrived(response);
         arm('stall', bounds?.stallMs);
         const readText = async () => {
           try {
@@ -587,7 +605,7 @@
             for (;;) {
               const { done, value } = await reader.read();
               if (done) break;
-              heard(response);
+              arrived(response);
               arm('stall', bounds?.stallMs);
               text += decoder.decode(value, { stream: true });
             }
@@ -693,7 +711,6 @@
             controller.close();
             return;
           }
-          heard(response);
           attempt.progress();
           controller.enqueue(value);
         } catch (error) {
@@ -727,6 +744,7 @@
       return fetchImpl ? fetchImpl(input, init) : Promise.reject(new TypeError('fetch unavailable'));
     }
     const bounds = readBoundsFor(url);
+    const arrived = arrivalsOf(url);
     const controller = new Abort();
     const callerSignal = init?.signal || (isRequest(input) ? input.signal : null);
     let failure = null;
@@ -773,14 +791,17 @@
     }
     return started.then(
       (response) => {
-        heard(response);
+        arrived(response);
         arm('stall', bounds.stallMs);
         return streamedResponse({
           response,
           discard: finish,
           finish,
           unanswered,
-          progress: () => arm('stall', bounds.stallMs),
+          progress: () => {
+            arrived(response);
+            arm('stall', bounds.stallMs);
+          },
           stalled: () => failure
         });
       },
