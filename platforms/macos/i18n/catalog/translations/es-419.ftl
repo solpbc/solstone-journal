@@ -314,7 +314,7 @@ journal.mac.settings.the.journal.app.is.available = la app del diario { $version
 
 journal.mac.settings.the.journal.update.check.failed = falló la búsqueda de actualizaciones del diario.
 
-journal.mac.settings.update.failed.with.version = falló la búsqueda de actualizaciones. en la revisión anterior se encontró la versión { $version } de la app del diario.
+journal.mac.settings.update.failed.with.version = falló la búsqueda de actualizaciones. en una búsqueda anterior se encontró la versión { $version } de la app del diario.
 
 journal.mac.settings.update.needs.attention = la actualización necesita atención
 

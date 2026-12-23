@@ -352,7 +352,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7468652e6a6f75726e616c2e7570646174652e636865636b2e6661696c6564</key>
 	<string>falló la búsqueda de actualizaciones del diario.</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7570646174652e6661696c65642e776974682e76657273696f6e</key>
-	<string>falló la búsqueda de actualizaciones. en la revisión anterior se encontró la versión ⁨%1$@⁩ de la app del diario.</string>
+	<string>falló la búsqueda de actualizaciones. en una búsqueda anterior se encontró la versión ⁨%1$@⁩ de la app del diario.</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7570646174652e6e656564732e617474656e74696f6e</key>
 	<string>la actualización necesita atención</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e766965772e6a6f75726e616c2e75706461746573</key>

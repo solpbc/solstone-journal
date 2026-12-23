@@ -11438,7 +11438,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "falló la búsqueda de actualizaciones. en la revisión anterior se encontró la versión ⁨%1$@⁩ de la app del diario."
+            "value": "falló la búsqueda de actualizaciones. en una búsqueda anterior se encontró la versión ⁨%1$@⁩ de la app del diario."
           }
         },
         "fr": {
