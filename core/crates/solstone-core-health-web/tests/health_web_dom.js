@@ -1861,6 +1861,53 @@ test('a settled top line holds through a refresh, and a failed refresh is not al
   assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_OK');
 });
 
+test('an answer that says it does not know never ends in the good line', async () => {
+  const answered = async (changed = {}, brain = 'ready') => {
+    const env = createVerdictEnvironment();
+    for (const name of VERDICT_READS) {
+      await env.answer(name, name === 'info' ? { ...env.payloads.info, brain: { state: brain } }
+        : name === 'state' ? { ...env.payloads.state, ...changed } : undefined);
+    }
+    return env;
+  };
+  const backlog = (state, not_yet = null) => ({ verdict: 'no recent answer about the backlog', not_yet, freshness: { state } });
+  const good = { key: 'HEALTH_GLANCE_OK', warns: false };
+  const unchecked = { inventory: null };
+
+  for (const state of ['stale', 'unknown']) {
+    const env = await answered({ backlog: backlog(state) });
+    assert.strictEqual(env.elements.healthGlanceSentence.textContent, backlog(state).verdict, state);
+    assert.strictEqual(env.drawn().warns, true, state);
+  }
+  assert.deepStrictEqual((await answered({ backlog: backlog('fresh') })).drawn(), good);
+  assert.deepStrictEqual((await answered({ backlog: backlog('fresh'), work: unchecked })).drawn(),
+    { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', warns: true });
+  // Before the first night there is nothing to know yet.
+  assert.deepStrictEqual((await answered({ backlog: backlog('unknown', 'first_night'), work: unchecked })).drawn(), good);
+
+  // What is known to be wrong still leads.
+  const failing = { state: 'failing', text: 'search needs attention' };
+  const known = await answered({ backlog: backlog('stale'), work: unchecked, search_index: failing }, 'checking');
+  assert.strictEqual(known.elements.healthGlanceSentence.textContent, failing.text);
+
+  // A check under way reads as one, for as long as a read may stay out.
+  const env = await answered({}, 'checking');
+  assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false });
+  env.clock.now += 29999;
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false });
+  env.clock.now += 1;
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', warns: true });
+  // A new check starts the time again, however long the page has been open.
+  vm.runInContext("brainSnapshot = { state: 'checking' }", env.context);
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false });
+  vm.runInContext("brainSnapshot = { state: 'ready' }", env.context);
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), good);
+});
+
 test('items that can be tried again are a note under the good line, never a warning', async () => {
   const env = createVerdictEnvironment();
   const { render, cardinalQuantity } = env.context.window.JournalI18n;

@@ -2036,6 +2036,7 @@
       renderStoragePrivacy(payload.storage_privacy);
       renderWorkProgress(payload.work);
       state.searchIndex = payload.search_index || null;
+      state.backlog = payload.backlog || null;
       state.integrity = payload.integrity ?? null;
       state.journalDisk = payload.journal_disk ?? null;
       renderIntegrityCard(payload.integrity, payload.journal_disk);
@@ -4358,17 +4359,34 @@
   // answer lands. The limit is the shell's own bound for a read to start.
   const GLANCE_READ_LIMIT_MS = 30000;
 
+  // An answer that thinking is being checked holds for the same time. Nothing
+  // tells the page how that check ended, so it can't go on saying so.
+  let brainChecking = { snapshot: null, since: 0 };
+  function brainCheckLate(now) {
+    if (brainSnapshot?.state !== 'checking') return false;
+    if (brainChecking.snapshot !== brainSnapshot) brainChecking = { snapshot: brainSnapshot, since: now };
+    return now - brainChecking.since >= GLANCE_READ_LIMIT_MS;
+  }
+
   function selectUnsettledGlance(state, now) {
     const late = now - state.loadedAt >= GLANCE_READ_LIMIT_MS;
     const stateOut = !state.agentErrorsLoaded;
     if (state.healthStateFailed || (stateOut && late)) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
-    if (!brainSnapshot && (state.healthInfoSettled || late)) {
+    // An answer can also say that it doesn't know. A new journal's answers do,
+    // until its first pass, and that is no problem.
+    if (!state.backlog?.not_yet) {
+      if (['stale', 'unknown'].includes(state.backlog?.freshness?.state)) {
+        return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: state.backlog.verdict } };
+      }
+      if (state.work?.inventory === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    }
+    if (brainCheckLate(now) || (!brainSnapshot && (state.healthInfoSettled || late))) {
       return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: window.JournalI18n.render('journal.window.health.visible.text.processing.status.unavailable') } };
     }
     if (state.backupView.pending && late) {
       return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: window.JournalI18n.render('journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now') } };
     }
-    if (stateOut || !brainSnapshot || state.backupView.pending || !state.heldWorkCurrent || !Array.isArray(state.registeredClients)) return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
+    if (stateOut || !brainSnapshot || brainSnapshot.state === 'checking' || state.backupView.pending || !state.heldWorkCurrent || !Array.isArray(state.registeredClients)) return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     return null;
   }
 
