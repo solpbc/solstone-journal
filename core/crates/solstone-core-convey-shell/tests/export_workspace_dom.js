@@ -77,8 +77,13 @@ function createHarness(opts) {
   root.setAttribute('id', 'export-root');
   const winListeners = {};
   const timers = [];
+  // The shell's own short waits pass at once; its limits never come.
+  const soon = (fn, ms) => (ms <= 5000 ? setImmediate(fn) : null);
+  const returns = [];
+  const link = { lost: false };
   const doc = {
     activeElement: null,
+    addEventListener() {},
     createElement: (tag) => makeNode(tag),
     getElementById: (id) => (id === 'export-root' ? root : null),
   };
@@ -94,15 +99,17 @@ function createHarness(opts) {
         },
       },
     },
-    setTimeout(fn, ms) {
-      const id = timers.length + 1;
-      timers.push({ id, fn, ms, cleared: false });
-      return id;
-    },
-    clearTimeout(id) {
-      const t = timers.find((x) => x.id === id);
-      if (t) t.cleared = true;
-    },
+    setTimeout: soon,
+    clearTimeout: (id) => clearImmediate(id),
+    fetch: (url, init) => opts.fetch(url, init),
+    location: { pathname: '/app/export/', href: 'http://localhost/app/export/', origin: 'http://localhost' },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, performance,
+    appEvents: { linkLost: () => link.lost, onLink: () => () => {}, verify: async () => true },
+    solContinuity: { resting: () => link.lost, onReturn: () => () => {} },
+    SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
+    SurfaceState: { error: () => '<p class="surface-error"></p>' },
+    logError(error) { throw error; },
     addEventListener(type, fn) {
       (winListeners[type] = winListeners[type] || []).push(fn);
     },
@@ -124,6 +131,9 @@ function createHarness(opts) {
     sandbox.JournalClock.seed({ tz: opts.clock.tz, label: 'Journal' });
     sandbox.JournalClock.setNow(() => Date.parse(opts.clock.now));
   }
+  for (const name of ['api.js', 'store.js', 'writes.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'), sandbox, { filename: name });
+  }
   vm.runInContext(hostJs, sandbox, { filename: 'journal-web-host.js' });
   if (opts.olderPairedHost) {
     sandbox.solstoneJournalHost = { version: 2, types: ['import.pick'], send() {} };
@@ -137,8 +147,18 @@ function createHarness(opts) {
   const disposers = [];
   let readyState = null;
   const ctx = {
+    view: 'export',
     disposed: false,
-    fetch: opts.fetch,
+    read: (url, options) => sandbox.apiJson(url, options),
+    setTimeout: soon,
+    clearTimeout: (id) => clearImmediate(id),
+    visibleInterval(fn, ms) {
+      const timer = { id: timers.length + 1, fn, ms, cleared: false };
+      timers.push(timer);
+      disposers.push(() => { timer.cleared = true; });
+      return () => { timer.cleared = true; };
+    },
+    onReturn(fn) { returns.push(fn); return () => {}; },
     now: () => opts.nowMs || Date.parse('2026-11-26T17:15:00Z'),
     ready(kind) { readyState = kind; },
     on(target, type, fn) {
@@ -152,8 +172,13 @@ function createHarness(opts) {
   return {
     root,
     sandbox,
+    view: registeredView,
     clipboardWrites,
     timers,
+    link,
+    poll: () => timers.find((timer) => !timer.cleared),
+    // Back in use: each poll reads once, and so does the view without one.
+    comeBack() { link.lost = false; timers.filter((timer) => !timer.cleared).forEach((timer) => timer.fn()); returns.forEach((fn) => fn()); },
     getReady: () => readyState,
     emitNative(detail) {
       const evName = sandbox.solstoneExportContract.event;
@@ -166,17 +191,16 @@ function createHarness(opts) {
   };
 }
 
-function flush() {
-  return new Promise((resolve) => setImmediate(resolve));
+async function flush() {
+  for (let i = 0; i < 60; i += 1) await new Promise((resolve) => setImmediate(resolve));
 }
 
 function jsonResp(status, body) {
-  return Promise.resolve({
-    ok: status >= 200 && status < 300,
-    status,
-    json: () => Promise.resolve(body),
-  });
+  return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
 }
+// The status arrives and the body behind it doesn't.
+const cutResp = () => Promise.resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 }));
+const noAnswer = () => Promise.reject(new TypeError('Failed to fetch'));
 
 function sampleEstimate(overrides) {
   return Object.assign({
@@ -211,8 +235,13 @@ function sampleEstimate(overrides) {
 let passed = 0;
 
 async function run(name, fn) {
-  await fn();
-  passed += 1;
+  try {
+    await fn();
+    passed += 1;
+  } catch (error) {
+    error.message = `${name}: ${error.message}`;
+    throw error;
+  }
 }
 
 (async () => {
@@ -341,7 +370,7 @@ async function run(name, fn) {
       fetch: (url, init) => {
         if (init && init.method === 'DELETE') {
           if (deleteStatus === 200) state = { status: 'idle', other_requester_busy: false, active_job: null, ready: null };
-          return jsonResp(deleteStatus, {});
+          return jsonResp(deleteStatus, deleteStatus === 409 ? { code: 'active_download_in_progress' } : {});
         }
         return url.includes('/estimate') ? jsonResp(200, sampleEstimate()) : jsonResp(200, state);
       },
@@ -568,8 +597,8 @@ async function run(name, fn) {
       destination_display: '/tmp/solstone-journal-a.zip',
       can_reveal: true,
     });
-    assert.strictEqual(h.root.querySelector('[data-export-native-state="saved"]'), null, 'stale saved A must not hide ready B');
-    assert.strictEqual(h.root.querySelector('[data-export-cleanup-prompt="1"]'), null, 'stale saved A must not offer cleanup targeting B');
+    assert.ok(!h.root.querySelector('[data-export-native-state="saved"]'), 'stale saved A must not hide ready B');
+    assert.ok(!h.root.querySelector('[data-export-cleanup-prompt="1"]'), 'stale saved A must not offer cleanup targeting B');
     const saveBtn = h.root.querySelector('#exportPrimarySaveBtn');
     assert.ok(saveBtn, 'ready copy B remains saveable');
 
@@ -580,7 +609,7 @@ async function run(name, fn) {
       platform: 'android',
       destination_display: 'solstone-journal-a.zip',
     });
-    assert.strictEqual(h.root.querySelector('[data-export-native-state="handed_off"]'), null, 'stale handed_off A must not hide ready B');
+    assert.ok(!h.root.querySelector('[data-export-native-state="handed_off"]'), 'stale handed_off A must not hide ready B');
     assert.ok(h.root.querySelector('#exportPrimarySaveBtn'), 'ready copy B remains saveable after stale handed_off A');
 
     // Matching saved receipt for copy A when A is ready, then server rotates to B before user clicks Discard ->
@@ -861,11 +890,7 @@ async function run(name, fn) {
     // Queue a held ordinary 15s poll for stale A, then click explicit check which returns B first.
     stateResponders.push(
       () => new Promise((resolve) => {
-        heldPollResolve = () => resolve({
-          ok: true,
-          status: 200,
-          json: () => Promise.resolve({ status: 'ready', other_requester_busy: false, active_job: null, ready: copyA }),
-        });
+        heldPollResolve = () => resolve(jsonResp(200, { status: 'ready', other_requester_busy: false, active_job: null, ready: copyA }));
       }),
       () => jsonResp(200, { status: 'ready', other_requester_busy: false, active_job: null, ready: copyB }),
     );
@@ -909,13 +934,10 @@ async function run(name, fn) {
     let heldOlderForC = null;
     stateResponders.push(
       () => new Promise((resolve) => {
-        heldOlderForC = () => resolve({
-          ok: true,
-          status: 200,
-          json: () => Promise.resolve({ status: 'ready', other_requester_busy: false, active_job: null, ready: copyA }),
-        });
+        heldOlderForC = () => resolve(jsonResp(200, { status: 'ready', other_requester_busy: false, active_job: null, ready: copyA }));
       }),
-      () => jsonResp(503, { code: 'unavailable' }),
+      // A read asks again before it gives up.
+      ...Array.from({ length: 3 }, () => () => jsonResp(503, { code: 'unavailable' })),
       () => jsonResp(200, { status: 'ready', other_requester_busy: false, active_job: null, ready: copyC }),
     );
     const secondTimer = [...h.timers].reverse().find((t) => !t.cleared && t.ms === 15000);
@@ -953,6 +975,290 @@ async function run(name, fn) {
     assert.strictEqual(startsAfterC[1].sha256, copyC.sha256);
     assert.strictEqual(startsAfterC[1].etag, copyC.etag);
     assert.strictEqual(startsAfterC[1].download_path, copyC.download_path);
+    h.dispose();
+  });
+
+  // ---- changes whose reply is lost
+
+  const idle = { status: 'idle', other_requester_busy: false, active_job: null, ready: null };
+  const copyOf = (mode, id) => ({
+    export_id: id, mode, filename: `${id}.zip`, size_bytes: 1000, sha256: 'ab', etag: '"ab"',
+    created_at: '2026-11-26T17:14:00Z', days_count: 1, files_count: 1, download_path: `/d/${id}`, legacy_download_path: `/l/${id}`,
+  });
+  const readyState = (mode, id) => ({ ...idle, status: 'ready', ready: copyOf(mode, id) });
+  const preparing = (mode, id) => ({ ...idle, status: 'preparing', active_job: { job_id: id, mode, phase: 'scanning' } });
+
+  // A journal that keeps one copy, as the real one does: a start in another
+  // mode deletes the copy that is ready.
+  function exportJournal(state = idle) {
+    const j = { state, estimate: sampleEstimate(), mode: 'ok', sent: [], commits: 0, deleted: [], reads: 0, dead: false };
+    j.fetch = (url, init) => {
+      const path = new URL(url, 'http://localhost').pathname;
+      const method = init?.method || 'GET';
+      if (method === 'GET') {
+        j.reads += 1;
+        if (j.dead) return noAnswer();
+        return jsonResp(200, path.endsWith('/estimate') ? j.estimate : j.state);
+      }
+      j.sent.push(`${method} ${path}`);
+      if (j.mode === 'never') return noAnswer();
+      if (j.mode === 'denied') return jsonResp(403, { reason_code: 'pl_revoked' });
+      if (typeof j.mode === 'object') return jsonResp(j.mode.status, { code: j.mode.code });
+      j.commits += 1;
+      let answer = {};
+      if (path.endsWith('/refresh')) j.estimate = answer = { ...j.estimate, status: 'measuring' };
+      else if (path.endsWith('/jobs')) {
+        const { mode } = JSON.parse(init.body);
+        if (j.state.ready) j.deleted.push(j.state.ready.export_id);
+        j.state = preparing(mode, 'job-1');
+        answer = { status: 'preparing', job_id: 'job-1', mode };
+      } else if (path.endsWith('/cancel')) j.state = { ...idle, status: 'cancelled' };
+      else if (method === 'DELETE') j.state = idle;
+      if (j.mode === 'commit-lost') return noAnswer();
+      if (j.mode === 'commit-cut') return cutResp();
+      if (j.mode.startsWith('commit-')) return jsonResp(Number(j.mode.slice(7)), { error: 'boom' });
+      return jsonResp(202, answer);
+    };
+    return j;
+  }
+  async function open(j, options = {}) {
+    const h = createHarness({ fetch: j.fetch, ...options });
+    h.notice = () => h.root.querySelector('[data-export-unsettled]')?.textContent || '';
+    h.press = async (id) => { h.root.querySelector(id).click(); await flush(); };
+    h.unsettled = (state = 'unconfirmed') => h.sandbox.SolWrites.unsettledText(state);
+    await flush();
+    return h;
+  }
+  const failed = (h) => Boolean(h.root.querySelector('[data-export-error]'));
+
+  for (const mode of ['commit-500', 'commit-503', 'commit-cut', 'commit-lost']) {
+    await run(`a start, ${mode}: shown under way, sent once`, async () => {
+      const j = exportJournal();
+      const h = await open(j);
+      j.mode = mode;
+      await h.press('#exportPrepareBtn');
+      assert.deepStrictEqual([j.sent.length, j.commits], [1, 1]);
+      assert.ok(h.root.querySelector('#exportCancelPrepBtn') && !failed(h) && h.notice() === '');
+      assert.strictEqual(h.poll().ms, 1000, 'and followed');
+      h.dispose();
+    });
+
+    await run(`a cancel, ${mode}: shown cancelled, sent once`, async () => {
+      const j = exportJournal(preparing('full', 'job-1'));
+      const h = await open(j);
+      j.mode = mode;
+      await h.press('#exportCancelPrepBtn');
+      assert.deepStrictEqual([j.sent.length, j.commits], [1, 1]);
+      assert.ok(h.root.querySelector('#exportPrepareBtn') && h.notice() === '');
+      h.dispose();
+    });
+
+    await run(`a discard, ${mode}: the usual receipt, sent once`, async () => {
+      const j = exportJournal(readyState('full', 'exp_1'));
+      const h = await open(j);
+      j.mode = mode;
+      await h.press('#exportDiscardOpenBtn');
+      await h.press('#exportDiscardConfirmBtn');
+      assert.deepStrictEqual([j.sent.length, j.commits], [1, 1]);
+      assert.ok(h.root.querySelector('[data-export-discarded="1"]') && h.notice() === '');
+      h.dispose();
+    });
+
+    await run(`a new count, ${mode}: shown under way`, async () => {
+      const j = exportJournal();
+      const h = await open(j);
+      j.mode = mode;
+      await h.press('#exportRecheckBtn');
+      assert.deepStrictEqual([j.sent.length, j.commits, h.poll().ms, h.notice()], [1, 1, 1000, '']);
+      h.dispose();
+    });
+  }
+
+  await run('a start that never landed says so, claims no failure, and asks before it goes again', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportPrepareBtn');
+    assert.ok(h.notice() === h.unsettled() && !failed(h));
+    assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'), 'it works at once');
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([h.sandbox.SolQuestion.asked, j.sent.length], [1, 1]);
+    h.sandbox.SolQuestion.yes = true;
+    j.mode = 'ok';
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([j.sent.length, j.commits], [2, 1]);
+    h.dispose();
+  });
+
+  await run('a copy that finished unseen is shown, not deleted by a start in the other mode', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportPrepareBtn');
+    // It had landed after all, and its copy is ready.
+    j.state = readyState('full', 'exp_1');
+    j.mode = 'ok';
+    const light = h.root.querySelector('[value="without_processed_media"]');
+    light.fire('change');
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([j.deleted, j.sent.length], [[], 1]);
+    assert.ok(h.root.querySelector('#exportPrimaryDownloadLink'), 'the finished copy');
+    h.dispose();
+  });
+
+  await run("a start whose journal can't be read is not sent", async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.dead = true;
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([j.sent.length, h.notice()], [0, h.unsettled('not_sent')]);
+    assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+    h.dispose();
+  });
+
+  await run("a start the journal refuses gives the journal's reason; one refused access claims nothing", async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = { status: 409, code: 'insufficient_journal_space' };
+    await h.press('#exportPrepareBtn');
+    assert.ok(h.root.querySelector('[data-export-error="insufficient_journal_space"]') && h.notice() === '');
+    j.mode = { status: 500, code: 'prepare_failed' };
+    await h.press('#exportPrepareBtn');
+    assert.ok(h.root.querySelector('[data-export-error="prepare_failed"]'));
+    assert.strictEqual(h.sandbox.SolQuestion.asked, 0, 'a refused start leaves nothing to ask about');
+    j.mode = 'denied';
+    await h.press('#exportPrepareBtn');
+    assert.ok(!failed(h) && !h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+    h.dispose();
+  });
+
+  await run('a double press on a start sends one', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    const button = h.root.querySelector('#exportPrepareBtn');
+    button.click();
+    button.click();
+    await flush();
+    assert.deepStrictEqual([j.sent.length, h.notice()], [1, '']);
+    h.dispose();
+  });
+
+  await run('a change that was made stays shown when the read after it fails', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    const fetch = j.fetch;
+    // Everything after the change itself goes unanswered.
+    const thenDead = (press) => { h.sandbox.fetch = (url, init) => fetch(url, init).finally(() => { if (init?.method) j.dead = true; }); return press(); };
+    await thenDead(() => h.press('#exportPrepareBtn'));
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && !failed(h));
+    assert.strictEqual(h.poll().ms, 1000);
+    h.dispose();
+  });
+
+  await run('a cancel or a discard that never landed says so, and its button works again', async () => {
+    const j = exportJournal(preparing('full', 'job-1'));
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportCancelPrepBtn');
+    assert.ok(h.notice() === h.unsettled() && !h.root.querySelector('#exportCancelPrepBtn').hasAttribute('disabled'));
+    j.state = readyState('full', 'exp_1');
+    h.poll().fn();
+    await flush();
+    assert.strictEqual(h.notice(), '', 'gone once the state moves on');
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    assert.ok(h.notice() === h.unsettled() && h.root.querySelector('#exportDiscardConfirmBtn'), 'the question stays');
+    assert.ok(!h.root.querySelector('[data-export-discarded="1"]'));
+    h.dispose();
+  });
+
+  await run('a cancelled copy that takes a moment to stop is waited for', async () => {
+    const j = exportJournal(preparing('full', 'job-1'));
+    const h = await open(j);
+    const fetch = j.fetch;
+    let reads = 0;
+    h.sandbox.fetch = (url, init) => (!init?.method && j.commits && ++reads < 3 ? jsonResp(200, preparing('full', 'job-1')) : fetch(url, init));
+    j.mode = 'commit-lost';
+    await h.press('#exportCancelPrepBtn');
+    assert.ok(h.root.querySelector('#exportPrepareBtn') && h.notice() === '');
+    h.dispose();
+  });
+
+  await run('a new count that never landed goes back to the sizes there were', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportRecheckBtn');
+    assert.ok(h.root.querySelector('#exportRecheckBtn') && h.notice() === h.unsettled());
+    h.dispose();
+  });
+
+  await run('a first load that gets nothing is an error, not a count under way', async () => {
+    const j = exportJournal();
+    j.dead = true;
+    const h = await open(j);
+    assert.strictEqual(h.getReady(), 'error');
+    assert.ok(!h.root.querySelector('#exportPrepareBtn') && h.root.innerHTML.includes('surface-error'));
+    h.dispose();
+    // One of the two is enough to draw, and the other is asked for again.
+    const half = exportJournal();
+    const fetch = half.fetch;
+    let lost = true;
+    half.fetch = (url, init) => (lost && url.includes('/estimate') ? noAnswer() : fetch(url, init));
+    const h2 = await open(half);
+    assert.strictEqual(h2.getReady(), 'content');
+    assert.ok(!h2.root.querySelector('.export-prog-track'), 'nothing is said to be measured');
+    lost = false;
+    h2.poll().fn();
+    await flush();
+    assert.ok(h2.root.querySelector('#exportRecheckBtn'));
+    h2.dispose();
+  });
+
+  await run('what the view says it needs is what mounting asks for', async () => {
+    for (const [state, wanted] of [
+      [idle, ['/app/export/api/state', '/app/export/api/estimate']],
+      [preparing('full', 'job-1'), ['/app/export/api/state']],
+      [readyState('full', 'exp_1'), ['/app/export/api/state']],
+    ]) {
+      const j = exportJournal(state);
+      const read = [];
+      const h = await open(j, { fetch: (url, init) => { read.push(url); return j.fetch(url, init); } });
+      const asked = [];
+      await h.view.needs({ pathname: '/app/export/', search: '', hash: '', day: null }, async (url) => { asked.push(url); return url.endsWith('/state') ? state : j.estimate; });
+      assert.deepStrictEqual(asked, wanted);
+      asked.forEach((url) => assert.ok(read.includes(url), url));
+      h.dispose();
+    }
+  });
+
+  await run('a page at rest is read once when it is back in use', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    assert.ok(!h.poll(), 'nothing under way, nothing polled');
+    const reads = j.reads;
+    j.state = readyState('full', 'exp_1');
+    h.comeBack();
+    await flush();
+    assert.strictEqual(j.reads, reads + 2);
+    assert.ok(h.root.querySelector('#exportPrimaryDownloadLink'), 'a copy made elsewhere is shown');
+    h.comeBack();
+    await flush();
+    assert.strictEqual(j.reads, reads + 3, 'a poll reads for itself');
+    h.dispose();
+  });
+
+  await run('a second press on save starts no second save', async () => {
+    const sent = [];
+    const nativeHost = { version: 2, types: ['export.start', 'export.status'], send(msg) { sent.push(msg.type); return undefined; } };
+    const h = await open(exportJournal(readyState('full', 'exp_1')), { nativeHost });
+    const save = h.root.querySelector('#exportPrimarySaveBtn');
+    save.click();
+    save.click();
+    assert.strictEqual(sent.filter((type) => type === 'export.start').length, 1);
+    assert.ok(h.root.querySelector('#exportPrimarySaveBtn').hasAttribute('disabled'));
+    h.emitNative({ phase: 'cancelled', export_id: 'exp_1' });
+    assert.ok(!h.root.querySelector('#exportPrimarySaveBtn').hasAttribute('disabled'), 'the app has said how it stands');
     h.dispose();
   });
 

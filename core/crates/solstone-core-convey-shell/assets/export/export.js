@@ -933,6 +933,16 @@
     return nodes;
   }
 
+  // What became of a change that isn't known to be made.
+  function appendNotice(doc, root, ui) {
+    if (!ui.notice) return;
+    const band = el(doc, 'div', 'export-band is-warn');
+    band.setAttribute('role', 'alert');
+    band.setAttribute('data-export-unsettled', '1');
+    band.appendChild(el(doc, 'p', null, ui.notice));
+    root.appendChild(band);
+  }
+
   function render(doc, root, ui, actions) {
     root.textContent = '';
 
@@ -955,6 +965,7 @@
       for (const node of renderNativeTransfer(doc, nativeState, ready, estimate, ui.openFolds, actions)) {
         root.appendChild(node);
       }
+      appendNotice(doc, root, ui);
       return 'content';
     }
 
@@ -1004,6 +1015,7 @@
       root.appendChild(track);
 
       root.appendChild(el(doc, 'p', 'export-hint', t('journal.window.export.preparing.background')));
+      appendNotice(doc, root, ui);
 
       const row = el(doc, 'div', 'export-actions');
       row.appendChild(
@@ -1154,6 +1166,7 @@
         conflict.appendChild(el(doc, 'p', null, t('journal.window.export.ready.discard.active')));
         root.appendChild(conflict);
       }
+      appendNotice(doc, root, ui);
 
       const hasNative = actions.hasNativeExportHost();
       const row = el(doc, 'div', 'export-actions');
@@ -1163,7 +1176,7 @@
             id: 'exportPrimarySaveBtn',
             focusKey: 'save-copy',
             variant: 'is-primary',
-            disabled: isUnconfirmedCopyError,
+            disabled: isUnconfirmedCopyError || ui.savingNative,
             label: t('journal.window.export.ready.save'),
             onClick: () => {
               if (!isUnconfirmedCopyError) actions.startNativeSave(ready);
@@ -1307,6 +1320,7 @@
     } else if (ui.startError) {
       root.appendChild(renderErrorCard(doc, Object.assign({ mode: ui.mode }, ui.startError), estimate, actions));
     }
+    appendNotice(doc, root, ui);
 
     if (state && state.other_requester_busy) {
       const busy = el(doc, 'div', 'export-band is-calm');
@@ -1316,9 +1330,24 @@
     }
 
     // Measuring / freshness bar.
-    const isMeasuring = !estimate || estimate.status === 'measuring';
+    // No answer about the size isn't a measure still under way.
+    const isUnread = !estimate && ui.estimateUnread;
+    const isMeasuring = !isUnread && (!estimate || estimate.status === 'measuring');
     const breakdown = estimate && estimate.breakdown;
-    if (isMeasuring) {
+    if (isUnread) {
+      const unread = el(doc, 'div', 'export-fresh-row');
+      unread.setAttribute('role', 'status');
+      unread.appendChild(el(doc, 'span', null, t('journal.window.shared.app.window.explanation.couldn.t.load.this.section')));
+      unread.appendChild(
+        createButton(doc, {
+          focusKey: 'measure-retry',
+          variant: 'is-small',
+          label: t('journal.window.export.check.again'),
+          onClick: () => actions.refreshEstimate(),
+        })
+      );
+      root.appendChild(unread);
+    } else if (isMeasuring) {
       const progress = estimate && estimate.progress;
       const fresh = el(doc, 'div', 'export-fresh-row');
       fresh.setAttribute('role', 'status');
@@ -1555,10 +1584,16 @@
       dismissedTerminal: false,
       dismissedSavedCleanup: false,
       startError: null,
+      notice: '',
+      savingNative: false,
+      estimateUnread: false,
+      stateUnread: false,
     };
 
     let reported = false;
-    let pollTimer = null;
+    let loaded = false;
+    let stopPoll = null;
+    let pollEvery = 0;
     let reqCounter = 0;
     let stateReqSeq = 0;
     let latestAppliedStateSeq = 0;
@@ -1566,7 +1601,6 @@
     let estimateReqSeq = 0;
     let latestAppliedEstimateSeq = 0;
     let minAcceptedEstimateSeq = 0;
-    const fetchFn = ctx.fetch || global.fetch.bind(global);
     const nowFn = ctx.now || (() => Date.now());
 
     function makeRequestId() {
@@ -1584,14 +1618,21 @@
       try {
         const res = pair.host.send(msg);
         if (res && typeof res.then === 'function') {
-          res.then((reply) => handleNativeReply(type, reply)).catch(() => {});
+          res.then((reply) => handleNativeReply(type, reply)).catch(() => nativeAnswered());
         } else if (replyIsObject(res)) {
           handleNativeReply(type, res);
         }
         return res;
       } catch (_err) {
+        nativeAnswered();
         return null;
       }
+    }
+
+    function nativeAnswered() {
+      if (!ui.savingNative) return;
+      ui.savingNative = false;
+      draw();
     }
 
     function replyIsObject(val) {
@@ -1619,6 +1660,7 @@
 
     function applyNativeStatus(detail) {
       if (ctx.disposed || !detail || typeof detail !== 'object') return;
+      ui.savingNative = false;
       if (detail.phase === 'idle' || detail.phase === 'cancelled') {
         ui.nativeState = null;
       } else {
@@ -1627,37 +1669,44 @@
       draw();
     }
 
-    function clearPollTimer() {
-      if (pollTimer) {
-        global.clearTimeout(pollTimer);
-        pollTimer = null;
-      }
+    function endPoll() {
+      stopPoll?.();
+      stopPoll = null;
+      pollEvery = 0;
     }
 
+    // Reads again while something is under way, and what couldn't be read.
     function schedulePoll() {
-      clearPollTimer();
-      if (ctx.disposed || ui.refreshingCopy) return;
-      const needsFast =
-        (ui.estimate && ui.estimate.status === 'measuring') ||
-        (ui.state && ui.state.status === 'preparing');
-      const needsSlow = ui.state && ui.state.status === 'ready';
-      if (!needsFast && !needsSlow) return;
-      const delay = needsFast ? POLL_FAST_MS : POLL_READY_MS;
-      pollTimer = global.setTimeout(() => {
-        pollTimer = null;
-        if (ctx.disposed || ui.refreshingCopy) return;
-        const tasks = [];
-        if (ui.estimate && ui.estimate.status === 'measuring') tasks.push(loadEstimate());
-        if (ui.state && (ui.state.status === 'preparing' || ui.state.status === 'ready')) {
-          tasks.push(loadState());
-        }
-        Promise.all(tasks).then((applied) => {
-          if (!ctx.disposed) {
-            if (applied.some(Boolean)) draw();
-            if (!pollTimer) schedulePoll();
-          }
-        });
-      }, delay);
+      if (ctx.disposed) return;
+      const fast = ui.estimate?.status === 'measuring' || ui.state?.status === 'preparing';
+      const slow = !ui.estimate || needsState();
+      const every = ui.refreshingCopy ? 0 : fast ? POLL_FAST_MS : slow ? POLL_READY_MS : 0;
+      if (every === pollEvery) return;
+      endPoll();
+      if (!every) return;
+      pollEvery = every;
+      stopPoll = ctx.visibleInterval(() => reread(!ui.estimate || ui.estimate.status === 'measuring', needsState()), every);
+    }
+
+    function needsState() {
+      return !ui.state || ui.stateUnread || ui.state.other_requester_busy || ['preparing', 'ready'].includes(ui.state.status);
+    }
+
+    function reread(estimate, state) {
+      if (ctx.disposed || ui.refreshingCopy) return undefined;
+      return Promise.all([estimate && loadEstimate(), state && loadState()]).then((applied) => {
+        if (ctx.disposed) return;
+        if (applied.some(Boolean)) draw();
+        schedulePoll();
+      });
+    }
+
+    // The saved state, and what is drawn from it.
+    async function reload(...reads) {
+      await Promise.all(reads);
+      if (ctx.disposed) return;
+      draw();
+      schedulePoll();
     }
 
     function loadEstimate(opts) {
@@ -1665,16 +1714,23 @@
       if (opts && opts.authoritative) {
         minAcceptedEstimateSeq = seq;
       }
-      return fetchFn(API_ESTIMATE, { headers: { Accept: 'application/json' } })
-        .then((res) => (res && res.ok ? res.json() : null))
+      return ctx.read(API_ESTIMATE, { fresh: Boolean(opts && opts.authoritative) })
         .then((data) => {
           if (!data || ctx.disposed) return false;
           if (seq < latestAppliedEstimateSeq || seq < minAcceptedEstimateSeq) return false;
           latestAppliedEstimateSeq = seq;
           ui.estimate = data;
+          ui.estimateUnread = false;
           return true;
         })
-        .catch(() => false);
+        .catch(() => {
+          ui.estimateUnread = true;
+          return false;
+        });
+    }
+
+    function readState() {
+      return ctx.read(API_STATE, { fresh: true });
     }
 
     function loadState(opts) {
@@ -1682,8 +1738,7 @@
       if (opts && opts.authoritative) {
         minAcceptedStateSeq = seq;
       }
-      return fetchFn(API_STATE, { headers: { Accept: 'application/json' } })
-        .then((res) => (res && res.ok ? res.json() : null))
+      return (opts && opts.authoritative ? readState() : ctx.read(API_STATE))
         .then((data) => {
           if (!data || ctx.disposed) return false;
           if (seq < latestAppliedStateSeq || seq < minAcceptedStateSeq) return false;
@@ -1691,9 +1746,12 @@
           const prevStatus = ui.state && ui.state.status;
           const prevReadyId = ui.state && ui.state.ready && ui.state.ready.export_id;
           const nextReadyId = data.ready && data.ready.export_id;
+          const newJob = ui.state?.active_job?.job_id !== data.active_job?.job_id;
           ui.state = data;
+          ui.stateUnread = false;
           if (data.status !== 'preparing') ui.cancellingPrep = false;
-          if (prevStatus !== data.status || prevReadyId !== nextReadyId) {
+          if (prevStatus !== data.status || prevReadyId !== nextReadyId || newJob) {
+            ui.notice = '';
             ui.dismissedTerminal = false;
             ui.confirmDiscard = false;
             ui.discardConflict = false;
@@ -1711,7 +1769,25 @@
           }
           return true;
         })
-        .catch(() => false);
+        .catch(() => {
+          ui.stateUnread = true;
+          return false;
+        });
+    }
+
+    function change(subject, url, init, options) {
+      return global.SolWrites.settle(ctx, {
+        subject,
+        intent: JSON.stringify([init.method, url, init.body ?? null]),
+        send: () => ctx.read(url, { ...init, noAuthRedirect: true }),
+        late: () => reload(loadState({ authoritative: true })),
+        ...options,
+      });
+    }
+
+    // The journal gives these codes only before it changes anything.
+    function refusedWith(...codes) {
+      return (error) => codes.includes(error.payload?.code);
     }
 
     const actions = {
@@ -1725,71 +1801,107 @@
         ui.startError = null;
         draw();
       },
-      refreshEstimate() {
+      async refreshEstimate() {
         const seq = ++estimateReqSeq;
         minAcceptedEstimateSeq = seq;
-        ui.estimate = Object.assign({}, ui.estimate || {}, { status: 'measuring' });
+        const before = ui.estimate;
+        ui.notice = '';
+        ui.estimate = Object.assign({}, before || {}, { status: 'measuring' });
         draw();
-        fetchFn(API_ESTIMATE_REFRESH, { method: 'POST', headers: { Accept: 'application/json' } })
-          .then((res) => (res && res.ok ? res.json() : null))
-          .then((data) => {
-            if (data && !ctx.disposed && seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
-              latestAppliedEstimateSeq = seq;
-              ui.estimate = data;
-            }
-            if (!ctx.disposed) {
-              draw();
-              schedulePoll();
-            }
-          })
-          .catch(() => {});
+        const result = await change('estimate', API_ESTIMATE_REFRESH, { method: 'POST' }, {
+          kind: 'measure',
+          repeatable: true,
+          check: () => ctx.read(API_ESTIMATE, { fresh: true }),
+          shown: (estimate) => estimate.status === 'measuring' || estimate.measured_at !== before?.measured_at,
+          late: undefined,
+        });
+        if (ctx.disposed || result.state === 'dropped') return;
+        if (result.state !== 'saved') {
+          ui.estimate = before;
+          ui.notice = global.SolWrites.unsettledText(result.state);
+        } else if (!result.value) {
+          await loadEstimate({ authoritative: true });
+        } else if (seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
+          latestAppliedEstimateSeq = seq;
+          ui.estimate = result.value;
+        }
+        await reload();
       },
-      startPrepare() {
+      async startPrepare() {
+        if (ui.startingJob) return;
+        const mode = ui.mode;
         ui.startingJob = true;
         ui.startError = null;
+        ui.notice = '';
         ui.discardedBytes = null;
         ui.dismissedTerminal = true;
         draw();
-        fetchFn(API_JOBS, {
+        // Making a copy deletes the one that is ready. One this page doesn't
+        // know of, from an earlier press or another page, is shown instead.
+        const known = await loadState({ authoritative: true });
+        if (ctx.disposed) return;
+        if (!known || ['preparing', 'ready'].includes(ui.state.status)) {
+          ui.startingJob = false;
+          if (!known) ui.notice = global.SolWrites.unsettledText('not_sent');
+          await reload();
+          return;
+        }
+        const lastJob = ui.state.active_job?.job_id;
+        const result = await change('prepared-copy', API_JOBS, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ mode: ui.mode, replace: false }),
-        })
-          .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
-          .then(({ ok, body }) => {
-            if (ctx.disposed) return;
-            ui.startingJob = false;
-            if (!ok) {
-              ui.startError = { code: (body && body.code) || 'prepare_failed' };
-              draw();
-              return;
-            }
-            return loadState({ authoritative: true }).then(() => {
-              if (!ctx.disposed) {
-                draw();
-                schedulePoll();
-              }
-            });
-          })
-          .catch(() => {
-            if (ctx.disposed) return;
-            ui.startingJob = false;
-            ui.startError = { code: 'prepare_failed' };
-            draw();
-          });
+          body: JSON.stringify({ mode, replace: false }),
+        }, {
+          kind: 'prepare',
+          refused: refusedWith('export_busy', 'active_download_in_progress', 'insufficient_journal_space', 'export_staging_unavailable', 'prepare_failed'),
+          check: readState,
+          shown: (state) => state.ready?.mode === mode
+            || (state.active_job?.mode === mode && (state.status === 'preparing' || state.active_job.job_id !== lastJob)),
+        });
+        if (ctx.disposed) return;
+        ui.startingJob = false;
+        if (result.state === 'saved') {
+          // Under way whatever becomes of the next read.
+          if (result.value?.status === 'preparing') {
+            ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
+          }
+        } else if (result.state === 'refused') {
+          ui.startError = { code: result.error.payload.code };
+        } else {
+          ui.notice = global.SolWrites.unsettledText(result.state);
+        }
+        if (['saved', 'refused'].includes(result.state)) await reload(loadState({ authoritative: true }));
+        else await reload();
       },
-      cancelPrepare(jobId) {
+      async cancelPrepare(jobId) {
+        if (ui.cancellingPrep) return;
         ui.cancellingPrep = true;
+        ui.notice = '';
         draw();
-        fetchFn(`${API_JOBS}/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' })
-          .then(() => loadState({ authoritative: true }))
-          .then(() => {
-            if (!ctx.disposed) {
-              draw();
-              schedulePoll();
+        const running = (state) => state.status === 'preparing' && state.active_job?.job_id === jobId;
+        const result = await change(`job:${jobId}`, `${API_JOBS}/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' }, {
+          kind: 'cancel',
+          // Not found is a copy that is no longer being made.
+          refused: [404],
+          // A cancelled copy takes a moment to stop.
+          check: async () => {
+            let state = await readState();
+            for (let i = 0; i < 5 && running(state); i += 1) {
+              await new Promise((resolve) => ctx.setTimeout(resolve, POLL_FAST_MS));
+              state = await readState();
             }
-          })
-          .catch(() => {});
+            return state;
+          },
+          shown: (state) => !running(state),
+        });
+        if (ctx.disposed) return;
+        if (['saved', 'refused'].includes(result.state)) {
+          await reload(loadState({ authoritative: true }));
+          return;
+        }
+        ui.cancellingPrep = false;
+        ui.notice = global.SolWrites.unsettledText(result.state);
+        await reload();
       },
       openDiscardConfirm() {
         ui.confirmDiscard = true;
@@ -1800,39 +1912,44 @@
         ui.confirmDiscard = false;
         draw();
       },
-      confirmDiscardNow(expectedExportId, expectedSizeBytes) {
+      async confirmDiscardNow(expectedExportId, expectedSizeBytes) {
         const ready = ui.state && ui.state.ready;
         if (!ready) return;
         const targetId = expectedExportId || ready.export_id;
         if (ready.export_id !== targetId) return;
         const sizeBytes = typeof expectedSizeBytes === 'number' ? expectedSizeBytes : ready.size_bytes;
-        fetchFn(`/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' })
-          .then((res) => {
-            if (ctx.disposed) return;
-            if (res.status === 409) {
-              ui.discardConflict = true;
-              ui.confirmDiscard = false;
-              draw();
-              return;
-            }
-            if (!res.ok) {
-              ui.confirmDiscard = false;
-              return loadState({ authoritative: true }).then(() => {
-                if (!ctx.disposed) draw();
-              });
-            }
-            ui.confirmDiscard = false;
-            ui.discardConflict = false;
-            ui.discardedBytes = sizeBytes;
-            ui.nativeState = null;
-            return Promise.all([loadState({ authoritative: true }), loadEstimate({ authoritative: true })]).then(() => {
-              if (!ctx.disposed) {
-                draw();
-                schedulePoll();
-              }
-            });
-          })
-          .catch(() => {});
+        ui.notice = '';
+        const result = await change(`copy:${targetId}`, `/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' }, {
+          kind: 'discard',
+          refused: refusedWith('export_not_found', 'active_download_in_progress', 'export_staging_unavailable'),
+          check: readState,
+          shown: (state) => state.ready?.export_id !== targetId,
+        });
+        if (ctx.disposed || result.state === 'dropped') return;
+        if (result.state === 'refused') {
+          ui.confirmDiscard = false;
+          if (result.error.payload.code === 'active_download_in_progress') {
+            ui.discardConflict = true;
+            draw();
+            return;
+          }
+          await reload(loadState({ authoritative: true }));
+          return;
+        }
+        if (result.state !== 'saved') {
+          ui.notice = global.SolWrites.unsettledText(result.state);
+          await reload();
+          return;
+        }
+        ui.confirmDiscard = false;
+        ui.discardConflict = false;
+        ui.discardedBytes = sizeBytes;
+        ui.nativeState = null;
+        // Gone whatever becomes of the next read.
+        if (ui.state?.ready?.export_id === targetId) {
+          ui.state = Object.assign({}, ui.state, { status: 'idle', active_job: null, ready: null });
+        }
+        await reload(loadState({ authoritative: true }), loadEstimate({ authoritative: true }));
       },
       dismissSavedCleanup() {
         ui.dismissedSavedCleanup = true;
@@ -1870,8 +1987,12 @@
       },
       startNativeSave(ready) {
         const contract = getExportContract();
-        if (!contract) return;
+        if (!contract || ui.savingNative) return;
         ui.dismissedSavedCleanup = false;
+        // Until the app says how it stands, a second press would start a second save.
+        ui.savingNative = true;
+        ctx.setTimeout(nativeAnswered, 10000);
+        draw();
         sendNative(contract.start, {
           export_id: ready.export_id,
           download_path: ready.download_path,
@@ -1893,7 +2014,7 @@
       },
       refreshCurrentCopy() {
         if (ui.refreshingCopy) return;
-        clearPollTimer();
+        endPoll();
         ui.refreshingCopy = true;
         draw();
         Promise.all([loadState({ authoritative: true }), loadEstimate({ authoritative: true })])
@@ -1938,6 +2059,8 @@
     };
 
     function draw() {
+      // Until the first reads are back there is only a running save to show.
+      if (!loaded && !ui.nativeState) return;
       const active = doc.activeElement;
       const focusKey = active && typeof active.getAttribute === 'function'
         ? active.getAttribute('data-export-focus')
@@ -1946,7 +2069,7 @@
       if (focusKey) {
         const again = Array.from(root.querySelectorAll('[data-export-focus]'))
           .find((node) => node.getAttribute('data-export-focus') === focusKey);
-        if (again && typeof again.focus === 'function') again.focus();
+        if (again && typeof again.focus === 'function') again.focus({ preventScroll: true });
       }
       if (!reported) {
         reported = true;
@@ -1970,18 +2093,29 @@
       }
     }
 
-    ctx.onDispose(() => {
-      if (pollTimer) {
-        global.clearTimeout(pollTimer);
-        pollTimer = null;
-      }
-    });
+    ctx.onReturn(() => (stopPoll ? undefined : reread(true, true)));
 
-    Promise.all([loadEstimate(), loadState()]).then(() => {
-      if (ctx.disposed) return;
-      draw();
-      schedulePoll();
-    });
+    function load() {
+      return Promise.all([loadEstimate(), loadState()]).then(([estimate, state]) => {
+        if (ctx.disposed) return;
+        if (!estimate && !state && !reported) {
+          root.innerHTML = global.SurfaceState.error({ retry: true });
+          root.querySelector('.surface-state-retry')?.addEventListener('click', load);
+          ctx.ready('error');
+          return;
+        }
+        loaded = true;
+        draw();
+        schedulePoll();
+      });
+    }
+    load();
+  }
+
+  // A copy that is ready or being made is drawn without the sizes.
+  async function needs(_route, read) {
+    const state = await read(API_STATE);
+    if (!['preparing', 'ready'].includes(state?.status)) await read(API_ESTIMATE);
   }
 
   const api = {
@@ -1994,6 +2128,6 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('export', { mount });
+    global.SolViews.register('export', { needs, mount });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
