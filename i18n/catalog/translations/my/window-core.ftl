@@ -3614,15 +3614,15 @@ journal.window.shared.mount.workspace.button.label.try.again = ထပ်စမ�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
 
-journal.window.shared.move.opening.view = { $view } စာမျက်နှာကို ဖွင့်နေသည်…
+journal.window.shared.move.opening.view = “{ $view }” မြင်ကွင်းကို ဖွင့်နေသည်…
 
 journal.window.shared.move.opening.place = { $place } ကို ဖွင့်နေသည်…
 
-journal.window.shared.move.failed.view = { $view } စာမျက်နှာကို ဖွင့်မရပါ
+journal.window.shared.move.failed.view = “{ $view }” မြင်ကွင်းကို ဖွင့်မရပါ
 
 journal.window.shared.move.failed.place = { $place } ကို ဖွင့်မရပါ
 
-journal.window.shared.move.reload.question = သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ထားသဖြင့် ၎င်းကိုဖွင့်လျှင် စာမျက်နှာကို ပြန်ဖွင့်ပါမည်။ ဤနေရာတွင် မသိမ်းရသေးသမျှ ပျောက်သွားပါမည်။ ဆက်ဖွင့်မလား။
+journal.window.shared.move.reload.question = သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ထားသဖြင့် ရွေးထားသည့် မြင်ကွင်းကို ဖွင့်လျှင် လက်ရှိစာမျက်နှာကို ပြန်လည်စတင်ပါမည်။ ဤနေရာတွင် မသိမ်းရသေးသမျှ ပျောက်သွားပါမည်။ ဆက်ဖွင့်မလား။
 
 journal.window.shared.move.reload.action = ဖွင့်ပါ
 

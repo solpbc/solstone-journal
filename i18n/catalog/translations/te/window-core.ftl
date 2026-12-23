@@ -3521,7 +3521,7 @@ journal.window.shared.write.unconfirmed = మీరు చేసిన ఒక �
 
 journal.window.shared.write.not.sent = మీరు చేసిన ఒక మార్పు సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.shared.write.again.question = ఇక్కడ ఇంతకుముందు చేసిన ఒక మార్పు ఇప్పటికే జరిగి ఉండవచ్చు, లేదా ఇంకా జరగవచ్చు. అయినా కొత్త మార్పు చేయాలా?
+journal.window.shared.write.again.question = ఇక్కడ మీరు ఇంతకుముందు కోరిన మార్పు ఇప్పటికే అమలై ఉండవచ్చు లేదా తర్వాత అమలు కావచ్చు. అయినా కొత్త మార్పు చేయాలా?
 
 journal.window.shared.write.again.action = కొత్త మార్పు చేయండి
 

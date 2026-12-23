@@ -3275,13 +3275,13 @@ journal.window.shared.app.notification.title = การแจ้งเตือ
 
 journal.window.shared.app.request.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้งในอีกสักครู่
 
-journal.window.shared.write.unconfirmed = ยืนยันการเปลี่ยนแปลงที่คุณทำไม่ได้ อาจเสร็จแล้ว ตรวจสอบก่อนลองอีกครั้ง
+journal.window.shared.write.unconfirmed = ไม่สามารถยืนยันการเปลี่ยนแปลงที่คุณทำไว้ได้ การเปลี่ยนแปลงนี้อาจมีผลแล้ว โปรดตรวจสอบก่อนลองอีกครั้ง
 
-journal.window.shared.write.not.sent = การเปลี่ยนแปลงที่คุณทำไม่ได้ถูกบันทึก ลองอีกครั้ง
+journal.window.shared.write.not.sent = ระบบไม่ได้บันทึกการเปลี่ยนแปลงที่คุณทำ ลองอีกครั้ง
 
-journal.window.shared.write.again.question = การเปลี่ยนแปลงก่อนหน้านี้ที่นี่อาจสำเร็จไปแล้ว หรืออาจยังสำเร็จได้ภายหลัง ต้องการทำการเปลี่ยนแปลงใหม่ต่อไปไหม
+journal.window.shared.write.again.question = การเปลี่ยนแปลงครั้งก่อนที่นี่อาจสำเร็จไปแล้ว หรืออาจสำเร็จในภายหลัง ยังต้องการทำการเปลี่ยนแปลงครั้งใหม่นี้ไหม
 
-journal.window.shared.write.again.action = ทำการเปลี่ยนแปลงใหม่
+journal.window.shared.write.again.action = ทำการเปลี่ยนแปลงครั้งใหม่นี้
 
 journal.window.shared.app.visible.text.click.to.copy = (คลิกเพื่อคัดลอก)
 
@@ -3611,15 +3611,15 @@ journal.window.shared.mount.workspace.button.label.try.again = ลองอี�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = โหลดส่วนนี้ไม่ได้
 
-journal.window.shared.move.opening.view = กำลังเปิดหน้า{ $view }…
+journal.window.shared.move.opening.view = กำลังเปิดมุมมอง “{ $view }”…
 
 journal.window.shared.move.opening.place = กำลังเปิด { $place }…
 
-journal.window.shared.move.failed.view = เปิดหน้า{ $view }ไม่ได้
+journal.window.shared.move.failed.view = เปิดมุมมอง “{ $view }” ไม่ได้
 
 journal.window.shared.move.failed.place = เปิด { $place } ไม่ได้
 
-journal.window.shared.move.reload.question = journal ของคุณอัปเดตแล้ว การเปิดหน้านี้จึงจะโหลดหน้าใหม่ สิ่งที่ยังไม่ได้บันทึกที่นี่จะหายไป ต้องการเปิดต่อไปไหม
+journal.window.shared.move.reload.question = เนื่องจาก journal ของคุณอัปเดตแล้ว ระบบจะโหลดหน้านี้ใหม่เมื่อเปิดมุมมองที่เลือก ทุกอย่างในหน้านี้ที่ยังไม่ได้บันทึกจะหายไป ยังต้องการเปิดไหม
 
 journal.window.shared.move.reload.action = เปิด
 

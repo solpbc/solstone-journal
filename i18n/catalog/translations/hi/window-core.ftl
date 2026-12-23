@@ -3489,7 +3489,7 @@ journal.window.shared.write.unconfirmed = आपके किए एक बद�
 
 journal.window.shared.write.not.sent = आपका किया एक बदलाव सहेजा नहीं गया। फिर कोशिश करें।
 
-journal.window.shared.write.again.question = हो सकता है यहाँ किया गया एक पिछला बदलाव पहले ही हो चुका हो, या अब भी हो जाए। क्या फिर भी नया बदलाव करना है?
+journal.window.shared.write.again.question = हो सकता है कि यहाँ कोई पिछला बदलाव पहले ही लागू हो चुका हो या बाद में लागू हो जाए। क्या फिर भी नया बदलाव करना है?
 
 journal.window.shared.write.again.action = नया बदलाव करें
 
@@ -3849,11 +3849,11 @@ journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section
 
 journal.window.shared.move.opening.view = { $view } व्यू खुल रहा है…
 
-journal.window.shared.move.opening.place = { $place } खुल रहा है…
+journal.window.shared.move.opening.place = “{ $place }” खोल रहे हैं…
 
 journal.window.shared.move.failed.view = { $view } व्यू नहीं खुल सका
 
-journal.window.shared.move.failed.place = { $place } नहीं खुल सका
+journal.window.shared.move.failed.place = “{ $place }” नहीं खोल पाए
 
 journal.window.shared.move.reload.question = आपका जर्नल अपडेट हुआ है, इसलिए इसे खोलने पर पेज दोबारा लोड होगा। यहाँ जो भी सहेजा नहीं गया है, वह खो जाएगा। क्या फिर भी इसे खोलना है?
 

@@ -3092,11 +3092,11 @@ journal.window.shared.mount.workspace.button.label.try.again = tentar novamente
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = não foi possível carregar esta seção
 
-journal.window.shared.move.opening.view = abrindo a página { $view }…
+journal.window.shared.move.opening.view = abrindo a tela “{ $view }”…
 
 journal.window.shared.move.opening.place = abrindo { $place }…
 
-journal.window.shared.move.failed.view = não foi possível abrir a página { $view }
+journal.window.shared.move.failed.view = não foi possível abrir a tela “{ $view }”
 
 journal.window.shared.move.failed.place = não foi possível abrir { $place }
 

@@ -3476,7 +3476,7 @@ journal.window.shared.move.failed.view = non è stato possibile aprire la vista 
 
 journal.window.shared.move.failed.place = non è stato possibile aprire { $place }
 
-journal.window.shared.move.reload.question = il tuo diario è stato aggiornato, quindi aprendo qui la pagina si ricarica. tutto ciò che non è salvato qui andrà perso. aprire comunque?
+journal.window.shared.move.reload.question = il tuo diario è stato aggiornato, quindi la pagina si ricaricherà se apri questa vista. tutto ciò che non è salvato qui andrà perso. aprire comunque?
 
 journal.window.shared.move.reload.action = apri
 

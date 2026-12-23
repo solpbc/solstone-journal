@@ -3517,7 +3517,7 @@ journal.window.shared.write.unconfirmed = eine deiner Änderungen konnte nicht b
 
 journal.window.shared.write.not.sent = eine deiner Änderungen wurde nicht gespeichert. versuche es erneut.
 
-journal.window.shared.write.again.question = eine frühere Änderung hier ist vielleicht schon durchgegangen oder geht noch durch. die neue Änderung trotzdem vornehmen?
+journal.window.shared.write.again.question = eine frühere Änderung hier ist vielleicht schon durchgegangen oder könnte noch durchgehen. die neue Änderung trotzdem vornehmen?
 
 journal.window.shared.write.again.action = neue Änderung vornehmen
 
@@ -3876,11 +3876,11 @@ journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section
 
 journal.window.shared.move.opening.view = die Ansicht { $view } wird geöffnet…
 
-journal.window.shared.move.opening.place = { $place } wird geöffnet…
+journal.window.shared.move.opening.place = wird geöffnet: { $place }…
 
 journal.window.shared.move.failed.view = die Ansicht { $view } konnte nicht geöffnet werden
 
-journal.window.shared.move.failed.place = { $place } konnte nicht geöffnet werden
+journal.window.shared.move.failed.place = öffnen fehlgeschlagen: { $place }
 
 journal.window.shared.move.reload.question = dein Journal wurde aktualisiert, deshalb wird die Seite beim Öffnen neu geladen. alles hier, was nicht gespeichert ist, geht verloren. trotzdem öffnen?
 

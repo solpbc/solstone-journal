@@ -3757,15 +3757,15 @@ journal.window.shared.mount.workspace.button.label.try.again = 重试
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = 无法加载这个部分
 
-journal.window.shared.move.opening.view = 正在打开{ $view }视图…
+journal.window.shared.move.opening.view = 正在打开“{ $view }”视图…
 
 journal.window.shared.move.opening.place = 正在打开{ $place }…
 
-journal.window.shared.move.failed.view = 无法打开{ $view }视图
+journal.window.shared.move.failed.view = 无法打开“{ $view }”视图
 
 journal.window.shared.move.failed.place = 无法打开{ $place }
 
-journal.window.shared.move.reload.question = 你的 journal 已更新，因此打开它会重新加载页面。这里未保存的内容会丢失。仍要打开吗？
+journal.window.shared.move.reload.question = 你的 journal 已更新，因此打开所选视图会重新加载当前页面。这里未保存的内容都会丢失。仍要打开吗？
 
 journal.window.shared.move.reload.action = 打开
 
