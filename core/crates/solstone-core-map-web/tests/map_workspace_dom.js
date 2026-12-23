@@ -20,6 +20,9 @@ assert.strictEqual(scripts.length, 1, 'one inline workspace script');
 const source = scripts[0];
 // The shell's focus helper, as its boot part gives it to every view.
 const SOL_FOCUS = require(path.join(crateDir, '../solstone-core-convey-shell/assets/static/focus.js'));
+const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
+const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
+const { writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 
 let focusDocument = null;
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
@@ -542,13 +545,20 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   const replaced = [];
   const hard = [];
   const fetched = [];
+  const notices = [];
+  const questions = [];
   const leaflet = withLeaflet ? leafletRecorder() : null;
   const windowListeners = listenBag();
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
     ...(journalClock ? { JournalClock: journalClock } : {}),
     JournalFormat: { month: (key) => `month ${key}`, ...journalFormat },
-    AppServices: { escapeHtml },
+    AppServices: { escapeHtml, notifications: { show: (notice) => notices.push(notice) } },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
+    solContinuity: { resting: () => false },
+    SolQuestion: { ask: async (question) => { questions.push(question); return false; } },
+    readOutcome: () => 'transient',
+    writeOutcome: (error, { refused = [] }) => (refused.includes(error.reasonCode) ? 'refused' : 'unknown'),
     SurfaceState: {
       loading: ({ text }) => `<loading>${escapeHtml(text)}</loading>`,
       empty: ({ heading, desc }) => `<empty><h>${escapeHtml(heading)}</h><p>${escapeHtml(desc)}</p></empty>`,
@@ -563,7 +573,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
       const key = method === 'GET' ? url : `${method} ${url}`;
       fetched.push(key);
       if (!(key in responses)) throw new Error(`unexpected fetch ${key}`);
-      return responses[key];
+      return typeof responses[key] === 'function' ? responses[key]() : responses[key];
     },
     solRouter: { arrival: () => arrival },
     location: {
@@ -578,7 +588,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     h3: withGrid ? h3 : undefined,
     SolStore: { createAbort, eitherSignal },
     SolViews: {
-      register(name, definition) { this.registered = { name, mount: definition.mount }; },
+      register(name, definition) { this.registered = { name, needs: definition.needs, mount: definition.mount }; },
       routeOf,
     },
     addEventListener: (type, handler) => windowListeners.add(type, handler),
@@ -626,6 +636,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     clearTimeout,
   });
   loadWindowCatalog(context);
+  vm.runInContext(writesSource, context);
   vm.runInContext(source, context);
   const registered = window.SolViews.registered;
   assert.ok(registered && registered.name === 'map' && typeof registered.mount === 'function', 'map registers a mount');
@@ -634,6 +645,9 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   const abort = createAbort();
   let disposed = false;
   const ctx = {
+    view: 'map',
+    write: (url, options) => window.apiJson(url, options),
+    onReturn() {},
     route: routeOf(window.location),
     signal: abort.signal,
     get disposed() { return disposed; },
@@ -653,6 +667,11 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     clearTimeout(id) {
       timeouts.delete(id);
       timers.clearTimeout(id);
+    },
+    polls: new Set(),
+    visibleInterval(fn) {
+      ctx.polls.add(fn);
+      return () => ctx.polls.delete(fn);
     },
     observe(observer) { return observer; },
     ready() {},
@@ -685,15 +704,20 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
       timeouts.clear();
     },
   };
+  addMoves(ctx);
+  ctx.history.push = (url) => { window.location.pathname = url; };
   const handle = await registered.mount(ctx);
+  // The router's day step: the view reads the day and commits.
+  const step = (day) => ctx.move(`/app/map/${day}`, { mode: 'push' }, (move) => handle.update({ day }, move));
   await new Promise((resolve) => setTimeout(resolve, 0));
   await new Promise((resolve) => setTimeout(resolve, 0));
   return {
-    elements, document, replaced, hard, fetched, calls: leaflet?.calls, ctx,
+    elements, document, replaced, hard, fetched, notices, questions, calls: leaflet?.calls, ctx,
     listeners: { window: windowListeners.bag, document: documentListeners.bag },
     workspace: window.__mapWorkspace,
     page: window,
-    handle,
+    needs: registered.needs,
+    step,
   };
 }
 
@@ -730,6 +754,21 @@ const day = {
 
 const tests = [];
 const test = (name, body) => tests.push({ name, body });
+
+test('what each page needs to open is what it then asks for', async () => {
+  const responses = { '/app/map/api/index': { coverage: { end: '20261002' } }, '/app/map/api/day/20261002': day };
+  const answer = (url) => responses[url] || {};
+  for (const [pathname, reads] of [
+    ['/app/map/', 2], ['/app/map/20261002', 1], ['/app/map/places', 1], ['/app/map/place/a%20b%2Fc', 1],
+    ['/app/map/week/20261002', 1], ['/app/map/month/202610', 1],
+  ]) {
+    const { needs, fetched } = await run({ pathname, responses });
+    assert.strictEqual(fetched.length >= reads, true, pathname);
+    assert.deepStrictEqual(await firstReads(needs, pathname, { answer }), fetched.slice(0, reads), pathname);
+  }
+  const { needs } = await run({ pathname: '/app/map/', responses: { '/app/map/api/index': {} } });
+  assert.deepStrictEqual(await firstReads(needs, '/app/map/'), ['/app/map/api/index'], 'an empty journal opens too');
+});
 
 test('every supporting segment is linked from its record', async () => {
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
@@ -863,11 +902,9 @@ test('a link from transcripts brings only a unique matching record into view', a
     '/app/map/api/day/20261002': day, '/app/map/api/day/20261003': { ...day, day: '20261003' },
   } });
   view.page.location.hash = '';
-  view.handle.update({ day: '20261003' });
-  await flush();
+  await view.step('20261003');
   view.page.location.hash = target;
-  view.handle.update({ day: day.day });
-  await flush();
+  await view.step(day.day);
   await flush();
   const returned = view.elements['map-view-root'].querySelector('[data-active]');
   assert.strictEqual(returned.getAttribute('data-map-entry'), '1');
@@ -1101,6 +1138,67 @@ test('the accuracy card offers, follows and removes the download', async () => {
   assert.ok(failed.includes("there isn&#39;t enough free space"));
 });
 
+test('a day stays on the page until the next is read, and when the step is given up or fails', async () => {
+  let release;
+  const responses = { '/app/map/api/day/20261002': day };
+  const { elements, step, ctx, page } = await run({ pathname: '/app/map/20261002', responses });
+  const drawn = () => elements['map-view-root'].innerHTML;
+  const shown = drawn();
+  assert.ok(shown.includes('near Denver, Colorado'));
+  const stays = () => {
+    assert.strictEqual(drawn(), shown);
+    assert.strictEqual(elements['map-view-root'].hidden, false);
+    assert.strictEqual(page.location.pathname, '/app/map/20261002');
+  };
+  assert.strictEqual(await step('20261003'), 'failed');
+  stays();
+
+  const hold = () => { responses['/app/map/api/day/20261003'] = new Promise((resolve) => { release = resolve; }); };
+  hold();
+  const given = step('20261003');
+  await flush();
+  stays();
+  ctx.cancelMove();
+  release({ ...day, day: '20261003', entries: [] });
+  assert.strictEqual(await given, 'cancelled');
+  await flush();
+  stays();
+
+  hold();
+  const taken = step('20261003');
+  release({ ...day, day: '20261003', entries: [day.entries[1]] });
+  assert.strictEqual(await taken, 'committed');
+  await flush();
+  assert.notStrictEqual(drawn(), shown);
+  assert.strictEqual(page.location.pathname, '/app/map/20261003');
+});
+
+test('a download is followed past a read with no answer, and its names replace the day in one go', async () => {
+  const offered = { version: 'v1', size_bytes: 1.4e9, files: ['venues.slpk'] };
+  const at = (job, installed = null) => ({ offered, installed, current: Boolean(installed), attributions: [], job });
+  const responses = { '/app/map/api/day/20261002': { ...day, accuracy: at({ state: 'downloading', received: 1e8, total: 1.4e9 }) } };
+  const { elements, ctx } = await run({ pathname: '/app/map/20261002', responses });
+  const drawn = () => elements['map-view-root'].innerHTML;
+  const poll = async () => {
+    await Promise.all([...ctx.polls].map((fn) => fn()));
+    await flush();
+  };
+  assert.strictEqual(ctx.polls.size, 1);
+  await poll();
+  assert.strictEqual(ctx.polls.size, 1, 'a read with no answer does not end it');
+
+  responses['/app/map/api/accuracy'] = at({ state: 'idle' }, { version: 'v1', size_bytes: 1.4e9, venues: true, containment: false });
+  let release;
+  responses['/app/map/api/day/20261002'] = new Promise((resolve) => { release = resolve; });
+  await poll();
+  assert.strictEqual(ctx.polls.size, 0);
+  assert.ok(drawn().includes('near Denver, Colorado'), 'the day stays while it is read again');
+  release({ ...day, entries: [{ ...day.entries[1], area: { label: 'near Boulder, Colorado' } }] });
+  await flush();
+  await flush();
+  assert.ok(drawn().includes('near Boulder, Colorado'));
+});
+
 const stayDay = {
   ...day,
   entries: [
@@ -1249,12 +1347,12 @@ test('focus inside a page moves to its heading when its content is replaced', as
 test('leaving a page that is still loading is not undone by its late answer', async () => {
   let release;
   const month = new Promise((resolve) => { release = resolve; });
-  const { elements, handle } = await run({
+  const { elements, step } = await run({
     pathname: '/app/map/month/202610',
     responses: { '/app/map/api/month/202610': month, '/app/map/api/day/20261002': day },
     withLeaflet: true,
   });
-  await handle.update({ day: '20261002' });
+  await step('20261002');
   await flush();
   await flush();
   release(makeMonth({ '20261001': { items: [] } }));
@@ -2304,7 +2402,7 @@ test('a day step drops the previous day, including a late answer', async () => {
     withLeaflet: true,
   });
   assert.ok(!viewed.elements['map-view-root'].innerHTML.includes('the day, in order'));
-  const pending = viewed.handle.update({ day: '20261003' });
+  const pending = viewed.step('20261003');
   await flush();
   await flush();
   assert.ok(viewed.elements['map-view-root'].innerHTML.includes('near Boulder, Colorado'));
@@ -2331,7 +2429,7 @@ test('leaving a week for a day removes the page shell and draws that day', async
   });
   assert.ok('data-map-page' in viewed.elements['map-shell'].attributes);
   assert.strictEqual(viewed.calls.fitBounds, 0);
-  await viewed.handle.update({ day: '20261002' });
+  await viewed.step('20261002');
   await flush();
   await flush();
   assert.ok(!('data-map-page' in viewed.elements['map-shell'].attributes));
@@ -2350,11 +2448,14 @@ async function arrivalFocus(pathname, responses, linkOf) {
   assert.ok(link && link.tagName === 'A', 'the page has the link opening the day removes');
   link.focus();
   const main = viewed.elements['main-content'];
-  viewed.handle.update({ day: '20261002' });
-  assert.strictEqual(viewed.document.activeElement, main, 'focus leaves the link before it is removed');
-  assert.notStrictEqual(viewed.document.activeElement, viewed.document.body);
+  const drawn = [];
+  const { focus } = main;
+  main.focus = function (...args) { drawn.push(link.isConnected); return focus.apply(this, args); };
+  viewed.step('20261002');
+  assert.strictEqual(viewed.document.activeElement, link, 'nothing moves until the day has been read');
   await flush();
   await flush();
+  assert.deepStrictEqual(drawn, [true], 'focus leaves the link before it is removed');
   const heading = viewed.elements['map-view-root'].querySelector('h2');
   assert.strictEqual(heading && heading.textContent, 'the day, in order');
   assert.strictEqual(viewed.document.activeElement, heading, 'the day heading takes focus');
@@ -2418,7 +2519,7 @@ test('a date step does not move focus', async () => {
   });
   const pin = new DOMNode('button');
   pin.focus();
-  await viewed.handle.update({ day: '20261003' });
+  await viewed.step('20261003');
   await flush();
   await flush();
   assert.strictEqual(viewed.document.activeElement, pin, 'a day step leaves focus alone');
@@ -2438,9 +2539,8 @@ test('a date step from the focused day heading focuses the new day heading, neve
   const before = viewed.elements['map-view-root'].querySelector('h2');
   assert.ok(before, 'the day has its heading');
   before.focus();
-  viewed.handle.update({ day: '20261003' });
-  assert.strictEqual(viewed.document.activeElement, viewed.elements['main-content'],
-    'focus leaves the heading before it is removed');
+  viewed.step('20261003');
+  assert.strictEqual(viewed.document.activeElement, before, 'nothing moves until the day has been read');
   await flush();
   await flush();
   const heading = viewed.elements['map-view-root'].querySelector('h2');
@@ -2450,7 +2550,7 @@ test('a date step from the focused day heading focuses the new day heading, neve
   assert.notStrictEqual(viewed.document.activeElement, viewed.document.body);
 });
 
-test('a week that fails to become a day leaves focus on the workspace', async () => {
+test('a day that fails to open leaves the week, and focus, where they were', async () => {
   const week = { start: '20260928', previous: null, next: null, days: [
     { day: '20261002', readings: 1, devices: ['iphone'], items: [] },
   ] };
@@ -2460,13 +2560,11 @@ test('a week that fails to become a day leaves focus on the workspace', async ()
   });
   const link = viewed.elements['map-view-root'].querySelector('a[href="/app/map/20261002"]');
   link.focus();
-  viewed.handle.update({ day: '20261002' });
-  assert.strictEqual(viewed.document.activeElement, viewed.elements['main-content']);
+  assert.strictEqual(await viewed.step('20261002'), 'failed');
   await flush();
-  await flush();
-  assert.strictEqual(viewed.document.activeElement, viewed.elements['main-content']);
-  assert.notStrictEqual(viewed.document.activeElement, viewed.document.body);
-  assert.ok(viewed.elements['map-state-gate'].innerHTML.includes('<error>'));
+  assert.ok(viewed.document.activeElement === link);
+  assert.ok(viewed.elements['map-view-root'].querySelector('a[href="/app/map/20261002"]') === link);
+  assert.ok(!viewed.elements['map-state-gate'].innerHTML.includes('<error>'));
 });
 
 test('an accuracy poll stops when the day changes and when the view is disposed', async () => {
@@ -2489,12 +2587,145 @@ test('an accuracy poll stops when the day changes and when the view is disposed'
       '/app/map/api/accuracy': { job: { state: 'idle' }, installed: null },
     },
   });
-  await stepped.handle.update({ day: '20261003' });
+  assert.deepStrictEqual([stepped.ctx.polls.size, left.ctx.polls.size], [1, 1]);
+  await stepped.step('20261003');
   await flush();
   left.ctx.teardown();
-  await new Promise((resolve) => setTimeout(resolve, 2100));
-  assert.ok(!stepped.fetched.includes('/app/map/api/accuracy'), stepped.fetched.join(' '));
-  assert.ok(!left.fetched.includes('/app/map/api/accuracy'), left.fetched.join(' '));
+  assert.deepStrictEqual([stepped.ctx.polls.size, left.ctx.polls.size], [0, 0]);
+});
+
+test('a download whose reply is lost is sent once, and the card shows what the journal has', async () => {
+  const idle = { job: { state: 'idle' }, installed: null, offered: { version: 'v1', size_bytes: 1.4e9, files: ['venues.slpk'] }, current: false, attributions: [] };
+  let now = idle;
+  const view = await run({
+    pathname: '/app/map/20261002',
+    responses: {
+      '/app/map/api/day/20261002': { ...day, accuracy: idle },
+      '/app/map/api/accuracy': () => now,
+      'POST /app/map/api/accuracy/download': () => {
+        now = { ...idle, job: { state: 'downloading', received: 1e8, total: 1.4e9 } };
+        throw new Error('offline');
+      },
+    },
+  });
+  const button = (action) => view.elements['map-view-root'].querySelector(`[data-accuracy="${action}"]`);
+  const pressed = button('download');
+  pressed.click();
+  pressed.click();
+  await flush();
+  await flush();
+  assert.strictEqual(view.fetched.filter((one) => one.startsWith('POST')).length, 1);
+  assert.strictEqual(view.ctx.polls.size, 1, 'and the download is followed');
+});
+
+const PLACE = {
+  id: '0123456789ab', label: 'the reading room', owner_name: 'the reading room', name: 'the reading room',
+  alias: null, hidden: false, area: { label: 'near Denver, Colorado' }, words: null, dates: 1, first: '20261002',
+  last: '20261002', night_dates: 0, stays: [],
+};
+const PLACE_URL = '/app/map/api/place/0123456789ab';
+const refuse = (reasonCode) => () => { throw Object.assign(new Error(reasonCode), { reasonCode }); };
+
+async function savePlace(responses) {
+  const view = await run({ pathname: '/app/map/place/0123456789ab', responses: { [PLACE_URL]: PLACE, ...responses } });
+  view.save = async (name) => {
+    const form = view.elements['map-view-root'].querySelector('[data-place-form]');
+    form.elements.name.value = name;
+    const sent = form.listeners.submit[0]({ preventDefault() {} });
+    await flush();
+    return sent;
+  };
+  view.status = () => view.elements['map-view-root'].querySelector('[data-place-status]').textContent;
+  view.sent = () => view.fetched.filter((one) => one.startsWith('POST')).length;
+  return view;
+}
+
+test('a place saved without saying so is shown as saved, and sent once', async () => {
+  let now = PLACE;
+  const view = await savePlace({
+    [PLACE_URL]: () => now,
+    [`POST ${PLACE_URL}`]: () => { now = { ...PLACE, name: 'home desk', label: 'home desk' }; refuse('area_names_unavailable')(); },
+  });
+  await view.save('home desk');
+  assert.strictEqual(view.status(), view.page.JournalI18n.render('journal.window.map.visible.text.saved'));
+  assert.strictEqual(view.sent(), 1);
+});
+
+test('a place edit says it failed only when it was refused', async () => {
+  const view = await savePlace({ [`POST ${PLACE_URL}`]: refuse('place_edit_failed') });
+  await view.save('home desk');
+  assert.strictEqual(view.status(), view.page.SolWrites.unsettledText('unconfirmed'));
+  // A value set twice is set once, so the owner isn't asked.
+  await view.save('home desk');
+  assert.strictEqual(view.sent(), 2);
+  assert.strictEqual(view.questions.length, 0);
+
+  const refused = await savePlace({ [`POST ${PLACE_URL}`]: refuse('invalid_place_edit') });
+  const reads = refused.fetched.length;
+  await refused.save('home desk');
+  assert.strictEqual(refused.status(), refused.page.JournalI18n.render('journal.window.map.visible.text.that.change.couldn.t.be.saved'));
+  assert.strictEqual(refused.fetched.length, reads + 1);
+});
+
+test('a name typed while an earlier one is being saved stays, whatever becomes of that one', async () => {
+  for (const answer of ['saved', 'refused']) {
+    let reply;
+    const view = await savePlace({
+      [`POST ${PLACE_URL}`]: () => new Promise((resolve, reject) => {
+        reply = () => (answer === 'saved' ? resolve({ ...PLACE, name: 'home desk', label: 'home desk' })
+          : reject(Object.assign(new Error('no'), { reasonCode: 'invalid_place_edit' })));
+      }),
+    });
+    const form = view.elements['map-view-root'].querySelector('[data-place-form]');
+    const sent = view.save('home desk');
+    await flush();
+    form.elements.name.value = 'the long table';
+    reply();
+    await sent;
+    await flush();
+    assert.ok(form === view.elements['map-view-root'].querySelector('[data-place-form]'), answer);
+    assert.strictEqual(form.elements.name.value, 'the long table', answer);
+    assert.strictEqual(view.status() === '', answer === 'saved', 'the newer name is not said to be saved');
+  }
+});
+
+test('a place saved twice before its answer is sent once, and a lock in between leaves the form usable', async () => {
+  const replies = [];
+  const view = await savePlace({ [`POST ${PLACE_URL}`]: () => new Promise((resolve) => { replies.push(resolve); }) });
+  view.save('home desk');
+  await flush();
+  view.save('home desk');
+  await flush();
+  assert.strictEqual(view.sent(), 1);
+  view.page.SolWrites.lock();
+  [...(view.page._listeners['sol-dashboard-unlocked'] || [])].forEach((fn) => fn());
+  await flush();
+  assert.strictEqual(view.status(), view.page.SolWrites.unsettledText('unconfirmed'));
+  // What was being saved isn't known any more, so the next press asks first.
+  view.page.SolQuestion.ask = async () => true;
+  view.save('the long table');
+  await flush();
+  await flush();
+  assert.strictEqual(view.sent(), 2);
+  replies[1]({ ...PLACE, name: 'the long table', label: 'the long table' });
+  await flush();
+  assert.strictEqual(view.status(), view.page.JournalI18n.render('journal.window.map.visible.text.saved'));
+});
+
+test('a place save that ends unconfirmed after a day step is said over the day', async () => {
+  let fail;
+  const view = await savePlace({
+    [`POST ${PLACE_URL}`]: () => new Promise((_, reject) => { fail = () => reject(new Error('offline')); }),
+    '/app/map/api/day/20261002': day,
+  });
+  const sent = view.save('home desk');
+  await flush();
+  await view.step('20261002');
+  fail();
+  await sent;
+  await flush();
+  assert.strictEqual(view.notices[0].title, view.page.SolWrites.unsettledText('unconfirmed'));
+  assert.strictEqual(view.notices[0].action, '/app/map/place/0123456789ab');
 });
 
 test('a place save in flight is not drawn after a day step or after leaving', async () => {
@@ -2530,7 +2761,7 @@ test('a place save in flight is not drawn after a day step or after leaving', as
   };
   const stepPending = submit(stepped, 'step-marker-name');
   const leavePending = submit(left, 'leave-marker-name');
-  await stepped.handle.update({ day: '20261002' });
+  await stepped.step('20261002');
   await flush();
   await flush();
   left.ctx.teardown();
