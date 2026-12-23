@@ -314,23 +314,6 @@
     return Number(n);
   }
 
-  function localizedMonths() {
-    return [
-      t('journal.window.sources.months.label.january'),
-      t('journal.window.sources.months.label.february'),
-      t('journal.window.sources.months.label.march'),
-      t('journal.window.sources.months.label.april'),
-      t('journal.window.sources.months.label.may'),
-      t('journal.window.sources.months.label.june'),
-      t('journal.window.sources.months.label.july'),
-      t('journal.window.sources.months.label.august'),
-      t('journal.window.sources.months.label.september'),
-      t('journal.window.sources.months.label.october'),
-      t('journal.window.sources.months.label.november'),
-      t('journal.window.sources.months.label.december'),
-    ];
-  }
-
   function ymdInZone(ms, timeZone) {
     const fmtOpts = { year: 'numeric', month: '2-digit', day: '2-digit' };
     if (timeZone) fmtOpts.timeZone = timeZone;
@@ -374,18 +357,7 @@
     if (thenDay.y === prev.y && thenDay.m === prev.m && thenDay.d === prev.d) {
       return t('journal.window.date.yesterday');
     }
-    try {
-      const fmtOpts = thenDay.y === nowDay.y
-        ? { month: 'long', day: 'numeric' }
-        : { month: 'long', day: 'numeric', year: 'numeric' };
-      if (tz) fmtOpts.timeZone = tz;
-      return new Intl.DateTimeFormat(formatLocale(), fmtOpts).format(new Date(then));
-    } catch (_) {
-      const months = localizedMonths();
-      const month = months[thenDay.m - 1] || '';
-      if (thenDay.y === nowDay.y) return month + ' ' + thenDay.d;
-      return month + ' ' + thenDay.d + ', ' + thenDay.y;
-    }
+    return formatExplicitDate(then, tz);
   }
 
   function formatExplicitDate(value, timeZone) {
@@ -426,10 +398,8 @@
     const elapsed = effectiveCaptureElapsedMs(client, nowMs);
     if (elapsed === null) return t('journal.window.network.delivery.earlier');
     if (elapsed < 60000) return t('journal.window.network.delivery.adding');
-    if (typeof global.relativeTime === 'function') {
-      return global.relativeTime(elapsed, 'journal.window.network.delivery.elapsed');
-    }
-    return t('journal.window.network.delivery.earlier');
+    const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    return t('journal.window.health.device.activity.last.added', [['age', formatRelativeAgo(now - elapsed, now)]]);
   }
 
   function deliveryTone(client, nowMs) {

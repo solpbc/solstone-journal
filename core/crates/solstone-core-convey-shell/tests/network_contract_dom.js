@@ -1631,6 +1631,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const added = ago(300);
     const live = (seen, srcElapsed) => Object.assign({}, SECOND, {
       capture_state: 'idle',
+      capture_elapsed_ms: srcElapsed,
       last_seen_at: ago(seen),
       last_accepted_ingest_at: added,
       source_delivery: {
@@ -1647,12 +1648,14 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeList = pageNodes(p).filter((node) => node.nodeType === 1);
     head.focus();
     later = 120;
-    p.state.clients = [DELIVERED, live(30, 330000), NEVER];
+    p.state.clients = [DELIVERED, live(30, 390000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === head, `list focus stays on the same card link (on ${focusOn(p)})`);
     const afterList = pageNodes(p).filter((node) => node.nodeType === 1);
     assert.ok(afterList.length === beforeList.length && afterList.every((node, i) => node === beforeList[i]), 'no list element was replaced');
+    const wording = (age) => p.window.JournalI18n.render('journal.window.health.device.activity.last.added', [['age', age]]);
+    assert.strictEqual(firstPill, wording(p.window.SolDeviceCard.formatRelativeAgo(Date.now() - 300000)), 'said as on status, with the age the rows use');
     assert.ok(pill.textContent !== firstPill, `status pill updated in place (${firstPill} -> ${pill.textContent})`);
 
     // Same invariant inside Device Detail for [data-check-in] even as source_delivery.audio.elapsed_ms ticks
@@ -1663,7 +1666,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeDetail = pageNodes(p).filter((node) => node.nodeType === 1);
     unpairBtn.focus();
     later = 240;
-    p.state.clients = [DELIVERED, live(10, 360000), NEVER];
+    p.state.clients = [DELIVERED, live(10, 420000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === unpairBtn, `detail focus stays on the same button (on ${focusOn(p)})`);

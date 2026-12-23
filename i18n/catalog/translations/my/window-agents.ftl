@@ -1628,30 +1628,6 @@ journal.window.network.delivery.connection.unavailable = ချိတ်ဆက�
 
 journal.window.network.delivery.earlier = ယခင်က ထည့်ခဲ့သည်
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } ရက်က ထည့်ခဲ့သည်
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } နာရီက ထည့်ခဲ့သည်
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } မိနစ်က ထည့်ခဲ့သည်
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } လက ထည့်ခဲ့သည်
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } စက္ကန့်က ထည့်ခဲ့သည်
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-   *[other] လွန်ခဲ့သည့် { $count } ပတ်က ထည့်ခဲ့သည်
-    }
-
 journal.window.network.delivery.failing = ပေးပို့မှုများကို လက်မခံပါ
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = ယခု ဂျာနယ်ထဲ ထည့်နေသည်

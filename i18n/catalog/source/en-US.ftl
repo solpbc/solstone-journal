@@ -5216,36 +5216,6 @@ journal.window.network.client.last.added.at = last added { $timestamp }
 
 journal.window.network.delivery.checkin.never = never
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] added { $count } day ago
-       *[other] added { $count } days ago
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] added { $count } hour ago
-       *[other] added { $count } hours ago
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] added { $count } minute ago
-       *[other] added { $count } minutes ago
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] added { $count } month ago
-       *[other] added { $count } months ago
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] added { $count } second ago
-       *[other] added { $count } seconds ago
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] added { $count } week ago
-       *[other] added { $count } weeks ago
-    }
-
 journal.window.network.device.forget.confirm = forget { $device_name }? it will need to pair again to add anything.
 
 journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = that device couldn't be forgotten.

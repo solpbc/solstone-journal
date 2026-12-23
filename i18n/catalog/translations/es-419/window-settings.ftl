@@ -8,42 +8,6 @@ journal.window.network.client.last.added.at = se agregó por última vez { $time
 
 journal.window.network.delivery.checkin.never = nunca
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-    [one] se agregó hace { $count } día
-    [many] se agregó hace { $count } días
-   *[other] se agregó hace { $count } días
-}
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-    [one] se agregó hace { $count } hora
-    [many] se agregó hace { $count } horas
-   *[other] se agregó hace { $count } horas
-}
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-    [one] se agregó hace { $count } minuto
-    [many] se agregó hace { $count } minutos
-   *[other] se agregó hace { $count } minutos
-}
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-    [one] se agregó hace { $count } mes
-    [many] se agregó hace { $count } meses
-   *[other] se agregó hace { $count } meses
-}
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-    [one] se agregó hace { $count } segundo
-    [many] se agregó hace { $count } segundos
-   *[other] se agregó hace { $count } segundos
-}
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-    [one] se agregó hace { $count } semana
-    [many] se agregó hace { $count } semanas
-   *[other] se agregó hace { $count } semanas
-}
-
 journal.window.network.device.forget.confirm = ¿olvidar { $device_name }? tendrá que vincularse de nuevo para agregar algo.
 
 journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = no se pudo olvidar ese dispositivo.

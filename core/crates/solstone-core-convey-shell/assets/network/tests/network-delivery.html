@@ -103,8 +103,8 @@
 
     // the headline chip is delivery, and it carries recency
     equal('adding chip', R.deliveryChipLabel(deliveringButStaleHeartbeat, NOW), 'adding now');
-    equal('quiet chip carries recency', R.deliveryChipLabel(quiet, NOW), 'added 13 hours ago');
-    equal('recent chip carries recency', R.deliveryChipLabel(recent, NOW), 'added 8 minutes ago');
+    equal('quiet chip carries recency', R.deliveryChipLabel(quiet, NOW), 'last added 13 hours ago');
+    equal('recent chip carries recency', R.deliveryChipLabel(recent, NOW), 'last added 8 minutes ago');
     equal('never chip', R.deliveryChipLabel(neverDelivered, NOW), 'nothing added yet');
     equal('failing chip', R.deliveryChipLabel(failing, NOW), 'uploads turned away');
     equal('unknown chip', R.deliveryChipLabel(unknown, NOW), 'delivery unavailable');

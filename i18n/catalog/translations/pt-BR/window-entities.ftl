@@ -2739,42 +2739,6 @@ journal.window.network.delivery.connection.unavailable = conexão indisponível
 
 journal.window.network.delivery.earlier = adicionado antes
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] adicionado há { $count } dia
-        [many] adicionado há { $count } de dias
-       *[other] adicionado há { $count } dias
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] adicionado há { $count } hora
-        [many] adicionado há { $count } de horas
-       *[other] adicionado há { $count } horas
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] adicionado há { $count } minuto
-        [many] adicionado há { $count } de minutos
-       *[other] adicionado há { $count } minutos
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] adicionado há { $count } mês
-        [many] adicionado há { $count } de meses
-       *[other] adicionado há { $count } meses
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] adicionado há { $count } segundo
-        [many] adicionado há { $count } de segundos
-       *[other] adicionado há { $count } segundos
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] adicionado há { $count } semana
-        [many] adicionado há { $count } de semanas
-       *[other] adicionado há { $count } semanas
-    }
-
 journal.window.network.delivery.failing = envios recusados
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = adicionando ao seu diário agora
