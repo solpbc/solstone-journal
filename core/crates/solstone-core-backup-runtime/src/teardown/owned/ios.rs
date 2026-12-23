@@ -109,10 +109,18 @@ impl TeardownOperation {
         Ok(())
     }
 
+    /// Called right before the native prune starts. Its worker deletes on its
+    /// own, so one whose result never comes back still counts as an attempt.
+    pub fn record_ios_prune_attempt(&mut self) {
+        self.report.phase = RemoteTeardownPhase::Deleting;
+        self.report.delete_attempts += 1;
+    }
+
     /// The coordinator calls this only after the typed native prune completed
     /// and its exact completed record was locked and re-observed.
     pub fn record_ios_prune_completion(&mut self, admitted_snapshot_count: u32) {
         self.report.phase = RemoteTeardownPhase::SnapshotsPruned;
+        self.report.delete_confirmations += 1;
         self.report.admitted_snapshot_count = Some(admitted_snapshot_count);
     }
 }

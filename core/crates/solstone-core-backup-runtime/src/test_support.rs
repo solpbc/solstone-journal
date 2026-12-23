@@ -32,38 +32,36 @@ pub fn android_dns_lookup_idle() -> bool {
     crate::controlled_http::android_dns::fixture_idle()
 }
 
-#[cfg(target_os = "android")]
-thread_local! {
-    static TEARDOWN_RESTIC_FIXTURE: std::cell::RefCell<Option<Box<dyn ToolRunner>>> =
-        const { std::cell::RefCell::new(None) };
+type TeardownRestic = std::sync::Arc<dyn ToolRunner + Send + Sync>;
+static TEARDOWN_RESTIC: Mutex<std::collections::BTreeMap<String, TeardownRestic>> =
+    Mutex::new(std::collections::BTreeMap::new());
+
+/// Answers a turn-off's restic calls for one repository until dropped. HTTP, the
+/// operation budget, coverage, locks and local effects stay in production, and
+/// Android still admits its real tool first.
+#[must_use]
+pub struct TeardownResticFixture(String);
+
+pub fn teardown_restic(
+    repository: &str,
+    runner: impl ToolRunner + Send + Sync + 'static,
+) -> TeardownResticFixture {
+    let replaced = TEARDOWN_RESTIC
+        .lock()
+        .unwrap()
+        .insert(repository.to_owned(), std::sync::Arc::new(runner));
+    assert!(replaced.is_none(), "one stand-in per repository");
+    TeardownResticFixture(repository.to_owned())
 }
 
-/// Fixture restic responses after the coordinator's real native-tool admission.
-/// HTTP, operation budget, coverage and local effect owners stay in production.
-#[cfg(target_os = "android")]
-pub fn with_teardown_restic_fixture<T>(
-    runner: impl ToolRunner + 'static,
-    operation: impl FnOnce() -> T,
-) -> T {
-    TEARDOWN_RESTIC_FIXTURE.with(|slot| {
-        assert!(slot.borrow().is_none());
-        *slot.borrow_mut() = Some(Box::new(runner));
-    });
-    struct Guard;
-    impl Drop for Guard {
-        fn drop(&mut self) {
-            TEARDOWN_RESTIC_FIXTURE.with(|slot| {
-                slot.borrow_mut().take();
-            });
-        }
+impl Drop for TeardownResticFixture {
+    fn drop(&mut self) {
+        TEARDOWN_RESTIC.lock().unwrap().remove(&self.0);
     }
-    let _guard = Guard;
-    operation()
 }
 
-#[cfg(target_os = "android")]
-pub(crate) fn teardown_restic_fixture(request: &ToolRequest<'_>) -> Option<io::Result<ToolOutput>> {
-    TEARDOWN_RESTIC_FIXTURE.with(|slot| slot.borrow().as_ref().map(|runner| runner.run(request)))
+pub(crate) fn teardown_restic_for(repository: &str) -> Option<TeardownRestic> {
+    TEARDOWN_RESTIC.lock().unwrap().get(repository).cloned()
 }
 
 /// Install the actual packaged closure for a native libtest process. This uses

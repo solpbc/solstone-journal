@@ -342,8 +342,9 @@ fn operated_destination_without_a_binding_is_not_called_unsupported() {
 }
 
 #[cfg(any(feature = "full-tests", target_os = "android"))]
-const BOUNDARY_CASES: [&str; 11] = [
+const BOUNDARY_CASES: [&str; 12] = [
     "complete",
+    "superseded",
     "late_catalog",
     "late_binding",
     "cancel_body",
@@ -434,6 +435,8 @@ fn owned_teardown_boundaries(case: &str) {
     let expected = if ["late_binding", "expiry", "backward", "cancel_post"].contains(&case.as_str())
     {
         3
+    } else if case == "superseded" {
+        1
     } else if ["late_catalog", "cancel_body", "oversize_body"].contains(&case.as_str()) {
         4
     } else {
@@ -467,6 +470,17 @@ fn owned_teardown_boundaries(case: &str) {
                     serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
                     json!({"scope":"maintenance"})
                 );
+                if server_case == "superseded" {
+                    let body = br#"{"error":"binding_superseded"}"#;
+                    write!(
+                        peer,
+                        "HTTP/1.1 401 Unauthorized\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    )
+                    .unwrap();
+                    peer.write_all(body).unwrap();
+                    continue;
+                }
                 respond(&mut peer,&serde_json::to_vec(&json!({
                     "access_key_id":"fixture-key","secret_access_key":"fixture-secret","session_token":"fixture-session",
                     "endpoint":endpoint,"expires_at":"2023-11-14T22:23:20Z"
@@ -533,7 +547,7 @@ fn owned_teardown_boundaries(case: &str) {
     let result = execute(temp.path(), Outside::new(clock, cancellation), "fixture");
     assert_eq!(server.join().unwrap(), expected);
     let remote = result.remote().unwrap();
-    assert_eq!(remote.delete_attempts(), 1);
+    assert_eq!(remote.delete_attempts(), u64::from(case != "superseded"));
     if case == "cancel_post" {
         assert_eq!(remote.delete_confirmations(), 0);
         assert_eq!(remote.abort_attempts(), 0);
@@ -542,12 +556,31 @@ fn owned_teardown_boundaries(case: &str) {
         assert_eq!(remote.delete_confirmations(), 1);
         assert_eq!(remote.abort_attempts(), 0);
     }
-    if case == "complete" {
+    if ["complete", "superseded"].contains(&case.as_str()) {
         assert!(matches!(result, OwnedTeardownOutcome::Finished(_)));
-        assert_eq!(remote.delete_confirmations(), 1);
-        assert_eq!(remote.abort_attempts(), 1);
-        assert_eq!(remote.abort_confirmations(), 1);
-        assert!(remote.objects_empty() && remote.uploads_empty());
+        // Another copy of the journal has the backup now: this one lets go of
+        // it and says nothing was deleted, because nothing was.
+        let deleted = case == "complete";
+        assert_eq!(super::super::superseded(&result), !deleted);
+        super::super::record_backup_off(
+            temp.path(),
+            &result,
+            solstone_core_removals::Surface::Web {
+                page: solstone_core_removals::Page::Backup,
+            },
+        );
+        assert_eq!(
+            solstone_core_removals::history(temp.path(), 10)
+                .unwrap()
+                .total,
+            usize::from(deleted)
+        );
+        if deleted {
+            assert_eq!(remote.delete_confirmations(), 1);
+            assert_eq!(remote.abort_attempts(), 1);
+            assert_eq!(remote.abort_confirmations(), 1);
+            assert!(remote.objects_empty() && remote.uploads_empty());
+        }
         assert!(result.binding().unwrap().complete());
         let retirement = result.retirement().unwrap();
         assert_eq!(

@@ -19525,6 +19525,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.skipped.turning.off",
+      "source": "04ef8095fa1a17c618aafe3a7f8237d1b41c3f427cefc01599c3e63cb39bd788",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.teardown.backup.only.held",
       "source": "fd737e3310ac72bdcd0053282551a4d1b52448937f187e6e8b649b6a7a1a80d3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

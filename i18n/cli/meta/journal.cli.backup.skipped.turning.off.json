@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for a backup or prune that did not run because backup is being turned off.",
+  "context": "Journal command-line text for a backup or prune that did not run because backup is being turned off.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04ef8095fa1a17c618aafe3a7f8237d1b41c3f427cefc01599c3e63cb39bd788",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -586,6 +586,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Sicherung übersprungen (nicht aktiviert oder nicht konfiguriert).
 
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = deine Sicherung hält die einzige Kopie mancher deiner Medien, es wurden also keine Sicherungsänderungen vorgenommen. stelle zuerst auf der Sicherungsseite alles wieder her, dann versuch es noch einmal.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Ausschalten und Löschen der Sicherung ohne { "--yes" } verweigert. Dieser Vorgang entfernt alle Abbilder.

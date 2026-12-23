@@ -310,14 +310,14 @@ impl solstone_core_backup_runtime::runner::ToolRunner for ResticResponses {
         let commands: Vec<&str> = argv
             .iter()
             .map(String::as_str)
-            .filter(|arg| *arg != "--no-cache")
+            .filter(|arg| !matches!(*arg, "--no-cache" | "--no-lock"))
             .collect();
         let stdout = match commands.as_slice() {
-            ["snapshots", "--json"] if self.0.lock().unwrap().len() == 1 => {
-                br#"[{"id":"ab12"}]"#.to_vec()
+            ["list", "snapshots"] if self.0.lock().unwrap().len() == 1 => b"ab12\n".to_vec(),
+            ["list", "snapshots" | "packs"] => Vec::new(),
+            ["unlock"] | ["forget", "ab12", "--retry-lock", _] | ["prune", "--retry-lock", _] => {
+                Vec::new()
             }
-            ["snapshots", "--json"] => b"[]".to_vec(),
-            ["forget", "ab12", "--prune"] => Vec::new(),
             _ => panic!("unexpected restic request: {argv:?}"),
         };
         Ok(solstone_core_backup_runtime::runner::ToolOutput {
@@ -331,7 +331,7 @@ impl solstone_core_backup_runtime::runner::ToolRunner for ResticResponses {
 fn retention_coordinator(case: &'static str) {
     use solstone_core_backup_runtime::teardown::owned::StorageRetention;
     use solstone_core_backup_runtime::test_support::{
-        install_packaged_android_test_tools, with_teardown_restic_fixture,
+        install_packaged_android_test_tools, teardown_restic,
     };
     // The native directory comes from the signed probe APK; the copied assets
     // are digest-bound in its receipt and admitted through the real startup API.
@@ -468,9 +468,8 @@ fn retention_coordinator(case: &'static str) {
         (expected, cancelled_at, stall_duration)
     });
     let calls = Arc::new(Mutex::new(Vec::new()));
-    let result = with_teardown_restic_fixture(ResticResponses(calls.clone()), || {
-        run_owned_teardown(temp.path(), clock, cancellation, "fixture")
-    });
+    let _restic = teardown_restic(&destination.repository, ResticResponses(calls.clone()));
+    let result = run_owned_teardown(temp.path(), clock, cancellation, "fixture");
     let returned_at = Instant::now();
     let (requests, cancelled_at, stall_duration) = server.join().unwrap();
     assert_eq!(RETENTION_LOOKUPS.load(Ordering::SeqCst), requests);
@@ -495,16 +494,18 @@ fn retention_coordinator(case: &'static str) {
         result.remote().unwrap().delete_attempts(),
         if matches!(case, "cancel_stall" | "original_expired") {
             0
-        } else {
+        } else if refused {
             1
+        } else {
+            2
         }
     );
     assert_eq!(
         result.remote().unwrap().delete_confirmations(),
-        if refused { 0 } else { 1 }
+        if refused { 0 } else { 2 }
     );
     if refused {
-        assert_eq!(commands.len(), 1, "forget/prune must not reach the runner");
+        assert_eq!(commands.len(), 2, "forget/prune must not reach the runner");
         assert_eq!(result.phase(), TeardownRunPhase::Remote);
         assert!(
             !result.attempts().clear()
@@ -522,7 +523,7 @@ fn retention_coordinator(case: &'static str) {
             Err(ActivityAdmissionError::Busy)
         ));
     } else {
-        assert_eq!(commands.len(), 3);
+        assert_eq!(commands.len(), 5);
         assert!(matches!(result, OwnedTeardownOutcome::Finished(_)));
         assert!(result.attempts().clear() && result.attempts().retirement());
         assert!(!result.attempts().binding());

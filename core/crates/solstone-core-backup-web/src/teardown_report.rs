@@ -109,6 +109,8 @@ fn run_refusal(value: &TeardownRunRefusal) -> Value {
         TeardownRunRefusal::UnsupportedDestination => json!({"kind":"unsupported_destination"}),
         TeardownRunRefusal::ToolUnavailable => json!({"kind":"tool_unavailable"}),
         TeardownRunRefusal::Root(_) => json!({"kind":"root"}),
+        TeardownRunRefusal::BackupRunning => json!({"kind":"backup_running"}),
+        TeardownRunRefusal::BackupUseUnknown => json!({"kind":"backup_use_unknown"}),
         TeardownRunRefusal::Budget(reason) => json!({"kind":"budget", "reason":budget(*reason)}),
         TeardownRunRefusal::Admission(reason) => admission(*reason),
         TeardownRunRefusal::CarrierPreparation => json!({"kind":"carrier_preparation"}),

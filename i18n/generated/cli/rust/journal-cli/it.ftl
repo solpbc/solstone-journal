@@ -590,6 +590,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Backup saltato (non attivo o non configurato).
 
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi non è stata fatta nessuna modifica al backup. ripristina prima tutto dalla pagina del backup, poi riprova.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Per disattivare ed eliminare il backup usa { "--yes" }. Verranno rimosse tutte le istantanee.

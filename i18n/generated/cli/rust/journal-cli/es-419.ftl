@@ -590,6 +590,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Copia de seguridad omitida (no activada o no configurada).
 
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = tu copia de seguridad guarda la única copia de parte de tu contenido multimedia. por eso no se hizo ningún cambio en ella. restaura todo desde la página de copia de seguridad y luego vuelve a intentarlo.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Para desactivar y eliminar la copia, debes usar { "--yes" }. Se quitarán todas las instantáneas.

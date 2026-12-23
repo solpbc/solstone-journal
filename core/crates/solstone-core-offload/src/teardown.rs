@@ -34,9 +34,67 @@ pub use owned::{
     TeardownRunRefusal, run_owned_teardown,
 };
 
+/// Whether a finished turn-off deleted nothing, because another copy of this
+/// journal had taken the hosted backup over. This journal's own settings for it
+/// are still cleared: it had no backup left to delete.
+pub fn superseded(outcome: &OwnedTeardownOutcome) -> bool {
+    outcome.settled().is_some_and(|settled| {
+        settled.remote().phase()
+            == solstone_core_backup_runtime::teardown::owned::RemoteTeardownPhase::BindingSuperseded
+    })
+}
+
+/// The one thing an owner is told about a turn-off that was held, as the page's
+/// reason word. `None` when it never started and nothing more is known.
+pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
+    use solstone_core_backup_runtime::teardown::owned::TeardownRemoteRefusal;
+    use solstone_core_backup_runtime::{TeardownAdmissionRefusal, TeardownCarrierRefusal};
+    let refusal = outcome.refusal()?;
+    if outcome.refused_before_effects() {
+        let reader = outcome
+            .preparation_failure()
+            .and_then(|failure| match failure.refusal() {
+                TeardownCarrierRefusal::Admission(TeardownAdmissionRefusal::Reader(reader)) => {
+                    Some(reader)
+                }
+                _ => None,
+            });
+        return match (reader, refusal) {
+            (Some(TeardownReaderRefusal::BackupOnlyHeld), _) => Some("backup_only_held"),
+            (Some(TeardownReaderRefusal::BackupOnlyUnplaced), _) => Some("backup_only_unplaced"),
+            (Some(TeardownReaderRefusal::CatalogUnavailable), _) => {
+                Some("offload_record_unavailable")
+            }
+            (_, TeardownRunRefusal::BackupRunning) => Some("backup_running"),
+            (_, TeardownRunRefusal::Admission(TeardownAdmissionRefusal::ActivityBusy)) => {
+                Some("backup_busy")
+            }
+            (_, TeardownRunRefusal::UnsupportedDestination) => Some("destination_unsupported"),
+            (_, TeardownRunRefusal::ToolUnavailable) => Some("teardown_tool_unavailable"),
+            _ => None,
+        };
+    }
+    let attempts = outcome.attempts();
+    // A try that takes up an earlier one's finished delete has nothing left to
+    // delete, which isn't the same as a backup that is still whole.
+    let nothing_deleted = outcome.remote().is_some_and(|remote| {
+        remote.delete_attempts() == 0 && remote.abort_attempts() == 0 && remote.previous().is_none()
+    }) && !attempts.clear()
+        && !attempts.binding()
+        && !attempts.retirement();
+    Some(match refusal {
+        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic("locked")) if nothing_deleted => {
+            "locked"
+        }
+        _ if nothing_deleted => "storage_unreached",
+        _ => "teardown_partial",
+    })
+}
+
 /// Add a finished "turn off & delete backup" to the journal's deletion record:
 /// the copies its destination held are gone. A teardown that was held, refused
-/// or ended unknown records nothing.
+/// or ended unknown records nothing, and neither does one that found the backup
+/// taken over by another copy of the journal.
 pub fn record_backup_off(
     journal: &std::path::Path,
     outcome: &OwnedTeardownOutcome,
@@ -45,6 +103,9 @@ pub fn record_backup_off(
     let OwnedTeardownOutcome::Finished(settled) = outcome else {
         return;
     };
+    if superseded(outcome) {
+        return;
+    }
     // Only own storage reports whether its bucket keeps what was deleted.
     let storage = if settled.remote().storage_retention().is_some() {
         "own"

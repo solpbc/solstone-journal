@@ -17,6 +17,7 @@ use solstone_core_backup_runtime::restore::{
     RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND, RESTORE_REASON_JOURNAL_ALREADY_SET_UP,
     RESTORE_REASON_RESTORE_RECORD_FAILED,
 };
+use solstone_core_backup_runtime::storage_use::TURNING_OFF;
 use solstone_core_backup_runtime::{
     BackupResult, BackupServices, Clock, ClosedToolError, DestinationChange,
     DestinationEditRefusal, HttpTransport, NativeJournalMaintenance, NativeRestoreRecorder,
@@ -1656,7 +1657,10 @@ fn backup_run_result(result: BackupResult) -> CliRun {
         )),
         ("skipped", _) => success(format!(
             "{}\n",
-            copy::text("journal.cli.backup.run.skipped")
+            match result.detail.as_deref() {
+                Some(TURNING_OFF) => copy::text("journal.cli.backup.skipped.turning.off"),
+                _ => copy::text("journal.cli.backup.run.skipped"),
+            }
         )),
         // `incomplete` is the one failure where the backup partly worked:
         // restic wrote a snapshot and could not read every source file. The
@@ -2074,7 +2078,10 @@ fn backup_prune_result(result: PruneResult) -> CliRun {
         )),
         "skipped" => success(format!(
             "{}\n",
-            copy::text("journal.cli.backup.prune.skipped")
+            match result.error_reason.as_deref() {
+                Some(TURNING_OFF) => copy::text("journal.cli.backup.skipped.turning.off"),
+                _ => copy::text("journal.cli.backup.prune.skipped"),
+            }
         )),
         _ => runtime_error(backup_failure(
             result.error_reason.as_deref().unwrap_or("failed"),
@@ -2696,6 +2703,16 @@ mod tests {
             skipped.stdout,
             "Backup skipped (not enabled or not configured).\n"
         );
+        let turning_off = backup_run_result(BackupResult {
+            status: "skipped".into(),
+            snapshot_id: None,
+            error_reason: None,
+            unreadable: None,
+            detail: Some(TURNING_OFF.into()),
+        });
+        let turning_off_text = copy::text("journal.cli.backup.skipped.turning.off");
+        assert_eq!(turning_off.stdout, format!("{turning_off_text}\n"));
+        assert_ne!(turning_off.stdout, skipped.stdout);
         let error = backup_run_result(BackupResult {
             status: "error".into(),
             snapshot_id: None,
@@ -2883,6 +2900,12 @@ mod tests {
             skipped.stdout,
             "Prune skipped (not enabled or not configured).\n"
         );
+        let turning_off = backup_prune_result(PruneResult {
+            status: "skipped".into(),
+            error_reason: Some(TURNING_OFF.into()),
+        });
+        let turning_off_text = copy::text("journal.cli.backup.skipped.turning.off");
+        assert_eq!(turning_off.stdout, format!("{turning_off_text}\n"));
         let error = backup_prune_result(PruneResult {
             status: "error".into(),
             error_reason: Some("locked".into()),

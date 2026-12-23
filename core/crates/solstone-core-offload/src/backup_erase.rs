@@ -32,6 +32,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use solstone_core_backup_runtime::engine::BackupServices;
 use solstone_core_backup_runtime::erase_paths;
+use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
 use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
 use solstone_core_removals::{Action, Event, OperationId, Page, Removal, Surface};
 use solstone_core_time::Precision;
@@ -340,6 +341,24 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             pending: backup_erase::pending(journal).0.len(),
             ..Report::default()
         };
+    };
+    // While backup is being turned off, every copy is going anyway.
+    let _storage = match storage_use::share(journal) {
+        Ok(storage) => storage,
+        Err(refusal) => {
+            return Report {
+                state: "waiting".into(),
+                reason: Some(
+                    match refusal {
+                        StorageUseRefusal::Held => "busy",
+                        StorageUseRefusal::Unavailable => "error",
+                    }
+                    .into(),
+                ),
+                pending: backup_erase::pending(journal).0.len(),
+                ..Report::default()
+            };
+        }
     };
     // Read under the lock, so no other runner's work slips between.
     let (entries, unreadable) = backup_erase::pending(journal);

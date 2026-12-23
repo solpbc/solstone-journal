@@ -1,0 +1,16 @@
+{
+  "description": "Backup backup running in the journal's backup view.",
+  "context": "A backup is running, so turn-off and delete refused before doing anything.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e91f57f62bb0069fa474d298081223b578f0087ed18a44e1fc77e72479a43b9a",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

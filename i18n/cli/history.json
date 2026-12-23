@@ -5169,6 +5169,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.skipped.turning.off",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666",
+      "namespace": "journal.cli.backup.skipped.turning",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.teardown.backup.only.held",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64",
       "namespace": "journal.cli.backup.teardown.backup.only",

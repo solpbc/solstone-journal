@@ -2212,6 +2212,8 @@ journal.cli.backup.run.partial.unconfirmed.unmeasured = Backup partial. some fil
 
 journal.cli.backup.run.skipped = Backup skipped (not enabled or not configured).
 
+journal.cli.backup.skipped.turning.off = your backup is being turned off and deleted, so this didn't run.
+
 journal.cli.backup.teardown.backup.only.held = your backup holds the only copy of some of your media, so no backup changes were made. restore everything from the backup page first, then try again.
 
 journal.cli.backup.teardown.confirm = Refusing to tear down backup without { $yes_flag }. This forgets all snapshots.

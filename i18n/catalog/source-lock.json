@@ -97346,6 +97346,13 @@
       ]
     },
     {
+      "id": "journal.window.backup.copy.operation.reason.labels.backup.running",
+      "source": "e91f57f62bb0069fa474d298081223b578f0087ed18a44e1fc77e72479a43b9a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.backup.copy.operation.reason.labels.backup.unavailable",
       "source": "3f895b409e2a579d00513036f164442cc10f6259ce6bb553b0f8c1a3f3769654",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -99183,7 +99190,7 @@
     },
     {
       "id": "journal.window.backup.copy.operation.reason.labels.storage.unreached",
-      "source": "a9c9d258c4825dc7a5eac9a723b030816c4464dd53b7156d053c2010d109f679",
+      "source": "003bbdf50d24ca5b5a86c437a2795227f649458baf8e3ee70db5ea95a83f22dd",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -99248,6 +99255,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.teardown.not.started",
+      "source": "a3d178f5ced6b6c639d6a8181da2ec97246f2e66c6159af5938519e278e0fc6e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.teardown.partial",
+      "source": "1a46bc6a661580dc4bbf92f1d164f8c469798d1142268fefe4d7f9fb13607a2c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable",

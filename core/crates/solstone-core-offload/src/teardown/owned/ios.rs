@@ -150,6 +150,10 @@ pub fn run(
 ) -> OwnedTeardownOutcome {
     let mut outside = Outside::new(clock, cancellation);
     outside.root = Some(root.clone());
+    let _alone = match backup_jobs_excluded(root) {
+        Ok(alone) => alone,
+        Err(refusal) => return held(outside, None, TeardownRunPhase::Admission, refusal),
+    };
     let mut owner = None;
     let mut phase = TeardownRunPhase::Admission;
     let result = catch_unwind(AssertUnwindSafe(|| {
@@ -783,6 +787,11 @@ fn remote(
         let parsed = repository::parse(&repository_name, Some(&env))
             .map_err(|_| TeardownRunRefusal::UnsupportedDestination)?;
         let keys = admitted.configuration().keys().expect("captured keys");
+        outside
+            .operation
+            .as_mut()
+            .expect("original operation")
+            .record_ios_prune_attempt();
         let completed = context
             .prune(
                 &parsed,

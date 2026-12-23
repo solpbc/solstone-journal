@@ -47,6 +47,7 @@ pub mod rotation;
 pub mod runner;
 pub mod s3_wipe;
 pub mod schedule;
+pub mod storage_use;
 pub mod teardown;
 pub mod teardown_admission;
 pub use archive_support::check_archive_creator_support;

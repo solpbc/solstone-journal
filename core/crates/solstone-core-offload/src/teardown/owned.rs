@@ -13,9 +13,17 @@ use solstone_core_backup::teardown_configuration::BindingRemovalReceipt;
     target_os = "linux",
     target_os = "macos",
     target_os = "android",
+    target_os = "ios",
     windows
 ))]
-use solstone_core_backup_runtime::resolve_restic_member;
+use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "android",
+    windows
+))]
+use solstone_core_backup_runtime::teardown::owned::resolve_restic;
 use solstone_core_backup_runtime::teardown::owned::{
     RemoteTeardownReport, TeardownOperation, TeardownRemoteRefusal,
 };
@@ -63,6 +71,10 @@ pub enum TeardownRunRefusal {
     /// Own storage only: the package's restic could not be found.
     ToolUnavailable,
     Root(JournalRootError),
+    /// A backup, or another job that uses the repository, is running or waiting.
+    BackupRunning,
+    /// Whether one is running couldn't be told.
+    BackupUseUnknown,
     Budget(AdmissionError),
     Admission(TeardownAdmissionRefusal),
     CarrierPreparation,
@@ -453,6 +465,20 @@ fn unknown(
     }))
 }
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "android",
+    target_os = "ios",
+    windows
+))]
+fn backup_jobs_excluded(root: &JournalRoot) -> Result<storage_use::StorageUse, TeardownRunRefusal> {
+    storage_use::exclude_jobs(root.canonical_path()).map_err(|refusal| match refusal {
+        StorageUseRefusal::Held => TeardownRunRefusal::BackupRunning,
+        StorageUseRefusal::Unavailable => TeardownRunRefusal::BackupUseUnknown,
+    })
+}
+
 /// Every journal writer that could change cataloged media takes the same exclusive
 /// activity lock this teardown holds, and the coverage reader runs again at each
 /// destructive boundary.
@@ -525,6 +551,12 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
         }
     };
     outside.root = Some(root.clone());
+    // Held by this call and by nothing it returns, so no backup job runs before
+    // the last effect and a turn-off that failed never keeps them from running.
+    let _alone = match backup_jobs_excluded(&root) {
+        Ok(alone) => alone,
+        Err(refusal) => return held(outside, None, TeardownRunPhase::Admission, refusal),
+    };
     let admitted = match admit_teardown(root) {
         Ok(admitted) => admitted,
         Err(refusal) => {
@@ -555,21 +587,20 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
         }
         None
     } else {
-        let addressable = admitted.configuration().binding().is_none()
-            && admitted.configuration().destination().is_some()
-            && admitted.configuration().keys().is_some();
-        if !addressable {
+        let configuration = admitted.configuration();
+        let repository = configuration
+            .destination()
+            .filter(|_| configuration.binding().is_none() && configuration.keys().is_some())
+            .map(|destination| destination.repository.clone());
+        let Some(repository) = repository else {
             return held(
                 outside,
                 Some(PhaseOwner::Admission(Box::new(admitted))),
                 TeardownRunPhase::Admission,
                 TeardownRunRefusal::UnsupportedDestination,
             );
-        }
-        let restic = std::env::current_exe()
-            .ok()
-            .and_then(|executable| resolve_restic_member(&executable).ok());
-        match restic {
+        };
+        match resolve_restic(&repository) {
             Some(restic) => Some(restic),
             None => {
                 return held(
@@ -1073,3 +1104,7 @@ fn test_cut(phase: TeardownRunPhase) {
     )
 ))]
 mod tests;
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod own_storage_tests;

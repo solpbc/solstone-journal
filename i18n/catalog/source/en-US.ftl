@@ -8616,6 +8616,8 @@ journal.window.backup.copy.operation.reason.labels.backup.operation.failed = tha
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = backup is paused. resume it, then try again.
 
+journal.window.backup.copy.operation.reason.labels.backup.running = a backup task is running, so nothing was turned off or deleted. wait for it to finish, then try again.
+
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = the backup service couldn't be reached. start it, then try again.
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = your journal was restored, but your body history couldn't be rebuilt from it. the restore wasn't finalized.
@@ -8670,7 +8672,11 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = th
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = more than one backup matched, so none was restored. try again.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = turning off and deleting your backup stopped before anything was deleted, so it's safe to try again.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = turning off and deleting your backup stopped, and this try deleted nothing. try again, and if it keeps stopping, check your connection and your backup's storage.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = turning off and deleting your backup couldn't start. no backup changes were made.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = the backup program that comes with your journal is missing, so no backup changes were made.
 

@@ -103,6 +103,7 @@ pub(crate) async fn localize(request: Request, next: Next) -> Response {
 }
 
 const KNOWN_RESULT_IDS: &[&str] = &[
+    "journal.window.backup.status.backup.off.superseded",
     "journal.window.backup.response.offload.change.partial",
     "journal.window.backup.response.destination.result.message.backup.repository.is.reachable",
     "journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a",

@@ -1,0 +1,16 @@
+{
+  "description": "Backup teardown partial in the journal's backup view.",
+  "context": "Turn-off and delete stopped after deleting some of the backup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a46bc6a661580dc4bbf92f1d164f8c469798d1142268fefe4d7f9fb13607a2c",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

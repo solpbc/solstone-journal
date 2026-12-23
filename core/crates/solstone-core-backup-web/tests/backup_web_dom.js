@@ -317,6 +317,7 @@ function fixture(document) {
   add(root, 'p', { 'data-backup-loading': '', role: 'status' });
   const panels = add(root, 'div', { class: 'backup-panels' });
   const intro = add(panels, 'article', { 'data-backup-panel': 'intro', hidden: '' });
+  add(intro, 'div', { 'data-teardown-done-banner': '', hidden: '' });
   const showRestore = add(intro, 'button', { 'data-action': 'show-restore' });
   const generateKey = add(intro, 'button', { 'data-action': 'understand' });
   const display = add(panels, 'article', { 'data-backup-panel': 'display', hidden: '' });
@@ -2086,6 +2087,65 @@ asyncCase('teardown confirmation gate requires exact phrase and POSTs with no bo
   assert.strictEqual(teardownCalled, true);
   assert.strictEqual(teardownRequestBody, undefined);
 });
+
+for (const [phase, deleted] of [['wiped', true], ['binding_superseded', false]]) {
+  asyncCase(`a hosted turn-off that ended ${phase} says the backup is deleted only if it was`, async () => {
+    const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
+    const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
+    const guidance = deleted ? null : 'another copy has it';
+    const done = { kind: 'teardown', phase: 'done', guidance, report: { remote: { phase } } };
+    let current = { ...status(null, { bound: true }), enabled: true, mode: 'operated', recovery_key_confirmed: true };
+    const harness = createHarness({
+      respond(call) {
+        if (call.url === '/app/backup/teardown') return response(current = status(done));
+        if (call.url === '/app/backup/status') return response(current);
+      },
+    });
+    await ready(harness);
+    click(harness.teardownOpen);
+    await settle();
+    harness.teardownInput.value = phrase;
+    harness.teardownInput.dispatchEvent(event('input'));
+    click(harness.teardownConfirm);
+    await settle();
+    assert.strictEqual(harness.root.querySelector('[data-backup-panel="intro"]').hidden, false);
+    assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, !deleted);
+    assert.strictEqual(harness.root.querySelector('[data-operation-error]').textContent, guidance || '');
+
+    // Anything that runs next replaces that result, and the page comes back here.
+    current = status({ kind: 'restore_hosted', phase: 'error', reason_code: 'cancelled' });
+    harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+    await settle();
+    click(harness.panelCancel);
+    await settle();
+    assert.strictEqual(harness.root.querySelector('[data-backup-panel="intro"]').hidden, false);
+    assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, !deleted);
+  });
+}
+
+for (const [cleared, panel] of [[true, 'intro'], [false, 'management']]) {
+  asyncCase('a turn-off that stopped partway leaves the page on ' + panel, async () => {
+    const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
+    const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
+    const held = { kind: 'teardown', phase: 'error', reason_code: 'teardown_partial' };
+    const on = { ...status(), enabled: true, mode: 'byo', recovery_key_confirmed: true };
+    const harness = createHarness({
+      statusQueue: [on],
+      respond(call) {
+        if (call.url === '/app/backup/teardown') return response(cleared ? status(held) : { ...on, operation: held });
+      },
+    });
+    await ready(harness);
+    click(harness.teardownOpen);
+    await settle();
+    harness.teardownInput.value = phrase;
+    harness.teardownInput.dispatchEvent(event('input'));
+    click(harness.teardownConfirm);
+    await settle();
+    assert.strictEqual(harness.root.querySelector(`[data-backup-panel="${panel}"]`).hidden, false);
+    assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, true);
+  });
+}
 
 asyncCase('teardown gate blocks delete confirm while backup-only originals exist and manages focus', async () => {
   const MiB = 1000000;

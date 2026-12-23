@@ -435,9 +435,6 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
 
 fn status_response(deps: &BackupWebDeps) -> axum::response::Response {
     restore_prepare::reconcile(&deps.restore_prepare, &deps.operations);
-    if let Some(response) = archive_worker::teardown::response(deps) {
-        return response;
-    }
     if let Some(response) = archive_worker::restore::response(deps, None) {
         return response;
     }

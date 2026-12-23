@@ -457,7 +457,8 @@ mod own_storage;
 pub(crate) mod retention;
 #[cfg(target_os = "ios")]
 pub use ios::IosOperatedPreparation;
-pub use own_storage::snapshot_ids;
+#[cfg(not(target_os = "ios"))]
+pub use own_storage::resolve_restic;
 pub use retention::{StorageKeeps, StorageRetention};
 
 #[cfg(test)]

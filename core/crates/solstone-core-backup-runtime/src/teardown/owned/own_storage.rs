@@ -11,19 +11,27 @@ use std::io;
 use std::path::Path;
 use std::time::Duration;
 
-use serde_json::Value;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 
 use super::{
     RemoteTeardownDisposition, RemoteTeardownPhase, TeardownOperation, TeardownRemoteRefusal,
 };
-use crate::runner::ResticResult;
 #[cfg(not(target_os = "ios"))]
-use crate::runner::{ToolOutput, ToolRequest, ToolRunner, reason_for_returncode, run_restic};
+use crate::runner::{
+    ResticResult, ToolOutput, ToolRequest, ToolRunner, reason_for_returncode, run_restic,
+};
 use crate::teardown_admission::{CarrierTeardownAdmission, TeardownReader};
 
 const RETENTION_CHECK_TIMEOUT: Duration = Duration::from_secs(30);
+/// Snapshot ids one `forget` names. Offload makes a snapshot per recording, and
+/// the shortest command line, Windows', holds about 500 full ids.
+#[cfg(not(target_os = "ios"))]
+const FORGET_BATCH: usize = 256;
+/// How long a delete waits for another user of the repository. This computer's
+/// own jobs are kept out, so it can only be another computer.
+#[cfg(not(target_os = "ios"))]
+const RETRY_LOCK: Duration = Duration::from_secs(5 * 60);
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
 struct RetentionTransport<'a>(&'a TeardownOperation);
@@ -53,11 +61,15 @@ impl crate::hosted_runtime::HttpTransport for RetentionTransport<'_> {
 
 /// Every restic child honours the teardown's cancellation where the platform can stop it.
 #[cfg(not(target_os = "ios"))]
-struct Cancellable<'a>(&'a TeardownOperation);
+struct Cancellable<'a> {
+    operation: &'a TeardownOperation,
+    #[cfg(feature = "test-support")]
+    repository: &'a str,
+}
 #[cfg(not(target_os = "ios"))]
 impl ToolRunner for Cancellable<'_> {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
-        if self.0.cancellation.is_cancelled() {
+        if self.operation.cancellation.is_cancelled() {
             return Err(io::Error::new(
                 io::ErrorKind::Interrupted,
                 "teardown cancelled",
@@ -84,7 +96,7 @@ impl ToolRunner for Cancellable<'_> {
             }
             let mut bounded = request.clone();
             // Admission hashing must not renew the original child's end.
-            let remaining = self.0.remaining().map_err(|_| {
+            let remaining = self.operation.remaining().map_err(|_| {
                 io::Error::new(io::ErrorKind::Interrupted, "teardown budget exhausted")
             })?;
             bounded.timeout = Some(bounded.timeout.unwrap_or(remaining).min(remaining));
@@ -92,69 +104,130 @@ impl ToolRunner for Cancellable<'_> {
         };
         #[cfg(target_os = "android")]
         let request = &bounded_request;
-        #[cfg(all(target_os = "android", feature = "test-support"))]
-        if let Some(result) = crate::test_support::teardown_restic_fixture(request) {
-            return result;
+        #[cfg(feature = "test-support")]
+        if let Some(stand_in) = crate::test_support::teardown_restic_for(self.repository) {
+            return stand_in.run(request);
         }
-        #[cfg(unix)]
-        {
-            crate::runner::SystemToolRunner.run_cancellable(request, &self.0.cancellation)
-        }
-        #[cfg(not(unix))]
-        {
-            crate::runner::SystemToolRunner.run(request)
-        }
+        crate::runner::SystemToolRunner.run_cancellable(request, &self.operation.cancellation)
     }
 }
 
-pub fn snapshot_ids(listing: &ResticResult) -> Option<Vec<String>> {
-    let Value::Array(rows) = listing.json.as_ref()? else {
-        return None;
-    };
-    rows.iter()
-        .map(|row| {
-            row.get("id")
-                .and_then(Value::as_str)
-                .filter(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()))
-                .map(str::to_owned)
+/// The ids `restic list` printed, one on each line. `None` if any line is
+/// something else.
+#[cfg(not(target_os = "ios"))]
+fn listed_ids(listed: &str) -> Option<Vec<String>> {
+    listed
+        .lines()
+        .map(|id| {
+            (!id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()))
+                .then(|| id.to_owned())
         })
         .collect()
 }
 
-impl TeardownOperation {
-    #[cfg(not(target_os = "ios"))]
-    fn restic(
+/// The package's restic, for a turn-off of the backup at `repository`.
+#[cfg(not(target_os = "ios"))]
+pub fn resolve_restic(repository: &str) -> Option<std::path::PathBuf> {
+    let executable = std::env::current_exe().ok()?;
+    #[cfg(all(feature = "test-support", not(target_os = "android")))]
+    if crate::test_support::teardown_restic_for(repository).is_some() {
+        return Some(executable);
+    }
+    let _ = repository;
+    crate::resolve_restic_member(&executable).ok()
+}
+
+/// The owner's repository and the package's restic, for one turn-off.
+#[cfg(not(target_os = "ios"))]
+struct Repository<'a> {
+    restic: &'a Path,
+    location: String,
+    password: String,
+    env: BTreeMap<String, Option<String>>,
+}
+
+#[cfg(not(target_os = "ios"))]
+impl Repository<'_> {
+    fn run(
         &self,
-        restic_path: &Path,
-        repository: &str,
-        password: &str,
-        env: &BTreeMap<String, Option<String>>,
+        operation: &TeardownOperation,
         args: &[String],
         json: bool,
+        limit: Option<Duration>,
     ) -> Result<ResticResult, TeardownRemoteRefusal> {
-        let timeout: Duration = self.remaining().map_err(TeardownRemoteRefusal::Operation)?;
+        let remaining = operation
+            .remaining()
+            .map_err(TeardownRemoteRefusal::Operation)?;
         let result = run_restic(
-            &Cancellable(self),
+            &Cancellable {
+                operation,
+                #[cfg(feature = "test-support")]
+                repository: &self.location,
+            },
             args,
-            repository,
-            password,
-            restic_path,
-            Some(env),
+            &self.location,
+            &self.password,
+            self.restic,
+            Some(&self.env),
             json,
             None,
-            Some(timeout),
+            Some(limit.map_or(remaining, |limit| limit.min(remaining))),
             &[],
         );
-        self.remaining().map_err(TeardownRemoteRefusal::Operation)?;
-        let result = result.map_err(|_| TeardownRemoteRefusal::Restic("failed"))?;
-        if result.returncode != 0 {
-            return Err(TeardownRemoteRefusal::Restic(reason_for_returncode(
-                result.returncode,
-            )));
-        }
-        Ok(result)
+        operation
+            .remaining()
+            .map_err(TeardownRemoteRefusal::Operation)?;
+        result.map_err(|_| TeardownRemoteRefusal::Restic("failed"))
     }
 
+    /// The ids of every one of `what` the repository holds. `restic snapshots`
+    /// exits 0 with an empty list when the listing failed, and leaves out a
+    /// snapshot it can't read. `restic list` does neither. It takes no lock, so
+    /// one that a killed delete left behind doesn't stop it.
+    fn list(
+        &self,
+        operation: &TeardownOperation,
+        what: &str,
+    ) -> Result<Vec<String>, TeardownRemoteRefusal> {
+        let args = ["list".into(), what.into(), "--no-lock".into()];
+        let listing = succeeded(self.run(operation, &args, false, None)?)?;
+        listed_ids(&listing.stdout).ok_or(TeardownRemoteRefusal::Protocol(
+            super::TeardownProtocolRefusal::Malformed,
+        ))
+    }
+
+    /// Run one call that deletes. It counts as an attempt unless restic answered
+    /// that it never got in: the repository was locked, or isn't there.
+    fn delete(
+        &self,
+        operation: &mut TeardownOperation,
+        mut args: Vec<String>,
+    ) -> Result<(), TeardownRemoteRefusal> {
+        let wait = operation
+            .remaining()
+            .map_err(TeardownRemoteRefusal::Operation)?
+            .min(RETRY_LOCK);
+        args.extend(["--retry-lock".into(), format!("{}s", wait.as_secs())]);
+        operation.report.phase = RemoteTeardownPhase::Deleting;
+        let result = self.run(operation, &args, false, None);
+        if !matches!(&result, Ok(done) if matches!(done.returncode, 10 | 11)) {
+            operation.report.delete_attempts += 1;
+        }
+        succeeded(result?)?;
+        operation.report.delete_confirmations += 1;
+        Ok(())
+    }
+}
+
+#[cfg(not(target_os = "ios"))]
+fn succeeded(result: ResticResult) -> Result<ResticResult, TeardownRemoteRefusal> {
+    match result.returncode {
+        0 => Ok(result),
+        code => Err(TeardownRemoteRefusal::Restic(reason_for_returncode(code))),
+    }
+}
+
+impl TeardownOperation {
     /// Operated storage runs the hosted wipe; own storage, with the package's restic,
     /// forgets every snapshot in the owner's repository.
     pub fn run_remote_for(
@@ -170,8 +243,11 @@ impl TeardownOperation {
         }
     }
 
-    /// List, recheck coverage, forget every snapshot with `--prune`, and confirm
-    /// none remain. The repository itself (config and keys) is left in place.
+    /// List, recheck coverage, forget every snapshot, prune, and confirm that no
+    /// snapshot and no data remain. The prune always runs: an empty list is also
+    /// what an upload that never finished leaves, and a delete that was cut short.
+    /// Its exit code isn't enough: restic exits 0 when it couldn't delete a data
+    /// file. The repository itself (config and keys) is left in place.
     pub fn run_remote_own_storage(
         &mut self,
         admission: &CarrierTeardownAdmission,
@@ -201,28 +277,24 @@ impl TeardownOperation {
             else {
                 return Err(TeardownRemoteRefusal::DestinationUnavailable);
             };
-            let env = crate::engine::value_env(destination)
-                .ok_or(TeardownRemoteRefusal::DestinationUnavailable)?;
-            let repository = destination.repository.clone();
-            let password = keys.daily_key.clone();
-            let list = |operation: &Self| {
-                operation
-                    .restic(
-                        restic_path,
-                        &repository,
-                        &password,
-                        &env,
-                        &["snapshots".into()],
-                        true,
-                    )
-                    .and_then(|listing| {
-                        snapshot_ids(&listing).ok_or(TeardownRemoteRefusal::Protocol(
-                            super::TeardownProtocolRefusal::Malformed,
-                        ))
-                    })
+            let repository = Repository {
+                restic: restic_path,
+                location: destination.repository.clone(),
+                password: keys.daily_key.clone(),
+                env: crate::engine::value_env(destination)
+                    .ok_or(TeardownRemoteRefusal::DestinationUnavailable)?,
             };
             self.report.phase = RemoteTeardownPhase::Inventory;
-            let ids = list(self)?;
+            // First, so that storage that can't be reached is found out only once.
+            let ids = repository.list(self, "snapshots")?;
+            // Clears only locks whose owner is gone, never a live one. A delete that
+            // was killed leaves one behind. If this fails, the calls below say why.
+            let _ = repository.run(
+                self,
+                &["unlock".into()],
+                false,
+                Some(Duration::from_secs(crate::engine::UNLOCK_TIMEOUT_SECONDS)),
+            );
             // Read-only and never a refusal: the answer goes to the owner, not the gate.
             let check = self
                 .remaining()
@@ -244,24 +316,26 @@ impl TeardownOperation {
                 &amz_date,
             ));
             self.remaining().map_err(TeardownRemoteRefusal::Operation)?;
-            admission
-                .check(reader)
-                .map_err(TeardownRemoteRefusal::Admission)?;
-            if !ids.is_empty() {
-                self.report.phase = RemoteTeardownPhase::Deleting;
-                self.report.delete_attempts += 1;
-                let mut args = vec!["forget".to_owned()];
-                args.extend(ids);
-                args.push("--prune".into());
-                self.restic(restic_path, &repository, &password, &env, &args, false)?;
-                self.report.delete_confirmations += 1;
+            for batch in ids.chunks(FORGET_BATCH) {
                 admission
                     .check(reader)
                     .map_err(TeardownRemoteRefusal::Admission)?;
+                let mut args = vec!["forget".to_owned()];
+                args.extend_from_slice(batch);
+                repository.delete(self, args)?;
             }
+            admission
+                .check(reader)
+                .map_err(TeardownRemoteRefusal::Admission)?;
+            repository.delete(self, vec!["prune".into()])?;
+            admission
+                .check(reader)
+                .map_err(TeardownRemoteRefusal::Admission)?;
             self.report.phase = RemoteTeardownPhase::Confirming;
-            if !list(self)?.is_empty() {
-                return Err(TeardownRemoteRefusal::Residual);
+            for what in ["snapshots", "packs"] {
+                if !repository.list(self, what)?.is_empty() {
+                    return Err(TeardownRemoteRefusal::Residual);
+                }
             }
             self.report.objects_empty = true;
             self.report.uploads_empty = true;
@@ -295,35 +369,19 @@ impl TeardownOperation {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "ios")))]
 mod tests {
     use super::*;
 
-    fn listing(json: &str) -> ResticResult {
-        ResticResult {
-            returncode: 0,
-            stdout: json.into(),
-            stderr: String::new(),
-            json: serde_json::from_str(json).ok(),
-            argv: vec![],
-        }
-    }
-
     #[test]
-    fn snapshot_listing_accepts_only_hex_ids() {
+    fn a_listing_is_only_ids() {
         assert_eq!(
-            snapshot_ids(&listing(r#"[{"id":"ab12"},{"id":"CD34"}]"#)),
+            listed_ids("ab12\nCD34\n"),
             Some(vec!["ab12".into(), "CD34".into()])
         );
-        assert_eq!(snapshot_ids(&listing("[]")), Some(vec![]));
-        for malformed in [
-            r#"[{"id":"--prune"}]"#,
-            r#"[{"id":""}]"#,
-            r#"[{}]"#,
-            r#"{}"#,
-            "nope",
-        ] {
-            assert_eq!(snapshot_ids(&listing(malformed)), None, "{malformed}");
+        assert_eq!(listed_ids(""), Some(vec![]));
+        for malformed in ["--prune\n", "ab12\n\n", "[]\n", "ab12 cd34\n"] {
+            assert_eq!(listed_ids(malformed), None, "{malformed}");
         }
     }
 }

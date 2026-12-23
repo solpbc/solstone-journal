@@ -24,6 +24,7 @@ use crate::hosted_runtime::{
     hosted_append_only_session, hosted_session, resolve_runtime,
 };
 use crate::runner::{ToolRunner, reason_for_returncode, run_restic, select_summary};
+use crate::storage_use::{self, StorageUse, StorageUseRefusal, TURNING_OFF};
 
 pub const ARCHIVE_TAG: &str = "solstone-archive";
 /// A restore during setup puts this on every backup newer than the one it
@@ -423,6 +424,8 @@ pub struct AdmittedCapability {
     pub(crate) keys: BackupKeys,
     pub(crate) mode: AdmittedBackupMode,
     setup_fingerprint: Option<String>,
+    // Keeps a turn-off out until this backup's result is recorded.
+    storage: StorageUse,
     pub(crate) _private: (),
 }
 
@@ -481,6 +484,8 @@ impl std::error::Error for ClosedToolError {}
 
 enum BackupAdmissionTerminal {
     Skip,
+    /// The owner is turning backup off right now.
+    TurningOff,
     /// The owner paused backup; nothing reaches the destination until resume.
     Paused,
     Unresolved,
@@ -1003,6 +1008,15 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
     #[cfg(any(test, feature = "test-hooks"))]
     run_on_backup_journal_resolved_hook();
 
+    // Before the settings are read: a turn-off that comes later can't start, and
+    // one that finished is seen in them.
+    let storage = storage_use::share(&resolved_journal).map_err(|refusal| match refusal {
+        StorageUseRefusal::Held => BackupAdmissionTerminal::TurningOff,
+        StorageUseRefusal::Unavailable => BackupAdmissionTerminal::Error {
+            record_journal: resolved_journal.clone(),
+            reason: "failed",
+        },
+    })?;
     let config =
         get_backup_config(&resolved_journal).map_err(|_| BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
@@ -1045,6 +1059,7 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         ),
         keys,
         mode,
+        storage,
         _private: (),
     })
 }
@@ -1438,6 +1453,13 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             unreadable: None,
             detail: None,
         }),
+        Err(BackupAdmissionTerminal::TurningOff) => Err(BackupResult {
+            status: "skipped".into(),
+            snapshot_id: None,
+            error_reason: None,
+            unreadable: None,
+            detail: Some(TURNING_OFF.into()),
+        }),
         Err(BackupAdmissionTerminal::Paused) => Err({
             // Paused work is never an attempt; it only ends a failure notice.
             crate::owner_notice::observe(journal);
@@ -1547,6 +1569,7 @@ impl AdmittedCapability {
             keys,
             mode,
             setup_fingerprint,
+            storage: _storage,
             _private: (),
         } = self;
         let prepared = match prepare_backup_args(&resolved_journal) {
@@ -1793,6 +1816,23 @@ fn without_ios_append_only(mut runtime: Runtime) -> Runtime {
 }
 
 pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
+    let _storage = match storage_use::share(journal) {
+        Ok(storage) => storage,
+        Err(StorageUseRefusal::Held) => {
+            return PruneResult {
+                status: "skipped".into(),
+                error_reason: Some(TURNING_OFF.into()),
+            };
+        }
+        Err(StorageUseRefusal::Unavailable) => {
+            let result = PruneResult {
+                status: "error".into(),
+                error_reason: Some("failed".into()),
+            };
+            record_prune(journal, services.clock, &result);
+            return result;
+        }
+    };
     let runtime = match runtime(journal, services, "maintenance", false) {
         Ok(None) => {
             return PruneResult {
@@ -1950,6 +1990,25 @@ pub fn run_verification(
     services: &BackupServices<'_>,
     clock: &dyn Clock,
 ) -> VerificationResult {
+    let _storage = match storage_use::share(journal) {
+        Ok(storage) => storage,
+        Err(StorageUseRefusal::Held) => {
+            return VerificationResult {
+                status: "skipped".into(),
+                reason: Some(TURNING_OFF.into()),
+                checked_subset: None,
+            };
+        }
+        Err(StorageUseRefusal::Unavailable) => {
+            let result = VerificationResult {
+                status: "error".into(),
+                reason: Some("failed".into()),
+                checked_subset: None,
+            };
+            record_verify(journal, clock, &result);
+            return result;
+        }
+    };
     let runtime = match runtime(journal, services, "backup", false) {
         Ok(None) => {
             return VerificationResult {

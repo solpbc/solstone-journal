@@ -23606,6 +23606,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.backup.copy.operation.reason.labels.backup.running",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67",
+      "namespace": "journal.window.backup.copy.operation.reason.labels.backup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.backup.copy.operation.reason.labels.backup.unavailable",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65",
       "namespace": "journal.window.backup.copy.operation.reason.labels.backup",
@@ -23954,6 +23966,30 @@
       "id": "journal.window.backup.copy.operation.reason.labels.storage.unreached",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e73746f726167652e756e72656163686564",
       "namespace": "journal.window.backup.copy.operation.reason.labels.storage",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.teardown.not.started",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564",
+      "namespace": "journal.window.backup.copy.operation.reason.labels.teardown.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.teardown.partial",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c",
+      "namespace": "journal.window.backup.copy.operation.reason.labels.teardown",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

@@ -13,14 +13,9 @@ use axum::response::Response;
 use serde_json::Value;
 use solstone_core_backup::archive_admission::{ArchiveCancellation, Clock};
 use solstone_core_backup_runtime::ToolRunner;
-use solstone_core_backup_runtime::teardown_admission::{
-    TeardownAdmissionRefusal, TeardownCarrierRefusal, TeardownReaderRefusal,
-};
 #[cfg(target_os = "ios")]
 use solstone_core_offload::teardown::run_owned_teardown_with_root;
-use solstone_core_offload::teardown::{
-    OwnedTeardownOutcome, TeardownRunRefusal, run_owned_teardown,
-};
+use solstone_core_offload::teardown::{OwnedTeardownOutcome, held_reason, run_owned_teardown};
 
 use crate::{
     BackupWebDeps,
@@ -31,6 +26,9 @@ use crate::{
 thread_local! {
     static SETTLED: std::cell::RefCell<Option<std::sync::mpsc::Sender<()>>> = const { std::cell::RefCell::new(None) };
 }
+
+/// Backup is off here, and nothing was deleted: another copy of the journal has it.
+const SUPERSEDED: &str = "journal.window.backup.status.backup.off.superseded";
 
 struct Reservation {
     generation: u64,
@@ -54,7 +52,8 @@ enum Payload {
     Outcome(OwnedTeardownOutcome),
     Unused(Input),
     // Only original surviving inputs, without a claim about unwound lower owners.
-    Unknown(Input),
+    // Held, never read.
+    Unknown(#[allow(dead_code)] Input),
 }
 
 struct Returned {
@@ -68,19 +67,15 @@ struct Returned {
 pub(super) struct Custody {
     reservation: Option<Arc<Reservation>>,
     input: Option<Input>,
-    pending: Option<Returned>,
     retained: Vec<Returned>,
 }
 
 impl Custody {
     pub(super) fn needs_settlement(&self) -> bool {
-        self.pending.is_some() || !self.retained.is_empty()
+        !self.retained.is_empty()
     }
     pub(super) fn is_busy(&self) -> bool {
-        self.reservation.is_some()
-            || self.input.is_some()
-            || self.pending.is_some()
-            || !self.retained.is_empty()
+        self.reservation.is_some() || self.input.is_some() || !self.retained.is_empty()
     }
 
     fn matches(&self, ticket: &Ticket) -> bool {
@@ -336,18 +331,21 @@ fn execute(
         match actual {
             OwnedTeardownOutcome::Finished(settled) => {
                 let mut done = Terminal::done();
-                // Own storage was emptied, but the owner's bucket may still keep it.
-                done.guidance = settled
-                    .remote()
-                    .storage_retention()
-                    .and_then(solstone_core_offload::teardown::storage_retention_message_id)
-                    .map(str::to_owned);
+                done.guidance = if solstone_core_offload::teardown::superseded(actual) {
+                    Some(SUPERSEDED)
+                } else {
+                    // Own storage was emptied, but the owner's bucket may still keep it.
+                    settled
+                        .remote()
+                        .storage_retention()
+                        .and_then(solstone_core_offload::teardown::storage_retention_message_id)
+                }
+                .map(str::to_owned);
                 done
             }
-            OwnedTeardownOutcome::Held(_) => match unstarted_reason(actual) {
+            OwnedTeardownOutcome::Held(_) => match held_reason(actual) {
                 Some(reason) => Terminal::error(reason),
-                None if nothing_deleted(actual) => Terminal::error("storage_unreached"),
-                None => Terminal::phase("refused", Some("failed".into())),
+                None => Terminal::error("teardown_not_started"),
             },
             OwnedTeardownOutcome::Unknown(_) => Terminal::error("unknown"),
         }
@@ -363,62 +361,23 @@ fn execute(
     }
 }
 
-/// The remote leg stopped before any delete, and no local phase ran.
-fn nothing_deleted(outcome: &OwnedTeardownOutcome) -> bool {
-    let attempts = outcome.attempts();
-    matches!(outcome.refusal(), Some(TeardownRunRefusal::Remote(_)))
-        && outcome
-            .remote()
-            .is_some_and(|remote| remote.delete_attempts() == 0 && remote.abort_attempts() == 0)
-        && !attempts.clear()
-        && !attempts.binding()
-        && !attempts.retirement()
-}
-
-/// Owner-actionable refusals that happened before any effect.
-fn unstarted_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
-    if !outcome.refused_before_effects() {
-        return None;
-    }
-    let reader = outcome
-        .preparation_failure()
-        .and_then(|failure| match failure.refusal() {
-            TeardownCarrierRefusal::Admission(TeardownAdmissionRefusal::Reader(reader)) => {
-                Some(reader)
-            }
-            _ => None,
-        });
-    if let Some(reason) = reader.and_then(|reader| match reader {
-        TeardownReaderRefusal::BackupOnlyHeld => Some("backup_only_held"),
-        TeardownReaderRefusal::BackupOnlyUnplaced => Some("backup_only_unplaced"),
-        TeardownReaderRefusal::CatalogUnavailable => Some("offload_record_unavailable"),
-        TeardownReaderRefusal::RecoveryUnavailable | TeardownReaderRefusal::RecoveryHeld => None,
-    }) {
-        Some(reason)
-    } else if matches!(
-        outcome.refusal(),
-        Some(TeardownRunRefusal::UnsupportedDestination)
-    ) {
-        Some("destination_unsupported")
-    } else if matches!(outcome.refusal(), Some(TeardownRunRefusal::ToolUnavailable)) {
-        Some("teardown_tool_unavailable")
-    } else {
-        None
-    }
-}
-
 impl Returned {
-    fn dischargeable(&self) -> bool {
+    /// Whether letting go of this gives up nothing another try could trip over.
+    /// Every phase has returned and what it did is in the report, so a
+    /// turn-off that was held can be tried again at once. Only one that
+    /// can't say what it did, or whose report was lost, stays held.
+    fn releasable(&self) -> bool {
         self.projected
             && match &self.payload {
                 Payload::Outcome(OwnedTeardownOutcome::Finished(_)) => true,
-                // Dropping an unstarted refusal only releases its admission.
-                Payload::Outcome(outcome) => outcome.refused_before_effects(),
-                Payload::Unused(input) => Arc::ptr_eq(&input.ticket.0, &self.ticket.0),
-                Payload::Unknown(input) => {
-                    let _original = &input.ticket;
-                    false
+                // The phone's coordinator keeps its own claim until the app
+                // opens again.
+                Payload::Outcome(actual @ OwnedTeardownOutcome::Held(_)) => {
+                    !cfg!(target_os = "ios") || actual.refused_before_effects()
                 }
+                Payload::Outcome(OwnedTeardownOutcome::Unknown(_)) => false,
+                Payload::Unused(input) => Arc::ptr_eq(&input.ticket.0, &self.ticket.0),
+                Payload::Unknown(_) => false,
             }
     }
 }
@@ -436,74 +395,20 @@ fn receive(slot: &SharedOperationSlot, returned: Returned) {
         .current
         .as_ref()
         .is_some_and(|current| current.worker_active);
-    let cancelled_success = returned.ticket.0.cancellation.is_cancelled()
-        && matches!(
-            &returned.payload,
-            Payload::Outcome(OwnedTeardownOutcome::Finished(_))
-        );
-    if !current_matches(&state, &returned.ticket)
-        || (!active && !unused)
-        || state.archive.teardown.pending.is_some()
-    {
+    if !current_matches(&state, &returned.ticket) || (!active && !unused) {
         state.archive.teardown.retained.push(returned);
         return;
     }
-    if cancelled_success {
-        // The original coordinator has finished. Retain its complete return,
-        // but allow closed-route settlement once the real worker is joined.
-        state
-            .current
-            .as_mut()
-            .expect("matching current")
-            .worker_active = false;
-        state.archive.teardown.retained.push(returned);
-        return;
-    }
-    let dischargeable = returned.dischargeable();
     let current = state.current.as_mut().expect("matching current");
     current.worker_active = false;
-    // Move only display facts; the actual owner remains in the same mutex.
     operation::apply_terminal(current, returned.terminal.clone());
-    if dischargeable {
-        state.archive.teardown.pending = Some(returned);
+    if returned.releasable() {
+        // The page reads the terminal from the slot, so nothing here waits for
+        // it. Let go of the journal first: the next try may start right away.
+        drop(returned);
+        state.archive.teardown.reservation = None;
     } else {
         state.archive.teardown.retained.push(returned);
-    }
-}
-
-pub(crate) fn response(deps: &BackupWebDeps) -> Option<Response> {
-    let mut state = match deps.operations.lock() {
-        Ok(state) => state,
-        Err(_) => return Some(crate::internal_error()),
-    };
-    let returned = state.archive.teardown.pending.as_ref()?;
-    if !current_matches(&state, &returned.ticket)
-        || state
-            .current
-            .as_ref()
-            .is_some_and(|current| current.worker_active)
-        || returned.ticket.0.journal != deps.journal_root
-        || !Arc::ptr_eq(&returned.ticket.0.clock, &deps.clock)
-        || !returned.dischargeable()
-    {
-        return Some(crate::internal_error());
-    }
-    // Keep custody outside this catch and through actual JSON response construction.
-    let response = catch_unwind(AssertUnwindSafe(|| {
-        crate::status::status_with_operation(
-            &deps.journal_root,
-            state.current.as_ref().map(|current| &current.view),
-        )
-        .map(crate::response::success)
-    }));
-    match response {
-        Ok(Ok(response)) if response.status().is_success() => {
-            // Drop the whole harmless/settled return under the admission mutex.
-            drop(state.archive.teardown.pending.take());
-            state.archive.teardown.reservation = None;
-            Some(response)
-        }
-        _ => Some(crate::internal_error()),
     }
 }
 
@@ -516,11 +421,11 @@ fn observe_restart_custody(
     catch_unwind(AssertUnwindSafe(|| observe(actual))).unwrap_or(false)
 }
 
-fn closed_dischargeable(
+fn closed_releasable(
     returned: &Returned,
     observe: impl FnOnce(&OwnedTeardownOutcome) -> bool,
 ) -> bool {
-    if returned.dischargeable() {
+    if returned.releasable() {
         return true;
     }
     if returned.projected
@@ -561,11 +466,8 @@ fn settle_closed_with(
     {
         return;
     }
-    let mut returned = std::mem::take(&mut state.archive.teardown.retained);
-    returned.extend(state.archive.teardown.pending.take());
-    for returned in returned {
-        if current_matches(state, &returned.ticket) && closed_dischargeable(&returned, &mut observe)
-        {
+    for returned in std::mem::take(&mut state.archive.teardown.retained) {
+        if current_matches(state, &returned.ticket) && closed_releasable(&returned, &mut observe) {
             let current = state.current.as_mut().expect("matching teardown");
             current.worker_active = false;
             operation::apply_terminal(current, returned.terminal.clone());
@@ -679,46 +581,168 @@ mod tests {
         execute(input, || {}, crate::teardown_report::outcome)
     }
 
+    /// A hosted backup whose storage nothing answers for.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn unreachable_storage() -> (tempfile::TempDir, BackupWebDeps) {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir(root.path().join("config")).unwrap();
+        fs::write(
+            root.path().join("config/journal.json"),
+            br#"{"backup":{"enabled":true,"mode":"operated"}}"#,
+        )
+        .unwrap();
+        solstone_core_backup::save_hosted_binding(
+            root.path(),
+            &solstone_core_backup::HostedBinding {
+                broker_endpoint: "http://127.0.0.1:9".into(),
+                ..crate::test_support::hosted_binding()
+            },
+        )
+        .unwrap();
+        let mut deps = BackupWebDeps::production(
+            root.path().to_path_buf(),
+            crate::measurement::with_geometry(crate::measurement::DeviceGeometry {
+                free_bytes: None,
+                total_bytes: None,
+            }),
+        );
+        deps.clock = Arc::new(FixedClock);
+        (root, deps)
+    }
+
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
-    fn restart_observer_failure_and_panic_keep_effectful_returns_pending() {
-        fn effectful() -> (tempfile::TempDir, BackupWebDeps, Returned) {
-            let root = tempfile::tempdir().unwrap();
-            fs::create_dir(root.path().join("config")).unwrap();
-            fs::write(
-                root.path().join("config/journal.json"),
-                br#"{"backup":{"enabled":true,"mode":"operated"}}"#,
-            )
-            .unwrap();
-            solstone_core_backup::save_hosted_binding(
-                root.path(),
-                &solstone_core_backup::HostedBinding {
-                    broker_endpoint: "http://127.0.0.1:9".into(),
-                    ..crate::test_support::hosted_binding()
+    fn a_turn_off_that_could_not_reach_storage_can_be_tried_again_at_once() {
+        let (root, deps) = unreachable_storage();
+        for _ in 0..2 {
+            receive(&deps.operations, actual_return(&deps));
+            let view = deps
+                .operations
+                .lock()
+                .unwrap()
+                .current
+                .as_ref()
+                .unwrap()
+                .view
+                .clone();
+            assert_eq!(view.phase, "error");
+            assert_eq!(view.reason_code.as_deref(), Some("storage_unreached"));
+            assert_eq!(view.report.unwrap()["state"], "held");
+            assert!(!operation::is_busy(&deps.operations));
+            // Anything else in the journal can go ahead too.
+            drop(
+                solstone_core_journal_io::activity::ActivityLease::try_acquire(Arc::new(
+                    solstone_core_journal_io::JournalRoot::open(root.path()).unwrap(),
+                ))
+                .unwrap(),
+            );
+        }
+        successor(&deps);
+    }
+
+    /// An owner's own storage that lists no backups and answers a prune with
+    /// `prune`'s exit code.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    struct Emptied(Arc<std::sync::atomic::AtomicI32>);
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    impl ToolRunner for Emptied {
+        fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
+            let pruning = request.argv.iter().any(|word| word == "prune");
+            Ok(ToolOutput {
+                returncode: if pruning {
+                    self.0.load(Ordering::SeqCst)
+                } else {
+                    0
                 },
-            )
-            .unwrap();
-            let mut deps = BackupWebDeps::production(
-                root.path().to_path_buf(),
-                crate::measurement::with_geometry(crate::measurement::DeviceGeometry {
-                    free_bytes: None,
-                    total_bytes: None,
-                }),
-            );
-            deps.clock = Arc::new(FixedClock);
-            let returned = actual_return(&deps);
-            assert!(
-                !returned.dischargeable(),
-                "actual held after carrier reservation"
-            );
-            assert!(matches!(
-                &returned.payload,
-                Payload::Outcome(OwnedTeardownOutcome::Held(_))
-            ));
+                stdout: Vec::new(),
+                stderr: Vec::new(),
+            })
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_turn_off_that_stopped_partway_says_so_and_the_next_one_finishes_it() {
+        let (root, deps) = unreachable_storage();
+        fs::remove_file(root.path().join("backup/hosted/binding.json")).unwrap();
+        fs::write(
+            root.path().join("config/journal.json"),
+            br#"{"backup":{"enabled":true}}"#,
+        )
+        .unwrap();
+        // Nothing answers on this port, so what the bucket keeps stays unknown.
+        let repository = "s3:http://127.0.0.1:9/bucket/stopped-partway";
+        solstone_core_backup::set_destination(
+            root.path(),
+            &solstone_core_backup::Destination {
+                repository: repository.into(),
+                backend: "s3".into(),
+                credentials:
+                    serde_json::json!({"access_key_id":"made-up","secret_access_key":"made-up"})
+                        .as_object()
+                        .unwrap()
+                        .clone(),
+            },
+        )
+        .unwrap();
+        solstone_core_backup::generate_and_store_keys(root.path()).unwrap();
+        let prune = Arc::new(std::sync::atomic::AtomicI32::new(1));
+        let _restic = solstone_core_backup_runtime::test_support::teardown_restic(
+            repository,
+            Emptied(prune.clone()),
+        );
+        let turn_off = || {
+            receive(&deps.operations, actual_return(&deps));
+            assert!(!operation::is_busy(&deps.operations));
+            let state = deps.operations.lock().unwrap();
+            state.current.as_ref().unwrap().view.clone()
+        };
+        let stopped = turn_off();
+        assert_eq!(stopped.phase, "error");
+        assert_eq!(stopped.reason_code.as_deref(), Some("teardown_partial"));
+        assert!(
+            solstone_core_backup::get_destination(root.path())
+                .unwrap()
+                .is_some()
+        );
+        prune.store(0, Ordering::SeqCst);
+        assert_eq!(turn_off().phase, "done");
+        assert!(
+            solstone_core_backup::get_destination(root.path())
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_turn_off_that_could_not_start_says_nothing_changed() {
+        let (root, deps) = unreachable_storage();
+        // The lock can't be a folder, so whether a backup is running is unknown.
+        fs::create_dir_all(root.path().join("health/backup-storage.lock")).unwrap();
+        let returned = actual_return(&deps);
+        assert_eq!(returned.terminal.phase, "error");
+        assert_eq!(
+            returned.terminal.reason_code.as_deref(),
+            Some("teardown_not_started")
+        );
+        assert!(returned.releasable());
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_turn_off_that_cannot_say_what_it_did_stays_held_when_the_page_stops() {
+        fn effectful() -> (tempfile::TempDir, BackupWebDeps, Returned) {
+            let (root, deps) = unreachable_storage();
+            let mut returned = actual_return(&deps);
+            let Payload::Outcome(OwnedTeardownOutcome::Held(held)) = returned.payload else {
+                panic!("actual held after carrier reservation")
+            };
+            returned.payload = Payload::Outcome(OwnedTeardownOutcome::Unknown(held));
             let Payload::Outcome(actual) = &returned.payload else {
                 unreachable!()
             };
-            assert!(actual.carrier().is_some());
+            assert!(actual.carrier().is_some() && !returned.releasable());
             (root, deps, returned)
         }
         for panics in [false, true] {
@@ -787,17 +811,9 @@ mod tests {
         let (root, deps, io) = fixture();
         let before = fs::read(root.path().join("config/journal.json")).unwrap();
         let returned = actual_return(&deps);
-        assert!(returned.dischargeable());
+        assert!(returned.releasable());
         receive(&deps.operations, returned);
-        assert!(
-            deps.operations
-                .lock()
-                .unwrap()
-                .archive
-                .teardown
-                .pending
-                .is_some()
-        );
+        assert!(!deps.operations.lock().unwrap().archive.teardown.is_busy());
         let lifetime = deps.lifetime();
         lifetime.request_stop();
         assert_eq!(
@@ -909,7 +925,8 @@ mod tests {
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
         {
-            assert_eq!(body["operation"]["phase"], "refused");
+            assert_eq!(body["operation"]["phase"], "error");
+            assert_eq!(body["operation"]["reason_code"], "teardown_not_started");
             assert_eq!(body["operation"]["report"]["phase"], "prelaunch");
             assert_eq!(
                 body["operation"]["report"]["refusal"]["kind"],
@@ -969,20 +986,18 @@ mod tests {
         );
         release.send(()).unwrap();
         handle.join().unwrap();
-        assert!(operation::is_busy(&deps.operations));
-        assert!(matches!(
+        assert_eq!(
             deps.operations
                 .lock()
                 .unwrap()
-                .archive
-                .teardown
-                .pending
+                .current
                 .as_ref()
                 .unwrap()
-                .payload,
-            Payload::Unused(_)
-        ));
-        assert!(response(&deps).unwrap().status().is_success());
+                .view
+                .reason_code
+                .as_deref(),
+            Some("cancelled")
+        );
         successor(&deps);
         assert_eq!(io.0.load(Ordering::SeqCst), 0);
 
@@ -998,15 +1013,11 @@ mod tests {
             .phase = "error".into();
         assert!(!start(&deps.operations, &ticket));
         return_unused(&deps.operations, &ticket);
-        assert!(operation::is_busy(&deps.operations));
-        assert!(response(&deps).unwrap().status().is_success());
         successor(&deps);
 
         let (_root, deps, _) = fixture();
         operation::fail_next_worker_start();
         assert!(!spawn(&deps).unwrap());
-        assert!(operation::is_busy(&deps.operations));
-        assert!(response(&deps).unwrap().status().is_success());
         successor(&deps);
 
         let (_root, deps, _) = fixture();
@@ -1038,11 +1049,10 @@ mod tests {
         );
         drop(state);
         assert!(operation::is_busy(&deps.operations));
-        assert!(response(&deps).is_none());
     }
 
     #[test]
-    fn teardown_receiver_rejects_whole_returns_and_requires_matching_response() {
+    fn teardown_receiver_keeps_every_return_that_is_not_its_own() {
         for cut in ["missing", "stale", "inactive", "reservation", "poison"] {
             let (_root, deps, _) = fixture();
             let returned = actual_return(&deps);
@@ -1112,28 +1122,9 @@ mod tests {
             );
             drop(state);
             assert!(operation::is_busy(&deps.operations));
-            if cut == "poison" {
-                assert!(response(&deps).unwrap().status().is_server_error());
-            }
         }
-        let (root, deps, _) = fixture();
+        let (_root, deps, _) = fixture();
         receive(&deps.operations, actual_return(&deps));
-        let config = root.path().join("config/journal.json");
-        let original = fs::read(&config).unwrap();
-        fs::write(&config, b"{broken").unwrap();
-        assert!(response(&deps).unwrap().status().is_server_error());
-        assert!(operation::is_busy(&deps.operations));
-        assert!(
-            deps.operations
-                .lock()
-                .unwrap()
-                .archive
-                .teardown
-                .pending
-                .is_some()
-        );
-        fs::write(config, original).unwrap();
-        assert!(response(&deps).unwrap().status().is_success());
         successor(&deps);
     }
 
@@ -1147,7 +1138,7 @@ mod tests {
             returned.terminal.reason_code.as_deref(),
             Some("backup_only_unplaced")
         );
-        assert!(returned.dischargeable());
+        assert!(returned.releasable());
         drop(returned);
 
         let (root, deps, _) = fixture();
@@ -1161,7 +1152,7 @@ mod tests {
             returned.terminal.reason_code.as_deref(),
             Some("offload_record_unavailable")
         );
-        assert!(returned.dischargeable());
+        assert!(returned.releasable());
         assert_eq!(io.0.load(Ordering::SeqCst), 0);
     }
 
@@ -1313,7 +1304,7 @@ mod tests {
                 "actual coordinator: {:?}",
                 returned.terminal.report
             );
-            assert!(returned.dischargeable());
+            assert!(returned.releasable());
             finished.send(()).unwrap();
             released.recv_timeout(Duration::from_secs(5)).unwrap();
             receive(&slot, returned);
@@ -1342,7 +1333,9 @@ mod tests {
         let state = deps.operations.lock().unwrap();
         assert!(!state.archive.teardown.is_busy());
         assert!(!state.current.as_ref().unwrap().worker_active);
-        assert_eq!(state.current.as_ref().unwrap().view.phase, "done");
+        let view = &state.current.as_ref().unwrap().view;
+        assert_eq!(view.phase, "done");
+        assert_eq!(view.guidance.as_deref(), Some(SUPERSEDED));
         assert_eq!(
             fs::read(root.path().join("original.txt")).unwrap(),
             b"retained original"

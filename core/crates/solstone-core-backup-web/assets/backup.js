@@ -315,6 +315,7 @@
       "backup_paused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.paused'),
       "cleanup_pending": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.cleanup.pending'),
       "backup_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.busy'),
+      "backup_running": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.running'),
       "backup_not_confirmed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.not.confirmed'),
       "backup_operation_failed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.operation.failed'),
       "backup_unavailable": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.unavailable'),
@@ -344,6 +345,8 @@
       "backup_only_held": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.only.held'),
       "destination_unsupported": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.destination.unsupported'),
       "teardown_tool_unavailable": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable'),
+      "teardown_not_started": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.not.started'),
+      "teardown_partial": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.partial'),
       "storage_unreached": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.storage.unreached'),
       "backup_only_unplaced": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.only.unplaced'),
       "offload_record_unavailable": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.offload.record.unavailable')
@@ -566,7 +569,8 @@
     return root.querySelector(`[data-backup-panel="${name}"]`);
   }
 
-  let lastTeardownWasHosted = false;
+  let teardownIsHosted = false;
+  let hostedBackupDeleted = false;
 
   function showPanel(name) {
     for (const item of root.querySelectorAll('[data-backup-panel]')) {
@@ -581,8 +585,17 @@
       }
     }
     if (name === 'intro') {
-      setElementHidden('[data-teardown-done-banner]', !lastTeardownWasHosted);
+      setElementHidden('[data-teardown-done-banner]', !hostedBackupDeleted);
     }
+  }
+
+  // Decided once, from the turn-off's own result: what runs after it replaces
+  // that result, and a backup another copy took over wasn't deleted.
+  function showTeardownEnd(operation) {
+    resetTeardownGate();
+    hostedBackupDeleted = teardownIsHosted && operation.phase === 'done'
+      && operation.report?.remote?.phase !== 'binding_superseded';
+    if (!managedMode()) showPanel('intro');
   }
 
   function setText(selector, value) {
@@ -2512,10 +2525,7 @@
         if (shouldPoll()) {
           pollUntilTerminal();
         } else if (payload.operation && payload.operation.kind === 'teardown') {
-          resetTeardownGate();
-          if (payload.operation.phase === 'done' && !managedMode()) {
-            showPanel('intro');
-          }
+          showTeardownEnd(payload.operation);
         } else if (payload.operation && payload.operation.kind === 'offload_restore') {
           showMessage('[data-offload-restore-status]', '');
           try {
@@ -2807,14 +2817,11 @@
         }
         if (action === 'teardown-confirm') {
           if (!teardownConfirmSatisfied()) return;
-          lastTeardownWasHosted = state.mode === 'operated';
+          teardownIsHosted = state.mode === 'operated';
           disarmTeardownConfirm();
           const payload = await startOperation('/app/backup/teardown');
           if (payload.operation && payload.operation.kind === 'teardown' && !operationActive(payload.operation)) {
-            resetTeardownGate();
-            if (payload.operation.phase === 'done' && !managedMode()) {
-              showPanel('intro');
-            }
+            showTeardownEnd(payload.operation);
           }
         }
         if (action === 'switch-restore-first') {
