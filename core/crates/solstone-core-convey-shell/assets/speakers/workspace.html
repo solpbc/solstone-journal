@@ -5681,7 +5681,6 @@ function runOverview(ctx, page) {
     [
       ['journal.window.speakers.quality.segments.unchecked', qualityCount(buckets.no_labels_file_segments)],
       ['journal.window.speakers.quality.segments.aside', qualityCount(buckets.skipped_stub_segments)],
-      ['journal.window.speakers.quality.teaching.count', qualityCount(data.corrections_window_count)],
     ].filter(([, value]) => value > 0).forEach(([id, value]) => {
       lines.push(`<p class="spk-card-line">${window.JournalI18n.renderHtml(id, speakerCountArgs('count', value, qualityNumber(value)))}</p>`);
     });

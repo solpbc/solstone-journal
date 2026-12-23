@@ -9,7 +9,7 @@
         "Content-Type": "application/json"
       },
       "json": {
-        "not_in_new_voices_copy": "this voice isn't in unnamed voices yet. it needs to show up a few more times.",
+        "not_in_new_voices_copy": "this voice isn't under \"unnamed voices\" yet. it needs to show up a few more times.",
         "owner_min_statements": 30,
         "owner_status_routing_tokens": {
           "candidate": "candidate",

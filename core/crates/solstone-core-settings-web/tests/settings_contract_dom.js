@@ -1723,6 +1723,17 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(p.doc.activeElement === toggle, `failed: ${at(p)}`);
   });
 
+  await test("closing local access says so when the list of programs couldn't be read", async () => {
+    for (const fails of [false, true]) {
+      const p = await livePage('/app/settings/#localaccess', { local: { ...LOCAL, account_check: false } });
+      if (fails) failing(p, (call) => call.url === '/app/health/api/local-programs');
+      await confirmLocal(p);
+      const said = p.byId('localAccessConfirmDetail').textContent;
+      assert.strictEqual(said.includes("couldn't check which programs"), fails, said);
+      assert.strictEqual(said.includes('has reached your journal without a browser'), !fails, said);
+    }
+  });
+
   await test("local access's 'keep it open' lands on the toggle", async () => {
     const p = await livePage('/app/settings/#localaccess', { local: LOCAL });
     const { toggle } = await confirmLocal(p);

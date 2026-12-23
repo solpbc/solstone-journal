@@ -185,6 +185,10 @@
   align-items: baseline;
 }
 
+.map-week-time {
+  white-space: pre-line;
+}
+
 .map-week-entry {
   display: flex;
   flex-direction: column;
@@ -2082,7 +2086,9 @@ button.map-month-row:hover { background: var(--cream); }
     const head = `<header class="map-page-head">${titleMarkup}${subMarkup}${navMarkup}${stepMarkup}</header>`;
     const waiting = pageBody();
     if (waiting && head === pageHead) {
+      const held = document.activeElement?.closest?.("[data-map-page-body]");
       waiting.innerHTML = body;
+      if (held) focusArrived();
       return;
     }
     const focused = waiting && document.activeElement?.closest?.(".map-page-head") ? document.activeElement.getAttribute("href") : null;
@@ -2317,7 +2323,10 @@ button.map-month-row:hover { background: var(--cream); }
           metaParts.push(`<a class="map-link map-week-place-link" href="/app/map/place/${encodeURIComponent(item.place_ref.id)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.place')}</a>`);
         }
         const metaHtml = metaParts.length ? `<span class="map-week-entry-meta">${metaParts.join("")}</span>` : "";
-        return `<li><span class="map-muted">${escapeHtml(entryTime(item, day.day))}</span>
+        // The second date starts its own line, as on the day page.
+        let time = entryTime(item, day.day);
+        if (rangeDay(item.arrival || item.first, item.departure || item.last, day.day) === null) time = time.replace('–\u200b', '–\n');
+        return `<li><span class="map-muted map-week-time">${escapeHtml(time)}</span>
         <span class="map-week-entry"><span class="map-week-entry-title">${escapeHtml(entryTitle(item))}</span>${metaHtml}</span></li>`;
       }).join("");
       const quiet = day.readings

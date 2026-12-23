@@ -1223,6 +1223,18 @@ test('a page has its heading and tabs before its content, and keeps them', async
   }
 });
 
+test('focus inside a page moves to its heading when its content is replaced', async () => {
+  let settle;
+  const pending = new Promise((resolve) => { settle = () => resolve({ places: [] }); });
+  const { elements, document } = await run({ pathname: '/app/map/places', responses: { '/app/map/api/places': pending } });
+  const root = elements['map-view-root'];
+  document.activeElement = root.querySelector('[data-map-page-body]');
+  settle();
+  await flush();
+  await flush();
+  assert.strictEqual(document.activeElement, root.querySelector('h1'));
+});
+
 test('leaving a page that is still loading is not undone by its late answer', async () => {
   let release;
   const month = new Promise((resolve) => { release = resolve; });

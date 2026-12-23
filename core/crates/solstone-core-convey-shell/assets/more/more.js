@@ -252,7 +252,7 @@ const MORE_STATE_FIELDS = [
     line.className = 'more-pin-error';
     line.setAttribute('role', 'alert');
     line.textContent = window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again');
-    card.insertBefore(line, card.firstChild);
+    card.appendChild(line);
   }
 
   function clearSaveError(button) {

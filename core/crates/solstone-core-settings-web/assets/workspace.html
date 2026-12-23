@@ -14439,6 +14439,7 @@ async function showCloseLocalAccess() {
   intro.textContent = window.JournalI18n.render('journal.window.settings.visible.text.these.programs.reached.your.journal.without');
   detail.appendChild(intro);
   const list = document.createElement('ul');
+  let checked = true;
   try {
     const census = await settingsApi('/app/health/api/local-programs');
     for (const item of census.items || []) {
@@ -14446,8 +14447,13 @@ async function showCloseLocalAccess() {
       row.textContent = item.program;
       list.appendChild(row);
     }
-  } catch (_) {}
-  if (list.children.length) {
+  } catch (_) {
+    checked = false;
+  }
+  if (!checked) {
+    // A list that couldn't be read is not an empty one.
+    intro.textContent = window.JournalI18n.render('journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached');
+  } else if (list.children.length) {
     detail.appendChild(list);
   } else {
     intro.textContent = window.JournalI18n.render('journal.window.settings.visible.text.nothing.on.this.computer.has.reached');

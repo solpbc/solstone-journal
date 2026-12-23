@@ -1764,7 +1764,7 @@ asyncCase('about copies only reported facts and handles null and partial rows', 
   const unversioned = rows[1].children[1].children;
   assert.strictEqual(unversioned.length, 2);
   assert.ok(!unversioned[0].querySelector('button'), 'missing facts have no copy button');
-  assert.strictEqual(unversioned[1].children[1].textContent, 'android');
+  assert.strictEqual(unversioned[1].children[0].textContent, 'android');
 });
 
 asyncCase('about and devices fail independently, retry recovers, failed copy stays honest', async () => {
