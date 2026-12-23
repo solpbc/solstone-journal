@@ -22,6 +22,7 @@ LOCALES = (
     "my",
     "zh-Hans",
     "fr",
+    "pt-BR",
 )
 
 
