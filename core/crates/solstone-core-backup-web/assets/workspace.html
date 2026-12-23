@@ -17,6 +17,7 @@
     <span class="backup-spinner" aria-hidden="true"></span>
     <span data-operation-phase data-copy="phase_labels.loading"></span>
     <span class="backup-op-error" data-operation-error></span>
+    <button type="button" data-action="open-portal" data-copy="hosted.open_portal" hidden></button>
   </div>
 
   <div class="backup-operation" data-backup-erase-banner role="status" hidden>
@@ -235,7 +236,7 @@
           <h2 data-copy="management.status_labels.last_backup"></h2>
           <p data-last-backup data-copy="management.status_labels.not_yet"></p>
         </section>
-        <section>
+        <section data-backup-success>
           <h2 data-copy="management.status_labels.last_successful_backup"></h2>
           <p data-last-successful-backup></p>
           <p data-last-successful-backup-reason hidden></p>

@@ -131,13 +131,15 @@ function jsonResponse(status, body) {
 const cutResponse = () => new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 });
 const noAnswer = () => { throw new TypeError('Failed to fetch'); };
 
+let pinRanOut = false;
+
 function makeHarness(fetchImpl) {
   const calls = [];
   const timers = new Map();
   let nextTimerId = 1;
   const heard = new Map();
   const listen = (type, fn) => heard.set(type, [...(heard.get(type) || []), fn]);
-  const fire = (type) => (heard.get(type) || []).forEach((fn) => fn({ type }));
+  const fire = (type, listeners = heard) => (listeners.get(type) || []).forEach((fn) => fn({ type }));
   const doc = {
     documentElement: { lang: 'en-US' },
     hidden: false,
@@ -220,12 +222,13 @@ function makeHarness(fetchImpl) {
     fetch: (url, init) => ctx.fetch(url, init),
     appEvents: { linkLost: () => false, onLink: () => () => {}, verify: async () => true },
     solRouter: { moves: [], navigate(url) { this.moves.push(url); return true; } },
-    SolQuestion: { asked: 0, async ask() { this.asked += 1; return null; } },
+    SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
     logError(error) { throw error; },
   });
   for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
     vm.runInContext(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'), context, { filename: name });
   }
+  const shellHears = new Map(heard);
   vm.runInContext(reviewSource, context);
   const api = context.window.TakeoutPhotosReview;
   const i18n = context.window.JournalI18n;
@@ -248,11 +251,12 @@ function makeHarness(fetchImpl) {
     timers,
     notices,
     flush,
-    // As the shell does it: "lock now", the time limit or an expired PIN.
+    // As the shell does it. "lock now" is told twice. When the PIN's time runs
+    // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
       context.window.solDashboardLock = { covered: true };
       fire('sol-dashboard-pin-needed');
-      fire('sol-dashboard-lock-engaged');
+      fire('sol-dashboard-lock-engaged', pinRanOut ? shellHears : heard);
       context.window.SolWrites.lock();
       await flush();
     },
@@ -913,7 +917,8 @@ function sampleSelectionReady(overrides = {}) {
     cases += 1;
   }
 
-  // 17. A lock, over every press the review has.
+  // 17. A lock, over every press the review has: "lock now", and a PIN whose
+  // time ran out.
   const presses = [
     ['confirm', (h) => byAttr(h.root, 'data-tp-action', 'confirm')[0].click(), { kind: 'confirmed', import_id: '20261211_153000' }, 'confirmed'],
     ['cancel', (h) => byAttr(h.root, 'data-tp-action', 'cancel')[0].click(), { kind: 'cancelled' }, 'cancelled'],
@@ -926,8 +931,11 @@ function sampleSelectionReady(overrides = {}) {
   // A journal whose answer to a press waits until the case lets it go.
   const heldJournal = async () => {
     const j = { now: sampleSelectionReady(), answer: null };
-    j.h = makeHarness((url, init) => (init.method === 'GET' ? Promise.resolve(jsonResponse(200, j.now))
-      : new Promise((resolve) => { j.answer = (status, body) => resolve(jsonResponse(status, body)); })));
+    j.h = makeHarness((url, init) => (init.method === 'GET' ? Promise.resolve(typeof j.now === 'number' ? jsonResponse(j.now, {}) : jsonResponse(200, j.now))
+      : new Promise((resolve, reject) => {
+        j.answer = (status, body) => resolve(jsonResponse(status, body));
+        j.lose = () => reject(new TypeError('Failed to fetch'));
+      })));
     j.reads = () => j.h.calls.filter((call) => call.method === 'GET').length;
     j.sent = () => j.h.calls.filter((call) => call.method === 'POST').length;
     j.error = () => byAttr(j.h.root, 'data-tp-notice', 'error').map((node) => node.textContent).join();
@@ -937,7 +945,7 @@ function sampleSelectionReady(overrides = {}) {
     await j.h.flush();
     return j;
   };
-  for (const [name, press, made, view] of presses) {
+  for (pinRanOut of [false, true]) for (const [name, press, made, view] of presses) {
     const drawn = (j) => j.view() === view && (name !== 'range' || j.range() === '1y');
     // Nothing out: one read, and the next press works.
     {
@@ -1028,7 +1036,7 @@ function sampleSelectionReady(overrides = {}) {
     }
   }
   // One that waits for its import's id is polled, and read once after a lock.
-  {
+  for (pinRanOut of [true, false]) {
     const j = await heldJournal();
     j.now = { kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: null };
     presses[0][1](j.h);
@@ -1042,6 +1050,74 @@ function sampleSelectionReady(overrides = {}) {
     await j.h.unlock();
     assert.strictEqual(j.reads() - before, 1);
     assert.strictEqual(byAttr(j.h.root, 'data-tp-action', 'view-import').length, 1);
+    cases += 1;
+  }
+
+  // One nobody could confirm: a refusal that comes late is told, also when the
+  // page has looked by itself meanwhile.
+  for (const looks of [0, 1]) for (const [name, press] of presses) {
+    const j = await heldJournal();
+    press(j.h);
+    await j.h.flush();
+    await j.h.passLimit();
+    const unconfirmed = j.h.window.SolWrites.unsettledText('unconfirmed');
+    assert.strictEqual(j.error(), unconfirmed, `${name}: nobody knows`);
+    for (let i = 0; i < looks; i += 1) await j.h.fireNextTimer();
+    assert.strictEqual(j.error(), unconfirmed);
+    j.answer(400, { error: 'invalid' });
+    await j.h.flush();
+    assert.ok(j.error() !== '' && j.error() !== unconfirmed, `${name}: refused after ${looks} looks`);
+    assert.strictEqual(j.h.timers.size, 0, `${name}: and not looked for any more`);
+    cases += 1;
+  }
+  // Another choice after one nobody could confirm. It is made, or the journal's
+  // review tells what the first one did.
+  for (const [first, pressFirst, made, firstView] of presses) for (const [second, pressSecond, next, nextView] of presses) {
+    if (first === second) continue;
+    for (const landed of [false, true]) {
+      const j = await heldJournal();
+      pressFirst(j.h);
+      await j.h.flush();
+      j.lose();
+      await j.h.flush();
+      assert.strictEqual(j.error(), j.h.window.SolWrites.unsettledText('unconfirmed'));
+      if (landed) j.now = made;
+      j.h.window.SolQuestion.yes = true;
+      const before = j.sent();
+      pressSecond(j.h);
+      await j.h.flush();
+      assert.strictEqual(j.sent() - before, 1, `${second} after ${first}: it goes`);
+      j.answer(landed ? 409 : 200, landed ? { error: 'conflict' } : next);
+      await j.h.flush();
+      const [told, view] = landed ? [first, firstView] : [second, nextView];
+      assert.ok(j.view() === view && (told !== 'range' || j.range() === '1y'), `${second} after ${first}, ${landed ? 'which landed' : 'which did not land'}`);
+      assert.strictEqual(j.error(), '');
+      cases += 1;
+    }
+  }
+  // One nobody could confirm, and a review that went on another way.
+  for (const [now, view] of [
+    [{ kind: 'cancelled', review_id: VALID_REVIEW_ID }, 'cancelled'],
+    [{ kind: 'idle' }, 'stale_link'],
+    [sampleSelectionReady({ run_id: 'run-9', selected_count: 7 }), 'selection_ready'],
+    [410, 'stale_link'],
+    [404, 'unavailable'],
+  ]) {
+    const j = await heldJournal();
+    presses[0][1](j.h);
+    await j.h.flush();
+    await j.h.passLimit();
+    await j.h.fireNextTimer();
+    assert.strictEqual(j.h.timers.size, 1, 'the run still waits, so the page looks on');
+    j.now = now;
+    await j.h.fireNextTimer();
+    assert.strictEqual(j.view(), view);
+    if (view === 'selection_ready') assert.ok(byAttr(j.h.root, 'data-tp-action', 'confirm')[0].textContent.includes('7'));
+    assert.strictEqual(j.error(), '');
+    assert.strictEqual(j.h.timers.size, 0, `${view}: that press can't land any more`);
+    j.answer(409, { error: 'conflict' });
+    await j.h.flush();
+    assert.deepStrictEqual([j.view(), j.error(), j.sent()], [view, '', 1]);
     cases += 1;
   }
 

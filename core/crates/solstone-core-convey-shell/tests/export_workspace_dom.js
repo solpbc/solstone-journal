@@ -143,6 +143,7 @@ function createHarness(opts) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'), sandbox, { filename: name });
   }
   vm.runInContext(hostJs, sandbox, { filename: 'journal-web-host.js' });
+  const shellHears = { ...winListeners };
   if (opts.olderPairedHost) {
     sandbox.solstoneJournalHost = { version: 2, types: ['import.pick'], send() {} };
   }
@@ -155,7 +156,7 @@ function createHarness(opts) {
   const disposers = [];
   const { solContinuity } = sandbox;
   const reads = sandbox.SolStore.scope(sandbox.SolStore.createAbort().signal);
-  const fire = (type) => (winListeners[type] || []).forEach((fn) => fn({ type }));
+  const fire = (type, listeners = winListeners) => (listeners[type] || []).forEach((fn) => fn({ type }));
   let readyState = null;
   const ctx = {
     view: 'export',
@@ -208,11 +209,12 @@ function createHarness(opts) {
         link.listeners.forEach((fn) => fn(lost));
       }
     },
-    // As the shell does it: "lock now", the time limit or an expired PIN.
+    // As the shell does it. "lock now" is told twice. When the PIN's time runs
+    // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
       sandbox.solDashboardLock = { covered: true };
       fire('sol-dashboard-pin-needed');
-      fire('sol-dashboard-lock-engaged');
+      fire('sol-dashboard-lock-engaged', pinRanOut ? shellHears : winListeners);
       sandbox.SolWrites.lock();
       await flush();
     },
@@ -283,7 +285,28 @@ function sampleEstimate(overrides) {
   }, overrides || {});
 }
 
+// Which message each element shows, whatever its words are.
+function trackMessages(h) {
+  const catalog = h.sandbox.JournalI18n;
+  const shown = new Map();
+  h.sandbox.JournalI18n = Object.assign({}, catalog, {
+    render(id, args) {
+      const text = catalog.render(id, args);
+      shown.set(text, Object.assign({ id: id.replace('journal.window.export.', '') }, Object.fromEntries(args || [])));
+      return text;
+    },
+  });
+  return (node) => (node ? shown.get(node.textContent) : undefined);
+}
+
 let passed = 0;
+
+let pinRanOut = false;
+// Once for "lock now", and once for a PIN whose time ran out.
+async function runLocked(name, fn) {
+  for (pinRanOut of [false, true]) await run(pinRanOut ? `${name} (the PIN's time ran out)` : name, fn);
+  pinRanOut = false;
+}
 
 async function run(name, fn) {
   try {
@@ -306,9 +329,17 @@ async function run(name, fn) {
     const h = createHarness({
       fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
     });
+    const messageIn = trackMessages(h);
     await flush();
     assert.strictEqual(h.getReady(), 'content');
-    assert.ok(h.root.textContent.includes('measuring your journal'));
+    // A first count has no size to give: not the part it has reached, and no
+    // space to set aside for it.
+    assert.strictEqual(messageIn(h.root.querySelector('.export-fresh-row')).id, 'measuring.initial');
+    for (const size of h.root.querySelectorAll('.export-choice-right')) {
+      assert.strictEqual(messageIn(size).id, 'breakdown.counting');
+    }
+    assert.ok(!/142\.8|9\.1/.test(h.root.textContent), 'a part of the count is never shown');
+    assert.strictEqual(h.root.querySelector('.export-hint'), null);
     assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
 
     est = sampleEstimate();
@@ -323,6 +354,53 @@ async function run(name, fn) {
     assert.ok(h.root.querySelector('#exportPrepareBtn').textContent.includes('prepare copy without processed media'));
     assert.ok(h.root.querySelector('[data-export-fold="breakdown"]').hasAttribute('open'));
     h.dispose();
+  });
+
+  await run('the last finished size stays, with its date, while a new count runs', async () => {
+    const savedAt = '2026-11-23T20:05:00Z';
+    const saved = { measured_at: savedAt, days_counted: 1, breakdown: Object.assign({}, sampleEstimate().breakdown, { full_bytes: 291000000000, full_files: 7 }) };
+    const counting = { status: 'measuring', journal_disk_free_bytes: 1000 };
+    // What the journal sends after a restart, and what it sends when it counts again.
+    for (const estimate of [
+      sampleEstimate(Object.assign({}, counting, { measured_at: null, breakdown: null, full_fits: null, light_fits: null, saved_size: saved })),
+      sampleEstimate(Object.assign({}, counting, saved, { full_fits: false, light_fits: false })),
+    ]) {
+      let est = estimate;
+      const h = createHarness({
+        fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
+        clock: { tz: 'America/Denver', now: '2026-11-26T17:15:00Z' },
+      });
+      const messageIn = trackMessages(h);
+      const fresh = () => messageIn(h.root.querySelector('.export-fresh-row').children[0]);
+      const day = (iso) => h.sandbox.JournalFormat.timestamp(new Date(iso));
+      const fullSize = () => h.root.querySelector('[data-export-mode="full"]').querySelector('.export-choice-right').children[0].textContent;
+      await flush();
+      assert.strictEqual(fresh().id, 'sized.counting.again');
+      assert.strictEqual(fresh().measured_at, day(savedAt));
+      assert.ok(fresh().days.startsWith('1 ') && fresh().files.startsWith('7 '), 'what that count covered');
+      const lastSize = fullSize();
+      assert.ok(lastSize.includes('291'), lastSize);
+      const hint = messageIn(h.root.querySelector('.export-hint'));
+      assert.strictEqual(hint.id, 'browser.hint');
+      assert.strictEqual(hint.size, lastSize);
+      // An old size gives no verdict on space, and holds nothing back.
+      assert.strictEqual(h.root.querySelector('[data-export-space]'), null);
+      assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+
+      est = sampleEstimate();
+      h.timers[0].fn();
+      await flush();
+      assert.strictEqual(fresh().id, 'sized.on.date');
+      assert.strictEqual(fresh().measured_at, day('2026-11-26T17:15:00Z'));
+      assert.notStrictEqual(fullSize(), lastSize);
+
+      const finished = fullSize();
+      est = sampleEstimate({ status: 'measuring' });
+      h.root.querySelector('#exportRecheckBtn').click();
+      assert.strictEqual(fresh().id, 'sized.counting.again', 'asked again, it is no longer current');
+      assert.strictEqual(fullSize(), finished);
+      h.dispose();
+    }
   });
 
   // 2. Offload disclosures: healthy, paused, unreachable, degraded
@@ -1245,6 +1323,18 @@ async function run(name, fn) {
     h.dispose();
   });
 
+  await run('a count refused after the journal restarted leaves the size it saved, with its date', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    const messageIn = trackMessages(h);
+    const { measured_at, days_counted, breakdown } = j.estimate;
+    j.estimate = { ...j.estimate, status: 'measuring', measured_at: null, breakdown: null, saved_size: { measured_at, days_counted, breakdown } };
+    j.mode = 'denied';
+    await h.press('#exportRecheckBtn');
+    assert.strictEqual(messageIn(h.root.querySelector('.export-fresh-row').children[0]).id, 'sized.counting.again');
+    h.dispose();
+  });
+
   await run('a first load that gets nothing is an error, not a count under way', async () => {
     const j = exportJournal();
     j.dead = true;
@@ -1540,7 +1630,7 @@ async function run(name, fn) {
 
   for (const [name, change] of Object.entries(CHANGES)) {
     for (const answered of [false, true]) {
-      await run(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
+      await runLocked(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
         const { j, h, answer, counts } = await pressed(change);
         await h.lock();
         const drawn = h.root.textContent;
@@ -1554,7 +1644,7 @@ async function run(name, fn) {
       });
     }
 
-    await run(`a lock: ${name}, made only after it`, async () => {
+    await runLocked(`a lock: ${name}, made only after it`, async () => {
       const { j, h, answer, seen, counts } = await pressed(change);
       await h.lock();
       await h.unlock();
@@ -1581,7 +1671,7 @@ async function run(name, fn) {
     });
   }
 
-  await run('a lock with nothing out: one read, and the choice and the question stay', async () => {
+  await runLocked('a lock with nothing out: one read, and the choice and the question stay', async () => {
     const j = exportJournal(readyState('full', 'exp_1'));
     const h = await open(j);
     await h.press('#exportDiscardOpenBtn');
@@ -1595,7 +1685,7 @@ async function run(name, fn) {
     h.dispose();
   });
 
-  await run('a start whose first read crosses a lock is not sent, from behind it or after it', async () => {
+  await runLocked('a start whose first read crosses a lock is not sent, from behind it or after it', async () => {
     for (const answered of ['behind it', 'after it']) {
       const j = exportJournal();
       const h = await open(j);
@@ -1612,6 +1702,82 @@ async function run(name, fn) {
       assert.strictEqual(j.sent.length, 0, answered);
       assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
       assert.strictEqual(h.notice(), h.unsettled('not_sent'), answered);
+      h.dispose();
+    }
+  });
+
+  await run('a discard answered late, or refused, leaves the question about the next copy open', async () => {
+    for (const code of [null, 'active_download_in_progress']) {
+      const j = exportJournal(readyState('full', 'exp_1'));
+      const h = await open(j);
+      const answer = heldChange(h, j);
+      await h.press('#exportDiscardOpenBtn');
+      await h.press('#exportDiscardConfirmBtn');
+      // Another copy was made meanwhile, from another window.
+      j.state = readyState('full', 'exp_2');
+      h.poll().fn();
+      await flush();
+      await h.press('#exportDiscardOpenBtn');
+      assert.ok(h.root.querySelector('#exportDiscardConfirmBtn'));
+      await answer(code ? { status: 409, body: { code } } : { status: 200, body: {} });
+      assert.ok(h.root.querySelector('#exportDiscardConfirmBtn'), 'its question stays');
+      assert.ok(!h.root.textContent.includes(h.sandbox.JournalI18n.render('journal.window.export.ready.discard.active')));
+      assert.ok(!h.root.querySelector('[data-export-discarded="1"]'));
+      h.dispose();
+    }
+  });
+
+  await run('a copy made after a cancelled one can be cancelled too', async () => {
+    const j = exportJournal(preparing('full', 'job-1'));
+    const h = await open(j);
+    const answer = heldChange(h, j);
+    await h.press('#exportCancelPrepBtn');
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn').hasAttribute('disabled'));
+    j.state = preparing('full', 'job-2');
+    await answer({ status: 202, body: {} });
+    assert.ok(!h.root.querySelector('#exportCancelPrepBtn').hasAttribute('disabled'));
+    assert.strictEqual(h.notice(), '');
+    h.dispose();
+  });
+
+  await run("a copy that another requester's start replaced isn't told as discarded", async () => {
+    const j = exportJournal(readyState('full', 'exp_1'));
+    const h = await open(j);
+    j.state = { ...idle, other_requester_busy: true };
+    j.mode = { status: 404, code: 'export_not_found' };
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    assert.deepStrictEqual(j.sent, ['DELETE /app/export/api/ready/exp_1']);
+    assert.ok(!h.root.querySelector('[data-export-discarded="1"]') && !h.root.querySelector('#exportDiscardConfirmBtn'));
+    assert.ok(h.root.textContent.includes(h.sandbox.JournalI18n.render('journal.window.export.busy.other')));
+    h.dispose();
+  });
+
+  await run('a start found under way is shown though the next read fails', async () => {
+    const j = exportJournal();
+    j.mode = 'commit-lost';
+    let looks = 0;
+    const h = await open(j, { fetch: (url, init) => (j.sent.length && url.endsWith('/state') && (looks += 1) > 1 ? noAnswer() : j.fetch(url, init)) });
+    await h.press('#exportPrepareBtn');
+    await flush();
+    assert.ok(looks > 1 && j.sent.length === 1);
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && h.notice() === '');
+    assert.strictEqual(h.poll().ms, 1000, 'and followed');
+    h.dispose();
+  });
+
+  await run('a discard refused for a download says so in the saved and the handed-off view too', async () => {
+    for (const [phase, press] of [['saved', 'cleanup-discard'], ['handed_off', 'handed-discard']]) {
+      const j = exportJournal(readyState('full', 'exp_1'));
+      const h = await open(j, { nativeHost: { version: 2, types: ['export.start', 'export.status'], send() {} } });
+      h.emitNative({ phase, export_id: 'exp_1' });
+      await flush();
+      const says = h.sandbox.JournalI18n.render('journal.window.export.ready.discard.active');
+      assert.ok(!h.root.textContent.includes(says));
+      j.mode = { status: 409, code: 'active_download_in_progress' };
+      h.root.querySelectorAll('button').find((button) => button.attrs['data-export-focus'] === press).click();
+      await flush();
+      assert.ok(j.sent.length === 1 && h.root.textContent.includes(says), phase);
       h.dispose();
     }
   });

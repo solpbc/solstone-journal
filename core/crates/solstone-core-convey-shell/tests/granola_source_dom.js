@@ -327,6 +327,31 @@ module.exports = async function granolaSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('a replaced key that is answered as busy may be saved, unless a check was running before it went', async () => {
+    for (const syncing of [false, true]) {
+      const h = granolaPage(manifestDir, CONNECTED);
+      await h.settle();
+      act(h, 'replace').click();
+      h.status = { ...CONNECTED, syncing };
+      h.mode = { refuse: true, status: 400, body: { error: 'because busy', code: 'busy' } };
+      CHANGES.connect.press(h);
+      await h.settle();
+      assert.strictEqual(h.alerts(), syncing ? 'because busy' : h.unsettled('unconfirmed'));
+      assert.strictEqual(h.root.querySelector('#granolaKeyInput').value, 'grn_one');
+      h.dispose();
+    }
+    // Nor can it tell when it couldn't look before.
+    const h = granolaPage(manifestDir, CONNECTED);
+    await h.settle();
+    act(h, 'replace').click();
+    h.readFails = 500;
+    h.mode = { refuse: true, status: 400, body: { error: 'because busy', code: 'busy' } };
+    CHANGES.connect.press(h);
+    await h.advance(8000);
+    assert.strictEqual(h.alerts(), h.unsettled('unconfirmed'));
+    h.dispose();
+  });
+
   await test('a reply that comes after the page gave up on it is taken over', async () => {
     const h = granolaPage(manifestDir, CONNECTED);
     await h.settle();

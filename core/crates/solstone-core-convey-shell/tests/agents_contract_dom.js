@@ -2636,6 +2636,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       'GET /app/agents/api/state': state,
       'GET /app/agents/api/enable': () => ({ operation: j.operation }),
       'GET /app/agents/api/pairing': () => ({ now: '2026-11-14T12:00:00Z', today: '20261114', pairing: j.code, connections: j.agents.filter((row) => row.kind === 'oauth') }),
+      'POST /app/agents/api/byo/dns-check': () => j.dns || {},
       'GET /app/agents/api/byo/relay/commands': { setup: 'echo setup', remove: 'echo remove' },
       'GET /app/agents/api/memories': () => j.summary || { agents: [{ source: SOURCE, count: 1, label: 'Claude', latest_at: '2026-11-01T12:00:00Z' }], complete: true },
       'GET /app/agents/api/activity': () => ({ entries: j.activity, counts: { served: j.activity.length }, examination_complete: true }),
@@ -3184,7 +3185,10 @@ module.exports = async function agentsContractCases(manifestDir) {
         change.act(q);
         await pass(q, 1000);
         assert.ok(onOff(q, which) === 'true', `${name}, ${ending}: still open, and shown so`);
-        assert.ok(standing(q).join() === unsettled(q), `${name}, ${ending}: and it says it can't tell (${standing(q)})`);
+        for (const ms of [0, 21000]) {
+          await pass(q, ms);
+          assert.ok(standing(q).join() === unsettled(q), `${name}, ${ending}, ${ms}: and it says it can't tell (${standing(q)})`);
+        }
         open = false;
         await pass(q, 21000);
         assert.ok(onOff(q, which) === 'false' && slow.changes.length === 1, `${name}, ${ending}: closed, once it has`);
@@ -4198,6 +4202,150 @@ module.exports = async function agentsContractCases(manifestDir) {
       for (const url of wants) assert.ok(p.calls.some((call) => call.method === 'GET' && call.url === url), `${address} asks for ${url}`);
       await assert.rejects(definition.needs({ pathname, search, hash }, async () => { throw new Error('no answer'); }));
     }
+  });
+
+
+  const waits = (el) => el?.getAttribute('aria-disabled') === 'true';
+  const deleter = (p, memory) => p.q(`[data-memory-delete="${place(memory)}"]`);
+
+  await test('a memory on its way out holds its own control, and not the dialog of the next one', async () => {
+    const { p, j } = await pressed(CHANGES['a memory moved to the trash'], 'held');
+    if (p.q('.modal')) p.press(p.q('button[data-close-modal]'));
+    await settle();
+    assert.ok(waits(deleter(p, MEMORY)), 'its own control waits');
+    p.press(deleter(p, MEMORY));
+    await settle();
+    assert.ok(!p.q('.modal'), 'and opens nothing');
+    p.press(deleter(p, SECOND));
+    await settle();
+    assert.ok(!waits(p.q('[data-memory-confirm]')), 'the next one can be moved');
+    p.press(p.q('[data-memory-confirm]'));
+    await settle();
+    assert.ok(j.changes.length === 2 && j.changes[1].url.includes(SECOND.segment), `and is (${j.changes.length} sent)`);
+    j.changes[1].answer({ reason_code: 'segment_delete_held', error: 'journal says no' }, 409);
+    await settle();
+    assert.ok(waits(deleter(p, MEMORY)) && !waits(deleter(p, SECOND)), 'each is free when its own is answered');
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    assert.ok(!deleter(p, MEMORY) && Boolean(deleter(p, SECOND)), 'one went, one stays');
+  });
+
+  await test('a memory that did go to the trash is erased without a question about the move', async () => {
+    const { p, j } = await keepingPage();
+    const moving = CHANGES['a memory moved to the trash'];
+    await moving.before(p);
+    noAnswer(p, '/app/agents/api/memories');
+    j.ending = 'commit-no-answer';
+    moving.act(p);
+    await pass(p, 70000);
+    assert.ok(told(p).at(-1) === unsettled(p) && Boolean(deleter(p, MEMORY)), `it can't tell (says "${told(p)}")`);
+    p.statuses.length = 0;
+    j.ending = (call) => call.answer({ reason_code: 'invalid_segment_or_stream', error: 'journal says no' }, 404);
+    CHANGES['a memory erased'].act(p);
+    await settle();
+    assert.ok(!p.q('.convey-question') && j.changes.length === 2, `the trash has it, so nothing is asked (${j.changes.length} sent)`);
+    await pass(p, 3000);
+    assert.ok(!deleter(p, MEMORY) && p.notices.at(-1).title === said(p, 'journal.window.agents.title.your.journal.didn.t.answer'), `it is gone from the list, and nothing says erased (${p.notices.at(-1).title})`);
+  });
+
+  await test('an erased memory is known to be gone, also when the trash can\'t be read', async () => {
+    const { p } = await keepingPage({ ending: 'commit-no-answer' });
+    const erasing = CHANGES['a memory erased'];
+    await erasing.before(p);
+    noAnswer(p, '/app/settings/api/trash', 500);
+    erasing.act(p);
+    await pass(p, 3000);
+    assert.ok(erasing.done(p) && p.notices.length === 1 && !told(p).includes(unsettled(p)), `gone (says "${told(p)}")`);
+  });
+
+  await test('a name typed after the one that was saved stays for the next time', async () => {
+    const { p, j } = await pressed(CHANGES['a key\'s name'], 'never');
+    await pass(p, 1000);
+    p.setLink(true);
+    p.press(p.q('[data-rename]'));
+    answerQuestion(p, 'newer name');
+    await settle();
+    assert.ok(j.changes.length === 1 && told(p).at(-1) === unsettled(p, 'not_sent'), `the newer one never went (says "${told(p)}")`);
+    j.make(j.changes[0]);
+    p.setLink(false);
+    await settle();
+    await pass(p, 1000);
+    assert.ok(p.q('h1').textContent.includes('my script'), 'the first one is saved after all');
+    p.press(p.q('[data-rename]'));
+    await settle();
+    const typed = p.q('.convey-question input').value;
+    assert.ok(typed === 'newer name', `the newer one is still there (${typed})`);
+  });
+
+  await test('a server address typed after "save" stays when the save goes through', async () => {
+    const { p, j } = await pressed(CHANGES['your server'], 'held');
+    p.byId('byo-relay-address').value = '198.51.100.7';
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    const at = [p.byId('byo-relay-address').value, p.byId('byo-relay-address').defaultValue, p.byId('byo-relay-port').value];
+    assert.ok(at.join() === '198.51.100.7,203.0.113.99,2222', `the newer one is still there (${at})`);
+  });
+
+  await test('turning the domain off and removing it are one at a time', async () => {
+    const start = { byo: { ...BYO, enabled: true } };
+    for (const [first, second] of [['byo-off', 'byo-remove'], ['byo-remove', 'byo-off']]) {
+      const { p, j } = await keepingPage(start);
+      await LANE('byo')(p);
+      j.ending = 'held';
+      act(first)(p);
+      if (p.q('.convey-question')) answerQuestion(p);
+      await settle();
+      assert.ok(waits(p.q(`[data-action="${second}"]`)), `${first}: the other one waits`);
+      act(second)(p);
+      await settle();
+      assert.ok(j.changes.length === 1 && !p.q('.convey-question'), `${first}: and starts nothing`);
+      j.changes[0].answer({ reason_code: 'byo_transition_failed', error: 'journal says no' }, 409);
+      await settle();
+      assert.ok(!waits(p.q(`[data-action="${second}"]`)) && !waits(p.q(`[data-action="${first}"]`)), `${first}: both are free again`);
+    }
+  });
+
+  await test('what was found out about one domain is not said of the next', async () => {
+    const { p, j } = await keepingPage({ byo: BYO, dns: { verdict: 'admitted', addresses: ['203.0.113.24'], diagnostics: [] } });
+    await LANE('byo')(p);
+    act('byo-dns-check')(p);
+    await settle();
+    const found = p.window.JournalI18n.renderEnglish('journal.window.agents.visible.text.both.records.found');
+    const says = () => p.q('.byo-setup, .lane-body').textContent.includes(found);
+    assert.ok(says(), 'both records are there');
+    j.ending = 'held';
+    asked('[data-action="byo-remove"]')(p);
+    await settle();
+    p.press(p.q('[data-action="connect"]'));
+    await settle();
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    p.press(p.q('button[data-close-modal]'));
+    j.dns = null;
+    j.byo = { ...BYO, hostname: 'other.example.test' };
+    p.setLink(true);
+    p.setLink(false);
+    await settle();
+    assert.ok(p.q('#agents-view').textContent.includes('other.example.test') && !says(), 'nobody has looked at the next one yet');
+  });
+
+  await test('registering one address holds no button of the next', async () => {
+    const { p, j } = await keepingPage({ byo: { hostname: null, enabled: false } });
+    await LANE('byo')(p);
+    if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+    p.byId('byo-hostname').value = 'jurnal.example.test';
+    j.ending = (call, commit) => { if (call.url.endsWith('/api/byo')) call.answer(commit()); };
+    act('byo-save')(p);
+    await settle();
+    assert.ok(j.changes.length === 2 && waits(p.q('[data-action="byo-register"]')), `saved, and being registered (${j.changes.length} sent)`);
+    asked('[data-action="byo-remove"]')(p);
+    await settle();
+    if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+    assert.ok(Boolean(p.byId('byo-hostname')) && !waits(p.q('[data-action="byo-save"]')), 'another address can be saved');
+    p.byId('byo-hostname').value = 'journal.example.test';
+    act('byo-save')(p);
+    await settle();
+    assert.ok(j.byo.hostname === 'journal.example.test', `and is (${j.byo.hostname})`);
   });
 
   return cases;

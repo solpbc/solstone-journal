@@ -2551,18 +2551,22 @@ async function importChange(subject, url, init, {
     return late?.(result);
   };
   changesOut += 1;
-  let result = await window.SolWrites.settle(ctx, {
-    subject,
-    intent,
-    send: () => ctx.read(url, { ...init, noAuthRedirect: true }),
-    check,
-    shown: shows,
-    late: late && (async answer => tell(await readBack(answer))),
-    ...options,
-  });
-  if (ctx.disposed) return never();
-  result = await readBack(result);
-  changesOut -= 1;
+  let result;
+  try {
+    result = await window.SolWrites.settle(ctx, {
+      subject,
+      intent,
+      send: () => ctx.read(url, { ...init, noAuthRedirect: true }),
+      check,
+      shown: shows,
+      late: late && (async answer => tell(await readBack(answer))),
+      ...options,
+    });
+    if (ctx.disposed) return never();
+    result = await readBack(result);
+  } finally {
+    changesOut -= 1;
+  }
   if (returnOwed && result.state === 'unconfirmed' && !window.solContinuity.resting()) {
     // The page is about to be read again, as after a lock. That read knows more.
     result = await new Promise(resolve => {
@@ -3303,12 +3307,13 @@ async function overrideDropSource(idx, nextSlug) {
   renderDropResults();
   let read = null;
   const ended = result => {
-    if (dropResults[idx] !== entry) return;
     if (result.state !== 'saved') {
       entry.detectedSource = previousSource;
       entry.busy = false;
       entry.overrideError = importUnsaved(result, window.JournalI18n.render('journal.window.import.drop.override.error'));
-      renderDropResults();
+      // Its card can have moved up, or gone.
+      if (dropResults.includes(entry)) renderDropResults();
+      else window.showError?.(entry.overrideError);
       return;
     }
     const data = result.value || { requires_review: read?.import_json?.confirmation_required === true };
@@ -3639,9 +3644,11 @@ async function showImportOriginals(host, source) {
     status.textContent = '';
     host.dataset.originalsPending = "true";
     const ended = result => {
+      if (result.state === 'dropped') return;
       checkbox.checked = result.state === 'saved' ? next : !next;
       const fallback = window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try');
       status.textContent = result.state === 'saved' ? '' : window.SolWrites.unsettledText(result.state) || fallback;
+      if (status.textContent && !checkbox.isConnected) window.showError?.(status.textContent);
     };
     ended(await importChange(`originals:${source}`, endpoint, importJson('PUT', { source, keep: next }), {
       repeatable: true,
@@ -3651,7 +3658,8 @@ async function showImportOriginals(host, source) {
       late: ended,
     }));
     checkbox.disabled = false;
-    delete host.dataset.originalsPending;
+    // Its place can hold another source's choice by now.
+    if (checkbox.isConnected) delete host.dataset.originalsPending;
   });
 }
 
@@ -4924,6 +4932,16 @@ async function landedLoad(landing, after) {
   try { return await loadImports(after); } finally { importListLanding = null; }
 }
 
+// Takes what a delete sent out of the selection. What was chosen while it was
+// out is the owner's next choice.
+function endImportPick(ids) {
+  ids.forEach(id => { importPick.ids.delete(id); importPick.notes.delete(id); });
+  if (!importPick.ids.size) {
+    importPick.on = false;
+    importPick.notes.clear();
+  }
+}
+
 async function deleteOneFromList(item, erase) {
   const landing = importDeleteLanding([item.id]);
   const outcome = await deleteOneImport(item, erase, async late => {
@@ -4934,12 +4952,10 @@ async function deleteOneFromList(item, erase) {
     importPick.notes.set(item.id, importNoteKey(outcome.key, erase));
     paintImportPick();
   } else {
-    if (!['noAnswer', 'notSent', 'dropped'].includes(outcome.kind)) {
-      importPick.on = false;
-      importPick.ids.clear();
-      importPick.notes.clear();
-    }
+    if (!['noAnswer', 'notSent', 'dropped'].includes(outcome.kind)) endImportPick([item.id]);
     await landedLoad(landing, outcome);
+    // The read that was made on a return drew the selection as it was.
+    if (outcome.drawn) applyImportPickMode();
   }
   showImportOneReceipt(outcome, erase, loadImports);
 }
@@ -4960,9 +4976,14 @@ async function deleteSetFromList(items, erase) {
     const outcome = importSetOutcome(erase, ids, answer, listed);
     // What is chosen by the time of a late answer is the owner's next choice.
     if (!late) {
-      importPick.on = outcome.keep.length > 0;
-      importPick.ids = new Set(outcome.keep.map(([id]) => id));
-      importPick.notes = new Map(outcome.keep.filter(([, note]) => note));
+      const keep = new Map(outcome.keep);
+      // The ones that stayed are marked, for which the selection has to be open.
+      if (keep.size && !importPick.on) {
+        importPick.on = true;
+        importPick.ids = new Set(keep.keys());
+      }
+      keep.forEach((note, id) => { if (note) importPick.notes.set(id, note); });
+      endImportPick(ids.filter(id => !keep.has(id)));
       applyImportPickMode();
       // With every chosen import gone the bar goes too, and the delete lands.
       if (!importPick.on) importLand(opener, document.getElementById('importListContent'), landing());
@@ -5039,14 +5060,18 @@ function scrollToGrid() {
   }
 }
 
+// Whether the last read of the list was drawn.
+let isListRead = false;
 // `after`: what became of a change, when that is why.
 async function loadImports(after = null) {
   if (after?.drawn) {
     await returnRead;
-    return true;
+    return isListRead;
   }
-  if (returnOwed) return false;
+  // The page's own read comes first, unless a change that is out holds it back.
+  if (returnOwed && !(returned && changesOut)) return false;
   const generation = ++historyRequestGeneration;
+  isListRead = false;
   historyLoading = true;
   loadingMoreGeneration = null;
   // Every page already open is read again, so rows brought by "load more", and
@@ -5093,6 +5118,7 @@ async function loadImports(after = null) {
       importPick.ids.clear();
       importPick.notes.clear();
       reportImportReady('empty');
+      isListRead = true;
       return true;
     }
 
@@ -5156,6 +5182,7 @@ async function loadImports(after = null) {
       }
     });
     if (typeof reconcileHandoffWithHistory === 'function') reconcileHandoffWithHistory(importsCache);
+    isListRead = true;
     return true;
   } catch (err) {
     if (generation !== historyRequestGeneration) return false;
@@ -5794,23 +5821,26 @@ async function answerBodyFacet(answer, offer, source, late) {
   return drawnFrom(result);
 }
 
-// The pressed answer is busy and its pair held while the answer is out.
-let facetAnswering = false;
+// The pressed answer is busy and its pair held while the answer is out. This is
+// the question it answers: another guide's can be answered meanwhile.
+let facetAnswering = null;
 async function answerStravaFacet(answer, pressed = null) {
-  if (facetAnswering) return;
-  facetAnswering = true;
+  const slot = document.getElementById('guidedFacet');
+  if (facetAnswering === slot) return;
+  facetAnswering = slot;
   const buttons = Array.from(document.querySelectorAll('[data-body-facet-answer]'));
   buttons.forEach((button) => {
     if (button === pressed) window.SolFocus.setBusy(button, true);
     else writeAttr(button, 'aria-disabled', 'true');
   });
-  const slot = document.getElementById('guidedFacet');
   const asked = stravaFacet;
   const told = async (result, landed = pressed) => {
-    // Another source's guide is up by now, and asks its own question.
-    if (document.getElementById('guidedFacet') !== slot) return;
+    if (result.state === 'dropped') return;
+    // Another guide can be up by now, which asks its own question.
+    const isGone = document.getElementById('guidedFacet') !== slot;
     if (result.state === 'refused' && result.error.reasonCode === 'body_facet_offer_changed') {
       if (window.showError) showError(result.error.payload.error || stravaFacetText('offer_changed'));
+      if (isGone) return;
       await loadStravaFacet(asked && asked.source);
       // The question was drawn again: the same answer in it, else its first control.
       if (landed) importLand(landed, slot);
@@ -5821,6 +5851,7 @@ async function answerStravaFacet(answer, pressed = null) {
       window.showError?.(window.SolWrites.unsettledText(result.state) || stravaFacetText('answer_failed'));
       return;
     }
+    if (isGone) return;
     stravaFacet = { ...result.value, source: asked && asked.source };
     invalidateImportPreview('guided');
     renderStravaFacet();
@@ -5829,7 +5860,7 @@ async function answerStravaFacet(answer, pressed = null) {
   try {
     await told(await answerBodyFacet(answer, asked && asked.offer, asked && asked.source, result => told(result, null)));
   } finally {
-    facetAnswering = false;
+    if (facetAnswering === slot) facetAnswering = null;
   }
 }
 
@@ -7246,7 +7277,9 @@ async function savedReply(clientItemId, url, init, options) {
       saveIdsSent.add(clientItemId);
       return there || importWrite(url, init, { ...options, json: true });
     },
-    refused: error => error.status === 413 || (error.status < 500 && Boolean(error.reasonCode || error.payload?.kind)),
+    // 401 and 403 are never about the file: access has ended.
+    refused: error => error.status === 413
+      || (error.status < 500 && ![401, 403].includes(error.status) && Boolean(error.reasonCode || error.payload?.kind)),
     check,
     shown: Boolean,
   });
@@ -8210,6 +8243,9 @@ async function startGuidedImport(source, options) {
   if (document.getElementById('guidedOriginals')?.dataset?.originalsPending === "true") return;
   importInFlight.guided = true;
   const revision = previewRevisions.guided;
+  const view = window.location?.hash;
+  // On to another file or guide, or back at the sources.
+  const hasMovedOn = () => revision !== previewRevisions.guided || window.location?.hash !== view;
   let preparedPreview = false;
   const guidedSettingInput = document.getElementById('guidedSettingInput');
 
@@ -8250,7 +8286,7 @@ async function startGuidedImport(source, options) {
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
       if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
       loadImports();
-      await navigateTo(`progress/${running.timestamp}`);
+      if (!hasMovedOn()) await navigateTo(`progress/${running.timestamp}`);
       return;
     }
 
@@ -8277,8 +8313,8 @@ async function startGuidedImport(source, options) {
     if (start.state === 'dropped') return;
     if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
     const started = start.value;
-    // It runs; the owner has moved on to another file or guide.
-    if (revision !== previewRevisions.guided) { loadImports(start); return; }
+    // It runs, and the list shows it.
+    if (hasMovedOn()) { loadImports(start); return; }
     const importId = started.import_id || saved.timestamp;
     // A replayed start found the import already started or finished, so the progress view
     // shows the journal's own status for it instead of a fresh start.
@@ -8621,6 +8657,8 @@ startBtn.addEventListener('click', async () => {
   if (importInFlight.quick || window.SolFocus.isBusy(startBtn)) return;
   if (document.getElementById('quickOriginals')?.dataset?.originalsPending === "true") return;
   const revision = previewRevisions.quick;
+  // On to another file, or the dialog is closed.
+  const hasMovedOn = () => revision !== previewRevisions.quick || document.getElementById('detectModal').style.display === 'none';
   let preparedPreview = false;
   const ts = document.getElementById('timestampInput').value.trim();
   const path = document.getElementById('savedPath').value;
@@ -8648,9 +8686,10 @@ startBtn.addEventListener('click', async () => {
     if (meta.state !== 'saved') {
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
       if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
+      loadImports();
+      if (hasMovedOn()) return;
       closeDetectModal(false);
       window.ConveyModalLayer?.reconcile?.({ restore: false });
-      loadImports();
       navigateTo(`progress/${running.timestamp}`, { held: startBtn });
       return;
     }
@@ -8664,7 +8703,7 @@ startBtn.addEventListener('click', async () => {
     if (start.state === 'dropped') return;
     if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
     const started = start.value;
-    if (revision !== previewRevisions.quick) { loadImports(start); return; }
+    if (hasMovedOn()) { loadImports(start); return; }
     const importId = started.import_id || importDraft.quickSaved?.timestamp || ts;
     restoreImportButton('quick', startBtn);
     // The dialog and the guide behind it go; the progress panel takes their place.
@@ -9120,9 +9159,12 @@ function initImportWorkspace() {
   // A receipt's recover, pressed while this list is showing, reloads it.
   const recover = async moved => {
     changesOut += 1;
-    await recoverImports(moved, loadImports);
-    changesOut -= 1;
-    readReturned();
+    try {
+      await recoverImports(moved, loadImports);
+    } finally {
+      changesOut -= 1;
+      readReturned();
+    }
   };
   importListHooks = { ctx, recover };
 
@@ -9484,7 +9526,7 @@ function navigateAfterDiscard() {
 }
 
 function loadImportDetail(keepSavedStart = false) {
-  if (returnOwed && !keepSavedStart) return Promise.resolve();
+  if (returnOwed && !(returned && changesOut) && !keepSavedStart) return Promise.resolve();
   const request = ++importDetailRequest;
   return ctx.read(importDetailUrl(importDetailTimestamp))
     .then(data => {

@@ -1948,23 +1948,15 @@ solstone-linux setup &lt; pairing-link.txt
       })));
     }
 
-    async function applyHostAddressOverride() {
-      if (!hostAddressInput || !hostAddressApply || isBusy(hostAddressApply)) return;
-      setBusy(hostAddressApply, true);
+    // Saving and clearing set the one address, so neither starts while the other is out.
+    async function changeHostAddress(address) {
+      const buttons = [hostAddressApply, hostAddressClear];
+      if (buttons.some(isBusy)) return;
+      buttons.forEach((button) => setBusy(button, true));
       try {
-        await submitHostAddress(hostAddressInput.value);
+        await submitHostAddress(address);
       } finally {
-        setBusy(hostAddressApply, false);
-      }
-    }
-
-    async function clearHostAddressOverride() {
-      if (!hostAddressClear || isBusy(hostAddressClear)) return;
-      setBusy(hostAddressClear, true);
-      try {
-        await submitHostAddress(null);
-      } finally {
-        setBusy(hostAddressClear, false);
+        buttons.forEach((button) => setBusy(button, false));
       }
     }
 
@@ -2206,10 +2198,12 @@ solstone-linux setup &lt; pairing-link.txt
       return () => { if (!ctx.disposed) refocus(!!from, from, privateLinkOperation, segHosted); };
     }
 
+    let privateLinkTurn = 0;
     // Turning the private network on or off, and calling off a start, are one
     // setting. `done(answer, readStatusAgain)` draws it as made: from the journal's
     // reply, or from the status a read has just drawn when that is what showed it.
     async function changePrivateLink(intent, { repeatable = true, shown, refused, done, retry, failed }) {
+      const turn = ++privateLinkTurn;
       const keep = keepPrivateLinkFocus(pressed());
       setPrivateLinkButtonsBusy(true);
       privateLinkDoubt = null;
@@ -2247,7 +2241,8 @@ solstone-linux setup &lt; pairing-link.txt
           },
         })));
       } finally {
-        setPrivateLinkButtonsBusy(false);
+        // One pressed after it has the buttons.
+        if (turn === privateLinkTurn) setPrivateLinkButtonsBusy(false);
         keep();
       }
     }
@@ -2288,8 +2283,9 @@ solstone-linux setup &lt; pairing-link.txt
       return changePrivateLink('enable', {
         // Turning it on starts work in the journal and at the relay.
         repeatable: false,
+        // The free one is on or waits by its state; one still starting is neither.
         shown: (data) => data?.state === 'enabled' || data?.state === 'pending'
-          || Boolean(data?.operation && !PRIVATE_LINK_TERMINAL_PHASES.has(data.operation.phase)),
+          || Boolean(!free && data?.operation && !PRIVATE_LINK_TERMINAL_PHASES.has(data.operation.phase)),
         refused: ['reach_paused', 'relay_suspended'],
         retry: startPrivateLinkSetup,
         failed: free ? drawReachPaused : null,
@@ -2388,8 +2384,8 @@ solstone-linux setup &lt; pairing-link.txt
       renderSelector(latestStatus || {});
     }
 
-    hostAddressApply?.addEventListener('click', applyHostAddressOverride);
-    hostAddressClear?.addEventListener('click', clearHostAddressOverride);
+    hostAddressApply?.addEventListener('click', () => { if (hostAddressInput) changeHostAddress(hostAddressInput.value); });
+    hostAddressClear?.addEventListener('click', () => changeHostAddress(null));
     hostAddressInput?.addEventListener('input', () => { hostAddressTyped = true; setHostAddressError(''); });
     splCheckAgain?.addEventListener('click', () => {
       refreshStatus();
@@ -2559,6 +2555,8 @@ solstone-linux setup &lt; pairing-link.txt
 
     let localNetworkAsked = 0;
     let localNetworkReads = 0; // those drawn
+    let localNetworkAnswered = 0; // those drawn when a change was last answered, whichever press waits for it
+    let localNetworkTurn = 0;
     async function readLocalNetwork() {
       const asked = ++localNetworkAsked;
       began(refreshLocalNetwork);
@@ -2595,6 +2593,7 @@ solstone-linux setup &lt; pairing-link.txt
     // nothing to say.
     async function setLocalNetwork(open) {
       if (!localNetworkCanChange) return false;
+      const turn = ++localNetworkTurn;
       const toggle = document.getElementById('link-local-network-toggle');
       const errorEl = document.getElementById('link-local-network-error');
       // An open can hide the whole block (where Windows doesn't ask): focus
@@ -2606,7 +2605,6 @@ solstone-linux setup &lt; pairing-link.txt
       // Closed is what it listens on: the choice alone is saved before that.
       const shown = (data) => data?.open === open && data.bind_failed !== true
         && (open || data.listening_on !== 'local_network');
-      let answeredAt = 0;
       function draw({ state, value, error }) {
         if (state === 'dropped') return false;
         localNetworkDoubt = state === 'unconfirmed' ? { shown, draw } : null;
@@ -2625,7 +2623,7 @@ solstone-linux setup &lt; pairing-link.txt
         // An answer that carries the whole status is certain, even where the
         // choice was saved and something else keeps the journal open or shut.
         let told = typeof error?.payload?.open === 'boolean' ? error.payload : null;
-        if (told && answeredAt === localNetworkReads) {
+        if (told && localNetworkAnswered === localNetworkReads) {
           localNetworkAsked += 1;
           renderLocalNetwork(told);
         } else if (told?.open !== localNetworkOpen) told = null; // a newer read says otherwise
@@ -2649,13 +2647,14 @@ solstone-linux setup &lt; pairing-link.txt
             headers: { 'content-type': 'application/json', accept: 'application/json' },
             body: '{}',
             noAuthRedirect: true,
-          }).finally(() => { answeredAt = localNetworkReads; }),
+          }).finally(() => { localNetworkAnswered = localNetworkReads; }),
           check: readLocalNetwork,
           shown,
           late: draw,
         })));
       } finally {
-        setBusy(toggle, false);
+        // One pressed after it, in the pairing dialog, has the button.
+        if (turn === localNetworkTurn) setBusy(toggle, false);
         if (!ctx.disposed) refocus(held, toggle, segByo);
       }
     }
@@ -3762,9 +3761,9 @@ solstone-linux setup &lt; pairing-link.txt
         if (result.state !== 'saved') {
           const text = removalText(result);
           setRemoval(cid, { busy: false, status: how === 'forget' ? text : '' });
-          // E3: If forget is refused (409 delivered/this-host or 503), immediately expose unpair
-          // so the owner is never deadlocked.
-          if (how === 'forget' && [409, 503].includes(result.error?.status)) {
+          // E3: If the journal won't forget it, or can't say, immediately expose unpair
+          // so the owner is never deadlocked. A bare status says nothing about the device.
+          if (how === 'forget' && (result.state === 'refused' || result.error?.reasonCode === 'migration_state_unavailable')) {
             forgetRefusedCids.add(cid);
             const row = detailBody?.querySelector(`.client-forget[data-forget-cid="${CSS.escape(cid)}"]`);
             const fallback = row?.closest('[data-device-remove-card]')?.querySelector('[data-forget-fallback-unpair]');

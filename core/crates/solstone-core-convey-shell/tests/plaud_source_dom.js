@@ -761,6 +761,26 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await harness.addressAfterLock(test, {
+    async inApp(mode) {
+      let h = null;
+      h = await plaudPage(manifestDir, NOTHING, {
+        journalHost: {
+          ...nativeHost,
+          send(msg) {
+            if (msg.type === 'auth.authorize') h.mode = mode;
+            return nativeHost.send(msg);
+          },
+        },
+      });
+      act(h, 'sign-in').click();
+      await h.advance(8000);
+      return h;
+    },
+    finish: CHANGES['finish a sign-in'],
+    secret: 'code=c',
+  });
+
   await test('that address is gone with its sign-in', async () => {
     const h = await pasting();
     h.mode = 'never';

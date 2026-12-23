@@ -1,0 +1,39 @@
+{
+  "description": "Closed line in the set-aside work section that stands for every file no retry can help. Opening it lists them by day. count and quantity are the files, days and days_quantity the days they are from.",
+  "context": "Journal window, status view. Closed line in the set-aside work section that stands for every file no retry can help. Opening it lists them by day. count and quantity are the files, days and days_quantity the days they are from.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "315dbb447bc0eeca8660a2aeaaaf8ae7b05277e704a72edc77c94d6a584a4cd1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

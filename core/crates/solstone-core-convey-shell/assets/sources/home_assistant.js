@@ -21,11 +21,16 @@
     const doc = global.document;
     const make = (tag, cls, content, attrs) => frame.text(doc, tag, cls, content, attrs);
     let disposed = false;
-    let attempt, native, nativeAttempt = null, reported = '';
+    let attempt, nativeAttempt = null, reported = '';
+    let starting = null; // the last sign-in that was pressed, for the owner to cancel
     let signedIn = null; // the address the attempt signs in to, while it is known
     let seen = null; // the last status that was read
     let reads = 0, loads = 0, screens = 0, listed = false;
+    let about = null; // the attempt that is drawn
     let stopPoll = null;
+    // Homes disconnected here whose sign-in may still be good at the home: the
+    // journal hasn't said that it took it back.
+    const unrevoked = new Set();
     // Changes on their way, and whether a return came meanwhile. It is read for
     // when they have ended, unless the page has read again by itself since.
     let changing = 0, owed = false;
@@ -34,6 +39,7 @@
     let draft = null, picks = null;
     // The address a sign-in came back to, and the field it is drawn in. It
     // works once, so it is kept nowhere but here, and only with its attempt.
+    // One the app `handed` over, which the owner never typed, goes with a lock.
     let returned = null, returnField = null;
     // Changes nothing has confirmed yet, by subject. A later status can.
     const unconfirmed = new Map();
@@ -81,9 +87,11 @@
     // the journal gives is how the change ended, whatever it is. `shown` gets
     // what was so before the change if it is `compared` with that, and `made`
     // takes over what the change is known to have made. With `anew` each press
-    // is a change of its own, also after an unconfirmed one that was made.
+    // is a change of its own, also after an unconfirmed one that was made. `of`
+    // is the address it is about, and `done` says that it was made, both for an
+    // owner who has gone on to another screen.
     async function change(action, values, {
-      subject, kind, repeatable, limitMs, shown, compared = false, anew = false, read = readStatus,
+      subject, kind, of, done, repeatable, limitMs, shown, compared = false, anew = false, read = readStatus,
       refused = [], already = [], final = false, made = () => {}, send = () => request(action, values),
     }) {
       const where = global.location.pathname;
@@ -102,13 +110,13 @@
             unconfirmed.delete(subject);
             if (compared) before = await readBefore();
             if (compared && ended()) {
-              notify(global.SolWrites.unsettledText('not_sent'), where);
+              notify(global.SolWrites.unsettledText('not_sent'), of, where);
               return UNSENT;
             }
             return send();
           },
           ...(shown ? { check: () => read(), shown: proves } : {}),
-          late: result => takeLate(subject, result, made),
+          late: result => takeLate(subject, result, { made, of, done }),
         });
       };
       let result = await settle();
@@ -128,34 +136,45 @@
         if (over) global.SolWrites.settled(ctx, subject);
         else if (shown && read === readStatus) unconfirmed.set(subject, proves);
       }
-      error.words = (!over && global.SolWrites.unsettledText(result.state)) || reason(result);
+      // Of one that a newer press replaced there is nothing to say.
+      error.words = result.state === 'dropped' ? ''
+        : (!over && global.SolWrites.unsettledText(result.state)) || reason(result);
       error.subject = subject;
+      error.of = of;
       throw error;
     }
     const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
-    function notify(title, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    function notify(title, of, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action });
+    }
+    // A change was made, and the owner has gone on since: only the list shows it.
+    function passed(done, of) {
+      if (listed) draw();
+      else if (done) notify(done(), of);
     }
 
     // The answer to a change the owner was told couldn't be confirmed.
-    async function takeLate(subject, result, made) {
+    async function takeLate(subject, result, { made, of, done }) {
       unconfirmed.delete(subject);
       const at = told.get(subject);
       const here = () => Boolean(at) && root.contains(at);
       if (result.state !== 'saved') {
         if (result.state === 'denied') forgetReturn();
         if (here()) at.textContent = reason(result);
-        else notify(reason(result));
+        else notify(reason(result), of);
         return;
       }
       made(result.value || {});
       await readStatus().catch(() => {});
-      if (!ended() && (here() || listed)) draw();
+      if (ended()) return;
+      if (here()) draw();
+      else passed(done, of);
     }
 
     function screen(state) {
       screens += 1;
       listed = false;
+      about = null;
       stopPoll?.();
       stopPoll = look = null;
       const shell = frame.renderDetailShell(doc, { title: t('name'), lede: t('description'), state });
@@ -173,6 +192,7 @@
         || (parent && parent.className && String(parent.className).includes('ss-act-row') && parent.parentNode)
         || parent;
       host.querySelector('[role="alert"]')?.remove();
+      if (!text) return;
       const line = host.appendChild(make('p', 'ss-field-err', text, { role: 'alert' }));
       if (subject) told.set(subject, line);
     }
@@ -185,10 +205,10 @@
         const at = screens;
         try { await action(); }
         catch (err) {
-          const text = err.words || words();
-          if (ended()) return;
+          const text = err.words ?? words();
+          if (ended() || !text) return;
           if (at === screens) problem(parent, text, err.subject);
-          else notify(text);
+          else notify(text, err.of);
         } finally {
           btn.disabled = false;
           changing -= 1;
@@ -212,12 +232,13 @@
       return { gone: false };
     }
     const drop = id => change('cancel', { attempt: id }, {
-      subject: 'home-assistant cancel ' + id, repeatable: true, already: ['cancelled'],
+      subject: 'home-assistant cancel ' + id, repeatable: true, already: ['cancelled'], of: addressOf(id),
       read: () => readGone(id), shown: read => read.gone,
       made: () => {
-        if (attempt === id) over();
+        if (!attempt || attempt === id) over();
       },
     });
+    const addressOf = id => (signedIn?.attempt === id ? signedIn.address : undefined);
     // Nothing is left of the attempt that was open here.
     function over() {
       attempt = null;
@@ -228,11 +249,12 @@
     }
     function cancel(parent) {
       button(parent, 'cancel', async () => {
-        native?.abort();
+        const at = screens, id = attempt;
+        starting?.abort();
         if (attempt) await drop(attempt);
         over();
         draft = null;
-        if (!ended()) await load();
+        if (!ended() && (at === screens || (id && about === id))) await load();
       });
     }
     const accountIn = (data, id) => data.accounts.find(a => a.id === id) || {};
@@ -243,13 +265,19 @@
       try {
         await change('sync', { id }, {
           subject: 'home-assistant check ' + id, kind: 'home-assistant-check', limitMs: LONG_MS,
-          final: true, compared: true, anew: true,
+          final: true, compared: true, anew: true, of: accountIn(seen, id).address,
           shown: (data, before) => checkedSince(accountIn(data, id), accountIn(before, id)),
         });
-      } catch (err) { failure = err; }
-      if (!ended()) await load(null, failure);
+      } catch (err) {
+        failure = err;
+        failure.id = id;
+      }
+      if (!ended()) await load(failure);
     }
-    const checkedSince = (a, before) => (a.checked ?? null) !== (before.checked ?? null) || (a.error ?? null) !== (before.error ?? null);
+    // While a check runs, the fault from before it is gone already, and what it
+    // finds about the person is told already.
+    const checkedSince = (a, before) => (a.checked ?? null) !== (before.checked ?? null)
+      || Boolean(a.error && a.error !== before.error && !['selection', 'tracker'].includes(a.error));
     // The journal saves a home before its first check, which can take minutes.
     // The page says it is working until that has a result.
     function followCheck(id, before) {
@@ -286,6 +314,7 @@
       const picked = picks;
       returned = null;
       const p = panel(screen('setting_up'));
+      about = attempt;
       if (failure) problem(p, failure.words, failure.subject);
       const label = p.appendChild(make('label', 'ss-toggle-title', t('who')));
       const who = label.appendChild(make('select', 'ss-input'));
@@ -328,7 +357,7 @@
         try {
           const reply = await change('confirm', values, {
             subject: 'home-assistant confirm ' + attempt, kind: 'home-assistant-confirm', limitMs: LONG_MS,
-            refused: ['date', 'selection', 'changed'], already: ['busy', 'cancelled'], compared: true,
+            refused: ['date', 'selection', 'changed'], already: ['busy', 'cancelled'], compared: true, of: address,
             shown: (status, was) => {
               id = status.accounts.find(a => isMade(a, accountIn(was, a.id)))?.id;
               // It begins without the fault it had.
@@ -340,14 +369,14 @@
               if (reply.id) connected(reply.id, { ...(address && { address }), person, error: reply.error || null });
             },
           });
-          if (reply.error) failure = { words: words(reply.error) };
+          if (reply.error) failure = { words: words(reply.error), id: reply.id };
           // Seen in the status, not answered yet.
           if (!reply.id && !ended() && !checkedSince(accountIn(seen, id), before)) {
             followCheck(id, before);
             return;
           }
         } catch (err) { failure = err; }
-        if (!ended()) await load(null, failure);
+        if (!ended()) await load(failure);
       }, true);
       cancel(row);
       who.focus();
@@ -357,6 +386,7 @@
       signedIn = { attempt, address: new URL(data.url).origin };
       seen = { ...seen, pending_setup: { ...data, state: 'waiting', existing_id: existing?.id } };
       const p = panel(screen('setting_up'));
+      about = attempt;
       const at = screens;
       if (failure) problem(p, failure.words, failure.subject);
       note(p, 'waiting').setAttribute('role', 'status');
@@ -386,15 +416,16 @@
           const result = await askProgress(data.attempt);
           if (here() && result.state === 'choose') choose(result, existing);
         } catch (err) {
-          // Without an answer the sign-in goes on, and so does this.
-          if (!here() || !err.reasonCode) return;
+          // Without an answer the sign-in goes on, and so does this. A reason that
+          // isn't one of its own is the journal's door, which can be busy.
+          if (!here() || !known(err.reasonCode)) return;
           stopPoll?.();
           stopPoll = null;
           problem(p, words(err.reasonCode));
         }
       }
       poll(progress, 1800);
-      progress();
+      look();
     }
     function forgetReturn() {
       returned = null;
@@ -402,11 +433,10 @@
     }
     // Hands over the address a sign-in came back to.
     async function giveBack(id, callback) {
-      returned = { attempt: id, value: callback };
       try {
         await change('return', { attempt: id, callback }, {
           subject: 'home-assistant return ' + id, kind: 'home-assistant-return',
-          already: ['busy'], final: true,
+          already: ['busy'], final: true, of: addressOf(id),
           read: () => askProgress(id), shown: read => read.state === 'choose', made: forgetReturn,
         });
       } catch (err) {
@@ -414,18 +444,20 @@
         throw err;
       }
     }
+    // Of one that was cancelled: the same address pressed again is the same one.
+    const unwanted = () => !starting || starting.signal.aborted;
     // Starts a sign-in. The status lists it, unless it comes back in the app.
-    async function start(values) {
+    async function start(values, { signal }) {
       let waited = true;
       try {
         const reply = await change('start', values, {
-          subject: 'home-assistant start', kind: 'home-assistant-start',
+          subject: 'home-assistant start', kind: 'home-assistant-start', of: values.address,
           final: true, compared: !values.redirect,
           shown: values.redirect ? null
             : (data, before) => Boolean(data.pending_setup) && data.pending_setup.attempt !== before.pending_setup?.attempt,
           send: async () => {
             const data = await request('start', values);
-            if (ended() || (values.redirect && !waited)) free(data.attempt);
+            if (ended() || (!waited && (values.redirect || (signal.aborted && unwanted())))) free(data.attempt);
             return data;
           },
         });
@@ -462,52 +494,57 @@
         const origin = address.value.trim();
         const params = { address: origin, trusted: trust.checked, ...(existing ? { id: existing.id } : {}) };
         const broker = global.solstoneOAuthBroker;
-        if (/^https:\/\//i.test(origin) && broker?.supportsNativeBroker?.()) {
-          const controller = new AbortController();
-          native = controller;
-          let started = null, failure = null;
-          try {
-            const result = await broker.run({
-              preferences: [{ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 },
-                { mode: 'custom_scheme', uri: 'solstone://oauth/callback' }],
-              signal: controller.signal, allowJournalLoopback: false,
-              start: async ({ redirectUri }) => {
-                started = await start({ ...params, redirect: redirectUri });
-                if (controller.signal.aborted) {
-                  await drop(started.attempt);
-                  throw new Error('cancelled');
-                }
-                attempt = started.attempt;
-                nativeAttempt = started.attempt;
-                return { authorizeUrl: started.url, expectedState: started.expectedState, attemptId: attempt };
-              },
-              finish: async ({ attemptId, callbackUrl }) => {
-                try { await giveBack(attemptId, callbackUrl); }
-                catch (err) {
-                  if (err.message !== 'unconfirmed' && err.message !== 'not_sent') throw err;
-                  failure = err;
-                }
+        const controller = new AbortController();
+        starting = controller;
+        try {
+          if (/^https:\/\//i.test(origin) && broker?.supportsNativeBroker?.()) {
+            let started = null, failure = null;
+            try {
+              const result = await broker.run({
+                preferences: [{ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 },
+                  { mode: 'custom_scheme', uri: 'solstone://oauth/callback' }],
+                signal: controller.signal, allowJournalLoopback: false,
+                start: async ({ redirectUri }) => {
+                  started = await start({ ...params, redirect: redirectUri }, controller);
+                  if (controller.signal.aborted) {
+                    if (unwanted()) await drop(started.attempt);
+                    throw new Error('cancelled');
+                  }
+                  attempt = started.attempt;
+                  nativeAttempt = started.attempt;
+                  return { authorizeUrl: started.url, expectedState: started.expectedState, attemptId: attempt };
+                },
+                finish: async ({ attemptId, callbackUrl }) => {
+                  returned = { attempt: attemptId, value: callbackUrl, handed: true };
+                  try { await giveBack(attemptId, callbackUrl); }
+                  catch (err) {
+                    if (err.message !== 'unconfirmed' && err.message !== 'not_sent') throw err;
+                    failure = err;
+                  }
+                  nativeAttempt = null;
+                  return {};
+                },
+              });
+              if (ended() || controller.signal.aborted) return;
+              if (result.ok) {
+                // It says itself when it can go on.
+                wait(started, existing, failure);
+                return;
+              }
+              if (attempt) {
                 nativeAttempt = null;
-                return {};
-              },
-            });
-            if (ended() || controller.signal.aborted) return;
-            if (result.ok) {
-              // It says itself when it can go on.
-              wait(started, existing, failure);
-              return;
-            }
-            if (attempt) {
-              nativeAttempt = null;
-              await drop(attempt).catch(() => {});
-              attempt = null;
-              returned = null;
-            }
-            if (result.outcome === 'cancelled') return;
-          } finally { native = null; nativeAttempt = null; }
-        }
-        const data = await start(params);
-        if (!ended()) wait(data, existing);
+                await drop(attempt).catch(() => {});
+                attempt = null;
+                returned = null;
+              }
+              if (result.outcome === 'cancelled') return;
+            } finally { nativeAttempt = null; }
+          }
+          const data = await start(params, controller);
+          if (ended()) return;
+          if (!controller.signal.aborted) wait(data, existing);
+          else if (unwanted()) await drop(data.attempt).catch(() => {});
+        } finally { if (starting === controller) starting = null; }
       }, true);
       if (canCancel) { cancel(row); address.focus(); }
     }
@@ -515,8 +552,10 @@
       const p = panel(body);
       p.appendChild(make('h2', null, a.address || t('name')));
       if (a.person) p.appendChild(make('p', null, a.person));
-      if (!a.connected) note(p, 'off');
-      else if (a.paused) note(p, 'paused');
+      if (!a.connected) {
+        note(p, 'off');
+        if (unrevoked.has(a.id)) note(p, 'revoke');
+      } else if (a.paused) note(p, 'paused');
       else if (a.error) problem(p, words(a.error));
       else if (!a.devices && a.checked) note(p, 'no.devices');
       // A home no status has listed yet has only what its sign-in said.
@@ -528,15 +567,17 @@
       const row = p.appendChild(make('div', 'ss-act-row'));
       if (a.connected) {
         if (!a.paused && !['login', 'changed'].includes(a.error)) button(row, 'check', () => check(a.id), true);
+        const paused = a.paused ? null : () => t('paused');
         button(row, a.paused ? 'resume' : 'pause', async () => {
           const at = screens;
           await change(a.paused ? 'resume' : 'pause', { id: a.id }, {
             subject: 'home-assistant pause ' + a.id, repeatable: true, refused: ['selection', 'cancelled'],
             shown: data => accountIn(data, a.id).paused === !a.paused,
-            made: () => patch(a.id, { paused: !a.paused }),
+            made: () => patch(a.id, { paused: !a.paused }), of: a.address, done: paused,
           });
-          if (ended() || at !== screens) return;
-          await (a.paused ? check(a.id) : load());
+          if (ended()) return;
+          if (at !== screens) passed(paused, a.address);
+          else await (a.paused ? check(a.id) : load());
         });
       }
       button(row, a.connected ? 'edit' : 'connect', () => setup(screen('ready_to_set_up'), a, true));
@@ -545,12 +586,25 @@
           const confirm = panel(screen('on'));
           note(confirm, 'remove');
           button(confirm, 'disconnect', async () => {
-            const reply = await change('disconnect', { id: a.id }, {
-              subject: 'home-assistant account ' + a.id, kind: 'home-assistant-disconnect',
-              refused: ['selection', 'cancelled'], shown: data => !accountIn(data, a.id).connected,
-              made: () => patch(a.id, { connected: false, paused: false, error: null }),
-            });
-            await load(reply.revoked === false ? 'revoke' : null);
+            const at = screens;
+            const done = () => t(unrevoked.has(a.id) ? 'revoke' : 'off');
+            unrevoked.add(a.id);
+            try {
+              await change('disconnect', { id: a.id }, {
+                subject: 'home-assistant account ' + a.id, kind: 'home-assistant-disconnect',
+                refused: ['selection', 'cancelled'], shown: data => !accountIn(data, a.id).connected,
+                made: reply => {
+                  if (reply.revoked) unrevoked.delete(a.id);
+                  patch(a.id, { connected: false, paused: false, error: null });
+                }, of: a.address, done,
+              });
+            } catch (err) {
+              if (err.message !== 'unconfirmed') unrevoked.delete(a.id);
+              throw err;
+            }
+            if (ended()) return;
+            if (at === screens) await load();
+            else passed(done, a.address);
           });
           cancel(confirm);
         });
@@ -575,7 +629,7 @@
       patch(id, { ...values, connected: true, paused: false });
     }
     // The last one that was asked for draws.
-    async function load(notice, failure, fresh = Boolean(reported)) {
+    async function load(failure, fresh = Boolean(reported)) {
       const at = screens;
       const asked = ++loads;
       let code;
@@ -594,26 +648,28 @@
         button(p, 'retry', () => load());
         return;
       }
-      draw(notice, failure);
+      draw(failure);
     }
     // Reads once, and draws only what that changes.
     async function refresh() {
-      if (!seen) return load(null, null, true);
+      if (!seen) return load(null, true);
       const at = screens;
       const before = JSON.stringify(seen);
       const doubts = Array.from(unconfirmed.keys()).filter(subject => told.has(subject) && root.contains(told.get(subject)));
-      const pending = seen.pending_setup?.attempt;
+      const { attempt: pending, state } = seen.pending_setup || {};
       try { await readStatus(); }
       catch { return undefined; }
       if (ended() || at !== screens) return undefined;
       const gone = pending && seen.pending_setup?.attempt !== pending;
       if (gone) global.SolWrites.settled(ctx, 'home-assistant cancel ' + pending);
-      if (gone || doubts.some(subject => !unconfirmed.has(subject)) || (listed && JSON.stringify(seen) !== before)) draw();
+      const further = pending && seen.pending_setup?.state !== state;
+      if (gone || further || doubts.some(subject => !unconfirmed.has(subject)) || (listed && JSON.stringify(seen) !== before)) draw();
       return undefined;
     }
-    function draw(notice, failure) {
+    function draw(failure) {
       const data = seen;
-      if (data.pending_setup && typeof data.pending_setup === 'object') {
+      // One the owner cancelled before it was there is freed when it is.
+      if (data.pending_setup && typeof data.pending_setup === 'object' && !starting?.signal.aborted) {
         const pending = data.pending_setup;
         const existingObj = pending.existing_id
           ? (data.accounts.find(a => a.id === pending.existing_id) || { id: pending.existing_id })
@@ -634,8 +690,7 @@
         : connected.every(a => a.paused) ? 'paused'
           : connected.some(a => !a.paused && a.error) ? 'needs_attention' : 'on');
       listed = true;
-      if (notice) note(body, notice);
-      if (failure && !connected.some(a => a.error && words(a.error) === failure.words)) problem(body, failure.words, failure.subject);
+      if (failure && !connected.some(a => a.id === failure.id && a.error && words(a.error) === failure.words)) problem(body, failure.words, failure.subject);
       if (!data.accounts.length) setup(body);
       else {
         data.accounts.forEach(a => account(body, a));
@@ -645,13 +700,14 @@
     }
     // A poll reads on return by itself.
     ctx.onReturn(() => (stopPoll ? undefined : readAgain()));
+    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (returned?.handed) forgetReturn(); });
     load();
     return { dispose() {
       disposed = true;
       returned = null;
       const pendingNative = nativeAttempt;
       nativeAttempt = null;
-      native?.abort();
+      starting?.abort();
       if (pendingNative) free(pendingNative);
     } };
   }

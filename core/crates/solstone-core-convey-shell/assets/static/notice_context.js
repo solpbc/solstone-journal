@@ -370,8 +370,10 @@
         payload = null;
       }
       return { status: response.status, body: payload, request: body, uncertain: false };
-    } catch (_) {
-      return { status: 0, body: null, request: body, uncertain: true };
+    } catch (error) {
+      // With the link known to be lost it never left the page.
+      const notSent = global.writeOutcome?.(error) === 'not_sent';
+      return { status: 0, body: null, request: body, uncertain: !notSent, notSent };
     }
   }
 

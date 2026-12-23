@@ -298,6 +298,8 @@
       'data-copy', 'data-copy-chip', 'data-solstone-outside', 'data-close-modal', 'data-suggestions-switch', 'data-suggestions-link'];
     // The two halves of one control: a press on one draws the other in its place.
     const PAIRS = {'byo-on': 'byo-power', 'byo-off': 'byo-power'};
+    // Two controls that set one thing: while a change from one is out, the other waits as well.
+    const TOGETHER = {'BUTTON|data-action|byo-power': 'BUTTON|data-action|byo-remove', 'BUTTON|data-action|byo-remove': 'BUTTON|data-action|byo-power'};
     const SWITCH_KEYS = {'own-on': 'device', 'own-off': 'device', 'lan-on': 'network', 'lan-off': 'network', 'turn-on': 'solstone.me', 'me-off': 'solstone.me'};
     const FOCUSABLE = 'button,a,input,select,textarea,summary,[tabindex]';
     function keyOf(el) {
@@ -1978,7 +1980,8 @@
         // Gone from the journal can also mean erased, so moved to the trash is what the trash says.
         check: async () => {
           const read = await readMemoryAt(at);
-          if (read.gone && !erase) trashed = await readTrashed(at, memory.stream);
+          // An erase asks too: the change before it may have been a move.
+          if (read.gone) trashed = await readTrashed(at, memory.stream).catch(error => { if (!erase) throw error; return null; });
           return {...read, trashed};
         },
         shown: read => read.gone && (erase || Boolean(read.trashed)),
@@ -2393,8 +2396,10 @@
       if (open) typed.push({open: open.querySelector('summary')?.textContent ?? null});
       return typed;
     }
+    // What a save sent of a field, as typed and as saved.
+    const sentTexts = new Map();
     // A field drawn again keeps what the owner typed, unless the journal's own value for it
-    // changed (a save went through), and a disclosure that held it stays open.
+    // changed, and a disclosure that held it stays open. A save that went through takes only what it sent.
     function keepTyped(typed) {
       const open = new Set(typed.map(entry => entry.open).filter(text => text !== null));
       if (open.size) for (const details of view.querySelectorAll('details')) if (open.has(details.querySelector('summary')?.textContent ?? null)) details.open = true;
@@ -2405,7 +2410,9 @@
         }
         if (!entry.id) continue;
         const el = document.getElementById(entry.id);
-        if (el && el !== entry.node && view.contains(el) && el.defaultValue === entry.was) el.value = entry.value;
+        const sent = sentTexts.get(entry.id);
+        const since = sent && el?.defaultValue === sent.saved && entry.value !== sent.text;
+        if (el && el !== entry.node && view.contains(el) && (el.defaultValue === entry.was || since)) el.value = entry.value;
       }
     }
     function keepCaret(typed) {
@@ -2866,8 +2873,10 @@
         // The memories around this one, as the page shows them, for where focus goes once it's gone.
         const places = [...view.querySelectorAll('[data-memory-delete]')].filter(el => !el.closest('.modal')).map(el => el.getAttribute('data-memory-delete'));
         const at = memory ? places.indexOf(memoryPlace(memory)) : -1;
-        const busy = keyOf(target);
+        // Busy is this memory's own control, and not the dialog's, which the next one opens too.
+        const busy = memory ? deleteKey(memoryPlace(memory)) : null;
         markBusy(busy, target, true);
+        SolFocus.setBusy(findKey(view, busy), true);
         try { await deleteMemory(memory, erase, at >= 0 ? [places[at + 1], places[at - 1]] : []); }
         finally { markBusy(busy, target, false); }
         return;
@@ -2903,8 +2912,10 @@
         }
         return;
       }
-      const busy = keyOf(target);
+      let busy = keyOf(target);
+      const beside = TOGETHER[busy];
       markBusy(busy, target, true);
+      if (beside) markBusy(beside, findKey(view, beside), true);
       try {
         if (action === 'reload' || action === 'refresh') await reload(true);
         else if (action === 'connect') { dialogOpener = keyOf(target); ++mintSeq; mintingDoor = null; stopWatch(); againTarget = null; dialog = 'connect'; connectWay = null; agentChoice = null; pairingCode = null; render(); }
@@ -3018,12 +3029,21 @@
             shown: at => at.byo?.hostname === hostname.toLowerCase() && at.byo.enabled === false,
             refused: BYO_REFUSALS,
           });
-          if (saved && !ctx.disposed) await registerByo();
+          if (saved && !ctx.disposed) {
+            // Registering takes its time, and must not hold the button that saves another address.
+            markBusy(busy, target, false);
+            busy = 'BUTTON|data-action|byo-register';
+            markBusy(busy, findKey(view, busy), true);
+            await registerByo();
+          }
         }
         else if (action === 'byo-register') await registerByo();
         else if (action === 'byo-relay-save') {
-          const address = document.getElementById('byo-relay-address').value.trim();
-          const port = parseInt(document.getElementById('byo-relay-port').value.trim(), 10) || 22;
+          const texts = ['byo-relay-address', 'byo-relay-port'].map(id => document.getElementById(id).value);
+          const address = texts[0].trim();
+          const port = parseInt(texts[1].trim(), 10) || 22;
+          sentTexts.set('byo-relay-address', {text: texts[0], saved: address});
+          sentTexts.set('byo-relay-port', {text: texts[1], saved: String(port)});
           await change({
             subject: 'byo-relay',
             kind: 'byo-relay',
@@ -3078,9 +3098,11 @@
           }), {
             landed: () => {
               byoRemovedMessage = window.JournalI18n.render('journal.window.agents.window.explanation.delete.the.a.record.at.your');
-              byoRelayCheck = null; byoDnsResult = null; byoOutsideResult = null; byoSetupOpen = false;
+              byoSetupOpen = false;
               landing = ['[data-byo-removed]'];
             },
+            // What was found out about it says nothing about the next address.
+            made: () => { byoRelayCheck = null; byoDnsResult = null; byoOutsideResult = null; },
           });
         }
         else if (action === 'byo-replace') {
@@ -3250,10 +3272,10 @@
               || (error.reasonCode === 'connection_rename_failed' && (!/^[A-Za-z0-9 ._-]{1,64}$/.test(kept)
                 || state.connections.some(item => item.kind === 'bearer' && item.id !== id && item.name.toLowerCase() === kept.toLowerCase()))),
             apply: () => { const found = connectionAt('bearer', id); if (found) found.name = kept; },
-          }, {about: connectionAt('bearer', id)?.name, ...saved, made: () => { namesTyped.delete(id); saved.made(); }});
+          }, {about: connectionAt('bearer', id)?.name, ...saved, made: () => { if (namesTyped.get(id) === name) namesTyped.delete(id); saved.made(); }});
         }
       } catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish')); }
-      finally { markBusy(busy, target, false); }
+      finally { markBusy(busy, target, false); if (beside) markBusy(beside, null, false); }
     });
     // A back or forward onto one of this view's own entries closes an open dialog. The dialog
     // goes first and the layer is told a move closed it, so it neither pulls focus back into the

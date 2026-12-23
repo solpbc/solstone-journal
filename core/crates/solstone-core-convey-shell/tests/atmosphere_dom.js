@@ -76,7 +76,9 @@ function journalOf(state) {
     },
     pause: () => { Object.assign(j.state, { paused: true, running: false }); return { paused: true }; },
     resume: () => { Object.assign(j.state, { paused: false, running: true }); return { done: true }; },
-    verify: () => { j.state.checked += 60; return { done: true }; },
+    // It notes that it was reached, and only then checks the account.
+    reach: () => { j.state.checked += 60; return { done: true }; },
+    verify: () => { j.actions.reach(); if (j.state.identity) j.state.verified = { at: j.state.checked + 1, did: DID, handle: j.state.identity.handle }; return { done: true }; },
     names: () => ({ hostname: HOST, handles: j.rows }),
     restore: ({ host }) => { j.state = live({ host }); return { restored: true }; },
     snapshot: () => ({ file: `server-${j.files += 1}.snapshot` }),
@@ -116,7 +118,7 @@ module.exports = async function atmosphereCases(crateDir) {
       t.sent += 1;
       t.bodies.push(body);
       const now = t.mode;
-      const made = () => { t.commits += 1; return act(); };
+      const made = () => { t.commits += 1; return name === 'verify' && (t.partly || now === 'commit, then an error') ? j.actions.reach() : act(); };
       if (now === 'twice') { Promise.resolve().then(() => { made(); reply({ reason_code: 'busy' }); }); return true; }
       if (now === 'held') { t.made = () => { t.value = made(); }; t.reply = () => reply(t.value); t.answer = () => reply(made()); t.refuse = () => reply({ reason_code: 'host_required' }); t.fail = () => call.fail(new TypeError('Failed to fetch')); return true; }
       Promise.resolve().then(() => {
@@ -216,17 +218,19 @@ module.exports = async function atmosphereCases(crateDir) {
   const overviewWith = (key) => (t) => t.titled('page.title') && t.has(key);
 
   // `to` goes to the control, `press` is the change, `done` is the page once it
-  // is made, and `kept` is what an unconfirmed one leaves the owner with.
+  // is made, and `kept` is what an unconfirmed one leaves the owner with. One
+  // that `tells` can be made and still have something wrong, which the journal
+  // then gives a reason for.
   const changes = {
     'start the server': {
-      state: stopped, change: 'resume', press: ['start.button'], done: (t) => t.shows('running') && t.has('stop.button'), kept: overviewWith('start.button'),
+      state: stopped, change: 'resume', press: ['start.button'], tells: true, done: (t) => t.shows('running') && t.has('stop.button'), kept: overviewWith('start.button'),
     },
     'stop the server': {
       state: live, change: 'pause', to: (t) => t.press('stop.button'), press: ['stop.confirm.commit'],
       done: (t) => t.has('start.button') && t.note() === t.say('stop.receipt'), kept: overviewWith('stop.button'),
     },
     'check the server': {
-      state: live, change: 'verify', press: ['verify'],
+      state: live, change: 'verify', press: ['verify'], tells: true,
       done: (t) => t.shows('checked', { time: new Date(1763020860000).toLocaleString(t.p.window.JournalI18n.formatLocale) }), kept: overviewWith('verify'),
     },
     'ask for an approval': {
@@ -238,15 +242,15 @@ module.exports = async function atmosphereCases(crateDir) {
       done: (t) => t.view().textContent.includes('T-1'), kept: (t) => t.field('reason')?.value === 'it is mine', asks: true, stays: true,
     },
     'create an account': {
-      state: none, change: 'confirm', to: toConfirm, press: ['confirm.cta.create_default'],
+      state: none, change: 'confirm', to: toConfirm, press: ['confirm.cta.create_default'], tells: true,
       done: (t) => t.titled('page.title') && t.view().textContent.includes(DID), kept: (t) => t.titled('account') && t.field('email').value === 'lab@example.com',
     },
     'move an account in': {
-      state: none, change: 'confirm', to: toMove, press: ['confirm.cta.migrate'],
+      state: none, change: 'confirm', to: toMove, press: ['confirm.cta.migrate'], tells: true,
       done: (t) => t.titled('existing.move.title') || t.has('migration.open'), kept: (t) => t.titled('handle.title'),
     },
     'change the handle': {
-      state: live, change: 'confirm', to: toChange, press: ['change_handle.cta.apply', { new_handle: 'lab.example.com' }],
+      state: live, change: 'confirm', to: toChange, press: ['change_handle.cta.apply', { new_handle: 'lab.example.com' }], tells: true,
       done: (t) => t.view().textContent.includes('@lab.example.com') && t.titled('page.title'), kept: (t) => t.field('domain')?.value === 'lab.example.com',
     },
     'give up a name': {
@@ -258,7 +262,7 @@ module.exports = async function atmosphereCases(crateDir) {
       done: (t) => t.shows('detach.receipt') && !t.has('refresh'), kept: overviewWith('detach.button'),
     },
     'restore a backup': {
-      state: none, change: 'restore', to: toRestore, press: ['backup.restore.cta'],
+      state: none, change: 'restore', to: toRestore, press: ['backup.restore.cta'], tells: true,
       done: (t) => t.titled('page.title') && t.has('stop.button'), kept: (t) => t.field('file')?.value === 'server-1.snapshot', asks: true, stays: true,
     },
   };
@@ -276,7 +280,9 @@ module.exports = async function atmosphereCases(crateDir) {
         await t.press(...one.press);
         assert.ok(t.sent === 1 && t.commits === 1, `sent once (${t.sent}), made once (${t.commits})`);
         assert.ok(one.done(t), `it shows as done (${t.view().textContent.slice(0, 300)})`);
-        assert.ok(t.alert() === '' && t.asked === 0 && t.free(), `nothing is wrong (${t.alert()})`);
+        const wrong = one.tells && ['commit, then an error', 'commit, then a 500'].includes(mode) ? t.say('failed') : '';
+        assert.ok(wrong ? t.alert().startsWith(wrong) : t.alert() === '', `what the journal found wrong is told, and nothing else is (${t.alert()})`);
+        assert.ok(t.asked === 0 && t.free(), 'and every control can be used');
         assert.ok(!t.p.storageMap.has('solstone.openWrites'), 'and no question stays open');
       });
     }
@@ -303,7 +309,7 @@ module.exports = async function atmosphereCases(crateDir) {
       const typed = () => t.view().querySelectorAll('input').map((node) => [node.name, node.value, node.checked]);
       const before = JSON.stringify(typed());
       await t.press(...one.press);
-      assert.ok(t.alert().startsWith(t.say('wait')), `the journal's reason, not "${t.alert()}"`);
+      assert.ok(t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('wait')), `nobody knows, and the journal's reason, not "${t.alert()}"`);
       assert.strictEqual(JSON.stringify(typed()), before);
       assert.ok(t.free(), 'every control can be used');
       t.mode = 'ok';
@@ -378,6 +384,16 @@ module.exports = async function atmosphereCases(crateDir) {
       await run(t.p, 12000);
       assert.ok(t.commits === 1 && t.alert() === '' && t.free(), `no failure (${t.alert()})`);
       assert.ok(one.done(t) || !one.kept(t), 'the page has moved on');
+      const says = () => t.view().textContent;
+      assert.ok(!t.shows('failed'), `nor does the page call it one (${says().slice(0, 300)})`);
+      if (!['create an account', 'move an account in', 'restore a backup'].includes(name)) return;
+      if (name === 'move an account in') await t.press('refresh');
+      else assert.ok(t.shows('wait') && !t.shows('running') && !t.shows('stopped'), `whether it runs isn't known yet (${says().slice(0, 300)})`);
+      cut.sent = false;
+      cut.on = false;
+      t.p.doc.activeElement.blur();
+      if (t.has('refresh')) await t.press('refresh');
+      assert.ok(t.shows('running') && !t.shows('wait'), `and then it is (${says().slice(0, 300)})`);
     });
   }
 
@@ -410,8 +426,7 @@ module.exports = async function atmosphereCases(crateDir) {
     await test(`a backup: ${mode} is unconfirmed, and never made twice without a yes`, async () => {
       const t = await open(live(), { change: 'snapshot', mode });
       await t.press(...backUp);
-      const told = mode === 'commit, then a 500' ? t.say('failed') : t.unsure();
-      assert.ok(t.alert().startsWith(told), `it says so (${t.alert()})`);
+      assert.ok(t.alert().startsWith(t.unsure()) && !t.alert().includes(t.say('failed')), `it says so (${t.alert()})`);
       assert.ok(t.sent === 1 && t.free() && t.has(...backUp), 'sent once, and free');
       t.mode = 'ok';
       await t.press(...backUp);
@@ -520,6 +535,41 @@ module.exports = async function atmosphereCases(crateDir) {
     assert.ok(t.alert().startsWith(t.say('reach.tunnel.unreachable', { tunnel_host: HOST })), `and the reason stands (${t.alert()})`);
   });
 
+  for (const [name, code] of [
+    ['check the server', 'identity_pending'], ['check the server', 'address_mismatch'], ['check the server', 'action_failed'], ['create an account', 'identity_pending'],
+    ['change the handle', 'dns_unavailable'], ['start the server', 'action_failed'], ['restore a backup', 'start_failed'],
+  ]) {
+    await test(`${name}: what the journal found wrong afterwards is told, whatever its code (${code})`, async () => {
+      const one = changes[name];
+      const t = await open(one.state(), { change: one.change, mode: 'commit, then an error' });
+      t.code = code;
+      await one.to?.(t);
+      await t.press(...one.press);
+      assert.ok(t.commits === 1 && one.done(t), 'what was made shows');
+      assert.ok(t.alert().startsWith(t.say('failed')) && t.has('refresh') && t.free(), `and so does what is wrong (${t.alert()})`);
+    });
+  }
+
+  for (const mode of ['commit, then no answer', 'commit, then half a reply', 'twice']) {
+    await test(`a check that got as far as the server, and no answer about the account, isn't told as passed (${mode})`, async () => {
+      const t = await open(live(), { change: 'verify', mode });
+      t.partly = true;
+      await t.press('verify');
+      assert.ok(changes['check the server'].done(t) === (mode !== 'twice'), 'it was reached, and that shows once the check isn\'t running any more');
+      assert.ok(t.alert().startsWith(t.unsure()) && t.free(), `the rest can't be confirmed (${t.alert()})`);
+      t.j.state.verified = { at: t.j.state.checked, did: DID, handle: HOST };
+      t.p.doc.activeElement.blur();
+      await run(t.p, 31000, 1000);
+      assert.ok(t.alert() === '' && t.sent === 1, `until the journal says so (${t.alert()})`);
+    });
+  }
+
+  await test('a check of a server without an account passes once it is reached', async () => {
+    const t = await open(live({ identity: null }), { change: 'verify', mode: 'commit, then no answer' });
+    await t.press('verify');
+    assert.ok(changes['check the server'].done(t) && t.alert() === '', t.alert());
+  });
+
   await test('a check that finds the server unreachable gives the journal\'s reason', async () => {
     const t = await open(live(), { change: 'verify', mode: 'refused', refusal: { reason_code: 'outside_unreachable' } });
     await t.press('verify');
@@ -541,7 +591,7 @@ module.exports = async function atmosphereCases(crateDir) {
     await toConfirm(t);
     t.j.state = live({ identity: null, running: false });
     await t.press('confirm.cta.create_default');
-    assert.ok(t.has('start.button') && t.alert().startsWith(t.say('wait')), `the server's page (${t.alert()})`);
+    assert.ok(t.has('start.button') && t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('wait')), `the server's page (${t.alert()})`);
   });
 
   await test('a password that was wrong, once the server is there, doesn\'t cost the email address', async () => {
@@ -549,7 +599,7 @@ module.exports = async function atmosphereCases(crateDir) {
     await toConfirm(t);
     t.j.state = live({ identity: null });
     await t.press('confirm.cta.create_default');
-    assert.ok(t.alert().startsWith(t.say('failed')), t.alert());
+    assert.ok(t.alert().startsWith(t.unsure()), t.alert());
     await t.press('entry.new.cta');
     await t.press('existing.move.cta');
     assert.strictEqual(t.field('email')?.value, 'lab@example.com');
@@ -559,7 +609,7 @@ module.exports = async function atmosphereCases(crateDir) {
     const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'stale' } });
     await toConfirm(t);
     await t.press('confirm.cta.create_default');
-    assert.ok(t.alert().startsWith(t.say('expired')), t.alert());
+    assert.ok(t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('expired')), t.alert());
     assert.strictEqual(t.field('email')?.value, 'lab@example.com');
     t.mode = 'ok';
     await t.press('existing.move.cta');
@@ -1015,7 +1065,7 @@ module.exports = async function atmosphereCases(crateDir) {
       end(t);
       await run(t.p, 1000);
       assert.ok(t.p.reads(STATE).length === asked + 1 && t.has('start.button'), `one read, and it shows (${t.p.reads(STATE).length - asked})`);
-      assert.ok(t.free() && t.alert().startsWith(says(t)), `beside what became of the change (${t.alert()})`);
+      assert.ok(t.free() && (says(t) ? t.alert().includes(says(t)) : t.alert() === ''), `beside what became of the change (${t.alert()})`);
     });
   }
 

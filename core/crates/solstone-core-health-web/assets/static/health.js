@@ -220,6 +220,7 @@
   const readings = new Map();
   const HOLDS_MS = 180000;
   let turns = 0;
+  const askNow = () => ({ turn: turns += 1, at: Date.now() });
   function readingOf(name) {
     if (!readings.has(name)) readings.set(name, { turn: 0, draw() {} });
     return readings.get(name);
@@ -248,9 +249,20 @@
     });
   }
 
-  function answered(name, value, turn = turns) {
-    Object.assign(readingOf(name), { value, turn, at: Date.now(), doubted: false, error: null });
+  // An answer is as old as the asking, and one asked for since tells more. So
+  // too for what the reply to a change says of a part: it was asked for at the
+  // press. False when it came too late to be told.
+  function inTurn(name, asked) {
+    const last = readingOf(name);
+    if (asked.turn < last.turn) return false;
+    last.turn = asked.turn;
+    return true;
+  }
+  function answered(name, value, asked = askNow()) {
+    if (!inTurn(name, asked)) return false;
+    Object.assign(readingOf(name), { value, at: asked.at, doubted: false, error: null });
     drawReadings();
+    return true;
   }
   // `error` is what the read ended with. Without one, nothing came.
   function missed(name, error = null) {
@@ -267,7 +279,8 @@
   function readPart(name, path, take = (payload) => payload, options) {
     const last = readingOf(name);
     if (last.out) return last.out;
-    const turn = turns += 1;
+    const asked = askNow();
+    const { turn } = asked;
     const timer = setTimeout(() => {
       if (turn < last.turn) return;
       last.doubted = true;
@@ -279,7 +292,7 @@
       let payload = null;
       try {
         payload = await window.apiJson(path, options);
-        if (turn > last.turn) answered(name, take(payload), turn);
+        if (turn > last.turn) answered(name, take(payload), asked);
       } catch (error) {
         last.asked = false;
         // One asked for since tells more than this one's end.
@@ -323,7 +336,8 @@
   // as the change is sent, too, and `shown` is told of both reads: what was
   // there before the press doesn't speak for it. `proof` names the lists that
   // `shown` needs besides the state. `late` tells what became of the change
-  // once the page has said that nobody knows.
+  // once the page has said that nobody knows. `asked` is the turn it was sent in.
+  const sentIn = new Map();
   async function changeHealth(url, body, { method = 'POST', compare = false, proof = [], late, ...change }) {
     const sent = JSON.stringify(body);
     const { subject, check, shown } = change;
@@ -332,19 +346,21 @@
     let was = null;
     const look = async () => (await Promise.all([check(), before]))[0];
     const shows = (read) => (!compare || was !== null) && shown(read, was) === true;
+    const told = (outcome) => ({ ...outcome, asked: sentIn.get(subject) });
     const outcome = await window.SolWrites.settle(window.SolWrites.page(), {
       intent: `${url} ${sent}`,
       ...change,
       ...(check && { shown: shows, check: look }),
-      late: late && ((told) => {
+      late: late && ((answer) => {
         openChanges.delete(subject);
-        late(told);
+        late(told(answer));
       }),
       send: () => {
         went = true;
         openChanges.delete(subject);
         unshare();
         if (compare) before = check().then((read) => { was = read; }, () => {});
+        sentIn.set(subject, askNow());
         return window.SolWrites.page().read(url, {
           method, headers: { 'Content-Type': 'application/json' }, body: sent, noAuthRedirect: true,
         }).finally(unshare);
@@ -353,7 +369,7 @@
     if (outcome.state === 'unconfirmed' && check && went) {
       openChanges.set(subject, { shown: shows, proof, done: () => late({ state: 'saved' }) });
     }
-    return outcome;
+    return told(outcome);
   }
 
   // The changes nobody could confirm. Every read of the page's own comes by
@@ -482,6 +498,28 @@
       section.scrollIntoView({ block: 'start' });
       section.focus?.({ preventScroll: true });
     }
+  }
+
+  // A link to anything under "technical details" opens it first: a closed fold
+  // has nothing to scroll to. The status pane joins it once the page mounts.
+  function openTechnicalDetails() {
+    const fold = document.getElementById('technicalDetails');
+    if (fold) fold.open = true;
+  }
+
+  function focusTechnicalDetails() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    // The shell shows a version that needs you above the fold, so a link to
+    // where it usually is waits for the shell to say which.
+    const notice = target?.id === 'healthSystemDetails' ? document.getElementById('healthVersionNotice') : null;
+    if (notice && !notice.dataset.placed) return;
+    if (notice && !notice.hidden) {
+      notice.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (!target?.closest('#technicalDetails, #status-pane')) return;
+    openTechnicalDetails();
+    target.scrollIntoView({ block: 'start' });
   }
 
   const SPEECH_SETUP_COPY = {
@@ -802,6 +840,7 @@
   drawnBy('local-programs', (data) => {
     const section = document.getElementById('localPrograms');
     const host = section.querySelector('[data-local-programs]');
+    const arriving = section.hidden;
     if (data) {
       host.replaceChildren();
       for (const item of data.items) {
@@ -819,6 +858,7 @@
       host.appendChild(note);
     }
     section.hidden = false;
+    if (arriving && window.location?.hash === '#localPrograms') focusTechnicalDetails();
   });
 
   function formatSpeechPacksBytes(bytes) {
@@ -1743,11 +1783,10 @@
           if (index.failed_deletions > 0) details.push(renderCount('journal.window.health.search.removals', index.failed_deletions));
           if (Number.isFinite(index.last_finished_check_at_ms)) {
             const hours = Math.max(0, Math.floor((Date.now() - index.last_finished_check_at_ms) / 3600000));
-            const args = [['updated', String(index.check_indexed)], ['removed', String(index.check_removed)],
-              ['updated_quantity', window.JournalI18n.cardinalQuantity(index.check_indexed)], ['removed_quantity', window.JournalI18n.cardinalQuantity(index.check_removed)]];
-            if (hours >= 1) args.push(['hours', String(hours)], ['hour_quantity', window.JournalI18n.cardinalQuantity(hours)]);
-            details.push(window.JournalI18n.render(hours < 1 ? 'journal.window.health.search.last.check.recent'
-              : 'journal.window.health.search.last.check.elapsed', args));
+            details.push(hours < 1 ? window.JournalI18n.render('journal.window.health.search.checked.recent')
+              : renderCount('journal.window.health.search.checked.elapsed', hours));
+            if (index.check_indexed > 0) details.push(renderCount('journal.window.health.search.checked.updated', index.check_indexed));
+            if (index.check_removed > 0) details.push(renderCount('journal.window.health.search.checked.removed', index.check_removed));
           } else {
             details.push(window.JournalI18n.render('journal.window.health.window.explanation.no.finished.search.check.yet'));
           }
@@ -1953,15 +1992,16 @@
         ? window.JournalI18n.render('journal.window.health.history.caught.up.since', [['day', String(day(progress.caught_up_since))]])
         : inventory.oldest_day && inventory.oldest_day <= progress.through_day
           ? window.JournalI18n.render('journal.window.health.window.explanation.older.history.is.still.catching.up') : window.JournalI18n.render('journal.window.health.window.explanation.no.older.history.to.check');
-      const counts = window.JournalI18n.render('journal.window.health.history.counts', [
-        ['recordings', count(progress.segments_owed)], ['outputs', count(progress.daily_units_owed)],
-        ['recording_quantity', window.JournalI18n.cardinalQuantity(progress.segments_owed)],
-        ['output_quantity', window.JournalI18n.cardinalQuantity(progress.daily_units_owed)]
-      ]);
-      const parts = [range, counts];
+      const left = [['segments', progress.segments_owed], ['outputs', progress.daily_units_owed]].filter(([, owed]) => owed > 0)
+        .map(([kind, owed]) => window.JournalI18n.render(`journal.window.health.history.left.${kind}`,
+          [['count', count(owed)], ['quantity', window.JournalI18n.cardinalQuantity(owed)]]));
+      const parts = [range, ...left];
       if (fresh && progress.net_per_hour > 0) parts.push(window.JournalI18n.render('journal.window.health.history.rate.hourly', [['rate', String(progress.net_per_hour.toLocaleString(undefined, { maximumSignificantDigits: 3 }))]]));
       history.textContent = window.JournalI18n.render(fresh ? 'journal.window.health.history.summary.current'
         : 'journal.window.health.history.summary.stale', [['metrics', parts.join(' · ')], ['through_day', day(progress.through_day)]]);
+      if (left.length) history.textContent += ' ' + window.JournalI18n.render('journal.window.health.history.left.excluded');
+      // No older history and none left: there is nothing to say.
+      history.hidden = parts.length === 1 && !progress.caught_up_since && !(inventory.oldest_day && inventory.oldest_day <= progress.through_day);
     }
     const cost = section.querySelector('[data-work-cost]');
     const older = inventory?.bands?.slice(4);
@@ -2211,7 +2251,7 @@
         result.hidden = outcome.state === 'saved';
         if (outcome.state !== 'saved') {
           result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2'));
-        } else if (outcome.value?.message) {
+        } else if (outcome.value?.message && inTurn('state', outcome.asked)) {
           renderStoragePrivacy(outcome.value);
           updateStatusSummary();
         } else if ('value' in outcome) {
@@ -2509,7 +2549,7 @@
       const held = document.activeElement === triggerBtn;
       if (told && typeof told === 'object') {
         keepReceipt(told);
-        state.journalDisk = told.journal_disk || state.journalDisk;
+        if (state.integrity === told) state.journalDisk = told.journal_disk || state.journalDisk;
       }
       if (done) onDone?.record(doneMessage, state.integrity);
       drawIntegrity();
@@ -2538,8 +2578,9 @@
       late: tell,
       ...settling,
     });
-    if (already && outcome.state === 'refused' && outcome.error.reasonCode === already) {
-      outcome = { state: 'saved' };
+    if (outcome.state === 'refused') {
+      if (already && outcome.error.reasonCode === already) outcome = { state: 'saved' };
+      // What it was about may not be there any more.
       await readState().catch(() => {});
     }
     triggerBtn.textContent = idleLabel;
@@ -2697,7 +2738,7 @@
                 window.JournalI18n.render('journal.window.health.integrity.finding.damaged.transcript.done', [
                   ['quantity', window.JournalI18n.cardinalQuantity(damaged)],
                 ]),
-                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path'] },
+                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path', 'not_found'] },
               );
             },
           ));
@@ -2758,7 +2799,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
-                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
+                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'] },
               );
             },
           ));
@@ -3017,9 +3058,13 @@
     return row;
   }
 
+  // Folders the journal made when it couldn't file an activity. Any other name,
+  // however close, may be a facet the owner made.
+  const LEFTOVER_FACETS = new Set(['__', '__RUNTIME_FACETS__']);
+
   // Facet folders that settings doesn't list. The explanation is the same for
   // every one, so it's said once, and each row says what its folder holds.
-  function renderUndeclaredFacets(findings, moreOpen) {
+  function renderUndeclaredFacets(findings, moreOpen, leftover = false) {
     const card = document.createElement('article');
     card.className = 'integrity-finding integrity-finding--maintenance';
     card.dataset.findingKind = 'undeclared_facet';
@@ -3028,11 +3073,12 @@
       const head = document.createElement('div');
       head.className = 'integrity-finding-head';
       const title = document.createElement('span');
-      title.textContent = renderCount('journal.window.health.integrity.facets.title', waiting);
+      title.textContent = renderCount(leftover ? 'journal.window.health.integrity.facets.leftover.title' : 'journal.window.health.integrity.facets.title', waiting);
       head.appendChild(title);
       const body = document.createElement('p');
       body.className = 'integrity-finding-body';
-      body.textContent = window.JournalI18n.render('journal.window.health.integrity.facets.body');
+      body.textContent = leftover ? window.JournalI18n.render('journal.window.health.integrity.facets.leftover.body', [['quantity', window.JournalI18n.cardinalQuantity(waiting)]])
+        : window.JournalI18n.render('journal.window.health.integrity.facets.body');
       card.append(head, body);
     }
     const list = document.createElement('div');
@@ -3058,16 +3104,18 @@
 
   function renderUndeclaredFacetRow(finding) {
     const facet = String(finding.facet || '');
+    const leftover = LEFTOVER_FACETS.has(facet);
     const row = document.createElement('div');
     row.className = 'integrity-facet-row';
     row.dataset.facet = facet;
     row.dataset.integrityHost = '';
     const name = document.createElement('span');
     name.className = 'integrity-facet-name';
-    name.textContent = facet;
+    name.textContent = leftover ? window.JournalI18n.render('journal.window.health.integrity.facets.leftover.name', [['folder', facet]]) : facet;
     const holds = document.createElement('span');
     holds.className = 'integrity-facet-holds';
     const parts = [];
+    if (leftover && Number.isFinite(finding.activity_count)) parts.push(renderCount('journal.window.health.integrity.facets.activities', finding.activity_count));
     if (Number.isFinite(finding.file_count)) parts.push(renderCount('journal.window.health.integrity.facets.files', finding.file_count));
     const newest = formatIntegrityDay(finding.newest_day);
     if (newest) parts.push(window.JournalI18n.render('journal.window.health.integrity.facets.newest', [['day', newest]]));
@@ -3102,7 +3150,8 @@
         },
       },
     );
-    actions.appendChild(makeIntegrityButton(
+    // Adding a leftover folder would make a facet with its name.
+    if (!leftover) actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
       '',
       'facet-add',
@@ -3121,7 +3170,8 @@
       async (btn) => {
         const ok = await askIntegrityConfirm({
           title: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.title', [['facet', facet]]),
-          body: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
+          body: window.JournalI18n.render(leftover ? 'journal.window.health.integrity.facets.leftover.confirm.body'
+            : 'journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
           action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
           opener: btn,
         });
@@ -3235,7 +3285,7 @@
             btn,
             window.JournalI18n.render('journal.window.health.integrity.action.working'),
             window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
-            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
+            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'] },
           );
         },
       ));
@@ -3597,7 +3647,10 @@
         more.append(summary, list);
         findingsHost.appendChild(more);
       }
-      if (undeclared.length > 0) findingsHost.appendChild(renderUndeclaredFacets(undeclared, prevMoreOpen));
+      const leftovers = undeclared.filter(finding => LEFTOVER_FACETS.has(finding.facet));
+      const unlisted = undeclared.filter(finding => !LEFTOVER_FACETS.has(finding.facet));
+      if (unlisted.length > 0) findingsHost.appendChild(renderUndeclaredFacets(unlisted, prevMoreOpen));
+      if (leftovers.length > 0) findingsHost.appendChild(renderUndeclaredFacets(leftovers, false, true));
       findingsHost.hidden = findingsHost.children.length === 0;
     }
 
@@ -4055,12 +4108,12 @@
     const listed = [...holds];
     for (const row of state.legacyHolds || []) {
       const sameDay = listed.filter(hold => hold.day === row.day);
-      if (sameDay.length) {
-        // The day keeps failing while other work waits on it, so the waiting
-        // row stands for both. A day waiting on the owner can't be retried.
-        const waiting = sameDay.some(hold => hold.unit) ? null
-          : sameDay.find(hold => !unretryableHold(hold) && hold.reason !== 'awaits_owner');
-        if (waiting) Object.assign(waiting, { failed: true, displayReason: row.reason });
+      if (sameDay.some(failedHold)) continue;
+      // The day keeps failing while other work waits on it, so the waiting
+      // row stands for both. A file no retry can help never stands for the day.
+      const waiting = sameDay.find(hold => !unretryableHold(hold));
+      if (waiting) {
+        Object.assign(waiting, { failed: true, displayReason: row.reason });
         continue;
       }
       holds.push({ key: 'day:' + row.day, day: row.day, failed: true,
@@ -4082,14 +4135,15 @@
         evidence: { error: backfillError },
       });
     }
-    // Work an owner can act on comes first; work no retry can help sits apart
-    // at the end, so the two never read as one list.
+    // What failed and can be tried again comes first, then work that only
+    // waits. Files no retry can help come last, in their own part of the list.
     const rows = [...new Map(holds.map(hold => [hold.key, hold])).values()];
+    const part = hold => failedHold(hold) ? 0 : !unretryableHold(hold) ? 1 : unreadableHold(hold) ? 3 : 2;
     const inTime = (a, b) => {
       const [left, right] = [a.day || '~', b.day || '~'];
       return left < right ? -1 : left > right ? 1 : 0;
     };
-    return [...rows.filter(hold => !unretryableHold(hold)).sort(inTime), ...rows.filter(unretryableHold).sort(inTime)];
+    return rows.sort((a, b) => part(a) - part(b) || inTime(a, b));
   }
 
   // The list's rows: the steps that failed on one day share a row and one
@@ -4160,7 +4214,7 @@
       const reply = outcome === 'saved' ? value : error?.payload;
       const held = reply?.status === 'held';
       const settled = held || outcome === 'refused' || (outcome === 'saved' && Boolean(value?.status));
-      const saved = settled && reply?.status === 'saved';
+      const saved = settled && ['saved', 'queued'].includes(reply?.status);
       const open = outcome === 'unconfirmed' || (outcome === 'saved' && !settled);
       const answer = {
         settled,
@@ -4215,20 +4269,24 @@
 
   function restoreHeldPlace(section) {
     if (!heldPlace) return;
-    const row = Array.from(section.querySelector('[data-held-work-rows]').children).find(item => item.dataset.key === heldPlace.key);
+    const row = Array.from(section.querySelectorAll('.held-work-row')).find(item => item.dataset.key === heldPlace.key);
     if (!row) return;
     heldPlace = null;
     heldWorkDeepLinkScrolled = true;
-    section.querySelector('[data-held-work-list]').open = true;
+    row.closest('[data-held-list]').open = true;
     requestAnimationFrame(() => {
       row.scrollIntoView({ block: 'center' });
       row.querySelector('a')?.focus?.({ preventScroll: true });
     });
   }
 
+  // A file that can't be processed however often it is tried.
+  function unreadableHold(hold) {
+    return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream';
+  }
+
   function unretryableHold(hold) {
-    return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream'
-      || hold.reason === 'backfill_consolidation_failed';
+    return unreadableHold(hold) || hold.reason === 'backfill_consolidation_failed';
   }
 
   // Set-aside work that failed and a retry could finish. The headline and the
@@ -4281,15 +4339,48 @@
   }
 
   let heldWorkDeepLinkScrolled = false;
-  let heldWorkPage = 0;
+  // The page each part of the list is on.
+  const heldWorkPage = { work: 0, files: 0 };
   const HELD_WORK_PAGE_SIZE = 30;
+
+  // One page of a part's rows, with that part's page buttons drawn to match.
+  function heldWorkPageRows(section, part, holds) {
+    const pages = Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE));
+    const placed = heldPlace ? holds.findIndex(hold => hold.key === heldPlace.key) : -1;
+    if (placed >= 0) heldWorkPage[part] = Math.floor(placed / HELD_WORK_PAGE_SIZE);
+    const page = heldWorkPage[part] = Math.min(heldWorkPage[part], pages - 1);
+    const list = section.querySelector(`[data-held-list="${part}"]`);
+    const pager = list?.querySelector('nav');
+    if (pager) {
+      pager.hidden = pages === 1;
+      pager.querySelector('span').textContent = window.JournalI18n.render('journal.window.health.work.hold.page', [['page', String(page + 1)], ['pages', String(pages)]]);
+      const previous = pager.querySelector('[data-held-previous]');
+      const next = pager.querySelector('[data-held-next]');
+      previous.disabled = page === 0;
+      next.disabled = page === pages - 1;
+      // The new page may be shorter than the one it replaces, so the list's
+      // top comes into view. Focus stays on the button, or on its neighbour
+      // once the button has nowhere left to go.
+      const turn = (button, other, by) => {
+        heldWorkPage[part] = page + by;
+        renderHeldWork();
+        list.scrollIntoView({ block: 'start' });
+        (button.disabled ? other : button).focus({ preventScroll: true });
+      };
+      previous.onclick = () => turn(previous, next, -1);
+      next.onclick = () => turn(next, previous, 1);
+    }
+    return holds.slice(page * HELD_WORK_PAGE_SIZE, (page + 1) * HELD_WORK_PAGE_SIZE);
+  }
 
   function renderHeldWork() {
     const section = document.getElementById('processingHolds');
     if (!section) return;
     const setAside = setAsideHolds();
     const queuedHolds = queuedWorkHolds(state.heldWorkSnapshot);
-    const holds = [...queuedHolds, ...heldRows(setAside)];
+    const files = setAside.filter(unreadableHold);
+    const work = [...queuedHolds, ...heldRows(setAside.filter(hold => !unreadableHold(hold)))];
+    const holds = [...work, ...files];
     const inventory = state.work?.inventory;
     // Work that left the list and is held again is a new failure.
     if (inventory) {
@@ -4303,29 +4394,26 @@
     section.dataset.current = String(current);
     const summaryEl = section.querySelector('[data-held-work-summary]');
     if (summaryEl) {
+      const itemCount = counted => counted.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
       const queueAggregate = queuedHolds.find(hold => hold.key === 'queue');
-      const countedHolds = [...(queueAggregate ? [queueAggregate] : queuedHolds), ...setAside];
-      const totalItems = countedHolds.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
-      const retryableItems = setAside.filter(failedHold).length + countedHolds
-        .filter(hold => queuedHolds.includes(hold))
-        .reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
+      const queuedItems = itemCount(queueAggregate ? [queueAggregate] : queuedHolds);
+      const totalItems = itemCount(setAside);
+      const retryableItems = setAside.filter(failedHold).length;
       const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
+      const total = (id, items) => window.JournalI18n.render(id, [['total', fmtInt(items)], ['quantity', window.JournalI18n.cardinalQuantity(items)]]);
+      const lines = [];
       if (totalItems > 0) {
-        summaryEl.hidden = false;
-        summaryEl.textContent = (retryableItems > 0 && retryableItems < totalItems)
+        lines.push(retryableItems > 0 && retryableItems < totalItems
           ? window.JournalI18n.render('journal.window.health.work.hold.summary.retryable', [
               ['total', fmtInt(totalItems)],
               ['retryable', fmtInt(retryableItems)],
               ['total_quantity', window.JournalI18n.cardinalQuantity(totalItems)],
             ])
-          : window.JournalI18n.render('journal.window.health.work.hold.summary.all', [
-              ['total', fmtInt(totalItems)],
-              ['quantity', window.JournalI18n.cardinalQuantity(totalItems)],
-            ]);
-      } else {
-        summaryEl.hidden = true;
-        summaryEl.textContent = '';
+          : total('journal.window.health.work.hold.summary.aside', totalItems));
       }
+      if (queuedItems > 0) lines.push(total('journal.window.health.work.hold.summary.all', queuedItems));
+      summaryEl.hidden = lines.length === 0;
+      summaryEl.textContent = lines.join(' ');
     }
     const notice = section.querySelector('[data-held-work-notice]');
     const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString();
@@ -4334,25 +4422,28 @@
       : window.JournalI18n.render('journal.window.health.visible.text.queued.work.status.is.unavailable');
     notice.hidden = current;
     const rows = section.querySelector('[data-held-work-rows]');
-    if (heldPlace && holds.some(hold => hold.key === heldPlace.key)) heldWorkPage = Math.floor(holds.findIndex(hold => hold.key === heldPlace.key) / HELD_WORK_PAGE_SIZE);
-    heldWorkPage = Math.min(heldWorkPage, Math.max(0, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE) - 1));
-    const visible = holds.slice(heldWorkPage * HELD_WORK_PAGE_SIZE, (heldWorkPage + 1) * HELD_WORK_PAGE_SIZE);
-    const pager = section.querySelector('[data-held-work-pages]');
-    if (pager) {
-      pager.hidden = holds.length <= HELD_WORK_PAGE_SIZE;
-      pager.querySelector('span').textContent = window.JournalI18n.render('journal.window.health.work.hold.page', [['page', String(heldWorkPage + 1)], ['pages', String(Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE)))]]);
-      const previous = pager.querySelector('[data-held-previous]');
-      const next = pager.querySelector('[data-held-next]');
-      previous.disabled = heldWorkPage === 0;
-      next.disabled = (heldWorkPage + 1) * HELD_WORK_PAGE_SIZE >= holds.length;
-      previous.onclick = () => { heldWorkPage -= 1; renderHeldWork(); };
-      next.onclick = () => { heldWorkPage += 1; renderHeldWork(); };
+    const fileRows = section.querySelector('[data-held-file-rows]');
+    section.querySelector('[data-held-list="work"]').hidden = work.length === 0;
+    // Work the queue is holding was never set aside, so it goes by its own name.
+    section.querySelector('[data-held-work-label]').textContent = window.JournalI18n.render(work.length > queuedHolds.length
+      ? 'journal.window.health.disclosure.label.review.items.on.hold' : 'journal.window.health.label.view.queued.work');
+    const fileList = section.querySelector('[data-held-list="files"]');
+    fileList.hidden = files.length === 0;
+    if (files.length) {
+      const count = files.reduce((sum, hold) => sum + hold.count, 0);
+      const days = new Set(files.map(hold => hold.day)).size;
+      fileList.querySelector('[data-held-files-line]').textContent = window.JournalI18n.render('journal.window.health.work.hold.files.aside', [
+        ['count', count.toLocaleString(window.JournalI18n.formatLocale)], ['quantity', window.JournalI18n.cardinalQuantity(count)],
+        ['days', days.toLocaleString(window.JournalI18n.formatLocale)], ['days_quantity', window.JournalI18n.cardinalQuantity(days)],
+      ]);
     }
+    const visible = [...heldWorkPageRows(section, 'work', work), ...heldWorkPageRows(section, 'files', files)];
     const keys = new Set(visible.map(hold => hold.key));
-    for (const row of Array.from(rows.children)) {
-      if (!keys.has(row.dataset.key)) rows.removeChild(row);
+    for (const row of Array.from(section.querySelectorAll('.held-work-row'))) {
+      if (!keys.has(row.dataset.key)) row.remove();
     }
-    const existingRows = new Map(Array.from(rows.children).map(row => [row.dataset.key, row]));
+    const existingRows = new Map(Array.from(section.querySelectorAll('.held-work-row')).map(row => [row.dataset.key, row]));
+    const drawn = new Map([[rows, 0], [fileRows, 0]]);
     for (const hold of visible) {
       let row = existingRows.get(hold.key);
       if (!row) {
@@ -4376,8 +4467,12 @@
         feedback.dataset.retryFeedback = '';
         feedback.setAttribute('role', 'status');
         row.append(line, retry, guidance, feedback, details);
-        rows.appendChild(row);
       }
+      // Only a row out of its place moves, so a refresh leaves focus alone.
+      const host = unreadableHold(hold) ? fileRows : rows;
+      const place = drawn.get(host);
+      if (host.children[place] !== row) host.insertBefore(row, host.children[place] || null);
+      drawn.set(host, place + 1);
       const names = { daily: window.JournalI18n.render('journal.window.health.status.daily.processing'), activity: window.JournalI18n.render('journal.window.health.status.activity.processing'),
         segment: window.JournalI18n.render('journal.window.health.status.segment.processing'), flush: window.JournalI18n.render('journal.window.health.status.finishing.activities'), weekly: window.JournalI18n.render('journal.window.health.status.weekly.reflection'),
         indexer: window.JournalI18n.render('journal.window.health.status.search.updates') };
@@ -4590,7 +4685,7 @@
     heldWorkDeepLinkScrolled = true;
     const section = document.getElementById('processingHolds');
     if (!section) return;
-    const list = section.querySelector('[data-held-work-list]');
+    const list = section.querySelector('[data-held-list="work"]');
     if (list) list.open = true;
     requestAnimationFrame(() => section.scrollIntoView({ block: 'start' }));
   }
@@ -4709,11 +4804,22 @@
     }
 
     // Nor does the page say that all is well while something isn't known.
-    if (reading('brain') === null) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
-    if (reading('state') === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    const saved = reading('state');
+    if (saved === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    // An answer can also say that it doesn't know. A new journal's answers do,
+    // until its first pass, and that is no problem.
+    if (saved && !saved.backlog?.not_yet) {
+      if (['stale', 'unknown'].includes(saved.backlog?.freshness?.state)) {
+        return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: saved.backlog.verdict } };
+      }
+      if (saved.work?.inventory === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    }
+    // Nothing tells the page how a check of thinking ended, so it reads as one
+    // for as long as a read may stay out.
+    if (brain === null || (brain?.state === 'checking' && now - checkingSince >= 30000)) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
 
     // A part that hasn't answered yet is no answer, good or bad.
-    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)) {
+    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined) || brain.state === 'checking') {
       return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     }
 
@@ -4836,7 +4942,11 @@
     return readInfo().catch(() => {});
   }
 
+  // Since when thinking is being checked. The journal saying so once more is no
+  // new check; a press is.
+  let checkingSince = null;
   drawnBy('brain', (brain) => {
+    checkingSince = brain?.state === 'checking' ? checkingSince ?? Date.now() : null;
     if (!brain && !state.connected && !healthInfoRead) connectError = true;
     updateObserve();
     renderBrainHealth();
@@ -4955,7 +5065,8 @@
     const tell = (outcome) => {
       if (outcome.state === 'dropped') return;
       const started = outcome.state === 'saved' && (outcome.value ? outcome.value.ok === true : true);
-      if (outcome.value?.brain) answered('brain', outcome.value.brain);
+      if (outcome.value?.brain) checkingSince = null;
+      if (outcome.value?.brain && !answered('brain', outcome.value.brain, outcome.asked)) loadHealthInfo();
       // The journal says so itself when it couldn't ask for the check.
       brainCheckNote = started ? '' : outcome.value?.ok === false ? window.SolWrites.unsettledText('not_sent')
         : unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state }, '');
@@ -5401,6 +5512,7 @@
       document.querySelector('.logs-header').setAttribute('aria-expanded', 'true');
     }
     renderLogs();
+    openTechnicalDetails();
     document.querySelector('.logs-card').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -7301,6 +7413,10 @@
     elements.logsCollapseIndicator.textContent = state.logsCollapsed ? window.JournalI18n.render('journal.window.health.visible.text.show') : window.JournalI18n.render('journal.window.health.visible.text.hide');
     if (!state.logsCollapsed) renderLogs();
   }
+  // Lines that arrived while the fold was closed had no height to follow.
+  document.getElementById('technicalDetails')?.addEventListener('toggle', () => {
+    if (!state.logsCollapsed) renderLogs();
+  });
   document.querySelector('.logs-header').addEventListener('click', (e) => {
     if (state.deepLinkMode || e.target.closest('.logs-controls')) return;
     toggleLogsCollapse();
@@ -7424,6 +7540,7 @@
     });
 
 	    // Scroll logs card into view
+	    openTechnicalDetails();
 	    logsCard.scrollIntoView({behavior: 'smooth'});
 	  }
 
@@ -7537,12 +7654,18 @@
     requestAnimationFrame(() => loadSpeechPacks());
     requestAnimationFrame(() => loadLocalPrograms());
     window.addEventListener('hashchange', focusBackupDetails);
+    window.addEventListener('hashchange', focusTechnicalDetails);
+    document.addEventListener('health:version-placed', () => {
+      if (window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
+    });
+    focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
       window.addEventListener('hashchange', focusIntegrityCard);
     }
     const initialReady = Promise.all([healthInfoReady, registeredClientsReady, loadHealthState()]);
     initialReady.then(() => {
       document.dispatchEvent(new CustomEvent('health:initial-ready'));
+      requestAnimationFrame(focusTechnicalDetails);
       if (typeof focusIntegrityCard === 'function') requestAnimationFrame(focusIntegrityCard);
     });
     Promise.all([initialReady, backupReady]).then(() => requestAnimationFrame(focusBackupDetails));

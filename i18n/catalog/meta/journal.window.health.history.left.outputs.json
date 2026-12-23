@@ -1,0 +1,30 @@
+{
+  "description": "How many daily outputs from earlier days are left. Listed only when there are some.",
+  "context": "Journal window, status view. How many daily outputs from earlier days are left. Listed only when there are some.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "64bbb63d1dcdf380893ed032aa671892502149e69976dd3d531720728c80d9fb",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1015,7 +1015,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this dele
 
 journal.window.backup.copy.management.teardown.hosted.done = backup is off and deleted. manage encrypted backup in the services portal.
 
-journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
+journal.window.backup.copy.offload.stakes.v2 = media offload then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
         [one] 1 erased thing waits to be removed from your backups until you resume.
@@ -1232,7 +1232,12 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
        *[could-not-run] couldn't run, date isn't known.
     }
 
-journal.window.backup.status.last.attempt.completed.date = the latest backup attempt completed, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = your last backup finished { $completed_at }.
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] your last backup finished { $completed_at }. the next one was due { $due_at } and hasn't finished yet.
+   *[ahead] your last backup finished { $completed_at }. the next one is due { $due_at }.
+    }
 
 journal.window.backup.status.paused.label.date = paused by you, { $paused_at }
 
@@ -2753,9 +2758,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] idle: { $seconds }s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } is adding to your journal. live detail isn't being reported right now.
+journal.window.health.device.capture.offline.adding = { $device } is adding to your journal.
 
-journal.window.health.device.capture.offline.last.added = { $device } added to your journal { $age }. live detail isn't being reported right now.
+journal.window.health.device.capture.offline.last.added = { $device } last added to your journal { $age }.
 
 journal.window.health.device.delivery.last.known = last known: { $status }
 
@@ -2885,22 +2890,23 @@ journal.window.health.history.caught.up.since = history caught up back to { $day
 
 journal.window.health.history.cost.consent = finishing { $recordings } older segments, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
 
-journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } segment and { $output_quantity ->
-            [one] { $outputs } daily output left (excluding set-aside items and imports)
-           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
-        }
-       *[other] { $recordings } segments and { $output_quantity ->
-            [one] { $outputs } daily output left (excluding set-aside items and imports)
-           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
-        }
+journal.window.health.history.left.excluded = imports, set-aside items and the last week aren't counted.
+
+journal.window.health.history.left.outputs = { $quantity ->
+        [one] { $count } daily output left
+       *[other] { $count } daily outputs left
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+        [one] { $count } segment left
+       *[other] { $count } segments left
     }
 
 journal.window.health.history.rate.hourly = about { $rate } an hour
 
-journal.window.health.history.summary.current = { $metrics }. through { $through_day }; today and yesterday are separate.
+journal.window.health.history.summary.current = days up to { $through_day }: { $metrics }.
 
-journal.window.health.history.summary.stale = last checked: { $metrics }. through { $through_day }; today and yesterday are separate.
+journal.window.health.history.summary.stale = when last checked, days up to { $through_day }: { $metrics }.
 
 journal.window.health.local.program.requests = { $quantity ->
         [one] { $program } · { $count } request · { $last_seen }
@@ -2959,37 +2965,26 @@ journal.window.health.schedule.summary.next = { $quantity ->
        *[other] { $count } scheduled · next { $when }
     }
 
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] last search check { $hours } hour ago: { $updated_quantity ->
-            [one] { $updated } updated
-           *[other] { $updated } updated
-        }, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-       *[other] last search check { $hours } hours ago: { $updated_quantity ->
-            [one] { $updated } updated
-           *[other] { $updated } updated
-        }, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] last search check less than an hour ago: { $updated } updated, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-       *[other] last search check less than an hour ago: { $updated } updated, { $removed_quantity ->
-            [one] { $removed } removed
-           *[other] { $removed } removed
-        }
-    }
-
 journal.window.health.search.queued = { $quantity ->
         [one] { $count } update queued
        *[other] { $count } updates queued
+    }
+
+journal.window.health.search.checked.recent = last checked less than an hour ago
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+        [one] last checked { $count } hour ago
+       *[other] last checked { $count } hours ago
+    }
+
+journal.window.health.search.checked.removed = { $quantity ->
+        [one] { $count } removed from search
+       *[other] { $count } removed from search
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+        [one] { $count } updated in search
+       *[other] { $count } updated in search
     }
 
 journal.window.health.search.removals = { $quantity ->
@@ -3199,6 +3194,14 @@ journal.window.health.work.hold.unreadable.files = { $quantity ->
 journal.window.health.work.hold.silent.files = { $quantity ->
         [one] { $day }: { $count } file has no audio track, so trying again won't help.
        *[other] { $day }: { $count } files have no audio track, so trying again won't help.
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+        [one] { $count } file can't be processed, and trying again won't help.
+       *[other] { $days_quantity ->
+            [one] { $count } files from { $days } day can't be processed, and trying again won't help.
+           *[other] { $count } files over { $days } days can't be processed, and trying again won't help.
+        }
     }
 
 journal.window.health.work.hold.day.steps = { $quantity ->
@@ -7215,6 +7218,8 @@ journal.window.shell.status.details = journal status details
 
 journal.window.shell.technical.details = technical details
 
+journal.window.shell.connection.details = connection details
+
 journal.window.shell.title = journal
 
 journal.window.shell.update.link = how to update your journal
@@ -8290,7 +8295,7 @@ journal.window.backup.copy.action.labels.rotate.key = replace recovery key
 
 journal.window.backup.copy.action.labels.save.destination = save destination
 
-journal.window.backup.copy.action.labels.save.retention = save retention
+journal.window.backup.copy.action.labels.save.retention = save these numbers
 
 journal.window.backup.copy.action.labels.start = get started
 
@@ -8448,7 +8453,7 @@ journal.window.backup.copy.management.paused.hosted.note = pausing doesn't turn 
 
 journal.window.backup.copy.management.paused.title = backup is paused
 
-journal.window.backup.copy.management.retention.hint = how many recent copies to keep at each interval.
+journal.window.backup.copy.management.retention.hint = your journal keeps the newest copy from each hour, day, week and month, up to these numbers. cleanup can remove the rest.
 
 journal.window.backup.copy.management.retention.labels.daily = daily
 
@@ -8480,13 +8485,13 @@ journal.window.backup.copy.management.status.labels.last.prune = last cleanup
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = last successful backup
 
-journal.window.backup.copy.management.status.labels.last.verification = last verification
+journal.window.backup.copy.management.status.labels.last.verification = last spot-check
 
 journal.window.backup.copy.management.status.labels.not.available = not yet available
 
 journal.window.backup.copy.management.status.labels.not.yet = not yet
 
-journal.window.backup.copy.management.status.labels.retention = retention
+journal.window.backup.copy.management.status.labels.retention = how many copies to keep
 
 journal.window.backup.copy.management.status.labels.setup = set up your recovery key
 
@@ -8518,7 +8523,7 @@ journal.window.backup.copy.offload.backup.only.label = kept only in backup
 
 journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already kept only in your backup stay there, encrypted and ready to restore anytime.
 
-journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer after backup verification.
+journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer once a backup spot-check has passed.
 
 journal.window.backup.copy.offload.invalid.limits = enter a positive number for each limit, then save again.
 
@@ -8546,7 +8551,7 @@ journal.window.backup.copy.offload.labels.last.offload = last offload
 
 journal.window.backup.copy.offload.labels.last.restore = last restore
 
-journal.window.backup.copy.offload.labels.last.verify = last verification
+journal.window.backup.copy.offload.labels.last.verify = last spot-check
 
 journal.window.backup.copy.offload.labels.projected = on your journal's computer after removal
 
@@ -8664,11 +8669,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = media offload is
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = media offload stopped unexpectedly. try again after backup maintenance runs.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = backup verification failed. media offload will wait for a verification that passes.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = the last backup spot-check failed. media offload will wait for one that passes.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = backup verification needs to run before media offload can start.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = a backup spot-check needs to pass before media offload can start.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = backup verification is overdue. media offload will wait for a fresh verification.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = a backup spot-check is overdue. media offload will wait for a new one.
 
 journal.window.backup.copy.offload.stalled.lead = offload couldn't finish.
 
@@ -8946,8 +8951,6 @@ journal.window.backup.status.fact.latest.attempt = latest attempt
 
 journal.window.backup.status.fact.name = backup
 
-journal.window.backup.status.fact.none.reported = none reported
-
 journal.window.backup.status.fact.off = off
 
 journal.window.backup.status.fact.on = on
@@ -8998,7 +9001,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = the
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = the repository in your backup settings doesn't start with { $slot1 } or { $slot2 } to match its backend, so backup stopped. change the destination to a repository that starts with { $slot3 } or { $slot4 }
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = these are recorded results. they don't confirm what's at your current destination or whether it has been verified.
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = this is what your journal recorded, not a new check of your backup.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = this computer can't set up or restore encrypted backup.
 
@@ -11208,7 +11211,7 @@ journal.window.health.button.label.try.again = try again
 
 journal.window.health.disclosure.label.inspection.details = inspection details
 
-journal.window.health.disclosure.label.review.items.on.hold = review items on hold
+journal.window.health.disclosure.label.review.items.on.hold = review set-aside items
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = no devices are paired yet.
 
@@ -11331,7 +11334,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = b
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = backup
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = backup check
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = backup spot-check
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = original media review
 
@@ -13511,10 +13514,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = no notific
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = nothing held back, nothing new
 
-journal.window.shared.status.pane.visible.text.notifications = notifications
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = quiet notifications
-
 journal.window.shared.status.pane.visible.text.show.details = show details
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
@@ -13523,7 +13522,7 @@ journal.window.shared.status.pane.visible.text.under.a.minute = under a minute
 
 journal.window.shared.status.pane.visible.text.unknown = unknown
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = update status unknown
+journal.window.shared.status.pane.visible.text.update.status.unknown = can't tell if there's an update
 
 journal.window.shared.status.pane.visible.text.view.device.health = view device health →
 
@@ -25053,9 +25052,14 @@ journal.window.health.work.hold.summary.all = { $quantity ->
        *[other] { $total } items on hold across your journal.
     }
 
+journal.window.health.work.hold.summary.aside = { $quantity ->
+        [one] { $total } item set aside across your journal.
+       *[other] { $total } items set aside across your journal.
+    }
+
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-        [one] { $total } item on hold across your journal · { $retryable } can be tried again.
-       *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+        [one] { $total } item set aside across your journal · { $retryable } can be tried again.
+       *[other] { $total } items set aside across your journal · { $retryable } can be tried again.
     }
 
 journal.window.health.work.hold.retry.all.body = { $quantity ->
@@ -25209,12 +25213,31 @@ journal.window.health.integrity.facets.files = { $quantity ->
        *[other] { $count } files
     }
 
+journal.window.health.integrity.facets.activities = { $quantity ->
+        [one] { $count } activity
+       *[other] { $count } activities
+    }
+
 journal.window.health.integrity.facets.newest = newest { $day }
 
 journal.window.health.integrity.facets.more = { $quantity ->
         [one] show { $count } more
        *[other] show { $count } more
     }
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+        [one] your journal has { $count } leftover folder
+       *[other] your journal has { $count } leftover folders
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+        [one] your journal made this when it couldn't file an activity under one of your facets. you can leave it as it is. moving it to the trash takes everything in it too, and you can recover it there until its erase date.
+       *[other] your journal made these when it couldn't file an activity under one of your facets. you can leave them as they are. moving one to the trash takes everything in it too, and you can recover it there until its erase date.
+    }
+
+journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.confirm.body = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
 
 journal.window.health.integrity.meta.checked.days = { $quantity ->
         [one] checked { $checked } of { $total } day · { $when }.
@@ -25713,6 +25736,11 @@ journal.window.backup.status.schedule.configuration = { $state ->
     [scheduled] automatic backups are scheduled.
     [off] no automatic backups are scheduled.
    *[unknown] the automatic backup schedule isn't known.
+    }
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] the next backup was due { $due_at } and hasn't finished yet.
+   *[ahead] the next backup is due { $due_at }.
     }
 
 journal.window.facets.activities.experiences.open = open experience
@@ -27929,13 +27957,11 @@ journal.window.export.disambig.backup = backup: ongoing encrypted copies on a sc
 
 journal.window.export.disambig.merge = merge: combine days, entities, facets and imports from another journal into this one without changing this journal's settings and connections. start on the imports view.
 
-journal.window.export.measuring.initial = measuring your journal…
+journal.window.export.measuring.initial = counting your journal. a large one can take a while.
 
-journal.window.export.measuring.partial = measuring your journal: { $size } counted so far across { $days }…
+journal.window.export.sized.on.date = counted { $measured_at } · { $days } · { $files }
 
-journal.window.export.sized.just.now = sized just now · { $days } · { $files }
-
-journal.window.export.sized.ago = sized { $minutes } min ago · { $days } · { $files }
+journal.window.export.sized.counting.again = counted { $measured_at } · { $days } · { $files }. counting again now.
 
 journal.window.export.check.again = check again
 
@@ -27964,10 +27990,6 @@ journal.window.export.mode.light.label = without processed media
 journal.window.export.mode.light.summary = keeps every transcript, summary, entity, facet, photo, kept import original, non-media import, unprocessed or failed recording, and your settings and credentials.
 
 journal.window.export.mode.light.restore = you won't be able to play back or reprocess the omitted audio and video unless you also have them in your backup.
-
-journal.window.export.mode.measuring = measuring…
-
-journal.window.export.mode.measuring.plus = { $size } counted so far…
 
 journal.window.export.mode.savings = leaves out { $size } of processed audio and video
 
@@ -28072,8 +28094,6 @@ journal.window.export.space.device.desktop.body = this copy is { $needed }, and 
 journal.window.export.space.choose.another = choose another location
 
 journal.window.export.browser.hint = you'll need about { $size } free wherever you save this copy.
-
-journal.window.export.browser.hint.measuring = you'll need about the copy size free wherever you save this copy.
 
 journal.window.export.action.prepare.full = prepare full copy
 

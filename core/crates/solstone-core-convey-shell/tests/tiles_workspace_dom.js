@@ -1486,6 +1486,7 @@ for (const name of ['add a file', 'add an address']) {
     await flush(); await flush();
     assert.strictEqual(journal.installed.at(-1).state.pinned, false);
     assert(!band()?.getAttribute('data-tiles-receipt').includes('pinned'));
+    assert(env.modalRoot.querySelector('[data-add-error]'), 'told as done without the pin that was asked for');
     env.leave();
   });
 }
@@ -1834,6 +1835,57 @@ test('two pins with no answer, then the second is saved: the first is still in d
   env.root.querySelector(`[data-action="pin"][data-tile-id="${b}"]`).click();
   await flush(); await flush();
   assert(env.root.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')), 'the first is still in doubt, and nothing says so');
+  env.leave();
+});
+
+test('a file sent as an update again after a lost reply, and taken: nothing is in doubt any more', async () => {
+  const { env, journal } = await tilePage();
+  env.win.SolQuestion = { ask: async () => true };
+  const own = journal.installed.find((tile) => tile.origin.kind === 'owner_file').tile_id;
+  env.root.querySelector(`[data-action="details"][data-tile-id="${own}"]`).click();
+  const doubt = () => env.root.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed'));
+  for (const mode of ['commit-500', 'held']) {
+    journal.mode = mode;
+    env.root.querySelector(`[data-action="update-file"][data-tile-id="${own}"]`).click();
+    const input = env.modalRoot.querySelector('[data-tiles-update-input]');
+    input.files = [{ name: 'newer.tile', size: 10, lastModified: 1 }];
+    input.fire('change');
+    await flush(); await flush();
+    if (mode === 'commit-500') assert(doubt());
+  }
+  journal.late.splice(0).forEach((land) => land());
+  await flush(); await flush();
+  assert.strictEqual(journal.sent.length, 2);
+  assert(!doubt());
+  env.leave();
+});
+
+test('the look for one change is overtaken by a newer read, and then fails: what the newer one shows counts', async () => {
+  const { env, journal, band } = await tilePage();
+  const other = journal.installed[1].tile_id;
+  const { fetch } = journal;
+  let give; let hold = false; let fail;
+  env.win.fetch = (url, opts = {}) => {
+    if ((opts.method || 'GET') === 'GET') {
+      if (!hold) return fetch(url, opts);
+      hold = false;
+      return new Promise((resolve) => { fail = () => resolve(jsonResp(500, { error: 'boom' })); });
+    }
+    if (url.includes(other)) { journal.mode = 'commit-500'; hold = true; return fetch(url, opts); }
+    return new Promise((resolve) => { give = () => { journal.mode = 'commit-500'; fetch(url, opts); resolve(jsonResp(200, {})); }; });
+  };
+  const button = () => env.root.querySelector(`[data-action="pin"][data-tile-id="${other}"]`);
+  TILE_CHANGES.pin(env);
+  await flush();
+  button().click();
+  await flush();
+  give();
+  await flush();
+  fail();
+  await flush(); await flush();
+  assert.strictEqual(button().getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(button().disabled, false, 'the change is still being looked for');
+  assert(band().getAttribute('data-tiles-receipt').includes('pinned'));
   env.leave();
 });
 

@@ -1578,7 +1578,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       p.press(confirmBtn);
       assert.ok(p.writes().length === 1, 'a press while busy sends nothing');
       const write = lastCall(p, 'POST', '/app/network/api/devices/');
-      if (fails) write.answer({ detail: 'that device has added material' }, 409); else write.answer({});
+      if (fails) write.answer({ reason_code: 'device_has_delivered', detail: 'that device has added material' }, 409); else write.answer({});
       await settle();
       const active = p.doc.activeElement;
       if (fails) {
@@ -2372,7 +2372,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
     // E3: 503 on forget exposes unpair fallback alongside server detail
     const p3 = await boot(env, '/app/network/devices/never', {
-      answers: journal(copy, { 'POST /app/network/api/devices/sha256%3Anever/forget': { detail: 'journal busy' } }),
+      answers: journal(copy, { 'POST /app/network/api/devices/sha256%3Anever/forget': { reason_code: 'device_activity_unavailable', detail: 'journal busy' } }),
     });
     p3.statuses.push([(call) => /\/forget$/.test(call.url), 503]);
     const forgetRow = p3.q('#network-device-detail .client-forget');
@@ -3404,8 +3404,10 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         if (how === 'out of reach') {
           p.setLink(true);
           j.usedKeyed = used;
+          const before = checks().length;
           await pass(p, 126000);
           assert.ok(!dialog('expired').hidden && dialog('link-value').textContent === '', `${said}: its time is over`);
+          assert.ok(checks().length === before, `${said}: nothing is asked while nobody can answer`);
           p.setLink(false);
           await pass(p, 5000);
         } else if (how === 'a check out') {
@@ -3437,6 +3439,29 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         assert.ok(p.byId('link-pairing-dialog').hidden && j.changes.length === sent, `${said}: closed, with nothing left to end`);
       }
     }
+  });
+
+  await test('a link that ran out unheard is nothing to the next one', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const { p, j, dialog, open } = await openCode({ keyed: true });
+    j.ending = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark: { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] } } : body); };
+    await open();
+    p.press(p.q('[data-pairing-action="updated"]'));
+    await settle();
+    p.statuses.push([(call) => Boolean(call.body) && JSON.parse(call.body).invitation === 'check', 503]);
+    await pass(p, 127000);
+    assert.ok(!dialog('expired').hidden, 'its time is over, and nobody could say whether it was used');
+    p.statuses.length = 0;
+    p.press(dialog('expired').querySelector('[data-pairing-action="regenerate"]'));
+    await settle();
+    assert.ok(!dialog('material').hidden, 'the next one is shown');
+    j.usedKeyed = true;
+    await pass(p, 3000);
+    assert.ok(!dialog('complete').hidden, 'and pairs a device');
+    const sent = j.changes.length;
+    p.press(p.q('[data-pairing-action="close"]'));
+    await settle();
+    assert.ok(p.byId('link-pairing-dialog').hidden && j.changes.length === sent, 'used, it needs no ending');
   });
 
   await test('opening the network for one pairing does nothing to another, whatever its answer', async () => {
@@ -3484,13 +3509,16 @@ module.exports = async function networkContractCases(manifestDir, copy) {
         assert.ok(headline(p) === copy.PRIVATE_LINK_DISABLE_SUCCESS, `${condition}: off, once it is (says "${headline(p)}")`);
       }
     }
-    // A turn-on that ends by itself wasn't called off.
-    const { p, j } = await keepingPage('/app/network/', { free: true, ending: 'never', link: { state: 'pending', reach_condition: 'off', posture: 'spl', actions: { cancel: true } } });
-    CHANGES['private network called off'].act(p);
-    j.link = offered('lapsed');
-    for (const ms of [3000, 40000]) {
-      await pass(p, ms);
-      assert.ok(j.changes.length === 1 && headline(p) === unsettled(p), `called off: it can't tell (says "${headline(p)}")`);
+    // A turn-on that ends by itself, at once or later, wasn't called off.
+    for (const later of [0, 40000]) {
+      const { p, j } = await keepingPage('/app/network/', { free: true, ending: 'never', link: { state: 'pending', reach_condition: 'off', posture: 'spl', actions: { cancel: true } } });
+      CHANGES['private network called off'].act(p);
+      await pass(p, later);
+      j.link = offered('lapsed');
+      for (const ms of [later ? 20000 : 3000, 40000]) {
+        await pass(p, ms);
+        assert.ok(j.changes.length === 1 && headline(p) === unsettled(p), `called off, ${later}: it can't tell (says "${headline(p)}")`);
+      }
     }
   });
 
@@ -3514,6 +3542,128 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     CHANGES['local network off'].act(q);
     await settle();
     assert.ok(q.byId('link-local-network-error').textContent === 'could not close', q.byId('link-local-network-error').textContent);
+  });
+
+
+  await test('an answer from in front of the journal takes "forget" from no device', async () => {
+    for (const body of [{ error: 'bad gateway' }, { reason_code: 'service_busy', error: 'journal says no' }]) {
+      const { p } = await pressed(CHANGES.forget, (call) => call.answer(body, 503));
+      await pass(p, 3000);
+      assert.ok(CHANGES.forget.says(p) === unsettled(p), `it can't tell (says "${CHANGES.forget.says(p)}")`);
+      const offered = () => [detail(p, '[data-forget-action="ask"]') !== null, detail(p, '[data-forget-fallback-unpair]')?.hidden].join();
+      assert.ok(offered() === 'true,true', `"forget" is offered, and not "unpair" (${offered()})`);
+      p.press(p.q('[data-device-back]'));
+      await settle();
+      await openDeviceDetail(p, NEVER.cid);
+      assert.ok(offered() === 'true,true', `also when it is opened again (${offered()})`);
+    }
+  });
+
+  await test('a device nobody could confirm was forgotten is unpaired by the next press, asked about once', async () => {
+    const { p, j } = await pressed(CHANGES.forget, (call) => call.answer({ reason_code: 'migration_state_unavailable', error: 'journal says no' }, 503));
+    await pass(p, 3000);
+    j.ending = 'ok';
+    assert.ok(detail(p, '[data-forget-fallback-unpair]').hidden === false, '"unpair" is offered as well');
+    p.press(detail(p, '[data-network-action="unpair"]'));
+    answerQuestion(p);
+    await settle();
+    assert.ok(j.changes.length === 1 && Boolean(p.q('.convey-question')), 'the earlier one may still be made, so the owner is asked');
+    answerQuestion(p);
+    await settle();
+    assert.ok(j.changes.length === 2 && CHANGES.unpair.done(p), `unpaired (${j.changes.length} sent)`);
+  });
+
+  await test('a home address is saved or cleared, one at a time', async () => {
+    for (const [first, second] of [['link-host-address-apply', 'link-host-address-clear'], ['link-host-address-clear', 'link-host-address-apply']]) {
+      const { p, j } = await keepingPage('/app/network/', { ending: 'held' });
+      p.byId('link-host-address-override').open = true;
+      type(p, p.byId('link-host-address-input'), '10.0.0.9:7657');
+      p.press(p.byId(first));
+      await settle();
+      assert.ok([first, second].every((id) => p.byId(id).getAttribute('aria-disabled') === 'true'), `${first}: both wait`);
+      p.press(p.byId(second));
+      await pass(p, 40000);
+      assert.ok(j.changes.length === 1 && p.byId('link-host-address-error').hidden, `${first}: the other one starts nothing`);
+      j.home = first.endsWith('apply') ? '10.0.0.9:7657' : null;
+      j.changes[0].answer({ ok: true, home_address: j.home });
+      await settle();
+      assert.ok([first, second].every((id) => !p.byId(id).hasAttribute('aria-disabled')), `${first}: both are free again`);
+      j.ending = 'ok';
+      p.press(p.byId(second));
+      await settle();
+      assert.ok(j.changes.length === 2, `${first}: and the other one goes`);
+    }
+  });
+
+  await test('the network\'s own answer to an earlier press is drawn, also when the press that waits for it sent nothing', async () => {
+    const { p, j } = await keepingPage('/app/network/', { open: false, ending: 'held' });
+    const on = CHANGES['local network on'];
+    on.act(p);
+    await pass(p, 62000);
+    assert.ok(on.says(p) === unsettled(p), `it can't tell (says "${on.says(p)}")`);
+    on.act(p);
+    await settle();
+    assert.ok(j.changes.length === 1, 'the same press waits for the first');
+    p.statuses.push([(call) => call.method === 'GET' && call.url === '/app/network/api/local-network', 500]);
+    const closed = p.byId('link-local-network-toggle').textContent;
+    j.open = true;
+    j.changes[0].answer({ ...j.local(), error: 'x', detail: 'the port is taken' }, 409);
+    await pass(p, 3000);
+    assert.ok(p.byId('link-local-network-toggle').textContent !== closed, 'it is open, and the page says so');
+    assert.ok(on.says(p) === 'the port is taken', `with the journal's reason (says "${on.says(p)}")`);
+  });
+
+  await test('a private network still starting is never called on', async () => {
+    const on = CHANGES['private network on'];
+    const { p, j } = await keepingPage('/app/network/', { ...on.start });
+    j.ending = (call) => {
+      j.link = { state: 'not_enabled', reach_condition: 'off', actions: { enable: true }, operation: { phase: 'starting' } };
+      call.fail(new TypeError('Failed to fetch'));
+    };
+    on.act(p);
+    await pass(p, 3000);
+    assert.ok(headline(p) === unsettled(p), `it can't tell (says "${headline(p)}")`);
+    j.link = { state: 'pending', reach_condition: 'pending', actions: { cancel: true } };
+    await pass(p, 40000);
+    assert.ok(headline(p) === said(p, 'journal.window.network.free.pending.headline') && p.byId('link-private-link-operation-detail').textContent !== unsettled(p), `it waits (says "${headline(p)}")`);
+    assert.ok(j.changes.length === 1, 'sent once');
+  });
+
+  await test('a control stays busy while the press that took it over is out', async () => {
+    const refusing = (reason) => (call) => { if (call.url.endsWith('/pair-start')) call.answer({ reason_code: reason, error: 'journal says no' }, 503); };
+    const busy = (el) => el.getAttribute('aria-disabled') === 'true';
+    const { p, j, open } = await openCode({ ...CHANGES['private network on'].start, ending: refusing('relay_pairing_unavailable') });
+    CHANGES['private network on'].act(p);
+    await settle();
+    await open();
+    p.press(p.q('[data-pairing-action="private-link-disable"]'));
+    await settle();
+    answerQuestion(p);
+    await settle();
+    const setup = p.byId('link-private-link-setup');
+    const out = () => j.changes.filter((call) => !call.url.endsWith('/pair-start'));
+    assert.ok(out().length === 1 && busy(setup), 'turning it off waits for the turn-on');
+    out()[0].answer({ ok: true, state: 'enabled', status: { state: 'enabled' } });
+    await settle();
+    assert.ok(busy(setup) && out().at(-1).url.endsWith('/disable'), 'and then goes');
+    out().at(-1).answer({ ok: true, status: { state: 'not_enabled' } });
+    await settle();
+    assert.ok(!busy(setup), 'and it is free after both');
+
+    const net = await openCode({ open: true, ending: (call) => { if (call.url.endsWith('/pair-start')) call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409); } });
+    CHANGES['local network off'].act(net.p);
+    await settle();
+    await net.open();
+    net.p.press(net.p.q('[data-pairing-action="local-network-open"]'));
+    await settle();
+    const toggle = net.p.byId('link-local-network-toggle');
+    assert.ok(busy(toggle), 'opening it waits for the close');
+    net.j.changes[0].answer({ ...net.j.local(), open: false });
+    await settle();
+    assert.ok(busy(toggle) && net.j.changes.at(-1).url.endsWith('/open'), 'and then goes');
+    net.j.changes.at(-1).answer(net.j.local());
+    await settle();
+    assert.ok(!busy(toggle), 'and it is free after both');
   });
 
   return cases;

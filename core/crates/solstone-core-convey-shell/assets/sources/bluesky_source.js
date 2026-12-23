@@ -572,7 +572,7 @@
         },
         failed(text, error, how) {
           attempt.leaving = false;
-          attempt.inDoubt = how === 'unconfirmed';
+          attempt.inDoubt = attempt.inDoubt || how === 'unconfirmed';
           state.busy = false;
           state.actionNotice = { tone: 'err', text };
           render();
@@ -658,7 +658,7 @@
           if (how === 'denied') forgetCallback();
           state.busy = false;
           if (code === 'expired') endAttempt(text);
-          else if (code) failed(text);
+          else if (code && how !== 'unconfirmed') failed(text);
           else {
             state.pasteError = text;
             render();
@@ -853,11 +853,12 @@
           const code = codeOf(error);
           if (state.pendingAttempt !== attempt) return;
           state.busy = false;
-          attempt.inDoubt = how === 'unconfirmed';
+          attempt.inDoubt = attempt.inDoubt || how === 'unconfirmed';
           if (code === 'expired' || code === 'proof_required') {
             leave();
-            // The accounts couldn't be read to see what came of it.
-            if (attempt.gone && !judged) endInDoubt();
+            // An earlier press can be why, or the accounts couldn't be read to
+            // see what came of this one.
+            if (attempt.inDoubt || (attempt.gone && !judged)) endInDoubt();
             else endAttempt(text);
           } else {
             state.actionNotice = { tone: 'err', text };
@@ -1765,7 +1766,10 @@
       setRoot(shell.card);
     }
 
-    ctx.on(global, 'sol-dashboard-pin-needed', dropCallback);
+    // Only an address the owner typed is still there after a lock.
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (state.pendingAttempt) state.pendingAttempt.callbackUrl = '';
+    });
 
     // One read, which starts the poll again: a poll reads on return by itself.
     ctx.onReturn(async () => {

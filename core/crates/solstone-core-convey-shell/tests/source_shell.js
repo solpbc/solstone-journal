@@ -311,7 +311,7 @@ sourceShell.lockCases = async function lockCases(test, changes, { open, unsure, 
       await h.shell.unlock();
       assert.ok(unsure(h), h.root.textContent.slice(0, 400));
       assert.strictEqual(reads(h) - before, 1, 'one new read');
-      if (change.kept && !change.secret) assert.ok(change.kept(h), 'the work stays');
+      if (change.kept) assert.ok(change.kept(h), 'the work stays');
       assert.strictEqual(waiting(h), 0, 'every control works');
       j.answer();
       await h.shell.flush();

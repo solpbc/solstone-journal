@@ -1,0 +1,16 @@
+{
+  "description": "Fold on the status page, inside its technical details. Holds the state of the live connection between this page and the journal.",
+  "context": "Journal window, status view. Fold on the status page, inside its technical details. Holds the state of the live connection between this page and the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31bde018d14778da45c78c83e58dc5fb61e5ff75625ec1a1808aff563b2b7f39",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

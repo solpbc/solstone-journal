@@ -608,14 +608,14 @@
   // The journal asks the mail provider before it answers a sign-in.
   const SIGN_IN_LIMIT_MS = 180000;
   // Whether a sign-in step was answered with the journal's own reason. Ended
-  // access isn't one, and `storage` can follow a save.
+  // access and a gate that is busy aren't one, and `storage` can follow a save.
   const SIGN_IN_FORBIDDEN = [
     'owner_required', 'attempt_owner_mismatch', 'gmail_sign_in_unavailable', 'microsoft_sign_in_unavailable',
   ];
   const reasonGiven = (error) => {
     const code = codeOf(error.payload);
     if ([401, 403].includes(error.status)) return SIGN_IN_FORBIDDEN.includes(code);
-    return code !== '' && code !== 'storage';
+    return !['', 'storage', 'service_busy'].includes(code);
   };
 
   function providerLabel(provider) {
@@ -1146,17 +1146,17 @@
       out: 0, // steps on their way
       before: null, // the mailbox as it was when it began
       handed: '', // the attempt that was last handed an address
+      done: '', // the one whose mailbox was last drawn
+      unsure: '', // one that may have an address already
+      taken: '', // one that the journal calls expired, and that may be why
+      looks: 0, // how often to look again for the mailbox of that one
       aside: false, // whether the screen has no place of its own for it
     };
     const unsureText = () => global.SolWrites.unsettledText('unconfirmed');
 
-    // A change that carries a secret is told from the next by the secret's turn,
-    // so that the secret isn't kept with it.
-    const last = { secret: '', turn: 0 };
-    function turnOf(secret) {
-      if (secret !== last.secret) Object.assign(last, { secret, turn: last.turn + 1 });
-      return last.turn;
-    }
+    // How often the owner has typed in a field for a secret. It tells a change
+    // from the next, so that no secret is kept to compare with.
+    let typed = 0;
 
     // A page that is only hidden is covered too, and its sign-in goes on. A lock
     // is what asks for the PIN.
@@ -1174,7 +1174,6 @@
     // A short code isn't drawn again after a lock. The attempt goes on, and an
     // address the owner entered stays in its field.
     function dropOneTime() {
-      last.secret = '';
       const code = state.oauthDeviceCode;
       if (!code || !code.userCode) return;
       clearDeviceCodeCopiedTimer();
@@ -1196,9 +1195,9 @@
 
     // Sends one step, and answers as `apiRequest` does. When it got no reason
     // from the journal, the body is `unanswered`, the words for the owner, and
-    // `unsure` if it may have been taken all the same. `later` is told when it is
-    // found to be made after that.
-    async function sendStep({ later = () => {}, ...step }) {
+    // `unsure` if it may have been taken all the same. After that, `later` is told
+    // when it is found to be made, and `refusedLater` when a reason still comes.
+    async function sendStep({ later = () => {}, refusedLater = () => {}, ...step }) {
       let res = null;
       signIn.out += 1;
       await changes.send({
@@ -1206,17 +1205,22 @@
         // For an owner who has left. The page has words of its own.
         words: (error) => (reasonGiven(error) ? t('journal.window.sources.email.error.action') : ''),
         saved(answer, how) {
-          last.secret = '';
           if (res) later(how);
           else res = { ok: true, status: 200, body: answer };
         },
         failed(text, error, how) {
           const given = how === 'refused' && codeOf(error.payload) !== '';
-          res = {
+          const answer = {
             ok: false,
             status: (error && error.status) || 0,
-            body: given ? error.payload : { unanswered: text, unsure: how === 'unconfirmed' },
+            body: given ? error.payload : {
+              unanswered: text,
+              unsure: how === 'unconfirmed',
+              expired: Boolean(error) && codeOf(error.payload) === 'expired',
+            },
           };
+          if (res) refusedLater(answer);
+          else res = answer;
         },
         ...step,
       });
@@ -1264,21 +1268,36 @@
     }
 
     // Hands the provider's answer to the journal. Without a reply the attempt
-    // itself tells whether it was taken.
-    async function finishStep(attemptId, callbackUrl) {
+    // itself tells whether it was taken. `heard` is for an attempt that the
+    // journal can have heard about from the provider as well.
+    async function finishStep(attemptId, callbackUrl, { heard = false, refusedLater } = {}) {
+      const seq = state.oauthSeq;
+      const again = signIn.unsure === attemptId;
       signIn.handed = attemptId;
       const res = await sendStep({
+        refusedLater,
         subject: finishOf(attemptId),
         kind: 'email-sign-in-finish',
         url: signInEndpoints().finish + encodeURIComponent(attemptId),
         body: { callback_url: callbackUrl },
-        intent: 'address ' + turnOf(callbackUrl),
-        // These two also answer for an address the journal has already.
-        refused: (error) => reasonGiven(error) && !['signed_in', 'busy'].includes(codeOf(error.payload)),
+        intent: 'address ' + typed,
+        // These also answer for an address the journal has already.
+        refused: (error) => reasonGiven(error)
+          && !['signed_in', 'busy', ...(heard || again ? ['expired'] : [])].includes(codeOf(error.payload)),
         check: () => readAttempt(attemptId),
         shown: (attempt) => ['signed_in', 'completed'].includes(attempt.state),
         limitMs: SIGN_IN_LIMIT_MS,
       });
+      if (res && res.body && res.body.unsure) {
+        signIn.unsure = attemptId;
+        if (res.body.expired) Object.assign(signIn, { taken: attemptId, looks: 30 });
+      }
+      // The owner called it off or began another meanwhile, and it can be made
+      // all the same.
+      if (res && seq !== state.oauthSeq && signIn.done !== attemptId && (res.ok || res.body.unsure)) {
+        fetchStatus(true);
+        return res;
+      }
       if (!res || !res.body || res.body.unanswered || (res.ok && (res.body.snapshot || res.body.status))) return res;
       if (!res.ok && codeOf(res.body) === 'callback_invalid') return res;
       const snap = await signedInMailbox(res.ok);
@@ -1331,7 +1350,9 @@
       renderOAuthWaitingPanel(parent, state.oauthKind, state.oauthKind === 'microsoft' ? state.microsoftPurpose : state.gmailPurpose);
     }
 
-    async function passwordStep({ later, ...step }) {
+    // Without `shows` no read can tell whether it was made, only the reply.
+    async function passwordStep({ later, shows = true, ...step }) {
+      const at = typed;
       const res = await sendStep({
         // These, too, come before a password is saved.
         refused: (error) => notBegun(error)
@@ -1339,7 +1360,8 @@
         limitMs: SIGN_IN_LIMIT_MS,
         later({ newest, stands }) {
           if (newest) state.errorMsg = '';
-          if (stands) later();
+          // What was typed since stays.
+          if ((stands || !shows) && typed === at) later();
           repaint();
         },
         ...step,
@@ -1348,22 +1370,20 @@
       return res;
     }
 
-    // It goes also when what was there before can't be read.
-    const readBefore = () => readNow().catch(() => state.status);
-
-    function connectStep(payload, imapMode) {
+    function connectStep(payload, imapMode, refusedLater) {
       const secret = imapMode ? 'password' : 'app_password';
       const wanted = payload.email.toLowerCase();
       const connected = (snap) => snap.connected === true && snap.state !== 'needs_attention' && isPasswordAuth(snap)
         && isImapProvider(snap.provider) === imapMode && String(snap.account || '').toLowerCase() === wanted;
+      const had = Boolean(state.status) && connected(state.status);
       return passwordStep({
         subject: 'email mailbox',
         kind: 'email-connect',
         url: CONNECT_API,
         body: payload,
-        intent: JSON.stringify({ ...payload, [secret]: turnOf(payload[secret]) }),
-        first: readBefore,
-        shown: (snap, before) => connected(snap) && !connected(before),
+        intent: JSON.stringify({ ...payload, [secret]: typed }),
+        shown: (snap) => connected(snap) && !had,
+        refusedLater,
         later() {
           state.passwordInput = '';
           state.showPassword = false;
@@ -1371,23 +1391,21 @@
       });
     }
 
-    function newPasswordStep(payload, pw) {
+    function newPasswordStep(payload, refusedLater) {
       // The status shows that a password is in use, never which one, so a new one
       // for the same sign-in stays in doubt.
       const replacing = isPasswordAuth(state.status);
-      const typed = state.newPasswordInput;
       return passwordStep({
         subject: 'email password ' + mailboxOf(state.status),
         kind: 'email-password',
         url: PASSWORD_API,
         method: 'PUT',
         body: payload,
-        intent: 'password ' + turnOf(pw),
-        first: replacing ? null : readBefore,
-        shown: (snap, before) => !replacing && isPasswordAuth(snap) && !isPasswordAuth(before),
+        intent: 'password ' + typed,
+        shows: !replacing,
+        shown: (snap) => !replacing && isPasswordAuth(snap),
+        refusedLater,
         later() {
-          // A newer one stays open.
-          if (state.newPasswordInput !== typed) return;
           state.newPasswordInput = '';
           state.showNewPassword = false;
           state.replacePwOpen = false;
@@ -1514,6 +1532,7 @@
 
     async function cancelEmailOAuth(silent) {
       const attemptId = state.oauthAttemptId;
+      let seen = null;
       const cancelUrl = signInEndpoints().cancel;
       const cancelPayload = state.oauthKind === 'microsoft'
         ? { attempt_id: attemptId }
@@ -1529,7 +1548,10 @@
           const code = (res && res.body && (res.body.reason_code || res.body.code)) || 'unavailable';
           signInFailed(code, res && res.body, false);
           paint();
-          return;
+          // Nothing else looks at an attempt that waits for its address.
+          if (!res.body || !res.body.unsure || !state.oauthPasteResolver) return;
+          seen = await pollEmailOAuthStatus(attemptId);
+          if (ended() || state.oauthAttemptId !== attemptId) return;
         }
       }
       state.oauthSeq += 1;
@@ -1551,6 +1573,11 @@
         apiRequest(cancelUrl, 'POST', cancelPayload).catch(() => {});
       }
       resetOAuthUi(false);
+      if (seen && seen.ok && seen.status) {
+        finishSignIn(seen.status);
+        return;
+      }
+      if (seen && !['cancelled', 'expired'].includes(seen.reason)) signInFailed(seen.reason, seen.detail, false);
       if (!silent) {
         paint();
         schedulePollIfNeeded();
@@ -1604,7 +1631,13 @@
                 resolve({ ok: true, status: made });
                 return;
               }
-              resolve({
+              const taken = res.body.state === 'expired' && signIn.taken === attemptId;
+              if (taken && signIn.looks > 0) {
+                signIn.looks -= 1;
+                state.oauthPollTimer = ctx.setTimeout(tick, OAUTH_POLL_MS);
+                return;
+              }
+              resolve(taken ? { ok: false, reason: 'unsure', detail: { unanswered: unsureText() } } : {
                 ok: false,
                 reason: (state.oauthKind === 'gmail' && res.body.error_code)
                   || res.body.reason_code || res.body.reason || res.body.code || res.body.state,
@@ -1626,7 +1659,9 @@
               }
             }
           }
-          if (res && (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409 || res.status === 422)) {
+          // Only the journal's own 403 is about the sign-in.
+          if (res && (res.status === 400 || (res.status === 403 && SIGN_IN_FORBIDDEN.includes(codeOf(res.body)))
+              || res.status === 404 || res.status === 409 || res.status === 422)) {
             resolve({
               ok: false,
               reason: (res.body && (res.body.reason_code || res.body.code || res.body.reason)) || 'denied',
@@ -1648,6 +1683,7 @@
 
     function finishSignIn(status) {
       const kind = state.oauthKind;
+      signIn.done = state.oauthAttemptId;
       state.oauthSeq += 1;
       resetOAuthUi(false);
       state.discovery = null;
@@ -1689,13 +1725,21 @@
       state.oauthBusy = true;
       state.oauthError = '';
       paint();
-      const res = await finishStep(attemptId, rawUrl);
+      const current = () => !ended() && seq === state.oauthSeq && state.oauthAttemptId === attemptId;
+      const res = await finishStep(attemptId, rawUrl, {
+        heard: true,
+        refusedLater(answer) { if (current()) pasteFailed(answer, repaint); },
+      });
       if (ended() || !res || seq !== state.oauthSeq) return;
       const finishedSnap = res.body && (res.body.snapshot || res.body.status);
       if (res.ok && finishedSnap) {
         finishSignIn(finishedSnap);
         return;
       }
+      if (current()) pasteFailed(res);
+    }
+
+    function pasteFailed(res, draw = paint) {
       state.oauthBusy = false;
       const code = (res.body && (res.body.reason_code || res.body.code)) || 'callback_invalid';
       if (isTerminalSignInCode(code) || (state.oauthKind === 'gmail'
@@ -1706,7 +1750,7 @@
         state.openFolds.add('oauth-paste');
       }
       signInFailed(code, res.body, false);
-      paint();
+      draw();
       schedulePollIfNeeded();
     }
 
@@ -2146,7 +2190,7 @@
         schedulePollIfNeeded();
         return;
       }
-      const reason = (waited && waited.reason) || 'expired';
+      const reason = waited && waited.ok ? 'unsure' : (waited && waited.reason) || 'expired';
       if (reason === 'expired' && state.oauthDeviceCode) {
         const expiredCode = Object.assign({}, state.oauthDeviceCode, { expired: true, copied: false, copiedTimer: 0 });
         resetOAuthUi(false, true);
@@ -2351,7 +2395,7 @@
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
-      const res = await connectStep(payload, imapMode);
+      const res = await connectStep(payload, imapMode, (answer) => connectFailed(answer, imapMode, repaint));
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
@@ -2365,12 +2409,16 @@
         applyStatus(res.body.status, false);
         return;
       }
+      connectFailed(res, imapMode);
+    }
+
+    function connectFailed(res, imapMode, draw = paint) {
       const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
       if (code === 'tls_untrusted_cert' && res.body && typeof res.body.fingerprint === 'string' && res.body.loopback) {
         state.pendingCertFingerprint = res.body.fingerprint;
         state.errorMsg = '';
         state.errorFocusPw = false;
-        paint();
+        draw();
         schedulePollIfNeeded();
         return;
       }
@@ -2383,9 +2431,9 @@
         || code === 'auth_password_expired'
         || code === 'password_expired'
         || (!imapMode && code === 'invalid_input');
-      paint();
+      draw();
       schedulePollIfNeeded();
-      if (state.errorFocusPw) {
+      if (state.errorFocusPw && draw === paint) {
         const pwInput = root.querySelector('#email-app-password');
         if (pwInput && typeof pwInput.focus === 'function') pwInput.focus();
       }
@@ -2492,13 +2540,21 @@
       state.errorMsg = '';
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
-      const res = await newPasswordStep(payload, pw);
+      const at = typed;
+      const reason = ({ body }) => (body && body.unanswered) || mapErrorCode(codeOf(body), imapMode);
+      const res = await newPasswordStep(payload, (answer) => {
+        state.errorMsg = reason(answer);
+        repaint();
+      });
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
-        state.newPasswordInput = '';
-        state.showNewPassword = false;
-        state.replacePwOpen = false;
+        // What was typed since stays.
+        if (typed === at) {
+          state.newPasswordInput = '';
+          state.showNewPassword = false;
+          state.replacePwOpen = false;
+        }
         state.noticeTone = 'ok';
         if (gmailRecovery) {
           state.noticeText = t('journal.window.sources.email.gmail.recover.saved');
@@ -2509,8 +2565,7 @@
         }
         applyStatus(res.body.status, false);
       } else {
-        const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
-        state.errorMsg = (res.body && res.body.unanswered) || mapErrorCode(code, imapMode);
+        state.errorMsg = reason(res);
         paint();
         schedulePollIfNeeded();
         const input = root.querySelector('#email-new-password');
@@ -2691,7 +2746,8 @@
           state.runReceipt = Object.assign({}, state.runReceipt, patch);
         }
       };
-      let before = null;
+      // A press that only waits for the one before it has what that one read.
+      let before = receipt.before || null;
       // A run stays listed while any of it is there.
       const isBack = (status) => {
         const now = listedRun(status, receipt.runId);
@@ -2709,6 +2765,7 @@
         words: () => '',
         async first() {
           before = await readNow();
+          draw({ before });
           return before;
         },
         shown: isBack,
@@ -3282,6 +3339,7 @@
         input.value = state.oauthPasteInput;
         input.addEventListener('input', (e) => {
           state.oauthPasteInput = e.target ? e.target.value : input.value;
+          typed += 1;
         });
         wrap.appendChild(input);
         const submitBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.oauth.paste.submit'), {
@@ -3668,7 +3726,7 @@
         value: state.newPasswordInput,
         shown: state.showNewPassword,
         showGoogleLink: false,
-        onInput: (v) => { state.newPasswordInput = v; },
+        onInput: (v) => { state.newPasswordInput = v; typed += 1; },
         onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
       }));
       if (state.errorMsg) {
@@ -4213,6 +4271,7 @@
       pwInput.value = state.passwordInput;
       pwInput.addEventListener('input', (e) => {
         state.passwordInput = e.target ? e.target.value : pwInput.value;
+        typed += 1;
       });
       pwWrap.appendChild(pwInput);
       const pwToggle = frame.text(
@@ -4902,7 +4961,7 @@
           value: state.newPasswordInput,
           shown: state.showNewPassword,
           showGoogleLink: !imapMode,
-          onInput: (v) => { state.newPasswordInput = v; },
+          onInput: (v) => { state.newPasswordInput = v; typed += 1; },
           onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
         }));
         const pwActs = frame.el(doc, 'div', 'ss-act-row');
@@ -5108,7 +5167,7 @@
           value: state.newPasswordInput,
           shown: state.showNewPassword,
           showGoogleLink: !imapMode,
-          onInput: (v) => { state.newPasswordInput = v; },
+          onInput: (v) => { state.newPasswordInput = v; typed += 1; },
           onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
         }));
         if (state.errorMsg) {

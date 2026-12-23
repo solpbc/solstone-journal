@@ -281,7 +281,7 @@
         if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, shown });
         else if (result.state !== 'not_sent') unconfirmed.delete(subject);
         if (saved) {
-          change.saved(result.value);
+          change.saved(result.value, result.error);
           if (read === readStatus && (!shown || !shown(state.data))) {
             state.statusSeq += 1;
             state.data = { ...state.data, ...change.becomes };
@@ -305,7 +305,7 @@
           subject,
           intent: change.intent,
           kind: change.kind,
-          refused: change.refused,
+          refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
           send: async () => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
@@ -470,6 +470,9 @@
       const expiresOn = state.expiresDraft.trim();
       const payload = expiresOn ? { api_key: value, key_expires_on: expiresOn } : { api_key: value };
       const wasReplacing = state.replacing;
+      // The status never says which key it holds: only that there is one now, or
+      // the date that was given with it.
+      const tells = (before) => !before.connected || Boolean(expiresOn && expiresOn !== before.key_expires_on);
       state.busy = 'connect';
       state.keyError = '';
       state.actionError = '';
@@ -480,15 +483,17 @@
         kind: 'garmin-connect',
         url: GARMIN_API,
         request: { method: 'POST', headers: JSON_TYPE, body: JSON.stringify(payload) },
-        refused: (error) => KEY_REFUSALS.includes(error.payload && error.payload.code),
-        // With the check that begins once a first copy of this one was saved.
+        // It is busy with a check, which can be the one that began once a first
+        // copy of this change was saved.
+        refused: (error, before) => {
+          const code = error.payload && error.payload.code;
+          return KEY_REFUSALS.includes(code) && (code !== 'busy' || Boolean(before && (tells(before) || before.syncing)));
+        },
         already: (error) => error.payload.code === 'busy',
         read: readStatus,
-        // The status never says which key it holds: only that there is one now,
-        // or the date that was given with it.
         compared: true,
         shown: (read, before) => Boolean(before) && read.connected
-          && (!before.connected || Boolean(expiresOn && expiresOn !== before.key_expires_on && read.key_expires_on === expiresOn)),
+          && (!before.connected || (tells(before) && read.key_expires_on === expiresOn)),
         becomes: {
           connected: true, key_expires_on: expiresOn || null, key_expiring_soon: false, attention: null, attention_code: null,
         },
@@ -672,7 +677,12 @@
             read: readStatus,
             shown: (read) => Array.isArray(read.runs) && !read.runs.some((one) => one.id === run.id),
             becomes: { runs: (state.data.runs || []).filter((one) => one.id !== run.id) },
-            saved(value) {
+            saved(value, error) {
+              // It was gone before this, to the trash or for good.
+              if (error && error.status === 404 && error.payload.error) {
+                this.say(error.payload.error);
+                return;
+              }
               const trash = (value && value.trash) || {};
               const eraseAt = new Date(trash.erase_at || NaN);
               state.receipt = {

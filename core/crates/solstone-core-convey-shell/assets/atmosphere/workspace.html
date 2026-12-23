@@ -147,9 +147,10 @@
     // or with what `made` takes from that read, and with the reason the journal
     // gave if it then failed. `earlier` is a press that sent nothing because the
     // one before it was done after all; with `again` it goes then. `saved` draws
-    // a change that is only known to be done once this has thrown. Throws what
-    // the owner has to read.
-    async function commit({subject, url = base+'action', body, intent = JSON.stringify(body), read = status, from = 'state', shown = null, first = null, stop = () => false, made = () => ({}), saved = () => {}, late = ended => told(subject,ended,saved), again = false, early = [], ...act}) {
+    // a change that is only known to be done once this has thrown, and `outcome`
+    // says so in `note` for an owner who is writing by then. Throws what the
+    // owner has to read.
+    async function commit({subject, url = base+'action', body, intent = JSON.stringify(body), read = status, from = 'state', shown = null, first = null, stop = () => false, made = () => ({}), saved = () => {}, outcome = serving, late = ended => told(subject,ended,saved,outcome), again = false, early = [], ...act}) {
       if (ctx.disposed) {
         window.AppServices.notifications.show({icon:'triangle-alert',title:window.SolWrites.unsettledText('not_sent'),action:'/app/atmosphere/'});
         throw {dropped:true, untouched:true};
@@ -158,7 +159,11 @@
       // Never behind a lock, nor once the press has ended, as it does when the
       // owner leaves.
       const tooLate = () => over || window.solDashboardLock?.covered === true;
-      const holds = found => (!first || was !== null) && shown(found, was) === true;
+      // What the journal said was wrong. The browser can send a request twice,
+      // and the second copy finds the journal busy with the first. So that is no
+      // refusal, and nothing is wrong with a change that is there.
+      const gave = () => reason?.reasonCode && reason.reasonCode !== 'busy' ? reason : null;
+      const holds = found => (!first || was !== null) && shown(found, was, gave()) === true;
       const send = async () => {
         began = true;
         if (first) {
@@ -185,36 +190,39 @@
       over = true;
       const {state:ended, value, error, earlier} = result;
       if (ended === 'dropped') throw {dropped:true, untouched:true};
-      // The browser can send a request twice, and the second copy finds the
-      // journal busy with the first. So that is no refusal, and nothing is
-      // wrong with a change that is there.
-      const waits = error?.reasonCode === 'busy';
-      if (ended === 'saved') return {reply: value ?? made(now), reason: reason?.reasonCode === 'busy' ? null : reason, earlier};
+      if (ended === 'saved') return {reply: value ?? made(now), reason: gave(), earlier};
       if (began && !went) throw unsent({untouched:!was || !stop(was), was});
       if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!early.includes(error.reasonCode)});
       if (ended === 'unconfirmed' && went && shown) {
-        doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen)},saved,known)});
+        doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen),reason:gave()},saved,outcome,known)});
       }
-      throw Object.assign(new Error(ended), {unsettled:ended, subject, reasonCode:error?.reasonCode, untouched:waits});
+      throw Object.assign(new Error(ended), {unsettled:ended, subject, reasonCode:error?.reasonCode, untouched:error?.reasonCode === 'busy'});
     }
     const unsent = more => Object.assign(new Error('not_sent'), {unsettled:'not_sent'}, more);
     // How a change ended after all, once the owner was told that nobody knew. It
     // waits for what the owner is doing by then. Drawn as it is for any other
-    // press, but only over the words that said so: an owner who has gone on, or
-    // is writing something, isn't taken away from it.
+    // press, but only over the words that said so. An owner who has gone on isn't
+    // taken away from it, and one who is writing there reads it above that.
     const owed = [];
-    function told(subject, ended, saved, read = false) {
+    function told(subject, ended, saved, outcome, read = false) {
       doubts.delete(subject);
-      if (busy || looking) { owed.push(again => told(subject,ended,saved,read || again)); return; }
+      if (busy || looking) { owed.push(again => told(subject,ended,saved,outcome,read || again)); return; }
       const held = document.activeElement;
       const here = alert.dataset.subject === subject;
       const done = ended.state === 'saved';
       if (done && !here) { if (!read) look(); else if (untended()) redraw(); return; }
       quiet = !alert.contains(held);
       run(async () => {
-        if (done && !(view.contains(held) && held.tagName === 'INPUT')) { known = read; return saved({reply:ended.value}); }
-        await recheck();
+        const draw = () => saved({reply:ended.value, reason:ended.reason});
+        if (done && !(view.contains(held) && held.tagName === 'INPUT')) { known = read; return draw(); }
+        const step = note;
+        await recheck().catch(() => {});
         if (!done) throw ended.error;
+        if (note !== step) return;
+        note.replaceChildren();
+        outcome(ended.value);
+        button('refresh', draw, note);
+        if (ended.reason) throw ended.reason;
       }).finally(() => { quiet = false; });
     }
     // It may have been done in part, so what is saved is drawn before the reason.
@@ -228,7 +236,7 @@
       if (!known) try { await status(); } catch (_) { state = {...state, ...left}; }
       known = false;
       home();
-      if (reasonKey(reason)) throw reason;
+      if (reason) throw reason;
     }
 
     const reasonKey = (err) => ({
@@ -243,13 +251,14 @@
     function problem(err) {
       // The page of a retired server says all there is to say.
       if (state?.retired || err.dropped) return;
-      const key = reasonKey(err) || (err.unsettled && !err.reasonCode ? '' : 'failed');
+      const key = reasonKey(err) || (err.unsettled ? '' : 'failed');
       const args = key === 'handle.state.unavailable' || key === 'handle.state.review_unavailable'
         ? {handle:draft.label+'.solstone.me'} : key.startsWith('reach.tunnel.') ? {tunnel_host:draft.host}
         : key === 'dns.status.not_found' ? {domain:draft.label} : {};
       alert.setAttribute('role','alert');
       alert.dataset.subject = err.unsettled === 'unconfirmed' ? err.subject : '';
-      alert.textContent = key ? t(key,args) : window.SolWrites.unsettledText(err.unsettled);
+      alert.textContent = err.unsettled ? window.SolWrites.unsettledText(err.unsettled) : t(key,args);
+      if (err.unsettled && key) text(key,args,alert);
       if (err.reasonCode === 'needs_subscription') link('overview.endpoint.lapsed.cta',portal,el('div',undefined,alert));
       button('refresh',recheck,alert);
       if (!quiet) alert.focus();
@@ -361,6 +370,7 @@
         saved(await commit({
           subject:'approval', kind:'approve', url:base+'enable', body:{},
           read:approval, from:'enable', shown:open, made:now => now, saved,
+          outcome:() => text('reach.sme.waiting.title',{},note),
         }));
       }
     }
@@ -431,15 +441,13 @@
               why.maxLength=1800;
               button('handle.review.cta',async()=>{
                 if(!why.reportValidity())return;
-                const receipt=({reply:{ticket,expires}})=>{
-                  info.replaceChildren();
-                  text('review.sent',{ticket,deadline:new Date(expires).toLocaleString(window.JournalI18n.formatLocale)},info);
-                };
+                const says=({ticket,expires},parent=note)=>text('review.sent',{ticket,deadline:new Date(expires).toLocaleString(window.JournalI18n.formatLocale)},parent);
+                const receipt=({reply})=>{info.replaceChildren();says(reply,info);};
                 receipt(await commit({
                   subject:'review:'+lookup.label, kind:'review', body:{...lookup,reason:why.value,action:'review'},
                   read:()=>request('lookup',lookup), from:'lookup', shown:now=>now?.handle===handle && now.state==='review' && Boolean(now.ticket), made:now=>now,
                   // One request is open for a name, whoever made it and whatever it says.
-                  first:()=>request('lookup',lookup), stop:was=>Boolean(was.ticket), saved:receipt,
+                  first:()=>request('lookup',lookup), stop:was=>Boolean(was.ticket), saved:receipt, outcome:reply=>says(reply),
                 }).catch(err=>{if(err.was?.ticket)receipt({reply:err.was});throw err;}));
               },info);
             }
@@ -497,6 +505,7 @@
         return Array.isArray(now?.handles)&&(!row||(row.attempt===attempt&&row.state==='retiring'));
       },
     };
+    const gaveUp=(reply,handle)=>{note.textContent=reply.state==='cleanup_pending'?t('cleanup'):t('withdraw_name.receipt',{handle});};
     const namedRow=(list,handle)=>list?.handles?.find(row=>row.label+'.solstone.me'===handle);
     async function carryOut(approval,agreed,password,saved){
       const {plan}=approval;
@@ -509,7 +518,7 @@
         intent:JSON.stringify({...approval,...agreed}),
         shown:shows[plan.purpose](plan), saved,
         ...(gone?{}:{first:before}),
-        ...(named?{read:()=>request('names'),from:'names',made:now=>({state:namedRow(now,plan.handle)?.state==='retiring'?'cleanup_pending':'withdrawn'})}:{}),
+        ...(named?{read:()=>request('names'),from:'names',made:now=>({state:namedRow(now,plan.handle)?.state==='retiring'?'cleanup_pending':'withdrawn'}),outcome:reply=>gaveUp(reply,plan.handle)}:{}),
       });
     }
     async function preview(){
@@ -564,7 +573,7 @@
         if([consent,name,pw].some(i=>i&&!i.reportValidity()))return;
         const had=JSON.stringify(state);
         const saved=async({reply,reason})=>{
-          await done({host,managed:true,paused:false,plan,...(change?{pending:false,identity:{...state.identity,handle}}:{running:null})},reason);
+          await done({host,managed:true,paused:false,plan,...(change?{pending:false,identity:{...state.identity,handle}}:{running:undefined})},reason);
           if(reply.invite)arrival(reply.invite);
         };
         let result;
@@ -625,7 +634,8 @@
         if(typed && typed.value.trim().replace(/^@/,'')!==handle){typed.setCustomValidity(t('mismatch'));typed.reportValidity();typed.oninput=()=>typed.setCustomValidity('');return;}
         const saved=async({reply})=>{
           await done(purpose==='stop'?{paused:true,running:false}:purpose==='detach'?{retired:true}:{cleanup:reply.state==='cleanup_pending'});
-          note.textContent=reply.state==='cleanup_pending'?t('cleanup'):t(key+'.receipt',purpose==='withdraw'?{handle}:{});
+          if(purpose==='withdraw')gaveUp(reply,handle);
+          else note.textContent=t(key+'.receipt');
         };
         await saved(await (purpose==='stop'?serve('pause',saved):carryOut(approval,{consent:true,name_consent:true},undefined,saved)).catch(failed));
       },view,'danger',purpose==='withdraw'?{handle}:{});
@@ -641,7 +651,9 @@
         shown:{
           pause:now=>now.paused===true&&now.running===false,
           resume:now=>now.paused===false&&now.running===true,
-          verify:(now,was)=>now.checked>(was.checked||0),
+          // The journal notes that it was reached first, then checks the account,
+          // and once it has said what is wrong the check is over.
+          verify:(now,was,reason)=>Boolean(reason)||(now.checked>(was.checked||0)&&(!now.identity||now.verified?.at>=now.checked)),
         }[action],
       });
     }
@@ -656,7 +668,7 @@
       button('backup.restore.cta',async()=>{
         if(!file.reportValidity())return;
         const {host,ingress}=draft;
-        const saved=({reason})=>done({host,managed:true,running:null},reason);
+        const saved=({reason})=>done({host,managed:true,running:undefined},reason);
         await saved(await commit({
           subject:'restore', kind:'restore', limitMs:300000, body:{host,ingress,file:file.value.trim(),action:'restore'},
           // Only an empty place takes one, so a server that is there by now is shown.
@@ -666,6 +678,10 @@
       button('confirm.cta.back',home);
     }
 
+    // Whether the server runs. The journal says `null` when it couldn't tell,
+    // and what no read has said yet isn't known here.
+    const runs=parent=>text({undefined:'wait',null:'failed',true:'running'}[state.running]||'stopped',{},parent);
+    const serving=()=>{runs(note);if(state.identity)el('code','@'+state.identity.handle,note);};
     function overview(){
       const {host,identity,plan,running,verified}=state;
       drawn=JSON.stringify(state);
@@ -679,7 +695,7 @@
       page('page.title');
       const server=section('confirm.summary.server');server.dataset.overview='';
       el('code','https://'+host,server);
-      text(running==null?'failed':running?'running':'stopped',{},server);
+      runs(server);
       if(state.cleanup)text('cleanup',{},server);
       if(state.checked)text('checked',{time:new Date(state.checked*1000).toLocaleString(window.JournalI18n.formatLocale)},server);
       if(identity){

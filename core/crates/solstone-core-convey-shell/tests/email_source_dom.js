@@ -4176,7 +4176,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   function mailbox(snap, readFails = null, opts = {}) {
     const j = {
       snap: { ...snap }, fate: null, made: 0, sent: [], land: null, readFails, hold: null,
-      attempt: { id: '', state: 'expired' }, begun: 0, bodies: [], asked: 0, unsaid: false,
+      attempt: { id: '', state: 'expired' }, begun: 0, bodies: [], asked: 0, unsaid: false, wait: null, statusFails: null,
     };
     const set = (patch) => { j.snap = { ...j.snap, ...patch }; };
     // As the journal answers for a sign-in that is over, and for one that isn't.
@@ -4225,9 +4225,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
           return fails || { status: 200, body: now };
         }
         if (url.includes('/choice-preview')) return { status: 200, body: { covered_ranges: [], ranges: {}, range_deltas: {} } };
-        if (url.endsWith('/delete')) return { status: 200, body: { id: 'run_1', messages: 12, synced_at: RUNS[0].synced_at } };
+        if (url.endsWith('/delete')) {
+          await j.wait;
+          return { status: 200, body: { id: 'run_1', messages: 12, synced_at: RUNS[0].synced_at } };
+        }
         if (url.includes('/status/')) {
           j.asked += 1;
+          await j.wait;
+          if (j.statusFails) return j.statusFails;
           return { status: 200, body: url.endsWith(`/${j.attempt.id}`) ? j.attempt : { state: 'expired' } };
         }
         return { status: 200, body: {} };
@@ -4768,9 +4773,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   });
 
   await test('a refusal the journal gives before it begins is its reason, and one it can give afterwards isn’t', async () => {
-    for (const [name, status, code, known] of [
+    for (const [name, status, code, known, line = 'busy'] of [
       ['connect', 500, 'storage', false], ['connect', 409, 'busy', true],
       ['recoverPassword', 500, 'storage', false], ['recoverPassword', 409, 'busy', true],
+      ['connect', 503, 'unreachable', true, 'unreachable'], ['recoverPassword', 502, 'protocol', true, 'action'],
       ['choice', 500, 'storage', false], ['check', 500, 'storage', false], ['resumeScan', 500, 'storage', false],
       ['disconnect', 409, 'busy', false], ['check', 409, 'busy', true], ['resumeScan', 409, 'busy', true],
     ]) {
@@ -4778,7 +4784,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       j.fate = { status, body: { error: 'x', code } };
       await MADE[name].press(h);
       assert.strictEqual(says(h, UNSURE), !known, `${name} ${code}`);
-      if (known) assert.ok(says(h, 'journal.window.sources.email.error.busy'));
+      if (known) assert.ok(says(h, `journal.window.sources.email.error.${line}`));
       h.handle.dispose();
     }
   });
@@ -4955,18 +4961,85 @@ module.exports = async function emailSourceDomCases(manifestDir) {
 
     // Stopped part-way.
     const part = await inDoubt('choice');
+    const reads = statusReads(part.h);
     await part.reply({ code: 'cancelled', error: 'x' });
     assert.ok(says(part.h, FAILED) && !says(part.h, UNSURE) && !MADE.choice.made(part.h, part.j));
+    assert.strictEqual(statusReads(part.h) - reads, 1, 'one new read');
     part.h.handle.dispose();
+
+    const other = await inDoubt('choice');
+    other.j.fate = 'gone';
+    await MADE.disconnect.press(other.h);
+    await other.reply({ code: 'cancelled', error: 'x' });
+    assert.ok(says(other.h, UNSURE) && !says(other.h, FAILED), 'the newer one is still in doubt');
+    other.h.handle.dispose();
+  });
+
+  await test('a late reply to a choice that isn’t so any more leaves the editor open', async () => {
+    const { h, j } = await open(STEADY);
+    await act(h, 'open-widen');
+    await pickType(h, 'forwards', false);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await act(h, 'confirm-choice');
+    await h.shell.wait(31000);
+    await h.shell.wait(31000);
+    assert.ok(says(h, UNSURE));
+    answer({ status: 200, body: { success: true, status: { ...STEADY, syncing: true } } });
+    await settle();
+    assert.ok(isEditing(h) && !says(h, UNSURE));
+    h.handle.dispose();
   });
 
   await test('messages moved to trash with a late reply can be brought back, and a newer move keeps its own line', async () => {
-    const LINES = 'journal.window.sources.email.runs.receipt';
+    const MOVED = { success: true, moved_messages: 12, moved_segments: 3, failed_segments: 0, trash_ids: ['t1', 't2', 't3'] };
     const { h, j, reply } = await inDoubt('trash', { ...STEADY, runs: [...RUNS, { ...RUNS[0], id: 'run_2' }] });
     j.snap = { ...j.snap, runs: [{ ...RUNS[0], id: 'run_2' }] };
-    await reply({ success: true, moved_messages: 12, moved_segments: 3, failed_segments: 0, trash_ids: ['t1', 't2', 't3'] });
-    assert.ok(h.root.querySelector('[data-email-action="recover-run"]') && !says(h, UNSURE), LINES);
+    const before = statusReads(h);
+    await reply(MOVED);
+    assert.ok(h.root.querySelector('[data-email-action="recover-run"]') && !says(h, UNSURE));
+    assert.strictEqual(statusReads(h) - before, 1, 'one new read');
+
+    // Bringing them back can be answered late as well.
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await act(h, 'recover-run');
+    await h.shell.wait(31000);
+    await h.shell.wait(31000);
+    j.fate = 'gone';
+    await MADE.check.press(h);
+    assert.ok(says(h, UNSURE));
+    const then = statusReads(h);
+    answer({ status: 200, body: { done: ['t1', 't2', 't3'], failed: [] } });
+    await settle();
+    assert.ok(says(h, UNSURE), 'the newer one is still in doubt');
+    assert.strictEqual(statusReads(h) - then, 1, 'one new read');
     h.handle.dispose();
+
+    // The owner can press again while it is out. That press only waits for it.
+    const back = await inDoubt('trash');
+    back.j.snap = { ...back.j.snap, runs: [] };
+    await back.reply(MOVED);
+    let found = null;
+    back.j.fate = new Promise((resolve) => { found = resolve; });
+    await act(back.h, 'recover-run');
+    await back.h.shell.wait(31000);
+    await back.h.shell.wait(31000);
+    assert.ok(says(back.h, UNSURE));
+    await act(back.h, 'recover-run');
+    back.j.snap = { ...back.j.snap, runs: RUNS };
+    found({ status: 200, body: { done: [], failed: ['t1', 't2', 't3'] } });
+    await settle();
+    assert.ok(says(back.h, 'journal.window.sources.email.runs.receipt.recovered') && !says(back.h, UNSURE));
+    assert.strictEqual(back.j.sent.length, 2);
+    back.h.handle.dispose();
+
+    const one = await inDoubt('trash');
+    one.j.fate = 'gone';
+    await MADE.check.press(one.h);
+    await one.reply(MOVED);
+    assert.ok(says(one.h, UNSURE), 'the newer one is still in doubt');
+    one.h.handle.dispose();
 
     const two = await inDoubt('trash', { ...STEADY, runs: [...RUNS, { ...RUNS[0], id: 'run_2' }] });
     await press(two.h, '[data-trash-run="run_2"]');
@@ -5030,6 +5103,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       asked.click();
       await settle();
       assert.ok(!h.root.querySelector('[data-modal-confirm]'), ask);
+      assert.ok(!h.requests.some((one) => one.url.endsWith('/delete')), 'nor read about');
       j.answer();
       await settle();
       j.snap = CHECKED;
@@ -5040,6 +5114,21 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       assert.strictEqual(j.sent.length, 2, ask);
       h.handle.dispose();
     }
+  });
+
+  await test('a move to trash isn’t asked about when something else began while it was read about', async () => {
+    const { h, j } = await open(STEADY);
+    let release = null;
+    j.wait = new Promise((resolve) => { release = resolve; });
+    await press(h, '[data-trash-run="run_1"]');
+    j.fate = 'slow';
+    await act(h, 'check-now');
+    release();
+    await settle();
+    assert.ok(!h.root.querySelector('[data-modal-confirm]'));
+    j.answer();
+    await settle();
+    h.handle.dispose();
   });
 
   await test('a check answered busy after a first copy began it is shown as made, and one that found another running isn’t', async () => {
@@ -5098,6 +5187,15 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   };
   const waiting = async (snap) => {
     const box = await offer(snap);
+    await signIn(box.h);
+    assert.strictEqual(box.h.root.querySelectorAll('[data-oauth-waiting], [data-microsoft-device-code]').length, 1);
+    return box;
+  };
+  // As with the app's own broker, which asks the owner for the address when it
+  // can't hear of it. The page doesn't ask the journal meanwhile.
+  const pasting = async () => {
+    kept.clear();
+    const box = await open(OFFERED, null, { useRealBroker: true, sessionStorage: storage });
     await signIn(box.h);
     assert.ok(box.h.root.querySelector('[data-oauth-waiting]'));
     return box;
@@ -5270,11 +5368,17 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   }
 
   await test('sign-in, finish: what the app hands back and gets no reply for is watched to its end', async () => {
-    for (const [then, end] of [['500', 'on'], ['cut', 'on'], ['silent', 'on'], ['late', 'waits'], ['gone', 'waits']]) {
+    for (const [then, end] of [['500', 'on'], ['cut', 'on'], ['silent', 'on'], ['late', 'waits'], ['gone', 'waits'], ['barred', 'ends']]) {
       const { h, j } = await offer();
       h.win.solstoneOAuthBroker = nativeBroker(j);
       j.then = then;
       await signIn(h);
+      if (end === 'ends') {
+        assert.ok(says(h, NOT_SENT) && !isWaiting(h) && works(h));
+        assert.deepStrictEqual(j.sent, ['start']);
+        h.handle.dispose();
+        continue;
+      }
       if (end === 'waits') {
         assert.ok(isWaiting(h) && says(h, UNSURE) && !says(h, EXCHANGE), then);
         if (then === 'late') j.land();
@@ -5305,8 +5409,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   await test('sign-in, finish: a reason the journal gives is told, and an address it has already is watched', async () => {
     const { h, j } = await waiting();
     j.fate = { status: 400, body: { code: 'callback_invalid', reason: 'callback_invalid' } };
+    const before = reads(h);
     await paste(h);
     assert.ok(says(h, 'journal.window.sources.email.oauth.error.callback') && isWaiting(h) && !says(h, UNSURE));
+    assert.strictEqual(reads(h), before, 'the reason is told without a read');
     for (const code of ['busy', 'signed_in']) {
       j.fate = { status: code === 'busy' ? 409 : 400, body: { code } };
       await paste(h, `${ADDRESS}-${code}`);
@@ -5518,6 +5624,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(pill(h), 'on');
     h.handle.dispose();
 
+    // The journal has it no more.
+    const gone = await waiting();
+    gone.j.fate = 'gone';
+    gone.j.attempt = { ...gone.j.attempt, state: 'expired' };
+    await act(gone.h, 'oauth-cancel');
+    assert.ok(!isWaiting(gone.h) && !says(gone.h, UNSURE));
+    gone.h.handle.dispose();
+
     for (const status of [404, 410]) {
       const over = await waiting();
       over.j.fate = { status, body: { code: 'expired' } };
@@ -5648,6 +5762,347 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     }
   });
 
+  await test('sign-in: another address than the one in doubt is a new one, and stays unsent when the owner says no', async () => {
+    const { h, j } = await waiting();
+    j.fate = 'gone';
+    await paste(h);
+    h.shell.say(false);
+    await paste(h, `${ADDRESS}-other`);
+    assert.ok(says(h, NOT_SENT) && !says(h, UNSURE) && canGoOn(h));
+    assert.deepStrictEqual(j.sent, ['start', 'finish']);
+    h.handle.dispose();
+  });
+
+  await test('sign-in: one that has ended leaves no question for the next, also after a lock', async () => {
+    const { h, j } = await waiting();
+    j.fate = 'gone';
+    await paste(h);
+    j.attempt = { ...j.attempt, state: 'failed', reason: 'denied', error_code: 'denied' };
+    await h.shell.tick();
+    assert.ok(!isWaiting(h));
+    await h.shell.lock();
+    await h.shell.unlock();
+    j.fate = null;
+    await signIn(h);
+    await paste(h);
+    assert.deepStrictEqual([j.sent, h.shell.questions.length, pill(h)], [['start', 'finish', 'start', 'finish'], 0, 'on']);
+    h.handle.dispose();
+  });
+
+  await test('sign-in: a start in doubt asks nothing when the owner takes another way, and once after a lock', async () => {
+    const { h, j } = await offer(MICROSOFT);
+    j.fate = 'gone';
+    await signIn(h);
+    assert.ok(says(h, UNSURE));
+    j.fate = null;
+    await act(h, 'microsoft-code-connect');
+    assert.ok(isWaiting(h));
+    assert.deepStrictEqual([j.sent, h.shell.questions.length], [['start', 'start'], 0]);
+    h.handle.dispose();
+
+    const both = await offer({ ...OFFERED, ...MICROSOFT });
+    both.j.fate = 'slow';
+    await act(both.h, 'gmail-connect');
+    await both.h.shell.lock();
+    await both.h.shell.unlock();
+    both.j.fate = null;
+    both.h.shell.say(true);
+    await act(both.h, 'gmail-connect');
+    assert.strictEqual(both.h.shell.questions.length, 1);
+    await act(both.h, 'oauth-cancel');
+    await press(both.h, '[data-provider="microsoft"]');
+    await act(both.h, 'microsoft-connect');
+    assert.ok(isWaiting(both.h));
+    assert.strictEqual(both.h.shell.questions.length, 1);
+    both.h.handle.dispose();
+  });
+
+  await test('sign-in: what the journal says of it behind a lock is asked for again after the unlock', async () => {
+    const { h, j } = await waiting();
+    let release = null;
+    j.wait = new Promise((resolve) => { release = resolve; });
+    await h.shell.tick();
+    const { asked } = j;
+    j.snap = { ...STEADY, auth_mode: 'gmail_api', gmail_sign_in_offered: true };
+    j.attempt = { ...j.attempt, state: 'signed_in', status: j.snap };
+    await h.shell.lock();
+    const drawn = h.root.textContent;
+    j.wait = null;
+    release();
+    await h.shell.flush();
+    assert.deepStrictEqual([h.root.textContent, j.asked], [drawn, asked]);
+    await h.shell.unlock();
+    assert.deepStrictEqual([pill(h), j.asked], ['on', asked + 1]);
+    h.handle.dispose();
+  });
+
+  await test('sign-in, cancel: one that ended by itself, and whose cancel is answered later, leaves the next alone', async () => {
+    const { h, j } = await waiting();
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await act(h, 'oauth-cancel');
+    j.fate = null;
+    j.attempt = { ...j.attempt, state: 'failed', reason: 'denied', error_code: 'denied' };
+    await h.shell.tick();
+    assert.ok(!isWaiting(h));
+    await signIn(h);
+    assert.ok(isWaiting(h));
+    answer({ status: 200, body: { success: true } });
+    await settle();
+    assert.ok(isWaiting(h) && canGoOn(h));
+    h.handle.dispose();
+  });
+
+  await test('sign-in: done in the browser, but its mailbox can’t be read: that is said, not that it failed', async () => {
+    for (const [snap, code] of [[OFFERED], [MICROSOFT], [MICROSOFT, true]]) {
+      const { h, j } = await waiting(snap);
+      if (code) await act(h, 'microsoft-wait-to-code');
+      j.attempt = { ...j.attempt, state: snap === MICROSOFT ? 'completed' : 'signed_in' };
+      j.readFails = LOST;
+      await h.shell.tick();
+      assert.ok(says(h, UNSURE) && !isWaiting(h) && works(h));
+      h.handle.dispose();
+    }
+  });
+
+  await test('sign-in: the mailbox that was signed in before is no proof, unless the journal calls this one done', async () => {
+    const there = { ...STEADY, provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya@outlook.com', microsoft_sign_in_offered: true };
+    for (const state of ['failed', 'completed']) {
+      const { h, j } = await offer(there);
+      await act(h, 'open-switch');
+      await act(h, 'microsoft-connect');
+      await press(h, '[data-modal-confirm]');
+      assert.ok(isWaiting(h));
+      j.attempt = { ...j.attempt, state, ...(state === 'failed' ? { reason: 'storage', reason_code: 'storage' } : {}) };
+      await h.shell.tick();
+      assert.ok(!isWaiting(h));
+      assert.strictEqual(h.root.querySelectorAll('.ss-notice.err').length, state === 'failed' ? 1 : 0, state);
+      h.handle.dispose();
+    }
+  });
+
+  await test('a mail provider that takes two minutes isn’t called unconfirmed', async () => {
+    const slow = async (h, j, press) => {
+      j.fate = 'slow';
+      await press();
+      await h.shell.wait(120000);
+      assert.ok(!says(h, UNSURE));
+      j.answer();
+      await settle();
+      assert.ok(!says(h, UNSURE));
+      h.handle.dispose();
+    };
+    const start = await offer();
+    await slow(start.h, start.j, () => signIn(start.h));
+    const finish = await waiting();
+    await slow(finish.h, finish.j, () => paste(finish.h));
+    for (const name of ['connect', 'recoverPassword']) {
+      const { h, j } = await open(MADE[name].snap);
+      await slow(h, j, () => MADE[name].press(h));
+    }
+  });
+
+  await test('sign-in, finish: made after the owner called it off or began another, its mailbox is shown', async () => {
+    const off = await waiting();
+    off.j.fate = 'slow';
+    await paste(off.h);
+    off.j.fate = null;
+    await act(off.h, 'oauth-cancel');
+    assert.ok(!isWaiting(off.h) && pill(off.h) !== 'on');
+    off.j.answer();
+    await settle();
+    assert.strictEqual(pill(off.h), 'on');
+    off.h.handle.dispose();
+
+    const { h, j } = await waiting(MICROSOFT);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await paste(h);
+    j.fate = null;
+    await act(h, 'microsoft-wait-to-code');
+    j.snap = { ...STEADY, provider: 'microsoft', auth_mode: 'microsoft_graph', microsoft_sign_in_offered: true };
+    answer({ status: 200, body: { state: 'completed', snapshot: j.snap } });
+    await settle();
+    assert.ok(isWaiting(h) && holds(h, 'W4X5Y6Z7'), 'the newer one goes on');
+    await act(h, 'oauth-cancel');
+    assert.strictEqual(pill(h), 'on');
+    h.handle.dispose();
+  });
+
+  await test('sign-in: an answer that isn’t the journal’s own ends nothing', async () => {
+    const { h, j } = await waiting();
+    j.statusFails = { status: 403, headers: { 'X-SPL-Loopback-Refused': '1' } };
+    await h.shell.tick();
+    assert.ok(isWaiting(h) && !says(h, 'journal.window.sources.email.gmail.error.denied'));
+    j.statusFails = null;
+    j.fate = { status: 503, body: { error: 'x', reason: 'service_busy', reason_code: 'service_busy' } };
+    await paste(h);
+    assert.ok(isWaiting(h) && says(h, UNSURE) && !says(h, EXCHANGE));
+    j.attempt = { ...j.attempt, state: 'signed_in', status: { ...STEADY, auth_mode: 'gmail_api' } };
+    await h.shell.tick();
+    assert.strictEqual(pill(h), 'on');
+    h.handle.dispose();
+  });
+
+  await test('sign-in, finish: called expired while the address is still being taken, the mailbox is waited for, but not for ever', async () => {
+    const EXPIRED = { status: 410, body: { code: 'expired', reason: 'expired' } };
+    for (const lands of [true, false]) {
+      const { h, j } = await waiting();
+      j.fate = EXPIRED;
+      j.attempt = { ...j.attempt, state: 'expired', reason: 'expired', error_code: 'expired' };
+      await paste(h);
+      assert.ok(isWaiting(h) && says(h, UNSURE) && !says(h, 'journal.window.sources.email.gmail.error.expired'));
+      await h.shell.tick();
+      assert.ok(isWaiting(h));
+      if (lands) {
+        j.snap = { ...STEADY, auth_mode: 'gmail_api', gmail_sign_in_offered: true };
+        await h.shell.tick();
+        assert.strictEqual(pill(h), 'on');
+      } else {
+        for (let look = 0; look < 40; look += 1) await h.shell.tick();
+        assert.ok(!isWaiting(h) && says(h, UNSURE) && !says(h, 'journal.window.sources.email.gmail.error.expired'));
+        const { asked } = j;
+        await h.shell.tick();
+        assert.strictEqual(j.asked, asked);
+      }
+      h.handle.dispose();
+    }
+
+    // In the step for the address alone nobody else can have handed it over,
+    // unless an earlier press did.
+    const { h, j } = await pasting();
+    j.fate = EXPIRED;
+    await paste(h);
+    assert.ok(says(h, 'journal.window.sources.email.gmail.error.expired') && !says(h, UNSURE) && !isWaiting(h));
+    h.handle.dispose();
+
+    const twice = await pasting();
+    twice.j.fate = 'gone';
+    await paste(twice.h);
+    assert.ok(says(twice.h, UNSURE));
+    twice.j.fate = EXPIRED;
+    twice.h.shell.say(true);
+    await act(twice.h, 'oauth-paste-submit');
+    assert.deepStrictEqual(twice.j.sent, ['start', 'finish', 'finish']);
+    assert.ok(says(twice.h, UNSURE) && !says(twice.h, 'journal.window.sources.email.gmail.error.expired') && isWaiting(twice.h));
+    twice.h.handle.dispose();
+  });
+
+  await test('sign-in, cancel: made behind a lock in the step for the address, the box goes', async () => {
+    const { h, j } = await pasting();
+    j.fate = 'held';
+    await act(h, 'oauth-cancel');
+    await h.shell.lock();
+    j.answer();
+    await h.shell.flush();
+    await h.shell.unlock();
+    await h.shell.flush();
+    await h.shell.tick();
+    assert.ok(!isWaiting(h) && !says(h, UNSURE) && works(h));
+    assert.deepStrictEqual(j.sent, ['start', 'cancel']);
+    h.handle.dispose();
+
+    const other = await pasting();
+    other.j.fate = 'gone';
+    await act(other.h, 'oauth-cancel');
+    assert.ok(isWaiting(other.h) && says(other.h, UNSURE));
+    other.j.snap = { ...STEADY, auth_mode: 'gmail_api', gmail_sign_in_offered: true };
+    other.j.attempt = { ...other.j.attempt, state: 'signed_in', status: other.j.snap };
+    await other.h.shell.tick();
+    assert.strictEqual(pill(other.h), 'on');
+    other.h.handle.dispose();
+  });
+
+  await test('sign-in, finish: a reason told meanwhile isn’t replaced by a doubt', async () => {
+    const { h, j } = await waiting();
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await paste(h);
+    j.attempt = { ...j.attempt, state: 'failed', reason: 'denied', error_code: 'denied' };
+    await h.shell.tick();
+    assert.ok(says(h, 'journal.window.sources.email.gmail.error.denied') && !isWaiting(h));
+    answer(LOST);
+    await settle();
+    assert.ok(says(h, 'journal.window.sources.email.gmail.error.denied') && !says(h, UNSURE));
+    h.handle.dispose();
+  });
+
+  // The journal's own reason counts also when the page was hidden while it was
+  // on its way, as when the provider's page opens in a tab of its own.
+  const CERTIFICATE = { status: 400, body: { code: 'tls_untrusted_cert', error: 'x', fingerprint: 'AA:BB:CC', loopback: true } };
+  const connectImap = async (h) => {
+    await press(h, '[data-provider="imap"]');
+    h.root.querySelector('#email-address').input('maya@example.org');
+    await settle();
+    h.root.querySelector('#email-imap-host').input('127.0.0.1');
+    h.root.querySelector('#email-app-password').input(PASSWORD);
+    const form = h.root.querySelector('form');
+    form.fire({ type: 'submit', target: form, preventDefault() {} });
+    await settle();
+  };
+  const REJECTED = { ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected' };
+  const REASONS = {
+    'start with Google': [OFFERED, (h) => signIn(h), { status: 409, body: { error: 'x', code: 'busy' } }, (h) => says(h, EXCHANGE)],
+    'start with Microsoft': [
+      MICROSOFT, (h) => signIn(h),
+      { status: 409, body: { error: 'x', reason_code: 'mailbox_switch_confirmation_required', current_account: 'old@example.com', current_auth_mode: 'gmail_api' } },
+      (h) => Boolean(h.root.querySelector('[data-modal="switch-to-microsoft"]')),
+    ],
+    'connect, a certificate': [NONE, connectImap, CERTIFICATE, (h) => h.root.textContent.includes('AA:BB:CC')],
+    'connect, a wrong password': [NONE, (h) => MADE.connect.press(h), { status: 400, body: { error: 'x', code: 'auth_failed' } }, (h) => says(h, 'journal.window.sources.email.error.auth')],
+    'a wrong new password': [REJECTED, (h) => MADE.recoverPassword.press(h), { status: 400, body: { error: 'x', code: 'auth_failed' } }, (h) => says(h, 'journal.window.sources.email.error.auth')],
+  };
+  for (const [name, [snap, go, reason, told]] of Object.entries(REASONS)) {
+    await test(`${name}: the reason is told also when the page was hidden meanwhile`, async () => {
+      kept.clear();
+      const { h, j } = await open(snap, null, { oauthBroker: waitingBroker, sessionStorage: storage });
+      let answer = null;
+      j.fate = new Promise((resolve) => { answer = resolve; });
+      await go(h);
+      await h.shell.show(false);
+      await h.shell.show(true);
+      answer(reason);
+      await settle();
+      assert.ok(told(h) && !says(h, UNSURE), h.root.textContent.slice(0, 400));
+      h.handle.dispose();
+    });
+  }
+
+  await test('a reason that comes after the owner was told of the doubt is told', async () => {
+    const wrong = { error: 'x', code: 'auth_failed' };
+    for (const [name, snap] of [['connect'], ['recoverPassword', REJECTED]]) {
+      const { h, reply } = await inDoubt(name, snap);
+      await reply(wrong, 400);
+      assert.ok(says(h, 'journal.window.sources.email.error.auth') && !says(h, UNSURE), name);
+      assert.ok(MADE[name].kept(h) && works(h), name);
+      h.handle.dispose();
+    }
+
+    const { h, j } = await open(NONE);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await connectImap(h);
+    await h.shell.wait(181000);
+    await h.shell.wait(181000);
+    assert.ok(says(h, UNSURE));
+    answer(CERTIFICATE);
+    await settle();
+    assert.ok(h.root.textContent.includes('AA:BB:CC') && !says(h, UNSURE));
+    h.handle.dispose();
+
+    const pasted = await waiting();
+    let late = null;
+    pasted.j.fate = new Promise((resolve) => { late = resolve; });
+    await paste(pasted.h);
+    await pasted.h.shell.wait(181000);
+    await pasted.h.shell.wait(181000);
+    assert.ok(says(pasted.h, UNSURE));
+    late({ status: 400, body: { code: 'callback_invalid', reason: 'callback_invalid' } });
+    await settle();
+    assert.ok(says(pasted.h, 'journal.window.sources.email.oauth.error.callback') && !says(pasted.h, UNSURE) && canGoOn(pasted.h));
+    pasted.h.handle.dispose();
+  });
+
   // ---- Connecting with a password ----
 
   await test('a new password for the same sign-in stays in doubt without a reply, and what the mailbox came to is shown', async () => {
@@ -5688,26 +6143,24 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     busy.h.handle.dispose();
   });
 
-  await test('connecting goes also when what is there can’t be read, and only this address, newly connected, proves it', async () => {
+  await test('connecting goes at the press, and only this address, newly connected, proves it', async () => {
     const { h, j } = await open(NONE);
-    j.readFails = LOST;
+    j.hold = new Promise(() => {});
     await MADE.connect.press(h);
     assert.deepStrictEqual(j.sent, ['connect']);
     assert.ok(MADE.connect.made(h));
     h.handle.dispose();
 
     const there = { ...STEADY, account: 'maya@example.com' };
-    for (const [was, now, shown] of [
-      [NONE, there, true],
-      [NONE, { ...there, account: 'other@example.com' }, false],
-      [NONE, { ...there, auth_mode: 'gmail_api' }, false],
-      [NONE, { ...there, provider: 'imap' }, false],
-      [NONE, { ...there, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected' }, false],
-      [there, there, false],
+    for (const [now, shown] of [
+      [there, true],
+      [{ ...there, account: 'other@example.com' }, false],
+      [{ ...there, auth_mode: 'gmail_api' }, false],
+      [{ ...there, provider: 'imap' }, false],
+      [{ ...there, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected' }, false],
     ]) {
       const one = await open(NONE);
       let answer = null;
-      one.j.snap = was;
       one.j.fate = new Promise((resolve) => { answer = resolve; });
       await MADE.connect.press(one.h);
       one.j.snap = now;
@@ -5743,6 +6196,31 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       left.h.handle.dispose();
     });
   }
+
+  await test('a password typed while the one before is out stays', async () => {
+    const { h, j } = await open(STEADY);
+    await act(h, 'toggle-password');
+    h.root.querySelector('#email-new-password').input(PASSWORD);
+    j.fate = 'slow';
+    await act(h, 'save-password');
+    h.root.querySelector('#email-new-password').input('newer pass word');
+    j.answer();
+    await settle();
+    assert.ok(says(h, 'journal.window.sources.email.attention.password.saved'));
+    assert.strictEqual(h.root.querySelector('#email-new-password').value, 'newer pass word');
+    j.fate = null;
+    await act(h, 'save-password');
+    assert.ok(!h.root.querySelector('#email-new-password') && !says(h, UNSURE));
+    assert.deepStrictEqual([j.sent, h.shell.questions.length], [['password', 'password'], 0]);
+    h.handle.dispose();
+  });
+
+  await test('a late reply to a connect whose mailbox is gone again leaves what the owner typed', async () => {
+    const { h, reply } = await inDoubt('connect');
+    await reply({ success: true, status: STEADY });
+    assert.ok(MADE.connect.kept(h) && !says(h, UNSURE));
+    h.handle.dispose();
+  });
 
   await test('a password is kept with no change in doubt, and two presses are one request', async () => {
     kept.clear();
@@ -5834,7 +6312,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   });
 
   await test('a password that is typed after one was sent stays when that one is answered late', async () => {
-    const { h, j, reply } = await inDoubt('recoverPassword', { ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected' });
+    const rejected = { ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected' };
+    const same = await inDoubt('recoverPassword', rejected);
+    await same.reply({ success: true, status: same.j.snap });
+    assert.ok(!says(same.h, UNSURE));
+    assert.strictEqual(same.h.root.querySelector('#email-new-password').value, '', 'the one that was sent goes');
+    same.h.handle.dispose();
+
+    const { h, j, reply } = await inDoubt('recoverPassword', rejected);
     h.root.querySelector('#email-new-password').input('newer pass word');
     await reply({ success: true, status: j.snap });
     assert.ok(!says(h, UNSURE));

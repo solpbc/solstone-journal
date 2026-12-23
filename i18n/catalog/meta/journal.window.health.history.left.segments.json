@@ -1,0 +1,30 @@
+{
+  "description": "How many segments from earlier days are left. Listed only when there are some.",
+  "context": "Journal window, status view. How many segments from earlier days are left. Listed only when there are some.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e70b1a54e5a5df25301b6b2658ce5f6643fd7c51e0e5f133302d948818363046",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

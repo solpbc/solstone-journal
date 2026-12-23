@@ -104,8 +104,10 @@
       signInCancellation: null,
       pending: null,
       // The address of a sign-in works once: it is kept nowhere but here, and
-      // only while its attempt is open.
+      // only while its attempt is open. One the app handed over, which the owner
+      // never typed, goes with a lock.
       pasteDraft: '',
+      pasteHanded: false,
       pasteError: '',
       signInError: '',
       actionError: '',
@@ -405,6 +407,7 @@
 
     function forgetReturn() {
       state.pasteDraft = '';
+      state.pasteHanded = false;
       const field = root.querySelector('#plaudPasteUrlInput');
       if (field) field.value = '';
     }
@@ -777,10 +780,11 @@
           },
           finish: async ({ attemptId, callbackUrl, started, signal }) => {
             let took = null;
+            state.pasteDraft = callbackUrl;
+            state.pasteHanded = true;
             outcome = await during(() => finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer)));
             if (outcome.state === 'pending' && outcome.ours && !ended() && !signal.aborted) {
               // Its attempt is still open, so the address can be sent from here.
-              state.pasteDraft = callbackUrl;
               const waiting = awaitAttempt({
                 mode: 'paste', attemptId, authorizeUrl: started.authorizeUrl, showPaste: true, signal,
               });
@@ -1077,6 +1081,7 @@
           urlInput.value = state.pasteDraft;
           urlInput.addEventListener('input', () => {
             state.pasteDraft = urlInput.value;
+            state.pasteHanded = false;
             if (state.pasteError) {
               state.pasteError = '';
               const e = root.querySelector('#plaudPasteErr');
@@ -1284,6 +1289,7 @@
       restoreFocus(held, explicitFocusIds);
     }
 
+    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (state.pasteHanded) forgetReturn(); });
     // A poll reads on return by itself.
     ctx.onReturn(() => (state.data ? readAgain(state.stopPoll ? PREFS : [readStatus, ...PREFS], true) : loadInitial(true)));
 

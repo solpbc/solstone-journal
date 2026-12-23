@@ -869,7 +869,7 @@ async function runStravaFacetAnswerNamesItsQuestion() {
   ]) {
     const harness = stravaFacetHarness({});
     harness.elements.guidedFacet = slot;
-    vm.runInContext('let facetAnswering = false;', harness.context);
+    vm.runInContext('let facetAnswering = null;', harness.context);
     for (const name of ['loadStravaFacet', 'answerStravaFacet']) {
       vm.runInContext(functionSource(workspace, name), harness.context);
     }
@@ -922,7 +922,7 @@ async function runSourceTimeAndProgressIdentityStaySeparate() {
       const sourceTime = '20260623_183000';
       const recordId = '20260623_183001';
       const h = makeHarness({ guidedStartBtn: '', guidedSettingInput: '',
-        startBtn: '', timestampInput: sourceTime, savedPath: '/saved', settingInput: '' });
+        startBtn: '', timestampInput: sourceTime, savedPath: '/saved', settingInput: '', detectModal: '' });
       h.context.IMPORT_TERMINAL_EVENTS = new Set(['completed', 'error', 'declined']);
       h.context.fetch = async (url, options) => {
         h.requests.push({ url, options });

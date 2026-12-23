@@ -1854,6 +1854,19 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     first.h.dispose();
   });
 
+  await test('a photo that was added after the owner was told of the doubt is found on the next press, and not asked about', async () => {
+    const { h, j } = await open({ ...STEADY, ...LEFT });
+    j.fate = 'late';
+    await CHANGES.include.press(h);
+    assert.ok(says(h, UNSURE));
+    j.land();
+    j.fate = null;
+    await CHANGES.include.press(h);
+    assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [1, 0]);
+    assert.ok(CHANGES.include.made(h) && !says(h, UNSURE));
+    h.shell.dispose();
+  });
+
   await test('a redraw keeps focus, and an answer leaves an open question open', async () => {
     const { h, j } = await open({ ...STEADY, ...LEFT });
     const button = h.root.querySelector('[data-action="pause"]');

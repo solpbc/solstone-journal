@@ -4160,6 +4160,24 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.deepStrictEqual(p.notices.map((notice) => notice.title), [settingRefused.body.error]);
   });
 
+  for (const [name, change] of Object.entries(changes).filter(([, { refusal }]) => refusal)) {
+    await test(`${name}: refused once the owner is on another page, where its line can't be read, is told there`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'held';
+      t.timed();
+      await t.press(125000);
+      assert.ok(change.line(p).includes(unconfirmed(p)), `unconfirmed first (${change.line(p)})`);
+      p.window.history.pushState(null, '', `#runs/${RUN_DAY}`);
+      p.window.fire({ type: 'hashchange' });
+      await settle();
+      assert.ok(shownSections(p).includes('runs') && p.notices.length === 0, 'runs is open, and nothing is told yet');
+      t.refuse();
+      await run(p, 3000);
+      assert.ok(p.notices.length === 1 && p.window.location.hash === `#runs/${RUN_DAY}`, `told once, and the owner stays (${p.notices.length})`);
+      if (!change.refusal.says) assert.strictEqual(p.notices[0].title, change.refusal.body.error);
+    });
+  }
+
   await test('a key that turns out saved leaves an owner who is typing another where they are', async () => {
     const { p, t } = await lossy(changes['save a key']);
     t.mode = 'held';
@@ -4492,13 +4510,117 @@ module.exports = async function thinkingContractCases(crateDir) {
   }
 
   // What says a change is saved without the reads after it.
+  // What the page says thinks now: the cards, the line above them and the receipt.
+  const pill = (p, lane) => p.byId(`${lane}LanePill`).textContent;
+  const lanes = (p) => ['confidential', 'local', 'byo'].map((lane) => pill(p, lane)).join();
+  const says = (p, key, args = []) => p.window.JournalI18n.render(`journal.window.thinking.${key}`, args);
+  const offReceipt = (p) => (shows(p, 'confidentialOffReceipt') ? p.byId('confidentialOffReceiptText').textContent : '');
+  const nobodyKnows = (p, word = 'copy.checking') => {
+    const unknown = says(p, word);
+    assert.strictEqual(lanes(p), [says(p, 'status.off'), unknown, unknown].join());
+    assert.strictEqual(p.byId('thinkingActiveValue').textContent, unknown);
+    assert.strictEqual(offReceipt(p), says(p, 'thinking.response.error.or.detail.confidential.processing.is.not.active'));
+    assert.ok(!['local', 'confidential', 'byo'].some((lane) => p.byId(`lane-${lane}`).classList.contains('active')), 'no card is the active one');
+    return true;
+  };
+  // Turned off with one provider to go back to, and `now` that thinks by then.
+  const turnOff = (before, now = before) => Object.assign({}, changes['turn off confidential processing'], {
+    journal: () => {
+      const j = changes['turn off confidential processing'].journal();
+      j.providers.confidential_fallback = { prior_provider: before };
+      return j;
+    },
+    commit: (j) => {
+      j.providers = Object.assign(clone(confOff), { active: { provider: now, model: 'gpt-lab' } });
+      Object.assign(j.providers.active_lane, { lane: now === 'local' ? 'local' : 'byo', confidential_enabled: false });
+      j.providers.provider_status = Object.assign({}, j.providers.provider_status, { [now]: Object.assign({}, j.providers.provider_status?.[now], { configured: true }) });
+      j.providers.brain = Object.assign({}, j.providers.brain, { state: 'ready', headline: 'thinking is ready' });
+    },
+  });
+  // From the moment it is saved no read is answered, until `link.on` again.
+  const unread = (p, t) => {
+    const link = { on: false };
+    p.holds.unshift((call) => {
+      if (link.on || !t.commits || call.method !== 'GET') return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    return link;
+  };
+
+  await test('turned off, and then no read is answered: no card says it is active, and the page reads on by itself until one says what thinks', async () => {
+    const { p, t } = await lossy(turnOff('openai'));
+    const link = unread(p, t);
+    await t.press(20000);
+    assert.ok(t.sent === 1 && t.free() && shownSections(p).includes('main'), 'it is off');
+    nobodyKnows(p);
+    link.on = true;
+    await run(p, 5000);
+    assert.ok(pill(p, 'confidential') === says(p, 'status.off') && pill(p, 'byo') === says(p, 'status.active'), `then it is known (${lanes(p)})`);
+    assert.strictEqual(offReceipt(p), says(p, 'confidential.off.receipt.key', [['provider', 'OpenAI']]));
+    assert.strictEqual(p.byId('thinkingActiveValue').textContent, 'thinking is ready');
+    const asked = p.reads(at('providers')).length;
+    await run(p, 60000, 1000);
+    assert.strictEqual(p.reads(at('providers')).length, asked);
+  });
+
+  await test('what thinks after a turn-off is asked for a while and no longer', async () => {
+    const { p, t } = await lossy(turnOff('openai'));
+    unread(p, t);
+    await t.press(20000);
+    const asked = p.reads(at('providers')).length;
+    await run(p, 300000, 1000);
+    const more = p.reads(at('providers')).length - asked;
+    assert.ok(more > 5, `it is asked for (${more})`);
+    nobodyKnows(p, 'window.state.text.couldn.t.check');
+    await run(p, 300000, 1000);
+    assert.strictEqual(p.reads(at('providers')).length - asked, more);
+  });
+
+  for (const [how, away, back] of [
+    ['behind a lock', (p) => p.lock(), (p) => p.unlock()],
+    ['while the page is hidden', (p) => p.hide(true), (p) => p.hide(false)],
+    ['while the link is lost', (p) => p.lose(), (p) => p.link()],
+  ]) {
+    await test(`what thinks after a turn-off isn't asked for ${how}`, async () => {
+      const { p, t } = await lossy(turnOff('openai'));
+      const link = unread(p, t);
+      await t.press(20000);
+      away(p);
+      await run(p, 3500, 500);
+      const asked = p.reads(at('providers')).length;
+      await run(p, 60000, 1000);
+      assert.strictEqual(p.reads(at('providers')).length, asked);
+      link.on = true;
+      back(p);
+      await run(p, 5000, 500);
+      assert.ok(p.reads(at('providers')).length > asked && pill(p, 'byo') === says(p, 'status.active'), `then it is (${lanes(p)})`);
+    });
+  }
+
+  await test('a turn-off that is answered once the owner is elsewhere leaves no card active either', async () => {
+    const { p, t } = await lossy(turnOff('openai'));
+    t.mode = 'held';
+    t.timed();
+    await t.press(70000);
+    assert.ok(changes['turn off confidential processing'].line(p).includes(unconfirmed(p)), 'unconfirmed first');
+    await pressFrom(p, p.q('[data-view="confidential-setup"] [data-open-view="main"]'), 500);
+    const link = unread(p, t);
+    t.answer();
+    await settle();
+    assert.ok(shownSections(p).includes('main') && lanes(p) === [says(p, 'status.off'), says(p, 'copy.checking'), says(p, 'copy.checking')].join(), `it is off at once (${lanes(p)})`);
+    link.on = true;
+    await run(p, 5000);
+    assert.strictEqual(pill(p, 'byo'), says(p, 'status.active'));
+  });
+
   const known = {
     'clear a key': changes['clear a key'].done,
     'let a model think': changes['let a model think'].done,
     'save the schedule': changes['save the schedule'].done,
     // Whether it runs can't be read, and the line may say that.
     'turn on local': (p) => !shows(p, 'localActivate') && !changes['turn on local'].line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')),
-    'turn off confidential processing': changes['turn off confidential processing'].done,
+    'turn off confidential processing': (p) => changes['turn off confidential processing'].done(p) && nobodyKnows(p),
     'keep audio at home': changes['keep audio at home'].done,
     'save an endpoint': changes['save an endpoint'].done,
     'clear an endpoint': changes['clear an endpoint'].done,
@@ -4666,6 +4788,21 @@ module.exports = async function thinkingContractCases(crateDir) {
       assert.ok(p.byId('byoKeyInput').value === 'sk-other' && shows(p, 'byoPastePanel') && p.byId('byoKeyStatus').textContent === '', `${mode}: the other provider's page is as it was`);
       if (mode === 'ok') assert.ok(p.notices.length === 0, 'nothing to tell');
       else assert.ok(p.notices.length === 1 && p.notices[0].title === 'GPT' && p.notices[0].message === p.window.SolWrites.unsettledText('unconfirmed'), `one notice, naming the key's provider (${JSON.stringify(p.notices)})`);
+    }
+  });
+
+  await test('a key failure is gone once the owner has been to another provider and back, like the key it was about', async () => {
+    const { p, t } = await lossy(changes['save a key']);
+    t.mode = 'held';
+    t.timed();
+    await t.press(500);
+    t.refuse();
+    await run(p, 3000);
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, settingRefused.body.error);
+    for (const provider of ['anthropic', 'openai']) {
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q(`[data-byo-provider="${provider}"]`), 200);
+      assert.ok(shows(p, 'byoPastePanel') && p.byId('byoKeyInput').value === '' && p.byId('byoKeyStatus').textContent === '', `${provider}: a fresh page (${p.byId('byoKeyStatus').textContent})`);
     }
   });
 
@@ -4886,20 +5023,26 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(shows(p, 'confidentialLaneOperationLink') && !change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'its link shows, and the old sentence is gone');
   });
 
-  await test('a turn-on refused because one is open already shows the open one, and follows it', async () => {
-    const change = changes['turn on confidential processing'];
-    const { p, t, j } = await lossy(change);
-    p.holds.unshift((call) => {
-      if (call.method !== 'POST' || call.url !== at('confidential/enable')) return false;
-      Promise.resolve().then(() => { change.commit(j); call.answer({ error: 'busy', reason_code: 'service_busy' }, 503); });
-      return true;
+  for (const when of ['before the press', 'by the press']) {
+    await test(`a turn-on refused because one is open already shows the open one, and follows it (opened ${when})`, async () => {
+      const change = changes['turn on confidential processing'];
+      const { p, t, j } = await lossy(change);
+      if (when === 'before the press') change.commit(j);
+      p.holds.unshift((call) => {
+        if (call.method !== 'POST' || call.url !== at('confidential/enable')) return false;
+        Promise.resolve().then(() => {
+          if (when === 'by the press') change.commit(j);
+          call.answer({ error: 'busy', reason_code: 'service_busy' }, 503);
+        });
+        return true;
+      });
+      await t.press(1000);
+      assert.ok(shows(p, 'confidentialLaneOperationLink') && !shows(p, 'confidentialEnable'), `its link shows (${change.line(p)})`);
+      const asked = p.reads(at('providers')).length;
+      await run(p, 9000);
+      assert.ok(p.reads(at('providers')).length > asked, 'and it is followed');
     });
-    await t.press(1000);
-    assert.ok(shows(p, 'confidentialLaneOperationLink') && !shows(p, 'confidentialEnable'), `its link shows (${change.line(p)})`);
-    const asked = p.reads(at('providers')).length;
-    await run(p, 9000);
-    assert.ok(p.reads(at('providers')).length > asked, 'and it is followed');
-  });
+  }
 
   await test('a sign-in start whose reply was lost leaves nothing open, here or for a reload', async () => {
     const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'none', overrides: { [`GET ${at('chatgpt/status')}`]: { signed_in: false } } });

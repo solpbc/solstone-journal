@@ -1,0 +1,30 @@
+{
+  "description": "Title over the folders the journal made itself when it could not file an activity.",
+  "context": "Journal window, status view. Title over the folders the journal made itself when it could not file an activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c681f214d8b92bf6ce88341e25ca15f8df0c1fd03cada3622e2006aa511f75f4",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

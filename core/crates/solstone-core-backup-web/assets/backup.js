@@ -414,6 +414,7 @@
   // The key change that is running, or ran last, was asked for here.
   let rotatedHere = false;
   let statusRead = null;
+  let statusDrawn = 0;
   let readAtRest = null;
   let changesOut = 0;
   // The page is back in use, and its read waits for a change that is out.
@@ -437,6 +438,8 @@
     'pause', 'resume', 'destination-edit', 'switch-confirm', 'switch-restore-first', 'existing-confirm',
   ]);
   let destinationEditing = false;
+  // Tells one edit from the next.
+  let destinationEdits = 0;
   // What the server last saved from the first set-up's form, as it was sent.
   let destinationSaved = null;
   // The storage an owner is being asked about, kept from when it was asked: the
@@ -1657,6 +1660,8 @@
     setText('[data-operation-phase]', labelForPhase(operation.phase));
     const spinner = banner.querySelector('.backup-spinner');
     if (spinner) spinner.hidden = !operationActive(operation);
+    // The press opens it too, but its reply can be lost and its window blocked.
+    setElementHidden('[data-action="open-portal"]', !operation.portal_url || !operationActive(operation));
     const defaultErrorLabel =
       operation.kind === 'offload_restore'
         ? offloadRestoreReasonLabel(operation.reason_code)
@@ -1688,7 +1693,7 @@
   }
 
   function renderStatus() {
-    window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
+    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
     const schedule = root.querySelector('[data-backup-schedule-note]');
     if (schedule) {
       schedule.textContent = backupStatusCurrent ? window.BackupStatus.scheduleNote(state) : '';
@@ -1725,13 +1730,16 @@
     // An absent history field can still have an intact successful attempt.
     // Explicit null means success history is unknown, not "never backed up".
     const success = window.BackupStatus.lastSuccessfulCopy(lastBackup);
+    const latestIsSuccess = Boolean(success && lastBackup.status === 'ok'
+      && lastBackup.time === success.time
+      && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
+      && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
     const attempt = root.querySelector('[data-backup-attempt]');
-    if (attempt) {
-      attempt.hidden = Boolean(success && lastBackup.status === 'ok'
-        && lastBackup.time === success.time
-        && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
-        && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
-    }
+    if (attempt) attempt.hidden = latestIsSuccess;
+    // The summary already says when this copy finished. The tile stays for
+    // anything the summary doesn't say about it.
+    setElementHidden('[data-backup-success]', latestIsSuccess && Boolean(summary.saysFinished)
+      && state.last_success_current_setup === true);
     setTextWithTitle('[data-last-successful-backup]', success
       ? timestampDisplay(success.time)
       : { text: statusLabels.backup_history_unknown || '', title: '' });
@@ -1878,6 +1886,20 @@
     if (title) window.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action: where });
   }
 
+  // Stands for what was sent wherever it is only told from the next one, so that
+  // no key or password is kept there. The same text gives the same mark, on this
+  // page only.
+  let salt = null;
+  function markOf(text) {
+    salt ??= window.crypto.getRandomValues(new Uint32Array(2));
+    let [a, b] = salt;
+    for (const char of text) {
+      a = Math.imul(a ^ char.codePointAt(0), 2654435761);
+      b = Math.imul(b ^ char.codePointAt(0), 1597334677);
+    }
+    return `${a >>> 0}.${b >>> 0}`;
+  }
+
   // One change to the journal, sent once. When its reply is lost, writes.js
   // looks for the change in the saved status. Answers with the reply, or with
   // the status that shows the change; throws what to tell the owner. `tell`
@@ -1888,19 +1910,22 @@
   // `starts` is for what runs on after its reply. `over` says of a status whether
   // an older press, found to have been made, is finished with; then this one goes.
   async function change(path, body, options) {
+    const drawn = statusDrawn;
     changesOut += 1;
     try {
       return await changed(path, body, options);
     } finally {
       changesOut -= 1;
-      if (returnOwed && !changesOut && !window.solContinuity.resting()) refreshChangedStatus();
+      // The reply drawn next can be older than a status drawn since the press.
+      const older = options.shown && drawn !== statusDrawn;
+      if ((returnOwed || older) && !changesOut && !window.solContinuity.resting()) refreshChangedStatus();
     }
   }
 
   async function changed(path, body, {
     subject, tell, shown, first, starts = false, over, seen = (read) => read, refused = [400, 409], ...options
   }) {
-    const sent = body ? JSON.stringify(body) : undefined;
+    let sent = body ? JSON.stringify(body) : undefined;
     const where = window.location.pathname;
     let read = null;
     let unsent = false;
@@ -1930,7 +1955,7 @@
     }
     const settle = () => window.SolWrites.settle(page, {
       subject,
-      intent: `${path} ${sent || ''}`,
+      intent: `${path} ${markOf(sent || '')}`,
       send: async () => {
         if (first) {
           unsent = true;
@@ -1945,12 +1970,14 @@
           }
           unsent = false;
         }
-        return page.read(path, {
+        const request = {
           method: 'POST',
           headers: sent ? { 'Content-Type': 'application/json' } : {},
           body: sent,
           noAuthRedirect: true,
-        });
+        };
+        sent = null;
+        return page.read(path, request);
       },
       refused,
       async late(answer) {
@@ -2009,6 +2036,7 @@
           if (payload?.success !== true) throw new Error('backup status unavailable');
           backupStatusCurrent = Boolean(window.BackupStatus.select(payload).snapshot);
           applyPayload(payload);
+          statusDrawn += 1;
           followShownKey(payload);
           settleDoubts(payload);
           failure = null;
@@ -2021,6 +2049,7 @@
           window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null);
           setElementHidden('[data-backup-schedule-note]', true);
           setElementHidden('[data-last-successful-backup-setup]', true);
+          setElementHidden('[data-backup-success]', false);
         }
       } while (statusReadAgain && workspaceCurrent());
       if (failure) throw failure;
@@ -2219,6 +2248,7 @@
   // Beside the control that was pressed, where nothing else says what became
   // of it. The banner at the top is only there while it has an operation.
   let actionNote = null;
+  let actionNoted = null;
 
   function showActionNote(button, err) {
     if (err?.dropped) return;
@@ -2226,6 +2256,7 @@
     actionNote = null;
     const text = errorText(err);
     if (!text) return;
+    actionNoted = button;
     actionNote = document.createElement('p');
     actionNote.className = 'backup-error';
     actionNote.setAttribute('data-action-error', '');
@@ -2238,7 +2269,17 @@
     return Array.from(root.querySelectorAll('[data-backup-panel]')).find((item) => !item.hidden);
   }
 
-  // One press of each control at a time.
+  // One press of each control at a time, and one of those that change the same thing.
+  const ONE_AT_A_TIME = {
+    pause: 'paused',
+    resume: 'paused',
+    'offload-enable': 'offload',
+    'offload-save': 'offload',
+    'offload-disable': 'offload',
+    'offload-restore-day': 'restore',
+    'switch-restore-first': 'restore',
+    'teardown-restore-first': 'restore',
+  };
   const pressing = new Set();
 
   async function once(press, button, act) {
@@ -2519,25 +2560,30 @@
 
   // What a status says of the destination in `body`. With the same place as
   // before only the credentials change, and those never come back to the page.
+  const isAt = ({ repository, backend }, { destination }) => destination?.repository === repository
+    && destination.backend === backend && destination.credentials_set === true;
   function movedTo({ repository, backend }) {
-    const there = ({ destination }) => destination?.repository === repository
-      && destination.backend === backend && destination.credentials_set === true;
     let was = true;
-    return { first(read) { was = there(read); }, shown: (read) => !was && there(read) };
+    return {
+      first(read) { was = isAt({ repository, backend }, read); },
+      shown: (read) => !was && isAt({ repository, backend }, read),
+    };
   }
 
-  // Checking storage can take more than a minute. The 502 and 503 that name a
-  // reason come before anything is saved; a gateway's name none.
+  // Checking storage can take more than a minute. These 502 and 503 come before
+  // anything is saved; a gateway's name no reason, and the journal's own gate
+  // names another.
   function changeDestination(body, moved, tell) {
     return change('/app/backup/destination', body, {
       subject: 'destination', kind: 'destination', repeatable: true, limitMs: 300000, ...moved, tell,
       refused: ({ status, reasonCode }) => status === 400 || status === 409
-        || ((status === 502 || status === 503) && Boolean(reasonCode)),
+        || (status === 502 && Boolean(reasonCode)) || reasonCode === 'restic_unavailable',
     });
   }
 
   async function saveDestination(form, tell) {
     const body = destinationBody(form);
+    const mark = markOf(JSON.stringify(body));
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
@@ -2545,14 +2591,14 @@
     try {
       const payload = await changeDestination(body, movedTo(body), (err) => {
         if (err === null) {
-          destinationSaved = JSON.stringify(body);
+          destinationSaved = mark;
           syncDestinationInUse();
         }
         tell(err);
       });
       const status = payload.destination_status || {};
       const saved = status.saved !== false;
-      if (saved) destinationSaved = JSON.stringify(body);
+      if (saved) destinationSaved = mark;
       applyPayload(payload);
       if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
@@ -2570,7 +2616,7 @@
     if (!form || !line) return;
     const body = destinationBody(form);
     const typed = Boolean(body.repository) || credentialsFilled(body) !== 'none';
-    const unsaved = typed && JSON.stringify(body) !== destinationSaved;
+    const unsaved = typed && markOf(JSON.stringify(body)) !== destinationSaved;
     const repository = (state.destination || {}).repository || '';
     const enable = root.querySelector('[data-action="enable-backup"]');
     if (enable) setButtonDisabled(enable, unsaved);
@@ -2587,7 +2633,7 @@
     setElementHidden('[data-destination-actions]', false);
   }
 
-  // `edit` is the change that was refused, as it was sent.
+  // `edit` is the change that was refused, as it was sent but for its secrets.
   function openExistingGate(repository, edit) {
     hideSwitchGate();
     existingBackup = { repository, edit };
@@ -2628,7 +2674,8 @@
     if (!existingBackup) return;
     const { repository, edit } = existingBackup;
     if (edit) {
-      await sendDestinationEdit(Object.assign({}, edit, { use_existing_backup: repository }));
+      const { credentials } = destinationBody(root.querySelector('[data-destination-form]'));
+      await sendDestinationEdit(Object.assign({}, edit, { credentials, use_existing_backup: repository }));
       return;
     }
     hideExistingGate();
@@ -2682,6 +2729,7 @@
   function openDestinationEdit() {
     const form = root.querySelector('[data-destination-form]');
     if (!form) return;
+    destinationEdits += 1;
     const destination = state.destination || {};
     form.elements.repository.value = destination.repository || '';
     form.elements.backend.value = destination.backend === 'b2' ? 'b2' : 's3';
@@ -2757,15 +2805,27 @@
 
   async function sendDestinationEdit(body) {
     const form = root.querySelector('[data-destination-form]');
-    const typed = JSON.stringify(destinationBody(form));
-    const moved = movedTo(body);
+    const typed = markOf(JSON.stringify(destinationBody(form)));
+    const { credentials: _secret, ...edit } = body;
+    const opened = destinationEdits;
+    const isOpen = () => destinationEditing && destinationEdits === opened;
+    // The check can take minutes. What was typed or opened since is left alone.
+    const close = (savedMessage) => {
+      if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
+      if (!isOpen()) return;
+      destinationMessage('', null);
+      if (markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+    };
     const tell = (err) => {
-      if (err?.dropped) destinationMessage('', null);
-      else if (err === null) {
-        // Known to be saved only now: what was typed since is left alone.
-        destinationMessage('', null);
-        if (destinationEditing && JSON.stringify(destinationBody(form)) === typed) closeDestinationEdit(offloadMessages.saved);
-      } else if (err.reason_code === 'existing_backup') openExistingGate(body.repository, body);
+      if (err === null) close(offloadMessages.saved);
+      else if (!isOpen()) {
+        if (!err.dropped) {
+          window.AppServices?.notifications?.show({
+            icon: 'triangle-alert', title: editRefusal(err), message: edit.repository, action: window.location.pathname,
+          });
+        }
+      } else if (err.dropped) destinationMessage('', null);
+      else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
       else destinationMessage(editRefusal(err), 'refused');
     };
     hideSwitchGate();
@@ -2774,18 +2834,18 @@
     const save = root.querySelector('[data-destination-save]');
     if (save) save.disabled = true;
     try {
-      const payload = await changeDestination(body, moved, tell);
+      const payload = await changeDestination(body, movedTo(body), tell);
       applyPayload(payload);
       const status = payload && payload.destination_status;
-      if (!status && moved.shown(payload)) {
-        closeDestinationEdit(offloadMessages.saved);
+      if (!status && isAt(body, payload)) {
+        close(offloadMessages.saved);
         return;
       }
       if (!status || (status.change !== 'credentials' && !status.reason_code && payload.ok !== true)) {
-        destinationMessage(copy.error_intro || '', 'refused');
+        tell({});
         return;
       }
-      closeDestinationEdit(status.change === 'credentials' ? editCopy.saved_credentials
+      close(status.change === 'credentials' ? editCopy.saved_credentials
         : status.reason_code === 'repo_missing' ? editCopy.saved_new : editCopy.saved_existing);
     } catch (err) {
       tell(err);
@@ -2829,7 +2889,7 @@
           return;
         }
         const day = button.getAttribute('data-offload-day-value') || '';
-        await once(`${action} ${day}`, button, () => {
+        await once(ONE_AT_A_TIME[action] || `${action} ${day}`, button, () => {
           showActionNote(button, null);
           return act(action, day, tell);
         });
@@ -2857,7 +2917,9 @@
       destinationMessage(errorText(err), 'refused');
     } else {
       // The gate that confirms a key change is closed by then.
-      showActionNote(action.startsWith('rotate-') ? root.querySelector('[data-action="rotate-key"]') : button, err);
+      const pressed = action.startsWith('rotate-') ? root.querySelector('[data-action="rotate-key"]') : button;
+      // One that is done after all takes away only what was said of itself.
+      if (err !== null || actionNoted === pressed) showActionNote(pressed, err);
     }
   }
 
@@ -2927,10 +2989,13 @@
       const payload = await startOperation('/app/backup/enable-hosted', null, 'enable_hosted', tell);
       maybeOpenPortal(payload);
     }
+    if (action === 'open-portal') maybeOpenPortal(state);
     if (action === 'backup-now') {
       // Acceptance returns an earlier status snapshot, not this run's result.
       // No read shows that a run was asked for, so only its reply can say so.
-      await change('/app/backup/backup-now', null, { subject: 'backup-now', kind: 'run', refused: [409], tell });
+      await change('/app/backup/backup-now', null, {
+        subject: 'backup-now', kind: 'run', refused: [409, 'backup_unavailable'], tell,
+      });
       await refreshChangedStatus();
     }
     if (action === 'rotate-key') {
@@ -2969,6 +3034,7 @@
         offloadState.payload.backup_only.total_bytes;
       showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
       await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell);
+      if (root.querySelector('[data-teardown-gate]')?.hidden) return;
       resetTeardownGate();
       root.querySelector('[data-action="teardown-open"]')?.focus?.();
     }

@@ -1476,7 +1476,7 @@ asyncCase('the look for one pin is answered after another was saved: both stay s
 asyncCase('one of two pins is settled before the owner leaves: the page they return to shows the other', async () => {
   const harness = createHarness({ pinned: ['search'] });
   renderChrome(harness, 'more');
-  pinJournal(harness, 'ok');
+  const journal = pinJournal(harness, 'ok');
   const { apiJson } = harness.window;
   const give = {};
   harness.window.apiJson = async (url, options) => {
@@ -1497,6 +1497,26 @@ asyncCase('one of two pins is settled before the owner leaves: the page they ret
   give.body();
   await painted;
   assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+  assert.strictEqual(journal.reads, 0, 'a pin that was answered is looked up');
+});
+
+asyncCase('a pin nobody could confirm, and the page they return to can\'t look it up: it is drawn all the same', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  pinJournal(harness, 'never');
+  const { apiJson } = harness.window;
+  let silent = false;
+  harness.window.apiJson = (url, options) => (url === '/api/shell' && silent ? new Promise(() => {}) : apiJson(url, options));
+  const root = await paintMore(harness);
+  silent = true;
+  pressPin(root, 'map');
+  await settle();
+  harness.window.SolViews.dispose();
+  root.innerHTML = '';
+  let timer;
+  await Promise.race([paintMore(harness, { timeout: 30 }), new Promise((resolve) => { timer = setTimeout(resolve, 4000); })]);
+  clearTimeout(timer);
+  assert.ok(root.querySelector('[data-pin-view="map"]'), 'the page still waits');
 });
 
 asyncCase('a pin nothing has answered yet doesn\'t hold the page back, and is shown once it is', async () => {
@@ -3038,6 +3058,132 @@ asyncCase('the status pane adopts the workspace already on the page when its scr
   });
   assert.strictEqual(pane.parentElement.id, 'healthSystemDetails');
   assert.strictEqual(pane.hidden, false);
+});
+
+asyncCase('a version the owner can act on shows outside the closed technical details, and goes back when it is settled', async () => {
+  const answer = {};
+  const fetchResponses = { '/api/system/status': { status: 200, body: '' } };
+  const harness = createHarness({ fetchResponses });
+  const { document } = harness;
+  const pane = document.getElementById('status-pane');
+  const add = (id, parent) => {
+    const element = document.createElement('div');
+    element.id = id;
+    parent.appendChild(element);
+    return element;
+  };
+  const section = add('version-section', pane);
+  const door = document.createElement('div');
+  pane.appendChild(door);
+  add('notice-history-link', door);
+  const polls = [];
+  harness.window.setInterval = (fn, ms) => { if (ms === 60000) polls.push(fn); return 0; };
+  harness.context.setTimeout = () => 0;
+  await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+    appName: 'health',
+    fragmentText: '<section id="healthVersionNotice" hidden></section><section id="healthSystemDetails"></section>',
+  });
+  const reads = async (version, security = {}) => {
+    fetchResponses['/api/system/status'].body = JSON.stringify({ ok: true, capture: { status: 'active', clients: [] }, version, security });
+    if (!answer.loaded) {
+      answer.loaded = true;
+      vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+    } else polls[0]();
+    for (let turn = 0; turn < 6; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+  };
+  const settled = { current: '2.0.0', availability: 'not_available' };
+  const notice = document.getElementById('healthVersionNotice');
+  const outside = (label) => {
+    assert.strictEqual(section.parentElement, notice, label);
+    assert.strictEqual(notice.hidden, false, label);
+  };
+  const inside = (label) => {
+    assert.strictEqual(section.parentElement, pane, label);
+    assert.ok(pane.children.indexOf(section) < pane.children.indexOf(door), `${label}: in its own place`);
+    assert.strictEqual(notice.hidden, true, label);
+  };
+  await reads(settled);
+  inside('up to date');
+  for (const [label, version, security] of [
+    ['an update', { current: '2.0.0', availability: 'available', latest: '2.1.0' }],
+    ['a security flag', settled, { flags: [{ subject: 'journal' }] }],
+    ['the question about automatic updates', { ...settled, automatic: { eligible: true, choice: 'unasked' } }],
+    ['paused automatic updates', { ...settled, automatic: { choice: 'on', paused: true } }],
+  ]) {
+    await reads(version, security);
+    outside(label);
+    await reads(settled);
+    inside(`after ${label}`);
+  }
+  await reads({ current: '2.0.0', availability: 'unknown' });
+  inside('nothing to act on');
+  await reads({ current: '2.0.0', availability: 'unknown' }, { state: 'unconfirmed' });
+  outside("a security check that couldn't finish");
+});
+
+asyncCase('a link to the version lands above the fold once the first status read says it is there', async () => {
+  const needsYou = { ok: true, capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, security: { state: 'unconfirmed' } };
+  for (const [status, body, landing] of [[200, needsYou, 'healthVersionNotice'], [200, { ...needsYou, security: {} }, 'healthSystemDetails'], [500, {}, 'healthSystemDetails']]) {
+    const harness = createHarness({ fetchResponses: { '/api/system/status': { status, body: JSON.stringify(body) } } });
+    const { document } = harness;
+    const pane = document.getElementById('status-pane');
+    for (const [id, parent] of [['version-section', pane], ['door', pane], ['notice-history-link', 'door']]) {
+      const element = document.createElement('div');
+      element.id = id;
+      (parent === 'door' ? document.getElementById('door') : parent).appendChild(element);
+    }
+    harness.window.setInterval = () => 0;
+    harness.context.setTimeout = () => 0;
+    harness.window.location.hash = '#healthSystemDetails';
+    await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+      appName: 'health',
+      fragmentText: '<section id="healthVersionNotice" hidden></section><section id="healthSystemDetails"></section>',
+    });
+    const landed = [];
+    let placed = 0;
+    for (const id of ['healthVersionNotice', 'healthSystemDetails']) {
+      const element = document.getElementById(id);
+      element.getBoundingClientRect = () => ({ top: 0 });
+      element.scrollIntoView = () => landed.push(id);
+    }
+    document.addEventListener('health:version-placed', () => { placed += 1; });
+    vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+    document.dispatchEvent({ type: 'health:initial-ready' });
+    assert.deepStrictEqual([landed, placed], [[], 0], 'it waits for the read');
+    for (let turn = 0; turn < 6; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.deepStrictEqual([landed, placed], [[landing], 1], `${status} ${landing}`);
+  }
+});
+
+asyncCase('an empty notification block has no heading', async () => {
+  const quiet = [];
+  const harness = createHarness({});
+  const { document } = harness;
+  const pane = document.getElementById('status-pane');
+  const parts = {};
+  for (const id of ['quiet-notifs-section', 'quiet-notifs-heading', 'quiet-notifs-list', 'recent-notifs-heading', 'notification-history']) {
+    parts[id] = document.createElement('div');
+    parts[id].id = id;
+    pane.appendChild(parts[id]);
+  }
+  parts['quiet-notifs-section'].getBoundingClientRect = () => ({ height: 0 });
+  harness.window.setInterval = () => 0;
+  harness.context.setTimeout = () => 0;
+  Object.assign(harness.window.AppServices, {
+    quietNotifs: { getAll: () => quiet, unviewedCount: () => 0 },
+    notifications: { getHistory: () => [], _getRelativeTime: () => '', _resolveIcon: () => '' },
+  });
+  const mount = () => harness.window.mountWorkspaceFragment('/app/health/workspace', {
+    appName: 'health', fragmentText: '<section id="healthSystemDetails"></section>',
+  });
+  await mount();
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+  assert.strictEqual(parts['quiet-notifs-heading'].hidden, true);
+  assert.strictEqual(parts['recent-notifs-heading'].hidden, true);
+  assert.notStrictEqual(parts['quiet-notifs-section'].style.display, 'none', 'settings still links to it');
+  quiet.push({ id: 1, ts: 1, source: 'importer', message: 'an invented error' });
+  await mount();
+  assert.strictEqual(parts['quiet-notifs-heading'].hidden, false);
 });
 
 asyncCase('websocket and status_pane update live region, solShellStatus, and shell badges without status-instrument', async () => {

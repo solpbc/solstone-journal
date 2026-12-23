@@ -1219,6 +1219,179 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.writes().length === 2, 'the next press works');
   });
 
+  await test('a request in doubt that was taken after all: the next press says so and starts nothing, and the one after asks first', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const text = (id) => p.window.JournalI18n.render(id);
+    const pick = (flavor = 'process-now') => p.q(`[data-backlog-day="20261110"][data-backlog-flavor="${flavor}"]`);
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    const doubt = async () => {
+      p.press(pick());
+      await settle();
+      const now = Date.now;
+      let ahead = 0;
+      Date.now = () => now() + ahead;
+      try {
+        for (; ahead < 70000; ahead += 1000) {
+          p.clock.advance(1000);
+          await settle();
+        }
+      } finally {
+        Date.now = now;
+      }
+      assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'));
+      p.leave();
+      await settle();
+      answerHeld(p, isWrite, { status: 'queued' });
+      await settle();
+      await p.arrive();
+      await settle();
+    };
+    await doubt();
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1 && said() === text('journal.window.stats.reprocess.saved'), 'nothing new was started, and nothing says so');
+    assert.ok(pick().getAttribute('aria-disabled') === null, 'it can be pressed again');
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+    answerHeld(p, isWrite, { status: 'already_complete', message: 'already done' });
+    await settle();
+    // Another flavor of a day that was taken asks as well.
+    await doubt();
+    p.press(pick('from-scratch'));
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 3, 'nothing is sent before the owner answers for the one before');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 4);
+  });
+
+  await test('the answer to the request before comes while the owner is asked about it: "no" sends nothing, and the next press asks as well', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    p.press(pick());
+    await settle();
+    p.lock();
+    p.unlock();
+    await settle();
+    assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'));
+    p.press(pick());
+    await settle();
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    answerQuestion(p, null);
+    await settle();
+    assert.ok(p.writes().length === 1);
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'the journal took it');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+  });
+
+  await test('a request still out when the view was left: the other flavor asks first, the same one waits for its answer', async () => {
+    for (const other of [true, false]) {
+      const p = await boot(env);
+      p.holds.push(isWrite);
+      const pick = (flavor) => p.q(`[data-backlog-day="20261110"][data-backlog-flavor="${flavor}"]`);
+      p.press(pick('process-now'));
+      await settle();
+      p.leave();
+      await p.arrive();
+      await settle();
+      if (!other) {
+        p.press(pick('process-now'));
+        await settle();
+        answerHeld(p, isWrite, { status: 'queued' });
+        await settle();
+        assert.ok(p.writes().length === 1 && pick('process-now').getAttribute('aria-disabled') === 'true');
+        continue;
+      }
+      p.press(pick('from-scratch'));
+      answerQuestion(p);
+      await settle();
+      answerHeld(p, isWrite, { status: 'queued' });
+      await settle();
+      assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers for the one before');
+      answerQuestion(p);
+      await settle();
+      assert.ok(p.writes().length === 2);
+    }
+  });
+
+  await test('a refused request leaves nothing to ask about, and a lost one after a taken one asks once', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const press = async () => { p.press(pick()); await settle(); };
+    const answer = async (body, status) => { answerHeld(p, isWrite, body, status); await settle(); };
+    const agree = async () => { answerQuestion(p); await settle(); };
+    await press();
+    await answer({ error: 'no', reason_code: 'reprocess_past_only' }, 400);
+    await press();
+    assert.ok(p.writes().length === 2, 'nothing is asked');
+    await answer({ status: 'queued' });
+    p.leave();
+    await p.arrive();
+    await press();
+    await agree();
+    assert.ok(p.writes().length === 3);
+    await answer({ error: 'no' }, 500);
+    await press();
+    assert.ok(p.writes().length === 3);
+    await agree();
+    assert.ok(p.writes().length === 4, 'asked once');
+  });
+
+  await test('a day the journal took still asks first after the view was left, until the page goes; nothing is stored', async () => {
+    for (const [status, late] of [['queued', false], ['queued', true], ['saved', false]]) {
+      const p = await boot(env);
+      const stored = [];
+      p.window.sessionStorage = p.window.localStorage = { getItem: () => null, setItem: (...pair) => stored.push(pair.join()), removeItem() {} };
+      p.holds.push(isWrite);
+      const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+      p.press(pick());
+      await settle();
+      if (late) p.leave();
+      answerHeld(p, isWrite, { status });
+      await settle();
+      if (!late) p.leave();
+      await settle();
+      await p.arrive();
+      await settle();
+      assert.ok(pick().getAttribute('aria-disabled') === null && p.q('[data-backlog-status="20261110"]').textContent === '', 'nothing says it is being worked on');
+      p.press(pick());
+      await settle();
+      assert.ok(p.writes().length === 1, `${status}: nothing is sent before the owner answers`);
+      answerQuestion(p, null);
+      await settle();
+      assert.ok(p.writes().length === 1);
+      p.press(pick());
+      await settle();
+      answerQuestion(p);
+      await settle();
+      assert.ok(p.writes().length === 2);
+      answerHeld(p, isWrite, { status: 'already_complete', message: 'already done' });
+      await settle();
+      p.press(pick());
+      await settle();
+      assert.ok(p.writes().length === 3, 'the journal said where the day stands, so nothing is asked');
+      assert.ok(stored.length > 0 && !stored.join().includes('20261110'), 'no day is stored');
+    }
+    const next = await boot(env);
+    next.press(next.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]'));
+    await settle();
+    assert.ok(next.writes().length === 1, 'a new page knows of none');
+  });
+
   await test('a day the journal took is said to be worked on only until the owner is back and a read was made; a second request still asks first', async () => {
     const p = await boot(env);
     const text = (id) => p.window.JournalI18n.render(id);

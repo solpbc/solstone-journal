@@ -996,7 +996,6 @@ module.exports = async function blueskySourceCases(manifestDir) {
       },
       made: (env) => env.root.querySelector('[data-section="confirm"]') !== null,
       kept: (env) => env.root.querySelector('#bsky-redirect-paste').value === 'http://127.0.0.1:9/callback?code=1',
-      secret: true,
     },
     confirm: {
       accounts: [],
@@ -1087,24 +1086,104 @@ module.exports = async function blueskySourceCases(manifestDir) {
     },
   });
 
-  await test('a lock leaves nothing of the address a sign-in came back to', async () => {
-    const { env, j } = await open(CHANGES.callback);
-    j.fate = 'gone';
-    await CHANGES.callback.press(env);
-    await env.shell.lock();
-    await env.shell.unlock();
-    assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, '');
-    await press(env, 'submit-callback');
-    assert.ok(says(env, 'journal.window.sources.bluesky.err.callback'));
-    // One whose answer comes behind the lock or after it doesn't put it back.
-    j.fate = 'slow';
+  for (const fate of ['gone', 'slow']) {
+    const when = fate === 'gone' ? 'once it is in doubt' : 'while it is out';
+    await test(`an address the app handed over, and a lock ${when}: it isn't drawn, and a press doesn't send it again`, async () => {
+      const env = makeEnv(manifestDir);
+      const j = journal(env, { accounts: [] });
+      env.win.solstoneOAuthBroker = {
+        supportsNativeBroker: () => true,
+        async run({ start, finish }) {
+          await start({ redirectUri: 'app.solstone:/callback' });
+          j.fate = fate;
+          return { ok: true, result: await finish({ callbackUrl: 'app.solstone:/callback?code=zq7' }) };
+        },
+      };
+      env.mount();
+      await env.settle();
+      await CHANGES.signIn.press(env);
+      const sent = j.sent.length;
+      const holds = () => env.root.textContent.includes('zq7')
+        || env.root.querySelectorAll('input').some((input) => String(input.value).includes('zq7'));
+      await env.shell.lock();
+      assert.ok(!holds());
+      await env.shell.unlock();
+      assert.ok(unsure(env));
+      assert.ok(!holds());
+      await press(env, 'submit-callback');
+      assert.ok(says(env, 'journal.window.sources.bluesky.err.callback'));
+      assert.strictEqual(j.sent.length, sent);
+      env.shell.dispose();
+    });
+
+    await test(`an address the owner typed, and a lock ${when}: it is still there, and goes again only when the owner says so`, async () => {
+      const { env, j } = await open(CHANGES.callback);
+      j.fate = fate;
+      await CHANGES.callback.press(env);
+      const typed = env.root.querySelector('#bsky-redirect-paste').value;
+      assert.ok(typed);
+      await env.shell.lock();
+      await env.shell.unlock();
+      assert.ok(unsure(env));
+      assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, typed);
+      env.shell.say(false);
+      await press(env, 'submit-callback');
+      assert.strictEqual(env.shell.questions.length, 1);
+      assert.strictEqual(j.sent.length, 1);
+      assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, typed);
+      env.shell.dispose();
+    });
+  }
+
+  await test('a confirm that was made late, and its account cut off since, isn’t called expired on the next press', async () => {
+    const { env, j } = await open(CHANGES.confirm);
+    j.fate = 'late';
+    await CHANGES.confirm.press(env);
+    assert.ok(unsure(env));
+    j.land();
+    j.accounts = j.accounts.map((acct) => ({ ...acct, state: 'needs_attention', phase: 'needs_attention', error: 'account' }));
+    j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
     env.shell.say(true);
-    await CHANGES.callback.press(env);
-    await env.shell.lock();
-    await env.shell.unlock();
-    assert.strictEqual(env.root.querySelector('#bsky-redirect-paste').value, '');
-    await press(env, 'submit-callback');
+    await CHANGES.confirm.press(env);
     assert.strictEqual(j.sent.length, 2);
+    assert.ok(unsure(env) && !says(env, 'journal.window.sources.bluesky.err.expired'));
+    assert.strictEqual(env.root.querySelectorAll('.bsky-account-card').length, 1);
+    env.shell.dispose();
+  });
+
+  await test('an address the app handed over, answered with a fault that can follow a save: the sign-in goes on', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [] });
+    env.win.solstoneOAuthBroker = {
+      supportsNativeBroker: () => true,
+      async run({ start, finish }) {
+        await start({ redirectUri: 'app.solstone:/callback' });
+        j.fate = { status: 503, body: { error: 'storage', error_code: 'storage' } };
+        return { ok: true, result: await finish({ callbackUrl: 'app.solstone:/callback?code=1' }) };
+      },
+    };
+    env.mount();
+    await env.settle();
+    await CHANGES.signIn.press(env);
+    assert.ok(unsure(env) && CHANGES.signIn.made(env));
+    env.shell.dispose();
+  });
+
+  await test('a handle that isn’t there is told so also when the page was hidden meanwhile, and the next one goes', async () => {
+    const { env, j } = await open(CHANGES.signIn);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    type(env, 'bsky-handle-input', 'nobody.example');
+    await press(env, 'start-signin');
+    await env.shell.show(false);
+    await env.shell.show(true);
+    answer({ status: 400, body: { error: 'account_unavailable', error_code: 'account_unavailable' } });
+    await env.settle();
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.notfound', [['handle', 'nobody.example']]) && !unsure(env));
+    j.fate = null;
+    await CHANGES.signIn.press(env);
+    assert.ok(CHANGES.signIn.made(env));
+    assert.deepStrictEqual([j.sent.length, env.shell.questions.length], [2, 0]);
     env.shell.dispose();
   });
 

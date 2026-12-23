@@ -1,0 +1,16 @@
+{
+  "description": "When search last finished checking for changes. One part of a line about search.",
+  "context": "Journal window, status view. When search last finished checking for changes. One part of a line about search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39406c86fa42bb8a416500bcb73e1604e59d6b4a67a81f642f152ddf365f7175",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

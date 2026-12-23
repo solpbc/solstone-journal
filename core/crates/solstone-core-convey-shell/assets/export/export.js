@@ -91,11 +91,22 @@
       : { dated: true, args: [['day', global.JournalI18n.dateInSentence(global.JournalFormat.dayFull(key))], ['time', time]] };
   }
 
-  function minutesSince(isoString, nowMs) {
-    if (!isoString) return 0;
-    const ms = Date.parse(isoString);
-    if (!Number.isFinite(ms)) return 0;
-    return Math.max(0, Math.floor((nowMs - ms) / 60000));
+  // A finished size with the day and time it was counted, so a page left open
+  // never calls an old one new. While a new count runs it is the last one, and
+  // says so.
+  function sizedText(estimate) {
+    const date = new Date(estimate.measured_at);
+    return t(estimate.status === 'measuring' ? 'journal.window.export.sized.counting.again' : 'journal.window.export.sized.on.date', [
+      ['measured_at', global.JournalFormat ? global.JournalFormat.timestamp(date) : date.toLocaleString()],
+      ['days', formatDays(estimate.days_counted || 0)],
+      ['files', formatFiles(estimate.breakdown.full_files || 0)],
+    ]);
+  }
+
+  // After a restart the journal sends the last size it saved beside the new
+  // count. It stands in, with its own date, until that count finishes.
+  function withSavedSize(estimate) {
+    return estimate.breakdown || !estimate.saved_size ? estimate : Object.assign({}, estimate, estimate.saved_size);
   }
 
   function getExportContract() {
@@ -272,7 +283,6 @@
   }
 
   function renderBreakdown(doc, estimate, selectedMode, openMap) {
-    const isMeasuring = !estimate || estimate.status === 'measuring';
     const breakdown = estimate && estimate.breakdown;
     const off = breakdown && breakdown.already_offloaded;
     const hasOffloaded = Boolean(off && off.days > 0);
@@ -319,14 +329,14 @@
         addRow(
           t('journal.window.export.breakdown.processed.title'),
           proc ? t('journal.window.export.breakdown.processed.note', [['files', formatFiles(proc.files)]]) : '',
-          isMeasuring || !proc ? counting : formatBytes(proc.bytes),
+          !proc ? counting : formatBytes(proc.bytes),
           selectedMode === 'without_processed_media' ? 'is-omit' : 'is-keep',
           selectedMode === 'without_processed_media'
             ? t('journal.window.export.breakdown.status.omitted')
             : t('journal.window.export.breakdown.status.included')
         );
 
-        const backupAmount = isMeasuring || !off
+        const backupAmount = !off
           ? counting
           : off.degraded
             ? t('journal.window.export.breakdown.unknown')
@@ -353,7 +363,7 @@
         addRow(
           t('journal.window.export.breakdown.unprocessed.title'),
           unproc ? t('journal.window.export.breakdown.unprocessed.note', [['files', formatFiles(unproc.files)]]) : '',
-          isMeasuring || !unproc ? counting : formatBytes(unproc.bytes),
+          !unproc ? counting : formatBytes(unproc.bytes),
           'is-keep',
           t('journal.window.export.breakdown.status.included')
         );
@@ -361,7 +371,7 @@
         addRow(
           t('journal.window.export.breakdown.rest.title'),
           rest ? t('journal.window.export.breakdown.rest.note', [['files', formatFiles(rest.files)]]) : '',
-          isMeasuring || !rest ? counting : formatBytes(rest.bytes),
+          !rest ? counting : formatBytes(rest.bytes),
           'is-keep',
           t('journal.window.export.breakdown.status.included')
         );
@@ -935,6 +945,12 @@
 
   // What became of a change that isn't known to be made.
   function appendNotice(doc, root, ui) {
+    if (ui.discardConflict) {
+      const conflict = el(doc, 'div', 'export-band is-warn');
+      conflict.setAttribute('role', 'alert');
+      conflict.appendChild(el(doc, 'p', null, t('journal.window.export.ready.discard.active')));
+      root.appendChild(conflict);
+    }
     if (!ui.notice) return;
     const band = el(doc, 'div', 'export-band is-warn');
     band.setAttribute('role', 'alert');
@@ -1160,12 +1176,6 @@
         root.appendChild(started);
       }
 
-      if (ui.discardConflict) {
-        const conflict = el(doc, 'div', 'export-band is-warn');
-        conflict.setAttribute('role', 'alert');
-        conflict.appendChild(el(doc, 'p', null, t('journal.window.export.ready.discard.active')));
-        root.appendChild(conflict);
-      }
       appendNotice(doc, root, ui);
 
       const hasNative = actions.hasNativeExportHost();
@@ -1352,13 +1362,9 @@
       const fresh = el(doc, 'div', 'export-fresh-row');
       fresh.setAttribute('role', 'status');
       fresh.setAttribute('aria-live', 'polite');
-      const partialText = progress && progress.full_bytes_so_far > 0
-        ? t('journal.window.export.measuring.partial', [
-            ['size', formatBytes(progress.full_bytes_so_far)],
-            ['days', formatDays(estimate.days_counted || 0)],
-          ])
-        : t('journal.window.export.measuring.initial');
-      fresh.appendChild(el(doc, 'span', null, partialText));
+      fresh.appendChild(el(doc, 'span', null, breakdown
+        ? sizedText(estimate)
+        : t('journal.window.export.measuring.initial')));
       root.appendChild(fresh);
 
       let pct = 12;
@@ -1378,13 +1384,7 @@
       root.appendChild(track);
     } else if (breakdown) {
       const fresh = el(doc, 'div', 'export-fresh-row');
-      const mins = minutesSince(estimate.measured_at, actions.nowMs());
-      const daysLabel = formatDays(estimate.days_counted || 0);
-      const filesLabel = formatFiles(breakdown.full_files || 0);
-      const freshText = mins < 1
-        ? t('journal.window.export.sized.just.now', [['days', daysLabel], ['files', filesLabel]])
-        : t('journal.window.export.sized.ago', [['minutes', String(mins)], ['days', daysLabel], ['files', filesLabel]]);
-      fresh.appendChild(el(doc, 'span', null, freshText));
+      fresh.appendChild(el(doc, 'span', null, sizedText(estimate)));
       const recheck = el(doc, 'button', 'export-link-btn', t('journal.window.export.check.again'));
       recheck.setAttribute('type', 'button');
       recheck.setAttribute('id', 'exportRecheckBtn');
@@ -1433,20 +1433,14 @@
       radioList.appendChild(label);
     }
 
-    const progress = estimate && estimate.progress;
-    const fullSizeText = isMeasuring
-      ? (progress && progress.full_bytes_so_far > 0
-          ? t('journal.window.export.mode.measuring.plus', [['size', formatBytes(progress.full_bytes_so_far)]])
-          : t('journal.window.export.mode.measuring'))
-      : (breakdown ? formatBytes(breakdown.full_bytes) : '—');
-    const lightSizeText = isMeasuring
-      ? t('journal.window.export.mode.measuring')
-      : (breakdown ? formatBytes(breakdown.light_bytes) : '—');
+    const noSizeText = isMeasuring ? t('journal.window.export.breakdown.counting') : '—';
+    const fullSizeText = breakdown ? formatBytes(breakdown.full_bytes) : noSizeText;
+    const lightSizeText = breakdown ? formatBytes(breakdown.light_bytes) : noSizeText;
 
     const fullTag = !isMeasuring && !fullFits ? t('journal.window.export.mode.needs.space') : '';
     const lightTag = !isMeasuring && !lightFits
       ? t('journal.window.export.mode.needs.space')
-      : (!isMeasuring && breakdown && breakdown.processed_media_omitted && breakdown.processed_media_omitted.bytes > 0
+      : (breakdown && breakdown.processed_media_omitted && breakdown.processed_media_omitted.bytes > 0
           ? t('journal.window.export.mode.savings', [['size', formatBytes(breakdown.processed_media_omitted.bytes)]])
           : '');
 
@@ -1544,17 +1538,10 @@
     );
     root.appendChild(actRow);
 
-    if (!actions.hasNativeExportHost()) {
-      const selectedBytes = breakdown ? (ui.mode === 'full' ? breakdown.full_bytes : breakdown.light_bytes) : null;
+    if (!actions.hasNativeExportHost() && breakdown) {
+      const selectedBytes = ui.mode === 'full' ? breakdown.full_bytes : breakdown.light_bytes;
       root.appendChild(
-        el(
-          doc,
-          'p',
-          'export-hint',
-          selectedBytes != null
-            ? t('journal.window.export.browser.hint', [['size', formatBytes(selectedBytes)]])
-            : t('journal.window.export.browser.hint.measuring')
-        )
+        el(doc, 'p', 'export-hint', t('journal.window.export.browser.hint', [['size', formatBytes(selectedBytes)]]))
       );
     }
 
@@ -1750,7 +1737,7 @@
           if (!data || ctx.disposed) return false;
           if (seq < latestAppliedEstimateSeq || seq < minAcceptedEstimateSeq) return false;
           latestAppliedEstimateSeq = seq;
-          ui.estimate = data;
+          ui.estimate = withSavedSize(data);
           ui.estimateUnread = false;
           lookFor('estimate', data);
           return true;
@@ -1787,7 +1774,7 @@
           const newJob = ui.state?.active_job?.job_id !== data.active_job?.job_id;
           ui.state = data;
           ui.stateUnread = false;
-          if (data.status !== 'preparing') ui.cancellingPrep = false;
+          if (data.status !== 'preparing' || newJob) ui.cancellingPrep = false;
           if (prevStatus !== data.status || prevReadyId !== nextReadyId || newJob) {
             ui.notice = '';
             ui.dismissedTerminal = false;
@@ -1875,7 +1862,6 @@
     }
 
     const actions = {
-      nowMs: () => nowFn(),
       hasNativeExportHost: () => getNativeExportHost() !== null,
       isOlderPairedHost: () => isOlderPairedHost(),
       isSavedCleanupDismissed: () => ui.dismissedSavedCleanup,
@@ -1907,13 +1893,13 @@
             if (result.state === 'dropped') return;
             ui.notice = '';
             if (result.state !== 'saved') {
-              ui.estimate = was || before;
+              ui.estimate = was ? withSavedSize(was) : before;
               ui.notice = unsaved(result);
             } else if (!result.value) {
               await loadEstimate({ authoritative: true });
             } else if (seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
               latestAppliedEstimateSeq = seq;
-              ui.estimate = result.value;
+              ui.estimate = withSavedSize(result.value);
             }
             await reload();
           },
@@ -1923,6 +1909,7 @@
         if (ui.startingJob) return;
         const mode = ui.mode;
         let was = null;
+        let read = null;
         const shown = (state) => Boolean(was) && (state.ready?.mode === mode
           || (state.active_job?.mode === mode && (state.status === 'preparing' || state.active_job.job_id !== was.active_job?.job_id)));
         ui.startingJob = true;
@@ -1947,7 +1934,7 @@
             ui.dismissedTerminal = true;
             return null;
           },
-          check: readState,
+          check: async () => (read = await readState()),
           shown,
           ended: async (result) => {
             ui.startingJob = false;
@@ -1956,14 +1943,16 @@
               // Under way whatever becomes of the next read.
               if (result.value?.status === 'preparing') {
                 ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
+              } else if (read && shown(read) && !shown(ui.state)) {
+                ui.state = read;
               }
             } else if (result.state !== 'refused') {
               ui.notice = unsaved(result);
             }
             const again = ['saved', 'refused'].includes(result.state) && !result.there;
-            const read = again && await loadState({ authoritative: true });
+            const readAgain = again && await loadState({ authoritative: true });
             // The browser can send it twice, and the second is refused for the first's sake.
-            if (result.state === 'refused' && !(read && shown(ui.state))) ui.startError = { code: result.error.payload.code };
+            if (result.state === 'refused' && !(readAgain && shown(ui.state))) ui.startError = { code: result.error.payload.code };
             await reload();
           },
         });
@@ -2018,13 +2007,18 @@
         ui.notice = '';
         let read = null;
         const shown = (state) => state.ready?.export_id !== targetId;
+        // Another copy may be ready by now, with a question or a save of its own.
+        const onAnother = () => Boolean(ui.state?.ready) && ui.state.ready.export_id !== targetId;
         const discarded = (state) => {
-          ui.confirmDiscard = false;
-          ui.discardConflict = false;
-          ui.nativeState = null;
+          if (!onAnother()) {
+            ui.confirmDiscard = false;
+            ui.discardConflict = false;
+            ui.nativeState = null;
+          }
           // A discarded copy leaves nothing behind. One that expired, or was
-          // replaced, is gone too, and the journal says which.
-          if (!state || !shown(state) || state.status === 'idle') ui.discardedBytes = sizeBytes;
+          // replaced, is gone too, and the journal says which. One that another
+          // requester's copy replaced looks discarded but for that copy.
+          if (!state || !shown(state) || (state.status === 'idle' && !state.other_requester_busy)) ui.discardedBytes = sizeBytes;
         };
         await change(`copy:${targetId}`, `/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' }, {
           kind: 'discard',
@@ -2040,8 +2034,8 @@
             if (missing && shown(missing)) {
               discarded(missing);
             } else if (result.state === 'refused') {
-              ui.confirmDiscard = false;
-              if (result.error.payload.code === 'active_download_in_progress') {
+              if (!onAnother()) ui.confirmDiscard = false;
+              if (result.error.payload.code === 'active_download_in_progress' && !onAnother()) {
                 ui.discardConflict = true;
                 draw();
                 return;
