@@ -3389,10 +3389,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
     *[other] 这个段仅保存位置信息：{ $readings } 条读数。
 }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-    *[other] { $start_time } · { $readings } 条读数
-}
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
     *[other] 显示 { $segments } 段位置记录
 }

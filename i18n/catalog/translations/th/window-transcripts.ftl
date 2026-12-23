@@ -3389,10 +3389,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง: ค่าที่วัดได้ { $readings } ค่า
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-       *[other] { $start_time } · ค่าที่วัดได้ { $readings } ค่า
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
        *[other] แสดงช่วงที่มีตำแหน่ง { $segments } ช่วง
     }

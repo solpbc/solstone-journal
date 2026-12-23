@@ -10397,6 +10397,12 @@
       });
     }
 
+    // The place the journal worked out for a location entry, and only the kind
+    // of entry when it has no name to give.
+    function locationName(seg) {
+      return seg.place || window.JournalI18n.render('journal.window.transcripts.kind.location');
+    }
+
     function locationAddonHtml() {
       if (locationLoad === 'error') {
         return `<p data-location-notice="true">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.location.for.this.day.couldn.t')}</p>`;
@@ -10414,11 +10420,7 @@
                 : '';
               const hasReadings = typeof s.location_readings === 'number';
               const readings = hasReadings ? s.location_readings : null;
-              const text = readings > 0
-                ? window.JournalI18n.render('journal.window.transcripts.location.row.readings', [
-                  ...transcriptCount('readings', readings), ['start_time', readerClock(s.start)],
-                ])
-                : readerClock(s.start);
+              const text = readerClock(s.start) + ' · ' + locationName(s);
               const dataReadingsAttr = hasReadings ? ` data-readings="${readings}"` : '';
               return `<button type="button" class="tr-location-row" data-key="${escapeHtml(s.key)}" data-stream="${escapeHtml(s.stream)}"${dataReadingsAttr}>${escapeHtml(text)}${deviceSuffix}</button>`;
             }).join('')}
@@ -10720,12 +10722,7 @@
         const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo', screenshots: 'screen' })[kind] || kind;
         return type === 'unknown' ? '' : segmentTypeLabel(type);
       },
-      title: seg => seg.locationRow && seg.location_readings > 0
-        ? window.JournalI18n.render('journal.window.body.count.reading', [
-          ['quantity', window.JournalI18n.cardinalQuantity(seg.location_readings)],
-          ['count', String(seg.location_readings)],
-        ])
-        : importItemLabel(seg) || segmentTimelineState(seg).label || '',
+      title: seg => seg.locationRow ? locationName(seg) : importItemLabel(seg) || segmentTimelineState(seg).label || '',
       locationMapHref,
       stateLabel: seg => segmentTimelineState(seg).label,
       read: dayRead,

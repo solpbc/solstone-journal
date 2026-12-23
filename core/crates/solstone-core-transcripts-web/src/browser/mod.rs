@@ -29,9 +29,9 @@ use crate::attach::FolderSegmentSummary;
 use crate::legacy_error_response;
 
 pub(crate) use compare::compare;
-pub(crate) use day::{build_or_get_day_overview, day};
+pub(crate) use day::{build_or_get_day_overview, day, key_timing};
 pub use original::{OriginalPreview, OriginalSays, original_preview};
-pub(crate) use preview::window;
+pub(crate) use preview::{location_words, window};
 pub(crate) use thumb::thumb;
 
 pub(crate) const MAX_PREVIEW_READ_BYTES: usize = 32 * 1024;
@@ -141,6 +141,9 @@ pub(crate) struct BrowserSegment {
     pub(crate) holds_location: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) location_readings: Option<u64>,
+    /// Where a location entry was recorded. Put in for each reader, never cached.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) place: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) visual: Option<VisualRef>,
     #[serde(skip)]

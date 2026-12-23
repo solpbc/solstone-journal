@@ -2381,6 +2381,126 @@ async fn browser_window_location_day_beside_positive_and_hidden_twins() {
     assert_eq!(b_hid["items"][0]["lines"].as_array().unwrap().len(), 0);
 }
 
+/// A day with a visit to a named place and an entry that has no name.
+fn write_named_visit(root: &Path, day: &str) {
+    let base = root.join("chronicle").join(day);
+    write_file(
+        &base.join("phone/090000_3600/location.jsonl"),
+        concat!(
+            "{\"accuracy\":\"full\",\"fix_count\":0,\"gap\":false,\"kind\":\"location\",\"platform\":\"ios\",\"schema\":\"solstone.location.segment/1\",\"source\":\"location\",\"tier\":\"full\"}\n",
+            "{\"arrival\":\"2026-03-04T09:00:00Z\",\"departure\":\"2026-03-04T10:00:00Z\",\"h_acc\":12.0,\"lat\":39.7555,\"lon\":-105.2211,\"schema\":\"solstone.location.visit/1\"}\n"
+        ),
+    );
+    write_file(
+        &base.join("phone/140000_60/location.jsonl"),
+        "{\"lat\":1}\n",
+    );
+    let mut store = solstone_core_location::places::PlaceStore::default();
+    store.places.push(solstone_core_location::places::Place {
+        id: "place_cafe_1".to_owned(),
+        latitude: 39.7555,
+        longitude: -105.2211,
+        name: Some("Cedar Cafe".to_owned()),
+        alias: None,
+        hidden: false,
+        days: vec![day.to_owned()],
+        dormant: false,
+    });
+    store.write(root).unwrap();
+    solstone_core_location::rebuild_day(
+        root,
+        day,
+        solstone_core_location::area_tier().expect("bundled area tier"),
+        None,
+        &store,
+        &solstone_core_location::JournalDirectory::read(root),
+        &solstone_core_time::zone("UTC").unwrap(),
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_location_entry_is_named_with_its_day_for_each_reader_and_not_while_hidden() {
+    use solstone_core_convey_http::coalesce::ResponseLocale;
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    write_named_visit(root, day);
+
+    // The named entry's place, the unnamed one's, and the day's revision, from
+    // the day and from the list of location entries.
+    let read = async |locale: &'static str| {
+        let app = || test_router(root, now).layer(axum::Extension(ResponseLocale(locale)));
+        let place = |segments: &Value, key: &str| {
+            let segment = segments
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|segment| segment["key"] == key)
+                .unwrap_or_else(|| panic!("no {key}: {segments}"));
+            segment.get("place").cloned()
+        };
+        let (status, body, raw) =
+            get_json(app(), &format!("/app/transcripts/api/browser/day/{day}")).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let (status, listed, raw) =
+            get_json(app(), &format!("/app/transcripts/api/location/{day}")).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let named = place(&body["segments"], "090000_3600");
+        assert_eq!(place(&listed["segments"], "090000_3600"), named);
+        assert_eq!(place(&body["segments"], "140000_60"), None);
+        assert_eq!(place(&listed["segments"], "140000_60"), None);
+        (named, body["revision"].clone())
+    };
+    let hide = |hidden: bool| {
+        let mut store = solstone_core_location::places::PlaceStore::read_strict(root).unwrap();
+        store.places[0].hidden = hidden;
+        store.write(root).unwrap();
+    };
+
+    let (english, revision) = read("en-US").await;
+    let (german, _) = read("de").await;
+    assert!(
+        english
+            .as_ref()
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("Cedar Cafe"),
+        "{english:?}"
+    );
+    assert!(
+        german
+            .as_ref()
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("Cedar Cafe")
+    );
+    assert_ne!(german, english, "each reader has their own words");
+
+    // The opened entry says the same.
+    let (_, window, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/window/{day}?mode=window&from_min=540&to_min=600"),
+    )
+    .await;
+    assert_eq!(
+        Some(&window["items"][0]["lines"][0]["text"]),
+        english.as_ref()
+    );
+
+    hide(true);
+    let (hidden, same_day) = read("en-US").await;
+    assert_eq!(hidden, None);
+    assert_eq!(same_day, revision, "the day itself was not read again");
+    hide(false);
+    assert_eq!(read("en-US").await, (english, revision));
+}
+
 #[tokio::test]
 async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
     let tmp = TempDir::new().unwrap();

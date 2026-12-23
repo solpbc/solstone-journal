@@ -3750,11 +3750,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] dieses Segment enthält nur Ortsdaten: { $readings } Messwerte.
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-        [one] { $start_time } · 1 Messwert
-       *[other] { $start_time } · { $readings } Messwerte
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
         [one] 1 Ortssegment anzeigen
        *[other] { $segments } Ortssegmente anzeigen

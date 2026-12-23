@@ -11,8 +11,10 @@ use axum::extract::{Path as RoutePath, State};
 use axum::response::{IntoResponse, Response};
 use serde_json::{Value, json};
 use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
+use solstone_core_location::DayBeside;
 use solstone_core_system_health::{FilesystemSegmentSource, list_location_only_segments};
 
+use crate::browser::{key_timing, location_words};
 use crate::day::{invalid_day, valid_day};
 use crate::{AppState, TranscriptError};
 
@@ -60,6 +62,8 @@ pub(crate) async fn list_location_segments(
                 Err(error) => return error.response(locale),
             };
 
+            let beside =
+                (!rows.is_empty()).then(|| DayBeside::read_in(&journal_root, &day, locale));
             let mut segments = Vec::new();
             for row in rows {
                 let physical_dir = crate::segment_media::physical_segment_dir(
@@ -69,6 +73,10 @@ pub(crate) async fn list_location_segments(
                     &row.key,
                 );
                 let readings = location_reading_count(&physical_dir);
+                let (start_sec, end_sec, _) = key_timing(&row.key);
+                let place = beside
+                    .as_ref()
+                    .and_then(|beside| location_words(beside, &row.stream, (start_sec, end_sec)));
                 let mut obj = serde_json::Map::new();
                 obj.insert("key".to_owned(), Value::String(row.key));
                 obj.insert("stream".to_owned(), Value::String(row.stream));
@@ -76,6 +84,9 @@ pub(crate) async fn list_location_segments(
                 obj.insert("end".to_owned(), Value::String(row.end));
                 if let Some(count) = readings {
                     obj.insert("location_readings".to_owned(), Value::Number(count.into()));
+                }
+                if let Some(place) = place {
+                    obj.insert("place".to_owned(), Value::String(place));
                 }
                 segments.push(Value::Object(obj));
             }

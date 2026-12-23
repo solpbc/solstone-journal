@@ -629,23 +629,20 @@ pub(crate) fn extract_segment_preview(
             seg.start_sec.unwrap_or(0),
             seg.end_sec.unwrap_or_else(|| seg.start_sec.unwrap_or(0)),
         );
-        if let Some(found) = beside.beside(span, Some(&seg.stream)) {
-            let line = clean_line(&found.words);
-            if !line.is_empty() {
-                return ExtractedPreview {
-                    preview_state: "ready",
-                    partial: false,
-                    damaged: false,
-                    lines: vec![PreviewLine {
-                        text: line,
-                        provenance: "metadata",
-                        modality: "location".to_owned(),
-                        offset_sec: None,
-                        clock: None,
-                        tab: None,
-                    }],
-                };
-            }
+        if let Some(line) = location_words(beside, &seg.stream, span) {
+            return ExtractedPreview {
+                preview_state: "ready",
+                partial: false,
+                damaged: false,
+                lines: vec![PreviewLine {
+                    text: line,
+                    provenance: "metadata",
+                    modality: "location".to_owned(),
+                    offset_sec: None,
+                    clock: None,
+                    tab: None,
+                }],
+            };
         }
         return ExtractedPreview {
             preview_state: "metadata_only",
@@ -1013,6 +1010,13 @@ fn parse_bounded_jsonl(path: &Path) -> Option<(Vec<Map<String, Value>>, bool)> {
         }
     }
     Some((rows, damaged))
+}
+
+/// Where a location entry was recorded, in the words its preview and its row
+/// share. Nothing for a place that is hidden or has no name.
+pub(crate) fn location_words(beside: &DayBeside, stream: &str, span: (u32, u32)) -> Option<String> {
+    let words = clean_line(&beside.beside(span, Some(stream))?.words);
+    (!words.is_empty()).then_some(words)
 }
 
 fn clean_line(raw: &str) -> String {

@@ -18,6 +18,7 @@ use jiff::tz::TimeZone;
 use serde_json::Value;
 use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
 use solstone_core_format::segment::segment_start_and_end_seconds;
+use solstone_core_location::DayBeside;
 use solstone_core_processing_record::{MediaKind, media_kind};
 use solstone_core_system_health::{FilesystemSegmentSource, scan_day_with_location};
 
@@ -26,6 +27,7 @@ use crate::attach::{
     attach_processing_reason_codes, attach_think_to_segments, normalize_markdown_only_segments,
 };
 use crate::browser::cache::{compute_day_fingerprint, get_cached_day, put_cached_day};
+use crate::browser::preview::location_words;
 use crate::browser::{
     BrowserSegment, DayOverview, HourBucket, HourVisual, PHOTO_GROUP_GAP_SECS, PhotoGroup,
     PhotoGroupMember, SegmentCaptureZone, SourceSummary, VisualRef, format_hhmm,
@@ -49,7 +51,9 @@ pub(crate) async fn day(
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsBrowserDay,
         move || match build_or_get_day_overview(&journal_root, &day, now) {
-            Ok(overview) => Json(overview.as_ref()).into_response(),
+            Ok(overview) => {
+                Json(with_places(&journal_root, &day, locale, overview).as_ref()).into_response()
+            }
             Err(error) => error.response(locale),
         },
     )
@@ -80,6 +84,27 @@ pub(crate) fn build_or_get_day_overview(
         put_cached_day(journal_root, day, post_fp, Arc::clone(&arc));
     }
     Ok(arc)
+}
+
+/// The day with each location entry's place in `locale`. The cached day holds no
+/// place: hiding one, showing it again or changing language takes effect at the
+/// next read.
+fn with_places(
+    journal_root: &Path,
+    day: &str,
+    locale: &str,
+    overview: Arc<DayOverview>,
+) -> Arc<DayOverview> {
+    if !overview.segments.iter().any(|seg| seg.location_only) {
+        return overview;
+    }
+    let beside = DayBeside::read_in(journal_root, day, locale);
+    let mut named = DayOverview::clone(&overview);
+    for seg in named.segments.iter_mut().filter(|seg| seg.location_only) {
+        let span = (seg.start_sec.unwrap_or(0), seg.end_sec.unwrap_or(0));
+        seg.place = location_words(&beside, &seg.stream, span);
+    }
+    Arc::new(named)
 }
 
 fn build_day_overview(
@@ -205,6 +230,7 @@ fn build_day_overview(
                 location_only: false,
                 holds_location,
                 location_readings,
+                place: None,
                 visual,
                 private_photo_suppressed: suppressed_photo,
             },
@@ -249,6 +275,7 @@ fn build_day_overview(
                 location_only: true,
                 holds_location: true,
                 location_readings,
+                place: None,
                 visual: None,
                 private_photo_suppressed: false,
             },

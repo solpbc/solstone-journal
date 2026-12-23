@@ -3843,12 +3843,6 @@ journal.window.transcripts.location.only.readings =
        *[other] इस खंड में सिर्फ़ स्थान का डेटा है: { $readings } रीडिंग।
     }
 
-journal.window.transcripts.location.row.readings =
-    { $readings_quantity ->
-        [one] { $start_time } · 1 रीडिंग
-       *[other] { $start_time } · { $readings } रीडिंग
-    }
-
 journal.window.transcripts.location.show.count =
     { $segments_quantity ->
         [one] स्थान का 1 खंड दिखाएँ

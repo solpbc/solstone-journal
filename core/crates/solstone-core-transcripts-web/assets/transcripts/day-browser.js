@@ -604,7 +604,7 @@
           if (style === 'row') label.append(by);
           else words.append(by);
         }
-        words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
+        words.append(element('span', cue || r.seg?.place ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
         if (style !== 'card') {
           media.querySelector('.tr-b-glyph')?.remove();
           media.prepend(icon);

@@ -5267,7 +5267,7 @@ test('each dashboard route reads only its own inventory, including a location-on
   assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
   assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
-  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes('8'));
+  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.kind.location')));
   assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
@@ -9333,4 +9333,26 @@ test('an entry counts once, in the hour it starts, and shows in every hour it ru
     env.window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [['quantity', 4], ['count', '4']]));
   tiles[11].dispatchEvent({ type: 'click' });
   assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'the one still running shows here too');
+});
+
+test('a location entry has its place before its hour is opened, and only its kind when it has no name', async () => {
+  const at = (hhmm, place) => ({ ...spanAt('phone', hhmm, 0), timing: 'moment', types: [], location_only: true, location_readings: 2, ...(place ? { place } : {}) });
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=540', 'analyzed', false, [at('0905', 'North Pier'), at('1005')]);
+  const location = env.window.JournalI18n.render('journal.window.transcripts.kind.location');
+  const hint = (hour) => env.doc.querySelectorAll('#trBrowse .tr-b-hour')[hour].querySelector('.tr-b-hint').textContent;
+  assert.strictEqual(hint(9), 'North Pier');
+  assert.strictEqual(hint(10), location);
+  const words = (hour) => {
+    env.doc.querySelectorAll('#trBrowse .tr-b-hour')[hour].dispatchEvent({ type: 'click' });
+    const text = env.doc.querySelector('#trBrowse .tr-b-row .tr-b-words').textContent;
+    env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
+    return text;
+  };
+  assert.strictEqual(words(9), 'North Pier');
+  assert.strictEqual(words(10), location);
+
+  const classic = await createEnvironment(undefined, 'analyzed', false, null, { locationSegments: [at('0905', 'North Pier'), at('1005')] });
+  classic.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
+  const rows = classic.doc.querySelectorAll('.tr-location-row').map((row) => row.textContent);
+  assert.ok(rows[0].endsWith('North Pier') && rows[1].endsWith(location), rows.join(';'));
 });
