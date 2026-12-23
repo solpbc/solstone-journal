@@ -7,8 +7,10 @@
 // shell's tests, which check them, so both read the shell page the same way.
 //
 // The shell page keeps listing every file it loads, in order; it stays the
-// source. The build concatenates them unchanged, with a `/* file: … */`
-// banner per segment. Nothing is minified or transpiled. Each script segment
+// source. The build concatenates them with a `/* file: … */` banner per
+// segment, each one unchanged but for its comments: a comment with its lines
+// to itself is left as empty lines, so every line and column stays where the
+// file has it. Nothing is minified or transpiled. Each script segment
 // runs inside its own function, so one that throws doesn't stop the next, and
 // every name a file declares at its top level stays a global, read and written
 // through the same binding as when the file was its own script.
@@ -221,6 +223,56 @@ pub fn shell_page_tags(page: &str) -> Result<ShellPageTags, String> {
 // closes) and to find the names it declares at its top level. It is not a
 // parser; a full parse of every segment runs under Node in the shell's tests.
 
+/// `source` with each of `comments` (byte ranges, in order) that has its lines
+/// to itself left as empty lines. A comment beside code stays, and so does a
+/// notice of who owns the code.
+fn without_comment_lines(source: &str, comments: &[(usize, usize)]) -> String {
+    let mut text = String::with_capacity(source.len());
+    let mut from = 0;
+    for &(start, end) in comments {
+        let comment = &source[start..end];
+        let line_start = source[..start].rfind('\n').map_or(0, |at| at + 1);
+        let line_end = source[end..].find('\n').map_or(source.len(), |at| end + at);
+        let alone =
+            source[line_start..start].trim().is_empty() && source[end..line_end].trim().is_empty();
+        let notice = comment.starts_with("/*!")
+            || ["SPDX-", "Copyright", "@license"]
+                .iter()
+                .any(|word| comment.contains(word));
+        if !alone || notice || line_start < from {
+            continue;
+        }
+        text.push_str(&source[from..line_start]);
+        text.extend(comment.matches('\n'));
+        from = line_end;
+    }
+    text.push_str(&source[from..]);
+    text
+}
+
+/// A script as the bundle carries it. The build stops unless it lexes to the
+/// same tokens on the same lines.
+#[allow(dead_code)]
+pub fn bundled_script(path: &str, source: &str) -> Result<String, String> {
+    let mut comments = Vec::new();
+    let before = lex_js_noting(path, source, &mut comments)?;
+    let text = without_comment_lines(source, &comments);
+    if lex_js(path, &text)? != before {
+        return Err(format!("{path}: leaving out its comments changes its code"));
+    }
+    Ok(text)
+}
+
+/// A stylesheet as the bundle carries it.
+#[allow(dead_code)]
+pub fn bundled_stylesheet(path: &str, source: &str) -> Result<String, String> {
+    let mut comments = Vec::new();
+    check_stylesheet_noting(path, source, &mut comments)?;
+    let text = without_comment_lines(source, &comments);
+    check_stylesheet(path, &text)?;
+    Ok(text)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 enum Tok {
     Ident(String),
@@ -228,6 +280,7 @@ enum Tok {
     Value, // a string, number, template or regular expression
 }
 
+#[derive(Clone, Debug, PartialEq)]
 struct Lexed {
     tok: Tok,
     line: usize,
@@ -287,6 +340,15 @@ fn is_ident_part(c: u8) -> bool {
 }
 
 fn lex_js(path: &str, source: &str) -> Result<Vec<Lexed>, String> {
+    lex_js_noting(path, source, &mut Vec::new())
+}
+
+/// The tokens, and in `comments` the byte range of every comment.
+fn lex_js_noting(
+    path: &str,
+    source: &str,
+    comments: &mut Vec<(usize, usize)>,
+) -> Result<Vec<Lexed>, String> {
     let bytes = source.as_bytes();
     let mut out: Vec<Lexed> = Vec::new();
     // '(' '[' '{' and 'T' for a template's `${`.
@@ -330,13 +392,16 @@ fn lex_js(path: &str, source: &str) -> Result<Vec<Lexed>, String> {
             continue;
         }
         if c == b'/' && bytes.get(i + 1) == Some(&b'/') {
+            let start = i;
             while i < bytes.len() && bytes[i] != b'\n' {
                 i += 1;
             }
+            comments.push((start, i));
             continue;
         }
         if c == b'/' && bytes.get(i + 1) == Some(&b'*') {
             let start_line = line;
+            let start = i;
             i += 2;
             loop {
                 if i + 1 >= bytes.len() {
@@ -352,6 +417,7 @@ fn lex_js(path: &str, source: &str) -> Result<Vec<Lexed>, String> {
                 }
                 i += 1;
             }
+            comments.push((start, i));
             continue;
         }
         let token_line = line;
@@ -689,6 +755,14 @@ const RESERVED_GLOBALS: &[&str] = &["window", "document", "location", "top", "gl
 /// only valid at the very start of a sheet.
 #[allow(dead_code)]
 pub fn check_stylesheet(path: &str, source: &str) -> Result<(), String> {
+    check_stylesheet_noting(path, source, &mut Vec::new())
+}
+
+fn check_stylesheet_noting(
+    path: &str,
+    source: &str,
+    comments: &mut Vec<(usize, usize)>,
+) -> Result<(), String> {
     let bytes = source.as_bytes();
     let mut depth: Vec<(u8, usize)> = Vec::new();
     let mut line = 1;
@@ -698,6 +772,7 @@ pub fn check_stylesheet(path: &str, source: &str) -> Result<(), String> {
             b'\n' => line += 1,
             b'/' if bytes.get(i + 1) == Some(&b'*') => {
                 let start = line;
+                let from = i;
                 i += 2;
                 loop {
                     if i + 1 >= bytes.len() {
@@ -708,6 +783,7 @@ pub fn check_stylesheet(path: &str, source: &str) -> Result<(), String> {
                     }
                     if bytes[i] == b'*' && bytes[i + 1] == b'/' {
                         i += 1;
+                        comments.push((from, i + 1));
                         break;
                     }
                     i += 1;
@@ -794,8 +870,8 @@ fn with_newline(text: &str) -> String {
 pub fn style_bundle(files: &[(BundledTag, String)]) -> Result<Bundle, String> {
     let mut text = String::from(
         "/* The journal dashboard's shell stylesheets in one file, in the order the shell page \
-         lists them, each one unchanged under its own banner. Built with the journal; edit the \
-         files, not this. */\n",
+         lists them, each one under its own banner without its comments. Built with the journal; \
+         edit the files, not this. */\n",
     );
     let mut segments = Vec::new();
     for (tag, source) in files {
@@ -805,7 +881,7 @@ pub fn style_bundle(files: &[(BundledTag, String)]) -> Result<Bundle, String> {
             text.push_str(&format!("@media {media} {{\n"));
         }
         segments.push((tag.path.clone(), line_count(&text) + 1));
-        text.push_str(&with_newline(source));
+        text.push_str(&with_newline(&bundled_stylesheet(&tag.path, source)?));
         if tag.media.is_some() {
             text.push_str("}\n");
         }
@@ -865,7 +941,7 @@ pub fn script_bundle(
 
     let mut text = String::from(
         "/* The journal dashboard's shell scripts in one file, in the order the shell page lists \
-         them. Each segment is one file, unchanged, inside its own function: an error in one \
+         them. Each segment is one file without its comments, inside its own function: an error in one \
          stops only that one, and every name a file declares at its top level stays a global. \
          Built with the journal; edit the files, not this. */\n",
     );
@@ -934,7 +1010,7 @@ pub fn script_bundle(
         head.push('\n');
         text.push_str(&head);
         segments.push((tag.path.clone(), line_count(&text) + 1));
-        text.push_str(&with_newline(source));
+        text.push_str(&with_newline(&bundled_script(&tag.path, source)?));
         text.push_str("}).call(globalThis); } catch (error) { __solShell.fail(error); }\n");
     }
     text.push_str(&format!("//# sourceMappingURL={map_name}\n"));

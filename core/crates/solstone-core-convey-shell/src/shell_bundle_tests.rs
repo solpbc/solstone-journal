@@ -116,10 +116,10 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
             .find(&banner)
             .unwrap_or_else(|| panic!("{} is out of order", tag.path))
             + cursor;
-        let body = source(&tag.path);
+        let body = bundle::bundled_script(&tag.path, &source(&tag.path)).unwrap();
         let body_at = text[at..]
-            .find(body.as_ref())
-            .unwrap_or_else(|| panic!("{} isn't in the bundle unchanged", tag.path))
+            .find(&body)
+            .unwrap_or_else(|| panic!("{} isn't in the bundle whole", tag.path))
             + at;
         cursor = body_at + body.len();
     }
@@ -130,14 +130,23 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
     assert_eq!(table.len(), files.len());
     for ((line, name), tag) in table.iter().zip(files) {
         assert_eq!(format!("/{name}"), tag.path);
+        // Every line of code is on the line the file has it on.
         let segment = source(&tag.path);
-        let first = segment.split('\n').next().unwrap();
-        assert_eq!(lines[line - 1], first, "{name}");
+        let mut kept = 0;
+        for (offset, own) in segment.split('\n').enumerate() {
+            let bundled = lines[line - 1 + offset];
+            if bundled == own {
+                kept += usize::from(!own.trim().is_empty());
+            } else {
+                assert!(bundled.is_empty() || offset + 1 == segment.split('\n').count());
+            }
+        }
+        assert!(kept > 0, "{name}");
     }
 }
 
 #[test]
-fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
+fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each() {
     let page = source("/static/shell.html");
     let tags = bundle::shell_page_tags(&page).unwrap();
     bundle::validate_shell_catalog_tags(&tags.catalog).unwrap();
@@ -170,13 +179,33 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
             .find(&banner)
             .unwrap_or_else(|| panic!("{} is out of order", tag.path))
             + cursor;
-        let body = source(&tag.path);
+        let body = bundle::bundled_stylesheet(&tag.path, &source(&tag.path)).unwrap();
         let body_at = style[at..]
-            .find(body.as_ref())
-            .unwrap_or_else(|| panic!("{} isn't in the bundle unchanged", tag.path))
+            .find(&body)
+            .unwrap_or_else(|| panic!("{} isn't in the bundle whole", tag.path))
             + at;
         cursor = body_at + body.len();
     }
+}
+
+#[test]
+fn a_bundled_file_loses_its_comment_lines_and_nothing_else() {
+    let script = "// SPDX-License-Identifier: X\n// why\nlet a = 1; // beside\n  /* one\n\n     two */  \n\
+         const t = `\n// text\n/* text */\n${ /* in */ a}`;\n/*! notice */\nconst r = /\\/\\/ x/;\n\
+         const s = '// text'; /* a */ let b = a /* b\n */ + 1;\n// last";
+    assert_eq!(
+        bundle::bundled_script("a.js", script).unwrap(),
+        "// SPDX-License-Identifier: X\n\nlet a = 1; // beside\n\n\n\n\
+         const t = `\n// text\n/* text */\n${ /* in */ a}`;\n/*! notice */\nconst r = /\\/\\/ x/;\n\
+         const s = '// text'; /* a */ let b = a /* b\n */ + 1;\n"
+    );
+    let style = "/* Copyright X */\n/* why\n   so */\n.a { color: red; /* beside */ }\n  /* b */\n\
+         .b::after { content: '/* text */'; }\n";
+    assert_eq!(
+        bundle::bundled_stylesheet("a.css", style).unwrap(),
+        "/* Copyright X */\n\n\n.a { color: red; /* beside */ }\n\n\
+         .b::after { content: '/* text */'; }\n"
+    );
 }
 
 #[test]
@@ -945,7 +974,10 @@ fn assert_source_map(script_path: &str, map_path: &str, which: &str) {
     };
     // Split each file once: looking a line up from the top of its file for
     // every mapped line made this the slowest unit test in the workspace.
-    let original_texts: Vec<Cow<'static, str>> = sources.iter().map(|path| source(path)).collect();
+    let original_texts: Vec<String> = sources
+        .iter()
+        .map(|path| bundle::bundled_script(path, &source(path)).unwrap())
+        .collect();
     let originals: Vec<Vec<&str>> = original_texts
         .iter()
         .map(|text| text.split('\n').collect())
