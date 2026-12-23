@@ -68,7 +68,7 @@
     document.body.appendChild(node);
     // Text put into a live region already on the page is what is announced.
     line.textContent = text;
-    notice = { node, back };
+    notice = { kind, node, back };
   }
 
   // ---- one move
@@ -272,6 +272,19 @@
     if (Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: showUnsaved });
     else showUnsaved();
   }
+
+  // Escape does what cancel does once progress shows, and nothing else. It is
+  // left to whatever is open, and to a field being typed in.
+  const OPEN = '[data-convey-active-dialog], [aria-haspopup][aria-expanded="true"]';
+  const HOLDS_KEYS = 'input, textarea, select, [contenteditable], [aria-expanded="true"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.isComposing || notice?.kind !== 'progress') return;
+    if (document.querySelector(OPEN) || document.activeElement?.closest?.(HOLDS_KEYS)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    out.end('cancelled');
+  }, true);
 
   // A real lock ends the move. The cover a move itself puts up doesn't.
   window.addEventListener('sol-dashboard-lock-engaged', () => {

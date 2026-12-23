@@ -325,15 +325,14 @@ function parseInto(root, html) {
 }
 
 function matchesSimple(node, part) {
-  const parsed = /^([a-z0-9]+)?(?:#([\w-]+))?(?:\.([\w-]+))?(?:\[([\w-]+)(?:="?([^"\]]*)"?)?\])?$/i.exec(part);
+  const parsed = /^([a-z0-9]+)?(?:#([\w-]+))?(?:\.([\w-]+))?((?:\[[\w-]+(?:="?[^"\]]*"?)?\])*)$/i.exec(part);
   if (!parsed) return false;
-  const [, tag, id, cls, attribute, value] = parsed;
+  const [, tag, id, cls, attributes] = parsed;
   if (tag && node.tagName !== tag.toUpperCase()) return false;
   if (id && node.id !== id) return false;
   if (cls && !node.classList.contains(cls)) return false;
-  if (attribute && !node.hasAttribute(attribute)) return false;
-  if (attribute && value !== undefined && node.getAttribute(attribute) !== value) return false;
-  return true;
+  return Array.from(attributes.matchAll(/\[([\w-]+)(?:="?([^"\]]*)"?)?\]/g)).every(([, attribute, value]) => (
+    node.hasAttribute(attribute) && (value === undefined || node.getAttribute(attribute) === value)));
 }
 
 function matches(node, selector) {
@@ -2908,6 +2907,41 @@ function assertHomeStands(page, why) {
   assert.strictEqual(page.window.__views.transcripts.mounts, 0, why);
   assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], why);
 }
+
+asyncCase('move: Escape gives up a move whose progress shows, unless something open or being typed in takes it', async () => {
+  const escape = (page) => {
+    const event = { type: 'keydown', key: 'Escape', preventDefault() { this.defaultPrevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+    page.window.dispatchEvent(event);
+    return event;
+  };
+  const page = await heldMove();
+  const out = () => page.window.solMoves.current();
+  assert.ok(!escape(page).stopped && out(), 'nothing is shown yet, so the key means what it did');
+  await page.clock.advance(2000);
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'progress');
+  const add = (tag, attributes) => {
+    const node = page.document.createElement(tag);
+    Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
+    page.main().appendChild(node);
+    return node;
+  };
+  const dialog = add('div', { 'data-convey-active-dialog': '' });
+  assert.ok(!escape(page).stopped && out(), 'an open dialog has it');
+  dialog.remove();
+  const scope = add('button', { 'aria-haspopup': 'listbox', 'aria-expanded': 'true' });
+  assert.ok(!escape(page).stopped && out(), 'an open menu has it');
+  scope.setAttribute('aria-expanded', 'false');
+  add('input', {}).focus();
+  assert.ok(!escape(page).stopped && out(), 'and so does a field');
+  scope.focus();
+  const taken = escape(page);
+  assert.ok(taken.stopped && taken.defaultPrevented, 'one press does one thing');
+  assertHomeStands(page);
+  assert.deepStrictEqual([out(), page.notice(), page.wanted.size], [null, null, 0]);
+  assert.strictEqual(page.document.activeElement, scope, 'focus stays where it was');
+  assert.ok(page.server.of(DAY)[0].aborted);
+  assert.ok(!escape(page).stopped, 'and the key is anyone\'s again');
+});
 
 asyncCase('move: what the view needs is asked for once, and the view draws from those answers', async () => {
   const page = await heldMove();
