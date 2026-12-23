@@ -389,6 +389,15 @@
   const exactDay=Boolean(from&&from===to);
   return {search,params,q,from,to,offset,exactDay,transactions:params.get('transactions')==='true',limit:exactDay?100:5};
  }
+ const datesCross=(state)=>Boolean(state.from&&state.to&&state.from>state.to);
+ // What a search asks the journal, or nothing when there is nothing to ask.
+ function searchUrl(state){
+  if(!hasSearch(state)||datesCross(state))return '';
+  const p=new URLSearchParams({q:state.q.trim(),limit:String(state.limit),offset:String(state.offset),owner_view:'true'});
+  if(state.transactions)p.set('transactions','true');
+  if(state.from)p.set('day_from',state.from.replaceAll('-',''));if(state.to)p.set('day_to',state.to.replaceAll('-',''));
+  return '/app/search/api/search?'+p;
+ }
  function focusQuietly(el){try{el.focus({preventScroll:true});}catch(_){el.focus();}}
 
  function isMarkdownEntry(path,raw){
@@ -425,24 +434,26 @@
   let shown=stateOf(window.location.search);
   let shownId=entryId();
   let epoch=0;let running=null;let report=(state)=>ctx.ready(state);
-  let statusAbort=null;let statusPollTimer=0;let currentIndexStatus=null;let pendingRerunAfterBuild=false;let bannerActionBusy=false;
-  // Drawing is for this mount while the address is still search's. A move to
-  // another view has written its address before this view is taken down.
-  const live=(mine)=>mine===epoch&&!ctx.disposed&&window.location.pathname===path;
-  const viewActive=()=>!ctx.disposed&&window.location.pathname===path;
+  let statusAbort=null;let stopPolling=null;let currentIndexStatus=null;let pendingRerunAfterBuild=false;let bannerActionBusy=false;
+  // Whether an answer is still for what is on the page. The address can't tell:
+  // while a back to another view waits for its page, it already names that one.
+  const live=(mine)=>mine===epoch&&!ctx.disposed;
+  let moves=0;let heldStatus=null;
 
   function fill(state){
+   // Keep date range collapsed unless a date filter is active so the first
+   // fold stays compact on narrow phones. With the same dates it stays as the
+   // owner left it.
+   if(from.value!==state.from||to.value!==state.to)dateOptions.open=Boolean(state.from||state.to);
    query.value=state.q;from.value=state.from;to.value=state.to;
    transactions.checked=state.transactions;
-   // Keep date range collapsed unless a date filter is active so the first
-   // fold stays compact on narrow phones.
-   dateOptions.open=Boolean(state.from||state.to);
   }
+  const formShows=(state)=>query.value===state.q&&from.value===state.from&&to.value===state.to&&transactions.checked===state.transactions;
   function pageUrl(state,changes){const p=new URLSearchParams(state.params);p.delete('offset');Object.entries(changes).forEach(([k,v])=>p.set(k,v));return path+'?'+p.toString();}
   let progressTimeout=0;let progressInterval=0;
   function stopProgress(){if(progressTimeout){ctx.clearTimeout(progressTimeout);progressTimeout=0;}if(progressInterval){ctx.clearInterval(progressInterval);progressInterval=0;}}
   function abortRunning(){if(running)running.abort();}
-  function stopStatusPoll(){if(statusPollTimer){ctx.clearInterval(statusPollTimer);statusPollTimer=0;}}
+  function stopStatusPoll(){if(stopPolling){stopPolling();stopPolling=null;}}
   function abortStatusRead(){if(statusAbort){statusAbort.abort();statusAbort=null;}}
   function fmtCount(n){return Number(n).toLocaleString(window.JournalI18n.formatLocale);}
 
@@ -504,26 +515,26 @@
   }
 
   function startStatusPoll(){
-   if(statusPollTimer||ctx.disposed)return;
-   statusPollTimer=ctx.setInterval(()=>{void fetchIndexStatus({fromPoll:true});},3000);
+   if(stopPolling||ctx.disposed)return;
+   stopPolling=ctx.visibleInterval(()=>fetchIndexStatus({fromPoll:true}),3000);
   }
 
   function clearPendingSearchForBuild(){
-   if(running){abortRunning();running=null;}
-   stopProgress();root.removeAttribute('aria-busy');
+   if(running){epoch+=1;abortRunning();running=null;}
+   heldStatus=null;stopProgress();root.removeAttribute('aria-busy');
    status.classList.remove('search-error');
    if(hasSearch(shown)){pendingRerunAfterBuild=true;status.textContent='';}
   }
 
   async function fetchIndexStatus({fromPoll=false}={}){
-   if(!viewActive()||typeof window.apiJson!=='function')return;
+   if(ctx.disposed||(fromPoll&&statusAbort))return;
    abortStatusRead();
    const controller=window.SolStore.createAbort();
    statusAbort=controller;
    try{
-    const data=await window.apiJson('/app/search/api/status',{signal:controller.signal});
+    const data=await ctx.read('/app/search/api/status',{fresh:true,signal:controller.signal});
     if(statusAbort===controller)statusAbort=null;
-    if(!viewActive()||!data||typeof data.state!=='string')return;
+    if(ctx.disposed||!data||typeof data.state!=='string')return;
     currentIndexStatus=data;
     if(data.state==='ready'){
      stopStatusPoll();
@@ -531,7 +542,7 @@
      renderIndexBanner(data);
      if(pendingRerunAfterBuild){
       pendingRerunAfterBuild=false;
-      if(hasSearch(shown))own(shown,'replace',{focus:false});
+      if(hasSearch(shown))void load();
      }
     }else if(data.state==='rebuilding'){
      if(running&&hasSearch(shown)){clearPendingSearchForBuild();report('content');}
@@ -548,7 +559,7 @@
   }
 
   async function triggerSearchIndexUpdate(mode){
-   if(bannerActionBusy||!viewActive()||typeof window.apiJson!=='function')return;
+   if(bannerActionBusy||ctx.disposed)return;
    bannerActionBusy=true;
    if(mode==='build'){
     clearPendingSearchForBuild();
@@ -557,28 +568,25 @@
    }else{
     renderIndexBanner(currentIndexStatus||{state:'behind',pending_changes:0});
    }
-   try{
-    await window.apiJson('/app/health/api/search/update',{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:'{}',
-     signal:ctx.signal
-    });
-    if(!viewActive())return;
+   const tell=result=>{
+    if(ctx.disposed||result.state==='dropped')return;
     bannerActionBusy=false;
-    if(mode==='update')pendingRerunAfterBuild=hasSearch(shown);
-    startStatusPoll();
-    void fetchIndexStatus({fromPoll:true});
-   }catch(err){
-    if(!viewActive()||(err&&err.name==='AbortError'))return;
-    bannerActionBusy=false;
-    pendingRerunAfterBuild=false;
-    const fallback=mode==='build'
-     ?{...(currentIndexStatus||{}),state:'absent'}
-     :(currentIndexStatus||{state:'behind',pending_changes:0});
-    currentIndexStatus=fallback;
-    renderIndexBanner(fallback,{errorMessage:window.JournalI18n.render('journal.window.search.banner.update.failed')});
-   }
+    if(result.state==='saved'){
+     if(mode==='update')pendingRerunAfterBuild=hasSearch(shown);
+     startStatusPoll();
+     abortStatusRead();
+     void fetchIndexStatus({fromPoll:true});
+     return;
+    }
+    if(mode==='build')currentIndexStatus={...(currentIndexStatus||{}),state:'absent'};
+    renderIndexBanner(currentIndexStatus||{state:'behind',pending_changes:0},{errorMessage:window.SolWrites.unsettledText(result.state)||window.JournalI18n.render('journal.window.search.banner.update.failed')});
+   };
+   tell(await window.SolWrites.settle(ctx,{
+    subject:'search index',intent:'update',kind:'start',
+    send:()=>ctx.write('/app/health/api/search/update',{method:'POST',noAuthRedirect:true,headers:{'Content-Type':'application/json'},body:'{}'}),
+    check:()=>ctx.read('/app/search/api/status',{fresh:true}),
+    shown:info=>info.state==='rebuilding'||info.state==='ready',late:tell
+   }));
   }
 
   // A redraw takes out what it replaces. Focus inside it goes to <main> first,
@@ -652,31 +660,91 @@
    if(state.offset>0&&!data.days.length){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.first'));a.href=pageUrl(state,{offset:'0'});paging.append(a);}
   }
 
-  // Shows `state`. A restore (back or forward onto this entry) draws the
-  // answer this page already had for it; anything else reads. Scrolls to
-  // `scroll` once drawn.
-  async function load(state,{restore=false,scroll=null,ours=false}={}){
-   epoch+=1;const mine=epoch;const id=entryId();socialFilter='all';
-   abortRunning();running=null;stopProgress();root.removeAttribute('aria-busy');
-   shown=state;
-   const moved=holdFocus(ours);
-   const settle=()=>{placeFocus(moved);if(scroll!==null)window.scrollTo(0,scroll);};
-   results.replaceChildren();paging.replaceChildren();status.classList.remove('search-error');
-   if(!hasSearch(state)){status.textContent=initialStatus;settle();report('content');return;}
-   if(state.from&&state.to&&state.from>state.to){status.textContent=window.JournalI18n.render('journal.window.search.date.invalid');status.classList.add('search-error');settle();report('error');return;}
-   if(currentIndexStatus&&(currentIndexStatus.state==='absent'||currentIndexStatus.state==='rebuilding')){
-    pendingRerunAfterBuild=true;status.textContent='';renderIndexBanner(currentIndexStatus);settle();report('content');return;
-   }
-   const p=new URLSearchParams({q:state.q.trim(),limit:String(state.limit),offset:String(state.offset),owner_view:'true'});
-   if(state.transactions)p.set('transactions','true');
-   if(state.from)p.set('day_from',state.from.replaceAll('-',''));if(state.to)p.set('day_to',state.to.replaceAll('-',''));
-   const url='/app/search/api/search?'+p;
-   const kept=restore&&!state.transactions?heldFor(id,url):null;
-   if(kept){hold(id,url,kept);draw(state,kept);settle();report(found(kept)?'content':'empty');return;}
-   const controller=window.SolStore.createAbort();running=controller;
-   status.textContent=window.JournalI18n.render('journal.window.search.status.loading');root.setAttribute('aria-busy','true');
-   const startedAt=Date.now();
+  // What `state` asks the journal, or '' when there is nothing to read.
+  const indexAway=()=>Boolean(currentIndexStatus&&(currentIndexStatus.state==='absent'||currentIndexStatus.state==='rebuilding'));
+  function readUrl(state){
+   return indexAway()?'':searchUrl(state);
+  }
+  // The answer this page already had for an entry the owner goes back to.
+  const keptFor=(id,url,state)=>url&&!state.transactions?heldFor(id,url):null;
+  // The index can't answer any search, which is an answer of its own: the
+  // banner says so, and what to do.
+  const ofIndex=(error)=>error&&(error.reasonCode==='index_absent'||error.reasonCode==='index_unreadable');
 
+  function drawFailure(state,error){
+   if(error&&error.reasonCode==='index_absent'){
+    status.textContent='';
+    pendingRerunAfterBuild=hasSearch(state);
+    const absentInfo=currentIndexStatus&&currentIndexStatus.state==='rebuilding'
+     ?currentIndexStatus
+     :{...(currentIndexStatus||{}),state:'absent'};
+    currentIndexStatus=absentInfo;
+    renderIndexBanner(absentInfo);
+    if(!statusAbort&&absentInfo.state==='absent'&&absentInfo.pending_changes===undefined)void fetchIndexStatus();
+    return;
+   }
+   if(error&&error.reasonCode==='index_unreadable'){
+    status.textContent='';
+    currentIndexStatus={state:'unreadable'};
+    renderIndexBanner(currentIndexStatus);
+    return;
+   }
+   status.classList.add('search-error');
+   const i18n=window.JournalI18n;
+   const reasonId=Object.hasOwn(SEARCH_FAILURE_REASONS,error?.reasonCode)?SEARCH_FAILURE_REASONS[error.reasonCode]:null;
+   const detail=error?.serverMessage||error?.message;
+   status.textContent=reasonId?i18n.render(reasonId)
+     :detail?i18n.render('journal.window.search.status.search.failed.other', [['detail', String(detail)]])
+     :i18n.render('journal.window.search.status.failure.retry');
+   if(error&&error.rawDetail){const disclosure=node('details');disclosure.append(node('summary','',window.JournalI18n.render('journal.window.search.status.details')),node('pre','search-source',String(error.rawDetail)));status.append(disclosure);}
+   const button=node('button','',window.JournalI18n.render('journal.window.search.status.retry'));button.type='button';button.addEventListener('click',()=>{void load({ours:true});});status.append(node('br'),button);
+  }
+
+  // Draws `state` whole, with its answer or its failure when it had one to
+  // read, and scrolls to `scroll`. Words typed since the last search stay.
+  function place(state,{id=entryId(),url='',data=null,error=null,moved=false,scroll=null}={}){
+   epoch+=1;running=null;heldStatus=null;stopProgress();root.removeAttribute('aria-busy');socialFilter='all';
+   if(formShows(shown)||formShows(state))fill(state);
+   shown=state;
+   results.replaceChildren();paging.replaceChildren();status.classList.remove('search-error');
+   let ready='content';
+   if(data){hold(id,url,data);draw(state,data);ready=found(data)?'content':'empty';}
+   else if(error){drawFailure(state,error);ready='error';}
+   else if(!hasSearch(state))status.textContent=initialStatus;
+   else if(datesCross(state)){status.textContent=window.JournalI18n.render('journal.window.search.date.invalid');status.classList.add('search-error');ready='error';}
+   else{pendingRerunAfterBuild=true;status.textContent='';renderIndexBanner(currentIndexStatus);}
+   placeFocus(moved);if(scroll!==null)window.scrollTo(0,scroll);
+   report(ready);
+  }
+
+  // The status line while an answer is awaited. What it said is kept, for a
+  // search that is given up or gets no answer.
+  function waitStatus(){
+   if(!heldStatus)heldStatus={nodes:[...status.childNodes],error:status.classList.contains('search-error')};
+   status.classList.remove('search-error');
+   status.textContent=window.JournalI18n.render('journal.window.search.status.loading');root.setAttribute('aria-busy','true');
+  }
+  function restoreStatus(){
+   if(!heldStatus)return;
+   status.replaceChildren(...heldStatus.nodes);status.classList.toggle('search-error',heldStatus.error);
+   heldStatus=null;root.removeAttribute('aria-busy');
+  }
+
+  // Reads the search the page is on, where it is: the first one, one that
+  // failed, or one the index is now ready for. What is drawn stays meanwhile.
+  async function load({restore=false,ours=false}={}){
+   epoch+=1;const mine=epoch;const state=shown;const id=entryId();
+   abortRunning();running=null;stopProgress();
+   const url=readUrl(state);const kept=restore?keptFor(id,url,state):null;
+   if(!url||kept){place(state,{id,url,data:kept,moved:holdFocus(ours)});return;}
+   const controller=window.SolStore.createAbort();running=controller;
+   // The status line goes at once, "try again" in it too. What else is drawn
+   // keeps the focus until an answer replaces it.
+   const asked=status.contains(document.activeElement)?document.activeElement:null;
+   if(asked)holdFocus(ours);
+   const moved=()=>Boolean(asked)||((ours||[status,results,paging].some(part=>part.contains(document.activeElement)))&&holdFocus(ours));
+   waitStatus();
+   const startedAt=Date.now();
    progressTimeout=ctx.setTimeout(()=>{
     progressTimeout=0;
     const tick=()=>{if(live(mine))status.textContent=state.exactDay?window.JournalI18n.render('journal.window.search.status.progress', [['seconds', String(Math.round((Date.now()-startedAt)/1000))]]):window.JournalI18n.render('journal.window.search.status.progress.all.days', [['seconds', String(Math.round((Date.now()-startedAt)/1000))]]);};
@@ -684,55 +752,54 @@
    },3000);
    try{
     const data=await ctx.read(url,{fresh:true,signal:controller.signal});
-    if(!live(mine))return;
     // On a first load the router gives the entry its id after the mount.
-    hold(id||entryId(),url,data);draw(state,data);settle();
-    report(found(data)?'content':'empty');
+    if(live(mine))place(state,{id:id||entryId(),url,data,moved:moved()});
    }catch(error){
-    if(!live(mine)||(error&&error.name==='AbortError'))return;
-    if(error&&error.reasonCode==='index_absent'){
-     status.textContent='';
-     pendingRerunAfterBuild=hasSearch(state);
-     const absentInfo=currentIndexStatus&&currentIndexStatus.state==='rebuilding'
-      ?currentIndexStatus
-      :{...(currentIndexStatus||{}),state:'absent'};
-     currentIndexStatus=absentInfo;
-     renderIndexBanner(absentInfo);
-     if(!statusAbort&&absentInfo.state==='absent'&&absentInfo.pending_changes===undefined)void fetchIndexStatus();
-     settle();report('error');return;
+    if(!live(mine))return;
+    const stopped=controller.signal.aborted;const drawn=results.children.length>0;
+    // The journal saying why it can't search is an answer, whatever its status.
+    const said=Object.hasOwn(SEARCH_FAILURE_REASONS,error?.reasonCode);
+    if(stopped||(drawn&&!said&&window.readOutcome(error)==='transient')){
+     stopProgress();running=null;restoreStatus();
+     if(asked?.isConnected&&document.activeElement===document.getElementById('main-content'))focusQuietly(asked);
+     if(!stopped)pendingRerunAfterBuild=true;
+     return;
     }
-    if(error&&error.reasonCode==='index_unreadable'){
-     status.textContent='';
-     currentIndexStatus={state:'unreadable'};
-     renderIndexBanner(currentIndexStatus);
-     settle();report('error');return;
+    if(drawn&&!ofIndex(error)){
+     // The last answer stays, under what went wrong with this one.
+     stopProgress();running=null;heldStatus=null;root.removeAttribute('aria-busy');
+     drawFailure(state,error);
+     return;
     }
-    status.classList.add('search-error');
-    const i18n=window.JournalI18n;
-    const reasonId=Object.hasOwn(SEARCH_FAILURE_REASONS,error?.reasonCode)?SEARCH_FAILURE_REASONS[error.reasonCode]:null;
-    const detail=error?.serverMessage||error?.message;
-    status.textContent=reasonId?i18n.render(reasonId)
-      :detail?i18n.render('journal.window.search.status.search.failed.other', [['detail', String(detail)]])
-      :i18n.render('journal.window.search.status.failure.retry');
-    if(error&&error.rawDetail){const disclosure=node('details');disclosure.append(node('summary','',window.JournalI18n.render('journal.window.search.status.details')),node('pre','search-source',String(error.rawDetail)));status.append(disclosure);}
-    const button=node('button','',window.JournalI18n.render('journal.window.search.status.retry'));button.type='button';button.addEventListener('click',()=>own(shown,'fresh'));status.append(node('br'),button);
-    settle();report('error');
-   }finally{if(mine===epoch){stopProgress();root.removeAttribute('aria-busy');running=null;}}
+    place(state,{error,moved:moved()});
+   }
   }
 
-  // A page that has learned the journal is another build has the old code.
-  // As the router does for every move, it loads the address as a new page.
-  function stale(){return !!(window.appEvents&&window.appEvents.buildChanged&&window.appEvents.buildChanged());}
   // One of search's own moves: a new search, a page of results, a day's
-  // matches, the empty search. One history entry, then a read.
-  function own(state,how,{focus=true}={}){
-   if(stale()){window.location.assign(path+state.search);return;}
-   if(how==='push'){keepScroll(entryId());ctx.history.push(path+state.search);shownId=entryId();window.scrollTo(0,0);}
-   else if(how==='replace'){ctx.history.replace(path+state.search);}
-   fill(state);
-   const reportReady=window.beginViewReady?window.beginViewReady('search',{update:true}):null;
-   report=(s)=>{ctx.ready(s);if(reportReady)reportReady(s);};
-   load(state,{ours:focus});
+  // matches, the empty search, or back and forward between them. The page it
+  // leaves stays until the next is read, and stays if that fails.
+  async function go(state,mode,{focus=true,scroll=null}={}){
+   const id=mode==='pop'?entryId():null;const mine=++moves;
+   // The page's own first search has drawn nothing worth keeping.
+   const unread=Boolean(running);
+   if(unread){epoch+=1;abortRunning();running=null;stopProgress();}
+   if(readUrl(state)&&!keptFor(id,readUrl(state),state))waitStatus();
+   const result=await ctx.move(path+state.search,{mode},async(move)=>{
+    const url=readUrl(state);
+    let data=keptFor(id,url,state);let error=null;
+    if(url&&!data){
+     try{data=await move.read(url,{fresh:true});}
+     catch(failure){if(!ofIndex(failure))throw failure;error=failure;}
+    }
+    if(mode!=='replace')keepScroll(mode==='pop'?shownId:entryId());
+    if(!move.commit())return;
+    shownId=entryId();
+    const reportReady=window.beginViewReady?window.beginViewReady('search',{update:true}):null;
+    report=(ready)=>{ctx.ready(ready);if(reportReady)reportReady(ready);};
+    place(state,{url,data,error,moved:holdFocus(focus),scroll});
+   });
+   if(result==='committed'||mine!==moves||ctx.disposed)return;
+   if(unread)void load();else restoreStatus();
   }
 
   form.addEventListener('submit',(event)=>{
@@ -755,7 +822,8 @@
     at.blur();
     if(main){if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');focusQuietly(main);}
    }
-   own(stateOf(search),search===window.location.search?'replace':'push',{focus:false});
+   const again=search===window.location.search;
+   void go(stateOf(search),again?'replace':'push',{focus:false,scroll:again?null:0});
   });
   // A link to search's own path with another query is search's own entry.
   // The router leaves it (same path, another query); a link it takes is
@@ -767,7 +835,7 @@
    let url;try{url=new URL(link.href,window.location.href);}catch(_){return;}
    if(url.origin!==window.location.origin||url.pathname!==path||window.location.pathname!==path||url.search===window.location.search)return;
    event.preventDefault();
-   own(stateOf(url.search),'push');
+   void go(stateOf(url.search),'push',{scroll:0});
   });
   // Back or forward between two of search's entries. Another view's address
   // is the router's.
@@ -775,12 +843,7 @@
    if(window.location.pathname!==path)return;
    const id=entryId();
    if(window.location.search===shown.search){shownId=id;return;}
-   if(stale()){window.location.reload();return;}
-   keepScroll(shownId);shownId=id;
-   const state=stateOf(window.location.search);fill(state);
-   const reportReady=window.beginViewReady?window.beginViewReady('search',{update:true}):null;
-   report=(s)=>{ctx.ready(s);if(reportReady)reportReady(s);};
-   load(state,{restore:true,scroll:scrolls.has(id)?scrolls.get(id):0,ours:true});
+   void go(stateOf(window.location.search),'pop',{scroll:scrolls.has(id)?scrolls.get(id):0});
   });
   // Opening a matched entry. A read still out when the page of results, or
   // the view, has gone draws nothing.
@@ -818,13 +881,23 @@
   transactions.addEventListener('change',abortRunning);
   query.addEventListener('input',abortRunning);from.addEventListener('input',abortRunning);to.addEventListener('input',abortRunning);
   ctx.onDispose(()=>{abortRunning();running=null;abortStatusRead();stopStatusPoll();epoch+=1;});
+  // The index may have moved on, and a search may still be waiting for it.
+  ctx.onReturn(()=>{if(!stopPolling)return fetchIndexStatus();});
 
   fill(shown);
-  load(shown,{restore:true});
+  void load({restore:true});
   void fetchIndexStatus();
   return {dispose(){}};
  }
 
- window.SolViews.register('search',{mount});
+ // Going back to a search whose answer is still here asks nothing. The journal
+ // answers 503 when its index can't be searched, and the page then says what to
+ // do about that.
+ async function needs(route,read){
+  const state=stateOf(route.search);const url=searchUrl(state);
+  if(url&&(state.transactions||!heldFor(route.entry,url)))await read(url,{usable:[503]});
+ }
+
+ window.SolViews.register('search',{needs,mount});
 })();
 </script>
