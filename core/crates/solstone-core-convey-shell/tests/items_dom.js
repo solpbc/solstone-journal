@@ -5,6 +5,8 @@ const assert = require('assert');
 const path = require('path');
 const { journalContext } = require('./journal_catalog_dom.js');
 globalThis.JournalI18n = journalContext({}).JournalI18n;
+const { addMoves } = require('./view_moves.js');
+const { firstReads } = require('./view_needs.js');
 const items = require(path.join(__dirname, '../assets/items/items.js'));
 
 function matches(node, sel) {
@@ -418,41 +420,55 @@ test('photos gallery renders tiles and inline inspector with AI caption label an
   assert.strictEqual(root.querySelector('.items-day-link').getAttribute('href'), photoItem.day_href);
 });
 
-test('mounted view loads list then auto-selects first document and handles popstate', async () => {
+// The view's context as `views.js` and the shared moves give it. `answer(url)`
+// returns what a read answers, or throws.
+function viewCtx(answer, extra) {
+  const go = (url) => { globalThis.location.search = url.includes('?') ? url.slice(url.indexOf('?')) : ''; };
+  const ctx = Object.assign({
+    disposed: false,
+    asked: [],
+    pushed: [],
+    ready: () => {},
+    on: () => {},
+    onReturn: (fn) => { ctx.returned = fn; },
+    setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; },
+    clearTimeout: () => {},
+    read: async (url) => {
+      ctx.asked.push(url);
+      return answer(url);
+    },
+    history: { push: (url) => { ctx.pushed.push(url); go(url); }, replace: go },
+  }, extra);
+  return addMoves(ctx);
+}
+
+const isList = (url) => url.startsWith('/app/items/api/list?');
+const lost = (outcome) => Object.assign(new Error('no answer'), { outcome: outcome || 'transient' });
+globalThis.readOutcome = (error) => error.outcome || 'failed';
+const ticks = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r)); };
+
+function page(search) {
   const root = make('main');
-  const asked = [];
-  const pushed = [];
-  const ready = [];
-  const listeners = {};
   globalThis.document = {
     createElement: make,
     getElementById: (id) => (id === 'items-root' ? root : null),
     activeElement: null,
   };
-  globalThis.location = { search: '' };
+  globalThis.location = { search: search || '' };
   globalThis.AppServices = { renderMarkdown: (md) => `<p>${md}</p>` };
+  return root;
+}
 
-  const responses = [
-    { status: 200, body: SAMPLE_LIST },
-    { status: 200, body: SAMPLE_DETAIL },
-    { status: 200, body: Object.assign({}, SAMPLE_LIST, { kind: 'notes', items: [] }) },
-  ];
-  const ctx = {
-    disposed: false,
-    fetch: async (url) => {
-      asked.push(url);
-      const next = responses.shift() || { status: 200, body: SAMPLE_LIST };
-      return { status: next.status, json: async () => next.body };
-    },
+test('mounted view loads list then auto-selects first document and handles popstate', async () => {
+  const root = page();
+  const ready = [];
+  const listeners = {};
+  const responses = [SAMPLE_LIST, SAMPLE_DETAIL, Object.assign({}, SAMPLE_LIST, { kind: 'notes', items: [] })];
+  const ctx = viewCtx(() => responses.shift() || SAMPLE_LIST, {
     ready: (r) => ready.push(r),
     on: (target, type, fn) => { listeners[type] = fn; },
-    setTimeout: (fn) => { fn(); return 1; },
-    clearTimeout: () => {},
-    history: {
-      push: (u) => { pushed.push(u); globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
-      replace: (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
-    },
-  };
+  });
+  const { asked, pushed } = ctx;
   items.mount(ctx);
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r));
   assert.strictEqual(asked.length, 2);
@@ -464,47 +480,27 @@ test('mounted view loads list then auto-selects first document and handles popst
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r));
   assert.strictEqual(pushed[0], '/app/items/?kind=notes');
   assert.strictEqual(asked.length, 3);
+
+  globalThis.location.search = '';
+  listeners.popstate();
+  await ticks();
+  assert.strictEqual(pushed.length, 1, 'going back adds no entry');
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2, 'going back draws the list it went back to');
 });
 
 test('narrow viewport skips auto-select, keeps close reachable on loading/error, and cancels in-flight detail on close', async () => {
-  const root = make('main');
-  const asked = [];
   const prevMatchMedia = globalThis.matchMedia;
   globalThis.matchMedia = (q) => ({ matches: q === '(max-width: 820px)' || q === '(max-width: 640px)' });
-  globalThis.document = {
-    createElement: make,
-    getElementById: (id) => (id === 'items-root' ? root : null),
-    activeElement: null,
-  };
-  globalThis.location = { search: '' };
-  globalThis.AppServices = { renderMarkdown: (md) => `<p>${md}</p>` };
-
+  const root = page();
   let resolveSlowDetail = null;
   let detailAttempt = 0;
-  const ctx = {
-    disposed: false,
-    fetch: async (url) => {
-      asked.push(url);
-      if (url.startsWith('/app/items/api/list?')) {
-        return { status: 200, json: async () => SAMPLE_LIST };
-      }
-      detailAttempt += 1;
-      if (detailAttempt === 1) {
-        return new Promise((resolve) => {
-          resolveSlowDetail = () => resolve({ status: 200, json: async () => SAMPLE_DETAIL });
-        });
-      }
-      return { status: 500, json: async () => ({}) };
-    },
-    ready: () => {},
-    on: () => {},
-    setTimeout: (fn) => { fn(); return 1; },
-    clearTimeout: () => {},
-    history: {
-      push: (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
-      replace: (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
-    },
-  };
+  const ctx = viewCtx((url) => {
+    if (isList(url)) return SAMPLE_LIST;
+    detailAttempt += 1;
+    if (detailAttempt === 1) return new Promise((resolve) => { resolveSlowDetail = () => resolve(SAMPLE_DETAIL); });
+    throw lost('failed');
+  });
+  const { asked } = ctx;
 
   try {
     items.mount(ctx);
@@ -561,22 +557,12 @@ test('the filter button shows its state, and a new drawing keeps the focus', asy
   };
   globalThis.document = doc;
   globalThis.location = { search: '?q=trail' };
-  const go = (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; };
   const lists = [];
   let page = SAMPLE_LIST;
-  items.mount({
-    disposed: false,
-    fetch: async (url) => {
-      const list = url.startsWith('/app/items/api/list?');
-      if (list) lists.push(url);
-      return { status: 200, json: async () => (list ? page : SAMPLE_DETAIL) };
-    },
-    ready: () => {},
-    on: () => {},
-    setTimeout: (fn) => { fn(); return 1; },
-    clearTimeout: () => {},
-    history: { push: go, replace: go },
-  });
+  items.mount(viewCtx((url) => {
+    if (isList(url)) lists.push(url);
+    return isList(url) ? page : SAMPLE_DETAIL;
+  }));
   const focusIs = (node, why) => assert.ok(
     node && doc.activeElement === node,
     `${why || 'focus'}: ${JSON.stringify(doc.activeElement && doc.activeElement.attrs)}`,
@@ -607,6 +593,15 @@ test('the filter button shows its state, and a new drawing keeps the focus', asy
   assert.strictEqual(root.querySelector('[data-sub="pdf"]'), null);
   focusIs(root.querySelector('[data-kind="documents"]'));
 
+  // A space typed before the next word is still there when the list is drawn.
+  const field = root.querySelector('#items-filter');
+  field.focus();
+  Object.assign(field, { value: 'fern ', selectionStart: 5, selectionEnd: 5 });
+  field.fire('input');
+  await settle();
+  assert.ok(root.querySelector('#items-filter') !== field);
+  assert.strictEqual(root.querySelector('#items-filter').value, 'fern ');
+
   // Clearing takes its own button away, and the filters may be out of sight.
   page = Object.assign({}, SAMPLE_LIST, { items: [], total_matching: 0 });
   root.querySelector('#items-filter').value = 'fern';
@@ -619,6 +614,151 @@ test('the filter button shows its state, and a new drawing keeps the focus', asy
   assert.strictEqual(lists[lists.length - 1].includes('q='), false);
   focusIs(toggle());
   assert.strictEqual(toggle().getAttribute('data-on'), 'false');
+});
+
+test('a list read that gets no answer leaves the list drawn, and is asked again on the return', async () => {
+  const root = page();
+  let answer = () => SAMPLE_LIST;
+  const ctx = viewCtx((url) => (isList(url) ? answer() : SAMPLE_DETAIL));
+  items.mount(ctx);
+  await ticks();
+  const type = async (text) => {
+    root.querySelector('#items-filter').value = text;
+    root.querySelector('#items-filter').fire('input');
+    await ticks();
+  };
+  answer = () => { throw lost(); };
+  await type('trail');
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2, 'the list stays');
+  assert.ok(root.querySelector('.items-error'), 'and says it could not be read');
+  assert.strictEqual(root.querySelector('#items-filter').getAttribute('value') || root.querySelector('#items-filter').value, 'trail');
+  assert.ok(globalThis.location.search.includes('q=trail'));
+
+  answer = () => Object.assign({}, SAMPLE_LIST, { items: SAMPLE_LIST.items.slice(0, 1), total_matching: 1 });
+  const before = ctx.asked.filter(isList).length;
+  ctx.returned();
+  await ticks();
+  assert.strictEqual(ctx.asked.filter(isList).length, before + 1, 'one read on the return');
+  assert.ok(ctx.asked.filter(isList).pop().includes('q=trail'));
+  assert.strictEqual(root.querySelector('.items-error'), null);
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 1);
+  ctx.returned();
+  await ticks();
+  assert.strictEqual(ctx.asked.filter(isList).length, before + 1, 'nothing to ask again once all is read');
+
+  answer = () => { throw lost('denied'); };
+  await type('map');
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 0, 'a refusal leaves nothing drawn');
+  assert.strictEqual(root.querySelector('.items-reader-title'), null);
+});
+
+test('a first list that failed and is then read reports itself as content', async () => {
+  const root = page();
+  let answer = () => { throw lost('failed'); };
+  const ready = [];
+  const ctx = viewCtx((url) => (isList(url) ? answer() : SAMPLE_DETAIL), { ready: (state) => ready.push(state) });
+  items.mount(ctx);
+  await ticks();
+  assert.deepStrictEqual(ready, ['error']);
+  answer = () => SAMPLE_LIST;
+  root.querySelector('[data-focus-key="retry"]').click();
+  await ticks();
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+  assert.deepStrictEqual(ready, ['error', 'content'], 'so a return no longer opens it afresh');
+});
+
+test('a move that is cancelled or fails changes nothing, and typed text is still looked for', async () => {
+  const root = page();
+  let answer = () => SAMPLE_LIST;
+  const timers = [];
+  const ctx = viewCtx((url) => (isList(url) ? answer() : SAMPLE_DETAIL), {
+    setTimeout: (fn, ms) => { timers.push({ fn, ms, on: true }); return timers.length; },
+    clearTimeout: (id) => { timers[id - 1].on = false; },
+  });
+  items.mount(ctx);
+  await ticks();
+  const shown = () => root.querySelector('[data-kind="documents"]').getAttribute('aria-selected');
+
+  let late;
+  answer = () => new Promise((resolve) => { late = () => resolve(Object.assign({}, SAMPLE_LIST, { kind: 'notes', items: [] })); });
+  root.querySelector('[data-kind="notes"]').click();
+  await ticks();
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2, 'the list stays while the next is read');
+  ctx.cancelMove();
+  late();
+  await ticks();
+  assert.strictEqual(shown(), 'true');
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+  assert.deepStrictEqual(ctx.pushed, []);
+
+  answer = () => { throw lost('failed'); };
+  root.querySelector('#items-filter').value = 'trail';
+  root.querySelector('#items-filter').fire('input');
+  const { length } = ctx.asked;
+  root.querySelector('[data-kind="notes"]').click();
+  // The move's own read fails; the filter's, asked after it, is answered.
+  for (let i = 0; ctx.asked.length === length && i < 10; i += 1) await Promise.resolve();
+  answer = () => SAMPLE_LIST;
+  await ticks();
+  assert.strictEqual(shown(), 'true');
+  assert.deepStrictEqual(ctx.pushed, []);
+  assert.ok(globalThis.location.search.includes('q=trail'), 'what was typed is still looked for');
+  assert.strictEqual(timers.filter((timer) => timer.on && timer.ms === 160).length, 0);
+});
+
+test('words typed while another tab is being read are looked for in the tab that opens', async () => {
+  const root = page();
+  let late = null;
+  const ctx = viewCtx((url) => {
+    if (!isList(url)) return SAMPLE_DETAIL;
+    if (!url.includes('kind=notes')) return SAMPLE_LIST;
+    const notes = Object.assign({}, SAMPLE_LIST, { kind: 'notes' });
+    return url.includes('q=trail') ? notes : new Promise((resolve) => { late = () => resolve(notes); });
+  });
+  items.mount(ctx);
+  await ticks();
+  root.querySelector('[data-kind="notes"]').click();
+  await ticks();
+  root.querySelector('#items-filter').value = 'trail';
+  root.querySelector('#items-filter').fire('input');
+  await ticks();
+  late();
+  await ticks();
+  assert.strictEqual(root.querySelector('[data-kind="notes"]').getAttribute('aria-selected'), 'true');
+  assert.strictEqual(root.querySelector('#items-filter').value, 'trail');
+  const asked = ctx.asked.filter(isList).at(-1);
+  assert.ok(asked.includes('kind=notes') && asked.includes('q=trail'), asked);
+  assert.ok(globalThis.location.search.includes('kind=notes') && globalThis.location.search.includes('q=trail'));
+});
+
+test('a page of more that arrives after the list has changed is left out', async () => {
+  const root = page();
+  const more = Object.assign({}, SAMPLE_LIST, { has_more: true, total_matching: 4 });
+  let late = null;
+  const ctx = viewCtx((url) => {
+    if (!isList(url)) return SAMPLE_DETAIL;
+    if (url.includes('offset=')) return new Promise((resolve) => { late = () => resolve(more); });
+    return url.includes('kind=notes') ? Object.assign({}, SAMPLE_LIST, { kind: 'notes' }) : more;
+  });
+  items.mount(ctx);
+  await ticks();
+  root.querySelector('.items-more-btn').click();
+  root.querySelector('[data-kind="notes"]').click();
+  await ticks();
+  late();
+  await ticks();
+  assert.strictEqual(root.querySelector('[data-kind="notes"]').getAttribute('aria-selected'), 'true');
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+});
+
+test('what it needs to open is the list it then asks for', async () => {
+  for (const search of ['', '?kind=photos&scope=folder:trip&item=a', '?q=two words&sub=nope']) {
+    page(new URL(search, 'https://journal.example/app/items/').search);
+    const ctx = viewCtx(() => SAMPLE_LIST);
+    items.mount(ctx);
+    await ticks();
+    assert.deepStrictEqual(await firstReads(items.needs, `/app/items/${search}`), ctx.asked.slice(0, 1));
+  }
 });
 
 chain.then(() => {
