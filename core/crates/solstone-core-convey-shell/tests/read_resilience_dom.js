@@ -1702,12 +1702,12 @@ asyncCase('reconnect modal: offline device state pauses backoff cleanly and wake
   assert.strictEqual(page.byClass('reconnect-modal-helper').hidden, false);
   assert.strictEqual(page.byClass('reconnect-modal-helper').textContent, page.t('journal.window.shared.websocket.modal.offline.helper'));
   assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false, 'try now stays clickable for LAN/localhost overrides');
-  assert.strictEqual(aboutCalls(page).length, 0, 'does not spin failing probes while device reports offline');
+  assert.strictEqual(aboutCalls(page).length, 1, 'asks quietly, one question at a time, while the device reports offline');
 
   page.navigatorState.onLine = true;
   page.window.dispatchEvent({ type: 'online' });
   await flush();
-  assert.strictEqual(probeRounds(page), 1, 'online event wakes probe immediately');
+  assert.strictEqual(aboutCalls(page).length, 1 + FANOUT, 'online event wakes probe immediately');
   assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
 });
 
@@ -2040,6 +2040,13 @@ async function restore(page) {
   await flush();
 }
 
+// The journal answers the question a return asks.
+async function answerReturn(page) {
+  await flush();
+  for (const call of aboutCalls(page)) if (!call.settled) call.respond(200, '{}');
+  await flush();
+}
+
 function lock(page) {
   let covered = false;
   page.window.solDashboardLock = { refresh() {}, heartbeat() {}, get covered() { return covered; } };
@@ -2084,10 +2091,224 @@ asyncCase('return: a frame on the stream is an answer too, and the two are one r
   assert.strictEqual(heard.runs, 0);
   beat(page.eventSources[0]);
   await flush();
+  assert.strictEqual(heard.runs, 0, 'a frame from before the page was seen is delivered first');
+  await page.clock.advance(3000);
+  beat(page.eventSources[0]);
+  await flush();
   assert.strictEqual(heard.runs, 1);
+  assert.strictEqual(aboutCalls(page)[0].aborted, true, 'the question is over');
+});
+
+asyncCase('return: two quick returns are two questions, and an old answer tells neither', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  const fetched = page.server.fetch;
+  // A browser that delivers an answer to a question already given up.
+  const late = [];
+  page.context.fetch = (url, init = {}) => {
+    if (!String(url).startsWith('/api/system/about')) return fetched(url, init);
+    return new Promise((resolve) => late.push((status) => resolve(new Response('{}', { status }))));
+  };
+  hide(page, true);
+  hide(page, false);
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  assert.strictEqual(late.length, 2);
+  for (const status of [200, 401]) {
+    late[0](status);
+    await flush();
+    assert.strictEqual(heard.runs, 0, `an old ${status} is no return`);
+  }
+  assert.deepStrictEqual(page.assigned, []);
+  late[1](200);
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: an old refusal doesn\'t move a page that asks again', async () => {
+  const page = appPage();
+  counted(page);
+  const late = [];
+  page.context.fetch = () => new Promise((resolve) => late.push((status) => resolve(new Response('', { status }))));
+  hide(page, true);
+  hide(page, false);
+  hide(page, true);
+  await flush();
+  late[0](401);
+  await flush();
+  assert.deepStrictEqual(page.assigned, [], 'nor one that is hidden');
+  hide(page, false);
+  await flush();
+  late[1](401);
+  await flush();
+  assert.deepStrictEqual(page.assigned, ['/'], 'the current one does');
+});
+
+asyncCase('return: the stream\'s own question is of one visit too', async () => {
+  const page = appPage();
+  page.eventSources[0].error(true);
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, FANOUT);
+  hide(page, true);
+  await flush();
+  assert.ok(aboutCalls(page).every((call) => call.aborted), 'hiding ends it');
+  assert.strictEqual(page.window.appEvents.linkLost(), false, 'and it found nothing');
+  hide(page, false);
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, FANOUT * 2, 'a new one goes at once');
+  assert.deepStrictEqual(page.assigned, []);
+});
+
+asyncCase('return: a question the journal can\'t answer well is asked again, until one is', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  aboutCalls(page)[0].respond(500, '');
+  await page.clock.advance(1900);
+  assert.strictEqual(aboutCalls(page).length, 1);
+  await page.clock.advance(200);
+  assert.strictEqual(aboutCalls(page).length, 2);
+  aboutCalls(page)[1].failTransport();
+  await page.clock.advance(4100);
+  assert.strictEqual(aboutCalls(page).length, 3);
+  assert.strictEqual(heard.runs, 0);
+  aboutCalls(page)[2].respond(200, '{}');
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+  await page.clock.advance(9000);
+  assert.strictEqual(aboutCalls(page).length, 3, 'and then no more');
+});
+
+asyncCase('return: a silent stream and no answers become a lost link, and its return is told', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  hide(page, true);
+  hide(page, false);
+  for (let t = 0; t < 40000; t += 1000) {
+    for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+    await page.clock.advance(1000);
+  }
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  assert.strictEqual(heard.runs, 0);
+  await restore(page);
+  assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: with the event bus down, one answer from the journal is enough', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  page.eventSources[0].send('continuity', { state: 'unavailable' });
+  hide(page, true);
+  hide(page, false);
+  await flush();
   aboutCalls(page)[0].respond(200, '{}');
   await flush();
   assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: a page hidden again before its reads start keeps the return for later', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  page.window.solContinuity.onReturn(() => {});
+  await drop(page);
+  // The link is back and gone from sight in the same breath.
+  page.window.appEvents.answered();
+  hide(page, true);
+  await flush();
+  assert.strictEqual(heard.runs, 0, 'nothing is read out of sight');
+  hide(page, false);
+  await flush();
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.respond(200, '{}'));
+  await flush();
+  assert.strictEqual(heard.runs, 1, 'and it isn\'t lost');
+});
+
+asyncCase('link: only a question with no answer loses it, and any answer brings it back', async () => {
+  const page = appPage();
+  const { appEvents } = page.window;
+  page.eventSources[0].error(true);
+  await flush();
+  assert.strictEqual(appEvents.linkLost(), false, 'a dropped stream alone is not a lost link');
+  aboutCalls(page).forEach((call) => call.respond(500, ''));
+  await flush();
+  assert.strictEqual(appEvents.linkLost(), false, 'nor is a journal that answers badly');
+  await page.clock.advance(2100);
+  for (const call of aboutCalls(page)) if (!call.settled) call.respond(502, '');
+  // A gateway's answer is asked about again before it is believed.
+  await flush();
+  assert.strictEqual(appEvents.linkLost(), true, 'a gateway that can\'t reach it is');
+  const read = settledState(page.window.apiJson('/app/x/api/state'));
+  await flush();
+  page.server.last().respond(404, '');
+  await flush();
+  assert.strictEqual(appEvents.linkLost(), false, 'an answer to anything else on the page counts');
+  assert.ok(read.error);
+});
+
+asyncCase('link: an empty answer to a plain fetch brings it back too', async () => {
+  const page = appPage();
+  await drop(page);
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  page.window.fetch('/app/x/api/state');
+  await flush();
+  page.server.last().respond(200, '');
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+});
+
+asyncCase('link: a question that fails while an answer is still arriving finds nothing', async () => {
+  for (const read of [(page) => page.window.apiJson('/app/x/api/big'), (page) => page.window.fetch('/app/x/api/big').then((response) => response.text())]) {
+    const page = appPage();
+    const got = settledState(read(page));
+    await flush();
+    const body = page.server.last().respondStreaming(200, JSON_TYPE);
+    await flush();
+    page.eventSources[0].error(true);
+    await flush();
+    body.push('{}');
+    await flush();
+    aboutCalls(page).forEach((call) => call.failTransport());
+    await flush();
+    assert.strictEqual(page.window.appEvents.linkLost(), false);
+    body.end();
+    await flush();
+    assert.strictEqual(got.done, true);
+  }
+});
+
+asyncCase('link: a question that waits out its time while others are answered finds nothing', async () => {
+  const page = appPage();
+  page.eventSources[0].error(true);
+  await flush();
+  page.window.apiJson('/app/x/api/state');
+  await flush();
+  page.server.last().respond(200, '{}', JSON_TYPE);
+  await flush();
+  aboutCalls(page).forEach((call) => call.failTransport());
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+});
+
+asyncCase('link: a browser with no network still finds a journal on its own computer', async () => {
+  const page = makePage({ scripts: ['api.js', 'websocket.js', 'continuity.js'] });
+  page.context.navigator = { onLine: false };
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, 1, 'one quiet question');
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+  aboutCalls(page)[0].failTransport();
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  await page.clock.advance(2100);
+  assert.strictEqual(aboutCalls(page).length, 2, 'asked again');
+  aboutCalls(page)[1].respond(200, '{}');
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+  assert.strictEqual(page.eventSources.length, 2, 'and the stream is opened again');
 });
 
 asyncCase('return: a poll and a listener rest while the link is lost, and hear one return', async () => {
@@ -2120,8 +2341,7 @@ asyncCase('return: a link that comes back while the page is hidden is told when 
   await alive(page, 10000);
   assert.strictEqual(heard.runs, 0);
   hide(page, false);
-  beat(page.eventSources[page.eventSources.length - 1]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 1);
 });
 
@@ -2156,33 +2376,38 @@ asyncCase('return: a real lock rests the page, and the moment\'s cover of a move
   const heard = counted(page);
   dashboard.cover('sol-dashboard-locked');
   dashboard.uncover();
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 0, 'a move is no return');
   assert.strictEqual(aboutCalls(page).length, 0, 'and asks nothing');
   dashboard.cover('sol-dashboard-lock-engaged');
   hide(page, true);
   hide(page, false);
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 0, 'nothing returns behind the lock');
   assert.strictEqual(aboutCalls(page).length, 0, 'and a locked page asks nothing');
   dashboard.uncover();
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 1);
   // The lock comes down between the question and its answer.
   hide(page, true);
   hide(page, false);
   await flush();
   dashboard.cover('sol-dashboard-lock-engaged');
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 1);
   dashboard.uncover();
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(heard.runs, 2);
+  // A move covers the page between the two.
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  dashboard.cover('sol-dashboard-locked');
+  await answerReturn(page);
+  assert.strictEqual(heard.runs, 2, 'nothing returns behind a move\'s cover');
+  dashboard.uncover();
+  await answerReturn(page);
+  assert.strictEqual(heard.runs, 3);
 });
 
 asyncCase('return: a poll that starts while the page rests waits for the return', async () => {
@@ -2193,8 +2418,7 @@ asyncCase('return: a poll that starts while the page rests waits for the return'
   await alive(page, 20000);
   assert.strictEqual(polls, 0);
   hide(page, false);
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.strictEqual(polls, 1);
 });
 
@@ -2205,8 +2429,7 @@ asyncCase('return: one that lands during a read runs it once more, never on top'
   const comeBack = async () => {
     hide(page, true);
     hide(page, false);
-    beat(page.eventSources[0]);
-    await flush();
+    await answerReturn(page);
   };
   await comeBack();
   assert.strictEqual(reads.length, 1);
@@ -2238,15 +2461,13 @@ asyncCase('return: what starts after the page is back has read already and is ow
   early.stop();
   const kept = counted(page);
   await flush();
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.deepStrictEqual([early.runs, late.runs, kept.runs, polls], [0, 0, 0, 0]);
   await alive(page, 5000);
   assert.strictEqual(polls, 1, 'its cadence started with it');
   hide(page, true);
   hide(page, false);
-  beat(page.eventSources[0]);
-  await flush();
+  await answerReturn(page);
   assert.deepStrictEqual([late.runs, kept.runs, polls], [1, 1, 2]);
 });
 

@@ -397,6 +397,13 @@
     return GATEWAY_STATUSES.has(response?.status) && !isLoopbackRefusal(response);
   }
 
+  // Any answer from the journal shows its link works, so nothing on the page
+  // has to wait for the stream to find that out.
+  function heard(response) {
+    if (isGatewayFailure(response) || isLoopbackRefusal(response)) return;
+    window.appEvents?.answered?.();
+  }
+
   function isTransportFailure(error) {
     return error instanceof TypeError;
   }
@@ -564,6 +571,7 @@
     }
     return started.then(
       (response) => {
+        heard(response);
         arm('stall', bounds?.stallMs);
         const readText = async () => {
           try {
@@ -579,6 +587,7 @@
             for (;;) {
               const { done, value } = await reader.read();
               if (done) break;
+              heard(response);
               arm('stall', bounds?.stallMs);
               text += decoder.decode(value, { stream: true });
             }
@@ -684,6 +693,7 @@
             controller.close();
             return;
           }
+          heard(response);
           attempt.progress();
           controller.enqueue(value);
         } catch (error) {
@@ -763,6 +773,7 @@
     }
     return started.then(
       (response) => {
+        heard(response);
         arm('stall', bounds.stallMs);
         return streamedResponse({
           response,

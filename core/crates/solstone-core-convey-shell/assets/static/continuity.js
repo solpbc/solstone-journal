@@ -17,7 +17,15 @@
   const subscribers = new Set();
   // The page rested, and the return from it hasn't been told yet.
   let resting = false;
-  let ticket = 0;
+  // The question this return asks. Anything that ends the return, or starts
+  // another, ends the question too, so an answer from before can't tell it.
+  let question = null;
+
+  function fence() {
+    question?.abort();
+    question = new AbortController();
+    return question.signal;
+  }
 
   const outOfUse = () => document.hidden === true || window.appEvents.linkLost();
   const covered = () => window.solDashboardLock?.covered === true;
@@ -29,7 +37,12 @@
     }
     subscriber.running = true;
     Promise.resolve()
-      .then(() => (subscribers.has(subscriber) ? subscriber.fn() : undefined))
+      .then(() => {
+        // The page can rest again before this runs. The next return tells it.
+        if (resting || !subscribers.has(subscriber)) return undefined;
+        subscriber.again = false;
+        return subscriber.fn();
+      })
       .catch((error) => window.logError?.(error, { context: 'continuity-return' }))
       .then(() => {
         subscriber.running = false;
@@ -41,6 +54,7 @@
   }
 
   function rest() {
+    fence();
     if (resting) return;
     resting = true;
     subscribers.forEach((subscriber) => {
@@ -51,7 +65,7 @@
 
   // `answered`: the journal has just answered, so there is nothing to ask.
   async function reconsider(answered) {
-    const mine = ++ticket;
+    const signal = fence();
     if (outOfUse()) {
       rest();
       return;
@@ -61,8 +75,8 @@
     if (!resting || covered()) return;
     const owed = Array.from(subscribers).some((subscriber) => subscriber.owed);
     // No answer means the link is lost. Its own return comes through here.
-    if (owed && !answered && !(await window.appEvents.verify())) return;
-    if (mine !== ticket || outOfUse() || covered()) return;
+    if (owed && !answered && !(await window.appEvents.verify(signal))) return;
+    if (signal.aborted || outOfUse() || covered()) return;
     resting = false;
     subscribers.forEach((subscriber) => {
       if (!subscriber.owed) return;

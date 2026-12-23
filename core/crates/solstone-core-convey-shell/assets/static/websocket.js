@@ -55,6 +55,18 @@
   let stoppedForExit = false;
   let manualProbeConnecting = false;
   let transportLost = false;
+  // The link is known to be lost: something was asked of the journal, nothing
+  // answered, and nothing has since. A dropped stream or a browser that says
+  // it is offline only prompts the question, because either can happen while
+  // the journal still answers. This is what stops changes and holds moves.
+  let unanswered = false;
+  // Counts what the journal has answered, so a question that got nothing can
+  // tell that another one got through meanwhile.
+  let answers = 0;
+  // Counts the times the page was hidden or shown. A question belongs to the
+  // visit it was asked in: a late answer to an older one, a refusal included,
+  // may be from before the phone app restored the page's access.
+  let visits = 0;
 
   function getTractListeners(tract) {
     if (!listeners[tract]) {
@@ -788,47 +800,72 @@
     lastEventAt = Date.now();
     window.clearTimeout(probeTimer);
     probeTimer = null;
-    settleVerify(true);
+    answered();
+    // Frames from before the page was seen again are delivered first.
+    if (lastEventAt - visibleSince >= RETURN_GRACE_MS) endVerify(true);
+  }
+
+  // Lost and back, for what must rest in between.
+  const linkHandlers = new Set();
+
+  function setUnanswered(next) {
+    if (unanswered === next) return;
+    unanswered = next;
+    linkHandlers.forEach((fn) => fn(next));
+  }
+
+  // The journal answered something, whatever the answer was. api.js says so for
+  // every read, the questions asked here included. A gateway that couldn't
+  // reach the journal and the phone app's proxy don't count.
+  function answered() {
+    answers += 1;
+    setUnanswered(false);
   }
 
   // Whether the journal answers now, for a page that was out of use. A frame
   // on the stream says so, and so does one small question of its own, so a
-  // quiet stream doesn't hold the page up. No answer to that question decides
-  // nothing: the stream's own watch finds a lost link.
+  // quiet stream doesn't hold the page up. A question that fails is asked
+  // again, until one is answered or `signal` ends the wait. It is asked for one
+  // return only: nothing it hears after `signal` counts, and a refusal then
+  // doesn't move the page.
   const verifying = new Set();
-  let verifyAsked = false;
 
-  function settleVerify(answers) {
-    const waiting = Array.from(verifying);
-    verifying.clear();
-    waiting.forEach((resolve) => resolve(answers));
+  function endVerify(usable) {
+    Array.from(verifying).forEach((end) => end(usable));
   }
 
-  function verify() {
-    if (transportLost || stoppedForExit) return Promise.resolve(false);
-    const verified = new Promise((resolve) => verifying.add(resolve));
-    if (!verifyAsked) {
-      verifyAsked = true;
-      askOnce()
-        .then((request) => {
+  function verify(signal) {
+    if (unanswered || stoppedForExit || signal.aborted) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const stop = new AbortController();
+      let attempt = 0;
+      let timer = null;
+      const end = (usable) => {
+        if (!verifying.delete(end)) return;
+        window.clearTimeout(timer);
+        stop.abort();
+        resolve(usable);
+      };
+      const again = () => {
+        const delay = PROBE_DELAYS_MS[Math.min(attempt, PROBE_DELAYS_MS.length - 1)];
+        attempt += 1;
+        timer = window.setTimeout(question, delay);
+      };
+      const question = () => {
+        askOnce(stop.signal).then((request) => {
           request.discard?.();
-          if (leaveIfRefused(request.response)) return;
-          if (request.response.ok) settleVerify(true);
-        }, () => {})
-        .then(() => { verifyAsked = false; });
-    }
-    return verified;
-  }
-
-  // Lost and back, for what must rest in between. A journal that answers while
-  // its event bus is down is not a lost link.
-  const linkHandlers = new Set();
-
-  function setTransportLost(lost) {
-    if (transportLost === lost) return;
-    transportLost = lost;
-    if (lost) settleVerify(false);
-    linkHandlers.forEach((fn) => fn(lost));
+          if (!verifying.has(end)) return;
+          if (leaveIfRefused(request.response)) end(false);
+          else if (request.response.ok) end(true);
+          else again();
+        }, () => {
+          if (verifying.has(end)) again();
+        });
+      };
+      verifying.add(end);
+      signal.addEventListener('abort', () => end(false), { once: true });
+      question();
+    });
   }
 
   // The marks a lost link can show are fetched while the link is still up,
@@ -870,7 +907,7 @@
     manualProbeConnecting = false;
     reconnectPhase = 'trying';
     closeReconnectModal(announceRecovered);
-    setTransportLost(false);
+    transportLost = false;
   }
 
   function linkLost() {
@@ -880,7 +917,8 @@
     connectedAt = null;
     lastMessageAt = null;
     manualProbeConnecting = false;
-    setTransportLost(true);
+    transportLost = true;
+    if (isBrowserOffline()) askWhileOffline();
     updateStatusIcon('disconnected');
     if (!document.hidden || reconnectModalOpen) {
       armDisconnectTimers(DISCONNECT_FIRST_PHASE_MS);
@@ -913,6 +951,48 @@
     renderReconnectModal();
   }
 
+  // A browser with no network still reaches a journal on its own computer, so
+  // the journal goes on being asked. The dialog keeps saying what the browser
+  // says until an answer comes.
+  let offlineTimer = null;
+  let offlineAsking = false;
+  let offlineAttempt = 0;
+
+  function stopAskingOffline() {
+    window.clearTimeout(offlineTimer);
+    offlineTimer = null;
+    offlineAttempt = 0;
+  }
+
+  async function askWhileOffline() {
+    if (offlineAsking || offlineTimer !== null) return;
+    offlineAsking = true;
+    const before = answers;
+    const visit = visits;
+    let response = null;
+    try {
+      const request = await askOnce();
+      request.discard?.();
+      response = request.response;
+    } catch (_) {}
+    offlineAsking = false;
+    if (stoppedForExit || connectionState === 'connected' || !isBrowserOffline()) return;
+    if (visit === visits && response?.ok) {
+      stopAskingOffline();
+      manualProbeConnecting = true;
+      connect();
+      return;
+    }
+    if (visit === visits && response && leaveIfRefused(response)) return;
+    if (visit === visits && answers === before) setUnanswered(true);
+    const delay = PROBE_DELAYS_MS[Math.min(offlineAttempt, PROBE_DELAYS_MS.length - 1)];
+    offlineAttempt += 1;
+    offlineTimer = window.setTimeout(() => {
+      offlineTimer = null;
+      if (!stoppedForExit && !document.hidden && isBrowserOffline()) askWhileOffline();
+    }, delay);
+  }
+
   // One question, asked on as many connections as a browser keeps to one
   // address. A link that dropped silently can leave the browser holding idle
   // connections that will never answer, and a single question can land on one
@@ -930,8 +1010,11 @@
       .then((response) => ({ response, discard() {} }));
   }
 
+  let probeQuestion = null;
+
   async function ask() {
     const stop = typeof AbortController === 'function' ? new AbortController() : null;
+    probeQuestion = stop;
     const attempts = Array.from({ length: PROBE_FANOUT }, () => askOnce(stop?.signal));
     try {
       return await new Promise((resolve, reject) => {
@@ -955,6 +1038,8 @@
     reconnectNextProbeAt = 0;
     reconnectAttemptCount += 1;
     renderReconnectModal();
+    const before = answers;
+    const visit = visits;
     let request = null;
     try {
       request = await ask();
@@ -964,6 +1049,13 @@
       probing = false;
     }
     window.appEvents.probeCount += 1;
+    // Hidden or shown since: this question is over, and a page on screen asks
+    // a new one.
+    const current = visit === visits;
+    if (current && !stoppedForExit && answers === before
+        && !window.isLoopbackRefusal?.(request?.response)) {
+      setUnanswered(true);
+    }
     if (
       stoppedForExit
       || connectionState === 'connected'
@@ -974,6 +1066,13 @@
     const response = request?.response;
     const askAgainNow = wokeDuringProbe;
     wokeDuringProbe = false;
+    if (!current) {
+      if (!document.hidden) {
+        if (isBrowserOffline()) askWhileOffline();
+        else probe();
+      }
+      return;
+    }
     if (!response) {
       // No answer: the link is down. Ask again later, or at once if the
       // network came back while this question was out.
@@ -1024,6 +1123,8 @@
     }
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    stopAskingOffline();
+    endVerify(false);
     if (disconnectModalTimerId) {
       window.clearTimeout(disconnectModalTimerId);
       disconnectModalTimerId = null;
@@ -1130,11 +1231,15 @@
   }
 
   document.addEventListener('visibilitychange', () => {
+    visits += 1;
+    probeQuestion?.abort();
+    stopAskingOffline();
     if (document.hidden) {
       stopReconnectTick();
       return;
     }
     visibleSince = Date.now();
+    if (isBrowserOffline() && transportLost) askWhileOffline();
     if (streamKnownLost() && !reconnectModalOpen) {
       // Give wake() RETURN_GRACE_MS to heal silently before mounting the modal.
       armDisconnectTimers(RETURN_GRACE_MS);
@@ -1156,6 +1261,7 @@
     }
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    stopAskingOffline();
     reconnectNextProbeAt = 0;
     busConnected = false;
     supervisorHadCortex = false;
@@ -1173,6 +1279,7 @@
       if (source !== eventSource) return;
       window.solDashboardLock?.refresh();
       lastEventAt = Date.now();
+      answered();
       updateStatusIcon('connecting');
     };
 
@@ -1360,10 +1467,14 @@
       return serverBuild;
     },
 
-    // The link is known to be lost: something was asked and nothing answered.
+    // The link is known to be lost: something was asked, nothing answered, and
+    // nothing has since.
     linkLost() {
-      return transportLost;
+      return unanswered;
     },
+
+    // The journal answered a request made elsewhere on the page.
+    answered,
 
     onLink(fn) {
       linkHandlers.add(fn);

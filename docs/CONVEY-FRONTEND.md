@@ -386,21 +386,27 @@ before it changes anything, or is a function of the error. The answers are
 `unknown`. A `500` is `unknown`, because the journal can save a change and then
 fail. So is a lost reply, and any status you didn't list. A bare status from 500
 up never counts as listed, because a gateway can send it. Don't tell the owner
-that an `unknown` change failed, and don't send it again.
+that an `unknown` change failed, and don't send it again. The journal finishes a
+change it was sent even after the connection goes, so a read that doesn't show
+it yet proves nothing.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
 is hidden, while its link is lost, and while the dashboard is locked. It has
 returned when none of those holds and the journal has answered since. Several
 that end together are one return.
+- Hiding the page or losing the link again ends a return that is still being
+  checked. A late answer from before then tells nobody and moves nothing.
 - `ctx.onReturn(fn)` runs `fn` once per return. Read again what is on screen. A
   return during `fn`'s promise runs it once more afterwards. A view whose first
   load failed is mounted again instead.
 - `ctx.visibleInterval(fn, ms)` stops at a rest, and runs once on the return.
   Don't use both for the same read. `AppServices.visibleInterval` takes
   `{ local: true }` for something drawn from what the page already has.
-- `appEvents.linkLost()` is the one test for a lost link: something was asked
-  and nothing answered. `onConnectionState` also reports the event bus, which can
-  be down while the journal still answers.
+- `appEvents.linkLost()` is the one test for a lost link: something was asked,
+  nothing answered, and nothing has since. Any answer from the journal ends it. A
+  dropped stream, or a browser that says it is offline, only prompts the
+  question. `onConnectionState` also reports the event bus, which can be down
+  while the journal still answers.
 
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
