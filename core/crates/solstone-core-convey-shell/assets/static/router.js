@@ -94,6 +94,25 @@
     return Object.assign({}, base, { solRoute: { id, owner, at: position } });
   }
 
+  // Behind the first page there is nothing of the journal's, so a back while its
+  // move is still out would leave the journal. Such a move starts with a spare
+  // entry of the same address: a back then only gives the move up. The address
+  // the move ends on takes the spare one's place.
+  const onSpare = () => !!window.history.state?.solRoute?.spare;
+
+  function spareState(owner) {
+    const state = stateWith(entryId, owner);
+    Object.assign(state.solRoute, { at: position + 1, spare: true });
+    return state;
+  }
+
+  function addEntry(owner, address) {
+    const spare = onSpare();
+    position = spare ? window.history.state.solRoute.at : position + 1;
+    entryId = newEntryId();
+    window.history[spare ? 'replaceState' : 'pushState'](stateWith(entryId, owner), '', address);
+  }
+
   function drawn() {
     return { position, entryId, href: drawnHref };
   }
@@ -105,7 +124,11 @@
     const at = window.history.state?.solRoute?.at;
     ({ position, entryId, href: drawnHref } = to);
     mountedPath = new URL(drawnHref).pathname;
-    if (at === position || (at === undefined && window.location.href === drawnHref)) return;
+    if (at === position) {
+      if (window.location.href !== drawnHref) window.history.replaceState(window.history.state, '', drawnHref);
+      return;
+    }
+    if (at === undefined && window.location.href === drawnHref) return;
     if (Number.isInteger(at)) {
       let done;
       const walk = { over: new Promise((resolve) => { done = resolve; }) };
@@ -121,9 +144,7 @@
     }
     // An entry the browser made has no place to count from, so the address
     // goes after it.
-    position += 1;
-    entryId = newEntryId();
-    window.history.pushState(stateWith(entryId, 'router'), '', drawnHref);
+    addEntry('router', drawnHref);
   }
 
   // The address on the page. During a held back the browser's is another one.
@@ -158,14 +179,13 @@
     if (next && mountedPath && viewOf(next.pathname) !== viewOf(mountedPath)) return;
     if (kind === 'push') {
       rememberScroll();
-      position += 1;
-      entryId = newEntryId();
-      window.history.pushState(stateWith(entryId, 'view'), '', url);
+      addEntry('view', url);
     } else {
       // An entry the browser made for a link to a hash on this path has no
       // id. The replace gives it one, and it is the entry the page is on.
       if (!entryId) entryId = newEntryId();
-      window.history.replaceState(stateWith(entryId, window.history.state?.solRoute?.owner || 'view'), '', url);
+      const owner = window.history.state?.solRoute?.owner || 'view';
+      window.history.replaceState(onSpare() ? spareState(owner) : stateWith(entryId, owner), '', url);
     }
     // A view may replace an undated address with that day's address before
     // it draws. The path is still this view's, so later entries on it stay
@@ -186,7 +206,7 @@
       } catch (_) {}
     }
     if (mode === 'pop') window.location.reload();
-    else window.location.assign(url.href);
+    else window.location[onSpare() ? 'replace' : 'assign'](url.href);
     return true;
   }
 
@@ -267,7 +287,7 @@
     // Back gives up a move that is still out. The browser has already gone
     // back by then, so it returns to the view that stayed. The owner never saw
     // a new day being read, so their back goes back.
-    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at) && route.at !== position) {
+    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)) {
       const stays = drawn();
       taken.add(event);
       held.end('cancelled');
@@ -514,13 +534,27 @@
     return { view: String(app?.label || route.view) };
   }
 
+  // Starts to hold the page's address for a move. Answers with what puts it back
+  // when the move ends elsewhere. A newer move of the same kind goes on from
+  // wherever the browser is now.
+  function holdAddress(mode, stays, asked) {
+    nextMode = mode;
+    if (asked && mode === 'push' && position === 0 && !onSpare()) {
+      window.history.pushState(spareState('router'), '', window.location.href);
+    }
+    return (result) => {
+      const goesOn = result === 'superseded' && nextMode === mode;
+      if (stays && !goesOn && (mode === 'pop' || onSpare())) putBack(stays);
+    };
+  }
+
   // Starts the page's one move. `commit` is what the move does to the page as
   // it takes over, after its address is in place.
   function startMove({ url, mode, to, again, asked = true }, onCommit, job) {
     const stays = drawn();
     const popped = mode === 'pop' ? window.history.state?.solRoute || {} : null;
     const target = { url, whole: false };
-    nextMode = mode;
+    const restore = holdAddress(mode, stays, asked);
     return window.solMoves.run({
       url: url.href,
       mode,
@@ -536,9 +570,7 @@
         const address = target.url.pathname + target.url.search + target.url.hash;
         if (mode !== 'replace') rememberScroll();
         if (mode === 'push') {
-          position += 1;
-          entryId = newEntryId();
-          window.history.pushState(stateWith(entryId, 'router'), '', address);
+          addEntry('router', address);
         } else {
           if (mode === 'pop') {
             entryId = popped.id || null;
@@ -552,11 +584,7 @@
         arrivalMode = mode;
         onCommit?.();
       },
-      // The address is still the view's own, except on a back. A newer back
-      // starts from wherever the browser is now.
-      restore: mode === 'pop' ? (result) => {
-        if (result !== 'superseded' || nextMode !== 'pop') putBack(stays);
-      } : undefined
+      restore
     }, async (move) => {
       releaseScroll();
       if (restoring) await restoring.over;
@@ -604,7 +632,9 @@
   // protected bootstrap resumes there after admission. One the page started ends
   // behind the lock, and the return after it starts another.
   async function lockedOut(move, target, mode) {
-    if (move.asked) await loadWhole(move, target, null, mode);
+    if (!move.asked) return;
+    move.passLock();
+    await loadWhole(move, target, null, mode);
   }
 
   // A page off the view contract, on either side of the move.
@@ -846,8 +876,7 @@
   // A move of the view's own (`ctx.move`). Its entry is the view's.
   function moveInView({ url, mode, label, onCommit }, fn) {
     // The view's own back has already been counted, in `onPopState`.
-    const stays = mode === 'pop' ? previous : null;
-    nextMode = mode;
+    const restore = holdAddress(mode, mode === 'pop' ? previous : drawn(), !!url);
     return window.solMoves.run({
       url: url && url.href,
       mode,
@@ -857,9 +886,7 @@
         if (url && mode !== 'pop') viewEntry(mode, url.href);
         onCommit();
       },
-      restore: stays ? (result) => {
-        if (result !== 'superseded' || nextMode !== 'pop') putBack(stays);
-      } : undefined
+      restore
     }, async (move) => {
       if (restoring) await restoring.over;
       return fn(move);

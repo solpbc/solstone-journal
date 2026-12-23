@@ -1055,7 +1055,7 @@ function messageOf(locale, part) {
 function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null } = {}) {
   const clock = makeClock();
   const server = makeServer();
-  const record = { goneScripts: new Set(), locks: 0, drops: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
+  const record = { goneScripts: new Set(), locks: 0, drops: 0, assigned: [], replaced: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
   const storage = new Map();
   const writes = [];
   let current = new URL(pathname, ORIGIN);
@@ -1068,6 +1068,8 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     set href(value) { record.assigned.push(new URL(value, current.href).pathname); },
     set(url) { current = new URL(url, current.href); },
     assign(value) { record.hrefs.push(new URL(value, current.href).href); record.assigned.push(new URL(value, current.href).pathname); window.dispatchEvent({ type: 'pageswap', viewTransition: viewTransitionStub(record) }); },
+    // A page load like the other, on the entry the browser is on.
+    replace(value) { record.replaced.push(new URL(value, current.href).pathname); location.assign(value); },
     reload() { record.reloads.push(current.pathname); window.dispatchEvent({ type: 'pageswap', viewTransition: viewTransitionStub(record) }); },
   };
   const window = new FakeEventTarget();
@@ -3600,6 +3602,58 @@ asyncCase('move: a real lock ends it, and the page\'s own cover does not', async
   assert.strictEqual(locked.notice(), null);
 });
 
+asyncCase('move: once it is on its way to the page that asks for the PIN, a PIN that is needed ends nothing', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.window.solDashboardLock = { covered: true, beforeNavigation: async () => 'locked' };
+  page.silent = true;
+  page.window.solRouter.navigate('/app/body/');
+  await page.clock.advance(6000);
+  assert.deepStrictEqual(page.record.assigned, [], 'the journal is asked first');
+  page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+  page.silent = false;
+  page.setLinkLost(false);
+  await page.clock.advance(6000);
+  assert.strictEqual(page.window.solMoves.current().pastLock, true, 'it waits behind the lock');
+  page.window.solDashboardLock.covered = false;
+  page.window.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+  await page.clock.advance(6000);
+  assert.deepStrictEqual(page.record.assigned, ['/app/body/'], 'the owner lands where they were going');
+});
+
+asyncCase('move: what a lock leaves of a notice: that a change wasn\'t saved, and nothing of a move', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.window.solMoves.changeStopped();
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved');
+  page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+  assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'unsaved', 'going without a word would look as if it had been saved');
+  page.pressNotice('close');
+  page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(3000);
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+  page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+  assert.strictEqual(page.notice(), null);
+});
+
+asyncCase('a first view that failed and was started again isn\'t called an error by the page around it', async () => {
+  const page = makePage({ hosted: true });
+  let said = null;
+  page.describeView().then((state) => { said = state; });
+  const report = page.window.beginViewReady('home');
+  await page.clock.advance(0);
+  // The shell's boot, still handling the first failure, comes in here.
+  page.window.failBeforeView();
+  await page.clock.advance(0);
+  assert.strictEqual(said, null);
+  report('content');
+  await page.clock.advance(0);
+  assert.strictEqual(said, 'content');
+});
+
 asyncCase('move: a lock policy that can\'t be read waits, and a page that is locked loads the address', async () => {
   const page = makePage();
   page.answerAll();
@@ -3698,6 +3752,107 @@ asyncCase('move: a view from another build that says nothing of its needs opens 
   } finally {
     VIEW_CODE['/t/transcripts.js'] = code;
   }
+});
+
+// Behind the page a tab was opened with is another site, or nothing.
+async function firstMove(target = '/app/transcripts/20260102') {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  page.server.answers.set(DAY, null);
+  await page.boot('home');
+  assert.strictEqual(page.history.index(), 1);
+  page.window.solRouter.navigate(target);
+  await page.clock.advance(400);
+  return page;
+}
+
+asyncCase('move: a back while the first page\'s move is out gives the move up, and never leaves the journal', async () => {
+  const page = await firstMove();
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.deepStrictEqual(page.record.left, []);
+  assert.strictEqual(page.window.solMoves.current(), null);
+  assertHomeStands(page);
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  await page.clock.advance(20000);
+  assertHomeStands(page, 'a late answer moves nothing');
+  // The next move works as the first would have, and one back returns from it.
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  assert.ok(page.view('transcripts'));
+  assert.strictEqual(page.history.length, 3);
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.ok(page.view('home'));
+  await page.history.back();
+  assert.deepStrictEqual(page.record.left, ['http://elsewhere.test/'], 'the owner can still leave');
+});
+
+asyncCase('move: once the first page\'s move is over, no step of its own is left behind', async () => {
+  const ends = {
+    'it arrives': [(page) => page.server.answers.set(DAY, dayAnswer('20260102')), 3],
+    'cancel': [(page) => page.window.solMoves.current().end('cancelled'), null],
+    'it fails': [(page) => page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' })), null],
+    'another takes over': [(page) => page.window.solRouter.navigate('/app/more/'), 3],
+  };
+  for (const [why, [end, length]] of Object.entries(ends)) {
+    const page = await firstMove();
+    end(page);
+    await page.clock.advance(3000);
+    if (length) {
+      assert.strictEqual(page.history.length, length, why);
+      assert.strictEqual(page.window.history.state.solRoute.at, 1, why);
+      assert.ok(!page.window.history.state.solRoute.spare, why);
+      await page.history.back();
+      await page.clock.advance(400);
+      assert.ok(page.view('home'), why);
+    } else {
+      assertHomeStands(page, why);
+    }
+    assert.strictEqual(page.history.index(), 1, why);
+    assert.deepStrictEqual(page.record.left, [], why);
+  }
+});
+
+asyncCase('move: what the first page does with its own address while its move is out still steps back in order', async () => {
+  const page = await firstMove();
+  // As `ctx.history` does it.
+  const { viewEntry } = page.window.solRouter;
+  viewEntry('replace', '/app/home/?a=1');
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.search, '?a=1', 'the address is the one on the page');
+  assert.strictEqual(page.window.solMoves.current(), null);
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  viewEntry('push', '/app/home/?a=2');
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  await page.clock.advance(20000);
+  assert.ok(page.view('transcripts'));
+  assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => [entry.url.replace('http://localhost', ''), entry.state.solRoute.at]).map(([url, at]) => `${at} ${new URL(url, 'http://x').pathname}${new URL(url, 'http://x').search}`),
+    ['0 /app/home/?a=1', '1 /app/home/?a=2', '2 /app/transcripts/20260102']);
+});
+
+asyncCase('move: an address the first page replaces while its move is out keeps the spare step spare', async () => {
+  const page = await firstMove();
+  page.window.solRouter.viewEntry('replace', '/app/home/?a=1');
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  await page.clock.advance(20000);
+  assert.ok(page.view('transcripts'));
+  assert.strictEqual(page.history.length, 3);
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.ok(page.view('home'), 'one back is enough');
+});
+
+asyncCase('move: a first move that loads a page puts it where the spare step was', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/settings/');
+  await page.clock.advance(400);
+  assert.deepStrictEqual([page.record.replaced, page.record.assigned], [['/app/settings/'], ['/app/settings/']]);
 });
 
 asyncCase('move: a back whose view can\'t be read stays, with its address, and try again goes back', async () => {
