@@ -1507,6 +1507,9 @@ mod tests {
     /// owner. Returns the Experience as the page reads it.
     async fn grouped(dir: &TempDir, words: Value) -> (axum::Router, Value) {
         create_facet(dir.path(), "personal", "Personal", "", "#6366f1", "", None).unwrap();
+        // Search leaves out an activity whose recording isn't in the journal.
+        let recording = dir.path().join("chronicle/20260304/watch/180000_600");
+        std::fs::create_dir_all(recording).unwrap();
         let Value::Object(activity) = json!({
             "id": "social_180000_600", "stream": "watch", "activity": "social",
             "description": "Quokkas", "segments": ["180000_600"],
