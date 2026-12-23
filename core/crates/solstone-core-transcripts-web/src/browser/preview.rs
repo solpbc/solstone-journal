@@ -1424,6 +1424,66 @@ pub(super) fn extract_screen_preview<'p>(
     }
 }
 
+/// A line of saved screen text as its preview shows it: the words, without
+/// Markdown marks, drawn borders and blocks, or glyphs only the font they were
+/// typed in can draw. `C#`, `#1`, `x**2` and `src/**/*.rs` are words.
+fn without_screen_marks(line: &str) -> String {
+    let line = line.trim();
+    if let Some(info) = line.strip_prefix("```")
+        && !info.contains(|ch: char| ch == '`' || ch.is_whitespace())
+    {
+        return String::new();
+    }
+    let mut words = String::with_capacity(line.len());
+    let mut before = None;
+    let mut rest = line;
+    while let Some(ch) = rest.chars().next() {
+        let run = if ch == '*' {
+            rest.len() - rest.trim_start_matches('*').len()
+        } else {
+            ch.len_utf8()
+        };
+        let after = rest[run..].chars().next();
+        match ch {
+            '*' if run > 1 => {
+                let code = |side: Option<char>| side.is_some_and(|ch| ch.is_ascii_alphanumeric());
+                if before == Some('/') || after == Some('/') || (code(before) && code(after)) {
+                    words.push_str(&rest[..run]);
+                }
+            }
+            '`' => {}
+            '\u{2500}'..='\u{259f}'
+            | '\u{e000}'..='\u{f8ff}'
+            | '\u{f0000}'..='\u{ffffd}'
+            | '\u{100000}'..='\u{10fffd}' => words.push(' '),
+            _ => words.push(ch),
+        }
+        before = Some(ch);
+        rest = &rest[run..];
+    }
+    words
+        .split_whitespace()
+        .filter(|word| !word.trim_start_matches('#').is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Saved screen text of one or more lines as one preview line. Each line is
+/// masked before its marks go, so a mark can't keep a secret from the mask.
+fn screen_words(text: &str) -> String {
+    let mut words = String::new();
+    for line in text.lines() {
+        if words.chars().count() > MAX_PREVIEW_LINE_CHARS {
+            break;
+        }
+        words.push(' ');
+        words.push_str(&without_screen_marks(
+            &solstone_core_format::content::screen_text::redact_inline(line),
+        ));
+    }
+    clean_line(&words)
+}
+
 /// Strip ANSI CSI/OSC/DCS/C1 escape sequences (honoring SGR conceal `\x1b[8m` /
 /// `\x1b[28m` / `\x1b[0m`) and apply `screen_text::redact_text_preserving_lines`
 /// so terminal previews never leak ANSI garbage, concealed text, or credentials.
@@ -1534,7 +1594,7 @@ fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
             .and_then(|w| w.get("name"))
             .and_then(Value::as_str)
             .map(sanitize_terminal_plain)
-            .map(|s| clean_line(&s))
+            .map(|s| clean_line(&without_screen_marks(&s)))
             .filter(|s| !s.is_empty());
         if let Some(panes) = tmux.get("panes").and_then(Value::as_array) {
             let active = panes
@@ -1548,7 +1608,7 @@ fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
                 .and_then(|sanitized| {
                     sanitized
                         .lines()
-                        .map(clean_line)
+                        .map(|line| clean_line(&without_screen_marks(line)))
                         .find(|line| line.chars().any(char::is_alphanumeric))
                 })
             {
@@ -1599,7 +1659,7 @@ fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
 fn first_meaningful_json_string(val: &Value) -> Option<String> {
     match val {
         Value::String(s) => {
-            let cleaned = clean_line(s);
+            let cleaned = screen_words(s);
             (!cleaned.is_empty()).then_some(cleaned)
         }
         Value::Array(arr) => arr.iter().find_map(first_meaningful_json_string),
@@ -1687,8 +1747,8 @@ pub(super) fn extract_screen_text_md(
         }
         let body = trimmed.strip_prefix("- ").unwrap_or(trimmed);
         let unescaped = solstone_core_format::markdown::plain_text_from_literal(body);
-        let cleaned = clean_line(&unescaped);
-        if cleaned.is_empty() {
+        let cleaned = clean_line(&without_screen_marks(&unescaped));
+        if !cleaned.chars().any(char::is_alphanumeric) {
             continue;
         }
         let offset_sec = current_offset_ms.and_then(|ms| u32::try_from(ms / 1000).ok());

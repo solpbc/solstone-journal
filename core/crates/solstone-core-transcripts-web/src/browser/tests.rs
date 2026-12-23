@@ -4609,6 +4609,87 @@ fn a_screen_text_preview_starts_at_the_first_words() {
     assert_eq!(preview("plain words\n"), ["plain words"]);
 }
 
+/// The marks that dress saved screen text are not words. What only looks like
+/// one is.
+#[test]
+fn a_screen_preview_drops_marks_and_keeps_words() {
+    let temporary = TempDir::new().unwrap();
+    let dir = temporary.path();
+    let preview = |segment_text: Option<&str>| {
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            dir,
+            segment_text,
+            &[dir.join("screen.jsonl")],
+            0,
+            3,
+            &mut lines,
+            &mut false,
+        );
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>()
+    };
+    let pane = |content: &str| {
+        let row = json!({"timestamp": 1.0, "content": {"tmux": {
+            "window": {"name": ""}, "panes": [{"active": true, "content": content}]}}});
+        write_file(&dir.join("screen.jsonl"), row.to_string());
+        preview(None)
+    };
+    let seen = |content: &str| {
+        let row = json!({"timestamp": 1.0, "content": {"text": content},
+            "analysis": {"visual_description": "a described window"}});
+        write_file(&dir.join("screen.jsonl"), row.to_string());
+        preview(None)
+    };
+
+    for (saved, words) in [
+        ("## **Kite** plans", "Kite plans"),
+        ("run `make kites` first", "run make kites first"),
+        (
+            "\u{2502} \u{e0b0} main \u{e0b0} \u{2588}\u{2591} 40% \u{2502}",
+            "main 40%",
+        ),
+        ("\u{f0219} notes \u{100003}", "notes"),
+        (
+            "\u{91cd}\u{8981}\u{306a}**\u{51e7}**\u{306e}\u{8a71}",
+            "\u{91cd}\u{8981}\u{306a}\u{51e7}\u{306e}\u{8a71}",
+        ),
+        // Kept as written.
+        (
+            "C# and #1, snake_case * 2 - ok? #kites",
+            "C# and #1, snake_case * 2 - ok? #kites",
+        ),
+        ("ls src/**/*.rs && 2**8", "ls src/**/*.rs && 2**8"),
+        (
+            "\u{43f}\u{440}\u{438}\u{432}\u{435}\u{442} \u{1f389} \u{e9}t\u{e9}",
+            "\u{43f}\u{440}\u{438}\u{432}\u{435}\u{442} \u{1f389} \u{e9}t\u{e9}",
+        ),
+    ] {
+        assert_eq!(pane(saved), [words]);
+        assert_eq!(seen(saved), [words]);
+    }
+    // A line with nothing left gives way to the next one.
+    assert_eq!(
+        pane("**\n\u{e0a0} \u{2588}\n```\nfirst words"),
+        ["first words"]
+    );
+    let long_rule = format!("{}\nfirst words", "\u{2500}".repeat(400));
+    assert_eq!(seen(&long_rule), ["first words"]);
+    assert_eq!(seen("```rust\nfn main()"), ["fn main()"]);
+    assert_eq!(seen("\u{2588}\u{2588} **"), ["a described window"]);
+    // A mark doesn't keep a secret from the mask.
+    assert!(!seen("**password:** `hunter2`").join("").contains("hunter2"));
+
+    // The saved record keeps its marks: only the preview goes without them.
+    let record = "## 00:05 \u{b7} notes\n```rust\n\\*\\*Kite\\*\\* \\`plans\\`\n\u{e0b0} \u{2588}\n- ## Boats\n";
+    write_file(&dir.join("talents/screen_text.md"), record);
+    fs::remove_file(dir.join("screen.jsonl")).unwrap();
+    assert_eq!(preview(Some("090000_300")), ["Kite plans", "Boats"]);
+    assert_eq!(
+        fs::read_to_string(dir.join("talents/screen_text.md")).unwrap(),
+        record
+    );
+}
+
 #[test]
 fn a_like_reads_in_words_and_never_as_a_code() {
     let temporary = TempDir::new().unwrap();
