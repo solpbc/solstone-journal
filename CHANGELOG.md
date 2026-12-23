@@ -134,7 +134,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
 - on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
 - on the more view, a pin that couldn't be saved now says so on its own card.
-- on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place.
+- on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
+- when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
 
 ## [2.0.118] - 2026-12-22
 

@@ -127,6 +127,26 @@ pub fn segment_start_and_length(name: &str) -> Option<(u64, u64)> {
     Some((start, name.split_once('_')?.1.parse().ok()?))
 }
 
+const DAY_SECONDS: i64 = 86_400;
+
+/// The seconds to add to a line's clock to put it on its segment's day: a day's
+/// worth for a line after a midnight the segment reaches, and none otherwise.
+///
+/// A line's clock starts again at midnight, so in a segment that reaches it, a
+/// clock far behind the start is the next day's. One just behind the start stays
+/// before it.
+#[must_use]
+pub fn past_midnight_seconds(line_clock: i64, segment_start: u64, segment_length: u64) -> i64 {
+    let start = i64::try_from(segment_start).unwrap_or(i64::MAX);
+    let length = i64::try_from(segment_length).unwrap_or(i64::MAX);
+    let reaches_midnight = start.saturating_add(length) >= DAY_SECONDS;
+    if reaches_midnight && line_clock.saturating_sub(start) < -DAY_SECONDS / 2 {
+        DAY_SECONDS
+    } else {
+        0
+    }
+}
+
 /// Wall-clock bounds used to display and total activity segments on their journal day.
 pub fn activity_segment_bounds(segment: &str) -> Option<(u64, u64)> {
     let (start, length) = segment_start_and_length(segment)?;

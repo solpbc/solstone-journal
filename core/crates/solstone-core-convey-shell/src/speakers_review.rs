@@ -20,6 +20,7 @@ use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_entity_matching::{
     EntityNameCandidate, entity_slug, find_matching_entity as match_entity_name,
 };
+use solstone_core_format::segment::{past_midnight_seconds, segment_start_and_length};
 use solstone_core_journal_io::{SegmentLayout, is_day_key};
 use solstone_core_speaker_id::embeddings::{EmbeddingsFile, load_embeddings_file};
 use solstone_core_speaker_resolve::audio_sample::audio_info;
@@ -350,8 +351,6 @@ fn lookup_read_segment(
     }
 }
 
-const DAY_SECONDS: i64 = 86_400;
-
 fn load_sentences(
     segment_dir: &Path,
     segment_key: &str,
@@ -368,7 +367,7 @@ fn load_sentences(
         return Ok((Vec::new(), None));
     }
     let segment_start = segment_start_seconds(segment_key).unwrap_or(0);
-    let reaches_midnight = reaches_midnight(segment_key, segment_start);
+    let placed = segment_start_and_length(segment_key);
     let mut sentences = Vec::new();
     let mut ordinal = 0;
     for (index, line) in lines.into_iter().skip(1).enumerate() {
@@ -392,7 +391,10 @@ fn load_sentences(
         sentences.push(json!({
             "id": id,
             "record": (coordinate == id).then_some(entry),
-            "offset": line_offset(absolute_start, segment_start, reaches_midnight),
+            "offset": absolute_start - segment_start
+                + placed.map_or(0, |(start, length)| {
+                    past_midnight_seconds(absolute_start, start, length)
+                }),
             "text": text,
         }));
     }
@@ -573,26 +575,6 @@ fn segment_start_seconds(key: &str) -> Option<i64> {
             + time[2..4].parse::<i64>().ok()? * 60
             + time[4..6].parse::<i64>().ok()?,
     )
-}
-
-fn reaches_midnight(key: &str, segment_start: i64) -> bool {
-    key.split('_')
-        .nth(1)
-        .and_then(|length| length.parse::<i64>().ok())
-        .and_then(|length| segment_start.checked_add(length))
-        .is_some_and(|end| end >= DAY_SECONDS)
-}
-
-/// Seconds from the segment's start to a line. A line's clock starts again at
-/// midnight, so in a segment that reaches it, a clock far behind the start is
-/// the next day's. One just behind the start stays before it.
-fn line_offset(line_clock: i64, segment_start: i64, reaches_midnight: bool) -> i64 {
-    let offset = line_clock - segment_start;
-    if reaches_midnight && offset < -DAY_SECONDS / 2 {
-        offset + DAY_SECONDS
-    } else {
-        offset
-    }
 }
 
 fn layout_name(layout: SegmentLayout) -> &'static str {

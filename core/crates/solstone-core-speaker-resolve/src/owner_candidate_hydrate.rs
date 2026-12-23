@@ -10,6 +10,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::normalize_embedding;
+use solstone_core_format::segment::{
+    past_midnight_seconds, segment_key as segment_key_of, segment_start_and_length,
+};
 use solstone_core_speaker_id::embeddings::load_embeddings_file;
 use solstone_core_speaker_id::transcript::{TranscriptError, TranscriptRow, read_transcript_rows};
 
@@ -397,7 +400,7 @@ fn resolve_transcript_evidence(
 
 fn compute_offset(value: &Value, segment_key: &str) -> Option<f64> {
     let statement_start_s = if let Some(start_str) = value.get("start").and_then(Value::as_str) {
-        time_to_seconds(start_str)? as f64
+        clock_on_segment_day(start_str, segment_key)?
     } else {
         let start_num = value.get("start").and_then(Value::as_f64)?;
         if !start_num.is_finite() || start_num < 0.0 {
@@ -578,7 +581,7 @@ fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Op
 
     let field_val = value.get(field)?;
     let statement_s = if let Some(time_str) = field_val.as_str() {
-        time_to_seconds(time_str)? as f64
+        clock_on_segment_day(time_str, segment_key)?
     } else {
         let num = field_val.as_f64()?;
         if !num.is_finite() || num < 0.0 {
@@ -601,9 +604,16 @@ fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Op
 }
 
 fn parse_segment_key_timing(segment_key: &str) -> Option<(f64, Option<f64>)> {
-    let key = solstone_core_format::segment::segment_key(segment_key)?;
-    let (start, length) = solstone_core_format::segment::segment_start_and_length(&key)?;
+    let (start, length) = segment_start_and_length(&segment_key_of(segment_key)?)?;
     Some((start as f64, (length > 0).then_some(length as f64)))
+}
+
+/// A line's clock in seconds from its segment's midnight, past a day's worth
+/// when the line is after the next one.
+fn clock_on_segment_day(time: &str, segment_key: &str) -> Option<f64> {
+    let clock = time_to_seconds(time)?;
+    let (start, length) = segment_start_and_length(&segment_key_of(segment_key)?)?;
+    Some((clock + past_midnight_seconds(clock, start, length)) as f64)
 }
 
 fn time_to_seconds(time: &str) -> Option<i64> {
@@ -623,6 +633,32 @@ pub(crate) mod tests {
     use std::fs::{self, File};
     use tempfile::TempDir;
     use zip::write::{SimpleFileOptions, ZipWriter};
+
+    #[test]
+    fn a_line_after_midnight_plays_from_its_place_in_the_recording() {
+        // The segment starts at 86,292 s and runs 302.
+        let key = "235812_302";
+        for (start, offset) in [
+            ("23:58:10", 0.0),
+            ("23:58:20", 8.0),
+            ("00:00:00", 108.0),
+            ("00:01:40", 208.0),
+        ] {
+            let row = json!({"start": start, "end": start});
+            assert_eq!(compute_offset(&row, key), Some(offset), "{start}");
+            assert_eq!(
+                row_playback_range(&row, key),
+                (Some(offset), Some(offset)),
+                "{start}"
+            );
+        }
+        // A number is already a place in the recording, whichever day it's on.
+        let numbered = json!({"start": 40.0, "end": 45.0});
+        assert_eq!(row_playback_range(&numbered, key), (Some(40.0), Some(45.0)));
+        // Nothing moves a day in a segment that stays within one.
+        let early = json!({"start": "00:00:10"});
+        assert_eq!(compute_offset(&early, "130000_300"), Some(0.0));
+    }
 
     fn make_test_snapshot(version: &str, threshold: f32) -> OwnerCandidate {
         let mut centroid = vec![0.0f32; 256];

@@ -9,7 +9,7 @@ use jiff::Span;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
-use solstone_core_format::segment::{clamped_segment_end_seconds, segment_start_and_length};
+use solstone_core_format::segment::segment_start_and_length;
 use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use solstone_core_transcripts::{MAX_TRANSCRIPT_PAGE_BYTES, MAX_TRANSCRIPT_PAGE_ITEMS};
 
@@ -478,10 +478,11 @@ pub(crate) fn activity_times_and_duration(
         let spans: Vec<(u64, u64)> = (segments.iter())
             .filter_map(|segment| segment_start_and_length(segment.as_str()?))
             .collect();
-        let clock = |at: u64| format!("{:02}:{:02}:{:02}", at / 3600, at % 3600 / 60, at % 60);
+        // Only a time of day is given, so an end past midnight starts again at 0.
+        let clock = |at: u64| format!("{:02}:{:02}:{:02}", at / 3600 % 24, at % 3600 / 60, at % 60);
         let start = spans.first().map(|(start, _)| clock(*start));
         let end = (spans.iter())
-            .map(|(start, length)| clamped_segment_end_seconds(*start, *length))
+            .map(|(start, length)| start.saturating_add(*length))
             .max()
             .map(clock);
         let duration = (!spans.is_empty()).then(|| spans.iter().map(|(_, length)| length).sum());
@@ -3437,6 +3438,23 @@ fn format_segment_timestamp(day: &str, seg_key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_activity_past_midnight_ends_when_it_did() {
+        let times = |segments: &[&str]| {
+            let record = json!({"segments": segments});
+            activity_times_and_duration(record.as_object().expect("record"))
+        };
+        let told = |start: &str, end: &str, seconds| {
+            (Some(start.to_owned()), Some(end.to_owned()), Some(seconds))
+        };
+        assert_eq!(
+            times(&["235312_300", "235812_302"]),
+            told("23:53:12", "00:03:14", 602)
+        );
+        assert_eq!(times(&["235500_300"]), told("23:55:00", "00:00:00", 300));
+        assert_eq!(times(&["092000_303"]), told("09:20:00", "09:25:03", 303));
+    }
 
     #[test]
     fn activity_channels_join_one_turn_verbatim_and_keep_its_source_notice() {
