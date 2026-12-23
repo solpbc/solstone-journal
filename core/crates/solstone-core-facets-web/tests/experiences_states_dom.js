@@ -174,6 +174,38 @@ test('an experience hidden earlier says so and can be unhidden', async () => {
   assert.ok(env.q('[data-exp-unhide]'));
 });
 
+const story = (env) => env.q('[data-exp-story]')?.getAttribute('data-exp-story') ?? null;
+const opened = (env) => env.q('[data-exp-provenance]').open;
+
+test('an experience with no story says whether one is coming, over its open activities', async () => {
+  const parts = holding(activity('a'));
+  const env = await createPage({
+    list: listOf([
+      experience('coming', { ...parts, story_pending: true }),
+      experience('none', { ...parts, story_pending: false }),
+      experience('told', { ...parts, summary: 'a story' }),
+      experience('moments', { ...parts, moments: [{ id: 'm', summary: 'said hello' }] }),
+    ]),
+  });
+  for (const [id, state] of [['coming', 'waiting'], ['none', 'none'], ['told', null], ['moments', null], ['coming', 'waiting']]) {
+    await env.click(`[data-exp-card-id="${id}"]`);
+    assert.strictEqual(story(env), state, id);
+    if (state) says(env, '[data-exp-story]', `story.${state}`);
+    assert.strictEqual(opened(env), state !== null, id);
+  }
+});
+
+test('a list the owner closed stays closed when its experience is drawn again', async () => {
+  const env = await createPage({ list: listOf([experience('standup', holding(activity('a')))]) });
+  await env.click('[data-exp-card-id="standup"]');
+  const fold = env.q('[data-exp-provenance]');
+  fold.open = false;
+  fold.dispatchEvent({ type: 'toggle', bubbles: true });
+  await env.click('[data-exp-edit]');
+  await env.click('[data-exp-edit-cancel]');
+  assert.strictEqual(opened(env), false);
+});
+
 (async () => {
   let failed = 0;
   for (const { name, fn } of tests) {

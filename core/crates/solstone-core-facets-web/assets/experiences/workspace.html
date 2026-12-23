@@ -761,11 +761,31 @@
 .exp-provenance-summary {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+  list-style: none;
   min-height: var(--touch-min, 44px);
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink);
+}
+
+/* A flex summary draws no marker of its own. */
+.exp-provenance-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exp-provenance-summary::before {
+  content: '';
+  flex: none;
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent currentColor;
+  transition: transform 0.15s ease;
+}
+
+.exp-provenance[open] > .exp-provenance-summary::before {
+  transform: rotate(90deg);
 }
 
 .exp-provenance-body {
@@ -1471,6 +1491,7 @@
     listboxOpen: false,
     listSeq: 0,
     detailSeq: 0,
+    provFor: null, // the experience the three below are about
     provOpen: false,
     segOpen: new Set(),
     provHighlight: null,
@@ -1976,12 +1997,21 @@
   }
 
   function resetProvenance() {
+    state.provFor = null;
     state.provOpen = false;
     state.segOpen = new Set();
     state.provHighlight = null;
   }
 
   function renderDetailReadHtml(exp) {
+    const moments = Array.isArray(exp.moments) ? exp.moments : [];
+    const hasStory = Boolean(exp.summary || moments.length);
+    if (state.provFor !== expKey(exp)) {
+      resetProvenance();
+      state.provFor = expKey(exp);
+      // With no story to read, what it is based on is what there is.
+      state.provOpen = !hasStory;
+    }
     const timeRange = formatTimeRange(exp.started_at, exp.ended_at);
     const metaParts = [facetTitle(exp.primary_facet), formatDayHeading(exp.anchor_day), timeRange].filter(Boolean);
     const people = (exp.hydrated?.people || []).map((p) => p.name).filter(Boolean);
@@ -2023,6 +2053,9 @@
         ? 'updating.create'
         : (state.updatingKind === 'holds' ? 'updating.with.holds' : 'updating.plain');
       html += `<div class="exp-status-banner exp-status-banner--updating" role="status">${esc(t(msgKey))}</div>`;
+    } else if (!hasStory) {
+      const story = exp.story_pending ? 'waiting' : 'none';
+      html += `<p class="exp-helper" data-exp-story="${story}">${esc(t(`story.${story}`))}</p>`;
     }
 
     if (exp.summary) {
@@ -2034,7 +2067,6 @@
     const actIndexFor = (ref) => hydratedActs.findIndex((act) => sameActivity(act.ref, ref, exp.primary_facet));
 
     // Moments
-    const moments = Array.isArray(exp.moments) ? exp.moments : [];
     if (moments.length) {
       html += `<section class="exp-section">`
         + `<h3 class="exp-section-heading">${esc(t('heading.moments'))}</h3>`

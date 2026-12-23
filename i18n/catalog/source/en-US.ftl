@@ -25951,6 +25951,10 @@ journal.window.facets.experiences.scope.facet = showing { $facet_name }
 
 journal.window.facets.experiences.source.unknown = an unknown source
 
+journal.window.facets.experiences.story.none = there's no story here.
+
+journal.window.facets.experiences.story.waiting = your journal hasn't written this story yet.
+
 journal.window.facets.experiences.tip.body = an experience brings together one or more activities from a notable conversation, outing, or stretch of work. other activities stay in activities, or you can group any of them into an experience yourself.
 
 journal.window.facets.experiences.tip.dismiss = got it

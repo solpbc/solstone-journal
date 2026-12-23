@@ -13,18 +13,20 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_facets::{
     ActivityRef, ExperienceActivitiesMutation, ExperienceDirectPatch, ExperienceMoment,
-    ExperienceStoreError, FacetDeclarationSnapshot, ShareDetailPolicy, create_owner_experience,
-    get_experience, hydrate_experience, hydrate_experiences, list_declared_facet_names,
-    list_experience_day_stems, list_experiences_in_range, load_activity_records, load_experiences,
+    ExperienceStoreError, FacetDeclarationSnapshot, HydratedExperience, ShareDetailPolicy,
+    create_owner_experience, experience_needs_composition, get_experience, hydrate_experience,
+    hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
+    list_experiences_in_range, load_activity_records, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
     project_experience_for_share, set_experience_hidden, update_experience_direct,
 };
 use solstone_core_journal_io::is_day_key;
+use solstone_core_system::owner_ask::AskedExperience;
 use solstone_core_time::{Precision, utc_z};
 
 use super::{ACTOR_HEADER, ACTOR_OWNER, internal, invalid, not_found, query_value};
@@ -53,6 +55,87 @@ fn map_store_error(error: ExperienceStoreError) -> Response {
         }
         other => internal(other.to_string()),
     }
+}
+
+/// An Experience as the experiences page reads it.
+#[derive(Serialize)]
+struct ExperienceView {
+    #[serde(flatten)]
+    experience: HydratedExperience,
+    /// It has no story yet, and an ask that is still to run will write one.
+    story_pending: bool,
+}
+
+/// `experiences` for the page. A story is pending only when an ask still owes
+/// it: with no thinking engine chosen, on a day the owner stopped, or when the
+/// asks can't be read, nothing says one is coming.
+fn experience_views(root: &Path, experiences: Vec<HydratedExperience>) -> Vec<ExperienceView> {
+    let storyless = |hydrated: &HydratedExperience| {
+        hydrated.experience.summary.trim().is_empty() && hydrated.experience.moments.is_empty()
+    };
+    let asked = if experiences.iter().any(storyless) {
+        story_asks(root)
+    } else {
+        BTreeMap::new()
+    };
+    experiences
+        .into_iter()
+        .map(|hydrated| {
+            let row = &hydrated.experience;
+            let story_pending = storyless(&hydrated)
+                && asked
+                    .get(&AskedExperience {
+                        facet: row.primary_facet.clone(),
+                        anchor_day: row.anchor_day.clone(),
+                        experience_id: row.id.clone(),
+                    })
+                    .is_some_and(|asked_at| {
+                        experience_needs_composition(
+                            root,
+                            &row.primary_facet,
+                            &row.anchor_day,
+                            &row.id,
+                            *asked_at,
+                        )
+                        .unwrap_or(false)
+                    });
+            ExperienceView {
+                experience: hydrated,
+                story_pending,
+            }
+        })
+        .collect()
+}
+
+fn experience_view(root: &Path, experience: HydratedExperience) -> Option<ExperienceView> {
+    experience_views(root, vec![experience]).pop()
+}
+
+/// Every Experience an ask names, with when it was last asked for.
+fn story_asks(root: &Path) -> BTreeMap<AskedExperience, i64> {
+    let mut asked = BTreeMap::new();
+    if solstone_core_journal_config::no_thinking_engine_chosen(root) {
+        return asked;
+    }
+    let (Ok(asks), Ok(intents)) = (
+        solstone_core_system::owner_ask::read(root),
+        solstone_core_system::work_intent::read(root),
+    ) else {
+        return asked;
+    };
+    for ask in asks.into_values() {
+        if intents
+            .get(&ask.day)
+            .is_some_and(|intent| intent.owner_stopped)
+        {
+            continue;
+        }
+        for experience in ask.experiences {
+            let at = asked.entry(experience).or_insert(ask.created_at_ms);
+            *at = (*at).max(ask.created_at_ms);
+        }
+    }
+    asked
 }
 
 fn resolve_experience_facet(
@@ -404,7 +487,7 @@ pub(super) async fn list_range(
             "hidden_count": hidden_count,
             "counts": counts,
             "facets": facet_summaries,
-            "experiences": hydrated,
+            "experiences": experience_views(&root, hydrated),
         }))
         .into_response()
     })
@@ -518,7 +601,7 @@ pub(super) async fn detail(
         match get_experience(&root, &facet, &anchor_day, &exp_id) {
             Ok(Some(exp)) => {
                 let hydrated = hydrate_experience(&root, exp, Some(include_cross));
-                Json(json!({ "experience": hydrated })).into_response()
+                Json(json!({ "experience": experience_view(&root, hydrated) })).into_response()
             }
             Ok(None) => not_found(exp_id),
             Err(error) => map_store_error(error),
@@ -637,7 +720,7 @@ pub(super) async fn create(
             (
                 StatusCode::CREATED,
                 Json(json!({
-                    "experience": hydrated,
+                    "experience": experience_view(&root, hydrated),
                     "asked": asked,
                 })),
             )
@@ -721,7 +804,7 @@ pub(super) async fn update(
             };
             let hydrated = hydrate_experience(&root, record, Some(false));
             Json(json!({
-                "experience": hydrated,
+                "experience": experience_view(&root, hydrated),
                 "asked": asked,
             }))
             .into_response()
@@ -789,7 +872,7 @@ pub(super) async fn mutate_activities(
             }
             let hydrated = hydrate_experience(&root, record, Some(false));
             Json(json!({
-                "experience": hydrated,
+                "experience": experience_view(&root, hydrated),
                 "asked": asked,
             }))
             .into_response()
@@ -841,7 +924,7 @@ async fn set_hidden(
     ) {
         Ok(record) => {
             let hydrated = hydrate_experience(&root, record, None);
-            Json(json!({ "experience": hydrated })).into_response()
+            Json(json!({ "experience": experience_view(&root, hydrated) })).into_response()
         }
         Err(error) => map_store_error(error),
     }
@@ -1454,6 +1537,65 @@ mod tests {
             .body(Body::from(body.to_string()))
             .unwrap();
         read_json(app.clone().oneshot(request).await.unwrap()).await
+    }
+
+    fn choose_an_engine(root: &Path) {
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"providers":{"active":{"provider":"local"}}}"#,
+        )
+        .unwrap();
+    }
+
+    /// `story_pending` in the list and in the Experience's own read.
+    async fn pending(app: &axum::Router, id: &str) -> (Value, Value) {
+        let (_, list) = call(app, "GET", "/app/activities/api/experiences", json!({})).await;
+        let (_, one) = call(
+            app,
+            "GET",
+            &format!("/app/activities/api/day/20260304/experience/{id}?facet=personal"),
+            json!({}),
+        )
+        .await;
+        (
+            list["experiences"][0]["story_pending"].clone(),
+            one["experience"]["story_pending"].clone(),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_story_is_pending_only_while_an_ask_still_owes_it() {
+        let dir = TempDir::new().unwrap();
+        choose_an_engine(dir.path());
+        let (app, created) = grouped(&dir, json!({})).await;
+        let id = created["id"].as_str().unwrap().to_owned();
+        let yes = (json!(true), json!(true));
+        let no = (json!(false), json!(false));
+        assert_eq!(created["story_pending"], true, "the page shows this answer");
+        assert_eq!(pending(&app, &id).await, yes);
+
+        // With no engine to write it, the ask waits for good.
+        std::fs::remove_file(dir.path().join("config/journal.json")).unwrap();
+        assert_eq!(pending(&app, &id).await, no);
+        choose_an_engine(dir.path());
+        assert_eq!(pending(&app, &id).await, yes);
+
+        // Nothing is asked for.
+        let asks = dir.path().join("health/owner-asks.json");
+        let saved = std::fs::read(&asks).unwrap();
+        std::fs::remove_file(&asks).unwrap();
+        assert_eq!(pending(&app, &id).await, no);
+        std::fs::write(&asks, "{ damaged").unwrap();
+        assert_eq!(pending(&app, &id).await, no);
+        std::fs::write(&asks, saved).unwrap();
+        assert_eq!(pending(&app, &id).await, yes);
+
+        // One with words has its story, whatever is asked for.
+        let update =
+            format!("/app/activities/api/day/20260304/experience/{id}/update?facet=personal");
+        call(&app, "POST", &update, json!({"summary": "A story."})).await;
+        assert_eq!(pending(&app, &id).await, no);
     }
 
     #[tokio::test]
