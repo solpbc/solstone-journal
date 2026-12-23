@@ -382,7 +382,7 @@ async fn host_address_refusals_and_identical_write_are_exact() {
 #[tokio::test]
 async fn host_address_rejects_malformed_input_and_substitutes_port_copy() {
     let root = journal();
-    let template = "use the address your journal is reachable at, with port {port}: either one on your own network, like 192.168.1.44:{port}, or a public address you've exported.";
+    let template = "use the address your journal is reachable at, with port {port}: either one on your own network, like 192.168.1.44:{port}, or a public address you've set up.";
     assert!(template.contains("{port}"));
 
     let expected_7657 = template.replace("{port}", "7657");
