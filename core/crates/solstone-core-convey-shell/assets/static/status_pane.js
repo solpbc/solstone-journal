@@ -630,13 +630,19 @@ window.whenShellReady(() => {
   // A failed press says why under the button's own section; a pressed button
   // otherwise just shows the new state.
   function postSystem(path, body, box) {
-    return fetch(path, {
+    return window.apiJson(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body || {})
     })
-      .then(r => r.ok ? null : r.json().then(reply => (typeof reply?.error === 'string' && reply.error.trim() ? reply.error.trim() : window.JournalI18n.render('journal.window.shared.status.pane.post.failed')), () => window.JournalI18n.render('journal.window.shared.status.pane.post.failed')))
-      .catch(() => window.JournalI18n.render('journal.window.shared.status.pane.post.failed'))
+      .then(() => null, error => {
+        if (error.explained) return error.serverMessage;
+        // Without a reply the press may have worked all the same.
+        const outcome = window.writeOutcome(error, { refused: ({ status }) => status >= 400 && status < 500 });
+        return outcome === 'unknown'
+          ? window.SolWrites.unsettledText('unconfirmed')
+          : window.JournalI18n.render('journal.window.shared.status.pane.post.failed');
+      })
       .then(failed => {
         if (failed === null) {
           fetchSystemStatus();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+const { webcrypto } = require('crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -32,6 +33,9 @@ function loadWindowCatalog(context) {
 
 function journalContext(sandbox) {
   sandbox.window ??= sandbox;
+  // Every change a page sends is given a random name (api.js).
+  sandbox.window.crypto ??= webcrypto;
+  sandbox.Headers ??= Headers;
   const context = vm.createContext(sandbox);
   loadWindowCatalog(context);
   return context;

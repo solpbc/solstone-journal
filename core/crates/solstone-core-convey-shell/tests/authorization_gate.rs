@@ -5,7 +5,7 @@ use std::fs::{self, File, OpenOptions};
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use axum::body::{Body, to_bytes};
@@ -22,7 +22,7 @@ use solstone_core_convey_shell::{
 };
 use solstone_core_sol_link::DeviceDoorAuthorization;
 use solstone_core_sol_link::ledger::{AuthorizationLedger, AuthorizedClientsRead};
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::watch;
 use tower::ServiceExt;
 
@@ -776,4 +776,134 @@ async fn first_minutes_serves_setup_progress_to_a_linked_device_and_not_a_pairin
         assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
         assert!(body.get("setup").is_none());
     }
+}
+
+const CHANGE_NAME: &str = "00112233445566778899aabbccddeeff";
+
+/// A route that counts how often it is carried out, beside the real ones.
+fn counted(root: &Path) -> (axum::Router, Arc<AtomicUsize>) {
+    let made = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&made);
+    let add = axum::routing::post(move || async move {
+        count.fetch_add(1, Ordering::SeqCst);
+        StatusCode::NO_CONTENT
+    });
+    (router(root.to_path_buf()).route("/__test/add", add), made)
+}
+
+async fn send_change(app: &axum::Router, path: &str, basis: AccessBasis) -> (StatusCode, bool) {
+    let request = Request::post(path)
+        .header("x-solstone-change", CHANGE_NAME)
+        .extension(basis)
+        .body(Body::empty())
+        .expect("request builds");
+    let response = app.clone().oneshot(request).await.expect("router responds");
+    let taken = response.headers().contains_key("x-solstone-change-taken");
+    (response.status(), taken)
+}
+
+#[tokio::test]
+async fn a_device_makes_a_repeated_change_once_and_one_turned_away_keeps_its_name_free() {
+    let fixture = Fixture::established(1);
+    let (sender, authorization) = watch::channel(posture(&fixture));
+    let (routes, made) = counted(&fixture.root);
+    let app = solstone_core_convey_shell::authorization_gate::authorized_router_with_router(
+        routes,
+        fixture.root.clone(),
+        authorization,
+    )
+    .into_inner();
+    let device = || linked_device(&fixture, 0);
+
+    fixture.remove_authorization(0);
+    sender.send_replace(posture(&fixture));
+    for _ in 0..2 {
+        let answer = send_change(&app, "/__test/add", device()).await;
+        assert_eq!(answer, (StatusCode::FORBIDDEN, false));
+    }
+    assert_eq!(made.load(Ordering::SeqCst), 0);
+
+    fixture.restore_authorization(0);
+    sender.send_replace(posture(&fixture));
+    let first = send_change(&app, "/__test/add", device()).await;
+    assert_eq!(first, (StatusCode::NO_CONTENT, false), "the same name");
+    let again = send_change(&app, "/__test/add", device()).await;
+    assert_eq!(again, (StatusCode::INTERNAL_SERVER_ERROR, true));
+    assert_eq!(made.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn a_change_refused_before_setup_is_done_has_its_name_taken() {
+    // `session_gate` is inside the layer that takes names, so a copy of what it
+    // refused hears that the outcome isn't known.
+    let root = tempfile::tempdir().expect("journal root");
+    let fixture = Fixture::established(1);
+    let app = authorized_router_over(&fixture, router(root.path().to_path_buf()));
+    let path = "/api/system/updates/retry";
+    let device = || linked_device(&fixture, 0);
+    let refused = send_change(&app, path, device()).await;
+    assert_eq!(refused, (StatusCode::FOUND, false));
+    let copy = send_change(&app, path, device()).await;
+    assert_eq!(copy, (StatusCode::INTERNAL_SERVER_ERROR, true));
+}
+
+fn authorized_router_over(fixture: &Fixture, routes: axum::Router) -> axum::Router {
+    let (_sender, authorization) = watch::channel(posture(fixture));
+    solstone_core_convey_shell::authorization_gate::authorized_router_with_router(
+        routes,
+        fixture.root.clone(),
+        authorization,
+    )
+    .into_inner()
+}
+
+async fn loopback_change(address: std::net::SocketAddr) -> String {
+    let mut stream = tokio::net::TcpStream::connect(address)
+        .await
+        .expect("loopback connects");
+    let request = format!(
+        "POST /__test/add HTTP/1.1\r\nhost: localhost\r\nx-solstone-change: {CHANGE_NAME}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+    );
+    stream
+        .write_all(request.as_bytes())
+        .await
+        .expect("request writes");
+    let mut response = String::new();
+    stream
+        .read_to_string(&mut response)
+        .await
+        .expect("response reads");
+    response
+}
+
+#[tokio::test]
+async fn the_browsers_listener_makes_a_repeated_change_once() {
+    let fixture = Fixture::established(0);
+    let (authorization_sender, authorization) = watch::channel(posture(&fixture));
+    let (routes, made) = counted(&fixture.root);
+    let mut handle = bind_with_authorization(
+        ConveyServeOptions {
+            journal_root: fixture.root.clone(),
+            loopback_port: 0,
+            door_port: 0,
+            handshake_timeout: Duration::from_secs(2),
+            stream_stall_timeout: Duration::from_secs(2),
+            router: routes,
+            carrier_loop_iterations: Arc::new(AtomicU64::new(0)),
+            handshake_authorization_read_ticks: Arc::new(AtomicU64::new(0)),
+        },
+        authorized_router(fixture.root.clone(), authorization),
+        authorization_sender,
+    )
+    .await
+    .expect("serve");
+    let address = handle.loopback_ipv4_addr();
+    let (one, other) = tokio::join!(loopback_change(address), loopback_change(address));
+    let mut answers = [one, other];
+    answers.sort();
+    assert!(answers[0].starts_with("HTTP/1.1 204"), "{}", answers[0]);
+    assert!(answers[1].starts_with("HTTP/1.1 500"), "{}", answers[1]);
+    assert!(answers[1].contains("x-solstone-change-taken: 1"));
+    assert_eq!(made.load(Ordering::SeqCst), 1);
+    handle.shutdown();
 }

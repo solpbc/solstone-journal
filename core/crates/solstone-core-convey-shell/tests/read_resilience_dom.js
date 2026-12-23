@@ -733,6 +733,65 @@ asyncCase('outcomes: a failed write is unknown unless something proves otherwise
   }
 });
 
+// A browser that finds its connection cut can send a request again by itself.
+// The name goes with it, so the journal tells the copy from another change.
+const NAME = 'X-Solstone-Change';
+const nameOf = (call) => new Headers(call.init.headers).get(NAME);
+
+asyncCase('names: every change has its own, whichever way it is sent, and keeps what else it says', async () => {
+  const page = makePage({ scripts: ['api.js'] });
+  const { window } = page;
+  const body = '{"a":1}';
+  const sends = [
+    () => window.apiJson('/app/x/api/add', { method: 'POST', body, headers: { 'Content-Type': 'application/json', 'If-Match': 'v1' } }),
+    () => window.apiJson('/app/x/api/add', { method: 'put', body }),
+    () => window.fetch('/app/x/api/add', { method: 'PATCH', body, headers: new Headers({ 'If-Match': 'v1' }) }),
+    () => window.fetch('/app/x/api/add', { method: 'DELETE', headers: [['If-Match', 'v1']] }),
+    () => window.fetch('/app/x/api/add', { method: 'POST' }),
+    () => window.fetch('/app/x/api/add', { method: 'POST' }),
+  ];
+  for (const send of sends) send().catch(() => {});
+  await flush();
+  const names = page.server.calls.map(nameOf);
+  assert.strictEqual(names.length, sends.length);
+  names.forEach((name) => assert.match(name, /^[0-9a-f]{32}$/));
+  assert.strictEqual(new Set(names).size, sends.length, 'the same change sent again by the page is another one');
+  const said = (at, name) => new Headers(page.server.calls[at].init.headers).get(name);
+  assert.deepStrictEqual([said(0, 'Content-Type'), said(0, 'If-Match'), said(2, 'If-Match'), said(3, 'If-Match')], ['application/json', 'v1', 'v1', 'v1']);
+  assert.strictEqual(page.server.calls[0].init.body, body);
+});
+
+asyncCase('names: a read has none, and nothing sent to another site has', async () => {
+  const page = makePage({ scripts: ['api.js'] });
+  const { window } = page;
+  window.apiJson('/app/x/api/list').catch(() => {});
+  window.fetch('/app/x/api/list').catch(() => {});
+  window.fetch('/app/x/api/list', { method: 'HEAD' }).catch(() => {});
+  window.fetch('https://elsewhere.test/hook', { method: 'POST', body: '{}' }).catch(() => {});
+  await flush();
+  assert.strictEqual(page.server.calls.length, 4);
+  page.server.calls.forEach((call) => assert.strictEqual(nameOf(call), null, `${call.method} ${call.url}`));
+});
+
+asyncCase('names: "already taken" is a lost reply, never a refusal, also where the view lists its status', async () => {
+  for (const status of [500, 409]) {
+    const page = makePage({ scripts: ['api.js'] });
+    const { window } = page;
+    let restored = 0;
+    window.solDashboardHost = { onScreen: true, sending: () => 0, restoreAccess: async () => { restored += 1; return false; } };
+    const taken = (call) => call.respond(status, '{"reason_code":"change_already_taken"}', { ...JSON_TYPE, 'X-Solstone-Change-Taken': '1' });
+    const write = settledState(window.apiJson('/app/x/api/add', { method: 'POST', body: '{}' }));
+    const raw = settledState(window.fetch('/app/x/api/add', { method: 'POST', body: '{}' }));
+    await flush();
+    page.server.calls.forEach(taken);
+    await page.clock.advance(20000);
+    assert.strictEqual(window.writeOutcome(write.error, { refused: [status, 'change_already_taken'] }), 'unknown', `${status}`);
+    assert.strictEqual(raw.error?.name, 'TypeError', 'a bare fetch fails as it does for a lost reply');
+    assert.strictEqual(page.server.calls.length, 2, 'nothing is sent again');
+    assert.strictEqual(restored, 0);
+  }
+});
+
 // A phone's browser can send a change again by itself after its connection was
 // replaced. The proxy refuses the second copy; the first may have arrived.
 asyncCase('outcomes: a proxy\'s refusal says nothing once the change may have been cut off on its way', async () => {

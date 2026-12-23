@@ -140,6 +140,7 @@ mod atmosphere;
 pub mod authorization_gate;
 mod badges;
 mod body;
+mod change_once;
 mod clients;
 #[cfg(feature = "host")]
 mod dashboard_lock;
@@ -1305,7 +1306,7 @@ pub async fn bind_with_authorization(
                 .socket_path = PathBuf::new();
         }
         (
-            router
+            change_once::apply(router)
                 .layer(axum::middleware::from_fn_with_state(
                     access,
                     browser_access::gate,

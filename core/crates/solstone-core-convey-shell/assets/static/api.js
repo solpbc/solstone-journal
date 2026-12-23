@@ -281,6 +281,11 @@
   // once, so the host app can re-establish access; a second refusal inside the
   // window is left to the caller's error state instead of reloading again.
   const LOOPBACK_REFUSED_HEADER = 'X-SPL-Loopback-Refused';
+  // Every change this page sends has its own name. A browser that finds its
+  // connection cut may send the request again by itself, name and all, and the
+  // journal then answers that it has already taken the change (change_once.rs).
+  const CHANGE_HEADER = 'X-Solstone-Change';
+  const CHANGE_TAKEN_HEADER = 'X-Solstone-Change-Taken';
   const LOOPBACK_RELOAD_STAMP_KEY = 'solstone.loopbackRefusedReloadAt';
 
   function isLoopbackRefusal(response) {
@@ -655,7 +660,7 @@
     const ask = () => {
       arm('first-byte', bounds?.firstByteMs);
       const options = { ...fetchOptions, signal: controller.signal };
-      return rawFetch()(url, window.solWindowRequest?.(url, options) ?? options);
+      return sendOut(rawFetch(), url, window.solWindowRequest?.(url, options) ?? options, url);
     };
 
     let started;
@@ -888,9 +893,9 @@
       const send = () => {
         const stopped = stoppedChange(url, method, init?.resumes);
         if (stopped) return Promise.reject(stopped);
-        if (!isOwnUrl(url)) return nativeFetch(input, init);
+        if (!isOwnUrl(url)) return sendOut(nativeFetch, input, init, url);
         const sent = window.solDashboardHost?.sending();
-        return nativeFetch(input, init).then((response) => {
+        return sendOut(nativeFetch, input, init, url).then((response) => {
           // The app is asked to restore access. The change isn't sent again.
           if (isLoopbackRefusal(response)) window.solDashboardHost?.restoreAccess(sent);
           return response;
@@ -914,6 +919,23 @@
       });
     };
     return ask(false, false);
+  }
+
+  // The one way out of the page, for reads and changes. A change to this journal
+  // gets a new name each time it is sent: the same press sent once more, by the
+  // page itself or the owner, is another change to the journal.
+  function sendOut(send, input, init, url) {
+    const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
+    if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method) || !isOwnUrl(url)) return send(input, init);
+    const headers = new Headers(init?.headers || (isRequest(input) ? input.headers : undefined));
+    const name = window.crypto.getRandomValues(new Uint8Array(16));
+    headers.set(CHANGE_HEADER, Array.from(name, (byte) => byte.toString(16).padStart(2, '0')).join(''));
+    return send(input, { ...init, headers }).then((response) => {
+      // The answer to the change itself went with the cut connection, so this is
+      // a lost reply. It says nothing of how the change ended.
+      if (response.headers.get(CHANGE_TAKEN_HEADER)) throw new TypeError('The reply was lost');
+      return response;
+    });
   }
 
   function isOwnUrl(value) {

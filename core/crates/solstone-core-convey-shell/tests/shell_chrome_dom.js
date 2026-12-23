@@ -2718,6 +2718,54 @@ asyncCase('websocket and status_pane update live region, solShellStatus, and she
   assert.strictEqual(harness.chrome.getBadge('home')?.count, 2);
 });
 
+asyncCase('a press in the status pane whose reply is lost isn\'t called a failure', async () => {
+  const unconfirmed = 'journal.window.shared.write.unconfirmed';
+  const failed = 'journal.window.shared.status.pane.post.failed';
+  const lost = (more) => Object.assign(new TypeError('The reply was lost'), more);
+  for (const [answer, expected] of [
+    [lost({}), unconfirmed],
+    [lost({ status: 500 }), unconfirmed],
+    [lost({ status: 500, explained: true, serverMessage: 'the journal said why' }), null],
+    [lost({ status: 404 }), failed],
+    [lost({ outcome: 'not_sent' }), failed],
+  ]) {
+    const harness = createHarness({
+      fetchResponses: {
+        '/api/system/status': {
+          status: 200,
+          body: JSON.stringify({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0', automatic: { eligible: true, choice: 'unasked' } }, ok: true }),
+        },
+        '/api/shell/badges': { status: 200, body: '{}' },
+      },
+    });
+    const box = harness.document.createElement('div');
+    box.id = 'automatic-update-text';
+    Object.defineProperty(box, 'childNodes', { get: () => box.children });
+    harness.document.body.appendChild(box);
+    const sent = [];
+    harness.window.setInterval = () => 0;
+    await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+      appName: 'health',
+      fragmentText: '<section id="healthSystemDetails"></section>',
+    });
+    vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+    await settle();
+    const { apiJson } = harness.window;
+    harness.window.apiJson = (url, options) => {
+      if (!options?.method) return apiJson(url, options);
+      sent.push([url, options.method, options.body]);
+      return Promise.reject(answer);
+    };
+    box.querySelector('button').dispatchEvent({ type: 'click' });
+    await settle();
+    assert.deepStrictEqual(sent, [['/api/system/updates/automatic', 'POST', '{"on":true}']]);
+    const line = Array.from(box.children).at(-1);
+    assert.strictEqual(line.dataset.pressFailure, '');
+    const said = line.textContent;
+    assert.strictEqual(said, expected ? harness.window.JournalI18n.render(expected) : 'the journal said why');
+  }
+});
+
 asyncCase('websocket recovery live announcement is not overwritten by status_pane updating status-live-region', async () => {
   const harness = createHarness({
     fetchResponses: {

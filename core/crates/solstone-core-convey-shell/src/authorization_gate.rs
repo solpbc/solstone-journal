@@ -158,8 +158,7 @@ fn authorized_router_with_router_inner(
     // Applying it after router() has composed every route wraps the full
     // surface, including routes from merged sub-routers.
     DoorRouter(
-        router
-            .merge(crate::local_network::status_routes())
+        crate::change_once::apply(router.merge(crate::local_network::status_routes()))
             .route_layer(middleware::from_fn_with_state(
                 AuthorizationGateState {
                     authorization,
