@@ -32,7 +32,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- on the entities view, a facet where you haven't starred anything yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
+- on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
 - once you've left, a stay over several nights now shows on every day it covers in search, beside your activities and to connected agents that can see your places. before, the first day had you arriving and never leaving, and the days between had nothing.
 - when a stay began or ended on another day, your connected agents now see which day. before, they saw only the time.
 - on a tile that lists your places, a visit past midnight now counts as one after you've left, not one for each day.
