@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Journal continuity host conformance</title>
+<h1>Journal continuity host conformance</h1>
+<p>This stands in for the journal's page. It says it is ready, answers each time the app prepares or shows it, and counts one acknowledgement as soon as it runs. An app must never let that happen for a page it opened out of sight without the header.</p>
+<pre role="log" aria-live="polite" id="log"></pre>
+<script>
+fetch('/acknowledged', { method: 'POST' });
+</script>
+<script type="module">
+const contract = await (await fetch('/continuity-host-contract.json')).json();
+const host = window[contract.capability];
+const log = text => document.querySelector('#log').append(text + '\n');
+let state = host?.[contract.property] ?? null;
+let sequence = 0;
+const answered = ['preparing', 'visible'];
+const tell = (type, fields = {}) => host.send({
+  type, id: 'conformance:' + (sequence + 1), version: contract.messageVersion,
+  session: state?.session, sequence: ++sequence, ...fields
+});
+const settle = () => tell(contract.settled, { answers: state.sequence, state: 'content' });
+if (!host?.types?.includes(contract.ready)) log('ABSENT');
+else {
+  addEventListener(contract.event, event => {
+    state = event.detail;
+    log('STATE ' + state.sequence + ' ' + state.visibility + ' ' + state.availability);
+    if (answered.includes(state.visibility)) settle();
+  });
+  state = await tell(contract.ready) ?? state;
+  log('READY ' + state.visibility);
+  if (answered.includes(state.visibility)) settle();
+}
+</script>
+</html>

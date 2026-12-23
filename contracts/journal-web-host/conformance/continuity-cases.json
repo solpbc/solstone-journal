@@ -1,0 +1,604 @@
+{
+  "note": "Synthetic cases for contracts/journal-web-host/continuity.json. host_to_page: what a page makes of what its host says. page_to_host: what a host makes of what a page says. Both sides run them.",
+  "session": "fixture-session-1",
+  "host_to_page": [
+    {
+      "name": "a host that says nothing leaves an ordinary page",
+      "start": null,
+      "events": [],
+      "on_screen": true,
+      "settled": []
+    },
+    {
+      "name": "an ordinary open is answered once",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "a prepared page is answered for once, and stays off the screen",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "preparing",
+        "availability": "available"
+      },
+      "events": [],
+      "on_screen": false,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "a prepared page that is shown",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "preparing",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "visible",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "hidden and shown again",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available"
+        },
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 3,
+          "visibility": "visible",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "the same event twice",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available"
+        },
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 3,
+          "visibility": "visible",
+          "availability": "available"
+        },
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 3,
+          "visibility": "visible",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "a late older event",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 3,
+          "visibility": "visible",
+          "availability": "available"
+        },
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "another web view's session",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-2",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "an unknown visibility is ignored whole",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "minimized",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "an unknown availability is ignored whole",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "sometimes"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "an unknown message version is ignored whole",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 2,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "no sequence",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "visibility": "hidden",
+          "availability": "available"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "an unknown field is ignored and the rest counts",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "hidden",
+          "availability": "available",
+          "future": {
+            "a": 1
+          }
+        }
+      ],
+      "on_screen": false,
+      "settled": [
+        1
+      ]
+    },
+    {
+      "name": "a change of availability while it is on screen is answered too",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "visible",
+          "availability": "unavailable"
+        }
+      ],
+      "on_screen": true,
+      "settled": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "retired is final",
+      "start": {
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1,
+        "visibility": "visible",
+        "availability": "available"
+      },
+      "events": [
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 2,
+          "visibility": "retired",
+          "availability": "available"
+        },
+        {
+          "version": 1,
+          "session": "fixture-session-1",
+          "sequence": 3,
+          "visibility": "visible",
+          "availability": "available"
+        }
+      ],
+      "on_screen": false,
+      "settled": [
+        1
+      ]
+    }
+  ],
+  "page_to_host": [
+    {
+      "name": "ready",
+      "document": "current",
+      "message": {
+        "type": "continuity.ready",
+        "id": "p:1",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1
+      },
+      "accept": true
+    },
+    {
+      "name": "settled for the newest showing",
+      "host_sequence": 1,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "content"
+      },
+      "accept": true,
+      "reveals": true
+    },
+    {
+      "name": "settled for an older showing",
+      "host_sequence": 3,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "content"
+      },
+      "accept": true,
+      "reveals": false
+    },
+    {
+      "name": "locked is a screen the owner can use",
+      "host_sequence": 1,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "locked"
+      },
+      "accept": true,
+      "reveals": true
+    },
+    {
+      "name": "unverified never reveals",
+      "host_sequence": 1,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "unverified"
+      },
+      "accept": true,
+      "reveals": false
+    },
+    {
+      "name": "settled while the app is only preparing the page never reveals it",
+      "host_sequence": 1,
+      "host_visibility": "preparing",
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "content"
+      },
+      "accept": true,
+      "reveals": false
+    },
+    {
+      "name": "one that answers the preparing never reveals after the page is shown",
+      "host_sequence": 2,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "content"
+      },
+      "accept": true,
+      "reveals": false
+    },
+    {
+      "name": "unknown state",
+      "host_sequence": 1,
+      "document": "current",
+      "message": {
+        "type": "continuity.settled",
+        "id": "p:2",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "answers": 1,
+        "state": "finished"
+      },
+      "accept": false
+    },
+    {
+      "name": "a sequence already seen from this document",
+      "seen_sequence": 2,
+      "document": "current",
+      "message": {
+        "type": "continuity.wake",
+        "id": "p:9",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 2,
+        "reason": "refused"
+      },
+      "accept": false
+    },
+    {
+      "name": "a second document starts its sequence again",
+      "seen_sequence": 7,
+      "document": "next",
+      "message": {
+        "type": "continuity.ready",
+        "id": "q:1",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1
+      },
+      "accept": true
+    },
+    {
+      "name": "a document already replaced",
+      "document": "previous",
+      "message": {
+        "type": "continuity.ready",
+        "id": "o:9",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 9
+      },
+      "accept": false
+    },
+    {
+      "name": "another web view's session",
+      "document": "current",
+      "message": {
+        "type": "continuity.ready",
+        "id": "p:1",
+        "version": 1,
+        "session": "fixture-session-2",
+        "sequence": 1
+      },
+      "accept": false
+    },
+    {
+      "name": "a child frame",
+      "document": "current",
+      "frame": "child",
+      "message": {
+        "type": "continuity.ready",
+        "id": "f:1",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1
+      },
+      "accept": false
+    },
+    {
+      "name": "another origin",
+      "document": "current",
+      "origin": "http://127.0.0.1:1",
+      "message": {
+        "type": "continuity.ready",
+        "id": "p:1",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 1
+      },
+      "accept": false
+    },
+    {
+      "name": "an unknown message",
+      "document": "current",
+      "message": {
+        "type": "continuity.future",
+        "id": "p:3",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 3
+      },
+      "accept": false,
+      "reply": "unsupported"
+    },
+    {
+      "name": "an unknown reason",
+      "document": "current",
+      "message": {
+        "type": "continuity.wake",
+        "id": "p:3",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 3,
+        "reason": "bored"
+      },
+      "accept": false
+    },
+    {
+      "name": "an unknown field is ignored and the rest counts",
+      "document": "current",
+      "message": {
+        "type": "continuity.wake",
+        "id": "p:3",
+        "version": 1,
+        "session": "fixture-session-1",
+        "sequence": 3,
+        "reason": "refused",
+        "future": true
+      },
+      "accept": true
+    }
+  ]
+}

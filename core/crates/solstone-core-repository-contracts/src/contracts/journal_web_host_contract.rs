@@ -106,8 +106,9 @@ window.solstoneJournalWebHost = {{\n\
     let auth = auth_contract();
     let export = export_contract();
     let tile = tile_contract();
+    let continuity = continuity_contract();
     let js_text = format!(
-        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\nwindow.solstoneTileContract = Object.freeze({tile});\n"
+        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\nwindow.solstoneTileContract = Object.freeze({tile});\nwindow.solstoneContinuityContract = Object.freeze({continuity});\n"
     );
     (host_bytes, js_text.into_bytes())
 }
@@ -116,6 +117,7 @@ const IMPORT_CONTRACT: &str = "contracts/journal-web-host/import-host-contract.j
 const AUTH_CONTRACT: &str = "contracts/journal-web-host/auth-host-contract.json";
 const EXPORT_CONTRACT: &str = "contracts/journal-web-host/export-host-contract.json";
 const TILE_CONTRACT: &str = "contracts/journal-web-host/tile-host-contract.json";
+const CONTINUITY_CONTRACT: &str = "contracts/journal-web-host/continuity-host-contract.json";
 
 fn import_contract() -> Value {
     let mut contract: Value = serde_json::from_str(include_str!(
@@ -270,6 +272,82 @@ fn tile_bytes() -> Vec<u8> {
     bytes
 }
 
+/// What a host and the page tell each other about a page that is kept, prepared
+/// or hidden. Every message is a hint: none grants access, and a page or a host
+/// that knows none of it works as it did.
+fn continuity_contract() -> Value {
+    let mut contract: Value = serde_json::from_str(include_str!(
+        "../../../../../contracts/journal-web-host/continuity.json"
+    ))
+    .expect("parse continuity definition");
+    assert_eq!(
+        contract.get("version").and_then(Value::as_i64),
+        Some(2),
+        "continuity contract must target version 2"
+    );
+    assert_eq!(
+        contract.get("capability").and_then(Value::as_str),
+        Some("solstoneJournalHost"),
+        "continuity contract must ride on solstoneJournalHost"
+    );
+    assert_eq!(
+        contract.get("topFrameOnly").and_then(Value::as_bool),
+        Some(true),
+        "continuity bridge must require topFrameOnly"
+    );
+    for key in [
+        "event",
+        "property",
+        "ready",
+        "settled",
+        "shellHeader",
+        "shellHeaderValue",
+        "statusCapability",
+        "unsupported",
+        "wake",
+    ] {
+        assert!(
+            contract
+                .get(key)
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.is_empty()),
+            "continuity contract missing string token for {key}"
+        );
+    }
+    for (key, expected) in [
+        (
+            "visibility",
+            &["preparing", "visible", "hidden", "retired"][..],
+        ),
+        ("availability", &["unknown", "available", "unavailable"][..]),
+        (
+            "settledStates",
+            &["content", "empty", "error", "locked", "unverified"][..],
+        ),
+        ("wakeReasons", &["blocked", "refused"][..]),
+    ] {
+        assert_eq!(
+            contract[key]
+                .as_array()
+                .expect("continuity contract closed list")
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>(),
+            expected,
+            "continuity contract {key} must stay closed"
+        );
+    }
+    contract.sort_all_objects();
+    contract
+}
+
+fn continuity_bytes() -> Vec<u8> {
+    let mut bytes =
+        serde_json::to_vec_pretty(&continuity_contract()).expect("serialize continuity definition");
+    bytes.push(b'\n');
+    bytes
+}
+
 #[test]
 fn generated_journal_web_host_artifacts_match_committed() {
     let root = repository_root();
@@ -291,6 +369,11 @@ fn generated_journal_web_host_artifacts_match_committed() {
         fs::read(root.join(TILE_CONTRACT)).unwrap(),
         tile_bytes(),
         "committed {TILE_CONTRACT} differs from generated"
+    );
+    assert_eq!(
+        fs::read(root.join(CONTINUITY_CONTRACT)).unwrap(),
+        continuity_bytes(),
+        "committed {CONTINUITY_CONTRACT} differs from generated"
     );
     let (expected_host_json, expected_client_js) = generate_artifacts(SOURCE_JSON_STR);
 
@@ -372,6 +455,7 @@ fn regenerate_journal_web_host_contract() {
     fs::write(root.join(AUTH_CONTRACT), auth_bytes()).unwrap();
     fs::write(root.join(EXPORT_CONTRACT), export_bytes()).unwrap();
     fs::write(root.join(TILE_CONTRACT), tile_bytes()).unwrap();
+    fs::write(root.join(CONTINUITY_CONTRACT), continuity_bytes()).unwrap();
     let (host_json, client_js) = generate_artifacts(SOURCE_JSON_STR);
 
     let host_path = root.join(HOST_CONTRACT_REL_PATH);

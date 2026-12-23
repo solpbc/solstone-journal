@@ -409,6 +409,31 @@ that end together are one return.
   the question. `onConnectionState` also reports the event bus, which can be down
   while the journal still answers.
 
+**An app can say whether its page is on screen** (`window.solDashboardHost` in
+`static/dashboard-lock.js`, contract in `contracts/journal-web-host/continuity.json`).
+It is in the lock's file because only that one runs before the PIN. What the app
+says is a hint. It admits nobody and uncovers nothing. In a browser, or an app
+that says nothing, `onScreen` is always true and nothing here happens.
+- **Hidden:** the stream closes, polls stop and open reads end. Those reads, and
+  any started while hidden, go once the page is shown, so no view sees an error.
+  Only a read is ever asked again. A change already sent is left to finish, and
+  one that a view saves on being hidden still goes.
+- **Preparing:** the page was opened early and may never be seen. It reads and
+  does nothing else: no stream, no focus. A change waits until the page is shown.
+  Don't count something as seen while `onScreen` is false.
+- **Shown:** the page answers `settled` with `content`, `empty`, `error` or
+  `locked`. The app uncovers the page on that answer, so it needs a read of the
+  lock's policy that was started for this showing. A read started earlier, a
+  heartbeat and the clock prove nothing. Without one the page says `unverified`,
+  and goes on asking.
+- **A refusal by the phone's proxy** asks the app once to restore access, however
+  many requests were refused together. Each read is then asked once more. If the
+  app can't restore it, the page reloads once. A refused change isn't sent again
+  and never reloads the page, because the owner may still be typing.
+- Every form of the dashboard's document carries
+  `X-Solstone-Dashboard-Continuity: 1`. An app prepares a page only if its
+  document has it, and cancels one that doesn't before it runs.
+
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
 - On connect: `event: hello`, `retry: 2000` and

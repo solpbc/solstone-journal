@@ -58,8 +58,157 @@
         .catch(onFailure);
     } catch (_) { onFailure(); }
   }
+
+  // ---- the app around this page (contracts/journal-web-host/continuity.json)
+  //
+  // An app can keep this page while it isn't on screen, prepare it before it
+  // is opened, and restore its access. It says which, and the page answers.
+  // Everything it says is a hint: it never admits anyone, uncovers the page
+  // or stands for the journal's own answer. An app that says none of it, or a
+  // plain browser, leaves the page as it was. It is in this file because
+  // before the PIN no other one runs.
+  const hostWords = window.solstoneContinuityContract;
+  const policyWait = 5000;
+  const wakeWait = 5000;
+  let hostState = null;
+  let hostMessages = 0;
+  // The showing a policy read was started for goes with the read. Only one that
+  // was started for the current showing, and answered, proves how the page
+  // stands. An earlier read, a heartbeat and the clock prove nothing.
+  let pendingFor;
+  let whenProved = null;
+  let proofTimer = null;
+  let requests = 0;
+  let restoredThrough = 0;
+  let restoring = null;
+  let describeView;
+  const viewKnown = new Promise(resolve => { describeView = resolve; });
+
+  function continuityHost() {
+    const host = window.solstoneJournalHost;
+    return hostWords && window.top === window && host?.version === hostWords.version
+      && typeof host.send === 'function' && Array.isArray(host.types)
+      && [hostWords.ready, hostWords.settled, hostWords.wake].every(type => host.types.includes(type)) ? host : null;
+  }
+  // A state with an unknown value is no state at all. An unknown field is ignored.
+  function readHostState(value) {
+    if (value?.version !== hostWords.messageVersion || typeof value.session !== 'string' || !value.session
+        || !Number.isSafeInteger(value.sequence) || value.sequence < 0
+        || !hostWords.visibility.includes(value.visibility)
+        || !hostWords.availability.includes(value.availability)) return null;
+    const { session, sequence, visibility, availability } = value;
+    return { session, sequence, visibility, availability };
+  }
+  async function tellHost(type, fields) {
+    try {
+      return await continuityHost().send({
+        type, id: tab + ':' + ++messageId, version: hostWords.messageVersion,
+        session: hostState?.session, sequence: ++hostMessages, ...fields
+      });
+    } catch (_) { return null; }
+  }
+  const onScreen = () => !hostState || hostState.visibility === 'visible';
+  const preparing = () => hostState?.visibility === 'preparing';
+
+  function hostSays(next) {
+    if (!next) return;
+    if (hostState && (hostState.visibility === 'retired' || next.session !== hostState.session
+        || next.sequence <= hostState.sequence)) return;
+    hostState = next;
+    if (onScreen()) resume();
+    else suspend();
+    window.dispatchEvent(new Event('sol-host-state'));
+    answerHost();
+  }
+  // One answer each time the app shows the page or has it prepared. It says how
+  // the page stands, never what is on it.
+  function answerHost() {
+    const answers = hostState.sequence;
+    const current = () => hostState.sequence === answers;
+    const say = state => { if (current()) tellHost(hostWords.settled, { answers, state }); };
+    whenProved = null;
+    clearInterval(proofTimer);
+    if (preparing()) {
+      // Nothing is shown on this answer, so it needs no proof.
+      if (window.solDeferredDashboardEntry) say('locked');
+      else viewKnown.then(view => view()).then(say);
+      return;
+    }
+    if (!onScreen()) return;
+    // The app uncovers the page on this answer, so it takes the journal's word
+    // on the lock, given for this showing (`pendingFor`). Until then the page is
+    // unverified, which is said once, and it goes on asking.
+    whenProved = async () => {
+      if (!covered()) {
+        const state = await (await viewKnown)();
+        if (!covered()) { say(state); return; }
+      }
+      say('locked');
+    };
+    const waiting = () => current() && whenProved !== null;
+    let told = false;
+    const unproved = () => {
+      if (told || !waiting()) return;
+      told = true;
+      say('unverified');
+    };
+    const ask = () => { Promise.resolve(refresh()).then(unproved); };
+    proofTimer = setInterval(() => {
+      if (!waiting()) { clearInterval(proofTimer); return; }
+      unproved();
+      ask();
+    }, policyWait);
+    ask();
+  }
+  // Asks the app for something and waits a moment for what it did.
+  function wakeHost(reason) {
+    if (!continuityHost() || !onScreen()) return Promise.resolve(null);
+    return Promise.race([
+      tellHost(hostWords.wake, { reason }),
+      new Promise(resolve => setTimeout(resolve, wakeWait, null))
+    ]);
+  }
+  // The phone app's proxy refused a request, so the journal never saw it.
+  // True when the app has restored access since the request was sent: it may
+  // be asked once more. Requests refused together share one question, and one
+  // sent before the last restore needs none.
+  function restoreAccess(sent) {
+    if (sent <= restoredThrough) return Promise.resolve(true);
+    restoring ??= wakeHost('refused').then(reply => {
+      restoring = null;
+      if (reply?.restored !== true) return false;
+      restoredThrough = requests;
+      return true;
+    });
+    return restoring;
+  }
+  const refusedByProxy = response => response.status === 403 && response.headers.has('X-SPL-Loopback-Refused');
+  // Before the PIN this file is alone, so it reloads by itself, once a while.
+  function reloadForAccess() {
+    if (window.recoverFromLoopbackRefusal) { window.recoverFromLoopbackRefusal(); return; }
+    const key = 'solstone.loopbackRefusedReloadAt';
+    try {
+      if (now() - Number(sessionStorage.getItem(key) || 0) < 10000) return;
+      sessionStorage.setItem(key, String(now()));
+    } catch (_) { return; }
+    location.reload();
+  }
+  window.solDashboardHost = {
+    // False while the app says the page isn't on screen.
+    get onScreen() { return onScreen(); },
+    get preparing() { return preparing(); },
+    get retired() { return hostState?.visibility === 'retired'; },
+    get availability() { return hostState?.availability ?? null; },
+    // The full page says how its view stands, as a promise of its state.
+    describeView: fn => describeView(fn),
+    // A number for a request about to be sent, for `restoreAccess`.
+    sending: () => ++requests,
+    restoreAccess,
+    wake: wakeHost
+  };
+
   function publishPolicy() {
-    if (!deviceHost() || !policy || offline) return;
+    if (!deviceHost() || !policy || offline || preparing()) return;
     if (sentPolicy?.enabled === policy.enabled && sentPolicy.timeout_seconds === policy.timeout_seconds) return;
     const sent = sentPolicy = policy;
     sendDevice('dashboardLock.policy', { pinEnabled: sent.enabled, timeoutSeconds: sent.timeout_seconds }, () => {
@@ -160,10 +309,11 @@
     document.title = node('heading').textContent;
     if (!screen.open && typeof screen.showModal === 'function') screen.showModal();
     const hiddenFocus = form.hidden && form.contains(document.activeElement);
-    if (!document.hidden && focusPinOnPrompt && !form.hidden && !pin.disabled) {
+    const seen = !document.hidden && onScreen();
+    if (seen && focusPinOnPrompt && !form.hidden && !pin.disabled) {
       pin.focus({ preventScroll: true });
       focusPinOnPrompt = false;
-    } else if (!document.hidden && (!screen.contains(document.activeElement) || hiddenFocus)) {
+    } else if (seen && (!screen.contains(document.activeElement) || hiddenFocus)) {
       node('heading').focus({ preventScroll: true });
     }
   }
@@ -316,7 +466,8 @@
     render(); publishPolicy();
   }
   // Read only the owner's dashboard policy. No error path prints request bodies.
-  async function request(path, options) {
+  async function request(path, options, again = false) {
+    const sent = ++requests;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
     try {
@@ -327,6 +478,13 @@
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined
       });
+      if (refusedByProxy(response)) {
+        clearTimeout(deadline);
+        // On the full page api.js has already asked a refused read once more.
+        const reasked = again || (!options && window.recoverFromLoopbackRefusal);
+        if (!reasked && await restoreAccess(sent)) return request(path, options, true);
+        if (!options) reloadForAccess();
+      }
       return { status: response.status, data: await response.json() };
     } finally { clearTimeout(deadline); }
   }
@@ -343,7 +501,9 @@
       return;
     }
     if (verifying) return;
-    if (pending) return pending;
+    const showing = hostState?.sequence;
+    if (pending && pendingFor === showing) return pending;
+    pendingFor = showing;
     const ticket = ++sequence;
     const job = (async () => {
       try {
@@ -356,6 +516,11 @@
           return;
         }
         accept(answer.data); assess();
+        if (whenProved && showing === hostState.sequence) {
+          const proved = whenProved;
+          whenProved = null;
+          proved();
+        }
       } catch (_) {
         if (ticket === sequence && (policy?.enabled || covered())) failed(false);
       } finally {
@@ -463,6 +628,7 @@
       if (ticket === sequence && cooldownTimer === null) {
         verifying = false; setFormEnabled(true);
         if (covered() && !offline) pin.focus({ preventScroll: true });
+        if (whenProved) refresh();
       }
     }
   });
@@ -500,7 +666,7 @@
     cover();
   }
   function resume() {
-    if (document.hidden) return;
+    if (document.hidden || !onScreen()) return;
     const returning = suspended;
     suspended = false;
     if (returning) sentPolicy = null;
@@ -600,7 +766,15 @@
       checked = now(); publishPolicy(); assess();
     }
   };
-  if (deviceHost() && document.hidden) suspended = true;
+  if (continuityHost()) {
+    hostState = readHostState(continuityHost()[hostWords.property]);
+    window.addEventListener(hostWords.event, event => hostSays(readHostState(event.detail)));
+  }
+  if ((deviceHost() && document.hidden) || !onScreen()) suspended = true;
   if (covered()) { cover(); refresh(); scheduleColdCheck(); }
   else if (deviceHost()) refresh();
+  if (continuityHost()) {
+    if (hostState) answerHost();
+    tellHost(hostWords.ready).then(reply => hostSays(readHostState(reply)));
+  }
 })();

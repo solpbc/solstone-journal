@@ -2908,6 +2908,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-convey-shell::continuity_host_dom"
+package = "solstone-core-convey-shell"
+target = "continuity_host_dom"
+set = "component"
+areas = ["services"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-convey-shell::read_resilience_dom"
 package = "solstone-core-convey-shell"
 target = "read_resilience_dom"

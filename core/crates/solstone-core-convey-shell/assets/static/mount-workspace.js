@@ -33,6 +33,13 @@
     return readyReporter(activeMount, view);
   };
 
+  // The app around this page asks how its view stands, once it has settled.
+  const viewSettled = [];
+  window.solDashboardHost?.describeView(() => {
+    if (activeMount?.ready) return Promise.resolve(window.SolViews?.current()?.state || activeMount.state);
+    return new Promise((resolve) => viewSettled.push(resolve));
+  });
+
   function readyReporter(mount, view) {
     return function (state) {
       if (!mount || mount !== activeMount || mount.ready || mount.view !== view) return;
@@ -41,6 +48,8 @@
         return;
       }
       mount.ready = true;
+      mount.state = state;
+      viewSettled.splice(0).forEach((resolve) => resolve(state));
       performance.mark('view:ready', { detail: Object.assign({ view, state }, mount.detail || {}) });
       // A fast view loads the rest of the shell here, so those bytes stay
       // out of the wait. A view still reading is caught by the boot timer.

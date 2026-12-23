@@ -1522,6 +1522,7 @@
       else if (target && typeof target.addEventListener === 'function') target.addEventListener(type, fn);
     };
     listen(doc, 'visibilitychange', resumeView);
+    listen(pageWin, 'sol-host-state', resumeView);
     listen(pageWin, 'sol-dashboard-unlocked', resumeView);
     listen(pageWin, 'resize', () => {
       if (closed) return;

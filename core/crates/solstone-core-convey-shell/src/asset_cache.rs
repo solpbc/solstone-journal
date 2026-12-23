@@ -27,7 +27,7 @@ use axum::body::{Body, Bytes};
 use axum::extract::Request;
 use axum::http::header::{
     ACCEPT_ENCODING, ACCEPT_RANGES, CACHE_CONTROL, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_RANGE,
-    CONTENT_TYPE, ETAG, HeaderValue, IF_NONE_MATCH, VARY,
+    CONTENT_TYPE, ETAG, HeaderName, HeaderValue, IF_NONE_MATCH, VARY,
 };
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::middleware::Next;
@@ -57,6 +57,15 @@ pub(crate) enum CacheClass {
     /// and anything not classed above.
     Personal,
 }
+
+/// Names a dashboard document whose page can be prepared out of sight. A host
+/// that opens one early stops when the answer lacks it, so a page from an older
+/// build never runs unseen. It goes on every form of the document, a `304`
+/// included (`contracts/journal-web-host/continuity.json`).
+const DOCUMENT_CONTINUITY: (HeaderName, HeaderValue) = (
+    HeaderName::from_static("x-solstone-dashboard-continuity"),
+    HeaderValue::from_static("1"),
+);
 
 /// The one policy table.
 pub(crate) fn cache_control(class: CacheClass) -> &'static str {
@@ -189,7 +198,7 @@ pub(crate) async fn apply(
                 .iter()
                 .find(|(language, _)| language.eq_ignore_ascii_case(locale))
                 .expect("negotiated language has a lock page");
-            let mut response = with_body(parts, Bytes::from_static(page));
+            let mut response = document(with_body(parts, Bytes::from_static(page)));
             response.headers_mut().remove(ETAG);
             return classed(response, CacheClass::Personal);
         }
@@ -440,12 +449,18 @@ async fn shell_page(
         return Err(with_body(parts, bytes));
     }
     if let Some((_, page)) = assets::localized_shell(locale) {
-        return Ok((with_body(parts, Bytes::from_static(page)), ""));
+        return Ok((document(with_body(parts, Bytes::from_static(page))), ""));
     }
     Ok((
-        with_body(parts, refs::apply_edits(&bytes, record.edits)),
+        document(with_body(parts, refs::apply_edits(&bytes, record.edits))),
         record.etag,
     ))
+}
+
+fn document(mut response: Response) -> Response {
+    let (name, value) = DOCUMENT_CONTINUITY;
+    response.headers_mut().insert(name, value);
+    response
 }
 
 fn is_html(headers: &HeaderMap) -> bool {

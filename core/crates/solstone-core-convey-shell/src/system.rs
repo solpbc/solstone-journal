@@ -16,6 +16,9 @@ use solstone_core_home::readers::get_capture_health;
 const CAPABILITIES: &[&str] = &[
     "attached_note_import",
     "calendar_notes",
+    // The dashboard can be kept, prepared out of sight and woken by its host
+    // (`contracts/journal-web-host/continuity.json`).
+    "dashboard_continuity",
     "agent_sessions_v1",
     // A coding session's last reply, sent alone with no prompt.
     "agent_sessions_v2",
@@ -1044,6 +1047,7 @@ mod tests {
             for capability in [
                 "attached_note_import",
                 "calendar_notes",
+                "dashboard_continuity",
                 "agent_sessions_v1",
                 "agent_sessions_v2",
                 "obsidian_notes",

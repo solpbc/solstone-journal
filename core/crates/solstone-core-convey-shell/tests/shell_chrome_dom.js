@@ -477,22 +477,6 @@ function shellFixture(options = {}) {
   return shell;
 }
 
-class AbortController {
-  constructor() {
-    this.signal = {
-      aborted: false,
-      listeners: [],
-      addEventListener(_type, listener) { this.listeners.push(listener); },
-    };
-  }
-
-  abort() {
-    if (this.signal.aborted) return;
-    this.signal.aborted = true;
-    for (const listener of this.signal.listeners) listener();
-  }
-}
-
 function createHarness(options = {}) {
   const fixtureOptions = { boot: options.boot };
   if (Object.prototype.hasOwnProperty.call(options, 'pinned')) {
@@ -597,6 +581,7 @@ function createHarness(options = {}) {
       constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
     },
     SOL_SHELL_REGISTRY: { apps: shell.apps, settings: shell.settings },
+    solContinuity: { onReturn: () => () => {}, resting: () => false },
     whenShellReady(callback) { callback(shell); },
     resolveSolShellReady(data) { readyCalls.push(data); },
     apiJson(url) {

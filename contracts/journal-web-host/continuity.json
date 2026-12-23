@@ -1,0 +1,19 @@
+{
+  "availability": ["unknown", "available", "unavailable"],
+  "capability": "solstoneJournalHost",
+  "event": "solstone-journal-continuity",
+  "messageVersion": 1,
+  "property": "continuity",
+  "ready": "continuity.ready",
+  "settled": "continuity.settled",
+  "settledStates": ["content", "empty", "error", "locked", "unverified"],
+  "shellHeader": "X-Solstone-Dashboard-Continuity",
+  "shellHeaderValue": "1",
+  "statusCapability": "dashboard_continuity",
+  "topFrameOnly": true,
+  "unsupported": "unsupported",
+  "version": 2,
+  "visibility": ["preparing", "visible", "hidden", "retired"],
+  "wake": "continuity.wake",
+  "wakeReasons": ["blocked", "refused"]
+}

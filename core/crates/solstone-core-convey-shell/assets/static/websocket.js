@@ -397,6 +397,11 @@
     renderStatusMark();
   }
 
+  // Hidden by the browser, or by the app this page is in.
+  function outOfSight() {
+    return document.hidden || window.solDashboardHost?.onScreen === false;
+  }
+
   function isBrowserOffline() {
     return typeof navigator !== 'undefined' && navigator !== null && navigator.onLine === false;
   }
@@ -546,14 +551,14 @@
   function startReconnectTick() {
     if (
       reconnectTickTimerId !== null
-      || document.hidden
+      || outOfSight()
       || probeTimer === null
       || typeof window.setInterval !== 'function'
     ) {
       return;
     }
     reconnectTickTimerId = window.setInterval(() => {
-      if (!reconnectModalOpen || reconnectPhase !== 'waiting' || document.hidden || probeTimer === null) {
+      if (!reconnectModalOpen || reconnectPhase !== 'waiting' || outOfSight() || probeTimer === null) {
         stopReconnectTick();
         return;
       }
@@ -647,7 +652,7 @@
   }
 
   function armDisconnectTimers(modalDelayMs) {
-    if (document.hidden || connectionState === 'connected' || stoppedForExit) return;
+    if (outOfSight() || connectionState === 'connected' || stoppedForExit) return;
     if (firstDisconnectAt === null) {
       firstDisconnectAt = Date.now();
       reconnectLongOutage = false;
@@ -670,7 +675,7 @@
   }
 
   function openReconnectModal() {
-    if (reconnectModalOpen || connectionState === 'connected' || stoppedForExit || document.hidden) return;
+    if (reconnectModalOpen || connectionState === 'connected' || stoppedForExit || outOfSight()) return;
     const returnWait = visibleSince ? RETURN_GRACE_MS - (Date.now() - visibleSince) : 0;
     if (returnWait > 0) {
       if (!disconnectModalTimerId) {
@@ -758,7 +763,7 @@
       || firstDisconnectAt === null
       || connectionState === 'connected'
       || stoppedForExit
-      || document.hidden
+      || outOfSight()
       || Date.now() - firstDisconnectAt < DISCONNECT_SECOND_PHASE_MS
     ) {
       return;
@@ -928,7 +933,7 @@
     transportLost = true;
     if (isBrowserOffline()) askWhileOffline();
     updateStatusIcon('disconnected');
-    if (!document.hidden || reconnectModalOpen) {
+    if (!outOfSight() || reconnectModalOpen) {
       armDisconnectTimers(DISCONNECT_FIRST_PHASE_MS);
       enterLongOutagePhase();
       renderReconnectModal();
@@ -998,7 +1003,7 @@
     offlineAttempt += 1;
     offlineTimer = window.setTimeout(() => {
       offlineTimer = null;
-      if (!stoppedForExit && !document.hidden && isBrowserOffline()) askWhileOffline();
+      if (!stoppedForExit && !outOfSight() && isBrowserOffline()) askWhileOffline();
     }, delay);
   }
 
@@ -1076,7 +1081,7 @@
     const askAgainNow = wokeDuringProbe;
     wokeDuringProbe = false;
     if (!current) {
-      if (!document.hidden) {
+      if (!outOfSight()) {
         if (isBrowserOffline()) askWhileOffline();
         else probe();
       }
@@ -1152,7 +1157,7 @@
   }
 
   function watchStream() {
-    if (!eventSource || document.hidden) return;
+    if (!eventSource || outOfSight()) return;
     const now = Date.now();
     const silence = now - lastEventAt;
     if (silence > HARD_SILENCE_MS && connectionState === 'connected') {
@@ -1239,11 +1244,40 @@
     linkLost();
   }
 
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', seenOrHidden);
+
+  // An app that takes the page off its screen also wants its stream ended. It
+  // opens again when the page is shown.
+  window.addEventListener('sol-host-state', () => {
+    const { onScreen, retired } = window.solDashboardHost;
+    if (retired) {
+      stopWatching();
+      return;
+    }
+    if (onScreen && !streamParked) {
+      wake();
+      return;
+    }
+    streamParked = !onScreen;
+    seenOrHidden();
+    if (onScreen) connect();
+    else parkStream();
+  });
+
+  function parkStream() {
+    window.clearTimeout(probeTimer);
+    probeTimer = null;
+    clearDisconnectState(false);
+    eventSource?.close();
+    eventSource = null;
+    updateStatusIcon('connecting');
+  }
+
+  function seenOrHidden() {
     visits += 1;
     probeQuestion?.abort();
     stopAskingOffline();
-    if (document.hidden) {
+    if (outOfSight()) {
       stopReconnectTick();
       return;
     }
@@ -1257,13 +1291,17 @@
       renderReconnectModal();
     }
     wake();
-  });
+  }
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('online', wake);
     window.addEventListener('offline', handleOffline);
   }
 
+  // The app has the page off its screen, so there is no stream.
+  let streamParked = window.solDashboardHost?.onScreen === false;
+
   function connect() {
+    if (streamParked) return;
     stoppedForExit = false;
     if (eventSource) {
       eventSource.close();
@@ -1389,7 +1427,7 @@
         source.close();
       }
       linkLost();
-      if (!document.hidden && !probing && probeTimer === null) {
+      if (!outOfSight() && !probing && probeTimer === null) {
         if (isBrowserOffline()) {
           renderReconnectModal();
         } else if (probeAttempt === 0) {

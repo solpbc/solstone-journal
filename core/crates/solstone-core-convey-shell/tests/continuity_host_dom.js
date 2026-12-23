@@ -1,0 +1,834 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// The page's half of contracts/journal-web-host/continuity.json, over the
+// shell's own files, a stand-in app and a journal the test answers for. The
+// cases both sides share are in the contract's conformance directory.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { journalContext } = require('./journal_catalog_dom.js');
+
+const crateDir = process.argv[2];
+assert.ok(crateDir, 'crate directory argument is required');
+const contracts = path.join(__dirname, '../../../../contracts/journal-web-host');
+const contract = JSON.parse(fs.readFileSync(path.join(contracts, 'continuity-host-contract.json'), 'utf8'));
+const shared = JSON.parse(fs.readFileSync(path.join(contracts, 'conformance/continuity-cases.json'), 'utf8'));
+const source = (name) => fs.readFileSync(path.join(crateDir, 'assets/static', name), 'utf8');
+const ORIGIN = 'http://journal.test';
+const REFUSED = { 'X-SPL-Loopback-Refused': 'capability' };
+const JSON_TYPE = { 'content-type': 'application/json' };
+const SESSION = shared.session;
+
+async function flush() {
+  for (let i = 0; i < 30; i += 1) await new Promise((resolve) => setImmediate(resolve));
+}
+
+function makeClock() {
+  let now = 0;
+  let serial = 0;
+  const timers = new Map();
+  const add = (fn, ms, every, args) => {
+    timers.set(serial += 1, { at: now + Math.max(0, Number(ms) || 0), fn: () => fn(...args), every });
+    return serial;
+  };
+  return {
+    now: () => now,
+    setTimeout: (fn, ms, ...args) => add(fn, ms, 0, args),
+    setInterval: (fn, ms, ...args) => add(fn, ms, Math.max(1, Number(ms) || 0), args),
+    clear: (id) => timers.delete(id),
+    async advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        await flush();
+        let next = null;
+        for (const [id, timer] of timers) if (timer.at <= end && (!next || timer.at < next[1].at)) next = [id, timer];
+        if (!next) break;
+        now = next[1].at;
+        if (next[1].every) next[1].at += next[1].every;
+        else timers.delete(next[0]);
+        next[1].fn();
+      }
+      now = end;
+      await flush();
+    },
+  };
+}
+
+function events(target) {
+  const listeners = new Map();
+  target.addEventListener = (type, fn) => {
+    if (!listeners.has(type)) listeners.set(type, []);
+    listeners.get(type).push(fn);
+  };
+  target.removeEventListener = (type, fn) => {
+    const list = listeners.get(type) || [];
+    if (list.includes(fn)) list.splice(list.indexOf(fn), 1);
+  };
+  target.dispatchEvent = (event) => {
+    for (const fn of (listeners.get(event.type) || []).slice()) fn(event);
+    return true;
+  };
+  return target;
+}
+
+function element(document, id) {
+  const attributes = new Map();
+  return events({
+    id, hidden: false, disabled: false, value: '', textContent: '', dataset: {}, style: {}, elements: [], open: false,
+    childNodes: [], isConnected: true,
+    setAttribute: (name, value) => attributes.set(name, String(value)),
+    getAttribute: (name) => attributes.get(name) ?? null,
+    hasAttribute: (name) => attributes.has(name),
+    removeAttribute: (name) => attributes.delete(name),
+    toggleAttribute: (name, on) => (on ? attributes.set(name, '') : attributes.delete(name)),
+    contains(node) { return node === this; },
+    replaceChildren() {}, appendChild(node) { return node; }, append() {}, remove() {}, close() { this.open = false; },
+    showModal() { this.open = true; },
+    querySelector: () => null, querySelectorAll: () => [],
+    focus() { document.activeElement = this; document.focused.push(id); },
+  });
+}
+
+const FULL = ['journal-web-host.js', 'dashboard-lock.js', 'websocket.js', 'continuity.js', 'api.js'];
+const BEFORE_PIN = FULL.slice(0, 2);
+
+function makePage({ start = null, scripts = FULL, pin = false, grant = false, types, frame = false, reply = () => null } = {}) {
+  const clock = makeClock();
+  const calls = [];
+  const sent = [];
+  const sources = [];
+  const reloads = [];
+  const assigned = [];
+  const stored = new Map();
+  const policy = pin
+    ? { enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: 300 }
+    : { enabled: false, revision: 'off' };
+  const fetch = (input, init = {}) => new Promise((resolve, reject) => {
+    const url = new URL(String(input), ORIGIN);
+    const call = {
+      url: url.pathname + url.search, method: String(init.method || 'GET').toUpperCase(), aborted: false, settled: false,
+      respond(status, body = '{}', headers = JSON_TYPE) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(body, { status, headers }));
+      },
+      stream(status = 200) {
+        let controller;
+        call.settled = true;
+        call.cut = (reason) => { try { controller.error(reason); } catch (_) {} };
+        resolve(new Response(new ReadableStream({ start(c) { controller = c; } }), { status, headers: JSON_TYPE }));
+        return { push: (text) => controller.enqueue(new TextEncoder().encode(text)), end: () => controller.close() };
+      },
+      fail() { if (!call.settled) { call.settled = true; reject(new TypeError('Failed to fetch')); } },
+    };
+    init.signal?.addEventListener('abort', () => {
+      call.aborted = true;
+      if (call.settled) call.cut?.(init.signal.reason);
+      else { call.settled = true; reject(init.signal.reason); }
+    }, { once: true });
+    calls.push(call);
+    if (call.url === '/api/dashboard-lock' && page.policyAnswers) call.respond(200, JSON.stringify(policy));
+  });
+  class FakeDate extends Date { static now() { return 1_800_000_000_000 + page.turned + clock.now(); } }
+  const location = { origin: ORIGIN, host: 'journal.test', pathname: '/app/home/', search: '', hash: '', reload: () => reloads.push(clock.now()) };
+  Object.defineProperty(location, 'href', { get: () => ORIGIN + location.pathname, set: (value) => assigned.push(String(value)) });
+  const document = events({ hidden: false, title: '', readyState: 'complete', focused: [], activeElement: null, body: null });
+  const nodes = new Map();
+  document.documentElement = element(document, 'root');
+  document.getElementById = (id) => {
+    if (!id.startsWith('dashboard-lock-')) return null;
+    if (!nodes.has(id)) nodes.set(id, element(document, id));
+    return nodes.get(id);
+  };
+  document.querySelectorAll = () => [];
+  document.querySelector = (selector) => (selector === 'title' ? element(document, 'title')
+    : selector === 'script[data-dashboard-boot]' ? { dataset: { dashboardBoot: '/static/shell.js' } } : null);
+  document.createElement = () => element(document, 'made');
+  document.head = { appendChild() {} };
+  const storage = () => ({ getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+  const window = events({
+    location, document, fetch, localStorage: storage(), sessionStorage: storage(), performance: { mark() {} },
+    setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
+    matchMedia: () => ({ matches: false }), convey: { diagnosticConsole: { push() {} } },
+  });
+  window.top = frame ? {} : window;
+  if (start !== null || types) {
+    window.solstoneJournalHost = {
+      version: 2,
+      types: types || [contract.ready, contract.settled, contract.wake],
+      ...(start === null ? {} : { [contract.property]: Object.freeze(start) }),
+      send(message) {
+        sent.push(message);
+        return Promise.resolve(reply(message));
+      },
+    };
+  }
+  if (pin) document.documentElement.setAttribute('data-dashboard-covered', '');
+  if (grant) stored.set('solstone:dashboard-grant:one', JSON.stringify({ revision: 'r1', activity: 1_800_000_000_000 }));
+  let booted = 0;
+  if (pin) window.solDeferredDashboardEntry = () => { booted += 1; };
+  const page = { turned: 0, clock, calls, sent, sources, reloads, assigned, document, window, policy, policyAnswers: true };
+  const context = journalContext({
+    window, document, location, fetch, localStorage: window.localStorage, sessionStorage: window.sessionStorage,
+    console: { log() {}, debug() {}, warn() {}, error() {} }, Date: FakeDate,
+    setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
+    AbortController, AbortSignal, DOMException, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
+    Event: class { constructor(type) { this.type = type; } },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
+    MutationObserver: class { observe() {} },
+    EventSource: class {
+      constructor(url) { Object.assign(this, events({}), { url, readyState: 0, closed: false }); sources.push(this); }
+      close() { this.closed = true; this.readyState = 2; }
+      open() {
+        this.readyState = 1;
+        this.onopen?.({});
+        for (const [type, data] of [['hello', { server_build: 'aaaa' }], ['continuity', { state: 'connected' }]]) {
+          this.dispatchEvent({ type, data: JSON.stringify(data) });
+        }
+      }
+    },
+  });
+  Object.defineProperty(context, 'fetch', { get: () => window.fetch, set: (value) => { window.fetch = value; } });
+  for (const name of scripts) vm.runInContext(source(name), context, { filename: name });
+  if (scripts !== BEFORE_PIN) window.solDashboardHost.describeView(() => Promise.resolve(page.view || 'content'));
+  return Object.assign(page, {
+    says: (detail) => window.dispatchEvent({ type: contract.event, detail }),
+    settled: () => sent.filter((message) => message.type === contract.settled),
+    wakes: () => sent.filter((message) => message.type === contract.wake),
+    of: (url, method = 'GET') => calls.filter((call) => call.url === url && call.method === method),
+    booted: () => booted,
+    covered: () => document.documentElement.hasAttribute('data-dashboard-covered'),
+  });
+}
+
+const state = (sequence, visibility, availability = 'available') => ({ version: 1, session: SESSION, sequence, visibility, availability });
+const settledState = (promise) => {
+  const result = { done: false };
+  promise.then((value) => Object.assign(result, { done: true, value }), (error) => Object.assign(result, { done: true, error }));
+  return result;
+};
+
+// Values made inside the page belong to its own realm.
+const same = (actual, expected, message) => assert.deepStrictEqual(
+  actual === undefined ? undefined : JSON.parse(JSON.stringify(actual)), expected, message);
+
+const cases = [];
+const test = (name, fn) => cases.push([name, fn]);
+
+for (const item of shared.host_to_page) {
+  test(`shared: ${item.name}`, async () => {
+    const page = makePage({ start: item.start });
+    await page.clock.advance(0);
+    for (const detail of item.events) {
+      page.says(detail);
+      await page.clock.advance(0);
+    }
+    assert.strictEqual(page.window.solDashboardHost.onScreen, item.on_screen);
+    assert.deepStrictEqual(page.settled().map((message) => message.answers), item.settled);
+    assert.deepStrictEqual(page.reloads, []);
+  });
+}
+
+test('messages: ready comes first, each has its own id and number, and none carries content', async () => {
+  const page = makePage({ start: state(4, 'visible') });
+  await page.clock.advance(0);
+  page.says(state(5, 'hidden'));
+  page.says(state(6, 'visible'));
+  await page.clock.advance(0);
+  assert.deepStrictEqual(page.sent.map((message) => message.type), [contract.ready, contract.settled, contract.settled]);
+  assert.deepStrictEqual(page.sent.map((message) => message.sequence), [1, 2, 3]);
+  assert.strictEqual(new Set(page.sent.map((message) => message.id)).size, 3);
+  for (const message of page.sent) {
+    assert.ok(JSON.stringify(message).length < 1024);
+    assert.strictEqual(message.session, SESSION);
+    assert.deepStrictEqual(Object.keys(message).filter((key) => !['type', 'id', 'version', 'session', 'sequence', 'answers', 'state'].includes(key)), []);
+  }
+  assert.strictEqual(page.of('/api/dashboard-lock').length, 2, 'one policy read for each showing');
+});
+
+test('messages: the state can come with the answer to ready', async () => {
+  const page = makePage({ types: [contract.ready, contract.settled, contract.wake], reply: (message) => (message.type === contract.ready ? state(1, 'visible') : null) });
+  await page.clock.advance(0);
+  assert.deepStrictEqual(page.settled().map((message) => message.answers), [1]);
+});
+
+test('messages: a child frame, an app without the words and a plain browser hear nothing', async () => {
+  for (const options of [{ start: state(1, 'visible'), frame: true }, { types: ['import.pick', contract.ready] }, {}]) {
+    const page = makePage(options);
+    page.says(state(2, 'hidden'));
+    await page.clock.advance(1000);
+    assert.strictEqual(page.sources[0].closed, false);
+    await page.clock.advance(20000);
+    assert.deepStrictEqual(page.sent, []);
+    assert.strictEqual(page.window.solDashboardHost.onScreen, true);
+  }
+});
+
+test('settled: says how the view stands, and waits for it', async () => {
+  for (const view of contract.settledStates.slice(0, 3)) {
+    const page = makePage({ start: state(1, 'visible') });
+    page.view = view;
+    await page.clock.advance(0);
+    assert.strictEqual(page.settled()[0].state, view);
+  }
+});
+
+test('settled: before the PIN every showing is answered as locked, by the lock\'s file alone', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN });
+  await page.clock.advance(0);
+  page.says(state(2, 'hidden'));
+  page.says(state(3, 'visible'));
+  await page.clock.advance(0);
+  assert.deepStrictEqual(page.sent.map((message) => message.type).slice(0, 1), [contract.ready]);
+  assert.deepStrictEqual(page.settled().map((message) => [message.answers, message.state]), [[1, 'locked'], [3, 'locked']]);
+  assert.strictEqual(page.booted(), 0);
+});
+
+test('settled: a PIN page that is prepared takes no focus and never opens itself', async () => {
+  const page = makePage({ start: state(1, 'preparing'), pin: true, grant: true, scripts: BEFORE_PIN });
+  await page.clock.advance(6000);
+  assert.deepStrictEqual(page.document.focused, []);
+  assert.strictEqual(page.booted(), 0);
+  assert.strictEqual(page.covered(), true);
+  page.says(state(2, 'visible'));
+  await page.clock.advance(0);
+  assert.strictEqual(page.booted(), 1, 'an open grant lets it in once it is shown');
+});
+
+test('settled: a PIN set while the page was hidden is found before anything is said', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.says(state(2, 'hidden'));
+  Object.assign(page.policy, { enabled: true, journal_id: 'one', revision: 'r2', timeout_seconds: 300 });
+  page.says(state(3, 'visible'));
+  await page.clock.advance(0);
+  assert.deepStrictEqual(page.settled().map((message) => message.state), ['content', 'locked']);
+});
+
+test('settled: a policy that can\'t be read is said once, then answered when a later read proves it', async () => {
+  for (const [name, end, wait] of [['failed', (call) => call.fail(), 0], ['refused', (call) => call.respond(500), 0], ['no answer', () => {}, 5000]]) {
+    const page = makePage({ start: state(1, 'visible') });
+    await page.clock.advance(0);
+    page.says(state(2, 'hidden'));
+    page.policyAnswers = false;
+    page.says(state(3, 'visible'));
+    await flush();
+    page.of('/api/dashboard-lock').forEach(end);
+    await page.clock.advance(wait);
+    const said = () => page.settled().slice(1).map((message) => [message.answers, message.state]);
+    assert.deepStrictEqual(said(), [[3, 'unverified']], name);
+    await page.clock.advance(4000 - (wait ? 4000 : 0));
+    assert.deepStrictEqual(said(), [[3, 'unverified']], name);
+    page.policyAnswers = true;
+    await page.clock.advance(6000);
+    assert.deepStrictEqual(said(), [[3, 'unverified'], [3, 'content']], `${name}: it goes on asking by itself`);
+    const asked = page.of('/api/dashboard-lock').length;
+    await page.clock.advance(20000);
+    assert.strictEqual(page.of('/api/dashboard-lock').length, asked, `${name}: and stops once it knows`);
+  }
+});
+
+// A PIN was set while the page was out of sight. Whatever still says there is
+// none, the page isn't answered for as open until its own read has said so.
+const withPin = { enabled: true, journal_id: 'one', revision: 'r2', timeout_seconds: 300 };
+const opened = (page) => page.settled().filter((message) => message.answers === 9 && message.state !== 'unverified');
+
+for (const before of ['hidden', 'preparing']) {
+  for (const [clockCase, turned] of [['the same moment', 0], ['a clock turned back', -3_600_000], ['a clock turned on', 3_600_000]]) {
+    test(`proof: a PIN set while ${before}, ${clockCase}: nothing older than the showing opens the page`, async () => {
+      // api.js holds back a read begun while the page is hidden. Without it the
+      // read is really out, and the lock has to tell the two apart by itself.
+      const page = before === 'hidden'
+        ? makePage({ start: state(1, 'visible'), scripts: FULL.slice(0, 4) })
+        : makePage({ start: state(1, 'preparing') });
+      await page.clock.advance(0);
+      if (before === 'hidden') page.says(state(2, 'hidden'));
+      const off = JSON.stringify(page.policy);
+      const lock = page.window.solDashboardLock;
+      // A read begun before the showing, still out, with an answer from before the PIN.
+      page.policyAnswers = false;
+      lock.refresh();
+      await flush();
+      const held = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+      assert.strictEqual(held.length, 1);
+      Object.assign(page.policy, withPin);
+      page.turned = turned;
+      page.says(state(9, 'visible'));
+      await flush();
+      lock.heartbeat('off');
+      lock.refresh();
+      await flush();
+      const own = page.of('/api/dashboard-lock').filter((call) => !call.settled && !held.includes(call));
+      assert.strictEqual(own.length, 1, 'the showing has its own read');
+      held.forEach((call) => call.respond(200, off));
+      await flush();
+      lock.heartbeat('off');
+      await flush();
+      assert.deepStrictEqual(opened(page), [], 'neither the held read nor a heartbeat opens it');
+      own[0].fail();
+      await flush();
+      lock.heartbeat('off');
+      await page.clock.advance(4900);
+      assert.deepStrictEqual(opened(page), [], 'nor does a failed read');
+      assert.deepStrictEqual(page.settled().filter((message) => message.answers === 9).map((message) => message.state), ['unverified']);
+      page.policyAnswers = true;
+      await page.clock.advance(5000);
+      assert.deepStrictEqual(opened(page).map((message) => message.state), ['locked']);
+      assert.strictEqual(page.covered(), true);
+    });
+  }
+}
+
+test('proof: a read replaced by a lock proves nothing, and the next one does', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.says(state(2, 'hidden'));
+  page.policyAnswers = false;
+  page.says(state(9, 'visible'));
+  await flush();
+  const own = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  page.window.solDashboardLock.changed({ enabled: false, revision: 'off' });
+  own.forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  assert.deepStrictEqual(opened(page), []);
+  page.policyAnswers = true;
+  await page.clock.advance(5000);
+  assert.deepStrictEqual(opened(page).map((message) => message.state), ['content']);
+});
+
+test('proof: while a PIN is being checked, its answer is no proof and the read follows it', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN });
+  await page.clock.advance(0);
+  page.document.getElementById('dashboard-lock-pin').value = '1234';
+  page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  await flush();
+  page.says(state(9, 'visible', 'unavailable'));
+  await flush();
+  const before = page.of('/api/dashboard-lock').length;
+  page.of('/api/dashboard-lock/verify', 'POST')[0].respond(401, '{}');
+  await flush();
+  assert.strictEqual(page.of('/api/dashboard-lock').length, before + 1);
+  assert.deepStrictEqual(opened(page).map((message) => message.state), ['locked']);
+});
+
+test('proof: a lock that engages while the view is still loading is what the app hears', async () => {
+  const page = makePage({ start: state(1, 'preparing') });
+  let tell;
+  page.view = new Promise((resolve) => { tell = resolve; });
+  await page.clock.advance(0);
+  page.says(state(9, 'visible'));
+  await flush();
+  Object.assign(page.policy, withPin);
+  page.window.solDashboardLock.heartbeat('r2');
+  await flush();
+  assert.strictEqual(page.covered(), true);
+  tell('content');
+  await flush();
+  assert.deepStrictEqual(opened(page).map((message) => message.state), ['locked']);
+});
+
+test('prepared: one answer once the first view has its data, and none that shows it', async () => {
+  for (const view of contract.settledStates.slice(0, 3)) {
+    const page = makePage({ start: state(1, 'preparing') });
+    let tell;
+    page.view = new Promise((resolve) => { tell = resolve; });
+    await page.clock.advance(20000);
+    assert.deepStrictEqual(page.settled(), [], 'not before it has its data');
+    tell(view);
+    await page.clock.advance(20000);
+    assert.deepStrictEqual(page.settled().map((message) => [message.answers, message.state]), [[1, view]]);
+    page.policyAnswers = false;
+    page.says(state(9, 'visible'));
+    await flush();
+    assert.deepStrictEqual(opened(page), [], 'being ready is no proof for the showing');
+  }
+  const locked = makePage({ start: state(1, 'preparing'), pin: true, grant: true, scripts: BEFORE_PIN });
+  await locked.clock.advance(20000);
+  assert.deepStrictEqual(locked.settled().map((message) => [message.answers, message.state]), [[1, 'locked']]);
+});
+
+test('prepared: a view that is ready only after the page was shown answers the showing alone', async () => {
+  const page = makePage({ start: state(1, 'preparing') });
+  let tell;
+  page.view = new Promise((resolve) => { tell = resolve; });
+  await page.clock.advance(0);
+  page.says(state(2, 'visible'));
+  await page.clock.advance(0);
+  tell('content');
+  await flush();
+  assert.deepStrictEqual(page.settled().map((message) => message.answers), [2]);
+});
+
+test('settled: an answer that is ready after the page was hidden again is not given', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.says(state(2, 'hidden'));
+  page.policyAnswers = false;
+  page.says(state(3, 'visible'));
+  await flush();
+  page.says(state(4, 'hidden'));
+  page.of('/api/dashboard-lock').forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await page.clock.advance(20000);
+  assert.deepStrictEqual(page.settled().map((message) => message.answers), [1]);
+});
+
+test('hidden: the stream, polls and open reads have stopped when the app\'s word returns', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.sources[0].open();
+  let polls = 0;
+  let rests = 0;
+  page.window.solContinuity.onReturn(() => { polls += 1; }, { onRest: () => { rests += 1; } });
+  const read = settledState(page.window.apiJson('/app/x/api/state'));
+  const plain = settledState(page.window.fetch('/app/x/api/other').then((response) => response.json()));
+  const change = settledState(page.window.apiJson('/app/x/api/state', { method: 'POST', body: '{}' }));
+  await flush();
+  page.says(state(2, 'hidden'));
+  assert.strictEqual(page.sources[0].closed, true);
+  assert.strictEqual(rests, 1);
+  assert.strictEqual(page.of('/app/x/api/state')[0].aborted, true);
+  assert.strictEqual(page.of('/app/x/api/other')[0].aborted, true);
+  assert.strictEqual(page.of('/app/x/api/state', 'POST')[0].aborted, false, 'a change already sent is left to finish');
+  await page.clock.advance(60000);
+  assert.deepStrictEqual([read.done, plain.done], [false, false], 'being hidden is not an error');
+  assert.strictEqual(page.sources.length, 1, 'no stream while hidden');
+  assert.deepStrictEqual([page.of('/app/x/api/state').length, page.of('/api/system/about').length], [1, 0]);
+  page.of('/app/x/api/state', 'POST')[0].respond(200, '{"ok":1}');
+  await flush();
+  same(change.value, { ok: 1 });
+  page.says(state(3, 'visible'));
+  await flush();
+  assert.strictEqual(page.sources.length, 2);
+  page.sources[1].open();
+  page.of('/app/x/api/state')[1].respond(200, '{"n":2}');
+  page.of('/app/x/api/other')[1].respond(200, '{"n":3}');
+  page.of('/api/system/about').forEach((call) => call.respond(200));
+  await flush();
+  same([read.value, plain.value], [{ n: 2 }, { n: 3 }]);
+  assert.strictEqual(page.of('/app/x/api/state', 'POST').length, 1);
+  assert.strictEqual(polls, 1, 'one return');
+});
+
+test('hidden: a page that has lost its link stops asking, and asks at once when it is shown', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  const asked = () => page.of('/api/system/about');
+  const fail = async (ms) => {
+    for (let at = 0; at < ms; at += 500) {
+      await page.clock.advance(500);
+      asked().filter((call) => !call.settled).forEach((call) => call.fail());
+    }
+  };
+  await page.clock.advance(0);
+  page.sources[0].open();
+  page.sources[0].readyState = 2;
+  page.sources[0].onerror({});
+  await fail(8000);
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  assert.ok(asked().length > 1);
+  // Hidden while a question is out.
+  while (asked().every((call) => call.settled)) await page.clock.advance(100);
+  const before = asked().length;
+  page.says(state(2, 'hidden'));
+  await flush();
+  page.window.dispatchEvent({ type: 'online' });
+  await fail(60000);
+  assert.strictEqual(asked().length, before);
+  assert.strictEqual(page.window.appEvents.linkLost(), true, 'hiding is no proof that it is back');
+  page.says(state(3, 'visible'));
+  await flush();
+  assert.ok(asked().length > before || page.sources.length > 1, 'it asks at once');
+  assert.deepStrictEqual(page.reloads, []);
+});
+
+test('hidden: a read cut off in its body is read again, unless the journal now answers otherwise', async () => {
+  for (const [status, expected] of [[200, { n: 5 }], [404, undefined]]) {
+    const page = makePage({ start: state(1, 'visible') });
+    await page.clock.advance(0);
+    const read = settledState(page.window.apiJson('/app/x/api/big'));
+    await flush();
+    page.of('/app/x/api/big')[0].stream().push('{"n":');
+    await flush();
+    page.says(state(2, 'hidden'));
+    page.says(state(3, 'visible'));
+    await flush();
+    page.of('/app/x/api/big')[1].respond(status, '{"n":5}');
+    await flush();
+    same(read.value, expected);
+    if (status !== 200) assert.strictEqual(page.window.readOutcome(read.error), 'transient');
+  }
+});
+
+test('hidden: a read whose view has gone is not asked again', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  const controller = new AbortController();
+  const read = settledState(page.window.apiJson('/app/x/api/state', { signal: controller.signal }));
+  await flush();
+  page.says(state(2, 'hidden'));
+  await flush();
+  controller.abort();
+  page.says(state(3, 'visible'));
+  await flush();
+  assert.strictEqual(page.of('/app/x/api/state').length, 1);
+  assert.ok(read.error);
+});
+
+test('preparing: reads go, and nothing else does until the page is shown', async () => {
+  const device = ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'];
+  const page = makePage({ start: state(1, 'preparing'), types: [contract.ready, contract.settled, contract.wake, ...device] });
+  await page.clock.advance(30000);
+  assert.strictEqual(page.sources.length, 0, 'no stream');
+  const read = settledState(page.window.apiJson('/app/x/api/state'));
+  const changes = [
+    settledState(page.window.apiJson('/app/x/api/seen', { method: 'POST', body: '{}' })),
+    settledState(page.window.fetch('/app/x/api/seen', { method: 'POST' })),
+  ];
+  await flush();
+  page.of('/app/x/api/state')[0].respond(200, '{"n":1}');
+  await flush();
+  same(read.value, { n: 1 });
+  assert.deepStrictEqual(changes.map((change) => change.done), [false, false], 'waiting is not an error');
+  assert.strictEqual(page.of('/app/x/api/seen', 'POST').length, 0, 'the journal heard of no change');
+  assert.deepStrictEqual(page.sent.map((message) => message.type), [contract.ready, contract.settled], 'and the app of nothing but that it is ready');
+  page.says(state(2, 'visible'));
+  await flush();
+  assert.strictEqual(page.sources.length, 1);
+  assert.ok(page.sent.some((message) => message.type === 'dashboardLock.policy'));
+  assert.strictEqual(page.of('/app/x/api/seen', 'POST').length, 2, 'each goes once it is');
+});
+
+test('preparing: a page hidden again before it was ever shown still sends nothing', async () => {
+  const page = makePage({ start: state(1, 'preparing') });
+  const controller = new AbortController();
+  settledState(page.window.apiJson('/app/x/api/seen', { method: 'POST', body: '{}' }));
+  const gone = settledState(page.window.fetch('/app/x/api/seen', { method: 'POST', signal: controller.signal }));
+  await flush();
+  page.says(state(2, 'hidden'));
+  await page.clock.advance(20000);
+  controller.abort();
+  await flush();
+  assert.ok(gone.error, 'one whose view has gone is over');
+  assert.strictEqual(page.of('/app/x/api/seen', 'POST').length, 0);
+  page.says(state(3, 'visible'));
+  await flush();
+  assert.strictEqual(page.of('/app/x/api/seen', 'POST').length, 1);
+});
+
+test('hidden: a read started while hidden waits, and a change saved on the way out goes', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.says(state(2, 'hidden'));
+  const reads = [page.window.apiJson('/app/x/api/a'), page.window.fetch('/app/x/api/b')].map(settledState);
+  settledState(page.window.apiJson('/app/x/api/save', { method: 'POST', body: '{}' }));
+  await page.clock.advance(20000);
+  assert.deepStrictEqual(reads.map((read) => read.done), [false, false]);
+  assert.deepStrictEqual(['/app/x/api/a', '/app/x/api/b'].map((url) => page.of(url).length), [0, 0]);
+  assert.strictEqual(page.of('/app/x/api/save', 'POST').length, 1);
+  page.says(state(3, 'visible'));
+  await flush();
+  assert.deepStrictEqual(['/app/x/api/a', '/app/x/api/b'].map((url) => page.of(url).length), [1, 1]);
+});
+
+test('preparing: a notice on the page isn\'t marked as viewed until it is shown', async () => {
+  const page = makePage({ start: state(1, 'preparing'), scripts: [...FULL, 'notice_context.js'] });
+  const { viewAllowed } = page.window.SolNotice;
+  await page.clock.advance(0);
+  assert.strictEqual(viewAllowed(page.document, { visible: true }, page.window), false);
+  page.says(state(2, 'visible'));
+  await flush();
+  assert.strictEqual(viewAllowed(page.document, { visible: true }, page.window), true);
+  page.says(state(3, 'hidden'));
+  assert.strictEqual(viewAllowed(page.document, { visible: true }, page.window), false);
+});
+
+test('retired: everything stops for good', async () => {
+  const page = makePage({ start: state(1, 'visible') });
+  await page.clock.advance(0);
+  page.sources[0].open();
+  page.says(state(2, 'retired'));
+  page.says(state(3, 'visible'));
+  await page.clock.advance(60000);
+  assert.strictEqual(page.sources.length, 1);
+  assert.strictEqual(page.sources[0].closed, true);
+  assert.deepStrictEqual(page.calls.filter((call) => call.url === '/api/system/about'), []);
+});
+
+const restoring = (restored) => (message) => (message.type === contract.wake ? { accepted: true, restored } : null);
+
+test('refusals: together they ask the app once, and then every read is asked again', async () => {
+  const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
+  await page.clock.advance(0);
+  page.sources[0].open();
+  const reads = [page.window.apiJson('/app/x/api/a'), page.window.apiJson('/app/x/api/b'), page.window.fetch('/app/x/api/c').then((response) => response.json())].map(settledState);
+  const change = settledState(page.window.apiJson('/app/x/api/a', { method: 'POST', body: '{}' }));
+  page.policyAnswers = false;
+  page.window.solDashboardLock.refresh();
+  page.sources[0].readyState = 2;
+  page.sources[0].onerror({});
+  await flush();
+  const refused = page.calls.filter((call) => !call.settled);
+  assert.ok(refused.length >= 6, 'the reads, the change, the policy and the stream\'s question');
+  refused.forEach((call) => call.respond(403, '', REFUSED));
+  page.policyAnswers = true;
+  await flush();
+  page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200, '{"ok":1}'));
+  await flush();
+  assert.deepStrictEqual(page.wakes().map((message) => message.reason), ['refused']);
+  assert.deepStrictEqual(page.reloads, []);
+  assert.deepStrictEqual(page.assigned, []);
+  reads.forEach((read) => same(read.value, { ok: 1 }));
+  assert.strictEqual(page.window.writeOutcome(change.error), 'not_sent');
+  assert.strictEqual(page.of('/app/x/api/a', 'POST').length, 1, 'the change isn\'t sent again');
+  assert.strictEqual(page.sources.length, 2, 'the stream is open again');
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+});
+
+test('refusals: one sent before the last restore is asked again with no new question', async () => {
+  const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
+  await page.clock.advance(0);
+  const late = settledState(page.window.apiJson('/app/x/api/late'));
+  const first = settledState(page.window.apiJson('/app/x/api/first'));
+  await flush();
+  page.of('/app/x/api/first')[0].respond(403, '', REFUSED);
+  await flush();
+  page.of('/app/x/api/first')[1].respond(200);
+  page.of('/app/x/api/late')[0].respond(403, '', REFUSED);
+  await flush();
+  page.of('/app/x/api/late')[1].respond(200);
+  await flush();
+  same([first.value, late.value], [{}, {}]);
+  assert.strictEqual(page.wakes().length, 1);
+  // One sent after it needs a new one.
+  settledState(page.window.apiJson('/app/x/api/next'));
+  await flush();
+  page.of('/app/x/api/next')[0].respond(403, '', REFUSED);
+  await flush();
+  assert.strictEqual(page.wakes().length, 2);
+  assert.deepStrictEqual(page.reloads, []);
+});
+
+test('refusals: not restored, no answer in time, or refused again reloads once', async () => {
+  const ends = {
+    'not restored': [restoring(false), 0],
+    'no answer': [(message) => (message.type === contract.wake ? new Promise(() => {}) : null), 5000],
+    'refused again': [restoring(true), 0],
+    'no such app': [null, 0],
+  };
+  for (const [name, [reply, wait]] of Object.entries(ends)) {
+    const page = makePage(reply ? { start: state(1, 'visible'), reply } : {});
+    await page.clock.advance(0);
+    const read = settledState(page.window.apiJson('/app/x/api/a'));
+    await flush();
+    page.of('/app/x/api/a')[0].respond(403, '', REFUSED);
+    if (wait) {
+      await page.clock.advance(wait - 100);
+      assert.deepStrictEqual(page.reloads, [], name);
+    }
+    await page.clock.advance(100);
+    page.of('/app/x/api/a')[1]?.respond(403, '', REFUSED);
+    await flush();
+    assert.strictEqual(page.reloads.length, 1, name);
+    assert.strictEqual(page.window.readOutcome(read.error), 'denied', name);
+    assert.strictEqual(page.of('/app/x/api/a').length, name === 'refused again' ? 2 : 1, name);
+  }
+});
+
+test('refusals: a change alone asks the app, and never reloads what was typed', async () => {
+  for (const restored of [true, false]) {
+    const page = makePage({ start: state(1, 'visible'), reply: restoring(restored) });
+    await page.clock.advance(0);
+    const change = settledState(page.window.apiJson('/app/x/api/a', { method: 'POST', body: '{}' }));
+    await flush();
+    page.of('/app/x/api/a', 'POST')[0].respond(403, '', REFUSED);
+    await page.clock.advance(6000);
+    assert.strictEqual(page.window.writeOutcome(change.error), 'not_sent');
+    assert.strictEqual(page.wakes().length, 1);
+    assert.deepStrictEqual(page.reloads, []);
+    assert.strictEqual(page.of('/app/x/api/a', 'POST').length, 1);
+  }
+});
+
+test('refusals: before the PIN the lock\'s own read follows the same rules', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN, reply: restoring(true) });
+  await page.clock.advance(0);
+  page.policyAnswers = false;
+  const before = page.calls.length;
+  page.window.solDashboardLock.refresh();
+  await flush();
+  assert.strictEqual(page.calls.length, before + 1);
+  page.calls[before].respond(403, '', REFUSED);
+  await flush();
+  assert.strictEqual(page.wakes().length, 1);
+  assert.strictEqual(page.calls.length, before + 2);
+  assert.deepStrictEqual(page.reloads, []);
+  page.calls[before + 1].respond(403, '', REFUSED);
+  await flush();
+  assert.strictEqual(page.reloads.length, 1);
+  // Refused for good: it doesn't reload again and again.
+  for (let i = 0; i < 4; i += 1) {
+    page.window.solDashboardLock.refresh();
+    await flush();
+    page.calls.filter((call) => !call.settled).forEach((call) => call.respond(403, '', REFUSED));
+    await flush();
+  }
+  assert.strictEqual(page.reloads.length, 1);
+});
+
+test('refusals: on the full page the lock\'s read costs one question and two requests, like any other', async () => {
+  const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
+  await page.clock.advance(0);
+  page.policyAnswers = false;
+  const before = page.calls.length;
+  page.window.solDashboardLock.refresh();
+  for (let i = 0; i < 6; i += 1) {
+    await flush();
+    page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(403, '', REFUSED));
+  }
+  assert.strictEqual(page.of('/api/dashboard-lock').length - before, 2);
+  assert.strictEqual(page.wakes().length, 1);
+  assert.strictEqual(page.reloads.length, 1);
+});
+
+test('refusals: a PIN the proxy refused is checked once access is back, with no second try by hand', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN, reply: restoring(true) });
+  await page.clock.advance(0);
+  const pin = page.document.getElementById('dashboard-lock-pin');
+  pin.value = '1234';
+  page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  await flush();
+  page.of('/api/dashboard-lock/verify', 'POST')[0].respond(403, '', REFUSED);
+  await flush();
+  assert.strictEqual(page.of('/api/dashboard-lock/verify', 'POST').length, 2);
+  page.of('/api/dashboard-lock/verify', 'POST')[1].respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(page.booted(), 1);
+  assert.strictEqual(page.wakes().length, 1);
+  assert.deepStrictEqual(page.reloads, []);
+});
+
+test('the app\'s word is a hint: it never uncovers a locked page', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN });
+  await page.clock.advance(0);
+  for (let i = 2; i < 6; i += 1) page.says(state(i, 'visible', i % 2 ? 'available' : 'unavailable'));
+  await page.clock.advance(20000);
+  assert.strictEqual(page.covered(), true);
+  assert.strictEqual(page.booted(), 0);
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (error) {
+      failed += 1;
+      console.error(`FAIL ${name}\n${String(error.stack || error).split('\n').slice(0, 9).join('\n')}\n`);
+      if (!process.env.ALL) break;
+    }
+  }
+  if (failed) process.exit(1);
+  console.log(`DOM CASES: ${cases.length} passed`);
+})();

@@ -425,6 +425,45 @@
     return error instanceof TypeError;
   }
 
+  // The app around the page can take it off its screen. Reads still out are
+  // ended there and then, and asked once more when the page is shown again, so
+  // being hidden is never an error a view has to draw.
+  const PARKED = ABORT_REASON ? new DOMException('The page is off screen', 'AbortError') : null;
+  let parking = new Abort();
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('sol-host-state', () => {
+      const { onScreen, preparing } = window.solDashboardHost;
+      if (onScreen || preparing) return;
+      parking.abort(PARKED);
+      parking = new Abort();
+    });
+  }
+
+  function shownAgain(signals) {
+    return new Promise((resolve, reject) => {
+      const done = () => {
+        const stopped = signals.find((signal) => signal.aborted);
+        if (!stopped && window.solDashboardHost.onScreen === false) return;
+        window.removeEventListener('sol-host-state', done);
+        signals.forEach((signal) => signal.removeEventListener('abort', done));
+        if (stopped) reject(reasonOf(stopped));
+        else resolve();
+      };
+      window.addEventListener('sol-host-state', done);
+      signals.forEach((signal) => signal.addEventListener('abort', done));
+      done();
+    });
+  }
+
+  // What a page off its screen doesn't send yet. One that is hidden starts no
+  // reads. One being prepared does nothing but read, so if the owner never
+  // opens it the journal has heard of no change. Either goes once it is shown.
+  function waitsToBeShown(method) {
+    const host = window.solDashboardHost;
+    if (!host || host.onScreen) return false;
+    return (method === 'GET' || method === 'HEAD') !== host.preparing;
+  }
+
   function waitFor(ms, signals) {
     return new Promise((resolve, reject) => {
       const live = signals.filter(Boolean);
@@ -639,11 +678,21 @@
     const bounds = options.bounds === undefined ? readBoundsFor(url) : options.bounds;
     const retriable = method === 'GET' && options.retry !== false;
     const signals = (options.signals || []).filter(Boolean);
+    let reasked = false;
+    let parked = options.parked === true;
     for (let attempt = 0; ; attempt += 1) {
       let result;
+      if (waitsToBeShown(method)) await shownAgain(signals);
+      const sent = window.solDashboardHost?.sending();
       try {
-        result = await boundedAttempt(url, fetchOptions, bounds, signals);
+        result = await boundedAttempt(url, fetchOptions, bounds,
+          method === 'GET' ? [...signals, parking.signal] : signals);
       } catch (error) {
+        if (PARKED && error === PARKED && !parked) {
+          parked = true;
+          await shownAgain(signals);
+          continue;
+        }
         if (retriable && attempt < RETRY_DELAYS_MS.length && isTransportFailure(error)
             && !signals.some(signal => signal.aborted)) {
           await waitFor(jittered(RETRY_DELAYS_MS[attempt]), signals);
@@ -656,7 +705,31 @@
         await waitFor(jittered(RETRY_DELAYS_MS[attempt]), signals);
         continue;
       }
-      return result;
+      if (method === 'GET' && !reasked && isLoopbackRefusal(result.response)
+          && await window.solDashboardHost?.restoreAccess(sent)) {
+        reasked = true;
+        result.discard();
+        continue;
+      }
+      if (method !== 'GET' || parked) return result;
+      return { ...result, readText: () => readParked(result, url, fetchOptions, options) };
+    }
+  }
+
+  // A body cut off by the page going off screen is read from a new answer. The
+  // caller has acted on the first one's status, so the new one must match it.
+  async function readParked(result, url, fetchOptions, options) {
+    try {
+      return await result.readText();
+    } catch (error) {
+      if (!PARKED || error !== PARKED) throw error;
+      await shownAgain((options.signals || []).filter(Boolean));
+      const again = await boundedRequest(url, fetchOptions, { ...options, parked: true });
+      if (again.response.status !== result.response.status) {
+        again.discard();
+        throw error;
+      }
+      return again.readText();
     }
   }
 
@@ -736,23 +809,65 @@
     return wrapped;
   }
 
+  // A read asked with plain `fetch` is asked once more too, after the page was
+  // off screen or the phone app restored its access. That covers one cut off
+  // before its answer began. A body already being read ends as `transient`.
   function boundedFetch(input, init) {
-    const fetchImpl = nativeFetch;
     const url = isRequest(input) ? input.url : String(input);
     init = window.solWindowRequest?.(url, init, isRequest(input) ? input.headers : undefined) ?? init;
-    if (!fetchImpl || !boundedFetchApplies(input, init)) {
-      return fetchImpl ? fetchImpl(input, init) : Promise.reject(new TypeError('fetch unavailable'));
+    if (!nativeFetch) return Promise.reject(new TypeError('fetch unavailable'));
+    const caller = init?.signal || (isRequest(input) ? input.signal : null);
+    const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
+    const shown = () => (waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
+    if (!boundedFetchApplies(input, init)) {
+      const wait = isOwnUrl(url) && shown();
+      return wait ? wait.then(() => nativeFetch(input, init)) : nativeFetch(input, init);
     }
+    const ask = (parked, reasked) => {
+      const wait = shown();
+      if (wait) return wait.then(() => ask(parked, reasked));
+      const sent = window.solDashboardHost?.sending();
+      return fetchOnce(input, init, url).then(async (response) => {
+        if (reasked || !isLoopbackRefusal(response) || !(await window.solDashboardHost?.restoreAccess(sent))) return response;
+        response.body?.cancel?.()?.catch?.(() => {});
+        return ask(parked, true);
+      }, async (error) => {
+        if (parked || !PARKED || error !== PARKED) throw error;
+        await shownAgain(caller ? [caller] : []);
+        return ask(true, reasked);
+      });
+    };
+    return ask(false, false);
+  }
+
+  function isOwnUrl(value) {
+    try {
+      return new URL(value, window.location.href).origin === window.location.origin;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function fetchOnce(input, init, url) {
+    const fetchImpl = nativeFetch;
     const bounds = readBoundsFor(url);
     const arrived = arrivalsOf(url);
     const controller = new Abort();
     const callerSignal = init?.signal || (isRequest(input) ? input.signal : null);
     let failure = null;
     let timer = null;
+    const parked = parking.signal;
     const finish = () => {
       stopTimer(timer);
       callerSignal?.removeEventListener('abort', onAbort);
+      parked.removeEventListener('abort', onPark);
     };
+    const onPark = () => {
+      failure = PARKED;
+      controller.abort(PARKED);
+      finish();
+    };
+    parked.addEventListener('abort', onPark, { once: true });
     // An aborted read is over: a body nobody reads keeps no stall clock.
     const onAbort = () => {
       controller.abort(reasonOf(callerSignal));
@@ -896,6 +1011,7 @@
     };
     // Writes take no deadline: abandoning one would leave its outcome unknown.
     const requestBounds = bounds !== undefined ? bounds : (method === 'GET' ? undefined : null);
+    const sent = window.solDashboardHost?.sending();
     let request;
     try {
       request = await boundedRequest(url, fetchOptions, {
@@ -934,9 +1050,10 @@
         timestamp: Date.now()
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
-      if (!noAuthRedirect) {
-        recoverFromLoopbackRefusal();
-      }
+      // A change that was refused never left the phone. The owner can send it
+      // again, so what they typed is worth more than a new page.
+      if (method !== 'GET') window.solDashboardHost?.restoreAccess(sent);
+      else if (!noAuthRedirect) recoverFromLoopbackRefusal();
       throw noted(apiError, 'denied');
     }
 

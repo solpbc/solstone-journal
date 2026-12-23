@@ -3,8 +3,8 @@
 
 // When the page may ask the journal again.
 //
-// The page rests while it is hidden, while its link is known to be lost, and
-// while the dashboard is locked. It has returned once none of those holds and
+// The page rests while it is hidden, or its app says it isn't on screen, while
+// its link is known to be lost, and while the dashboard is locked. It has returned once none of those holds and
 // the journal has answered since. Whatever ended, and however many of them
 // ended together, that is one return, and each subscriber hears it once.
 //
@@ -27,7 +27,8 @@
     return question.signal;
   }
 
-  const outOfUse = () => document.hidden === true || window.appEvents.linkLost();
+  const outOfUse = () => document.hidden === true || window.solDashboardHost?.onScreen === false
+    || window.appEvents.linkLost();
   const covered = () => window.solDashboardLock?.covered === true;
 
   function run(subscriber) {
@@ -86,6 +87,7 @@
   }
 
   document.addEventListener('visibilitychange', () => reconsider(false));
+  window.addEventListener('sol-host-state', () => reconsider(false));
   window.addEventListener('sol-dashboard-lock-engaged', rest);
   window.addEventListener('sol-dashboard-unlocked', () => reconsider(false));
   window.appEvents.onLink((lost) => reconsider(!lost));

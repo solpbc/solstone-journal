@@ -390,7 +390,7 @@
   }
 
   function viewAllowed(doc, host, scope) {
-    if (!doc || doc.hidden) return false;
+    if (!doc || doc.hidden || (scope || global).solDashboardHost?.onScreen === false) return false;
     if (covered(doc, scope)) return false;
     if (embeddedHost(scope)) return Boolean(host && host.visible === true);
     if (host && (host.visible === undefined || host.visible === null || host.visible === false)) return false;

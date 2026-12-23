@@ -130,6 +130,11 @@ path = "tests/shell_chrome_dom.rs"
 name = "read_resilience_dom"
 path = "tests/read_resilience_dom.rs"
 
+# What the page and the app around it say to each other.
+[[test]]
+name = "continuity_host_dom"
+path = "tests/continuity_host_dom.rs"
+
 # The view contract, the read store and moving between views in the page.
 [[test]]
 name = "view_router_dom"

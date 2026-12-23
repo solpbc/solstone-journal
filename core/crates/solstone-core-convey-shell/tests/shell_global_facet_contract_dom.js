@@ -60,6 +60,7 @@ function websocketHarness(options = {}) {
     location: { href: '/app/entities/', origin: 'http://localhost' },
     setTimeout: options.setTimeout || setTimeout,
     clearTimeout: options.clearTimeout || clearTimeout,
+    addEventListener() {},
     AppServices: { sameOriginPath: appHarness().AppServices.sameOriginPath, notifications: { show() {} } },
   };
   window.window = window;

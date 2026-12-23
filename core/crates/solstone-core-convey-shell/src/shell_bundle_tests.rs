@@ -549,6 +549,90 @@ fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
     );
 }
 
+// A host opens a page out of sight only when the document itself says it can.
+// The header is the build's word, so every form of the document has it and
+// nothing else does.
+#[tokio::test]
+async fn every_form_of_the_dashboard_document_says_it_can_be_prepared() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/journal-web-host/continuity.json"
+    ))
+    .unwrap();
+    let name = contract["shellHeader"].as_str().unwrap();
+    let value = contract["shellHeaderValue"].as_str().unwrap();
+    let journal = established_journal();
+    let app = served(journal.path());
+    let says = |headers: &HeaderMap| {
+        headers
+            .get_all(name)
+            .iter()
+            .map(|value| value.to_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+
+    let (_, headers, _) = get(&app, "/app/home/", &[]).await;
+    let tag = headers[header::ETAG].to_str().unwrap().to_owned();
+    for path in [
+        "/",
+        "/app/home/",
+        "/app/settings/",
+        "/app/transcripts/20260101",
+    ] {
+        for (locale, _) in assets::PROTECTED_SHELL_PAGES {
+            let (status, headers, _) = get(&app, path, &[("x-solstone-locale", *locale)]).await;
+            assert_eq!(status, StatusCode::OK, "{path} {locale}");
+            assert_eq!(says(&headers), [value], "{path} {locale}");
+        }
+        for encoding in ["gzip", "br"] {
+            let (_, headers, _) = get(&app, path, &[("accept-encoding", encoding)]).await;
+            assert_eq!(says(&headers), [value], "{path} {encoding}");
+        }
+        let (status, headers, _) = get(&app, path, &[("if-none-match", &tag)]).await;
+        assert_eq!(status, StatusCode::NOT_MODIFIED, "{path}");
+        assert_eq!(says(&headers), [value], "{path} held");
+    }
+    for path in [
+        "/app/home",
+        "/app/home/workspace",
+        "/static/app.js",
+        "/api/shell",
+        "/static/no-such-file.js",
+    ] {
+        let (_, headers, _) = get(&app, path, &[]).await;
+        assert!(says(&headers).is_empty(), "{path}");
+    }
+
+    std::fs::write(
+        journal.path().join("config/journal.json"),
+        serde_json::json!({
+            "setup": {"completed_at": 1},
+            "dashboard_lock": {
+                "revision": "0123456789abcdef0123456789abcdef",
+                "timeout_seconds": 300,
+                "verifier": format!("$argon2id$v=19$m=19456,t=2,p=1${}${}", "A".repeat(22), "A".repeat(43)),
+            }
+        })
+        .to_string(),
+    )
+    .unwrap();
+    for (locale, _) in assets::PROTECTED_SHELL_PAGES {
+        let (status, headers, page) = get(&app, "/", &[("x-solstone-locale", *locale)]).await;
+        assert_eq!(status, StatusCode::OK, "{locale}");
+        assert!(
+            std::str::from_utf8(&page)
+                .unwrap()
+                .contains("data-dashboard-covered"),
+            "{locale}: the page that asks for the PIN"
+        );
+        assert_eq!(says(&headers), [value], "{locale} with a PIN");
+    }
+    // A journal that shows itself read-only refuses the page, and says nothing.
+    let demo = crate::read_only_router(journal.path().to_owned(), None, vec![]);
+    let (status, headers, _) = get(&demo, "/", &[("host", "localhost")]).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert!(says(&headers).is_empty());
+}
+
 #[tokio::test]
 async fn dashboard_documents_recheck_pin_policy_before_using_any_cached_shell() {
     let journal = established_journal();
