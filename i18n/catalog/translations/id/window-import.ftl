@@ -1520,7 +1520,7 @@ journal.window.import.guide.journal.archive.v2.step3 = pilih pratinjau untuk mem
 
 journal.window.import.guide.linkedin.also = impor ini juga memasukkan artikel, rekomendasi, dan profil Anda, serta obrolan tempat Anda menulis.
 
-journal.window.import.guide.linkedin.choose = pilih arsip data yang lebih besar, lalu ajukan permintaan. pilihan yang lebih kecil tidak menyertakan postingan, komentar, dan tanggapan Anda.
+journal.window.import.guide.linkedin.choose = pilih arsip data yang lebih besar, lalu ajukan permintaan. pilihan yang lebih kecil tidak menyertakan postingan, komentar, dan reaksi Anda.
 
 journal.window.import.guide.linkedin.discard = jurnal Anda tidak menyimpan { $slot1 } setelah impor. file yang Anda unduh mungkin masih berisi pesan dan detail akun Anda, jadi hapus setelah Anda selesai.
 
@@ -2542,7 +2542,7 @@ journal.window.import.source.strava.name = { $slot1 }
 
 journal.window.import.source.strava.upload.prompt = unggah unduhan { $slot1 } { $slot2 } Anda, atau hanya { $slot3 } dari dalamnya
 
-journal.window.import.stage.names.audio.segmenting.splitting.audio = memisahkan audio…
+journal.window.import.stage.names.audio.segmenting.splitting.audio = membagi audio…
 
 journal.window.import.stage.names.cleanup.finishing.up = menyelesaikan…
 
@@ -2576,7 +2576,7 @@ journal.window.import.stage.names.writing.writing.to.journal = menulis ke jurnal
 
 journal.window.import.status.completed = selesai
 
-journal.window.import.status.conflict.already.imported = Anda sudah mengimpor file ini. jika Anda menghapus sebagiannya, pulihkan dari tong sampah, atau hapus seluruh impor dan impor file ini lagi.
+journal.window.import.status.conflict.already.imported = Anda sudah mengimpor file ini. jika Anda menghapus sebagiannya, pulihkan bagian itu dari tong sampah, atau hapus seluruh impor dan impor file ini lagi.
 
 journal.window.import.status.conflict.already.started = impor ini sudah dimulai. periksa progresnya di impor Anda.
 
@@ -2632,7 +2632,7 @@ journal.window.import.status.text.failed = gagal
 
 journal.window.import.status.text.paste.the.full.path.to.your = tempel jalur lengkap folder Anda
 
-journal.window.import.status.text.please.provide.a.file.or.paste = Silakan berikan file atau tempel teks
+journal.window.import.status.text.please.provide.a.file.or.paste = Silakan masukkan file atau tempel teks
 
 journal.window.import.status.text.select.a.file.to.import = pilih file untuk diimpor
 
@@ -2829,7 +2829,7 @@ journal.window.import.takeoutphotos.action.confirm = { $quantity ->
 }
 
 journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
-   *[other] masukkan { $display } sisa foto
+   *[other] masukkan { $display } foto yang tersisa
 }
 
 journal.window.import.takeoutphotos.action.finish = selesaikan impor
@@ -2847,7 +2847,7 @@ journal.window.import.takeoutphotos.cancelled.nomore = tidak ada foto lagi yang 
 journal.window.import.takeoutphotos.cancelled.none = tidak ada yang ditambahkan ke jurnal Anda. ekspor Anda tetap di tempatnya.
 
 journal.window.import.takeoutphotos.checked = { $quantity ->
-   *[other] memeriksa { $display } foto di tempatnya.
+   *[other] { $display } foto diperiksa di tempatnya.
 }
 
 journal.window.import.takeoutphotos.confirmed.body = dikonfirmasi. aplikasi solstone di komputer Anda sekarang dapat memasukkan foto pilihan Anda. kembali ke aplikasi solstone untuk mengikuti progres. ekspor Anda tetap di tempatnya sebagai salinan utama.
@@ -2892,9 +2892,9 @@ journal.window.import.takeoutphotos.leftout.rejected = di tong sampah atau dikec
 
 journal.window.import.takeoutphotos.leftout.screenshots = tangkapan layar
 
-journal.window.import.takeoutphotos.leftout.shared = foto bersama
+journal.window.import.takeoutphotos.leftout.shared = foto yang dibagikan
 
-journal.window.import.takeoutphotos.leftout.sharednote = foto bersama atau foto pasangan yang tidak Anda beri bintang
+journal.window.import.takeoutphotos.leftout.sharednote = foto yang dibagikan atau foto pasangan yang tidak Anda jadikan favorit
 
 journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
    *[other] { $display } item tidak disertakan
@@ -2908,7 +2908,7 @@ journal.window.import.takeoutphotos.leftout.undatednote = item tanpa tanggal pen
 
 journal.window.import.takeoutphotos.leftout.unreadable = item yang tidak dapat dibaca
 
-journal.window.import.takeoutphotos.leftout.unsupportedformat = foto dalam format tidak didukung
+journal.window.import.takeoutphotos.leftout.unsupportedformat = foto dalam format yang tidak didukung
 
 journal.window.import.takeoutphotos.leftout.unsupportedformatnote = format selain JPEG dan PNG, seperti HEIC
 
@@ -2918,7 +2918,7 @@ journal.window.import.takeoutphotos.localdups = { $quantity ->
    *[other] { $display } salinan duplikat dalam ekspor ini digabung secara lokal.
 }
 
-journal.window.import.takeoutphotos.pinnedrange = rentang tanggal disimpan dari pilihan sebelumnya: { $range }.
+journal.window.import.takeoutphotos.pinnedrange = rentang tanggal dipertahankan dari pilihan Anda sebelumnya: { $range }.
 
 journal.window.import.takeoutphotos.range.all = semuanya
 
@@ -2935,7 +2935,7 @@ journal.window.import.takeoutphotos.range.sixmonths = 6 bulan terakhir
 journal.window.import.takeoutphotos.range.thirtydays = 30 hari terakhir
 
 journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
-   *[other] { $display } foto pilihan sebelumnya tidak disertakan di jurnal Anda dan tetap tidak disertakan.
+   *[other] { $display } foto pilihan pernah tidak disertakan di jurnal Anda dan tetap tidak disertakan.
 }
 
 journal.window.import.takeoutphotos.recap.matched = { $quantity ->
@@ -2947,7 +2947,7 @@ journal.window.import.takeoutphotos.recap.received = { $quantity ->
 }
 
 journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
-   *[other] { $display } foto pilihan sebelumnya dikeluarkan dari jurnal Anda dan tetap tidak disertakan.
+   *[other] { $display } foto pilihan pernah dikeluarkan dari jurnal Anda dan tetap tidak disertakan.
 }
 
 journal.window.import.takeoutphotos.resuming.lostack = semua foto pilihan sudah dicatat di jurnal Anda. konfirmasi untuk menyelesaikan impor ini tanpa mengirim foto lagi.
@@ -2984,7 +2984,7 @@ journal.window.import.takeoutphotos.units.days = { $quantity ->
    *[other] { $display } hari
 }
 
-journal.window.import.takeoutphotos.units.gloss = setiap foto baru dijelaskan sekali agar Anda dapat mencarinya. saat jurnal Anda menemukan salinan yang persis sama yang sudah ada, jurnal mengaitkannya saat tiba tanpa menambahkan salinan lain. hari-hari yang lebih lama diproses dari yang terbaru, di belakang hari-hari terbaru. ekspor Anda tetap di tempatnya sebagai salinan utama.
+journal.window.import.takeoutphotos.units.gloss = setiap foto baru dijelaskan sekali agar Anda dapat mencarinya. saat jurnal Anda menemukan salinan yang persis sama yang sudah ada, jurnal mengaitkannya saat tiba tanpa menambahkan salinan lain. hari-hari yang lebih lama diproses mulai dari yang paling baru, setelah hari-hari terkini. ekspor Anda tetap di tempatnya sebagai salinan utama.
 
 journal.window.import.takeoutphotos.units.heading = yang akan diproses impor ini
 
@@ -3005,14 +3005,14 @@ journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
 }
 
 journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
-   *[other] { $display } foto dalam format tidak didukung dilewati saat pemindaian.
+   *[other] { $display } foto dalam format yang tidak didukung dilewati saat pemindaian.
 }
 
 journal.window.import.takeoutphotos.updateerror = tidak dapat terhubung ke jurnal Anda untuk memperbarui tinjauan ini. coba lagi.
 
 journal.window.import.transfer.action.cancel = batal
 
-journal.window.import.transfer.browser.note = tetap buka halaman ini sampai selesai. jika berhenti, memilih file yang sama lagi di browser ini akan melanjutkan dari bagian terakhir.
+journal.window.import.transfer.browser.note = tetap buka halaman ini sampai selesai. jika berhenti, memilih file yang sama lagi di browser ini akan melanjutkannya dari bagian terakhir.
 
 journal.window.import.transfer.checking = { $filename } · memeriksa file lengkap
 
@@ -3026,7 +3026,7 @@ journal.window.import.transfer.discard.body.empty = menghentikan unggahan ini, s
 
 journal.window.import.transfer.discard.body.generic = membuang { $sent } yang sudah diunggah ke jurnal Anda sejauh ini, sehingga Anda perlu memulai unggahan lagi. tidak ada yang berubah di perangkat Anda.
 
-journal.window.import.transfer.discard.keep.paused = simpan unggahan yang dijeda
+journal.window.import.transfer.discard.keep.paused = pertahankan unggahan yang dijeda
 
 journal.window.import.transfer.discard.keep.uploading = lanjutkan mengunggah
 
@@ -3038,11 +3038,11 @@ journal.window.import.transfer.error.integrity = file tidak sampai dalam keadaan
 
 journal.window.import.transfer.error.no.space = ruang tidak cukup untuk file { $total } ini saat ini. kosongkan ruang di tempat jurnal Anda disimpan atau batalkan impor yang belum selesai, lalu coba lagi.
 
-journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } dari { $total } · akan melanjutkan dari sini saat pengiriman dilanjutkan dari { $device } Anda
+journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } dari { $total } · akan berlanjut dari sini saat pengiriman dilanjutkan dari { $device } Anda
 
 journal.window.import.transfer.paused.device.heading = dijeda · dari { $device } Anda
 
-journal.window.import.transfer.paused.generic.detail = { $filename } · { $sent } dari { $total } · akan melanjutkan dari sini saat pengiriman dilanjutkan
+journal.window.import.transfer.paused.generic.detail = { $filename } · { $sent } dari { $total } · akan berlanjut dari sini saat pengiriman dilanjutkan
 
 journal.window.import.transfer.paused.generic.heading = dijeda · dari perangkat yang dipasangkan
 
@@ -3106,7 +3106,7 @@ journal.window.import.visible.text.couldn.t.save.this.choice.try = tidak dapat m
 
 journal.window.import.visible.text.date.range = rentang tanggal:
 
-journal.window.import.visible.text.drop.a.file.here.or.choose = lepaskan file di sini atau pilih salah satu
+journal.window.import.visible.text.drop.a.file.here.or.choose = lepaskan file di sini atau pilih file
 
 journal.window.import.visible.text.duration = durasi:
 
@@ -3184,7 +3184,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = impor ini
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = { $slot1 } ini menggunakan tanggalnya sendiri. Anda dapat memilih tanggal untuk file ini.
 
-journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = untuk mengambil salinan keluar dari jurnal ini, siapkan di halaman ekspor.
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = untuk mengambil salinan keluar dari jurnal ini, siapkan salinannya di halaman ekspor.
 
 journal.window.import.visible.text.turn.this.on.if.you.want = berlaku untuk impor ini dan impor serupa berikutnya. jika nonaktif, salinan yang diunggah akan dihapus dari jurnal Anda setelah dibaca; impor sebelumnya tetap seperti adanya.
 
@@ -3220,7 +3220,7 @@ journal.window.import.window.explanation.thinking.progress.is.unavailable = prog
 
 journal.window.ingest.notice.app.newer = aplikasi solstone di perangkat itu lebih baru daripada jurnal Anda. perbarui jurnal Anda.
 
-journal.window.ingest.notice.app.older = aplikasi solstone di perangkat itu terlalu lama untuk jurnal Anda. perbarui aplikasi solstone di perangkat itu.
+journal.window.ingest.notice.app.older = aplikasi solstone di perangkat itu terlalu usang untuk jurnal Anda. perbarui aplikasi solstone di perangkat itu.
 
 journal.window.ingest.notice.cleared.named = jurnal Anda kembali menerima unggahan dari { $device_name }
 
@@ -3232,7 +3232,7 @@ journal.window.ingest.notice.raised.unnamed = jurnal Anda menolak unggahan dari 
 
 journal.window.ingest.notice.tmux.newer = solstone for tmux di perangkat itu lebih baru daripada jurnal Anda. perbarui jurnal Anda.
 
-journal.window.ingest.notice.tmux.older = solstone for tmux di perangkat itu terlalu lama untuk jurnal Anda. perbarui solstone for tmux.
+journal.window.ingest.notice.tmux.older = solstone for tmux di perangkat itu terlalu usang untuk jurnal Anda. perbarui solstone for tmux.
 
 journal.window.loading.activities = memuat aktivitas…
 
@@ -3292,7 +3292,7 @@ journal.window.local.access.heading = buka jurnal Anda
 
 journal.window.local.access.instruction.other = buka jurnal Anda dari aplikasi jurnal di Mac, atau jalankan { $open_command } di terminal.
 
-journal.window.local.access.instruction.windows = jika jurnal ini milik Anda, buka dari aplikasi jurnal, atau jalankan { $open_command } di terminal.
+journal.window.local.access.instruction.windows = jika jurnal ini milik Anda, buka jurnal tersebut dari aplikasi jurnal, atau jalankan { $open_command } di terminal.
 
 journal.window.local.access.invalid.open = tentukan apakah akses lokal terbuka: { $slot1 } atau { $slot2 }.
 
@@ -3318,7 +3318,7 @@ journal.window.notifications.device.mac.update.unnamed.body = buka aplikasi sols
 
 journal.window.notifications.device.mac.update.unnamed.title = pembaruan solstone tersedia di salah satu Mac Anda
 
-journal.window.notifications.device.windows.offline.named.body = jurnal Anda tidak dapat dijangkau dari { $device_name }. item tetap tersimpan di PC tersebut selama tidak dapat dijangkau. buka aplikasi solstone di { $device_name } untuk memeriksa koneksi.
+journal.window.notifications.device.windows.offline.named.body = jurnal Anda tidak dapat dijangkau dari { $device_name }. item tetap tersimpan di PC tersebut selama jurnal tidak dapat dijangkau. buka aplikasi solstone di { $device_name } untuk memeriksa koneksi.
 
 journal.window.notifications.device.windows.offline.named.title = jurnal Anda tidak dapat dijangkau dari { $device_name }
 
@@ -3326,7 +3326,7 @@ journal.window.notifications.device.windows.offline.resolved.named.body = jurnal
 
 journal.window.notifications.device.windows.offline.resolved.unnamed.body = jurnal Anda tidak dapat dijangkau dari PC tersebut, dan kemudian kembali dapat dijangkau. buka aplikasi solstone di sana jika Anda ingin memeriksa koneksinya.
 
-journal.window.notifications.device.windows.offline.unnamed.body = jurnal Anda tidak dapat dijangkau dari PC tersebut. item tetap tersimpan di PC tersebut selama tidak dapat dijangkau. buka aplikasi solstone di sana untuk memeriksa koneksi.
+journal.window.notifications.device.windows.offline.unnamed.body = jurnal Anda tidak dapat dijangkau dari PC tersebut. item tetap tersimpan di PC tersebut selama jurnal tidak dapat dijangkau. buka aplikasi solstone di sana untuk memeriksa koneksi.
 
 journal.window.notifications.device.windows.offline.unnamed.title = salah satu PC Windows Anda tidak dapat menjangkau jurnal Anda
 
@@ -3334,9 +3334,9 @@ journal.window.notifications.device.windows.permission.named.body = sumber di { 
 
 journal.window.notifications.device.windows.permission.named.title = sumber di { $device_name } perlu izin Anda
 
-journal.window.notifications.device.windows.permission.resolved.named.body = sumber di { $device_name } perlu izin di Windows, dan itu sudah terselesaikan kemudian. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.resolved.named.body = sumber di { $device_name } perlu izin di Windows, dan hal itu kemudian teratasi. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksa sumbernya.
 
-journal.window.notifications.device.windows.permission.resolved.unnamed.body = sumber di PC tersebut perlu izin di Windows, dan itu sudah terselesaikan kemudian. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = sumber di PC tersebut perlu izin di Windows, dan hal itu kemudian teratasi. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksa sumbernya.
 
 journal.window.notifications.device.windows.permission.unnamed.body = sumber di PC tersebut perlu izin di Windows. buka aplikasi solstone di PC tersebut untuk memeriksa sumbernya.
 
@@ -3346,9 +3346,9 @@ journal.window.notifications.device.windows.stopped.named.body = penerimaan di {
 
 journal.window.notifications.device.windows.stopped.named.title = penerimaan mengalami masalah di { $device_name }
 
-journal.window.notifications.device.windows.stopped.resolved.named.body = penerimaan di { $device_name } mengalami masalah, dan itu sudah terselesaikan kemudian. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksanya.
+journal.window.notifications.device.windows.stopped.resolved.named.body = penerimaan di { $device_name } mengalami masalah, dan hal itu kemudian teratasi. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksanya.
 
-journal.window.notifications.device.windows.stopped.resolved.unnamed.body = penerimaan di PC tersebut mengalami masalah, dan itu sudah terselesaikan kemudian. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksanya.
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = penerimaan di PC tersebut mengalami masalah, dan hal itu kemudian teratasi. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksanya.
 
 journal.window.notifications.device.windows.stopped.unnamed.body = penerimaan di PC tersebut mengalami masalah. buka aplikasi solstone di PC tersebut untuk memeriksa apa yang terjadi.
 
@@ -3402,7 +3402,7 @@ journal.window.notifications.mark.shown = { $count ->
 
 journal.window.notifications.mark.unread = tandai belum dibaca
 
-journal.window.notifications.more = muat notifikasi lebih lama
+journal.window.notifications.more = muat notifikasi yang lebih lama
 
 journal.window.notifications.notice.unread = belum dibaca
 
@@ -3436,7 +3436,7 @@ journal.window.notifications.permission.allowed = peringatan diizinkan
 
 journal.window.notifications.permission.blocked = peringatan diblokir
 
-journal.window.notifications.placeholder.body = tidak ada yang ditandai dibaca sampai Anda membukanya dan tampil di layar.
+journal.window.notifications.placeholder.body = tidak ada yang ditandai dibaca sampai Anda membukanya dan notifikasi itu tampil di layar.
 
 journal.window.notifications.placeholder.title = pilih notifikasi
 
@@ -3450,7 +3450,7 @@ journal.window.notifications.remote.sync = diperbarui dari perangkat lain.
 
 journal.window.notifications.remove = keluarkan
 
-journal.window.notifications.remove.confirm.body = ini membersihkannya dari riwayat notifikasi Anda di semua perangkat.
+journal.window.notifications.remove.confirm.body = ini mengeluarkannya dari riwayat notifikasi Anda di semua perangkat.
 
 journal.window.notifications.remove.confirm.cancel = batal
 
@@ -3488,7 +3488,7 @@ journal.window.notifications.settings.browser.unsupported = browser ini tidak me
 
 journal.window.notifications.settings.devices.ambiguous = tidak dapat dijeda dari sini
 
-journal.window.notifications.settings.devices.ambiguous.note = pendaftaran peringatan ini tidak dapat dicocokkan ke satu perangkat di sini. ubah peringatan di perangkat tersebut sebagai gantinya.
+journal.window.notifications.settings.devices.ambiguous.note = pendaftaran peringatan ini tidak dapat dicocokkan dengan satu perangkat di sini. ubah peringatan di perangkat tersebut sebagai gantinya.
 
 journal.window.notifications.settings.devices.empty = belum ada perangkat yang dipasangkan yang terdaftar untuk peringatan. aktifkan peringatan di aplikasi solstone di ponsel atau komputer Anda.
 
@@ -3545,7 +3545,7 @@ journal.window.notifications.today.zero = notifikasi
 journal.window.notifications.undo.action = urungkan
 
 journal.window.notifications.undo.text = { $count ->
-   *[other] menandai { $count } dibaca. notifikasi yang masuk lebih baru tetap belum dibaca.
+   *[other] { $count } ditandai dibaca. notifikasi yang masuk sesudahnya tetap belum dibaca.
 }
 
 journal.window.notifications.unread = belum dibaca
@@ -3558,17 +3558,17 @@ journal.window.notifications.unread.empty = tidak ada yang belum dibaca
 
 journal.window.notifications.week.deleted.body = refleksi mingguan tersebut sudah dihapus, jadi ringkasannya dikeluarkan dari notifikasi ini.
 
-journal.window.notifications.week.deleted.title = minggu ini tidak lagi ada di jurnal Anda
+journal.window.notifications.week.deleted.title = minggu tersebut tidak lagi ada di jurnal Anda
 
-journal.window.notifications.week.failed.body = notifikasi ini tetap belum dibaca sampai minggu ini dimuat di layar.
+journal.window.notifications.week.failed.body = notifikasi ini tetap belum dibaca sampai minggu tersebut dimuat di layar.
 
-journal.window.notifications.week.failed.title = tidak dapat memuat minggu ini
+journal.window.notifications.week.failed.title = tidak dapat memuat minggu tersebut
 
-journal.window.notifications.week.loading = memuat minggu ini dari jurnal Anda...
+journal.window.notifications.week.loading = memuat minggu tersebut dari jurnal Anda...
 
-journal.window.notifications.week.open = buka di hari ini
+journal.window.notifications.week.open = buka di tampilan hari ini
 
-journal.window.security.notice.device.body = aplikasi solstone di sana melewatkan perbaikan keamanan. perbarui ke { $version } atau lebih baru.
+journal.window.security.notice.device.body = aplikasi solstone di sana belum memiliki perbaikan keamanan. perbarui aplikasi itu ke { $version } atau lebih baru.
 
 journal.window.security.notice.device.named.title = pembaruan keamanan tersedia untuk aplikasi solstone di "{ $device_name }"
 
