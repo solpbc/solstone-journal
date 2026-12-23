@@ -1,6 +1,6 @@
 {
-  "description": "Journal command-line text for indexer receipt light stopped.",
-  "context": "Journal command-line text for indexer receipt light stopped.",
+  "description": "The last update of the search index, which stopped on an error.",
+  "context": "Printed by the journal indexer status command. The scan was light: it read only what changed. $error is in English. $time is a date and time in UTC, like \"2026-12-23 14:05 UTC\".",
   "bundles": [
     "journal-cli"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "b91cb5594a68834a7a86bc7b8168c43884787bcdb7bb219fa559c4d46ab3d34d",
+  "source_revision": "fa74ecfcdfd5b9a5e6935255fa11df5e0dd43820a7e401f06e2272a5e5a764e6",
   "max_length": 84,
   "risk": "routine",
   "auto_merge": true,

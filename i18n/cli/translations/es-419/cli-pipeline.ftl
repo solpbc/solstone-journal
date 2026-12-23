@@ -1478,8 +1478,6 @@ journal.cli.transcribe.claim.input.no.attempt = no hay un intento de generar sal
 
 journal.cli.transcribe.claim.input.not.file = la entrada de procesamiento no es un archivo regular
 
-journal.cli.transcribe.claim.lock.entry.unsafe = la entrada del bloqueo persistente no es segura ({ $kind }): { $path }
-
 journal.cli.transcribe.claim.lock.invalid = entrada de bloqueo persistente no válida { $name }
 
 journal.cli.transcribe.claim.lock.missing = falta el directorio padre del bloqueo persistente: { $path }
@@ -1489,8 +1487,6 @@ journal.cli.transcribe.claim.lock.mode = permisos de la entrada de bloqueo persi
 journal.cli.transcribe.claim.lock.namespace = la entrada del bloqueo persistente cambió al adquirirlo: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = el directorio padre cambió al adquirir el bloqueo persistente: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = el directorio padre del bloqueo persistente no es seguro ({ $kind }): { $path }
 
 journal.cli.transcribe.claim.parent.missing = falta el directorio padre
 
@@ -2099,8 +2095,6 @@ journal.cli.transcribe.sound.failed = falló el etiquetado de sonido: { $error }
 
 journal.cli.transcribe.sound.helper.executable = el binario del auxiliar ced no es ejecutable: { $path }
 
-journal.cli.transcribe.sound.helper.exit = el auxiliar ced terminó con código { $code }: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = falló la E/S del auxiliar ced: { $detail }
 
 journal.cli.transcribe.sound.helper.large = la respuesta de ced superó 64 MiB
@@ -2113,8 +2107,6 @@ journal.cli.transcribe.sound.helper.response = la respuesta del auxiliar ced no 
 
 journal.cli.transcribe.sound.helper.spawn = no se pudo iniciar el auxiliar ced: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = el auxiliar ced no terminó en { $timeout }
-
 journal.cli.transcribe.sound.helper.unresolved = no se pudo resolver el auxiliar ced: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED requiere una llamada desde el host de Windows
@@ -2124,8 +2116,6 @@ journal.cli.transcribe.sound.package.platform = plataforma CED no compatible { $
 journal.cli.transcribe.sound.package.windows.runtime = la verificación del paquete CED de Windows requiere un entorno de ejecución de Windows
 
 journal.cli.transcribe.sound.prepare = no se pudo preparar el audio para el etiquetado de sonido: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = el auxiliar de sondeo ced terminó con código { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = el auxiliar de sondeo ced devolvió una respuesta inesperada: { $response }
 
@@ -3376,8 +3366,6 @@ journal.cli.importer.audio.archive.span.range = { $first } a { $last }
 journal.cli.importer.audio.archive.left.out.inline = elementos omitidos: { $counts }
 
 journal.cli.importer.audio.archive.progress.saved = guardado: { $saved } de { $total } ({ $tiles })
-
-journal.cli.importer.audio.archive.complete.line1 = colección de audio { $operation }: { $run_id }
 
 journal.cli.importer.audio.archive.complete.line2 = guardado: { $parts } en { $tiles }; pendientes de procesamiento: { $pending }, procesadas: { $processed }, no disponibles: { $unavailable }, rechazadas: { $rejected }
 

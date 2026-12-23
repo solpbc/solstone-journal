@@ -142,12 +142,20 @@ impl CedAnalyzeError {
                 .clone()
                 .context("journal.cli.transcribe.sound.helper.response"),
             Self::Timeout => MessageDetail::message(
-                "journal.cli.transcribe.sound.helper.timeout",
-                [("timeout", &(format!("{CED_ANALYZE_TIMEOUT:?}")))],
+                "journal.cli.transcribe.sound.helper.timeout.seconds",
+                [("seconds", &CED_ANALYZE_TIMEOUT.as_secs())],
             ),
-            Self::Exit { code, stderr } => MessageDetail::message(
-                "journal.cli.transcribe.sound.helper.exit",
-                [("code", &(format!("{code:?}"))), ("stderr", &(stderr))],
+            Self::Exit {
+                code: Some(code),
+                stderr,
+            } => MessageDetail::message(
+                "journal.cli.transcribe.sound.helper.exit.code",
+                [("code", code), ("stderr", stderr)],
+            ),
+            // A signal ended it, so there is no code.
+            Self::Exit { code: None, stderr } => MessageDetail::message(
+                "journal.cli.transcribe.sound.helper.exit.stopped",
+                [("stderr", stderr)],
             ),
         }
     }
@@ -358,6 +366,25 @@ mod tests {
             executable,
             args: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_helper_that_ended_says_its_code_or_that_it_was_stopped() {
+        let read = |code| {
+            CedAnalyzeError::Exit {
+                code,
+                stderr: "no model".to_owned(),
+            }
+            .detail()
+            .render("en-US")
+        };
+        let (failed, stopped) = (read(Some(3)), read(None));
+        assert!(failed.contains('3') && failed.contains("no model"));
+        assert!(!failed.contains("Some"), "{failed}");
+        assert!(stopped.contains("no model"));
+        assert!(!stopped.contains("None"), "{stopped}");
+        let slow = CedAnalyzeError::Timeout.detail().render("en-US");
+        assert!(slow.contains("30 "), "{slow}");
     }
 
     #[test]

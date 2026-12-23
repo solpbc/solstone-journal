@@ -812,8 +812,6 @@ journal.cli.importer.audio.archive.admitted.line1 = आर्काइव { $run
 
 journal.cli.importer.audio.archive.changed = प्रीव्यू के बाद आर्काइव बदल गया है। फिर से प्रीव्यू देखें।
 
-journal.cli.importer.audio.archive.complete.line1 = ऑडियो आर्काइव { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = { $tiles } में { $parts } सहेजे गए। प्रोसेसिंग बाकी: { $pending }, प्रोसेस हो चुके: { $processed }, अनुपलब्ध: { $unavailable }, अस्वीकृत: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = स्वीकार किया गया काम देखने के लिए --audio-archive-status चलाएँ
@@ -2973,8 +2971,6 @@ journal.cli.transcribe.claim.input.no.attempt = इनपुट से आउट
 
 journal.cli.transcribe.claim.input.not.file = प्रोसेसिंग का इनपुट सामान्य फ़ाइल नहीं है
 
-journal.cli.transcribe.claim.lock.entry.unsafe = स्थायी लॉक की प्रविष्टि असुरक्षित { $kind } है: { $path }
-
 journal.cli.transcribe.claim.lock.invalid = स्थायी लॉक की अमान्य प्रविष्टि { $name }
 
 journal.cli.transcribe.claim.lock.missing = स्थायी लॉक की ठीक ऊपर की डायरेक्टरी नहीं है: { $path }
@@ -2984,8 +2980,6 @@ journal.cli.transcribe.claim.lock.mode = स्थायी लॉक की प
 journal.cli.transcribe.claim.lock.namespace = लॉक लेते समय स्थायी लॉक की प्रविष्टि बदल गई: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = लॉक लेते समय स्थायी लॉक की ठीक ऊपर की डायरेक्टरी बदल गई: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = स्थायी लॉक की ठीक ऊपर की डायरेक्टरी असुरक्षित { $kind } है: { $path }
 
 journal.cli.transcribe.claim.parent.missing = ठीक ऊपर की डायरेक्टरी मौजूद नहीं है
 
@@ -3609,8 +3603,6 @@ journal.cli.transcribe.sound.failed = ध्वनि टैग लगाना 
 
 journal.cli.transcribe.sound.helper.executable = ced की सहायक बाइनरी चलाने योग्य नहीं है: { $path }
 
-journal.cli.transcribe.sound.helper.exit = ced का सहायक प्रोग्राम एग्ज़िट { $code } के साथ बंद हुआ: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = ced के सहायक प्रोग्राम की I/O प्रक्रिया विफल रही: { $detail }
 
 journal.cli.transcribe.sound.helper.large = ced का जवाब 64 MiB से बड़ा था
@@ -3623,8 +3615,6 @@ journal.cli.transcribe.sound.helper.response = ced के सहायक प्
 
 journal.cli.transcribe.sound.helper.spawn = ced का सहायक प्रोग्राम शुरू नहीं हो सका: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced का सहायक प्रोग्राम { $timeout } में बंद नहीं हुआ
-
 journal.cli.transcribe.sound.helper.unresolved = ced का सहायक प्रोग्राम नहीं मिला: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED को Windows होस्ट से कॉल करना होगा
@@ -3634,8 +3624,6 @@ journal.cli.transcribe.sound.package.platform = CED प्लेटफ़ॉर�
 journal.cli.transcribe.sound.package.windows.runtime = Windows के CED पैकेज के सत्यापन के लिए Windows रनटाइम चाहिए
 
 journal.cli.transcribe.sound.prepare = ध्वनि टैग लगाने के लिए ऑडियो तैयार नहीं हो सका: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = ced की जाँच का सहायक प्रोग्राम एग्ज़िट { $code } के साथ बंद हुआ: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced की जाँच के सहायक प्रोग्राम ने अनपेक्षित जवाब दिया: { $response }
 

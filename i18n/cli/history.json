@@ -52985,8 +52985,8 @@
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6531",
       "namespace": "journal.cli.importer.audio.archive.complete",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.importer.audio.archive.complete.run",
       "format_intent": "text",
       "arguments": [
         {
@@ -53063,6 +53063,42 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.audio.archive.complete.run",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e",
+      "namespace": "journal.cli.importer.audio.archive.complete",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "operation",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "run_id",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "operation",
+        "type": "string",
+        "enum_values": [
+          "new",
+          "resume",
+          "unchanged"
+        ],
+        "enum_default": "unchanged"
+      }
+    },
+    {
       "id": "journal.cli.importer.audio.archive.dry.run.resume",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6472792e72756e2e726573756d65",
       "namespace": "journal.cli.importer.audio.archive.dry.run",
@@ -53107,6 +53143,33 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.audio.archive.left.out.count",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e636f756e74",
+      "namespace": "journal.cli.importer.audio.archive.left.out",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.audio.archive.left.out.header",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e686561646572",
       "namespace": "journal.cli.importer.audio.archive.left.out",
@@ -53139,6 +53202,45 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.audio.archive.left.out.reason",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e",
+      "namespace": "journal.cli.importer.audio.archive.left.out",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "reason",
+        "type": "string",
+        "enum_values": [
+          "source_rejected",
+          "unreadable",
+          "unsupported",
+          "changed",
+          "bad_duration",
+          "unsettled_time",
+          "nonexistent_local_time",
+          "conflicting_evidence",
+          "interval_conflict",
+          "held_by_existing_run",
+          "duplicate_member",
+          "published_tile",
+          "other"
+        ],
+        "enum_default": "other"
+      }
+    },
+    {
       "id": "journal.cli.importer.audio.archive.members.failed",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e6661696c6564",
       "namespace": "journal.cli.importer.audio.archive.members",
@@ -53149,6 +53251,59 @@
       "arguments": [
         {
           "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.audio.archive.members.included",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e696e636c75646564",
+      "namespace": "journal.cli.importer.audio.archive.members",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.audio.archive.members.row",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e726f77",
+      "namespace": "journal.cli.importer.audio.archive.members",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "bytes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "duration",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "state",
           "type": "string",
           "numeric_style": null,
           "min": null,
@@ -136172,8 +136327,8 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e756e73616665",
       "namespace": "journal.cli.transcribe.claim.lock.entry",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.transcribe.claim.lock.entry.wrong.kind",
       "format_intent": "text",
       "arguments": [
         {
@@ -136193,6 +136348,45 @@
       ],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.claim.lock.entry.wrong.kind",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64",
+      "namespace": "journal.cli.transcribe.claim.lock.entry.wrong",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "kind",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "kind",
+        "type": "string",
+        "enum_values": [
+          "directory",
+          "symlink",
+          "fifo",
+          "socket",
+          "reparse_point",
+          "other"
+        ],
+        "enum_default": "other"
+      }
     },
     {
       "id": "journal.cli.transcribe.claim.lock.invalid",
@@ -136306,8 +136500,8 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e756e73616665",
       "namespace": "journal.cli.transcribe.claim.lock.parent",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.transcribe.claim.lock.parent.wrong.kind",
       "format_intent": "text",
       "arguments": [
         {
@@ -136327,6 +136521,45 @@
       ],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.claim.lock.parent.wrong.kind",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64",
+      "namespace": "journal.cli.transcribe.claim.lock.parent.wrong",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "kind",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "kind",
+        "type": "string",
+        "enum_values": [
+          "regular_file",
+          "symlink",
+          "fifo",
+          "socket",
+          "reparse_point",
+          "other"
+        ],
+        "enum_default": "other"
+      }
     },
     {
       "id": "journal.cli.transcribe.claim.parent.missing",
@@ -142675,6 +142908,33 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e65786974",
       "namespace": "journal.cli.transcribe.sound.helper",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.cli.transcribe.sound.helper.exit.code",
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "code",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stderr",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.sound.helper.exit.code",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e636f6465",
+      "namespace": "journal.cli.transcribe.sound.helper.exit",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
@@ -142686,6 +142946,26 @@
           "min": null,
           "max": null
         },
+        {
+          "name": "stderr",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.sound.helper.exit.stopped",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e73746f70706564",
+      "namespace": "journal.cli.transcribe.sound.helper.exit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
         {
           "name": "stderr",
           "type": "string",
@@ -142806,12 +143086,32 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e74696d656f7574",
       "namespace": "journal.cli.transcribe.sound.helper",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.cli.transcribe.sound.helper.timeout.seconds",
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "timeout",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.sound.helper.timeout.seconds",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e74696d656f75742e7365636f6e6473",
+      "namespace": "journal.cli.transcribe.sound.helper.timeout",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
         {
-          "name": "timeout",
+          "name": "seconds",
           "type": "string",
           "numeric_style": null,
           "min": null,
@@ -142917,6 +143217,33 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e65786974",
       "namespace": "journal.cli.transcribe.sound.probe.helper",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.cli.transcribe.sound.probe.helper.exit.code",
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "code",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stderr",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.sound.probe.helper.exit.code",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e636f6465",
+      "namespace": "journal.cli.transcribe.sound.probe.helper.exit",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
@@ -142928,6 +143255,26 @@
           "min": null,
           "max": null
         },
+        {
+          "name": "stderr",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.transcribe.sound.probe.helper.exit.stopped",
+      "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e73746f70706564",
+      "namespace": "journal.cli.transcribe.sound.probe.helper.exit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
         {
           "name": "stderr",
           "type": "string",

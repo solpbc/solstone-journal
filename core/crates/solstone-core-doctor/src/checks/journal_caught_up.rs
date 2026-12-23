@@ -102,6 +102,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             let missing_date = copy::text("journal.cli.doctor.backlog.empty.date");
             let oldest = report.oldest_day.as_deref().unwrap_or(&missing_date);
             let newest = report.newest_day.as_deref().unwrap_or(&missing_date);
+            let as_of = solstone_core_time::utc_minute_display(report.as_of_ms);
             (
                 match (report.complete, fresh, report.holds.is_empty()) {
                     (true, true, true) => context.report_form.counted(
@@ -112,7 +113,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                         ],
                     ),
@@ -124,7 +125,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                             ("holds", &holds),
                         ],
@@ -137,7 +138,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                         ],
                     ),
@@ -149,7 +150,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                             ("holds", &holds),
                         ],
@@ -162,7 +163,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                         ],
                     ),
@@ -174,7 +175,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                             ("holds", &holds),
                         ],
@@ -187,7 +188,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                         ],
                     ),
@@ -199,7 +200,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                             ("total", &report.days_total),
                             ("oldest", &oldest),
                             ("newest", &newest),
-                            ("as_of", &report.as_of_ms),
+                            ("as_of", &as_of),
                             ("bands", &bands),
                             ("holds", &holds),
                         ],

@@ -222,6 +222,13 @@ fn scan_generations(journal: &Path, report: &mut DurabilityReport, form: ReportF
                 ),
             };
             let never_admitted = total.saturating_sub(exited).saturating_sub(retired);
+            let closed_at = i64::try_from(closure.closed_at)
+                .ok()
+                .and_then(|seconds| jiff::Timestamp::from_second(seconds).ok())
+                .map_or_else(
+                    || closure.closed_at.to_string(),
+                    |at| solstone_core_time::utc_minute_display(at.as_millisecond()),
+                );
             let closed = |language: ReportForm| {
                 if closure
                     .summary
@@ -234,7 +241,7 @@ fn scan_generations(journal: &Path, report: &mut DurabilityReport, form: ReportF
                         &[
                             ("generation", &generation),
                             ("successor", &closure.successor_generation),
-                            ("time", &closure.closed_at),
+                            ("time", &closed_at),
                             ("total", &total),
                             ("exited", &exited),
                             ("retired", &retired),
@@ -248,7 +255,7 @@ fn scan_generations(journal: &Path, report: &mut DurabilityReport, form: ReportF
                         &[
                             ("generation", &generation),
                             ("successor", &closure.successor_generation),
-                            ("time", &closure.closed_at),
+                            ("time", &closed_at),
                             ("total", &total),
                             ("exited", &exited),
                             ("retired", &retired),
@@ -713,6 +720,8 @@ mod tests {
         let report = scan(journal.path(), ReportForm::Structured);
         assert_eq!(report.closed_generations.len(), 4);
         assert!(report.closed_generations[0].contains("93"));
+        assert!(report.closed_generations[0].contains("2026-09-10 00:26 UTC"));
+        assert!(!report.closed_generations[0].contains("1789000000"));
         assert!(
             report
                 .closed_generations

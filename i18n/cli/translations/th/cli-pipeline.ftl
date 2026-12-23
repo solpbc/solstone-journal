@@ -802,8 +802,6 @@ journal.cli.importer.audio.archive.admitted.line1 = ไฟล์เก็บถ�
 
 journal.cli.importer.audio.archive.changed = ไฟล์เก็บถาวรเปลี่ยนหลังดูตัวอย่าง ให้ดูตัวอย่างอีกครั้ง
 
-journal.cli.importer.audio.archive.complete.line1 = คลังไฟล์เสียง { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = บันทึก { $parts } ใน { $tiles }; รอประมวลผล { $pending } รายการ ประมวลผลแล้ว { $processed } รายการ ใช้ไม่ได้ { $unavailable } รายการ ถูกปฏิเสธ { $rejected } รายการ
 
 journal.cli.importer.audio.archive.dry.run.resume = ใช้ --audio-archive-status เพื่อตรวจสอบการรันที่เริ่มได้แล้ว
@@ -2898,8 +2896,6 @@ journal.cli.transcribe.claim.input.no.attempt = อินพุตนี้ย�
 
 journal.cli.transcribe.claim.input.not.file = อินพุตที่จะประมวลผลไม่ใช่ไฟล์ปกติ
 
-journal.cli.transcribe.claim.lock.entry.unsafe = รายการล็อกถาวรเป็น { $kind } ที่ไม่ปลอดภัย: { $path }
-
 journal.cli.transcribe.claim.lock.invalid = รายการล็อกถาวร { $name } ไม่ถูกต้อง
 
 journal.cli.transcribe.claim.lock.missing = ไม่พบไดเรกทอรีระดับบนของล็อกถาวร: { $path }
@@ -2909,8 +2905,6 @@ journal.cli.transcribe.claim.lock.mode = รายการล็อกถาว
 journal.cli.transcribe.claim.lock.namespace = รายการล็อกถาวรเปลี่ยนไประหว่างขอล็อก: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = ไดเรกทอรีระดับบนของล็อกถาวรเปลี่ยนไประหว่างขอล็อก: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = ไดเรกทอรีระดับบนของล็อกถาวรเป็น { $kind } ที่ไม่ปลอดภัย: { $path }
 
 journal.cli.transcribe.claim.parent.missing = ไม่พบไดเรกทอรีระดับบน
 
@@ -3528,8 +3522,6 @@ journal.cli.transcribe.sound.failed = ติดป้ายเสียงไม
 
 journal.cli.transcribe.sound.helper.executable = เรียกใช้ไบนารีของโปรแกรมช่วย ced ไม่ได้: { $path }
 
-journal.cli.transcribe.sound.helper.exit = โปรแกรมช่วย ced ออกด้วยรหัส { $code }: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = I/O ของโปรแกรมช่วย ced ล้มเหลว: { $detail }
 
 journal.cli.transcribe.sound.helper.large = การตอบกลับจาก ced เกิน 64 MiB
@@ -3542,8 +3534,6 @@ journal.cli.transcribe.sound.helper.response = การตอบกลับจ
 
 journal.cli.transcribe.sound.helper.spawn = เริ่มโปรแกรมช่วย ced ไม่ได้: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = โปรแกรมช่วย ced ไม่หยุดภายใน { $timeout }
-
 journal.cli.transcribe.sound.helper.unresolved = ระบุโปรแกรมช่วย ced ไม่ได้: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED ต้องใช้ตัวเรียกของโฮสต์ Windows
@@ -3553,8 +3543,6 @@ journal.cli.transcribe.sound.package.platform = CED ไม่รองรับ�
 journal.cli.transcribe.sound.package.windows.runtime = การตรวจสอบแพ็กเกจ CED สำหรับ Windows ต้องใช้รันไทม์ Windows
 
 journal.cli.transcribe.sound.prepare = ติดป้ายเสียงไม่ได้เพราะเตรียมเสียงไม่สำเร็จ: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = โปรแกรมช่วยตรวจ ced ออกด้วยรหัส { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = โปรแกรมช่วยตรวจ ced ส่งการตอบกลับที่ไม่คาดไว้: { $response }
 

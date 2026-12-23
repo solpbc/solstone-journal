@@ -738,8 +738,6 @@ journal.cli.importer.audio.archive.admitted.line1 = အသံမှတ်တမ�
 
 journal.cli.importer.audio.archive.changed = အစမ်းကြည့်ပြီးနောက် အသံမှတ်တမ်းစု ပြောင်းသွားသည်။ ထပ်မံ အစမ်းကြည့်ပါ
 
-journal.cli.importer.audio.archive.complete.line1 = အသံမှတ်တမ်းစု { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = { $tiles } တွင် { $parts } သိမ်းပြီး။ { $pending } ခု လုပ်ဆောင်ရန် စောင့်နေသည်၊ { $processed } ခု လုပ်ဆောင်ပြီး၊ { $unavailable } ခု မရနိုင်၊ { $rejected } ခု လက်မခံ
 
 journal.cli.importer.audio.archive.dry.run.resume = လက်ခံထားသည့် လုပ်ဆောင်မှုကို စစ်ဆေးရန် --audio-archive-status ကို သုံးပါ
@@ -2532,8 +2530,6 @@ journal.cli.transcribe.claim.input.no.attempt = ဤအဝင်ဒေတာအ�
 
 journal.cli.transcribe.claim.input.not.file = လုပ်ဆောင်ရန် အဝင်ဒေတာမှာ သာမန်ဖိုင် မဟုတ်ပါ
 
-journal.cli.transcribe.claim.lock.entry.unsafe = အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်းမှာ မလုံခြုံသည့် { $kind } ဖြစ်သည်: { $path }
-
 journal.cli.transcribe.claim.lock.invalid = အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်း { $name } မမှန်ပါ
 
 journal.cli.transcribe.claim.lock.missing = အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်း၏ မိခင်နေရာ မရှိပါ: { $path }
@@ -2543,8 +2539,6 @@ journal.cli.transcribe.claim.lock.mode = အမြဲသိမ်းထားသ
 journal.cli.transcribe.claim.lock.namespace = ရယူနေစဉ် အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်း ပြောင်းသွားသည်: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = ရယူနေစဉ် အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်း၏ မိခင်နေရာ ပြောင်းသွားသည်: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = အမြဲသိမ်းထားသည့် သော့ခတ်မှတ်တမ်း၏ မိခင်နေရာမှာ မလုံခြုံသည့် { $kind } ဖြစ်သည်: { $path }
 
 journal.cli.transcribe.claim.parent.missing = မိခင်ဖိုင်လမ်းညွှန် မရှိပါ
 
@@ -3162,8 +3156,6 @@ journal.cli.transcribe.sound.failed = အသံ အမှတ်အသားတ�
 
 journal.cli.transcribe.sound.helper.executable = ced အကူပရိုဂရမ်ဖိုင်ကို လည်ပတ်၍မရပါ: { $path }
 
-journal.cli.transcribe.sound.helper.exit = ced အကူပရိုဂရမ်သည် ကုဒ် { $code } ဖြင့် ထွက်သည်: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = ced အကူပရိုဂရမ် အဝင်အထွက် မအောင်မြင်ပါ: { $detail }
 
 journal.cli.transcribe.sound.helper.large = ced အဖြေက 64 MiB ကို ကျော်သွားသည်
@@ -3176,8 +3168,6 @@ journal.cli.transcribe.sound.helper.response = ced အကူပရိုဂရ�
 
 journal.cli.transcribe.sound.helper.spawn = ced အကူပရိုဂရမ်ကို စတင်၍မရပါ: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced အကူပရိုဂရမ်သည် { $timeout } အတွင်း မထွက်ပါ
-
 journal.cli.transcribe.sound.helper.unresolved = ced အကူပရိုဂရမ်ကို ရှာဖော်၍မရပါ: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED အတွက် Windows လက်ခံစက်ပေါ်မှ ခေါ်သည့် ပရိုဂရမ် လိုသည်
@@ -3187,8 +3177,6 @@ journal.cli.transcribe.sound.package.platform = မပံ့ပိုးသည�
 journal.cli.transcribe.sound.package.windows.runtime = Windows CED ပက်ကေ့ချ်ကို စစ်ရန် Windows လည်ပတ်ပတ်ဝန်းကျင် လိုသည်
 
 journal.cli.transcribe.sound.prepare = အသံ အမှတ်အသားတပ်ရန် အသံဒေတာကို ပြင်ဆင်၍မရပါ: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်သည် ကုဒ် { $code } ဖြင့် ထွက်သည်: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်က မမျှော်လင့်သည့် အဖြေ ပြန်ပေးသည်: { $response }
 

@@ -1417,8 +1417,6 @@ journal.cli.transcribe.claim.input.no.attempt = ఇన్‌పుట్‌క�
 
 journal.cli.transcribe.claim.input.not.file = ప్రాసెస్ ఇన్‌పుట్ సాధారణ ఫైల్ కాదు
 
-journal.cli.transcribe.claim.lock.entry.unsafe = నిలిచి ఉండే లాక్ ఎంట్రీ సురక్షితం కాని { $kind }: { $path }
-
 journal.cli.transcribe.claim.lock.invalid = చెల్లని నిలిచి ఉండే లాక్ ఎంట్రీ { $name }
 
 journal.cli.transcribe.claim.lock.missing = నిలిచి ఉండే లాక్ పై డైరెక్టరీ లేదు: { $path }
@@ -1428,8 +1426,6 @@ journal.cli.transcribe.claim.lock.mode = నిలిచి ఉండే లా�
 journal.cli.transcribe.claim.lock.namespace = లాక్ తీసుకునే సమయంలో నిలిచి ఉండే లాక్ ఎంట్రీ మారింది: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = నిలిచి ఉండే లాక్ తీసుకుంటుండగా దాని పై డైరెక్టరీ మారింది: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = నిలిచి ఉండే లాక్ పై డైరెక్టరీ సురక్షితం కాదు ({ $kind }): { $path }
 
 journal.cli.transcribe.claim.parent.missing = పై డైరెక్టరీ లేదు
 
@@ -2029,8 +2025,6 @@ journal.cli.transcribe.sound.failed = ధ్వని ట్యాగింగ�
 
 journal.cli.transcribe.sound.helper.executable = ced సహాయకం బైనరీ ఎగ్జిక్యూటబుల్ కాదు: { $path }
 
-journal.cli.transcribe.sound.helper.exit = ced సహాయకం ఎగ్జిట్ { $code }: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = ced సహాయకం I/O విఫలమైంది: { $detail }
 
 journal.cli.transcribe.sound.helper.large = ced రెస్పాన్స్ 64 MiB మించింది
@@ -2043,8 +2037,6 @@ journal.cli.transcribe.sound.helper.response = ced సహాయకం రెస�
 
 journal.cli.transcribe.sound.helper.spawn = ced సహాయకం స్టార్ట్ కాలేకపోయింది: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced సహాయకం { $timeout } లోపల ఎగ్జిట్ కాలేదు
-
 journal.cli.transcribe.sound.helper.unresolved = ced సహాయకాన్ని రిజల్వ్ చేయలేకపోయింది: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED కోసం Windows హోస్ట్ కాలర్ కావాలి
@@ -2054,8 +2046,6 @@ journal.cli.transcribe.sound.package.platform = మద్దతు లేని 
 journal.cli.transcribe.sound.package.windows.runtime = Windows CED ప్యాకేజీ ధృవీకరణకు Windows రన్‌టైమ్ కావాలి
 
 journal.cli.transcribe.sound.prepare = ధ్వని ట్యాగింగ్ ఆడియోను సిద్ధం చేయలేకపోయింది: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = ced ప్రోబ్ సహాయకం ఎగ్జిట్ { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced ప్రోబ్ సహాయకం ఊహించని రెస్పాన్స్ ఇచ్చింది: { $response }
 
@@ -3236,8 +3226,6 @@ journal.cli.importer.audio.archive.span.range = { $first } నుండి { $la
 journal.cli.importer.audio.archive.left.out.inline = మినహాయించినవి: { $counts }
 
 journal.cli.importer.audio.archive.progress.saved = సేవ్ అయినవి: { $saved } (మొత్తం: { $total }, { $tiles })
-
-journal.cli.importer.audio.archive.complete.line1 = ఆడియో ఆర్కైవ్ { $operation }: { $run_id }
 
 journal.cli.importer.audio.archive.complete.line2 = సేవ్ అయినవి: { $parts } ({ $tiles }); ప్రాసెసింగ్ కోసం వేచి ఉన్నవి: { $pending }, ప్రాసెస్ అయినవి: { $processed }, అందుబాటులో లేనివి: { $unavailable }, తిరస్కరించినవి: { $rejected }
 

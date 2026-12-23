@@ -1,0 +1,33 @@
+{
+  "description": "One recording in the list of an audio archive import.",
+  "context": "Printed by the command line. $name is a file name. $bytes and $duration are whole numbers, and $duration is in milliseconds. $state is \"included\", or a short phrase saying why the recording was left out, like \"the recording is empty\".",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "bytes",
+      "type": "string"
+    },
+    {
+      "name": "duration",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fae6ccdc12bf83fa0ff2ab8c87631b5721dec6a03ecbb66e2363585694820d2e",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

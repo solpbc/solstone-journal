@@ -1,0 +1,21 @@
+{
+  "description": "The helper that recognizes sounds took too long.",
+  "context": "Printed by the command line. ced is a program's name. $seconds is 30.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "seconds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d1ea88ae2f56301c923ada54712e0358099549eff76d95d2c8c5c4c2780f75f8",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -3,6 +3,7 @@
 
 //! Audio archive command execution and dispatch.
 
+use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -12,8 +13,8 @@ use sha2::{Digest, Sha256};
 use solstone_core_import::audio_archive::{
     ArchiveFault, ArchiveProgressPhase, ArchiveStore, AudioArchiveError, AudioArchiveMaterializer,
     AudioArchiveMemberInput, AudioArchiveProgress, AudioArchivePublishOptions,
-    AudioArchivePublishSeams, AudioArchiveSettings, MemberDisposition, prepare_audio_archive_plan,
-    publish_audio_archive, read_matching_archive_run,
+    AudioArchivePublishSeams, AudioArchiveSettings, LeftOutReason, MemberDisposition,
+    SourceRejection, prepare_audio_archive_plan, publish_audio_archive, read_matching_archive_run,
 };
 use solstone_core_import::cli_render::CliRun;
 
@@ -82,6 +83,77 @@ fn cardinal(locale: &str, id: &str, count: u64) -> String {
             ("count", solstone_core_cli_copy::Value::String(&count_str)),
         ],
     )
+}
+
+/// A reason a recording was left out, in the reader's words.
+fn left_out_reason(locale: &str, reason: &str) -> String {
+    solstone_core_cli_copy::display_for(
+        locale,
+        "journal.cli.importer.audio.archive.left.out.reason",
+        [("reason", &reason)],
+    )
+}
+
+/// Each reason recordings were left out, with how many.
+fn left_out_counts(locale: &str, counts: &BTreeMap<String, usize>) -> Vec<String> {
+    counts
+        .iter()
+        .map(|(reason, count)| {
+            solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.importer.audio.archive.left.out.count",
+                [
+                    ("reason", &left_out_reason(locale, reason)),
+                    ("count", count),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// The line that says what was left out, or nothing when nothing was.
+fn left_out_line(locale: &str, counts: &BTreeMap<String, usize>) -> String {
+    if counts.is_empty() {
+        return String::new();
+    }
+    let line = solstone_core_cli_copy::display_for(
+        locale,
+        "journal.cli.importer.audio.archive.left.out.inline",
+        [("counts", &left_out_counts(locale, counts).join("; "))],
+    );
+    format!("{line}\n")
+}
+
+fn source_rejection_key(cause: &SourceRejection) -> &'static str {
+    match cause {
+        SourceRejection::Unreadable => "unreadable",
+        SourceRejection::Unsupported => "unsupported",
+        SourceRejection::Changed => "changed",
+        SourceRejection::HeldByExistingRun => "held_by_existing_run",
+    }
+}
+
+/// Whether a recording is in the run, or why it isn't.
+fn member_state(
+    locale: &str,
+    disposition: &MemberDisposition,
+    rejection: Option<&SourceRejection>,
+) -> String {
+    let reason = match (rejection, disposition) {
+        (Some(cause), _)
+        | (None, MemberDisposition::LeftOut(LeftOutReason::SourceRejected { cause })) => {
+            source_rejection_key(cause)
+        }
+        (None, MemberDisposition::LeftOut(reason)) => reason.kind_key(),
+        (None, MemberDisposition::Included) => {
+            return solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.importer.audio.archive.members.included",
+                &[],
+            );
+        }
+    };
+    left_out_reason(locale, reason)
 }
 
 pub fn run_audio_archive_with(
@@ -244,13 +316,8 @@ fn save(
                 "journal.cli.importer.audio.archive.span.line",
                 [("span", &span)],
             );
-            let left_out = format!("{:?}", plan.size.left_out);
-            let line3 = solstone_core_cli_copy::display_for(
-                locale,
-                "journal.cli.importer.audio.archive.left.out.inline",
-                [("counts", &left_out)],
-            );
-            format!("{line1}\n{line2}\n{line3}\n")
+            let left_out = left_out_line(locale, &plan.size.left_out);
+            format!("{line1}\n{line2}\n{left_out}")
         }));
     }
     let matching = match &options.resume {
@@ -332,7 +399,7 @@ fn save(
     } else {
         let line1 = solstone_core_cli_copy::display_for(
             locale,
-            "journal.cli.importer.audio.archive.complete.line1",
+            "journal.cli.importer.audio.archive.complete.run",
             [("operation", &operation), ("run_id", &result.import_id)],
         );
         let parts = cardinal(
@@ -357,13 +424,8 @@ fn save(
                 ("rejected", &status.rejected_parts),
             ],
         );
-        let left_out = format!("{:?}", status.size.left_out);
-        let line3 = solstone_core_cli_copy::display_for(
-            locale,
-            "journal.cli.importer.audio.archive.left.out.inline",
-            [("counts", &left_out)],
-        );
-        format!("{line1}\n{line2}\n{line3}\n")
+        let left_out = left_out_line(locale, &status.size.left_out);
+        format!("{line1}\n{line2}\n{left_out}")
     }))
 }
 
@@ -439,13 +501,8 @@ fn write_progress(
             "journal.cli.importer.audio.archive.span.line",
             [("span", &span)],
         );
-        let left_out = format!("{:?}", event.status.size.left_out);
-        let line3 = solstone_core_cli_copy::display_for(
-            locale,
-            "journal.cli.importer.audio.archive.left.out.inline",
-            [("counts", &left_out)],
-        );
-        writeln!(stdout, "{line1}\n{line2}\n{line3}")?;
+        let left_out = left_out_line(locale, &event.status.size.left_out);
+        write!(stdout, "{line1}\n{line2}\n{left_out}")?;
     } else {
         let locale = solstone_core_cli_copy::cli_locale();
         let total = cardinal(
@@ -540,8 +597,8 @@ pub fn run_audio_archive_status(run_id: &str, json: bool, journal: &Path) -> Cli
                     &[],
                 )
             ));
-            for (reason, count) in &status.size.left_out {
-                out.push_str(&format!("  {reason}: {count}\n"));
+            for line in left_out_counts(locale, &status.size.left_out) {
+                out.push_str(&format!("  {line}\n"));
             }
         }
         success(out)
@@ -594,17 +651,18 @@ pub fn run_audio_archive_members(
             )
         );
         for member in &members {
-            let disp_str = match &member.disposition {
-                MemberDisposition::Included => "included",
-                MemberDisposition::LeftOut(reason) => reason.kind_key(),
-            };
-            out.push_str(&format!(
-                "  {} ({} bytes, {} ms): disposition={disp_str} rejection={:?}\n",
-                member.original_relative_name,
-                member.byte_len,
-                member.duration_ms,
-                member.save_rejection,
-            ));
+            let state = member_state(locale, &member.disposition, member.save_rejection.as_ref());
+            let row = solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.importer.audio.archive.members.row",
+                [
+                    ("name", &member.original_relative_name),
+                    ("bytes", &member.byte_len),
+                    ("duration", &member.duration_ms),
+                    ("state", &state),
+                ],
+            );
+            out.push_str(&format!("  {row}\n"));
         }
         success(out)
     }
@@ -623,5 +681,92 @@ fn failure(stdout: &str, stderr: &str, exit_code: i32) -> CliRun {
         stdout: stdout.to_owned(),
         stderr: stderr.to_owned(),
         exit_code,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solstone_core_import::audio_archive::IntervalConflictPayload;
+
+    #[test]
+    fn every_reason_a_recording_is_left_out_has_its_own_words() {
+        let left_out = |cause| MemberDisposition::LeftOut(LeftOutReason::SourceRejected { cause });
+        let read = |disposition: &MemberDisposition, rejection: Option<&SourceRejection>| {
+            member_state("en-US", disposition, rejection)
+        };
+        let included = read(&MemberDisposition::Included, None);
+        let mut states = vec![included, left_out_reason("en-US", "source_rejected")];
+        for cause in [
+            SourceRejection::Unreadable,
+            SourceRejection::Unsupported,
+            SourceRejection::Changed,
+        ] {
+            let state = read(&left_out(cause), None);
+            // A file that failed while it was being saved says why, too.
+            assert_eq!(read(&MemberDisposition::Included, Some(&cause)), state);
+            states.push(state);
+        }
+        let held = read(
+            &MemberDisposition::LeftOut(LeftOutReason::HeldByExistingRun),
+            None,
+        );
+        assert_eq!(
+            read(&left_out(SourceRejection::HeldByExistingRun), None),
+            held
+        );
+        states.push(held);
+        for reason in [
+            LeftOutReason::BadDuration,
+            LeftOutReason::UnsettledTime,
+            LeftOutReason::NonexistentLocalTime,
+            LeftOutReason::ConflictingEvidence,
+            LeftOutReason::IntervalConflict(IntervalConflictPayload {
+                day: "20260811".to_owned(),
+                segment_key: "120000_300".to_owned(),
+                conflicting_byte_len: 1,
+                conflicting_sha256: "a".to_owned(),
+                conflicting_occurrence: "b".to_owned(),
+            }),
+            LeftOutReason::DuplicateMember,
+            LeftOutReason::PublishedTile {
+                day: "20260811".to_owned(),
+                segment_key: "120000_300".to_owned(),
+            },
+        ] {
+            states.push(read(&MemberDisposition::LeftOut(reason), None));
+        }
+        // A reason saved by a newer journal still reads as a sentence.
+        states.push(left_out_reason("en-US", "a_reason_from_later"));
+        for (index, state) in states.iter().enumerate() {
+            assert!(!state.contains('_'), "{state}");
+            assert!(!states[..index].contains(state), "{state}");
+        }
+    }
+
+    #[test]
+    fn a_run_that_started_continued_or_had_nothing_to_do_says_which() {
+        let line = |operation: &str| {
+            solstone_core_cli_copy::display_for(
+                "en-US",
+                "journal.cli.importer.audio.archive.complete.run",
+                [("operation", &operation), ("run_id", &"20261223_140500")],
+            )
+        };
+        let lines = [line("new"), line("resume"), line("unchanged")];
+        assert!(lines.iter().all(|line| line.contains("20261223_140500")));
+        assert!(lines[0] != lines[1] && lines[1] != lines[2] && lines[0] != lines[2]);
+    }
+
+    #[test]
+    fn the_left_out_line_counts_each_reason_and_says_nothing_about_none() {
+        assert_eq!(left_out_line("en-US", &BTreeMap::new()), "");
+        let counts = BTreeMap::from([
+            ("bad_duration".to_owned(), 2),
+            ("published_tile".to_owned(), 31),
+        ]);
+        let line = left_out_line("en-US", &counts);
+        assert!(line.ends_with('\n') && line.contains('2') && line.contains("31"));
+        assert!(!line.contains(['{', '"', '_']), "{line}");
     }
 }

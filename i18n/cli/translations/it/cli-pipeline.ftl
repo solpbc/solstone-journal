@@ -822,8 +822,6 @@ journal.cli.importer.audio.archive.admitted.line1 = archivio audio { $run_id }: 
 
 journal.cli.importer.audio.archive.changed = l'archivio audio è cambiato dopo l'anteprima; mostra di nuovo l'anteprima
 
-journal.cli.importer.audio.archive.complete.line1 = archivio audio { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = salvato: { $parts } in { $tiles }; in attesa di elaborazione: { $pending }, elaborate: { $processed }, non disponibili: { $unavailable }, rifiutate: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = usa --audio-archive-status per controllare lo stato di un'esecuzione già ammessa
@@ -3064,8 +3062,6 @@ journal.cli.transcribe.claim.input.no.attempt = nessun tentativo di generare un 
 
 journal.cli.transcribe.claim.input.not.file = l'input di elaborazione non è un file regolare
 
-journal.cli.transcribe.claim.lock.entry.unsafe = l'elemento del blocco persistente non è sicuro ({ $kind }): { $path }
-
 journal.cli.transcribe.claim.lock.invalid = elemento del blocco persistente non valido: { $name }
 
 journal.cli.transcribe.claim.lock.missing = manca la directory superiore del blocco persistente: { $path }
@@ -3075,8 +3071,6 @@ journal.cli.transcribe.claim.lock.mode = permessi della voce di blocco persisten
 journal.cli.transcribe.claim.lock.namespace = l'elemento del blocco persistente è cambiato durante l'acquisizione: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = la directory superiore del blocco persistente è cambiata durante l'acquisizione: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = la directory superiore del blocco persistente non è sicura ({ $kind }): { $path }
 
 journal.cli.transcribe.claim.parent.missing = manca la directory superiore
 
@@ -3708,8 +3702,6 @@ journal.cli.transcribe.sound.failed = l'etichettatura del suono non è riuscita:
 
 journal.cli.transcribe.sound.helper.executable = il binario dell'ausiliario ced non è eseguibile: { $path }
 
-journal.cli.transcribe.sound.helper.exit = l'ausiliario ced è terminato con codice { $code }: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = l'I/O dell'ausiliario ced non è riuscito: { $detail }
 
 journal.cli.transcribe.sound.helper.large = la risposta di ced ha superato 64 MiB
@@ -3722,8 +3714,6 @@ journal.cli.transcribe.sound.helper.response = la risposta dell'ausiliario ced n
 
 journal.cli.transcribe.sound.helper.spawn = non è stato possibile avviare l'ausiliario ced: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = l'ausiliario ced non è terminato entro { $timeout }
-
 journal.cli.transcribe.sound.helper.unresolved = non è stato possibile risolvere l'ausiliario ced: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED deve essere chiamato dall'host Windows
@@ -3733,8 +3723,6 @@ journal.cli.transcribe.sound.package.platform = piattaforma CED non supportata {
 journal.cli.transcribe.sound.package.windows.runtime = la verifica del pacchetto CED di Windows richiede un ambiente di esecuzione Windows
 
 journal.cli.transcribe.sound.prepare = non è stato possibile preparare l'audio per l'etichettatura del suono: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = l'ausiliario di sonda ced è terminato con codice { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = l'ausiliario di sonda ced ha restituito una risposta inattesa: { $response }
 

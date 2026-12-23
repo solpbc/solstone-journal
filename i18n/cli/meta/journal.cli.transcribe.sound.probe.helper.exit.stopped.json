@@ -1,0 +1,21 @@
+{
+  "description": "The system or another program stopped the check of the helper that recognizes sounds.",
+  "context": "Printed by the command line. ced is a program's name. $stderr is what the helper printed, in English.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "stderr",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "27c36d5e0da33cb1619a3092cf639c9ec36de68f51fd3c4f4b5d88b943604cf4",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

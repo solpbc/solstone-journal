@@ -1,6 +1,6 @@
 {
-  "description": "Journal command-line text for durability closed.",
-  "context": "Journal command-line text for durability closed.",
+  "description": "What an earlier start of the journal left behind when the next one closed it.",
+  "context": "Printed by journal doctor. Each start of the journal has a number, its generation. An admission is a program that generation let run. $time is a date and time in UTC, like \"2026-12-23 14:05 UTC\".",
   "bundles": [
     "journal-cli"
   ],
@@ -40,7 +40,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "4b0a3f15930ecff0ce9ca6ca4e15ee690318cce8843230eae4a575c6c3611046",
+  "source_revision": "2d3685738193b1638b9ba71a6f909ff4170924da1b4862769a837a1fad2ff659",
   "max_length": 511,
   "risk": "routine",
   "auto_merge": true,

@@ -1,0 +1,25 @@
+{
+  "description": "The check of the helper that recognizes sounds stopped with an error.",
+  "context": "Printed by the command line. ced is a program's name. $code is a whole number. $stderr is what the helper printed, in English.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "stderr",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "66195b2cec5f12eed0da4816731edfe35a96e2185416a69afe8a191ee7d56fbe",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

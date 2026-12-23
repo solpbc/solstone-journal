@@ -1,6 +1,6 @@
 {
-  "description": "Journal command-line text for indexer receipt full finished.",
-  "context": "Journal command-line text for indexer receipt full finished.",
+  "description": "The last time the search index was updated.",
+  "context": "Printed by the journal indexer status command. The scan was full: it read everything again. The numbers count files. $time is a date and time in UTC, like \"2026-12-23 14:05 UTC\".",
   "bundles": [
     "journal-cli"
   ],
@@ -23,7 +23,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "ec02f95d667d26af8cbb7019e5c4776096da9e4bd7d8df594ad301802c356f79",
+  "source_revision": "e237a014ade3bd93a1c4d0abadc6a01b01fa3516eea62416f4ab5cad19c56e95",
   "max_length": 127,
   "risk": "routine",
   "auto_merge": true,

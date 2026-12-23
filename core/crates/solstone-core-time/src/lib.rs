@@ -124,6 +124,17 @@ pub fn utc_display(ts: Timestamp) -> String {
     out
 }
 
+/// A stored count of milliseconds since 1970 for people: `YYYY-MM-DD HH:MM UTC`.
+/// A count no calendar reaches is shown as it is.
+#[must_use]
+pub fn utc_minute_display(ms: i64) -> String {
+    let Ok(ts) = Timestamp::from_millisecond(ms) else {
+        return ms.to_string();
+    };
+    let dt = Offset::UTC.to_datetime(ts);
+    format!("{} {:02}:{:02} UTC", dt.date(), dt.hour(), dt.minute())
+}
+
 /// A zoned time for people and logs, with its numeric offset:
 /// `YYYY-MM-DD HH:MM:SS[.fraction] ±HH:MM`.
 #[must_use]

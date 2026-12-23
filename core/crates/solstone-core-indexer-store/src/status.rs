@@ -345,7 +345,7 @@ impl IndexStatus {
                     solstone_core_cli_copy::display_for(
                         locale,
                         "journal.cli.journal.indexer.receipt.full.stopped",
-                        [("time", &(scan.finished_at_ms)), ("error", &(error))]
+                        [("time", &finished(scan)), ("error", &(error))]
                     )
                 ),
                 (true, None) => format!(
@@ -354,7 +354,7 @@ impl IndexStatus {
                         locale,
                         "journal.cli.journal.indexer.receipt.full.finished",
                         [
-                            ("time", &(scan.finished_at_ms)),
+                            ("time", &finished(scan)),
                             ("indexed", &(scan.indexed)),
                             ("removed", &(scan.removed)),
                             ("failed", &(scan.failed))
@@ -366,7 +366,7 @@ impl IndexStatus {
                     solstone_core_cli_copy::display_for(
                         locale,
                         "journal.cli.journal.indexer.receipt.light.stopped",
-                        [("time", &(scan.finished_at_ms)), ("error", &(error))]
+                        [("time", &finished(scan)), ("error", &(error))]
                     )
                 ),
                 (false, None) => format!(
@@ -375,7 +375,7 @@ impl IndexStatus {
                         locale,
                         "journal.cli.journal.indexer.receipt.light.finished",
                         [
-                            ("time", &(scan.finished_at_ms)),
+                            ("time", &finished(scan)),
                             ("indexed", &(scan.indexed)),
                             ("removed", &(scan.removed)),
                             ("failed", &(scan.failed))
@@ -394,6 +394,10 @@ impl IndexStatus {
         });
         out
     }
+}
+
+fn finished(scan: &ScanReceipt) -> String {
+    solstone_core_time::utc_minute_display(scan.finished_at_ms)
 }
 
 fn sample(paths: &BTreeSet<String>) -> Vec<&str> {

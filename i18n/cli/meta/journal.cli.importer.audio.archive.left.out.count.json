@@ -1,0 +1,25 @@
+{
+  "description": "A reason recordings were left out of an audio archive import, with how many.",
+  "context": "Printed by the command line, on a line of its own under \"left out:\", or several in a row after \"left out:\" on one line. $reason is a short phrase like \"the recording is empty\". $count is a whole number.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "reason",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9c2fbe1d813ae2ea46e13d1563baef92405c6c61131a3901906f107fbc50b818",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

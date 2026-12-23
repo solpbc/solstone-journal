@@ -1543,6 +1543,21 @@ mod audio_archive {
         let parsed: serde_json::Value = serde_json::from_str(&run.stdout).unwrap();
         assert_eq!(parsed["tiles"], 0);
         assert_eq!(parsed["left_out"]["conflicting_evidence"], 1);
+
+        let run = run_at(
+            journal.path(),
+            &[
+                "--audio-archive",
+                manifest_file.to_str().unwrap(),
+                "--dry-run",
+            ],
+            |name| (name == "SOL_SKIP_SUPERVISOR_CHECK").then(|| "1".to_owned()),
+            || false,
+        );
+        assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
+        let left_out = run.stdout.lines().last().unwrap();
+        assert!(left_out.contains('1'), "{left_out}");
+        assert!(!left_out.contains(['{', '"', '_']), "{left_out}");
     }
 
     #[test]
@@ -1636,7 +1651,15 @@ mod audio_archive {
         );
         assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
         assert!(!run.stdout.contains("audio archive preview:"));
-        assert!(run.stdout.contains("audio archive new:"));
+        assert!(run.stdout.contains(&solstone_core_cli_copy::display_for(
+            solstone_core_cli_copy::cli_locale(),
+            "journal.cli.importer.audio.archive.complete.run",
+            [("operation", &"new"), ("run_id", &"")],
+        )));
+        // Nothing was left out, so nothing says so, and no line shows a value
+        // the way the program writes it.
+        assert!(!run.stdout.contains("left out"), "{}", run.stdout);
+        assert!(!run.stdout.contains("{}"), "{}", run.stdout);
     }
 
     #[test]
@@ -1685,7 +1708,9 @@ mod audio_archive {
         );
         assert_eq!(members_run.exit_code, 0);
         assert!(members_run.stdout.contains("audio archive members:"));
-        assert!(members_run.stdout.contains("disposition=included"));
+        let row = members_run.stdout.lines().nth(1).unwrap();
+        assert!(row.contains("rec.opus"), "{row}");
+        assert!(!row.contains("None") && !row.contains('='), "{row}");
     }
 
     #[test]

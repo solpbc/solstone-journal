@@ -1288,8 +1288,6 @@ journal.cli.importer.audio.archive.admitted.line1 = acervo de áudio { $run_id }
 
 journal.cli.importer.audio.archive.changed = o acervo de áudio mudou depois da prévia; veja a prévia novamente
 
-journal.cli.importer.audio.archive.complete.line1 = acervo de áudio { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = salvo: { $parts } em { $tiles }; aguardando processamento: { $pending }, processados: { $processed }, indisponíveis: { $unavailable }, recusados: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = use --audio-archive-status para examinar uma execução admitida

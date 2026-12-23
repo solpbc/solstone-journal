@@ -156,12 +156,12 @@ impl fmt::Display for ExistingParentLockError {
             }
             Self::UnsafeParent { parent, kind } => write!(
                 formatter,
-                "persistent lock parent is an unsafe {kind}: {}",
+                "persistent lock parent is not a plain directory ({kind}): {}",
                 parent.display()
             ),
             Self::UnsafeLockEntry { path, kind } => write!(
                 formatter,
-                "persistent lock entry is an unsafe {kind}: {}",
+                "persistent lock entry is not a regular file ({kind}): {}",
                 path.display()
             ),
             Self::WrongMode { path, observed } => write!(

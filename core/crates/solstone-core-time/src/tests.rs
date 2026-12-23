@@ -2203,6 +2203,17 @@ fn rfc3339_forms() {
 }
 
 #[test]
+fn a_stored_count_of_milliseconds_reads_as_a_date_and_a_time() {
+    assert_eq!(
+        utc_minute_display(1_766_484_059_999),
+        "2025-12-23 10:00 UTC"
+    );
+    assert_eq!(utc_minute_display(0), "1970-01-01 00:00 UTC");
+    assert_eq!(utc_minute_display(-1), "1969-12-31 23:59 UTC");
+    assert_eq!(utc_minute_display(i64::MAX), i64::MAX.to_string());
+}
+
+#[test]
 fn utc_and_civil_forms() {
     assert_eq!(utc_rfc3339(ts(0, 0)), "1970-01-01T00:00:00+00:00");
     assert_eq!(utc_iso(ts(0, 0)), "1970-01-01T00:00:00Z");

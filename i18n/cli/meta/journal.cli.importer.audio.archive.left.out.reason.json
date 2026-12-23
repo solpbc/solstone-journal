@@ -1,0 +1,41 @@
+{
+  "description": "Why a recording was left out of an audio archive import.",
+  "context": "Printed by the command line, about one recording or several. It stands before a count, as in \"the recording is empty: 3\", and after a file's name, as in \"rec.opus (2048 bytes, 1000 ms): the recording is empty\", so write it as a short phrase that needs no number.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "f638174b1406e8365c7484d9ffc5f1532be66f90474a237a1e546a65210f2af0",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "reason",
+    "type": "string",
+    "enum_values": [
+      "source_rejected",
+      "unreadable",
+      "unsupported",
+      "changed",
+      "bad_duration",
+      "unsettled_time",
+      "nonexistent_local_time",
+      "conflicting_evidence",
+      "interval_conflict",
+      "held_by_existing_run",
+      "duplicate_member",
+      "published_tile",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}

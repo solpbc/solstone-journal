@@ -802,8 +802,6 @@ journal.cli.importer.audio.archive.admitted.line1 = 音频存档 { $run_id }：{
 
 journal.cli.importer.audio.archive.changed = 音频存档在预览后已改变；再次预览
 
-journal.cli.importer.audio.archive.complete.line1 = 音频存档 { $operation }：{ $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = 已在 { $tiles }中保存 { $parts }；{ $pending } 个待处理，{ $processed } 个已处理，{ $unavailable } 个不可用，{ $rejected } 个已拒绝
 
 journal.cli.importer.audio.archive.dry.run.resume = 用 --audio-archive-status 查看一次已准入的运行
@@ -2894,8 +2892,6 @@ journal.cli.transcribe.claim.input.no.attempt = 此输入缺少输出尝试记�
 
 journal.cli.transcribe.claim.input.not.file = 处理输入不是普通文件
 
-journal.cli.transcribe.claim.lock.entry.unsafe = 持久锁项是不安全的 { $kind }：{ $path }
-
 journal.cli.transcribe.claim.lock.invalid = 无效的持久锁项 { $name }
 
 journal.cli.transcribe.claim.lock.missing = 持久锁的父目录缺失：{ $path }
@@ -2905,8 +2901,6 @@ journal.cli.transcribe.claim.lock.mode = 持久锁项的权限模式为 { $mode 
 journal.cli.transcribe.claim.lock.namespace = 获取期间持久锁项已更改：{ $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = 获取期间持久锁的父目录已更改：{ $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = 持久锁的父目录是不安全的 { $kind }：{ $path }
 
 journal.cli.transcribe.claim.parent.missing = 缺少父目录
 
@@ -3524,8 +3518,6 @@ journal.cli.transcribe.sound.failed = 声音标注失败：{ $error }
 
 journal.cli.transcribe.sound.helper.executable = ced 辅助程序二进制文件不可执行：{ $path }
 
-journal.cli.transcribe.sound.helper.exit = ced 辅助程序已退出，退出码为 { $code }：{ $stderr }
-
 journal.cli.transcribe.sound.helper.io = ced 辅助程序输入和输出失败：{ $detail }
 
 journal.cli.transcribe.sound.helper.large = ced 响应已超过 64 MiB
@@ -3538,8 +3530,6 @@ journal.cli.transcribe.sound.helper.response = ced 辅助程序响应不是有�
 
 journal.cli.transcribe.sound.helper.spawn = ced 辅助程序无法启动：{ $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced 辅助程序未在 { $timeout } 内退出
-
 journal.cli.transcribe.sound.helper.unresolved = ced 辅助程序尚未解析：{ $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED 需要 Windows 主机调用方
@@ -3549,8 +3539,6 @@ journal.cli.transcribe.sound.package.platform = 不支持的 CED 平台 { $os }/
 journal.cli.transcribe.sound.package.windows.runtime = Windows CED 软件包验证需要 Windows 运行时
 
 journal.cli.transcribe.sound.prepare = 声音标注无法准备音频：{ $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = ced 探测辅助程序已退出，退出码为 { $code }：{ $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced 探测辅助程序返回了意外的响应：{ $response }
 

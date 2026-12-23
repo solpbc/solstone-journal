@@ -4437,6 +4437,9 @@ fn whole_journal_progress_requires_fresh_complete_inspection_and_reports_each_ba
     let row = result("journal_caught_up", &context);
     assert_eq!(row.status, Status::Ok);
     assert!(row.detail.contains("inspected 0 of 0 days"));
+    let as_of = solstone_core_time::utc_minute_display(report.as_of_ms);
+    assert!(row.detail.contains(&as_of), "{}", row.detail);
+    assert!(!row.detail.contains(&report.as_of_ms.to_string()));
     for band in 1..=6 {
         assert!(row.detail.contains(&format!("band {band}:")));
     }

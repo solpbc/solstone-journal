@@ -822,8 +822,6 @@ journal.cli.importer.audio.archive.admitted.line1 = archive { $run_id } : { $me
 
 journal.cli.importer.audio.archive.changed = l’archive a changé depuis l’aperçu. affiche un nouvel aperçu
 
-journal.cli.importer.audio.archive.complete.line1 = archive audio : { $run_id } ({ $operation })
-
 journal.cli.importer.audio.archive.complete.line2 = enregistré { $parts } dans { $tiles } ; { $pending } en attente de traitement, { $processed } traitées, { $unavailable } indisponibles, { $rejected } refusées
 
 journal.cli.importer.audio.archive.dry.run.resume = utilise --audio-archive-status pour examiner une importation admise
@@ -3064,8 +3062,6 @@ journal.cli.transcribe.claim.input.no.attempt = aucune tentative de sortie pour 
 
 journal.cli.transcribe.claim.input.not.file = l’entrée de traitement n’est pas un fichier ordinaire
 
-journal.cli.transcribe.claim.lock.entry.unsafe = entrée de verrou persistant non sûre de type { $kind } : { $path }
-
 journal.cli.transcribe.claim.lock.invalid = entrée de verrou persistant { $name } non valide
 
 journal.cli.transcribe.claim.lock.missing = parent du verrou persistant manquant : { $path }
@@ -3075,8 +3071,6 @@ journal.cli.transcribe.claim.lock.mode = mode { $mode } pour l’entrée de verr
 journal.cli.transcribe.claim.lock.namespace = l’entrée de verrou persistant a changé pendant l’acquisition : { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = le parent du verrou persistant a changé pendant l’acquisition : { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = parent du verrou persistant non sûr de type { $kind } : { $path }
 
 journal.cli.transcribe.claim.parent.missing = répertoire parent manquant
 
@@ -3708,8 +3702,6 @@ journal.cli.transcribe.sound.failed = échec de l’étiquetage audio : { $erro
 
 journal.cli.transcribe.sound.helper.executable = le binaire auxiliaire ced n’est pas exécutable : { $path }
 
-journal.cli.transcribe.sound.helper.exit = le programme auxiliaire ced s’est terminé avec le code { $code } : { $stderr }
-
 journal.cli.transcribe.sound.helper.io = erreur d’E/S du programme auxiliaire ced : { $detail }
 
 journal.cli.transcribe.sound.helper.large = la réponse de ced a dépassé 64 MiB
@@ -3722,8 +3714,6 @@ journal.cli.transcribe.sound.helper.response = la réponse du programme auxiliai
 
 journal.cli.transcribe.sound.helper.spawn = impossible de démarrer le programme auxiliaire ced : { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = le programme auxiliaire ced ne s’est pas arrêté dans le délai de { $timeout }
-
 journal.cli.transcribe.sound.helper.unresolved = programme auxiliaire ced non résolu : { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED exige l’appelant hôte Windows
@@ -3733,8 +3723,6 @@ journal.cli.transcribe.sound.package.platform = plateforme CED non prise en char
 journal.cli.transcribe.sound.package.windows.runtime = la vérification du paquet CED Windows exige un environnement d’exécution Windows
 
 journal.cli.transcribe.sound.prepare = impossible de préparer l’audio pour l’étiquetage : { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = le programme de vérification ced s’est terminé avec le code { $code } : { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = le programme de vérification ced a renvoyé une réponse inattendue : { $response }
 

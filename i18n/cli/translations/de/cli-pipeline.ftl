@@ -812,8 +812,6 @@ journal.cli.importer.audio.archive.admitted.line1 = Archiv { $run_id }: { $membe
 
 journal.cli.importer.audio.archive.changed = das Archiv hat sich nach der Vorschau geändert; zeig die Vorschau erneut an
 
-journal.cli.importer.audio.archive.complete.line1 = Audio-Archiv { $operation }: { $run_id }
-
 journal.cli.importer.audio.archive.complete.line2 = { $parts } in { $tiles } gespeichert; noch zu verarbeiten: { $pending }, verarbeitet: { $processed }, nicht verfügbar: { $unavailable }, abgelehnt: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = nutze --audio-archive-status, um den Status eines angenommenen Laufs zu prüfen
@@ -2977,8 +2975,6 @@ journal.cli.transcribe.claim.input.no.attempt = für die Eingabe fehlt ein Versu
 
 journal.cli.transcribe.claim.input.not.file = Verarbeitungseingabe ist keine reguläre Datei
 
-journal.cli.transcribe.claim.lock.entry.unsafe = dauerhafter Sperreintrag ist unsicher ({ $kind }): { $path }
-
 journal.cli.transcribe.claim.lock.invalid = ungültiger dauerhafter Sperreintrag { $name }
 
 journal.cli.transcribe.claim.lock.missing = übergeordnetes Verzeichnis der dauerhaften Sperre fehlt: { $path }
@@ -2988,8 +2984,6 @@ journal.cli.transcribe.claim.lock.mode = dauerhafter Sperreintrag hat Modus { $m
 journal.cli.transcribe.claim.lock.namespace = dauerhafter Sperreintrag hat sich beim Erwerb geändert: { $path }
 
 journal.cli.transcribe.claim.lock.parent.changed = übergeordnetes Verzeichnis der dauerhaften Sperre hat sich beim Erwerb geändert: { $path }
-
-journal.cli.transcribe.claim.lock.parent.unsafe = übergeordnetes Verzeichnis der dauerhaften Sperre ist unsicher ({ $kind }): { $path }
 
 journal.cli.transcribe.claim.parent.missing = übergeordnetes Verzeichnis fehlt
 
@@ -3613,8 +3607,6 @@ journal.cli.transcribe.sound.failed = Klangmarkierung ist fehlgeschlagen: { $err
 
 journal.cli.transcribe.sound.helper.executable = ced-Helfer-Binärdatei ist nicht ausführbar: { $path }
 
-journal.cli.transcribe.sound.helper.exit = ced-Helfer wurde mit { $code } beendet: { $stderr }
-
 journal.cli.transcribe.sound.helper.io = I/O des ced-Helfers ist fehlgeschlagen: { $detail }
 
 journal.cli.transcribe.sound.helper.large = ced-Antwort hat 64 MiB überschritten
@@ -3627,8 +3619,6 @@ journal.cli.transcribe.sound.helper.response = Antwort des ced-Helfers war kein 
 
 journal.cli.transcribe.sound.helper.spawn = ced-Helfer konnte nicht gestartet werden: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced-Helfer wurde nicht innerhalb von { $timeout } beendet
-
 journal.cli.transcribe.sound.helper.unresolved = ced-Helfer nicht aufgelöst: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED erfordert den Windows-Host als Aufrufer
@@ -3638,8 +3628,6 @@ journal.cli.transcribe.sound.package.platform = nicht unterstützte CED-Plattfor
 journal.cli.transcribe.sound.package.windows.runtime = Windows-CED-Paketprüfung erfordert eine Windows-Laufzeitumgebung
 
 journal.cli.transcribe.sound.prepare = Klangmarkierung konnte Audio nicht vorbereiten: { $error }
-
-journal.cli.transcribe.sound.probe.helper.exit = ced-Sonden-Helfer wurde mit { $code } beendet: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced-Sonden-Helfer hat eine unerwartete Antwort zurückgegeben: { $response }
 

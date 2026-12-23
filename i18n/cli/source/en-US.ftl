@@ -892,13 +892,13 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] generation { $generation } was closed by the start that became generation { $successor } (unix { $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
-   *[other] generation { $generation } was closed by the start that became generation { $successor } (unix { $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
+    [one] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
+   *[other] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] generation { $generation } was closed by the start that became generation { $successor } (unix { $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
-   *[other] generation { $generation } was closed by the start that became generation { $successor } (unix { $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
+    [one] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
+   *[other] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
 }
 
 journal.cli.doctor.durability.heading.aside = internal files set aside ({ $count }):
@@ -3872,7 +3872,14 @@ journal.cli.transcribe.claim.input.no.attempt = input has no output attempt
 
 journal.cli.transcribe.claim.input.not.file = processing input is not a plain file
 
-journal.cli.transcribe.claim.lock.entry.unsafe = persistent lock entry is an unsafe { $kind }: { $path }
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] persistent lock entry must be a regular file, but it is a directory: { $path }
+    [symlink] persistent lock entry must be a regular file, but it is a symbolic link: { $path }
+    [fifo] persistent lock entry must be a regular file, but it is a named pipe: { $path }
+    [socket] persistent lock entry must be a regular file, but it is a socket: { $path }
+    [reparse_point] persistent lock entry must be a regular file, but it is a reparse point: { $path }
+   *[other] persistent lock entry is not a regular file: { $path }
+}
 
 journal.cli.transcribe.claim.lock.invalid = invalid persistent lock entry { $name }
 
@@ -3884,7 +3891,14 @@ journal.cli.transcribe.claim.lock.namespace = persistent lock entry changed duri
 
 journal.cli.transcribe.claim.lock.parent.changed = persistent lock parent changed during acquisition: { $path }
 
-journal.cli.transcribe.claim.lock.parent.unsafe = persistent lock parent is an unsafe { $kind }: { $path }
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] persistent lock parent must be a directory, but it is a regular file: { $path }
+    [symlink] persistent lock parent must be a directory, but it is a symbolic link: { $path }
+    [fifo] persistent lock parent must be a directory, but it is a named pipe: { $path }
+    [socket] persistent lock parent must be a directory, but it is a socket: { $path }
+    [reparse_point] persistent lock parent must be a directory, but it is a reparse point: { $path }
+   *[other] persistent lock parent is not a directory: { $path }
+}
 
 journal.cli.transcribe.claim.parent.missing = missing parent directory
 
@@ -4484,7 +4498,9 @@ journal.cli.transcribe.sound.failed = sound tagging failed: { $error }
 
 journal.cli.transcribe.sound.helper.executable = ced helper binary is not executable: { $path }
 
-journal.cli.transcribe.sound.helper.exit = ced helper exited { $code }: { $stderr }
+journal.cli.transcribe.sound.helper.exit.code = ced helper exited with code { $code }: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced helper was stopped before it finished: { $stderr }
 
 journal.cli.transcribe.sound.helper.io = ced helper I/O failed: { $detail }
 
@@ -4498,7 +4514,7 @@ journal.cli.transcribe.sound.helper.response = ced helper response was not valid
 
 journal.cli.transcribe.sound.helper.spawn = ced helper could not start: { $detail }
 
-journal.cli.transcribe.sound.helper.timeout = ced helper did not exit within { $timeout }
+journal.cli.transcribe.sound.helper.timeout.seconds = ced helper did not exit within { $seconds } seconds
 
 journal.cli.transcribe.sound.helper.unresolved = ced helper unresolved: { $detail }
 
@@ -4510,7 +4526,9 @@ journal.cli.transcribe.sound.package.windows.runtime = Windows CED package verif
 
 journal.cli.transcribe.sound.prepare = sound tagging could not prepare audio: { $error }
 
-journal.cli.transcribe.sound.probe.helper.exit = ced probe helper exited { $code }: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.code = ced probe helper exited with code { $code }: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced probe helper was stopped before it finished: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.unexpected = ced probe helper returned an unexpected response: { $response }
 
@@ -7030,13 +7048,13 @@ journal.cli.journal.indexer.query.unreadable = journal index is unreadable ({ $p
 
 journal.cli.journal.indexer.receipt.absent = last scan: not recorded
 
-journal.cli.journal.indexer.receipt.full.finished = last scan: full at { $time } ms, indexed { $indexed }, removed { $removed }, failed { $failed }
+journal.cli.journal.indexer.receipt.full.finished = last scan: full at { $time }, indexed { $indexed }, removed { $removed }, failed { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = last scan: full at { $time } ms stopped: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = last scan: full at { $time } stopped: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = last scan: light at { $time } ms, indexed { $indexed }, removed { $removed }, failed { $failed }
+journal.cli.journal.indexer.receipt.light.finished = last scan: light at { $time }, indexed { $indexed }, removed { $removed }, failed { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = last scan: light at { $time } ms stopped: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = last scan: light at { $time } stopped: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } must be journal-{ $rel }ative
 
@@ -7088,7 +7106,7 @@ journal.cli.journal.indexer.speaker.missing = speaker edge transcript missing fo
 
 journal.cli.journal.indexer.speaker.unresolved = speaker edge transcript unresolved for { $composite_id }
 
-journal.cli.journal.indexer.status.check = last search check: at { $time } ms, indexed { $indexed }, removed { $removed }
+journal.cli.journal.indexer.status.check = last search check: at { $time }, indexed { $indexed }, removed { $removed }
 
 journal.cli.journal.indexer.status.check.absent = last search check: not recorded
 
@@ -13412,9 +13430,31 @@ journal.cli.importer.audio.archive.span.range = { $first } to { $last }
 
 journal.cli.importer.audio.archive.left.out.inline = left out: { $counts }
 
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] the file couldn't be used
+    [unreadable] the file couldn't be read
+    [unsupported] damaged, or not a kind of file this import can use
+    [changed] the file changed after it was first read
+    [bad_duration] the recording is empty
+    [unsettled_time] the start time isn't known
+    [nonexistent_local_time] the start time was skipped by a clock change
+    [conflicting_evidence] the start times don't agree
+    [interval_conflict] overlaps another recording
+    [held_by_existing_run] already in another run
+    [duplicate_member] the same recording is already in this run
+    [published_tile] something is already saved for that time
+   *[other] another reason
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
 journal.cli.importer.audio.archive.progress.saved = saved { $saved } of { $total } ({ $tiles })
 
-journal.cli.importer.audio.archive.complete.line1 = audio archive { $operation }: { $run_id }
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] new audio archive run: { $run_id }
+    [resume] audio archive run picked up again: { $run_id }
+   *[unchanged] audio archive run, nothing left to save: { $run_id }
+}
 
 journal.cli.importer.audio.archive.complete.line2 = saved { $parts } in { $tiles }; { $pending } pending processing, { $processed } processed, { $unavailable } unavailable, { $rejected } rejected
 
@@ -13427,6 +13467,10 @@ journal.cli.importer.audio.archive.left.out.header = left out:
 journal.cli.importer.audio.archive.members.failed = audio archive members failed: { $error }
 
 journal.cli.importer.audio.archive.members.summary = audio archive members: run_id={ $run_id } offset={ $offset } count={ $count }
+
+journal.cli.importer.audio.archive.members.included = included
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
 
 journal.cli.importer.registry.preview.failed = import preview failed: { $error }
 

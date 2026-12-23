@@ -1,0 +1,35 @@
+{
+  "description": "The first line after an audio archive import finishes.",
+  "context": "Printed by the command line. A run is one import of a folder of recordings, and it can be picked up again after it stops. $run_id is the run's id, like 20261223_140500.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "operation",
+      "type": "string"
+    },
+    {
+      "name": "run_id",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "2e19d98368de37b04eeaa8a7755d7923edd914a5c3735bd23cdb65d99967b181",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "operation",
+    "type": "string",
+    "enum_values": [
+      "new",
+      "resume",
+      "unchanged"
+    ],
+    "enum_default": "unchanged"
+  }
+}

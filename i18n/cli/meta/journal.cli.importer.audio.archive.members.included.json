@@ -1,0 +1,16 @@
+{
+  "description": "A recording is part of an audio archive import.",
+  "context": "Printed by the command line after one file's name, as in \"rec.opus (2048 bytes, 1000 ms): included\". \"it\" would be the recording.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b26a7d30850fc1e95cf00554a9706d656221f3f5e18d521d8c243ae985508186",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

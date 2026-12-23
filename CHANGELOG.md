@@ -80,6 +80,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the export view, a copy you prepared on an earlier day now shows the day, not only the time.
 - on the sources view, Bluesky lines that count only one thing now read right, such as "1 item". on the experiences view, a group of one now says "1 person".
 - on the thinking view, the line about switching away from your own endpoint no longer says "your" twice.
+- in the terminal, `solstone journal indexer status` and `solstone journal doctor` now show dates and times instead of long numbers.
+- in the terminal, bringing in a folder of recordings now says in words why any were left out, and says nothing when none were.
 
 ## [2.0.119] - 2026-12-23
 

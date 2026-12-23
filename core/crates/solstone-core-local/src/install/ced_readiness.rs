@@ -580,11 +580,16 @@ pub fn probe_ced_engine_detail(
         )),
         Err(CedAnalyzeError::Exit { stderr, code }) => Err(helper_error_detail(&stderr)
             .map(CapabilityDetail::from)
-            .unwrap_or_else(|| {
-                CapabilityDetail::message(
-                    "journal.cli.transcribe.sound.probe.helper.exit",
-                    [("code", &(format!("{code:?}"))), ("stderr", &(stderr))],
-                )
+            .unwrap_or_else(|| match code {
+                Some(code) => CapabilityDetail::message(
+                    "journal.cli.transcribe.sound.probe.helper.exit.code",
+                    [("code", &code), ("stderr", &stderr)],
+                ),
+                // A signal ended it, so there is no code.
+                None => CapabilityDetail::message(
+                    "journal.cli.transcribe.sound.probe.helper.exit.stopped",
+                    [("stderr", &stderr)],
+                ),
             })),
         Err(error) => Err(error.detail().into()),
     }

@@ -85,12 +85,18 @@ pub fn claim_detail(error: &io::Error) -> MessageDetail {
                 [("path", &(parent.display()))],
             ),
             Lock::UnsafeParent { parent, kind } => MessageDetail::message(
-                "journal.cli.transcribe.claim.lock.parent.unsafe",
-                [("kind", &(kind)), ("path", &(parent.display()))],
+                "journal.cli.transcribe.claim.lock.parent.wrong.kind",
+                [
+                    ("kind", &kind.replace(' ', "_")),
+                    ("path", &(parent.display())),
+                ],
             ),
             Lock::UnsafeLockEntry { path, kind } => MessageDetail::message(
-                "journal.cli.transcribe.claim.lock.entry.unsafe",
-                [("kind", &(kind)), ("path", &(path.display()))],
+                "journal.cli.transcribe.claim.lock.entry.wrong.kind",
+                [
+                    ("kind", &kind.replace(' ', "_")),
+                    ("path", &(path.display())),
+                ],
             ),
             Lock::WrongMode { path, observed } => MessageDetail::message(
                 "journal.cli.transcribe.claim.lock.mode",
@@ -1022,6 +1028,38 @@ mod tests {
                 .downcast_ref::<ExistingParentLockError>(),
             Some(ExistingParentLockError::UnsafeLockEntry { .. })
         ));
+    }
+
+    #[test]
+    fn a_lock_of_the_wrong_kind_says_which_kind_it_is() {
+        let path = Path::new("/journal/talents.lock");
+        let read = |error| claim_detail(&io::Error::other(error)).render("en-US");
+        let entry = |kind| {
+            read(ExistingParentLockError::UnsafeLockEntry {
+                path: path.to_owned(),
+                kind,
+            })
+        };
+        let parent = |kind| {
+            read(ExistingParentLockError::UnsafeParent {
+                parent: path.to_owned(),
+                kind,
+            })
+        };
+        let odd = ["symlink", "fifo", "socket", "reparse point"];
+        for (read, own, other) in [
+            (&entry as &dyn Fn(_) -> String, "directory", "other"),
+            (&parent, "regular file", "other"),
+            // What Windows calls a parent that is a file.
+            (&parent, "regular file", "not a directory"),
+        ] {
+            let plain = read(other);
+            assert!(plain.contains("/journal/talents.lock"), "{plain}");
+            assert!(!plain.contains(" a not "), "{plain}");
+            for kind in odd.into_iter().chain([own]) {
+                assert_ne!(read(kind), plain, "{kind}");
+            }
+        }
     }
 
     #[test]

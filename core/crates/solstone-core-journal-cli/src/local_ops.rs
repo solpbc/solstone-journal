@@ -999,7 +999,7 @@ fn indexer_status_report(
                 locale,
                 "journal.cli.journal.indexer.status.check",
                 [
-                    ("time", &(at_ms)),
+                    ("time", &solstone_core_time::utc_minute_display(at_ms)),
                     ("indexed", &(health.check_indexed)),
                     ("removed", &(health.check_removed))
                 ]
@@ -4996,11 +4996,17 @@ mod indexer_status_tests {
         let at_ms = health.last_finished_check_at_ms.expect("a finished check");
         assert!(
             human.contains(&format!(
-                "last search check: at {at_ms} ms, indexed {}, removed {}\n",
-                health.check_indexed, health.check_removed
+                "last search check: at {}, indexed {}, removed {}\n",
+                solstone_core_time::utc_minute_display(at_ms),
+                health.check_indexed,
+                health.check_removed
             )),
             "{human}"
         );
+        let finished = json["last_scan"]["finished_at_ms"].as_i64().unwrap();
+        assert!(!human.contains(&finished.to_string()), "{human}");
+        let finished = solstone_core_time::utc_minute_display(finished);
+        assert!(human.contains(&format!("at {finished}")), "{human}");
         health
     }
 

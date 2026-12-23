@@ -1,0 +1,38 @@
+{
+  "description": "The lock the journal keeps on disk isn't a regular file.",
+  "context": "Printed by the command line. The journal keeps a file on disk so that two programs don't do the same work at once; this error means something else is in its place. $path is a path on disk. A symbolic link and a reparse point (on Windows) both point somewhere else.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "23eaa23039aee98d3fe57b70d5f8650946c8d86cdd5453c7ca87dd2479d1837a",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "kind",
+    "type": "string",
+    "enum_values": [
+      "directory",
+      "symlink",
+      "fifo",
+      "socket",
+      "reparse_point",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}
