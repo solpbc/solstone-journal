@@ -1,12 +1,12 @@
 {
   "description": "Thinking view warning about free Google API keys: on the Gemini card and under a Google key.",
-  "context": "Journal window, Thinking view. A data-handling claim taken from Google's Gemini API terms for unpaid use. A free key is one whose Google Cloud project has no active billing. Keep all three facts (Google may use it to improve its products and to train its AI; people may read it) and keep 'may'. The journal cannot tell which kind of key the owner has.",
+  "context": "Journal window, Thinking view. A data-handling claim taken from Google's Gemini API terms for unpaid use. A free key is one whose Google Cloud project has no active billing. Keep all three facts (Google may use it to improve its products and to train its AI; people may read it) and keep 'may'. Then Google's term that unpaid use must not include personal, confidential or sensitive information (a prohibition, not a preference), our suggestion to turn on API billing, after which Google says it does not use what is sent to improve its products, and the fact that Google already applies that to free keys in the EEA, Switzerland and the UK. Claim nothing more than that about paid keys. The journal cannot tell which kind of key the owner has.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "e623862661d171ef939932cdb41b5af59259aa7964c3c4a64e1a2eae74632f72",
+  "source_revision": "56bcf99370d05b553d118415b94295f29efbdff103f23c27b64c352d04c3feeb",
   "max_length": 1000,
   "risk": "consent",
   "auto_merge": false,

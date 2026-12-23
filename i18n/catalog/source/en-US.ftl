@@ -15438,7 +15438,7 @@ journal.window.thinking.keys.failed.by.reason = { $reason ->
 
 journal.window.thinking.keys.failed.legacy = this key didn't work: { $failure_reason }. paste a different key, or fix it with { $provider_name } and check again.
 
-journal.window.thinking.keys.google.free.use = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+journal.window.thinking.keys.google.free.use = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it. Google's terms say not to use free keys for personal, confidential or sensitive information, and your journal can hold all three. we suggest turning on API billing: Google says it then doesn't use what your journal sends to improve its products. in the EEA, Switzerland and the UK, Google applies that to free keys too.
 
 journal.window.thinking.keys.in.use.manage = using { $provider_name } key · manage →
 

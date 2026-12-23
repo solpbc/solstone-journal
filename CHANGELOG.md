@@ -33,7 +33,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- on the thinking view, the text under your own Google, OpenAI or Anthropic key said your questions were stored only briefly and never used for training. that isn't true for a free Google key: Google may use what your journal sends to improve its products and train its AI, and people may read it. the view now makes neither promise for any of the three and warns you about free Google keys. its OpenAI terms link now opens the terms for API use.
+- on the thinking view, the text under your own Google, OpenAI or Anthropic key said your questions were stored only briefly and never used for training. that isn't true for a free Google key: Google may use what your journal sends to improve its products and train its AI, and people may read it. the view now makes neither promise for any of the three and warns you about free Google keys, which Google's terms say not to use for personal, confidential or sensitive information. the view's OpenAI terms link now opens the terms for API use.
 - the one-time language notice on the today view now says that opening the view with `solstone journal open` uses your computer's language on linux only.
 - on windows, starting, stopping or restarting your journal twice at the same time could still show an "access is denied" error. that's fixed.
 - on the status view, checking remaining work now finishes faster on larger journals.

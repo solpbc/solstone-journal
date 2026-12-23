@@ -29295,7 +29295,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e6c6567616379 = 未能使用这把密钥：{ $failure_reason }。粘贴另一把密钥，或在 { $provider_name } 处解决问题后再检查一次。
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e676f6f676c652e667265652e757365 = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e676f6f676c652e667265652e757365 = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it. Google's terms say not to use free keys for personal, confidential or sensitive information, and your journal can hold all three. we suggest turning on API billing: Google says it then doesn't use what your journal sends to improve its products. in the EEA, Switzerland and the UK, Google applies that to free keys too.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e696e2e7573652e6d616e616765 = 使用 { $provider_name } 密钥 · 管理 →
 
