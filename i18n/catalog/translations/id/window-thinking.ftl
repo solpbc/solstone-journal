@@ -2846,7 +2846,7 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
 
 journal.window.thinking.schedule.awake.mac.desktop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Energi, dan aktifkan "Cegah tidur otomatis saat layar mati". jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
 
-journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Opsi, dan aktifkan "Cegah tidur otomatis jika adaptor daya tersambung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
+journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Pilihan, dan aktifkan "Cegah tidur otomatis jika adaptor daya terhubung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
 
 journal.window.thinking.schedule.awake.other = jurnal Anda hanya melakukan pemrosesan dalam rentang waktu ini selama komputer jurnal Anda tetap aktif.
 
