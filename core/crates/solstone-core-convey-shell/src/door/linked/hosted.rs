@@ -377,7 +377,8 @@ impl DoorLifecycle {
                 tokio::select! {
                     _ = closed.changed() => {},
                     _ = tokio::time::sleep_until(until)=>{},
-                    _ = registrations(scope, task_grant, task_window.clone(), ready,relay)=>{
+                    // Lend the relay, so the window is closed before the relay is dropped.
+                    _ = registrations(scope, task_grant, task_window.clone(), ready, &relay)=>{
                         if task_window.outcome().is_none() && let Some(service) = owner.upgrade() {
                             service.direct.close_if_current(&task_window);
                         }
@@ -421,7 +422,7 @@ async fn registrations(
     grant: Arc<Grant>,
     window: Arc<PairWindow>,
     ready: oneshot::Sender<()>,
-    relay: impl Relay,
+    relay: &impl Relay,
 ) {
     let mut first = Some(ready);
     while grant.live() {
