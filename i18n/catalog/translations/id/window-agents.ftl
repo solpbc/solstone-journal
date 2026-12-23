@@ -68,7 +68,7 @@ journal.window.agents.accessible.name.can.suggest.corrections = boleh menyaranka
 
 journal.window.agents.accessible.name.connect.an.agent = hubungkan agen
 
-journal.window.agents.accessible.name.how.your.agents.reach.your.journal = cara agen terhubung ke jurnal Anda
+journal.window.agents.accessible.name.how.your.agents.reach.your.journal = cara agen Anda terhubung ke jurnal Anda
 
 journal.window.agents.accessible.name.one.request = satu permintaan
 
@@ -1602,25 +1602,25 @@ journal.window.agents.window.explanation.something.else.on.this.device.is.varian
 
 journal.window.agents.window.explanation.the.device.running.your.journal = perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.window.explanation.the.local.address.is.in.use = alamat lokal sedang digunakan atau dicadangkan. bebaskan sebelum mencoba lagi.
+journal.window.agents.window.explanation.the.local.address.is.in.use = alamat lokal sedang digunakan atau direservasi. bebaskan alamat itu sebelum mencoba lagi.
 
 journal.window.agents.window.explanation.this.code.expired.before.an.agent = kode ini kedaluwarsa sebelum agen menggunakannya. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
 journal.window.agents.window.explanation.this.code.was.entered.wrong.too = kode ini terlalu sering salah dimasukkan, sehingga tidak berlaku lagi. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
-journal.window.agents.window.explanation.this.isn.t.available.in.this = ini belum tersedia di versi jurnal Anda ini.
+journal.window.agents.window.explanation.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
 journal.window.agents.window.explanation.this.isn.t.available.on.windows = ini belum tersedia di Windows.
 
-journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ingatan ini tidak dapat dibaca.
+journal.window.agents.window.explanation.this.memory.couldn.t.be.read = kenangan ini tidak dapat dibaca.
 
 journal.window.agents.window.explanation.turn.off.agents.on.this.device = nonaktifkan agen di perangkat ini
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = gunakan alamat ini hanya untuk agen di perangkat yang menjalankan jurnal Anda. untuk agen di perangkat lain, aktifkan agen di jaringan Anda dan gunakan alamat jaringan.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.all = jurnal Anda tidak dapat membaca semua ini. yang lainnya ada di bawah.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.all = jurnal Anda tidak dapat membaca sebagian di antaranya. yang lainnya ada di bawah.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca ingatan ini.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca kenangan ini.
 
 journal.window.agents.window.explanation.your.journal.holds.its.own.private = jurnal Anda menyimpan kunci privatnya sendiri. relai meneruskan byte terenkripsi yang tidak dapat dibacanya. { $slot1 } melihat bahwa ada koneksi terenkripsi.
 
@@ -1642,7 +1642,7 @@ journal.window.agents.window.state.text.both.records.found = kedua record ditemu
 
 journal.window.agents.window.state.text.change.address = ubah alamat
 
-journal.window.agents.window.state.text.closed.here = ditutup di sini
+journal.window.agents.window.state.text.closed.here = tertutup di sini
 
 journal.window.agents.window.state.text.couldn.t.complete = tidak dapat diselesaikan
 
@@ -1660,7 +1660,7 @@ journal.window.agents.window.state.text.nothing.matched = tidak ada yang cocok
 
 journal.window.agents.window.state.text.original.deleted = file asli dihapus
 
-journal.window.agents.window.state.text.paused.by.you = Anda jeda
+journal.window.agents.window.state.text.paused.by.you = dijeda oleh Anda
 
 journal.window.agents.window.state.text.remove.address = hapus alamat
 
@@ -1674,30 +1674,30 @@ journal.window.agents.window.state.text.unknown.ending = hasil tidak diketahui
 
 journal.window.agents.window.state.text.your.server = server Anda
 
-journal.window.backup.age.backup.failed.clock = upaya cadangan gagal · { $recorded_at }
+journal.window.backup.age.backup.failed.clock = upaya pencadangan gagal · { $recorded_at }
 
 journal.window.backup.age.backup.failed.day = { $quantity ->
-       *[other] upaya cadangan gagal { $count } hari yang lalu
+       *[other] upaya pencadangan gagal { $count } hari yang lalu
     }
 
 journal.window.backup.age.backup.failed.hour = { $quantity ->
-       *[other] upaya cadangan gagal { $count } jam yang lalu
+       *[other] upaya pencadangan gagal { $count } jam yang lalu
     }
 
 journal.window.backup.age.backup.failed.minute = { $quantity ->
-       *[other] upaya cadangan gagal { $count } menit yang lalu
+       *[other] upaya pencadangan gagal { $count } menit yang lalu
     }
 
 journal.window.backup.age.backup.failed.month = { $quantity ->
-       *[other] upaya cadangan gagal { $count } bulan yang lalu
+       *[other] upaya pencadangan gagal { $count } bulan yang lalu
     }
 
 journal.window.backup.age.backup.failed.second = { $quantity ->
-       *[other] upaya cadangan gagal { $count } detik yang lalu
+       *[other] upaya pencadangan gagal { $count } detik yang lalu
     }
 
 journal.window.backup.age.backup.failed.week = { $quantity ->
-       *[other] upaya cadangan gagal { $count } minggu yang lalu
+       *[other] upaya pencadangan gagal { $count } minggu yang lalu
     }
 
 journal.window.backup.age.check.failed.clock = pemeriksaan acak gagal · { $recorded_at }
@@ -1791,11 +1791,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] cadangan Anda menyimpan satu-satunya salinan { $days } hari ({ $backup_size }) file asli lama, jadi jurnal Anda belum akan menghapusnya. pulihkan dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda.
+       *[other] cadangan Anda menyimpan satu-satunya salinan file asli lama dari { $days } hari ({ $backup_size }), jadi jurnal Anda belum akan menghapus cadangan itu. pulihkan file tersebut dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] cadangan Anda menyimpan satu-satunya salinan { $days } hari ({ $backup_size }) file asli lama, jadi jurnal Anda belum akan menghapusnya. pulihkan dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+       *[other] cadangan Anda menyimpan satu-satunya salinan file asli lama dari { $days } hari ({ $backup_size }), jadi jurnal Anda belum akan menghapus cadangan itu. pulihkan file tersebut dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
     }
 
 journal.window.backup.copy.action.labels.backup.now = cadangkan sekarang
@@ -1806,29 +1806,29 @@ journal.window.backup.copy.action.labels.change.destination = ubah tujuan
 
 journal.window.backup.copy.action.labels.check.cleanup = periksa lagi
 
-journal.window.backup.copy.action.labels.cleanup.blocked = tidak dapat memastikan bahwa tugas jurnal telah berhenti. tugas ini harus berhenti sebelum tindakan cadangan dapat dilanjutkan.
+journal.window.backup.copy.action.labels.cleanup.blocked = tidak dapat memastikan bahwa tugas jurnal telah berhenti. tugas ini harus berhenti sebelum tindakan pencadangan dapat dilanjutkan.
 
 journal.window.backup.copy.action.labels.cleanup.checking = memeriksa ketersediaan cadangan
 
 journal.window.backup.copy.action.labels.cleanup.contended = coba periksa lagi sebentar lagi.
 
-journal.window.backup.copy.action.labels.cleanup.waiting = tindakan cadangan sedang menunggu
+journal.window.backup.copy.action.labels.cleanup.waiting = tindakan pencadangan sedang menunggu
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = konfirmasi kunci baru
 
-journal.window.backup.copy.action.labels.enable = aktifkan cadangan
+journal.window.backup.copy.action.labels.enable = aktifkan pencadangan
 
-journal.window.backup.copy.action.labels.finish.cleanup = selesaikan penghentian cadangan
+journal.window.backup.copy.action.labels.finish.cleanup = selesaikan penghentian pencadangan
 
 journal.window.backup.copy.action.labels.finish.task = selesaikan penghentian tugas
 
-journal.window.backup.copy.action.labels.finishing.cleanup = menghentikan cadangan…
+journal.window.backup.copy.action.labels.finishing.cleanup = menghentikan pencadangan…
 
 journal.window.backup.copy.action.labels.finishing.task = menghentikan tugas…
 
-journal.window.backup.copy.action.labels.pause = jeda cadangan
+journal.window.backup.copy.action.labels.pause = jeda pencadangan
 
-journal.window.backup.copy.action.labels.resume = lanjutkan cadangan
+journal.window.backup.copy.action.labels.resume = lanjutkan pencadangan
 
 journal.window.backup.copy.action.labels.rotate.key = ganti kunci pemulihan
 
@@ -1856,21 +1856,21 @@ journal.window.backup.copy.destination.edit.checking = memeriksa tujuan…
 
 journal.window.backup.copy.destination.edit.confirm.action = gunakan tujuan baru
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = tidak dapat memeriksa sekarang berapa hari jurnal Anda yang hanya ada di cadangan itu.
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = tidak dapat memeriksa sekarang berapa hari dari jurnal Anda yang hanya ada di cadangan itu.
 
 journal.window.backup.copy.destination.edit.confirm.lead = cadangan Anda yang ada tetap di tempatnya, tidak tersentuh. setelah beralih, jurnal Anda tidak akan mencadangkan ke sana atau memulihkan darinya.
 
 journal.window.backup.copy.destination.edit.confirm.title = cadangkan ke tempat baru?
 
-journal.window.backup.copy.destination.edit.keep.hint = biarkan keduanya kosong untuk menyimpan kredensial yang Anda gunakan sekarang.
+journal.window.backup.copy.destination.edit.keep.hint = biarkan keduanya kosong untuk tetap menggunakan kredensial yang sekarang Anda gunakan.
 
 journal.window.backup.copy.destination.edit.lead = ubah repositori, kredensial, atau keduanya. kunci pemulihan Anda tetap sama.
 
 journal.window.backup.copy.destination.edit.no.change = itu sudah tujuan Anda.
 
-journal.window.backup.copy.destination.edit.partial.credentials = masukkan keduanya, atau biarkan keduanya kosong untuk menyimpan kredensial yang Anda gunakan sekarang.
+journal.window.backup.copy.destination.edit.partial.credentials = masukkan keduanya, atau biarkan keduanya kosong untuk tetap menggunakan kredensial yang sekarang Anda gunakan.
 
-journal.window.backup.copy.destination.edit.refusals.auth.failed = tujuan menolak kredensial, jadi tidak ada yang disimpan. periksa dan coba lagi.
+journal.window.backup.copy.destination.edit.refusals.auth.failed = tujuan menolak kredensial, jadi tidak ada yang disimpan. periksa kredensial itu dan coba lagi.
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu, jadi tidak ada yang disimpan. periksa nama bucket di repositori.
 
@@ -1898,9 +1898,9 @@ journal.window.backup.copy.destination.existing.back = masukkan tujuan lain
 
 journal.window.backup.copy.destination.existing.lead = jurnal Anda sudah memiliki cadangan di sana. jika Anda menggunakannya, salinan baru ditambahkan ke salinan yang ada di dalamnya.
 
-journal.window.backup.copy.destination.existing.saved = tersimpan. jurnal Anda sudah memiliki cadangan di sana, jadi Anda akan ditanya tentang cadangan itu saat mengaktifkan cadangan.
+journal.window.backup.copy.destination.existing.saved = tersimpan. jurnal Anda sudah memiliki cadangan di sana, jadi Anda akan ditanya tentang cadangan itu saat mengaktifkan pencadangan.
 
-journal.window.backup.copy.destination.existing.shared = jika salinan jurnal Anda di komputer lain mencadangkan ke sana juga, kedua komputer berbagi satu cadangan: menonaktifkan dan menghapus cadangan di salah satunya menghapusnya untuk keduanya.
+journal.window.backup.copy.destination.existing.shared = jika salinan jurnal Anda di komputer lain mencadangkan ke sana juga, kedua komputer berbagi satu cadangan: jika cadangan dinonaktifkan dan dihapus di salah satunya, cadangan itu terhapus untuk keduanya.
 
 journal.window.backup.copy.destination.existing.title = gunakan cadangan yang sudah ada di sana?
 
@@ -1916,11 +1916,11 @@ journal.window.backup.copy.destination.field.labels.repository = repositori
 
 journal.window.backup.copy.destination.field.labels.secret.access.key = secret access key
 
-journal.window.backup.copy.destination.in.use.saved = mengaktifkan cadangan menggunakan tujuan yang Anda simpan:
+journal.window.backup.copy.destination.in.use.saved = saat diaktifkan, pencadangan menggunakan tujuan yang Anda simpan:
 
-journal.window.backup.copy.destination.in.use.unsaved = simpan tujuan ini sebelum mengaktifkan cadangan, atau kosongkan kolom ini untuk menggunakan yang Anda simpan:
+journal.window.backup.copy.destination.in.use.unsaved = simpan tujuan ini sebelum mengaktifkan pencadangan, atau kosongkan kolom ini untuk menggunakan yang Anda simpan:
 
-journal.window.backup.copy.destination.in.use.unsaved.first = simpan tujuan ini sebelum mengaktifkan cadangan.
+journal.window.backup.copy.destination.in.use.unsaved.first = simpan tujuan ini sebelum mengaktifkan pencadangan.
 
 journal.window.backup.copy.destination.modes.byo.desc = bucket Anda, kredensial Anda. default.
 
@@ -1928,21 +1928,21 @@ journal.window.backup.copy.destination.modes.byo.note = { $slot1 } tidak pernah 
 
 journal.window.backup.copy.destination.modes.byo.title = milik Anda sendiri
 
-journal.window.backup.copy.destination.modes.hosted.cta = siapkan cadangan →
+journal.window.backup.copy.destination.modes.hosted.cta = siapkan pencadangan →
 
 journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } menjalankan bagian di luar perangkat untuk Anda.
 
-journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } hanya pernah menyimpan salinan terenkripsi yang dienkripsi di perangkat Anda sebelum keluar.
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } hanya pernah menyimpan salinan terenkripsi, yang dienkripsi di perangkat Anda sebelum salinan itu keluar dari sana.
 
 journal.window.backup.copy.destination.modes.hosted.title = dioperasikan oleh { $slot1 }
 
 journal.window.backup.copy.destination.object.lock.summary = catatan penyiapan bucket
 
-journal.window.backup.copy.destination.object.lock.warning = jangan aktifkan Object Lock mode Compliance di bucket. hal ini bertentangan dengan pemangkasan cadangan dan pembersihan kunci. jika Anda perlu sifat tidak dapat diubah, gunakan mode Governance.
+journal.window.backup.copy.destination.object.lock.warning = jangan aktifkan Object Lock mode Compliance di bucket. hal ini bertentangan dengan penghapusan cadangan lama dan pembersihan penguncian. jika Anda memerlukan data yang tidak dapat diubah, gunakan mode Governance.
 
 journal.window.backup.copy.destination.reason.labels.auth.failed = tujuan menolak kunci atau kredensial. periksa kunci pemulihan dan detail tujuan.
 
-journal.window.backup.copy.destination.reason.labels.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu. periksa bahwa repositori menggunakan nama bucket, bukan nama kunci penyimpanan Anda. jika bucket belum ada, buat dulu di penyedia penyimpanan Anda.
+journal.window.backup.copy.destination.reason.labels.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu. pastikan repositori menggunakan nama bucket, bukan nama kunci penyimpanan Anda. jika bucket belum ada, buat dulu di penyedia penyimpanan Anda.
 
 journal.window.backup.copy.destination.reason.labels.locked = tujuan sedang sibuk. coba lagi sebentar lagi.
 
@@ -1972,15 +1972,15 @@ journal.window.backup.copy.hosted.manage.label = kelola cadangan Anda di portal 
 
 journal.window.backup.copy.hosted.open.portal = buka portal layanan
 
-journal.window.backup.copy.hosted.setup.hint = ini menyiapkan cadangan terenkripsi, dioperasikan oleh { $slot1 }. selesaikan pengaktifannya di portal layanan yang terbuka, lalu kembali ke sini. jurnal Anda tetap di perangkat Anda; hanya salinan terenkripsi yang dikirim ke penyimpanan yang dioperasikan { $slot2 }, dan { $slot3 } tidak pernah dapat membacanya.
+journal.window.backup.copy.hosted.setup.hint = tindakan ini menyiapkan cadangan terenkripsi, dioperasikan oleh { $slot1 }. selesaikan pengaktifannya di portal layanan yang terbuka, lalu kembali ke sini. jurnal Anda tetap di perangkat Anda; hanya salinan terenkripsi yang dikirim ke penyimpanan yang dioperasikan { $slot2 }, dan { $slot3 } tidak pernah dapat membacanya.
 
-journal.window.backup.copy.intro.bullets.item1 = dienkripsi di perangkat Anda sebelum keluar
+journal.window.backup.copy.intro.bullets.item1 = dienkripsi di perangkat Anda sebelum dikirim keluar
 
-journal.window.backup.copy.intro.bullets.item2 = opsional, selalu
+journal.window.backup.copy.intro.bullets.item2 = selalu opsional
 
 journal.window.backup.copy.intro.bullets.item3 = hapus kapan saja
 
-journal.window.backup.copy.intro.optional = jurnal Anda tinggal di perangkat Anda; cadangan bersifat opsional.
+journal.window.backup.copy.intro.optional = jurnal Anda ada di perangkat Anda; cadangan bersifat opsional.
 
 journal.window.backup.copy.intro.steps = Anda akan menyimpan kunci pemulihan, lalu memilih tempat cadangan terenkripsi Anda disimpan. pemulihan memerlukan kunci itu dan satu hal lagi: detail penyimpanan Anda, atau akses masuk ke portal layanan jika { $slot1 } menjalankan penyimpanan Anda.
 
@@ -1988,7 +1988,7 @@ journal.window.backup.copy.intro.subtitle = buat salinan terenkripsi dari jurnal
 
 journal.window.backup.copy.intro.title = cadangan terenkripsi
 
-journal.window.backup.copy.key.clipboard.caveat = menyalin menempatkan kunci pemulihan Anda di papan klip. bersihkan setelah Anda menyimpannya.
+journal.window.backup.copy.key.clipboard.caveat = menyalin akan menaruh kunci pemulihan Anda di papan klip. bersihkan papan klip setelah Anda menyimpan kunci itu.
 
 journal.window.backup.copy.key.continue = lanjutkan
 
@@ -2006,17 +2006,17 @@ journal.window.backup.copy.key.theft.honesty = siapa pun yang memiliki kunci pem
 
 journal.window.backup.copy.management.destructive.action = nonaktifkan dan hapus cadangan
 
-journal.window.backup.copy.management.destructive.caption = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.destructive.caption = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.pause.caption = menghentikan pencadangan, pemeriksaan acak, pembersihan, dan pemindahan media sampai Anda melanjutkan. cadangan, kunci, dan riwayat Anda tetap seperti semula.
+journal.window.backup.copy.management.pause.caption = tindakan ini menghentikan pencadangan, pemeriksaan acak, pembersihan, dan pemindahan media sampai Anda melanjutkan. cadangan, kunci, dan riwayat Anda tetap seperti semula.
 
-journal.window.backup.copy.management.pause.title = jeda cadangan
+journal.window.backup.copy.management.pause.title = jeda pencadangan
 
 journal.window.backup.copy.management.paused.body = tidak ada pencadangan yang berjalan sampai Anda melanjutkan. cadangan Anda tetap seperti semula, dan pemulihan tetap berfungsi.
 
-journal.window.backup.copy.management.paused.hosted.note = menjeda tidak menonaktifkan cadangan terenkripsi di portal layanan.
+journal.window.backup.copy.management.paused.hosted.note = menjeda pencadangan tidak akan menonaktifkan cadangan terenkripsi di portal layanan.
 
-journal.window.backup.copy.management.paused.title = cadangan dijeda
+journal.window.backup.copy.management.paused.title = pencadangan dijeda
 
 journal.window.backup.copy.management.retention.hint = berapa banyak salinan terbaru yang disimpan di setiap interval.
 
@@ -2030,21 +2030,21 @@ journal.window.backup.copy.management.retention.labels.weekly = mingguan
 
 journal.window.backup.copy.management.rotate.confirm.action = ganti kunci
 
-journal.window.backup.copy.management.rotate.confirm.body = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan terbuka dengan kunci baru, tanpa mencadangkan ulang semuanya. simpan dan konfirmasi kunci baru di layar berikutnya sebelum keluar.
+journal.window.backup.copy.management.rotate.confirm.body = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya. simpan dan konfirmasi kunci baru di layar berikutnya sebelum meninggalkan layar itu.
 
-journal.window.backup.copy.management.rotate.confirm.cancel = simpan kunci saat ini
+journal.window.backup.copy.management.rotate.confirm.cancel = pertahankan kunci saat ini
 
 journal.window.backup.copy.management.rotate.confirm.title = ganti kunci pemulihan Anda?
 
-journal.window.backup.copy.management.rotate.key.caption = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan terbuka dengan kunci baru, tanpa mencadangkan ulang semuanya.
+journal.window.backup.copy.management.rotate.key.caption = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya.
 
 journal.window.backup.copy.management.rotate.key.summary = ganti kunci pemulihan Anda
 
-journal.window.backup.copy.management.status.labels.backup.attempt.unknown = upaya cadangan terbaru tidak diketahui.
+journal.window.backup.copy.management.status.labels.backup.attempt.unknown = upaya pencadangan terbaru tidak diketahui.
 
 journal.window.backup.copy.management.status.labels.backup.history.note = ini adalah hasil sebelumnya. hasil ini tidak mengonfirmasi apa yang tersimpan di tujuan cadangan Anda saat ini atau apakah sudah diverifikasi.
 
-journal.window.backup.copy.management.status.labels.backup.history.unknown = cadangan berhasil terakhir tidak diketahui.
+journal.window.backup.copy.management.status.labels.backup.history.unknown = pencadangan terakhir yang berhasil tidak diketahui.
 
 journal.window.backup.copy.management.status.labels.destination = tempat cadangan Anda disimpan
 
@@ -2052,11 +2052,11 @@ journal.window.backup.copy.management.status.labels.disabled = nonaktif
 
 journal.window.backup.copy.management.status.labels.enabled = aktif
 
-journal.window.backup.copy.management.status.labels.last.backup = upaya cadangan terbaru
+journal.window.backup.copy.management.status.labels.last.backup = upaya pencadangan terbaru
 
 journal.window.backup.copy.management.status.labels.last.prune = pembersihan terakhir
 
-journal.window.backup.copy.management.status.labels.last.successful.backup = cadangan berhasil terakhir
+journal.window.backup.copy.management.status.labels.last.successful.backup = pencadangan terakhir yang berhasil
 
 journal.window.backup.copy.management.status.labels.last.verification = verifikasi terakhir
 
@@ -2074,15 +2074,15 @@ journal.window.backup.copy.management.teardown.confirm.action = hapus cadangan
 
 journal.window.backup.copy.management.teardown.confirm.prompt = ketik delete untuk mengonfirmasi
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. jika tidak, tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. di luar kedua kondisi itu, tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. jika tidak, tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. di luar kedua kondisi itu, tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.teardown.gate.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.teardown.hosted.done = cadangan nonaktif dan dihapus. kelola cadangan terenkripsi di portal layanan.
+journal.window.backup.copy.management.teardown.hosted.done = cadangan sudah nonaktif dan telah dihapus. kelola cadangan terenkripsi di portal layanan.
 
 journal.window.backup.copy.management.teardown.restore.first.action = pulihkan file asli lama terlebih dahulu
 
@@ -2104,7 +2104,7 @@ journal.window.backup.copy.offload.actions.save = simpan batas
 
 journal.window.backup.copy.offload.backup.only.label = hanya disimpan di cadangan
 
-journal.window.backup.copy.offload.disable.note = berhenti mencantumkan file asli lama untuk dihapus. file asli lama yang sudah hanya disimpan di cadangan Anda tetap di sana, terenkripsi dan siap dipulihkan kapan saja.
+journal.window.backup.copy.offload.disable.note = file asli lama tidak lagi dicantumkan untuk dihapus. file asli lama yang sudah disimpan hanya di cadangan Anda tetap di sana, terenkripsi dan siap dipulihkan kapan saja.
 
 journal.window.backup.copy.offload.enable.hint = pilih berapa banyak media lama yang boleh keluar dari komputer jurnal Anda setelah verifikasi cadangan.
 
@@ -2160,9 +2160,9 @@ journal.window.backup.copy.offload.messages.saved = tersimpan
 
 journal.window.backup.copy.offload.not.ready = aktifkan cadangan terenkripsi dan konfirmasi kunci pemulihan Anda sebelum menggunakan pemindahan media.
 
-journal.window.backup.copy.offload.paused.enable.note = lanjutkan cadangan untuk mengaktifkan pemindahan media.
+journal.window.backup.copy.offload.paused.enable.note = lanjutkan pencadangan untuk mengaktifkan pemindahan media.
 
-journal.window.backup.copy.offload.paused.note = pemindahan media dijeda bersama cadangan. tidak ada media yang keluar dari komputer jurnal Anda sampai Anda melanjutkan.
+journal.window.backup.copy.offload.paused.note = pemindahan media dijeda bersama pencadangan. tidak ada media yang keluar dari komputer jurnal Anda sampai Anda melanjutkan.
 
 journal.window.backup.copy.offload.preparation.checking = memeriksa penyiapan…
 
@@ -2188,11 +2188,11 @@ journal.window.backup.copy.offload.restore.reason.labels.failed = pemulihan medi
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = komputer ini perlu lebih banyak ruang kosong sebelum memulihkan media.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = sebagian catatan tentang isi cadangan Anda tidak dapat dibaca, jadi pemulihan tidak dapat dipercaya lengkap. coba lagi setelah pencadangan berikutnya berjalan.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = sebagian catatan tentang isi cadangan Anda tidak dapat dibaca, jadi hasil pemulihan tidak dapat dipastikan lengkap. coba lagi setelah pencadangan berikutnya berjalan.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dibaca, jadi tidak dipulihkan.
 
-journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat diperiksa terhadap cadangan Anda, jadi tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dicocokkan dengan cadangan Anda, jadi tidak dipulihkan.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak cocok dengan catatannya, jadi tidak dipulihkan.
 
@@ -2200,13 +2200,13 @@ journal.window.backup.copy.offload.restore.reason.labels.locked = pemulihan medi
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = pemulihan media selesai, tetapi sebuah file masih hilang.
 
-journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = tidak ada yang dipulihkan untuk hari itu.
+journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = tidak ada yang perlu dipulihkan untuk hari itu.
 
 journal.window.backup.copy.offload.restore.reason.labels.repo.missing = cadangan terenkripsi tidak dapat menemukan repositori.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = file berbeda sudah berada di tempat sebagian media ini seharusnya berada, jadi file yang sudah ada tetap disimpan dan salinan cadangan tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = file berbeda sudah berada di tempat sebagian media ini seharusnya berada, jadi file yang sudah ada dipertahankan dan salinan cadangan tidak dipulihkan.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = memulihkan file yang dipindahkan sementara tidak tersedia.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = pemulihan file yang sudah dipindahkan untuk sementara tidak tersedia.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = sebagian media tidak dapat dikembalikan ke jurnal Anda kali ini dan tidak ada yang ditempatkan di posisinya, jadi coba lagi nanti.
 
@@ -2218,7 +2218,7 @@ journal.window.backup.copy.offload.restore.reason.labels.verification.failed = m
 
 journal.window.backup.copy.offload.restore.report.dispositions.already.present = sudah ada di komputer ini
 
-journal.window.backup.copy.offload.restore.report.dispositions.conflict = file yang ada tetap disimpan
+journal.window.backup.copy.offload.restore.report.dispositions.conflict = file yang ada dipertahankan
 
 journal.window.backup.copy.offload.restore.report.dispositions.published = dipulihkan
 
@@ -2242,13 +2242,13 @@ journal.window.backup.copy.offload.result.labels.stalled = tidak dapat selesai
 
 journal.window.backup.copy.offload.result.labels.unknown = hasil tidak tersedia
 
-journal.window.backup.copy.offload.stakes = setelah ini, cadangan Anda menyimpan satu-satunya salinan dari hari-hari lama Anda. jika Anda kehilangan kunci pemulihan, tidak ada yang dapat memulihkannya. bahkan { $slot1 } tidak dapat melakukannya.
+journal.window.backup.copy.offload.stakes = setelah ini, cadangan Anda menyimpan satu-satunya salinan hari-hari Anda sebelumnya. jika Anda kehilangan kunci pemulihan, tidak ada yang dapat memulihkannya. bahkan { $slot1 } tidak dapat melakukannya.
 
 journal.window.backup.copy.offload.stakes.v2 = pemindahan media memverifikasi cadangan Anda, lalu mencantumkan file asli lama di tampilan file asli. tidak ada yang dihapus dari komputer jurnal Anda sampai Anda menyetujuinya di sana. setelah itu, cadangan terenkripsi Anda menyimpan satu-satunya salinan, dan hanya kunci pemulihan Anda yang dapat membukanya.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = pemindahan media tidak dapat menambahkan media lama ke cadangan terenkripsi.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = cadangan terenkripsi perlu salinan berhasil terbaru sebelum pemindahan media dapat berjalan.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = cadangan terenkripsi perlu salinan terbaru yang berhasil sebelum pemindahan media dapat berjalan.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = cadangan terenkripsi perlu menyelesaikan penyiapan sebelum pemindahan media dapat berjalan.
 
@@ -2278,21 +2278,21 @@ journal.window.backup.copy.offload.verification.integrity.failed = salinan cadan
 
 journal.window.backup.copy.operation.reason.labels.auth.failed = kunci pemulihan itu tidak membuka cadangan. periksa kuncinya dulu, lalu detail tujuan.
 
-journal.window.backup.copy.operation.reason.labels.backup.busy = tugas cadangan lain sedang berjalan. coba lagi sebentar lagi.
+journal.window.backup.copy.operation.reason.labels.backup.busy = tugas pencadangan lain sedang berjalan. coba lagi sebentar lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = konfirmasi kunci pemulihan Anda sebelum mengaktifkan cadangan.
+journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = konfirmasi kunci pemulihan Anda sebelum mengaktifkan pencadangan.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = cadangan Anda menyimpan satu-satunya salinan sebagian media Anda, jadi tidak ada perubahan cadangan yang dilakukan. pulihkan semuanya dulu, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = cadangan Anda menyimpan satu-satunya salinan sebagian media lama yang tidak dapat dicocokkan dengan rekaman di komputer ini, jadi tidak dapat dipulihkan dan tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan hari yang hilang, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = tindakan cadangan itu tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = tindakan pencadangan itu tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.paused = cadangan dijeda. lanjutkan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.paused = pencadangan dijeda. lanjutkan pencadangan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.running = tugas cadangan sedang berjalan, jadi tidak ada yang dinonaktifkan atau dihapus. tunggu sampai selesai, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.running = tugas pencadangan sedang berjalan, jadi tidak ada yang dinonaktifkan atau dihapus. tunggu sampai selesai, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.unavailable = layanan cadangan tidak dapat dijangkau. mulai layanan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = layanan pencadangan tidak dapat dijangkau. jalankan layanan itu, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = jurnal Anda dipulihkan, tetapi riwayat data tubuh Anda tidak dapat disusun ulang darinya. pemulihan tidak difinalisasi.
 
@@ -2300,23 +2300,23 @@ journal.window.backup.copy.operation.reason.labels.broker.error = cadangan teren
 
 journal.window.backup.copy.operation.reason.labels.broker.unreachable = cadangan terenkripsi tidak dapat dijangkau. periksa koneksi Anda, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.cleanup.pending = tidak dapat mengonfirmasi bahwa tugas cadangan telah berhenti. tindakan cadangan lainnya sedang menunggu.
+journal.window.backup.copy.operation.reason.labels.cleanup.pending = tidak dapat mengonfirmasi bahwa tugas pencadangan telah berhenti. tindakan pencadangan lainnya sedang menunggu.
 
 journal.window.backup.copy.operation.reason.labels.destination.unsupported = pengaturan cadangan Anda belum lengkap, jadi jurnal Anda tidak dapat menjangkaunya, dan tidak ada perubahan cadangan yang dilakukan.
 
 journal.window.backup.copy.operation.reason.labels.expired = persetujuan terlalu lama. coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.failed = tindakan cadangan tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.failed = tindakan pencadangan tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = aktifkan cadangan terenkripsi di portal layanan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.incomplete = tindakan cadangan tidak selesai. Anda dapat mencoba lagi.
+journal.window.backup.copy.operation.reason.labels.incomplete = tindakan pencadangan tidak selesai. Anda dapat mencoba lagi.
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = jurnal Anda dipulihkan ke komputer ini, tetapi salinan cadangan gagal dalam pemeriksaan integritas dan mungkin rusak.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = jurnal Anda dipulihkan ke komputer ini, tetapi pemeriksaan setelahnya tidak dapat mengonfirmasi cadangan utuh.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = jurnal Anda dipulihkan ke komputer ini, tetapi pemeriksaan setelahnya tidak dapat mengonfirmasi bahwa cadangan utuh.
 
-journal.window.backup.copy.operation.reason.labels.invalid.config.value = gunakan bilangan bulat non-negatif, lalu simpan lagi.
+journal.window.backup.copy.operation.reason.labels.invalid.config.value = gunakan bilangan bulat nonnegatif, lalu simpan lagi.
 
 journal.window.backup.copy.operation.reason.labels.invalid.key = kunci pemulihan itu tidak membuka cadangan. masukkan ulang kunci dari salinan tersimpan Anda.
 
@@ -2332,9 +2332,9 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = isi 
 
 journal.window.backup.copy.operation.reason.labels.network.error = portal layanan tidak dapat dijangkau. periksa koneksi Anda, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = catatan tentang media yang dipindahkan ke cadangan Anda hilang atau tidak dapat dibaca, jadi tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan folder kesehatannya, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = catatan tentang media yang dipindahkan ke cadangan Anda hilang atau tidak dapat dibaca, jadi tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan folder health-nya, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = tidak cocok dengan kunci pemulihan Anda. masukkan ulang kunci dari salinan tersimpan Anda.
+journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = yang Anda masukkan tidak cocok dengan kunci pemulihan Anda. masukkan ulang kunci dari salinan tersimpan Anda.
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = tidak ada repositori cadangan di tujuan itu.
 
@@ -2346,19 +2346,19 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = da
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = lebih dari satu cadangan cocok, jadi tidak ada yang dipulihkan. coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = menonaktifkan dan menghapus cadangan Anda berhenti, dan upaya ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = penonaktifan dan penghapusan cadangan Anda berhenti, dan upaya ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = menonaktifkan dan menghapus cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = penonaktifan dan penghapusan cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = menonaktifkan dan menghapus cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikan.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = penonaktifan dan penghapusan cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikan.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = program cadangan yang menyertai jurnal Anda tidak ada, jadi tidak ada perubahan cadangan yang dilakukan.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = program pencadangan yang disertakan bersama jurnal Anda tidak ada, jadi tidak ada perubahan cadangan yang dilakukan.
 
 journal.window.backup.copy.operation.reason.labels.timeout = tujuan terlalu lama merespons. coba lagi sebentar lagi.
 
 journal.window.backup.copy.phase.labels.cleanup.pending = cadangan perlu perhatian
 
-journal.window.backup.copy.phase.labels.degraded = dipulihkan, tetapi belum diverifikasi
+journal.window.backup.copy.phase.labels.degraded = dipulihkan, tetapi tidak terverifikasi
 
 journal.window.backup.copy.phase.labels.done = selesai
 
@@ -2382,7 +2382,7 @@ journal.window.backup.copy.restore.expectation = pemulihan besar dapat memerluka
 
 journal.window.backup.copy.restore.hosted.byo.desc = penyimpanan yang Anda bawa sendiri, diakses dengan kredensial yang Anda berikan.
 
-journal.window.backup.copy.restore.hosted.choose.lane = di mana salinan terenkripsi tempat Anda memulihkan?
+journal.window.backup.copy.restore.hosted.choose.lane = di mana salinan terenkripsi yang Anda pakai untuk memulihkan?
 
 journal.window.backup.copy.restore.hosted.errors.auth.failed = kunci pemulihan itu tidak membuka cadangan. periksa kuncinya, lalu coba masuk lagi.
 
@@ -2400,7 +2400,7 @@ journal.window.backup.copy.restore.hosted.primary = masuk untuk memulihkan →
 
 journal.window.backup.copy.restore.hosted.state.b = menunggu Anda menyetujui pemulihan di portal layanan…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } menghapus salinan itu setelah 30 hari berlalu sejak cadangan terenkripsi dihentikan.
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } menghapus salinan itu setelah 30 hari berlalu sejak cadangan terenkripsi berhenti.
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } tidak menyimpan salinan terenkripsi untuk akses masuk yang Anda gunakan.
 
@@ -2408,7 +2408,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = terjadi kesalahan. 
 
 journal.window.backup.copy.service.name = cadangan terenkripsi
 
-journal.window.backup.copy.status.last.backup.never.run = tidak ada cadangan selesai yang tercatat di komputer ini
+journal.window.backup.copy.status.last.backup.never.run = tidak ada pencadangan selesai yang tercatat di komputer ini
 
 journal.window.backup.detail.bin.directory = file executable saat ini tidak berada di direktori { $bin_directory }
 
@@ -2444,7 +2444,7 @@ journal.window.backup.notice.failure.hosted.entitlement.inactive = cadangan tere
 
 journal.window.backup.notice.failure.locked = tujuan cadangan Anda sedang sibuk dengan pemeliharaan cadangan. buka cadangan untuk detail.
 
-journal.window.backup.notice.failure.rclone.unavailable = cadangan terenkripsi kehilangan bagian yang dibutuhkannya di tempat jurnal Anda berjalan. buka cadangan untuk detail.
+journal.window.backup.notice.failure.rclone.unavailable = cadangan terenkripsi tidak memiliki bagian yang dibutuhkannya di tempat jurnal Anda berjalan. buka cadangan untuk detail.
 
 journal.window.backup.notice.failure.repo.missing = tidak ada cadangan yang ditemukan di tujuan cadangan Anda. buka cadangan untuk memeriksanya.
 
@@ -2456,13 +2456,13 @@ journal.window.backup.notice.failure.timeout = upaya terbaru melewati batas wakt
 
 journal.window.backup.notice.failure.unknown = upaya terbaru berhenti karena kesalahan. buka cadangan untuk detail.
 
-journal.window.backup.notice.recovery.complete = upaya cadangan terbaru selesai. buka cadangan untuk detail.
+journal.window.backup.notice.recovery.complete = upaya pencadangan terbaru selesai. buka cadangan untuk detail.
 
-journal.window.backup.notice.recovery.incomplete = upaya cadangan terbaru selesai, tetapi sebagian jurnal Anda tidak dapat dibaca. buka cadangan untuk detail.
+journal.window.backup.notice.recovery.incomplete = upaya pencadangan terbaru selesai, tetapi sebagian jurnal Anda tidak dapat dibaca. buka cadangan untuk detail.
 
-journal.window.backup.notice.title.cleared = cadangan berfungsi lagi
+journal.window.backup.notice.title.cleared = pencadangan berfungsi lagi
 
-journal.window.backup.notice.title.raised = cadangan terus gagal
+journal.window.backup.notice.title.raised = pencadangan terus gagal
 
 journal.window.backup.offload.capacity.suggested = disarankan: { $suggested_size }
 
@@ -2478,21 +2478,21 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] file dipulihkan: { $files } · ditambahkan ke komputer ini: { $size }
     }
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = cadangan tidak dapat dimulai karena layanan latar belakang jurnal Anda tidak berjalan. mulai layanan, lalu coba lagi.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = pencadangan tidak dapat dimulai karena layanan latar belakang jurnal Anda tidak berjalan. mulai layanan, lalu coba lagi.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = cadangan tidak dapat disiapkan di sana. tidak ada yang disimpan.
 
 journal.window.backup.response.backup.refusal.a.required.field.is.missing = ada kolom wajib yang belum diisi.
 
-journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = cadangan tidak dapat diaktifkan sampai Anda mengonfirmasi kunci pemulihan Anda.
+journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = pencadangan tidak dapat diaktifkan sampai Anda mengonfirmasi kunci pemulihan Anda.
 
-journal.window.backup.response.backup.refusal.detail.backup.is.disabled = cadangan dinonaktifkan
+journal.window.backup.response.backup.refusal.detail.backup.is.disabled = pencadangan dinonaktifkan
 
-journal.window.backup.response.backup.refusal.detail.backup.is.off = cadangan nonaktif
+journal.window.backup.response.backup.refusal.detail.backup.is.off = pencadangan nonaktif
 
-journal.window.backup.response.backup.refusal.detail.backup.is.paused = cadangan dijeda
+journal.window.backup.response.backup.refusal.detail.backup.is.paused = pencadangan dijeda
 
-journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = kunci cadangan tidak ada
+journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = kunci pencadangan tidak ada
 
 journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = atur tujuan terlebih dahulu
 
@@ -2506,7 +2506,7 @@ journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = belum
 
 journal.window.backup.response.backup.refusal.detail.nothing.was.saved = tidak ada yang disimpan
 
-journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = cadangan penyimpanan sendiri tidak aktif
+journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = pencadangan ke penyimpanan sendiri tidak aktif
 
 journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = repositori harus diawali dengan nama jenis penyimpanan
 
@@ -2520,7 +2520,7 @@ journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = t
 
 journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = hari itu tidak dapat dipakai.
 
-journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = tidak cocok dengan kunci pemulihan Anda.
+journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = yang Anda masukkan tidak cocok dengan kunci pemulihan Anda.
 
 journal.window.backup.response.backup.refusal.that.request.didn.t.finish = permintaan itu tidak selesai.
 
@@ -2538,7 +2538,7 @@ journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted 
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = tujuan cadangan Anda berubah sejak Anda ditanya, jadi tidak ada yang diaktifkan atau disimpan.
 
-journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = cadangan di sana tidak terbuka dengan kunci jurnal ini
+journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = cadangan di sana tidak dapat dibuka dengan kunci jurnal ini
 
 journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = tujuan cadangan dapat dijangkau dan perlu penyiapan
 
@@ -2550,7 +2550,7 @@ journal.window.backup.response.destination.result.message.repository.is.locked.t
 
 journal.window.backup.response.destination.result.message.repository.password.was.rejected = kata sandi repositori ditolak
 
-journal.window.backup.response.destination.result.message.saved.without.being.checked = tersimpan, tetapi tidak diperiksa: program cadangan tidak dimulai
+journal.window.backup.response.destination.result.message.saved.without.being.checked = tersimpan, tetapi tidak diperiksa: program pencadangan tidak dimulai
 
 journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = tujuan menolak kredensial
 
@@ -2558,11 +2558,11 @@ journal.window.backup.response.destination.result.message.these.credentials.can.
 
 journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = jurnal Anda sudah memiliki cadangan di sana
 
-journal.window.backup.response.detail.missing.field = belum ada{ $slot1 }{ $name }
+journal.window.backup.response.detail.missing.field = tidak ada{ $slot1 }{ $name }
 
 journal.window.backup.response.detail.missing.request.body = isi permintaan tidak ada
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Transfer pemulihan yang di-host sedang disiapkan.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Transfer pemulihan yang di-host sudah dalam penyiapan.
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = Kemampuan transfer pemulihan yang di-host itu sudah kedaluwarsa.
 
@@ -2570,13 +2570,13 @@ journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = Transfer pemulihan yang di-host itu belum siap untuk langkah ini.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = Transfer pemulihan yang di-host sudah tidak terkini.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = Transfer pemulihan yang di-host sudah tidak berlaku.
 
 journal.window.backup.response.offload.change.partial = perubahan pemindahan media tidak dapat selesai; muat ulang sebelum mencoba lagi.
 
-journal.window.backup.response.pause.message = cadangan dijeda. lanjutkan terlebih dahulu.
+journal.window.backup.response.pause.message = pencadangan dijeda. lanjutkan pencadangan terlebih dahulu.
 
-journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = bucket B2 Anda hanya menyembunyikan file yang dihapus kecuali aturan siklus hidup untuk seluruh bucket menghapusnya, jadi salinan cadangan ini tetap berada di sana sampai Anda menambahkannya atau menghapusnya sendiri.
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = bucket B2 Anda hanya menyembunyikan file yang dihapus kecuali aturan siklus hidup untuk seluruh bucket menghapusnya, jadi salinan cadangan ini tetap berada di sana sampai Anda menambahkan aturan seperti itu atau menghapus salinan itu sendiri.
 
 journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = bucket Anda dapat mengunci file agar tidak terhapus, jadi salinan cadangan ini tetap berada di sana sampai penguncian berakhir dan Anda menghapus versi tersebut atau aturan penyedia Anda sendiri menghapusnya.
 
@@ -2590,7 +2590,7 @@ journal.window.backup.response.tool.manifest.missing = sebagian instalasi jurnal
 
 journal.window.backup.response.tool.member.unreadable = sebagian instalasi jurnal Anda tidak dapat dibaca; jika terus terjadi, instal ulang jurnal Anda.
 
-journal.window.backup.response.tool.package.mismatch = instalasi jurnal Anda tidak cocok; jika baru saja diperbarui, mulai ulang jurnal Anda, atau instal ulang.
+journal.window.backup.response.tool.package.mismatch = instalasi jurnal Anda tidak cocok; jika baru saja diperbarui, mulai ulang jurnal Anda; jika tidak, instal ulang.
 
 journal.window.backup.response.tool.restart.update = mulai ulang jurnal Anda untuk menyelesaikan pembaruan.
 
@@ -2605,163 +2605,163 @@ journal.window.backup.response.tool.wrong.product = yang terinstal di sini bukan
 journal.window.backup.response.tool.wrong.target = jurnal Anda dibuat untuk jenis komputer yang berbeda; instal ulang versi untuk komputer ini.
 
 journal.window.backup.status.activity.active.label = { $operation_kind ->
-        [setup] penyiapan cadangan: sedang berlangsung
-        [rotate] penggantian kunci pemulihan: sedang berlangsung
-        [stop] penonaktifan cadangan: sedang berlangsung
-        [restore] pemulihan: sedang berlangsung
-        [prepare] penyiapan salinan: sedang berlangsung
+       [setup] penyiapan cadangan: sedang berlangsung
+       [rotate] penggantian kunci pemulihan: sedang berlangsung
+       [stop] penonaktifan pencadangan: sedang berlangsung
+       [restore] pemulihan: sedang berlangsung
+       [prepare] penyiapan salinan: sedang berlangsung
        *[approve] persetujuan pengarsipan: sedang berlangsung
     }
 
 journal.window.backup.status.activity.active.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: sedang berlangsung.
-        [rotate] penggantian kunci pemulihan: sedang berlangsung.
-        [stop] penonaktifan cadangan: sedang berlangsung.
-        [restore] pemulihan: sedang berlangsung.
-        [prepare] penyiapan salinan: sedang berlangsung.
+       [setup] penyiapan cadangan: sedang berlangsung.
+       [rotate] penggantian kunci pemulihan: sedang berlangsung.
+       [stop] penonaktifan pencadangan: sedang berlangsung.
+       [restore] pemulihan: sedang berlangsung.
+       [prepare] penyiapan salinan: sedang berlangsung.
        *[approve] persetujuan pengarsipan: sedang berlangsung.
     }
 
 journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
-        [setup] penyiapan cadangan: dibatalkan
-        [rotate] penggantian kunci pemulihan: dibatalkan
-        [stop] penonaktifan cadangan: dibatalkan
-        [restore] pemulihan: dibatalkan
-        [prepare] penyiapan salinan: dibatalkan
+       [setup] penyiapan cadangan: dibatalkan
+       [rotate] penggantian kunci pemulihan: dibatalkan
+       [stop] penonaktifan pencadangan: dibatalkan
+       [restore] pemulihan: dibatalkan
+       [prepare] penyiapan salinan: dibatalkan
        *[approve] persetujuan pengarsipan: dibatalkan
     }
 
 journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: dibatalkan.
-        [rotate] penggantian kunci pemulihan: dibatalkan.
-        [stop] penonaktifan cadangan: dibatalkan.
-        [restore] pemulihan: dibatalkan.
-        [prepare] penyiapan salinan: dibatalkan.
+       [setup] penyiapan cadangan: dibatalkan.
+       [rotate] penggantian kunci pemulihan: dibatalkan.
+       [stop] penonaktifan pencadangan: dibatalkan.
+       [restore] pemulihan: dibatalkan.
+       [prepare] penyiapan salinan: dibatalkan.
        *[approve] persetujuan pengarsipan: dibatalkan.
     }
 
 journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
-        [setup] penyiapan cadangan: membatalkan
-        [rotate] penggantian kunci pemulihan: membatalkan
-        [stop] penonaktifan cadangan: membatalkan
-        [restore] pemulihan: membatalkan
-        [prepare] penyiapan salinan: membatalkan
-       *[approve] persetujuan pengarsipan: membatalkan
+       [setup] penyiapan cadangan: sedang dibatalkan
+       [rotate] penggantian kunci pemulihan: sedang dibatalkan
+       [stop] penonaktifan pencadangan: sedang dibatalkan
+       [restore] pemulihan: sedang dibatalkan
+       [prepare] penyiapan salinan: sedang dibatalkan
+       *[approve] persetujuan pengarsipan: sedang dibatalkan
     }
 
 journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: membatalkan.
-        [rotate] penggantian kunci pemulihan: membatalkan.
-        [stop] penonaktifan cadangan: membatalkan.
-        [restore] pemulihan: membatalkan.
-        [prepare] penyiapan salinan: membatalkan.
-       *[approve] persetujuan pengarsipan: membatalkan.
+       [setup] penyiapan cadangan: sedang dibatalkan.
+       [rotate] penggantian kunci pemulihan: sedang dibatalkan.
+       [stop] penonaktifan pencadangan: sedang dibatalkan.
+       [restore] pemulihan: sedang dibatalkan.
+       [prepare] penyiapan salinan: sedang dibatalkan.
+       *[approve] persetujuan pengarsipan: sedang dibatalkan.
     }
 
 journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu pembersihan
-        [rotate] penggantian kunci pemulihan: menunggu pembersihan
-        [stop] penonaktifan cadangan: menunggu pembersihan
-        [restore] pemulihan: menunggu pembersihan
-        [prepare] penyiapan salinan: menunggu pembersihan
+       [setup] penyiapan cadangan: menunggu pembersihan
+       [rotate] penggantian kunci pemulihan: menunggu pembersihan
+       [stop] penonaktifan pencadangan: menunggu pembersihan
+       [restore] pemulihan: menunggu pembersihan
+       [prepare] penyiapan salinan: menunggu pembersihan
        *[approve] persetujuan pengarsipan: menunggu pembersihan
     }
 
 journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu pembersihan.
-        [rotate] penggantian kunci pemulihan: menunggu pembersihan.
-        [stop] penonaktifan cadangan: menunggu pembersihan.
-        [restore] pemulihan: menunggu pembersihan.
-        [prepare] penyiapan salinan: menunggu pembersihan.
+       [setup] penyiapan cadangan: menunggu pembersihan.
+       [rotate] penggantian kunci pemulihan: menunggu pembersihan.
+       [stop] penonaktifan pencadangan: menunggu pembersihan.
+       [restore] pemulihan: menunggu pembersihan.
+       [prepare] penyiapan salinan: menunggu pembersihan.
        *[approve] persetujuan pengarsipan: menunggu pembersihan.
     }
 
 journal.window.backup.status.activity.completed.label = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai
-        [rotate] penggantian kunci pemulihan: selesai
-        [stop] penonaktifan cadangan: selesai
-        [restore] pemulihan: selesai
-        [prepare] penyiapan salinan: selesai
+       [setup] penyiapan cadangan: selesai
+       [rotate] penggantian kunci pemulihan: selesai
+       [stop] penonaktifan pencadangan: selesai
+       [restore] pemulihan: selesai
+       [prepare] penyiapan salinan: selesai
        *[approve] persetujuan pengarsipan: selesai
     }
 
 journal.window.backup.status.activity.degraded.label = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai dengan masalah
-        [rotate] penggantian kunci pemulihan: selesai dengan masalah
-        [stop] penonaktifan cadangan: selesai dengan masalah
-        [restore] pemulihan: selesai dengan masalah
-        [prepare] penyiapan salinan: selesai dengan masalah
+       [setup] penyiapan cadangan: selesai dengan masalah
+       [rotate] penggantian kunci pemulihan: selesai dengan masalah
+       [stop] penonaktifan pencadangan: selesai dengan masalah
+       [restore] pemulihan: selesai dengan masalah
+       [prepare] penyiapan salinan: selesai dengan masalah
        *[approve] persetujuan pengarsipan: selesai dengan masalah
     }
 
 journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai dengan masalah.
-        [rotate] penggantian kunci pemulihan: selesai dengan masalah.
-        [stop] penonaktifan cadangan: selesai dengan masalah.
-        [restore] pemulihan: selesai dengan masalah.
-        [prepare] penyiapan salinan: selesai dengan masalah.
+       [setup] penyiapan cadangan: selesai dengan masalah.
+       [rotate] penggantian kunci pemulihan: selesai dengan masalah.
+       [stop] penonaktifan pencadangan: selesai dengan masalah.
+       [restore] pemulihan: selesai dengan masalah.
+       [prepare] penyiapan salinan: selesai dengan masalah.
        *[approve] persetujuan pengarsipan: selesai dengan masalah.
     }
 
 journal.window.backup.status.activity.failed.label = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat selesai
-        [rotate] penggantian kunci pemulihan: tidak dapat selesai
-        [stop] penonaktifan cadangan: tidak dapat selesai
-        [restore] pemulihan: tidak dapat selesai
-        [prepare] penyiapan salinan: tidak dapat selesai
+       [setup] penyiapan cadangan: tidak dapat selesai
+       [rotate] penggantian kunci pemulihan: tidak dapat selesai
+       [stop] penonaktifan pencadangan: tidak dapat selesai
+       [restore] pemulihan: tidak dapat selesai
+       [prepare] penyiapan salinan: tidak dapat selesai
        *[approve] persetujuan pengarsipan: tidak dapat selesai
     }
 
 journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat selesai.
-        [rotate] penggantian kunci pemulihan: tidak dapat selesai.
-        [stop] penonaktifan cadangan: tidak dapat selesai.
-        [restore] pemulihan: tidak dapat selesai.
-        [prepare] penyiapan salinan: tidak dapat selesai.
+       [setup] penyiapan cadangan: tidak dapat selesai.
+       [rotate] penggantian kunci pemulihan: tidak dapat selesai.
+       [stop] penonaktifan pencadangan: tidak dapat selesai.
+       [restore] pemulihan: tidak dapat selesai.
+       [prepare] penyiapan salinan: tidak dapat selesai.
        *[approve] persetujuan pengarsipan: tidak dapat selesai.
     }
 
 journal.window.backup.status.activity.refused.label = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat dimulai
-        [rotate] penggantian kunci pemulihan: tidak dapat dimulai
-        [stop] penonaktifan cadangan: tidak dapat dimulai
-        [restore] pemulihan: tidak dapat dimulai
-        [prepare] penyiapan salinan: tidak dapat dimulai
+       [setup] penyiapan cadangan: tidak dapat dimulai
+       [rotate] penggantian kunci pemulihan: tidak dapat dimulai
+       [stop] penonaktifan pencadangan: tidak dapat dimulai
+       [restore] pemulihan: tidak dapat dimulai
+       [prepare] penyiapan salinan: tidak dapat dimulai
        *[approve] persetujuan pengarsipan: tidak dapat dimulai
     }
 
 journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat dimulai.
-        [rotate] penggantian kunci pemulihan: tidak dapat dimulai.
-        [stop] penonaktifan cadangan: tidak dapat dimulai.
-        [restore] pemulihan: tidak dapat dimulai.
-        [prepare] penyiapan salinan: tidak dapat dimulai.
+       [setup] penyiapan cadangan: tidak dapat dimulai.
+       [rotate] penggantian kunci pemulihan: tidak dapat dimulai.
+       [stop] penonaktifan pencadangan: tidak dapat dimulai.
+       [restore] pemulihan: tidak dapat dimulai.
+       [prepare] penyiapan salinan: tidak dapat dimulai.
        *[approve] persetujuan pengarsipan: tidak dapat dimulai.
     }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu selesai di portal layanan
-        [rotate] penggantian kunci pemulihan: menunggu selesai di portal layanan
-        [stop] penonaktifan cadangan: menunggu selesai di portal layanan
-        [restore] pemulihan: menunggu selesai di portal layanan
-        [prepare] penyiapan salinan: menunggu selesai di portal layanan
-       *[approve] persetujuan pengarsipan: menunggu selesai di portal layanan
+       [setup] penyiapan cadangan: menunggu diselesaikan di portal layanan
+       [rotate] penggantian kunci pemulihan: menunggu diselesaikan di portal layanan
+       [stop] penonaktifan pencadangan: menunggu diselesaikan di portal layanan
+       [restore] pemulihan: menunggu diselesaikan di portal layanan
+       [prepare] penyiapan salinan: menunggu diselesaikan di portal layanan
+       *[approve] persetujuan pengarsipan: menunggu diselesaikan di portal layanan
     }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu selesai di portal layanan.
-        [rotate] penggantian kunci pemulihan: menunggu selesai di portal layanan.
-        [stop] penonaktifan cadangan: menunggu selesai di portal layanan.
-        [restore] pemulihan: menunggu selesai di portal layanan.
-        [prepare] penyiapan salinan: menunggu selesai di portal layanan.
-       *[approve] persetujuan pengarsipan: menunggu selesai di portal layanan.
+       [setup] penyiapan cadangan: menunggu diselesaikan di portal layanan.
+       [rotate] penggantian kunci pemulihan: menunggu diselesaikan di portal layanan.
+       [stop] penonaktifan pencadangan: menunggu diselesaikan di portal layanan.
+       [restore] pemulihan: menunggu diselesaikan di portal layanan.
+       [prepare] penyiapan salinan: menunggu diselesaikan di portal layanan.
+       *[approve] persetujuan pengarsipan: menunggu diselesaikan di portal layanan.
     }
 
-journal.window.backup.status.attempt.earlier.setup = upaya tercatat terbaru menggunakan tujuan atau kredensial berbeda untuk menyimpan cadangan.
+journal.window.backup.status.attempt.earlier.setup = upaya terbaru yang tercatat menggunakan tujuan atau kredensial berbeda untuk menyimpan cadangan.
 
-journal.window.backup.status.backup.off = cadangan nonaktif.
+journal.window.backup.status.backup.off = pencadangan nonaktif.
 
-journal.window.backup.status.backup.off.superseded = cadangan nonaktif. salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
+journal.window.backup.status.backup.off.superseded = pencadangan nonaktif. salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
 journal.window.backup.status.check.result.date.known.label = { $outcome ->
         [completed] selesai, { $recorded_at }
@@ -2799,7 +2799,7 @@ journal.window.backup.status.copy.setup = { $state ->
 
 journal.window.backup.status.fact.last.check = pemeriksaan acak terakhir
 
-journal.window.backup.status.fact.last.success = salinan berhasil terakhir
+journal.window.backup.status.fact.last.success = salinan terakhir yang berhasil
 
 journal.window.backup.status.fact.latest.attempt = upaya terbaru
 
@@ -2813,13 +2813,13 @@ journal.window.backup.status.fact.on = aktif
 
 journal.window.backup.status.fact.operation = operasi
 
-journal.window.backup.status.last.attempt.completed.date = upaya cadangan terbaru selesai, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = upaya pencadangan terbaru selesai, { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = tidak diketahui
 
-journal.window.backup.status.paused.label.date = Anda jeda, { $paused_at }
+journal.window.backup.status.paused.label.date = dijeda oleh Anda, { $paused_at }
 
-journal.window.backup.status.paused.on.date = Anda menjeda cadangan pada { $paused_at }.
+journal.window.backup.status.paused.on.date = Anda menjeda pencadangan { $paused_at }.
 
 journal.window.backup.status.schedule.configuration = { $state ->
         [scheduled] pencadangan otomatis dijadwalkan.
@@ -2831,7 +2831,7 @@ journal.window.backup.status.visible.text.technical.details = detail teknis
 
 journal.window.backup.status.window.explanation.another.copy.of.your.journal.took = salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
-journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = cadangan aktif. upaya terbaru tidak diketahui.
+journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = pencadangan aktif. upaya terbaru tidak diketahui.
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = status cadangan tidak tersedia saat ini.
 
@@ -2847,27 +2847,27 @@ journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on
 
 journal.window.backup.status.window.explanation.it.ran.out.of.time = melewati batas waktu.
 
-journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = Anda jeda, tanggal tidak diketahui
+journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = dijeda oleh Anda, tanggal tidak diketahui
 
 journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = sebagian jurnal Anda tidak dapat dibaca, jadi salinan yang disimpan tidak lengkap.
 
-journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = kunci cadangan tidak dapat membuka tujuan.
+journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = kunci pencadangan tidak dapat membuka tujuan.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = kunci cadangan sudah dipegang proses lain.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = penguncian cadangan sudah dipegang proses lain.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = alat cadangan berhenti karena alasan yang tidak disebutkan.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = alat pencadangan berhenti karena alasan yang tidak disebutkan.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = alat cadangan berhenti karena kesalahan.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = alat pencadangan berhenti karena kesalahan.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = pemeriksaan acak cadangan terakhir yang tercatat gagal.
 
-journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = upaya cadangan terbaru yang tercatat gagal.
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = upaya pencadangan terbaru yang tercatat gagal.
 
 journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = salinan cadangan terbaru yang tercatat tidak lengkap.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = alasannya tidak tercatat.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = repositori di pengaturan cadangan Anda tidak diawali dengan { $slot1 } atau { $slot2 } sesuai jenis penyimpanannya, jadi cadangan berhenti. ubah tujuan ke repositori yang diawali dengan { $slot3 } atau { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = repositori di pengaturan cadangan Anda tidak diawali dengan { $slot1 } atau { $slot2 } sesuai jenis penyimpanannya, jadi pencadangan berhenti. ubah tujuan ke repositori yang diawali dengan { $slot3 } atau { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ini adalah hasil yang tercatat. hasil ini tidak mengonfirmasi apa yang ada di tujuan Anda saat ini atau apakah sudah diverifikasi.
 
@@ -2875,17 +2875,17 @@ journal.window.backup.status.window.explanation.this.computer.can.t.set.up = kom
 
 journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = tautan komputer ini ke cadangan terenkripsi ditolak.
 
-journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = Anda menjeda cadangan. tanggalnya tidak diketahui.
+journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = Anda menjeda pencadangan. tanggalnya tidak diketahui.
 
 journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = tujuan cadangan Anda tidak dapat ditemukan.
 
 journal.window.backup.storage.user.backend = penyimpanan Anda sendiri · { $storage_backend }
 
 journal.window.backup.verification.parts.checked = { $parts_quantity ->
-       *[other] memeriksa 1 dari { $parts } bagian cadangan Anda.
+       *[other] 1 dari { $parts } bagian cadangan Anda diperiksa.
     }
 
-journal.window.backup.verification.parts.checked.all = memeriksa seluruh cadangan Anda minggu ini.
+journal.window.backup.verification.parts.checked.all = seluruh cadangan Anda diperiksa minggu ini.
 
 journal.window.backup.verification.passed = tidak ditemukan masalah pada data yang diperiksa
 
@@ -2899,7 +2899,7 @@ journal.window.backup.visible.text.need.a.one.time.portable.zip = perlu ZIP port
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = file lama yang dipindahkan dari komputer jurnal Anda. cadangan penuh Anda juga mencakup file yang masih ada di sana.
 
-journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = cadangan menunggu sampai proses ini selesai. Anda dapat meninggalkan halaman ini.
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = pencadangan menunggu sampai proses ini selesai. Anda dapat meninggalkan halaman ini.
 
 journal.window.content.action.heading = ### { $action } oleh { $actor }
 
@@ -3003,7 +3003,7 @@ journal.window.content.chat.speaker.assistant = Asisten
 
 journal.window.content.chat.speaker.human = Manusia
 
-journal.window.content.chat.speaker.unknown = Tidak diketahui
+journal.window.content.chat.speaker.unknown = Tidak dikenal
 
 journal.window.content.chat.speaker.you = Anda
 
@@ -3059,7 +3059,7 @@ journal.window.content.document.party.unnamed = Pihak tanpa nama
 
 journal.window.content.document.section.assets = Aset dan Properti
 
-journal.window.content.document.section.conditions = Ketentuan dan Pemicu
+journal.window.content.document.section.conditions = Syarat dan Pemicu
 
 journal.window.content.document.section.dates = Tanggal Penting
 
@@ -3181,7 +3181,7 @@ journal.window.content.raw.screen.share.by = **Berbagi Layar oleh { $presenter }
 
 journal.window.content.raw.screen.unknown = tidak diketahui
 
-journal.window.content.raw.screen.unknown.title = Tidak diketahui
+journal.window.content.raw.screen.unknown.title = Tidak dikenal
 
 journal.window.content.screen.entities.heading = ## Entitas
 
@@ -3203,7 +3203,7 @@ journal.window.content.workout.elapsed = { $duration } berlalu
 
 journal.window.content.workout.elevation = kenaikan elevasi { $m } m
 
-journal.window.content.workout.flag.commute = perjalanan kerja
+journal.window.content.workout.flag.commute = komuting
 
 journal.window.content.workout.flag.manual = dimasukkan manual
 
@@ -3247,9 +3247,9 @@ journal.window.items.empty.action.sources = buka sumber
 
 journal.window.items.empty.filter = tidak ada yang cocok dengan filter itu di sini.
 
-journal.window.items.empty.folder.kind.off = { $kind } dinonaktifkan untuk { $folder }. aktifkan untuk folder ini di aplikasi solstone pada perangkat itu.
+journal.window.items.empty.folder.kind.off = { $kind } dinonaktifkan untuk { $folder }. aktifkan jenis itu untuk folder ini di aplikasi solstone pada perangkat tersebut.
 
-journal.window.items.empty.journal.body = dokumen, catatan, transkrip, foto, dan tangkapan layar dari folder, impor, dan perangkat Anda muncul di sini setelah masuk ke jurnal Anda.
+journal.window.items.empty.journal.body = dokumen, catatan, transkrip, foto, dan tangkapan layar dari folder, impor, dan perangkat Anda muncul di sini setelah ada di jurnal Anda.
 
 journal.window.items.empty.journal.heading = belum ada yang dapat dijelajahi berdasarkan jenis
 
@@ -3257,7 +3257,7 @@ journal.window.items.empty.kind = belum ada { $kind } di jurnal Anda.
 
 journal.window.items.empty.scope.kind = belum ada { $kind } dari { $scope }.
 
-journal.window.items.empty.sub = belum ada di bawah { $sub }.
+journal.window.items.empty.sub = belum ada apa pun di bawah { $sub }.
 
 journal.window.items.error.item = tidak dapat memuat item itu.
 
@@ -3384,19 +3384,19 @@ journal.window.items.tabs.sub.label = filter dalam jenis
 journal.window.items.title = item
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] sematkan tampilan tubuh
-        [map] sematkan peta
-        [speakers] sematkan pembicara
+       [body] sematkan tampilan data tubuh
+       [map] sematkan peta
+       [speakers] sematkan pembicara
        *[other] sematkan { $view_name }
     }
 
-journal.window.pin.offer.body.text = jurnal Anda sekarang memiliki entri di tampilan tubuh.
+journal.window.pin.offer.body.text = jurnal Anda sekarang memiliki entri di tampilan data tubuh.
 
 journal.window.pin.offer.experiences.text = jurnal Anda sekarang memiliki pengalaman.
 
-journal.window.pin.offer.import.apple.text = ekspor Apple Health Anda menambahkan entri ke tampilan tubuh.
+journal.window.pin.offer.import.apple.text = ekspor Apple Health Anda menambahkan entri ke tampilan data tubuh.
 
-journal.window.pin.offer.import.strava.text = ekspor Strava Anda menambahkan entri ke tampilan tubuh.
+journal.window.pin.offer.import.strava.text = ekspor Strava Anda menambahkan entri ke tampilan data tubuh.
 
 journal.window.pin.offer.items.text = jurnal Anda sekarang memiliki item untuk dijelajahi berdasarkan jenis.
 
@@ -3404,14 +3404,14 @@ journal.window.pin.offer.map.location.text = jurnal Anda sekarang memiliki lokas
 
 journal.window.pin.offer.map.text = jurnal Anda sekarang memiliki tempat di peta.
 
-journal.window.pin.offer.not.now = nanti saja
+journal.window.pin.offer.not.now = jangan sekarang
 
-journal.window.pin.offer.open.body = buka tampilan tubuh
+journal.window.pin.offer.open.body = buka tampilan data tubuh
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] tampilan tubuh disematkan.
-        [map] peta disematkan.
-        [speakers] pembicara disematkan.
+       [body] tampilan data tubuh disematkan.
+       [map] peta disematkan.
+       [speakers] pembicara disematkan.
        *[other] { $view_name } disematkan.
     }
 
