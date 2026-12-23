@@ -162,6 +162,16 @@
     return read && shown(read) === true ? {state: 'saved'} : result;
   }
 
+  // Asks for a change. One to the same thing that nobody could confirm gives way to it, and stays in
+  // doubt where this one never went.
+  async function inPlaceOf(doubts, subject, settling) {
+    const older = doubts?.get(subject);
+    doubts?.delete(subject);
+    const result = await settling();
+    if (result.state === 'not_sent' && older && !doubts.has(subject)) doubts.set(subject, older);
+    return result;
+  }
+
   // Whether the journal lists one memory. The list is newest first, so it's read from just above its place.
   async function readMemoryAt({source, day, segment}) {
     const list = await window.SolWrites.page().read(memoriesUrl(source, {day, segment: `${segment}0`}));
@@ -361,6 +371,7 @@
       const asked = ++stateAsked;
       begun.add(STATE_URL);
       const read = await (first === true ? ctx.read(STATE_URL) : api(STATE_URL));
+      stillOpen(read.lan_door);
       if (asked > stateTaken) {
         stateTaken = asked;
         state = read;
@@ -419,9 +430,10 @@
     function unsavedText({state: ended, error}, fallbackKey) {
       return window.SolWrites.unsettledText(ended) || apiErrorMessage(error, fallbackKey);
     }
+    // What `send` answers with when it sent nothing after all.
+    const UNSENT = {};
     // Makes one change, once, and draws how it ended, in time or later. Answers true when it's saved.
-    //   apply(state, value)  what it did to the state, for when the read after it gets no answer;
-    //                        false when only that read could tell
+    //   apply(state, value)  what it did to the state, for when the read after it gets no answer
     //   landed(result, late) moves the page on, so it runs only where the owner still is
     //   made(result)         what else to do about a change that was made
     //   refused(result)      answers true when it has said why itself
@@ -430,17 +442,22 @@
     async function change({apply = null, proved = null, ...options}, {landed = null, made = null, refused = null, about = '', failed = 'journal.window.agents.status.text.that.change.did.not.finish'} = {}) {
       const from = routeKey();
       const box = dialog;
-      const asked = {check: readState, ...options};
+      const asked = {check: read => read ? read(STATE_URL) : readState(), ...options};
+      // A refusal is read back for the whole page, so that it's told also when the owner leaves meanwhile.
+      const again = {check: asked.check && (() => asked.check(window.SolWrites.page().read)), shown: asked.shown};
       const draw = async (ended, late = false) => {
-        const result = await heard(ended, asked);
+        const result = await heard(ended, again);
+        if (ctx.disposed && result.state === 'refused') say(unsavedText(result, failed), about);
         if (ctx.disposed || result.state === 'dropped') return false;
         const here = routeKey() === from && dialog === box;
         if (result.state === 'saved') {
+          // Told here, and not once more by the read below.
+          unsay(doubts.get(options.subject)?.notice);
+          doubts.delete(options.subject);
           if (here) landed?.(result, late);
           if (!(await reload(true, true)) && !ctx.disposed) {
-            const known = apply?.(state, result.value);
+            apply?.(state, result.value);
             render();
-            if (known === false) notify(window.SolWrites.unsettledText('unconfirmed'), here ? '' : about);
           }
           made?.(result);
           return true;
@@ -458,8 +475,11 @@
         if (result.state !== 'denied') void reload(true, true);
         return false;
       };
-      doubts.delete(options.subject);
-      return draw(await during(window.SolWrites.settle(ctx, {late: result => draw(result, true), ...asked})));
+      return draw(await during(inPlaceOf(doubts, options.subject, async () => {
+        const result = await window.SolWrites.settle(ctx, {late: result => draw(result, true), ...asked});
+        // An earlier press was answered after all, and no read says that it still holds: this one sent nothing.
+        return result.value === UNSENT || (result.earlier && !asked.check) ? {state: 'not_sent'} : result;
+      })));
     }
     // A journal that serves agents on this device reports local_door; one that doesn't, doesn't.
     function isRemoteViewer() { return state?.viewer_on_journal_computer === false; }
@@ -468,6 +488,22 @@
     function hasDoor() { return Boolean(state?.local_door); }
     // Turned off, and last seen open: the journal saves the choice before the door has closed.
     function closing(door) { return Boolean(door && door.enabled === false && door.listening); }
+    // Once it's turned off, the journal lists the door to your network as closed at once. An address
+    // the door still has open then gives its certificate as the reason, and not the turn-off.
+    function stillOpen(door) {
+      if (door?.reason !== 'disabled') return;
+      for (const address of door.addresses || []) {
+        if (address.reason !== 'tls_unavailable') continue;
+        delete address.reason;
+        address.listening = door.listening = true;
+      }
+    }
+    // Says so while a door that was turned off hasn't closed, until a read shows that it has.
+    function tellClosing(name) {
+      const field = name.replace('-', '_');
+      if (!closing(state[field])) return;
+      doubts.set(name, {shown: at => at[field]?.enabled === false && !closing(at[field]), notice: notify(window.SolWrites.unsettledText('unconfirmed'))});
+    }
     function doorAddress() { return state?.local_door?.address || LOCAL_DOOR_ADDRESS; }
     // A journal that serves agents on your network reports lan_door; one that doesn't, doesn't.
     function hasLan() { return Boolean(state?.lan_door); }
@@ -1403,7 +1439,11 @@
         }
         notify(unsavedText(result, 'journal.window.agents.status.text.that.change.did.not.finish'));
         // A read can show that there is one, never that it is this one, so the notice stays.
-        if (ended === 'unconfirmed') doubts.set('pairing', {shown});
+        if (ended === 'unconfirmed') {
+          doubts.set('pairing', {shown});
+          // And if there is, the code shown before no longer works.
+          if (here) pairingCode = null;
+        }
         if (here) render();
       };
       draw(await during(window.SolWrites.settle(ctx, {
@@ -1933,7 +1973,6 @@
       // It's the whole page's change: how it ended is said even if the owner has left the view meanwhile.
       const page = window.SolWrites.page();
       const subject = `memory ${place}`;
-      memoryDoubts.delete(subject);
       let trashed = null;
       const asked = {
         // Gone from the journal can also mean erased, so moved to the trash is what the trash says.
@@ -1985,7 +2024,7 @@
         render();
         receipt();
       };
-      await draw(await during(window.SolWrites.settle(page, {
+      await draw(await during(inPlaceOf(memoryDoubts, subject, () => window.SolWrites.settle(page, {
         ...asked,
         subject,
         kind: 'delete-memory',
@@ -1993,7 +2032,7 @@
         send: () => page.read(url, {...(erase ? jsonOptions('DELETE', {erase: true, backups}) : ownerOptions('DELETE')), noAuthRedirect: true}),
         refused: error => error.reasonCode === 'segment_delete_held' || error.status === 400,
         late: result => draw(result, false, true),
-      })));
+      }))));
     }
     // A memory came back from the trash.
     async function memoryBack(source) {
@@ -2295,6 +2334,7 @@
         if (at >= 0) { left = trail[at + 1] || null; trail.length = at + 1; }
         else trail.push({key: now, opener: hadKey, row: route.name === 'connection' ? rowKey(route.connection?.kind, route.connection?.id) : null});
         drawnRoute = now;
+        savedBoxes = new Map();
       }
       syncTurningPoll();
       if (redrew || !accessHighlight?.isApplied() || route.name !== 'home') accessHighlight?.paint();
@@ -2330,14 +2370,17 @@
     // and the caret of the one with focus.
     const TYPED = /^(text|search|url|tel|email|number|password|textarea)$/;
     const boxKey = el => `${el.id}|${el.getAttribute('name')}|${el.value}`;
+    const boxes = () => [...view.querySelectorAll('input')].filter(el => /^(checkbox|radio)$/.test(el.type));
+    // The boxes as they were at the last "save" on this page. One changed since is a new pick, even
+    // where that is how the journal had it before.
+    let savedBoxes = new Map();
+    const picked = el => el.checked !== el.defaultChecked || (savedBoxes.has(boxKey(el)) && savedBoxes.get(boxKey(el)) !== el.checked);
     function typedFields() {
       const active = document.activeElement;
       const typed = [];
       // The boxes and choices picked and not saved yet, which belong to this page alone.
       if (routeKey() === drawnRoute) {
-        for (const el of view.querySelectorAll('input')) {
-          if (/^(checkbox|radio)$/.test(el.type) && el.checked !== el.defaultChecked) typed.push({box: boxKey(el), checked: el.checked, open: null});
-        }
+        for (const el of boxes()) if (picked(el)) typed.push({box: boxKey(el), checked: el.checked, open: null});
       }
       for (const el of [...view.querySelectorAll('input'), ...view.querySelectorAll('textarea')]) {
         if (!el.id || !TYPED.test(el.type || 'text') || el.value === el.defaultValue) continue;
@@ -2615,6 +2658,21 @@
     const connectionUrl = (kind, id) => `/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
     function agentIn(read, kind, id) { return (read.connections || []).find(item => item.kind === kind && item.id === id); }
     function goHome() { route = {name: 'home'}; writeRouteHistory(route, 'push'); }
+    // Where a save on an agent's page leads: home, but only for the answer to the press itself and with
+    // nothing picked since. Otherwise the picks stay, and what the journal lists now is said.
+    function afterSave(kind, id, untouched) {
+      let stays = false;
+      return {
+        landed: (result, late) => {
+          stays = late || Boolean(result.earlier) || !untouched();
+          if (!stays) goHome();
+        },
+        made: () => {
+          const found = stays && connectionAt(kind, id);
+          if (found) notify(permissionLine(found.permission, found), found.name);
+        },
+      };
+    }
     // The name last typed for a key, until it's saved.
     const namesTyped = new Map();
     const same = (left, right) => left.length === right.length && left.every(item => right.includes(item));
@@ -2644,24 +2702,29 @@
       };
     }
     // Closing the domain's door: only the reply shows that it was made.
-    function closesByo({send, ...options}) {
-      const doubted = byoUnproved;
+    function closesByo(options) {
       return {
         ...options,
         proved: at => !byoUnproved && at.byo?.enabled !== true,
         check: null,
         shown: null,
-        send: async () => {
-          byoUnproved = true;
-          try {
-            const value = await send();
-            byoUnproved = false;
-            return value;
-          } catch (error) {
-            if (BYO_REFUSALS.includes(error.reasonCode)) byoUnproved = doubted;
-            throw error;
-          }
-        },
+        send: closingByo(options.send, options.refused),
+      };
+    }
+    // `closed` has the errors that come only once the door has closed.
+    function closingByo(send, refused, closed = []) {
+      return async () => {
+        const doubted = byoUnproved;
+        byoUnproved = true;
+        try {
+          const value = await send();
+          byoUnproved = false;
+          return value;
+        } catch (error) {
+          if (closed.includes(error.reasonCode)) byoUnproved = false;
+          else if (refused.includes(error.reasonCode)) byoUnproved = doubted;
+          throw error;
+        }
       };
     }
     // The receipt outlives the view, so its undo is the whole page's.
@@ -2673,13 +2736,12 @@
         if (result.state === 'unconfirmed') doubts.set('byo', {shown: byoPower(true).shown, notice, from: page});
         if (!ctx.disposed) void reload(true, true);
       };
-      doubts.delete('byo');
-      draw(await during(window.SolWrites.settle(page, {
+      draw(await during(inPlaceOf(doubts, 'byo', () => window.SolWrites.settle(page, {
         ...byoPower(true),
         send: () => page.read(BYO_URL, {...jsonOptions('PUT', {enabled: true}), noAuthRedirect: true}),
         check: () => page.read(STATE_URL),
         late: draw,
-      })));
+      }))));
     }
     function registerByo() {
       return change({
@@ -2692,9 +2754,9 @@
       });
     }
     // The state together with a turn-on that is running.
-    async function readMe() {
-      const [read, running] = await Promise.all([readState(), api(ENABLE_URL)]);
-      return {...read, operation: running?.operation || null};
+    async function readMe(read) {
+      const [at, running] = await Promise.all([read ? read(STATE_URL) : readState(), read ? read(ENABLE_URL) : api(ENABLE_URL)]);
+      return {...at, operation: running?.operation || null};
     }
     function setMe(on, ends) {
       return change({
@@ -2916,12 +2978,13 @@
             ...request('/app/agents/api/lan-door', 'PUT', {enabled: on}),
             shown: at => at.lan_door?.enabled === on,
             refused: ['local_network_closed'],
-            apply: at => { at.lan_door = {...at.lan_door, enabled: on}; return !closing(at.lan_door); },
+            apply: at => { at.lan_door = {...at.lan_door, enabled: on}; },
           }, {
             landed: () => {
               dialog = null;
               landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
             },
+            made: () => tellClosing('lan-door'),
             refused: ({error}) => {
               if (!on || error?.reasonCode !== 'local_network_closed') return false;
               dialog = null;
@@ -2939,8 +3002,8 @@
             repeatable: true,
             ...request('/app/agents/api/local-door', 'PUT', {enabled: on}),
             shown: at => at.local_door?.enabled === on,
-            apply: at => { at.local_door = {...at.local_door, enabled: on}; return !closing(at.local_door); },
-          }, {landed: () => { dialog = null; if (!on) landing = [dialogOpener, 'switch|device']; }});
+            apply: at => { at.local_door = {...at.local_door, enabled: on}; },
+          }, {landed: () => { dialog = null; if (!on) landing = [dialogOpener, 'switch|device']; }, made: () => tellClosing('local-door')});
         }
         else if (action === 'byo-setup') { byoSetupOpen = true; render(); }
         else if (action === 'byo-save') {
@@ -3033,13 +3096,21 @@
             return;
           }
           const asked = request('/app/agents/api/byo/account/replace', 'POST');
+          const refused = ['config_read_failed', 'no_byo_hostname', 'journal_root_failed', 'byo_dir_failed', 'account_dir_failed', 'byo_transition_failed'];
+          // It closes the domain's door before anything else.
+          const send = closingByo(asked.send, refused, ['key_generation_failed', 'acme_registration_failed', 'persist_key_failed', 'persist_uri_failed']);
           await change({
             subject: 'byo-account',
             kind: 'byo-replace',
-            ...asked,
             intent: `${asked.intent} for ${now.account_uri}`,
-            shown: at => at.byo?.hostname === now.hostname && Boolean(at.byo.account_uri) && at.byo.account_uri !== now.account_uri,
-            refused: ['config_read_failed', 'no_byo_hostname', 'journal_root_failed', 'byo_dir_failed', 'account_dir_failed', 'byo_transition_failed'],
+            // The registration can have changed while an earlier change was waited for.
+            send: () => state.byo?.hostname === now.hostname && state.byo.account_uri === now.account_uri ? send() : UNSENT,
+            shown: at => {
+              const replaced = at.byo?.hostname === now.hostname && Boolean(at.byo.account_uri) && at.byo.account_uri !== now.account_uri;
+              if (replaced) byoUnproved = false;
+              return replaced;
+            },
+            refused,
             limitMs: REGISTRATION_MS,
           }, {landed: () => { landing = ['[data-byo-step="dns"]']; }});
         }
@@ -3130,6 +3201,8 @@
           const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets};
           const tilesBox = view.querySelector?.('input[name=tiles]') || document.querySelector?.('input[name=tiles]');
           if (tilesBox && !tilesBox.disabled) payload.tiles = Boolean(tilesBox.checked);
+          const sent = new Map(boxes().map(el => [boxKey(el), el.checked]));
+          savedBoxes = sent;
           await change({
             subject: `permission ${kind}:${id}`,
             repeatable: true,
@@ -3142,7 +3215,7 @@
               if (found && value?.permission) found.permission = value.permission;
               if (found && typeof value?.tiles === 'boolean') found.tiles = value.tiles;
             },
-          }, {about: connectionAt(kind, id)?.name, landed: goHome});
+          }, {about: connectionAt(kind, id)?.name, ...afterSave(kind, id, () => boxes().every(el => sent.get(boxKey(el)) === el.checked))});
         }
         else if (target.dataset.revoke) {
           const [kind,id] = target.dataset.revoke.split(':');
@@ -3166,6 +3239,7 @@
           const kept = name.replace(/ +/g, ' ').trim();
           // Asked again after a bad ending, it starts from what was typed.
           namesTyped.set(id, name);
+          const saved = afterSave('bearer', id, () => !boxes().some(picked));
           await change({
             subject: `name bearer:${id}`,
             repeatable: true,
@@ -3176,7 +3250,7 @@
               || (error.reasonCode === 'connection_rename_failed' && (!/^[A-Za-z0-9 ._-]{1,64}$/.test(kept)
                 || state.connections.some(item => item.kind === 'bearer' && item.id !== id && item.name.toLowerCase() === kept.toLowerCase()))),
             apply: () => { const found = connectionAt('bearer', id); if (found) found.name = kept; },
-          }, {about: connectionAt('bearer', id)?.name, landed: goHome, made: () => { namesTyped.delete(id); }});
+          }, {about: connectionAt('bearer', id)?.name, ...saved, made: () => { namesTyped.delete(id); saved.made(); }});
         }
       } catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish')); }
       finally { markBusy(busy, target, false); }

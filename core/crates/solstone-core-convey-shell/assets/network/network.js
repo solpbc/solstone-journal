@@ -140,6 +140,8 @@
       covered: false,
       // The dialog says local network access couldn't be opened.
       openInDoubt: false,
+      // An invitation whose time is over, until the journal has said whether a device used it.
+      ended: null,
     };
 
     function copy(key) {
@@ -241,6 +243,7 @@
     function discardMaterial() {
       clearCode();
       ceremony.material = null;
+      ceremony.ended = null;
       ceremony.retryClose = null;
       showPart('close-failed', false);
     }
@@ -607,8 +610,9 @@
       if (!due || generation !== ceremony.generation || ceremony.state !== 'material') return false;
       clearTimer();
       clearSubscription();
-      if (ceremony.material?.window) discardMaterial();
-      else clearCode();
+      ceremony.ended = ceremony.material.window || null;
+      delete ceremony.material.window;
+      clearCode();
       displayState('expired');
       // A device may have paired in time, while the page couldn't hear it.
       checkCurrentNonce(generation);
@@ -626,10 +630,13 @@
 
     async function checkCurrentNonce(generation = ceremony.generation, reportBusy = false) {
       const material = ceremony.material;
-      const id = material?.window;
+      const id = material?.window || ceremony.ended;
+      const ended = Boolean(ceremony.ended);
       const waiting = () => generation === ceremony.generation && ['material', 'expired'].includes(ceremony.state);
       if ((!material?.nonce && !id) || !waiting()) return;
       if (id && ceremony.checking === generation) return;
+      // The return asks.
+      if (ended && global.solContinuity.resting()) return;
       if (id) ceremony.checking = generation;
       if (reportBusy) setCheckBusy(true);
       let body = null;
@@ -650,6 +657,11 @@
         }
       }
       if (!waiting()) return;
+      // Asked before the end, it can't speak for the last moments.
+      if (!ended && ceremony.ended && body?.used !== true) {
+        checkCurrentNonce(generation);
+        return;
+      }
       if (error && (id ? global.writeOutcome(error) : global.readOutcome(error)) === 'denied') {
         openRecovery('unavailable', { status: 403, body: error.payload, text: error.serverMessage });
         return;
@@ -665,13 +677,15 @@
         clearTimer();
         clearSubscription();
         ceremony.keyedCompletion = Boolean(id);
-        if (id) delete ceremony.material.window;
+        if (ended) ceremony.ended = null;
+        else if (id) delete ceremony.material.window;
         ceremony.pairedDevice = pairedDeviceFrom(body);
         clearCode();
         renderCompletion();
         displayState('complete');
       } else if (ceremony.state === 'expired') {
         // Nothing paired with it.
+        ceremony.ended = null;
       } else if (!body.present) {
         clearTimer();
         clearSubscription();
@@ -869,7 +883,10 @@
         regenerate();
       } else if (action === 'local-network-open') {
         if (options.canChangeLocalNetwork?.() !== true || typeof options.onLocalNetworkOpen !== 'function') return;
+        const { generation } = ceremony;
         Promise.resolve(options.onLocalNetworkOpen()).then((opened) => {
+          // The answer is for the pairing it was asked in.
+          if (disposed || generation !== ceremony.generation || ceremony.state !== 'unavailable') return;
           if (opened === true) {
             regenerate();
           } else {
