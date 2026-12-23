@@ -62,6 +62,7 @@ const calls = [];
 const statuses = [];
 const saves = [];
 const window = {
+  crypto: require('crypto').webcrypto,
   // The shell's focus helpers, as the page has them.
   SolFocus: require(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'focus.js')),
   JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, ''), placeNote: () => {} },
@@ -71,6 +72,8 @@ const window = {
     eraseArgs: (key) => [['when', 'date'], ['erase_day', key]],
     stream: (stream) => `label:${stream}`,
   },
+  SolWrites: { unsettledText: (state) => (state === 'unconfirmed' ? 'UNSETTLED' : '') },
+  readOutcome: (error) => (error.status ? 'failed' : 'transient'),
   apiJson: async (url, options) => {
     calls.push({ url, options });
     const answer = answers[url];
@@ -87,7 +90,14 @@ const sandbox = {
   showFieldStatus: (el, type, message) => statuses.push({ type, message }),
   saveField: (el, section, key, value) => saves.push({ section, key, value }),
   // The mount's read and write, and its state, as the trash block sees them.
+  TRASH_URL: '/app/settings/api/trash',
   settingsApi: (url, options) => window.apiJson(url, options),
+  settingsChange: (url, { method, body }) => window.apiJson(url, { method, body: JSON.stringify(body) }).then(
+    (value) => ({ state: 'saved', value }),
+    (error) => ({ state: error.status === 400 ? 'refused' : 'unconfirmed', error }),
+  ),
+  readTrashed: async () => ({ items: [], entries: [] }),
+  unread: new Set(),
   ctx: { disposed: false },
   settingsPage: null,
 };
@@ -97,7 +107,12 @@ loadWindowCatalog(sandbox);
 // The landings go through settings' one landing, as the page has it.
 const land = html.slice(html.indexOf('function settingsLand('), html.indexOf('function settingsHeld('));
 assert.ok(land.includes('SolFocus.refocus'), 'the settings landing is sliced');
-vm.runInContext(`${sourceNames}\n${land}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
+const reads = ['leftTrash', 'drawnAlready'].map((name) => {
+  const at = html.indexOf(`\nfunction ${name}(`);
+  assert.ok(at > 0, `${name} is sliced`);
+  return html.slice(at, html.indexOf('\n}\n', at) + 3);
+}).join('');
+vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
 const { api } = sandbox;
 const C = api.TRASH_COPY;
 const counted = (id, name, n) => window.JournalI18n.renderEnglish(

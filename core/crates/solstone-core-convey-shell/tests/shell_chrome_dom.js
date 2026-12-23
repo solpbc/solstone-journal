@@ -2238,16 +2238,18 @@ asyncCase('settings has no devices section and its old links land on network dev
   }
   const start = source.indexOf('function redirectRetiredSection(raw) {');
   const end = source.indexOf("ctx.on(window, 'hashchange'", start);
-  assert.ok(start > 0 && end > start, 'test exercises the production redirect and hash entry');
+  const retired = source.match(/const RETIRED_SECTIONS = new Map\(\[[\s\S]*?\]\);/);
+  assert.ok(start > 0 && end > start && retired, 'test exercises the production redirect and hash entry');
   for (const [hash, expected] of [['devices', '/app/network/#devices'], ['observer', '/app/network/#devices'], ['vision', null]]) {
     const replaced = [];
     const switched = [];
     const context = journalContext({
-      window: { location: { hash: '#' + hash, replace: (url) => replaced.push(url) } },
+      window: { location: { hash: '#' + hash } },
+      settingsGiveWay: (url) => replaced.push(url),
       VALID_SECTIONS: ['vision'],
       switchSection: (section) => switched.push(section),
     });
-    vm.runInContext(source.slice(start, end), context);
+    vm.runInContext(retired[0] + source.slice(start, end), context);
     vm.runInContext('initFromHash()', context);
     assert.deepStrictEqual(replaced, expected ? [expected] : [], hash);
     assert.deepStrictEqual(switched, expected ? [] : [hash], hash);
