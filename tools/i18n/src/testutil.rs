@@ -2454,6 +2454,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("my", "other", "my", None),
         ("hi", "one-zero", "hi", Some("hi")),
         ("fr", "one-zero-many", "fr", Some("fr")),
+        ("pt-BR", "one-zero-many", "pt-rBR", Some("pt_BR")),
     ] {
         let entry = reg
             .locales
@@ -2520,14 +2521,14 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "it", "my", "te", "th", "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
         for tag in [
-            "es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans", "fr",
+            "es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans", "fr", "pt-BR",
         ] {
             assert!(
                 dev.iter().any(|l| l == tag),
