@@ -21393,6 +21393,8 @@ journal.setup.recovery.unavailable = the restore record can't be read. your jour
 
 journal.setup.recovery.unfinished = the restore hasn't finished. enter your recovery key to continue.
 
+journal.setup.recovery.unfinished.storage = the restore hasn't finished. enter your recovery key and both storage credentials to continue.
+
 journal.setup.restore.application.key.id = application key id
 
 journal.setup.restore.back = start a new journal instead

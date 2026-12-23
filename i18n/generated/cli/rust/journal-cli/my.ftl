@@ -7952,6 +7952,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e616363657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e70726f6d7074 = ပြန်ရယူကီး:
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = this restore copies from your own storage, and your journal doesn't have the storage credentials. open your journal in a browser and enter them there. or put the storage details you started with in a JSON file, with `repository`, `backend` and `credentials`, and run this again with `--byo-credentials-file` and the file's path.
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f = လုပ်ဆောင်နေဆဲ: မဟုတ်
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e756e6b6e6f776e = လုပ်ဆောင်နေဆဲ: မသိရပါ

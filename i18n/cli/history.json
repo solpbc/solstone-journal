@@ -83377,6 +83377,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.journal.recovery.retry.storage.needed",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564",
+      "namespace": "journal.cli.journal.recovery.retry.storage",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.journal.recovery.status.active.no",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f",
       "namespace": "journal.cli.journal.recovery.status.active",

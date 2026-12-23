@@ -2514,6 +2514,36 @@ async function runTests(manifestDir, setupCopy) {
     env.nextPending('/init/api/recovery/stop').reject({}); await settle();
     assert.strictEqual(text('recovery-error'), stubCopy.recovery.stop_unread);
   }
+  // The journal doesn't have the storage a restore copies from: the page asks for it up front.
+  {
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
+    env.boot(); await settle();
+    const el = id => env.doc.getElementById(id);
+    const pending = {recovery: 'pending', done: false, in_progress: false, snapshot_id: 'a', subtree: '/journal',
+      storage_saved: false, source: {kind: 'byo', backend: 's3', repository: 's3:synthetic'}};
+    env.nextPending('/init/api/state').resolve(pending); await settle();
+    assert.strictEqual(el('recovery-message').textContent, stubCopy.recovery.unfinished_storage);
+    assert.strictEqual(el('recovery-credentials').open, true);
+    el('recovery-key').value = 'synthetic';
+    el('recovery-continue').click(); await settle();
+    assert.strictEqual(el('recovery-error').textContent, stubCopy.recovery.credentials_incomplete);
+    assert.strictEqual(env.allRequests.some(r => r.url === '/init/api/recovery/retry'), false);
+    assert.strictEqual(el('recovery-key').value, 'synthetic', 'what was typed stays');
+    el('recovery-credentials').open = false;
+    env.advanceTime(1000); await settle();
+    env.nextPending('/init/api/state').resolve(pending); await settle();
+    assert.strictEqual(el('recovery-credentials').open, false, 'opened once, then left alone');
+    env.advanceTime(1000); await settle();
+    env.nextPending('/init/api/state').resolve({...pending, storage_saved: true}); await settle();
+    assert.strictEqual(el('recovery-message').textContent, stubCopy.recovery.unfinished);
+    el('recovery-continue').click(); await settle();
+    // What this try found is said, and the keys it used can be replaced.
+    const found = 'integrity_unverified';
+    assert.ok(stubCopy.restore.reasons[found]);
+    env.nextPending('/init/api/recovery/retry').reject({serverMessage: 'it stopped', rawDetail: found}); await settle();
+    assert.strictEqual(el('recovery-error').textContent, stubCopy.restore.reasons[found]);
+    assert.strictEqual(el('recovery-credentials').open, true);
+  }
   // Unknown records and unknown operation state offer a read, never a speculative restore.
   for (const recovery of ['unavailable', 'waiting', 'pending']) {
     const env = createPageEnvironment(markup, scriptCode);

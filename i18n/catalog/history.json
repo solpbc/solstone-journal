@@ -2001,6 +2001,18 @@
       "selector": null
     },
     {
+      "id": "journal.setup.recovery.unfinished.storage",
+      "resource": "m6a6f75726e616c2e73657475702e7265636f766572792e756e66696e69736865642e73746f72616765",
+      "namespace": "journal.setup.recovery.unfinished",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.setup.refusal.action.is.required",
       "resource": "m6a6f75726e616c2e73657475702e7265667573616c2e616374696f6e2e69732e7265717569726564",
       "namespace": "journal.setup.refusal.action.is",

@@ -468,6 +468,16 @@ where
                 EXIT_FAILED,
             );
         }
+        Err(error) if error.reason_code() == Some("restore_storage_needed") => {
+            return err_outcome(
+                render_for(
+                    locale,
+                    "journal.cli.journal.recovery.retry.storage.needed",
+                    &[],
+                ),
+                EXIT_FAILED,
+            );
+        }
         Err(error) => return client_error_outcome(locale, error, &secrets),
     };
 
@@ -721,6 +731,48 @@ mod tests {
             assert_eq!(exit, EXIT_USAGE);
             assert!(!stderr.contains("SECRET"), "{stderr}");
         }
+    }
+
+    #[test]
+    fn a_retry_that_needs_the_storage_again_says_how_to_give_it() {
+        let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/init/api/recovery/retry".to_owned(),
+                params: vec![],
+                json: Some(json!({"recovery_key": "made-up"})),
+                headers: vec![],
+                policy: TimeoutPolicy::SseOpen,
+            },
+            result: Ok(resp(
+                409,
+                json!({
+                    "error": "made for the page",
+                    "reason_code": "restore_storage_needed",
+                    "detail": ""
+                }),
+                TimeoutPolicy::SseOpen,
+            )),
+        }]);
+        let options = RetryOptions {
+            key_source: SecretSource::Stdin,
+            snapshot_id: None,
+            subtree: None,
+            byo_credentials_file: None,
+            broker_endpoint: None,
+            json: false,
+        };
+        let mut stdin = Cursor::new(b"made-up\n".to_vec());
+        let outcome = run_retry_with(ENGLISH, &transport, &options, &mut stdin, |_| {
+            unreachable!("stdin mode")
+        });
+        let Outcome::LocalFailure { stderr, exit, .. } = outcome else {
+            panic!("expected failure, got {outcome:?}");
+        };
+        assert_eq!(exit, 1);
+        assert!(stderr.contains("--byo-credentials-file"), "{stderr}");
+        assert!(!stderr.contains("made for the page"), "{stderr}");
+        transport.assert_done();
     }
 
     #[test]

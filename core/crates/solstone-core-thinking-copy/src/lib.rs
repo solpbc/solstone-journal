@@ -2032,6 +2032,10 @@ const SETUP_RECOVERY_COPY: &[(&str, &str)] = &[
     ),
     ("starting", "journal.setup.restore.starting"),
     ("unfinished", "journal.setup.recovery.unfinished"),
+    (
+        "unfinished_storage",
+        "journal.setup.recovery.unfinished.storage",
+    ),
     ("unavailable", "journal.setup.recovery.unavailable"),
     ("key", "journal.setup.recovery.key.label"),
     ("key_show", "journal.setup.recovery.key.show"),

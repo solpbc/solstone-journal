@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for continuing a stopped restore whose storage credentials the journal does not have.",
+  "context": "Journal command-line text for continuing a stopped restore whose storage credentials the journal does not have.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "24703b4d59db514b4d5f311738c76c1858a2c503ed98f27662e982583e8cec12",
+  "max_length": 390,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

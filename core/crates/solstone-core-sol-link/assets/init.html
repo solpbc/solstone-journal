@@ -375,6 +375,7 @@
     let recoveryShown = false;
     let recoveryState = null;
     let recoveryBound = false;
+    let recoveryStorageShown = false;
     let recoveryRequestInFlight = false;
     let recoveryPortalPending = false;
 
@@ -476,6 +477,7 @@
       document.getElementById('setup-recovery').hidden = false;
       const active = state.in_progress === true;
       const ready = state.recovery === 'pending' && state.source && state.in_progress === false;
+      const needsStorage = state.storage_saved === false;
       document.getElementById('recovery-form').hidden = !ready;
       document.getElementById('recovery-back').hidden = !(state.init_restore === true && state.in_progress === false);
       document.getElementById('recovery-expectation').hidden = !active;
@@ -486,7 +488,7 @@
         ? recoveryCopy('restoring')
         : recoveryPortalPending ? recoveryCopy('waiting_approval')
         : recoveryRequestInFlight ? recoveryCopy('starting')
-        : ready ? recoveryCopy('unfinished')
+        : ready ? recoveryCopy(needsStorage ? 'unfinished_storage' : 'unfinished')
         : state.recovery === 'unavailable'
           ? recoveryCopy('unavailable')
           : recoveryCopy('checking');
@@ -494,6 +496,11 @@
       document.getElementById('recovery-sign-in').hidden = !ready || source.kind !== 'hosted';
       document.getElementById('recovery-source').textContent = source && source.kind === 'byo' ? source.repository : '';
       document.getElementById('recovery-credentials').hidden = !source || source.kind !== 'byo';
+      if (needsStorage && !recoveryStorageShown) {
+        // Opened once: every status read comes through here.
+        recoveryStorageShown = true;
+        document.getElementById('recovery-credentials').open = true;
+      }
       const b2 = source && source.backend === 'b2';
       document.getElementById('recovery-access-label').textContent = recoveryCopy(b2 ? 'application_key_id' : 'access_key_id');
       document.getElementById('recovery-secret-label').textContent = recoveryCopy(b2 ? 'application_key' : 'secret_access_key');
@@ -525,7 +532,7 @@
           if (source && source.kind === 'byo') {
             const access = document.getElementById('recovery-access').value.trim();
             const secret = document.getElementById('recovery-secret').value.trim();
-            if (!!access !== !!secret) { recoveryError(recoveryCopy('credentials_incomplete')); return; }
+            if (!!access !== !!secret || (!access && recoveryState.storage_saved === false)) { recoveryError(recoveryCopy('credentials_incomplete')); return; }
             if (access && secret) {
               payload.kind = 'byo'; payload.repository = source.repository; payload.backend = source.backend;
               payload.credentials = source.backend === 'b2' ? {account_id: access, account_key: secret} : {access_key_id: access, secret_access_key: secret};
@@ -538,7 +545,9 @@
           try {
             await apiCall('/init/api/recovery/retry', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
           } catch (error) {
-            recoveryError(error.serverMessage || recoveryCopy('result_unread'));
+            recoveryError(restoreReasonCopy(error.rawDetail) || error.serverMessage || recoveryCopy('result_unread'));
+            // The keys it already had may be the reason.
+            if (source && source.kind === 'byo' && !payload.credentials) document.getElementById('recovery-credentials').open = true;
           } finally {
             recoveryRequestInFlight = false;
             showRecovery(recoveryState);

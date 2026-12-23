@@ -1311,3 +1311,54 @@ async fn hosted_retry_uses_the_configured_services_transport_for_the_recorded_ba
     }
     fixture.stop().await;
 }
+
+#[tokio::test]
+async fn a_restore_without_saved_storage_asks_for_it_and_never_guesses() {
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreSource, publish_whole_journal_restore,
+    };
+    let fixture = Fixture::new(false, false, 0);
+    let source = WholeJournalRestoreSource::Byo {
+        repository: "s3:begun".into(),
+        backend: "s3".into(),
+    };
+    let record = publish_whole_journal_restore(
+        fixture.root.path(),
+        &source,
+        JOURNAL_SNAPSHOT_ID,
+        "/journal",
+    )
+    .unwrap();
+    let retry = |payload: serde_json::Value| {
+        crate::retry_destination(&fixture.deps, &record, payload.as_object().unwrap())
+            .map(|(_, destination)| destination.repository)
+    };
+    let storage = |repository: &str| {
+        json!({"kind": "byo", "repository": repository, "backend": "s3",
+            "credentials": {"access_key_id": "made-up", "secret_access_key": "made-up"}})
+    };
+    assert_eq!(retry(json!({})), Err("restore_storage_needed".into()));
+    assert_eq!(retry(storage("s3:begun")), Ok("s3:begun".into()));
+    assert_eq!(
+        retry(storage("s3:another")),
+        Err("restore_source_mismatch".into())
+    );
+    for (repository, expected) in [
+        ("s3:another", Err("restore_storage_needed".to_owned())),
+        ("s3:begun", Ok("s3:begun".to_owned())),
+    ] {
+        let saved = crate::destination_from_payload(storage(repository).as_object().unwrap());
+        solstone_core_backup::set_destination(fixture.root.path(), &saved).unwrap();
+        assert_eq!(retry(json!({})), expected, "{repository}");
+    }
+    // During setup, saved keys are the ones the copy brought with it.
+    let marker = fixture
+        .root
+        .path()
+        .join(solstone_core_journal_io::copy_excludes::INIT_RESTORE_FILE);
+    fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    fs::write(marker, b"{}").unwrap();
+    assert_eq!(retry(json!({})), Err("restore_storage_needed".into()));
+    assert_eq!(retry(storage("s3:begun")), Ok("s3:begun".into()));
+    fixture.stop().await;
+}

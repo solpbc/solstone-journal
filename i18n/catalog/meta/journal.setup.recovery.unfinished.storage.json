@@ -1,0 +1,16 @@
+{
+  "description": "Status shown when a restore stopped before it finished, and the storage it copies from has to be entered again.",
+  "context": "First-run setup page, resuming a restore. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5f053836a073404e345411ad496027fa15b9b38cb930bcc2e900966e9c6acf06",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

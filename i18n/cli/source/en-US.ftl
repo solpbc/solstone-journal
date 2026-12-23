@@ -13895,6 +13895,8 @@ journal.cli.journal.recovery.retry.accepted = recovery restore completed.
 
 journal.cli.journal.recovery.retry.prompt = recovery key:
 
+journal.cli.journal.recovery.retry.storage.needed = this restore copies from your own storage, and your journal doesn't have the storage credentials. open your journal in a browser and enter them there. or put the storage details you started with in a JSON file, with `repository`, `backend` and `credentials`, and run this again with `--byo-credentials-file` and the file's path.
+
 journal.cli.journal.recovery.stop.done = recovery stopped.
 
 journal.cli.journal.recovery.usage.unknown = unknown option or argument for { $cmd }: { $arg }

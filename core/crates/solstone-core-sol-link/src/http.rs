@@ -2300,6 +2300,9 @@ const RECOVERY_RETRY_DETAIL: &str = "journal.setup.refusal.retry.continues.the.s
 const RECOVERY_FINALIZE_DETAIL: &str =
     "journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup";
 
+/// The host's answer when it holds no keys to the storage and was sent none.
+const RESTORE_STORAGE_NEEDED: &str = "restore_storage_needed";
+
 fn recovery_paused(journal: &Path) -> bool {
     solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(journal)
 }
@@ -2332,6 +2335,34 @@ fn recovery_projection(locale: &str, journal: &Path, host: &dyn SetupHost) -> Op
     }
 }
 
+/// Whether the journal holds the owner's keys to the storage a stopped restore
+/// copies from. During setup it never does: any there came with the copy, as the
+/// backup held them. Hosted storage has none to enter.
+fn restore_storage_saved(
+    journal: &Path,
+    source: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource,
+) -> bool {
+    use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource;
+    let WholeJournalRestoreSource::Byo {
+        repository,
+        backend,
+    } = source
+    else {
+        return true;
+    };
+    if init_restore_begun(journal) {
+        return false;
+    }
+    load_mutation_base(journal).is_ok_and(|base| {
+        let saved = &base.config["backup"]["destination"];
+        saved["repository"] == json!(repository)
+            && saved["backend"] == json!(backend)
+            && saved["credentials"]
+                .as_object()
+                .is_some_and(|keys| !keys.is_empty())
+    })
+}
+
 fn recovery_state_response(
     locale: &str,
     state: &'static str,
@@ -2349,11 +2380,16 @@ fn recovery_state_response(
         "source": record.map(|record| &record.source),
         "snapshot_id": record.map(|record| &record.snapshot_id),
         "subtree": record.map(|record| &record.subtree),
-        "init_restore": journal
-            .join(solstone_core_journal_io::copy_excludes::INIT_RESTORE_FILE)
-            .exists(),
+        "storage_saved": record.map(|record| restore_storage_saved(journal, &record.source)),
+        "init_restore": init_restore_begun(journal),
     }))
     .into_response()
+}
+
+fn init_restore_begun(journal: &Path) -> bool {
+    journal
+        .join(solstone_core_journal_io::copy_excludes::INIT_RESTORE_FILE)
+        .exists()
 }
 
 fn refuse_recovery_mutation(locale: &str, journal: &Path) -> Option<Response> {
@@ -2464,6 +2500,13 @@ async fn recovery_retry(
             "accepted": true,
             "detail": text(locale, RECOVERY_RETRY_DETAIL),
         }))
+        .into_response(),
+        Ok(Err(error)) if error == RESTORE_STORAGE_NEEDED => error_envelope(
+            RESTORE_STORAGE_NEEDED,
+            text(locale, "journal.setup.recovery.credentials.incomplete"),
+            "",
+            StatusCode::CONFLICT,
+        )
         .into_response(),
         Ok(Err(error)) => error_envelope(
             "restore_failed",
@@ -2929,6 +2972,9 @@ mod recovery_route_tests {
         fn recover_whole_journal(&self, _: &Path, body: &[u8]) -> Result<(), String> {
             self.events.lock().expect("events").push("retry");
             *self.body.lock().expect("body") = body.to_vec();
+            if String::from_utf8_lossy(body).contains("without storage") {
+                return Err(super::RESTORE_STORAGE_NEEDED.into());
+            }
             Ok(())
         }
 
@@ -3133,6 +3179,60 @@ mod recovery_route_tests {
         .await;
         assert_eq!(st, StatusCode::OK, "{final_body}");
         assert_eq!(final_body["done"], true);
+    }
+
+    #[tokio::test]
+    async fn a_stopped_restore_says_whether_its_storage_has_to_be_entered_again() {
+        let journal = tempfile::tempdir().expect("journal");
+        publish(journal.path());
+        let host = Arc::new(RecordingHost {
+            events: Mutex::new(vec![]),
+            body: Mutex::new(vec![]),
+        });
+        let state = || {
+            call(
+                journal.path(),
+                host.clone(),
+                AccessBasis::Localhost,
+                Method::GET,
+                "/init/api/state",
+                None,
+            )
+        };
+        assert_eq!(state().await.1["storage_saved"], false);
+        for (repository, saved) in [("another", false), ("repo", true)] {
+            std::fs::create_dir_all(journal.path().join("config")).unwrap();
+            let config = json!({"backup": {"destination": {
+                "repository": repository, "backend": "s3",
+                "credentials": {"access_key_id": "made-up", "secret_access_key": "made-up"},
+            }}});
+            std::fs::write(
+                journal.path().join("config/journal.json"),
+                config.to_string(),
+            )
+            .unwrap();
+            let body = state().await.1;
+            assert_eq!(body["storage_saved"], saved, "{repository}");
+            assert!(!body.to_string().contains("made-up"));
+        }
+        // During setup, those keys came with the copy.
+        let marker = journal
+            .path()
+            .join(solstone_core_journal_io::copy_excludes::INIT_RESTORE_FILE);
+        std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        std::fs::write(marker, b"{}").unwrap();
+        assert_eq!(state().await.1["storage_saved"], false);
+        let (status, body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/recovery/retry",
+            Some(json!({"recovery_key": "without storage"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(body["reason_code"], super::RESTORE_STORAGE_NEEDED);
     }
 
     #[tokio::test]

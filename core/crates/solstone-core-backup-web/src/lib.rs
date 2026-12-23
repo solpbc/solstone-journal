@@ -1811,13 +1811,18 @@ fn retry_destination(
                     .map_err(|_| "invalid_restore_credentials".to_owned())?;
                 return Ok((identity, destination));
             }
+            // What a restore during setup copied in are the keys the backup
+            // held, not the ones the owner entered here.
+            if solstone_core_backup_runtime::restore_sweep::is_init_restore(journal) {
+                return Err("restore_storage_needed".into());
+            }
             match get_destination(journal) {
                 Ok(Some(destination))
                     if destination.repository == *repository && destination.backend == *backend =>
                 {
                     Ok((identity, destination))
                 }
-                Ok(_) => mismatch(),
+                Ok(_) => Err("restore_storage_needed".into()),
                 Err(_) => Err("config_unreadable".into()),
             }
         }
