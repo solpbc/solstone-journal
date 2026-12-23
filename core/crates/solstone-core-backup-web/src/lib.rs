@@ -9,7 +9,7 @@
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::{
@@ -117,6 +117,9 @@ pub struct BackupWebDeps {
     pub offload_dispatch_probe: Option<OffloadDispatchProbe>,
     pub(crate) restore_prepare: SharedRestorePrepare,
     pub(crate) init_hosted_choice: init_restore::SharedHostedChoice,
+    /// Whether setup's search removed another job's lock from the backup it
+    /// found. The next restore takes it.
+    pub(crate) init_lock_cleared: Arc<AtomicBool>,
 }
 
 /// Host-owned admission for the single `backup:verify` routine.
@@ -242,6 +245,7 @@ impl BackupWebDeps {
             offload_dispatch_probe: None,
             restore_prepare: restore_prepare::new_shared(),
             init_hosted_choice: Default::default(),
+            init_lock_cleared: Default::default(),
         }
     }
 
@@ -1531,6 +1535,7 @@ pub(crate) fn run_recorded(
         Ok(())
     };
     let services = services(deps, &runner, &tools);
+    let search_cleared_lock = deps.init_lock_cleared.swap(false, Ordering::AcqRel);
     let outcome = match grant {
         Some(grant) => solstone_core_backup_runtime::restore::restore_hosted_with_confirmation(
             Arc::clone(&root),
@@ -1552,6 +1557,7 @@ pub(crate) fn run_recorded(
             &recovery_key,
             identity,
             selection,
+            search_cleared_lock,
             &mut pause,
         ),
     };
@@ -2282,7 +2288,8 @@ pub(crate) fn consume_hosted(
     if solstone_core_backup_runtime::restore_sweep::is_init_restore(&deps.journal_root)
         || hosted_transfer::recorded_source(&deps.journal_root).is_some()
     {
-        return match solstone_core_backup_runtime::restore::list_journal_backups_with_access(
+        return match init_restore::search(
+            deps,
             &services(deps, &runner, &tools),
             &destination,
             &recovery_key,

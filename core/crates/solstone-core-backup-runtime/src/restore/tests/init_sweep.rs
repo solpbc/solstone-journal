@@ -6,7 +6,7 @@
 
 use super::*;
 
-#[cfg(all(test, feature = "full-tests"))]
+mod locks;
 mod native;
 
 fn write(root: &Path, rel: &str, bytes: &str) {
@@ -188,6 +188,7 @@ fn restore_older(runner: &KeepNewer) -> (tempfile::TempDir, RestoreOutcome) {
             snapshot_id: SNAPSHOT_ID.to_owned(),
             subtree: "/journal".to_owned(),
         },
+        false,
         &mut || Err("stop before the copy".to_owned()),
     );
     (journal, outcome)
@@ -202,13 +203,9 @@ fn restoring_an_older_backup_keeps_only_the_newer_journal_backups() {
     };
     restore_older(&runner);
     let calls = runner.calls.borrow();
-    assert_eq!(calls[0], ["unlock"], "stale locks clear first: {calls:?}");
-    let tag = &calls[1];
+    assert_eq!(calls.len(), 1, "{calls:?}");
+    let tag = &calls[0];
     assert_eq!(&tag[..3], ["tag", "--add", "solstone-kept-before-restore"]);
-    assert!(
-        tag.windows(2).any(|pair| pair[0] == "--retry-lock"),
-        "{tag:?}"
-    );
     assert!(tag.contains(&NEWER_ID.to_owned()), "{tag:?}");
     for untouched in [SNAPSHOT_ID, ARCHIVE_ID, OFFLOAD_ID] {
         assert!(
@@ -540,7 +537,6 @@ fn a_terminal_restore_goes_on_with_the_backup_it_began_with() {
     let runner = Script::new(vec![
         output(0, &two_snapshot_catalog()),
         output(0, ""),
-        output(0, ""),
         output(0, RESTORE_SUMMARY),
         output(0, ""),
     ]);
@@ -555,11 +551,18 @@ fn a_terminal_restore_goes_on_with_the_backup_it_began_with() {
 fn check_ending(returncode: i32, stderr: &str) -> Script {
     let mut check = output(returncode, "");
     check.stderr = stderr.as_bytes().to_vec();
-    Script::new(vec![
+    let mut outputs = vec![
         output(0, &catalog()),
         output(0, RESTORE_SUMMARY),
-        check,
-    ])
+        check.clone(),
+    ];
+    if returncode == RESTIC_LOCKED {
+        // Every try after an `unlock` is refused too.
+        for _ in 0..31 {
+            outputs.extend([output(0, ""), check.clone()]);
+        }
+    }
+    Script::new(outputs)
 }
 
 #[test]

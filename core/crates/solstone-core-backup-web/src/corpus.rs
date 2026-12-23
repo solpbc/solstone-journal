@@ -1433,6 +1433,7 @@ fn engine_deps(
         offload_dispatch_probe: None,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
+        init_lock_cleared: Default::default(),
     }
 }
 
@@ -2088,11 +2089,16 @@ async fn a_panic_during_a_setup_restore_ends_it_as_failed() {
 #[tokio::test]
 async fn a_failed_check_leaves_a_setup_restore_unfinished() {
     let root = crate::test_support::root("fresh");
-    let runner = ScriptRunner::with_outputs(vec![
+    // Another job has the backup locked for longer than the check waits.
+    let mut outputs = vec![
         output(0, journal_catalog()),
         output(0, restore_summary()),
         output(11, ""),
-    ]);
+    ];
+    for _ in 0..31 {
+        outputs.extend([output(0, ""), output(11, "")]);
+    }
+    let runner = ScriptRunner::with_outputs(outputs);
     let (deps, _restic) = prepared(root.path().to_path_buf(), Arc::new(runner));
     let (status, body) = init_api(&deps, "start", chosen_backup()).await;
     assert_eq!(status, 409, "{body}");
@@ -2100,6 +2106,44 @@ async fn a_failed_check_leaves_a_setup_restore_unfinished() {
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
     assert_eq!(done["operation"]["reason_code"], "integrity_unverified");
+}
+
+/// The lock setup's search removed may belong to a computer that is still
+/// deleting files. Only the restore right after it makes that allowance.
+#[cfg(feature = "full-tests")]
+// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_lock_setups_search_removed_counts_in_the_next_restore_only() {
+    let root = crate::test_support::root("fresh");
+    let missing = ToolOutput {
+        stderr: b"pack c96f952681dc41ee05ebea931eacfe07f7ffdfd9e3b563e0569b58015aad0f53: does not exist\n"
+            .to_vec(),
+        ..output(1, "")
+    };
+    let restore = || {
+        [
+            output(0, journal_catalog()),
+            output(0, restore_summary()),
+            missing.clone(),
+        ]
+    };
+    let mut outputs = vec![
+        output(11, ""),
+        output(0, "successfully removed 1 locks\n"),
+        output(0, journal_catalog()),
+    ];
+    outputs.extend(restore());
+    outputs.extend(restore());
+    let runner = ScriptRunner::with_outputs(outputs);
+    let (deps, _restic) = prepared(root.path().to_path_buf(), Arc::new(runner));
+    let (status, found) = init_api(&deps, "find", restore_body()).await;
+    assert_eq!(status, 200, "{found}");
+    for reason in ["integrity_unverified", "integrity_failed"] {
+        let (status, body) = init_api(&deps, "start", chosen_backup()).await;
+        assert_eq!(status, 409, "{body}");
+        assert_eq!(body["reason_code"], reason);
+    }
 }
 
 #[cfg(feature = "full-tests")]

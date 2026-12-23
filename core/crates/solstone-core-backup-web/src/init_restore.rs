@@ -5,12 +5,15 @@
 //! choose one, and restore it on the recorded path, so that a stop or a failed
 //! check stays at setup with its retry.
 
+use std::cell::Cell;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
 use axum::body::Bytes;
 use axum::response::Response;
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{Destination, HostedBinding};
+use solstone_core_backup_runtime::BackupServices;
 use solstone_core_backup_runtime::restore::{
     JournalBackup, MobileRestoreIdentity, MobileSelection, RESTORE_REASON_SNAPSHOT_CATALOG_INVALID,
     RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS, list_journal_backups,
@@ -94,6 +97,23 @@ fn own_storage(body: &Bytes) -> Result<(Map<String, Value>, String), Response> {
     Ok((payload, key))
 }
 
+/// The backups to choose from. A lock this removes is remembered for the restore
+/// that follows.
+pub(crate) fn search(
+    deps: &BackupWebDeps,
+    services: &BackupServices<'_>,
+    destination: &Destination,
+    key: &str,
+    read_only: bool,
+) -> Result<Vec<JournalBackup>, &'static str> {
+    let cleared = Cell::new(false);
+    let found = list_journal_backups(services, destination, key, read_only, &cleared);
+    if cleared.get() {
+        deps.init_lock_cleared.store(true, Ordering::Release);
+    }
+    found
+}
+
 fn find(deps: &BackupWebDeps, body: &Bytes) -> Response {
     let (payload, key) = match own_storage(body) {
         Ok(parsed) => parsed,
@@ -105,7 +125,7 @@ fn find(deps: &BackupWebDeps, body: &Bytes) -> Response {
         Err(error) => return refused(&error.to_string(), error.detail()),
     };
     let services = crate::services(deps, deps.runner.as_ref(), &tools);
-    match list_journal_backups(&services, &destination, &key) {
+    match search(deps, &services, &destination, &key, false) {
         Ok(backups) => response::success(json!({ "backups": backups })),
         Err(reason) => refused(reason, ""),
     }

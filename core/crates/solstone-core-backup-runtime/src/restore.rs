@@ -3,6 +3,7 @@
 
 //! Whole-journal restore and its sealed attempt record.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -15,7 +16,7 @@ use solstone_core_backup::{
 };
 
 use crate::check_verdict::proves_damage;
-use crate::engine::{BackupServices, Clock, RestoreRecorder};
+use crate::engine::{BackupServices, Clock, RestoreRecorder, UNLOCK_TIMEOUT_SECONDS};
 use crate::restore_catalog::{
     CatalogError, journal_snapshots, select_journal_snapshot, snapshot_with_id,
 };
@@ -25,10 +26,19 @@ mod settings;
 use crate::runner::{ResticResult, reason_for_returncode, run_restic, select_summary};
 
 pub const RESTORE_LIST_TIMEOUT_SECONDS: u64 = 5 * 60;
-/// How long keeping the newer backups waits for another copy's backup to
-/// release the repository, inside the list timeout above.
+/// restic's answer when another restic's lock is in the way. It has done
+/// nothing by then.
+const RESTIC_LOCKED: i32 = 11;
+/// One wait for another restic's lock, well inside every time limit here.
+const LOCK_WAIT_STEP: Duration = Duration::from_secs(60);
+/// How long keeping the newer backups waits for another computer's job before
+/// the copy, while someone is at the screen.
 #[cfg(not(target_os = "ios"))]
-const KEEP_NEWER_RETRY_LOCK: &str = "4m";
+const KEEP_NEWER_LOCK_WAIT: Duration = Duration::from_secs(4 * 60);
+/// How long each step after the copy waits, so a lock never costs the copy.
+/// restic calls a lock abandoned at this age, so one that was there when the
+/// wait began can be cleared by its end.
+const AFTER_COPY_LOCK_WAIT: Duration = Duration::from_secs(30 * 60);
 pub const RESTORE_TIMEOUT_SECONDS: u64 = 48 * 60 * 60;
 pub const RESTORE_CHECK_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 
@@ -209,6 +219,78 @@ fn unrecorded_outcome(draft: RestoreDraft) -> RestoreOutcome {
     }
 }
 
+/// What a restore does about a lock another restic has on the backup.
+#[derive(Clone, Copy)]
+enum OtherLock<'a> {
+    /// Nothing may be written there: a read-only grant takes no lock and can't
+    /// clear one.
+    LeaveAlone,
+    /// Clear an abandoned one, and outwait one in use.
+    Outwait {
+        wait: Duration,
+        /// Whether this restore, or the search before it, removed a lock.
+        cleared: &'a Cell<bool>,
+    },
+}
+
+impl<'a> OtherLock<'a> {
+    fn unless_read_only(read_only: bool, wait: Duration, cleared: &'a Cell<bool>) -> Self {
+        if read_only {
+            Self::LeaveAlone
+        } else {
+            Self::Outwait { wait, cleared }
+        }
+    }
+}
+
+/// Run a command, and get past another restic's lock if it refuses it.
+///
+/// restic's own wait never clears an abandoned lock, so every try after a
+/// refusal follows an `unlock`, which removes only what restic calls abandoned.
+/// It never runs before a refusal: a computer that shares this one's name looks
+/// abandoned while it's working. An `unlock` that fails is left to the next try
+/// to explain. The last try waits for nothing, once the whole wait is over.
+///
+/// The iPhone's restic has no `unlock`, so there a refusal stands.
+fn past_other_lock(
+    args: Vec<String>,
+    json_output: bool,
+    timeout: u64,
+    other_lock: OtherLock<'_>,
+    run: impl Fn(Vec<String>, bool, u64) -> Result<ResticResult, &'static str>,
+) -> Result<ResticResult, &'static str> {
+    let refused = run(args.clone(), json_output, timeout)?;
+    let OtherLock::Outwait { wait, cleared } = other_lock else {
+        return Ok(refused);
+    };
+    if refused.returncode != RESTIC_LOCKED || cfg!(target_os = "ios") {
+        return Ok(refused);
+    }
+    log::info!(
+        "restore: another job has the backup locked, trying {} again",
+        args.first().map_or("", String::as_str)
+    );
+    let mut left = wait;
+    loop {
+        // It says nothing when it finds nothing to remove. Any other answer may
+        // have removed something.
+        let unlocked = run(vec!["unlock".to_owned()], false, UNLOCK_TIMEOUT_SECONDS);
+        if !unlocked.is_ok_and(|done| done.returncode == 0 && done.stdout.trim().is_empty()) {
+            cleared.set(true);
+        }
+        let step = left.min(LOCK_WAIT_STEP);
+        let mut again = args.clone();
+        if !step.is_zero() {
+            again.extend(["--retry-lock".to_owned(), format!("{}s", step.as_secs())]);
+        }
+        let output = run(again, json_output, timeout)?;
+        if output.returncode != RESTIC_LOCKED || step.is_zero() {
+            return Ok(output);
+        }
+        left -= step;
+    }
+}
+
 #[allow(clippy::too_many_arguments)] // Mirrors the shared restic invocation boundary.
 fn restic(
     services: &BackupServices<'_>,
@@ -219,18 +301,27 @@ fn restic(
     env: &BTreeMap<String, Option<String>>,
     json_output: bool,
     timeout: u64,
+    other_lock: OtherLock<'_>,
     runner_error_reason: &'static str,
 ) -> Result<ResticResult, &'static str> {
-    restic_mapped(
-        services,
-        admitted,
+    past_other_lock(
         args,
-        destination,
-        key,
-        env,
         json_output,
         timeout,
-        |_| runner_error_reason,
+        other_lock,
+        |args, json_output, timeout| {
+            restic_mapped(
+                services,
+                admitted,
+                args,
+                destination,
+                key,
+                env,
+                json_output,
+                timeout,
+                |_| runner_error_reason,
+            )
+        },
     )
 }
 
@@ -615,6 +706,7 @@ struct MobileRestore<'a> {
     root: Arc<solstone_core_journal_io::JournalRoot>,
     identity: MobileRestoreIdentity,
     selection: Option<MobileSelection>,
+    search_cleared_lock: bool,
     drain: &'a mut dyn FnMut() -> Result<(), String>,
     history: Option<&'a HostedHistory<'a>>,
 }
@@ -828,6 +920,8 @@ fn retire_obligation(
 ///
 /// `drain` must return only after work already admitted on that target has
 /// stopped using and publishing it. An empty obligation census is not that proof.
+///
+/// `search_cleared_lock` says that finding this backup removed another job's lock.
 #[allow(clippy::too_many_arguments)]
 pub fn restore_mobile_journal(
     root: Arc<solstone_core_journal_io::JournalRoot>,
@@ -837,6 +931,7 @@ pub fn restore_mobile_journal(
     entered_recovery_key: &str,
     identity: MobileRestoreIdentity,
     selection: MobileSelection,
+    search_cleared_lock: bool,
     drain: &mut dyn FnMut() -> Result<(), String>,
 ) -> RestoreOutcome {
     restore_journal_with(
@@ -848,6 +943,7 @@ pub fn restore_mobile_journal(
             root: Arc::clone(&root),
             identity,
             selection: Some(selection),
+            search_cleared_lock,
             drain,
             history: None,
         },
@@ -883,6 +979,8 @@ pub fn restore_hosted_with_confirmation(
             root: Arc::clone(&root),
             identity,
             selection,
+            // A read-only grant's search never clears one.
+            search_cleared_lock: false,
             drain,
             history: Some(history),
         },
@@ -963,6 +1061,7 @@ pub fn restore_during_setup(
             root: Arc::clone(&root),
             identity: MobileRestoreIdentity::Byo,
             selection: begun,
+            search_cleared_lock: false,
             drain: &mut || Ok(()),
             history: None,
         },
@@ -985,20 +1084,16 @@ pub struct JournalBackup {
 }
 
 /// The journal backups at a destination, newest first. Reads the catalog only.
+///
+/// `read_only` reads it for a provisional hosted restore, without writing a
+/// repository lock. `cleared` is set when this removed another job's lock, which
+/// the restore that follows has to be told.
 pub fn list_journal_backups(
     services: &BackupServices<'_>,
     destination: &Destination,
     entered_recovery_key: &str,
-) -> Result<Vec<JournalBackup>, &'static str> {
-    list_journal_backups_with_access(services, destination, entered_recovery_key, false)
-}
-
-/// Read a catalog for a provisional hosted restore without writing a repository lock.
-pub fn list_journal_backups_with_access(
-    services: &BackupServices<'_>,
-    destination: &Destination,
-    entered_recovery_key: &str,
     read_only: bool,
+    cleared: &Cell<bool>,
 ) -> Result<Vec<JournalBackup>, &'static str> {
     let canonical =
         parse_recovery_key(entered_recovery_key).map_err(|_| RESTORE_REASON_INVALID_KEY)?;
@@ -1010,19 +1105,27 @@ pub fn list_journal_backups_with_access(
     if read_only {
         args.push("--no-lock".to_owned());
     }
-    let listed = run_restic(
-        services.runner,
-        &args,
-        &destination.repository,
-        &canonical,
-        restic_path,
-        Some(&env),
+    let listed = past_other_lock(
+        args,
         true,
-        None,
-        Some(Duration::from_secs(RESTORE_LIST_TIMEOUT_SECONDS)),
-        &[],
-    )
-    .map_err(|_| RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED)?;
+        RESTORE_LIST_TIMEOUT_SECONDS,
+        OtherLock::unless_read_only(read_only, Duration::ZERO, cleared),
+        |args, json_output, timeout| {
+            run_restic(
+                services.runner,
+                &args,
+                &destination.repository,
+                &canonical,
+                restic_path,
+                Some(&env),
+                json_output,
+                None,
+                Some(Duration::from_secs(timeout)),
+                &[],
+            )
+            .map_err(|_| RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED)
+        },
+    )?;
     if listed.returncode != 0 {
         return Err(recognized_returncode_reason(listed.returncode)
             .unwrap_or(RESTORE_REASON_SNAPSHOT_LIST_FAILED));
@@ -1055,6 +1158,7 @@ struct InitRestore<'a> {
     destination: &'a Destination,
     key: &'a str,
     read_only: bool,
+    other_lock: OtherLock<'a>,
     env: &'a BTreeMap<String, Option<String>>,
 }
 
@@ -1080,6 +1184,7 @@ impl InitRestore<'_> {
             self.env,
             true,
             RESTORE_TIMEOUT_SECONDS,
+            self.other_lock,
             RESTORE_REASON_RESTORE_FAILED,
         )
         .ok()?;
@@ -1100,8 +1205,8 @@ impl InitRestore<'_> {
     /// Backups newer than the one restored hold what the restored journal
     /// won't, and its own backups would rotate them away. Tag them so prune
     /// keeps them. Restoring the newest asks nothing; tagging again is a no-op.
-    /// Tagging takes the repository's exclusive lock, so it clears stale locks
-    /// first and waits a while for a live one, as prune does.
+    /// Tagging needs the repository to itself, so even before the copy it waits
+    /// a while for another computer's job.
     fn keep_newer(
         &self,
         catalog: Option<&Value>,
@@ -1116,29 +1221,32 @@ impl InitRestore<'_> {
         if newer.is_empty() {
             return Ok(());
         }
-        let run = |args: Vec<String>| {
-            restic(
-                self.services,
-                self.admitted,
-                args,
-                self.destination,
-                self.key,
-                self.env,
-                false,
-                RESTORE_LIST_TIMEOUT_SECONDS,
-                RESTORE_REASON_RESTORE_FAILED,
-            )
-        };
-        let _ = run(vec!["unlock".to_owned()]);
         let mut args = vec![
             "tag".to_owned(),
             "--add".to_owned(),
             crate::engine::KEPT_BEFORE_RESTORE_TAG.to_owned(),
-            "--retry-lock".to_owned(),
-            KEEP_NEWER_RETRY_LOCK.to_owned(),
         ];
         args.extend(newer);
-        match run(args)?.returncode {
+        let other_lock = match self.other_lock {
+            OtherLock::Outwait { wait, cleared } => OtherLock::Outwait {
+                wait: wait.max(KEEP_NEWER_LOCK_WAIT),
+                cleared,
+            },
+            OtherLock::LeaveAlone => OtherLock::LeaveAlone,
+        };
+        let tagged = restic(
+            self.services,
+            self.admitted,
+            args,
+            self.destination,
+            self.key,
+            self.env,
+            false,
+            RESTORE_LIST_TIMEOUT_SECONDS,
+            other_lock,
+            RESTORE_REASON_RESTORE_FAILED,
+        )?;
+        match tagged.returncode {
             0 => Ok(()),
             code => {
                 Err(recognized_returncode_reason(code).unwrap_or(RESTORE_REASON_RESTORE_FAILED))
@@ -1437,6 +1545,11 @@ fn restore_journal_with(
         }
         args
     };
+    // Until the copy is in place someone may be waiting at a screen, so a job
+    // in the way is answered at once. After it, the copy is worth waiting for.
+    let cleared = Cell::new(mobile.search_cleared_lock);
+    let before_copy = OtherLock::unless_read_only(confirm.is_some(), Duration::ZERO, &cleared);
+    let after_copy = OtherLock::unless_read_only(confirm.is_some(), AFTER_COPY_LOCK_WAIT, &cleared);
     let snapshots = match restic(
         services,
         &admitted,
@@ -1446,6 +1559,7 @@ fn restore_journal_with(
         &env,
         true,
         RESTORE_LIST_TIMEOUT_SECONDS,
+        before_copy,
         // This opaque code intentionally covers every RunnerError variant, not only I/O.
         RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED,
     ) {
@@ -1564,6 +1678,7 @@ fn restore_journal_with(
         destination: &destination,
         key: &canonical,
         read_only: confirm.is_some(),
+        other_lock: before_copy,
         env: &env,
     };
     #[cfg(not(target_os = "ios"))]
@@ -1731,6 +1846,7 @@ fn restore_journal_with(
         &env,
         true,
         RESTORE_TIMEOUT_SECONDS,
+        before_copy,
         // This opaque code intentionally covers every RunnerError variant, not only I/O.
         RESTORE_REASON_RESTORE_IO_FAILED,
     );
@@ -1854,6 +1970,7 @@ fn restore_journal_with(
         &env,
         false,
         RESTORE_CHECK_TIMEOUT_SECONDS,
+        after_copy,
         // This opaque code intentionally covers every RunnerError variant, not only I/O.
         RESTORE_REASON_INTEGRITY_CHECK_IO_FAILED,
     ) {
@@ -1868,7 +1985,7 @@ fn restore_journal_with(
         }
     };
     if check.returncode != 0 {
-        let reason = if proves_damage(&check.stderr, confirm.is_none()) {
+        let reason = if proves_damage(&check.stderr, confirm.is_none() && !cleared.get()) {
             RESTORE_REASON_INTEGRITY_FAILED
         } else {
             // Busy, out of time, or the storage went away. None says anything
@@ -1910,6 +2027,11 @@ fn restore_journal_with(
     let writable_env;
     #[cfg(not(target_os = "ios"))]
     let init_restore = if let Some(mut restore) = init_restore {
+        // Approval, if there was one, has made the grant writable.
+        restore.other_lock = OtherLock::Outwait {
+            wait: AFTER_COPY_LOCK_WAIT,
+            cleared: &cleared,
+        };
         if confirm.is_some() {
             writable_env = match backend(destination) {
                 Ok(env) => env,
@@ -1929,6 +2051,7 @@ fn restore_journal_with(
                 &writable_env,
                 true,
                 RESTORE_LIST_TIMEOUT_SECONDS,
+                restore.other_lock,
                 RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED,
             );
             let kept = refreshed.and_then(|listing| {
@@ -2817,6 +2940,7 @@ mod tests {
                 match request.argv[0].to_str().unwrap() {
                     "snapshots" => Ok(output(0, &catalog())),
                     "dump" => Ok(output(self.0, r#"{"backup":{}}"#)),
+                    "unlock" => Ok(output(0, "")),
                     "restore" if is_dry_run(request) => Ok(empty_report()),
                     _ => panic!("restore reached copy without a key"),
                 }
@@ -3328,6 +3452,7 @@ mod tests {
                         snapshot_id: SNAPSHOT_ID.into(),
                         subtree: "/journal".into(),
                     },
+                    false,
                     &mut || Ok(()),
                 )
             };
@@ -3617,6 +3742,7 @@ mod tests {
                 snapshot_id: snapshot.into(),
                 subtree: subtree.into(),
             },
+            false,
             drain,
         )
     }
@@ -4107,6 +4233,7 @@ mod tests {
                 snapshot_id: SNAPSHOT_ID.into(),
                 subtree: "/journal".into(),
             },
+            false,
             &mut drain,
         );
         assert_eq!(
